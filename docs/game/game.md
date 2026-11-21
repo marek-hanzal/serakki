@@ -7,7 +7,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 ### Space instances
 
 - A Space definition has no global/local/Inventory mode. The consuming operation selects either the shared global instance of the definition or the instance owned by one exact runtime Item identity and that definition UID.
-- Runtime and saves keep one canonical `spaces[]` registry of `{ id, ownerId, creatingDef, activeDef }` rows; `ownerId: 0` denotes a global room. [`WorldRead::find_address`](../../@engine/src/world/service/world.cpp) looks up the exact owner and creating-definition pair. Reset preserves that pair and the instance ID while replacing `activeDef`; geometry comes from the active definition in the loaded configuration.
+- Runtime and saves keep one canonical `spaces[]` registry of `{ id, ownerId, creatingDef, activeDef }` rows; `ownerId: 0` denotes a global room. [`World::find_space_addr`](../../@engine/src/world/world.hpp) looks up the exact owner and creating-definition pair. Reset preserves that pair and the instance ID while replacing `activeDef`; geometry comes from the active definition in the loaded configuration.
 - `currentSpace` selects presentation only.
 - New-game start initializes `start.initialSpaceUids` in order against one evolving candidate and selects `start.currentSpaceUid`; those global instances simulate from startup. Entry, transport and placement initialize a valid global destination on first admitted use inside that operation's unpublished draft; Inventory creation is lazy too. A failure publishes none of the candidate.
 - Ordinary re-entry never reapplies initial content. An initialized instance with no Items is valid; an undefined instance has no fallback dimensions or Atmosphere.
@@ -147,7 +147,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 ### Identities and order
 
 - Runtime Item, Job, revision, hold and Space identities share one monotonically increasing session cursor that never rewinds on a rejected write or recycles a removed identity. Identity values are not a universal traversal order.
-- Hydration preserves admitted Item row order; the [native World](../../@engine/src/world/service/world.hpp) keeps it for Item traversal and contact-routing ties. Explicit numeric identity orders keep their rule; authored arrays keep their own order. Locale never participates in gameplay order.
+- Hydration preserves admitted Item row order; the [native World](../../@engine/src/world/world.hpp) keeps it for Item traversal and contact-routing ties. Explicit numeric identity orders keep their rule; authored arrays keep their own order. Locale never participates in gameplay order.
 
 ### World time
 
@@ -234,7 +234,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 - The selected plan resolves completely **before any Outcome is applied**: Item quantities, Move's Self and target selector, Space destinations, Inventory owner and definition identities, and each reset's exact target. Inventory allocation waits until application, when the owner must still exist.
 - One application boundary applies placement, Move, Remove, navigation, Space reset, Order, Time, Atmosphere and Playlist in authored order inside the owning attempt. The last applied navigation, Time, Atmosphere or Playlist selection wins; later rejection rolls back the attempt. Conditions are never re-evaluated against the intermediate draft.
 - If an Inventory created earlier in the same transaction is destroyed, later Outcomes anchored there are skipped.
-- Move advances actual Self toward its optional target selector ([`Movement`](../../@engine/src/movement/service/movement.hpp) owns routing). It is available only in Production and Intervals, so a contact cannot synchronously start another Move. Routing reads the evolving draft only when that Move is reached.
+- Move advances actual Self toward its optional target selector ([`Movement`](../../@engine/src/movement/movement.hpp) owns routing). It is available only in Production and Intervals, so a contact cannot synchronously start another Move. Routing reads the evolving draft only when that Move is reached.
 
 ### Identity holds
 
@@ -252,7 +252,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 
 ### Gameplay randomness
 
-- Gameplay randomness is one persisted [xoshiro128** stream](../../@engine/src/game_random/service/random.hpp), seeded once per new session by the host and restored exactly from a checkpoint.
+- Gameplay randomness is one persisted [xoshiro128** stream](../../@engine/src/kernel/random.hpp), seeded once per new session by the host and restored exactly from a checkpoint.
 - Each outer canonical write owns one candidate stream shared by its nested operations; complete rejection or interruption discards it, an accepted write keeps all draws. A retried interaction draws from the current stream. Audio never alters gameplay randomness.
 - The order of draws is part of the save contract: changing which operation draws, or in what order, changes every saved game's future. Operations without draws leave the stream unchanged; an accepted draw-only write still advances the publication sequence.
 - Dead, held and allowance-exhausted Move non-admissions draw nothing.

@@ -1,4 +1,4 @@
-// long-file: 258 lines; one native drop fixture owns session setup, finite commands, and observation of the same World.
+// long-file: 252 lines; one native drop fixture owns session setup, finite commands, and observation of the same World.
 import { Skb2 } from "~/engine-worker/constant/Skb2";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
@@ -51,15 +51,9 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 		);
 	yield* Effect.addFinalizer(() =>
 		Effect.sync(() => {
-			z
-				.strictObject({
-					engine: z.enum([
-						"engine",
-						"engine-neon",
-					]),
-					worldIntegrity: z.literal(true),
-				})
-				.parse(fixture.binding.decodeFn(fixture.engine.inspectWorld()));
+			assert.partialDeepStrictEqual(fixture.binding.decodeFn(fixture.engine.inspectWorld()), {
+				worldIntegrity: true,
+			});
 		}),
 	);
 	const resultFn = (reply: NativeCommandReplySchema.Type) => {

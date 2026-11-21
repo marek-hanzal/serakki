@@ -231,7 +231,6 @@ static void test_session_replay_determinism() {
     Skb2Writer insp;
     s1->write_world_inspection(insp);
     Skb2Doc idoc(std::string_view(reinterpret_cast<const char *>(insp.bytes().data()), insp.bytes().size()));
-    NEON_CHECK(idoc.root().at("engine").as_string() == "engine-neon");
     NEON_CHECK(idoc.root().at("worldIntegrity").as_bool() == true);
 }
 
@@ -240,6 +239,6 @@ int main() {
     test_world_transactions(compile_test_config(), compile_test_config(true));
     test_outcome_stops_when_inventory_origin_is_destroyed();
     test_session_replay_determinism();
-    std::printf("All engine-neon native tests passed.\n");
+    std::printf("All engine native tests passed.\n");
     return 0;
 }

@@ -365,7 +365,7 @@ void Session::write_world_inspection(Skb2Writer &w) const {
     }
     w.begin_value();
     w.object(err ? 3U : 2U);
-    w.field("engine", "engine-neon");
+    w.field("engine", "engine");
     w.field("worldIntegrity", !err);
     if (err) {
         w.key("worldIntegrityError");

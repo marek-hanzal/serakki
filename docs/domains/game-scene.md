@@ -9,7 +9,7 @@ Scene internals live under `game-scene`, `tile-rendering`, `tile-presentation`, 
 | Seam | Owner |
 | --- | --- |
 | Acquisition, ordered teardown, Board subscription, activation and capture | [createMainRuntimeFx](../../@game/src/game-scene/fx/createMainRuntimeFx.ts), [MainRuntime](../../@game/src/game-scene/service/MainRuntime.ts) |
-| Semantic Board projection (C++) | [GameView](../../@engine/src/game_view/service/game_view.hpp) |
+| Semantic Board projection (C++) | [GameView](../../@engine/src/projection/projection.hpp) |
 | Pinned publication time and Board environment | [readGameSceneFrameFn](../../@game/src/game-scene/fn/readGameSceneFrameFn.ts), [BoardLighting](../../@game/src/game-scene/service/BoardLighting.ts) |
 | External directing and read-only lookup | [CameraEvent](../../@game/src/game-scene/constant/CameraEvent.ts), [LocateEvent](../../@game/src/game-scene/constant/LocateEvent.ts) |
 | Space navigation/reset readiness | [createBoardTransitionPresenterFx](../../@game/src/game-scene/fx/createBoardTransitionPresenterFx.ts) |
@@ -25,7 +25,7 @@ Upgrading Three.js WebGPU (pinned; public node-material and render-pipeline APIs
 
 ## Cross-owner invariants
 
-- The scene renders projections only. Board activity, progress, availability, Material selection, drop validity and assistance candidates come from C++ [GameView](../../@engine/src/game_view/service/game_view.hpp); pointer pixels never run matching.
+- The scene renders projections only. Board activity, progress, availability, Material selection, drop validity and assistance candidates come from C++ [GameView](../../@engine/src/projection/projection.hpp); pointer pixels never run matching.
 - No camera value, cursor size, hover state or presentation receipt enters Runtime, saves or Serapack configuration.
 - Scene, tile-rendering and pointer owners capture their acquisition Effect Context for native callbacks and never import the desktop `RendererRuntime`. Desktop and website supply their own execution root.
 - The scene-local services provided by `createMainRuntimeFx` (frame loop, animation driver, actor store, surface, presentation runtime) are per-scene, never process singletons or a second gameplay store.

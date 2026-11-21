@@ -10,17 +10,35 @@ checksum = "sha256:e719121c56cd34f5f0c0731954a154c1df1b0915f303e5c82dfb6c6cb9e3e
 XMAKE_CONFIGDIR = "{{ config_root }}/.out/config/release"
 
 [tasks.build]
+run = [{ task = "build-macos" }, { task = "build-win" }]
+
+[tasks.build-macos]
 dir = "{{ config_root }}"
-run = [
-  "xmake config --yes --mode=release --builddir=.out/release",
-  "xmake build engine-neon serakki-engine-neon",
-]
+run = ["xmake config --yes --mode=release --builddir=.out/release", "xmake build engine"]
+
+[tasks.clangd]
+dir = "{{ config_root }}"
+run = ["xmake config --yes --plat=macosx --arch=arm64 --mode=release --builddir=.out/release", "xmake project --kind=compile_commands --lsp=clangd .out/clangd"]
+
+[tasks.sdk-win]
+dir = "{{ config_root }}"
+tools."github:Jake-Shadle/xwin" = { version = "0.6.5", asset_pattern = "xwin-0.6.5-aarch64-apple-darwin.tar.gz", checksum = "sha256:21acd1e35d23b72efc8c47cbeda5028989f98089174b8c87074f892b65adbc01" }
+run = "xwin --accept-license --arch x86_64 --sdk-version 10.0.22621 --crt-version 14.44.17.14 --cache-dir .out/windows-cache splat --output .out/windows-sdk"
+
+[tasks.build-win]
+dir = "{{ config_root }}"
+depends = ["sdk-win"]
+tools."github:llvm/llvm-project" = { version = "llvmorg-23.1.5", asset_pattern = "LLVM-23.1.5-macOS-ARM64.tar.xz", bin_path = "bin", checksum = "sha256:aba592b4a15e8f90c634c5367b51ec8418b8bcd2829865db331a17dc9418dcff" }
+env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/config/windows"
+env.INCLUDE = "{{ config_root }}/.out/windows-sdk/crt/include;{{ config_root }}/.out/windows-sdk/sdk/include/ucrt;{{ config_root }}/.out/windows-sdk/sdk/include/um;{{ config_root }}/.out/windows-sdk/sdk/include/shared"
+env.LIB = "{{ config_root }}/.out/windows-sdk/crt/lib/x86_64;{{ config_root }}/.out/windows-sdk/sdk/lib/ucrt/x86_64;{{ config_root }}/.out/windows-sdk/sdk/lib/um/x86_64"
+run = ["xmake config --yes --plat=windows --arch=x64 --mode=release --builddir=.out/release", "xmake build engine"]
 
 [tasks.test]
 dir = "{{ config_root }}"
 run = [
   "xmake config --yes --mode=release --builddir=.out/release",
-  "xmake build engine-neon-tests",
+  "xmake build engine-tests",
   "xmake test --output-on-failure",
 ]
 
@@ -30,14 +48,14 @@ env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/config/sanitize"
 env.UBSAN_OPTIONS = "halt_on_error=1"
 run = [
   "xmake config --yes --mode=debug --builddir=.out/sanitize --policies=build.sanitizer.address,build.sanitizer.undefined",
-  "xmake build engine-neon-tests",
+  "xmake build engine-tests",
   "xmake test --output-on-failure",
 ]
 
 [tasks.iwyu]
 description = "Check direct C++ includes"
 dir = "{{ config_root }}"
-lock = "serakki-neon-iwyu"
+lock = "serakki-engine-iwyu"
 shell = "bash -o errexit -o pipefail -c"
 usage = 'flag "--fix" help="Apply the include changes"'
 env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/config/iwyu"
@@ -45,17 +63,11 @@ run = [
   "xmake config --yes --mode=release --builddir=.out/iwyu/build",
   "xmake project --kind=compile_commands --lsp=clangd .out/iwyu",
   "iwyu_tool.py -p .out/iwyu -j 4 src test -- -Xiwyu '--check_also=src/*.hpp' -Xiwyu '--check_also=test/*.hpp' -Xiwyu --mapping_file=iwyu.imp > .out/iwyu/suggestions.txt",
-  # Keep node_api.h beside NAPI_VERSION and fail on fixer errors reported only on stdout.
+  # The fixer can report errors on stdout without a failing exit status.
   """
   fix_includes.py --nosafe_headers --nocomments --noreorder --quoted_includes_first \
-    --always_first_include=node_api.h --only_re='^(src|test)/' \
+    --only_re='^(src|test)/' \
     {% if not usage.fix | default(value=false) %}--dry_run{% endif %} < .out/iwyu/suggestions.txt |
     awk '{ print } /^ERROR:/ { failed = 1 } END { exit (failed ? 1 : 0) }'
   """,
 ]
-
-[tasks.parity]
-dir = "{{ config_root }}/.."
-depends = ["build"]
-env.SERAKKI_PARITY_REFERENCE = "{{ config_root }}/../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
-run = "mise -C tool/parity exec -- tsx src/runner.ts --candidate skb2:{{ config_root }}/.out/release/macosx/arm64/release/serakki-engine-neon.node"

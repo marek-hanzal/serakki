@@ -12,7 +12,7 @@ The `game-worker` domain owns the server, client, scheduler, publication and tra
 | --- | --- |
 | Canonical browser Worker entry and scoped execution root | [gameEngine.worker](../../@web/src/game-worker/worker/gameEngine.worker.ts) |
 | Shared C++ execution and semantic projections for both bindings | [createEngineWorkerExecutionFx](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts) ([engine-worker](engine-worker.md)) |
-| Interaction source, Item hold, target validation and drop | [C++ presentation owner](../../@engine/src/session/service/presentation.hpp) |
+| Interaction source, Item hold, target validation and drop | [C++ presentation owner](../../@engine/src/session/presentation.hpp) |
 | Host system pause source and retirement | [bindGameWorkerHostFx](../../@game/src/playable-game/fx/bindGameWorkerHostFx.ts), [RendererLifecycle](../../@game/src/application-runtime/service/RendererLifecycle.ts) |
 
 Admission, projection credit, interaction identity and shutdown share one session lifetime. There is no second Runtime store, generic RPC registry or command hierarchy.

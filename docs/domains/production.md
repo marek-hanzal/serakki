@@ -5,10 +5,10 @@
 | Owner | Responsibility | Entry |
 | --- | --- | --- |
 | `production` | Complete authored recipe values | [ProductionSchema](../../@game/src/production/schema/ProductionSchema.ts), [ProductionLineSchema](../../@game/src/production/schema/ProductionLineSchema.ts) |
-| C++ Production | Immediate admission, disjoint material allocation, payment and cancellation | [production](../../@engine/src/production/service/production.hpp), [material allocator](../../@engine/src/production/service/material_allocator.hpp) |
-| C++ Conditions | Pinned availability, continuation and deciding references | [conditions](../../@engine/src/condition/service/conditions.hpp) |
-| C++ Outcomes | Ordered selection, RNG and atomic application | [planner](../../@engine/src/outcome/service/outcome_planner.hpp), [executor](../../@engine/src/outcome/service/outcome_executor.hpp) |
-| C++ Simulation | Paid Job credit/completion, step-start timers and navigation | [simulation](../../@engine/src/simulation/service/simulation.hpp) |
+| C++ Production | Immediate admission, disjoint material allocation, payment and cancellation | [production](../../@engine/src/production/production.hpp), [material allocator](../../@engine/src/production/material_allocator.hpp) |
+| C++ Conditions | Pinned availability, continuation and deciding references | [conditions](../../@engine/src/condition/condition.hpp) |
+| C++ Outcomes | Ordered selection, RNG and atomic application | [planner](../../@engine/src/outcome/planner.hpp), [executor](../../@engine/src/outcome/executor.hpp) |
+| C++ Simulation | Paid Job credit/completion, step-start timers and navigation | [simulation](../../@engine/src/simulation/simulation.hpp) |
 | `production-job` | Portable already-paid Job value | [JobSchema](../../@game/src/production-job/schema/JobSchema.ts) |
 | `item-schedule` | Portable per-Interval phase receipt | [ScheduleStateSchema](../../@game/src/item-schedule/schema/ScheduleStateSchema.ts) |
 | `item-detail` | Value-only presentation contracts and bound UI | [ItemLineReference](../../@game/src/item-detail/type/ItemLineReference.ts), [ItemLineInput](../../@game/src/item-detail/type/ItemLineInput.ts) |
@@ -30,11 +30,11 @@ World, admission, persistence and host boundaries belong to [engine](engine.md),
 
 ## Changing this island
 
-- **Start, allocation, payment, cancellation:** C++ [production](../../@engine/src/production/service/production.hpp), [material allocator](../../@engine/src/production/service/material_allocator.hpp) and [start refusals](../../@engine/src/production/schema/start_refusal.hpp); commands enter through [session engine](../../@engine/src/session/service/engine.hpp).
-- **Job lifecycle or step order:** C++ [simulation](../../@engine/src/simulation/service/simulation.hpp) and `StepPhase` in [world](../../@engine/src/world/service/world.hpp).
+- **Start, allocation, payment, cancellation:** C++ [production](../../@engine/src/production/production.hpp), [material allocator](../../@engine/src/production/material_allocator.hpp) and the typed start refusal in the same production owner. Commands enter through [Session](../../@engine/src/session/session.hpp).
+- **Job lifecycle or step order:** C++ [simulation](../../@engine/src/simulation/simulation.hpp) and the phase writers in [World](../../@engine/src/world/world.hpp).
 - **New persisted state:** follow [Adding persisted World state](engine.md#adding-persisted-world-state).
 - **New events:** [extending.md §3](../engineering/extending.md#3-new-committed-event--receipt).
-- **Player Stop (cancel Job):** `useItemLineWorkController` sends `production.cancelJob` → [engine-worker execution](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts) maps it to SKB2 `production.cancelJob` / `ui.production.cancelJob` ([Skb2.ts](../../@game/src/engine-worker/constant/Skb2.ts)) → `Engine::cancel_job` in [engine.cpp](../../@engine/src/session/service/engine.cpp).
+- **Player Stop (cancel Job):** `useItemLineWorkController` sends `production.cancelJob` → [engine-worker execution](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts) maps it to SKB2 `production.cancelJob` / `ui.production.cancelJob` ([Skb2.ts](../../@game/src/engine-worker/constant/Skb2.ts)) → `Session::cancel_job` in [`session_commands.cpp`](../../@engine/src/session/session_commands.cpp).
 - **Detail status shown to the player:** [GameViewSchema](../../@game/src/game-view/schema/GameViewSchema.ts) and [useItemLineWorkController](../../@game/src/item-detail/ui/useItemLineWorkController.ts).
 - **Authored recipe shape:** [ProductionSchema](../../@game/src/production/schema/ProductionSchema.ts), Studio [production-authoring](../../@studio/src/production-authoring), and Studio MCP readers of recipes.
 

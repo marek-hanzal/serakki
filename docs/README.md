@@ -29,10 +29,10 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 
 | Concept | Owner |
 | --- | --- |
-| Production execution, payment, Jobs | C++ [`production`](../@engine/src/production/service/production.hpp), [`outcome`](../@engine/src/outcome/service/outcome_executor.hpp) |
-| Movement, contact, drop decisions | C++ [`Movement`](../@engine/src/movement/service/movement.hpp) |
-| Detail, Line and Board projections | C++ [`GameView`](../@engine/src/game_view/service/game_view.hpp) |
-| Fixed-step simulation | C++ [`Simulation`](../@engine/src/simulation/service/simulation.hpp) |
+| Production execution, payment, Jobs | C++ [`production`](../@engine/src/production/production.hpp), [`outcome`](../@engine/src/outcome/executor.hpp) |
+| Movement, contact, drop decisions | C++ [`Movement`](../@engine/src/movement/movement.hpp) |
+| Detail, Line and Board projections | C++ [`GameView`](../@engine/src/projection/projection.hpp) |
+| Fixed-step simulation | C++ [`Simulation`](../@engine/src/simulation/simulation.hpp) |
 | Save codec and slot storage | [`game-persistence`](../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts) |
 | Autosave timer and save settlement | [`createEngineWorkerExecutionFx`](../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts); interval set by [`createGameFx`](../@game/src/installed-game/fx/createGameFx.ts) |
 | Application version, writer stamp | [`application-version`](../@game/src/application-version/constant/SerakkiAppVersion.ts) |

@@ -58,8 +58,7 @@ export const createPlacementFixtureFx = Effect.fn("createPlacementFixtureFx")(fu
 		);
 	yield* Effect.addFinalizer(() =>
 		Effect.sync(() => {
-			assert.deepEqual(fixture.binding.decodeFn(fixture.engine.inspectWorld()), {
-				engine: "engine",
+			assert.partialDeepStrictEqual(fixture.binding.decodeFn(fixture.engine.inspectWorld()), {
 				worldIntegrity: true,
 			});
 		}),

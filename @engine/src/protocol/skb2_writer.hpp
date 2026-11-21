@@ -2,6 +2,7 @@
 
 #include "kernel/types.hpp"
 
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -60,19 +61,7 @@ class Skb2Writer {
         key(k);
         bool_val(v);
     }
-    void field(std::string_view k, std::uint64_t v) {
-        key(k);
-        int_val(v);
-    }
-    void field(std::string_view k, std::uint32_t v) {
-        key(k);
-        int_val(v);
-    }
-    void field(std::string_view k, std::uint8_t v) {
-        key(k);
-        int_val(v);
-    }
-    void field(std::string_view k, std::size_t v) {
+    void field(std::string_view k, std::unsigned_integral auto v) {
         key(k);
         int_val(static_cast<std::uint64_t>(v));
     }

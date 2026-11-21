@@ -1,12 +1,11 @@
-// long-file: 416 lines; one Node-API host: session ownership, byte ingress and copy-out, and class registration share one addon lifetime.
+// long-file: 307 lines; Node-API boundary owns SKB2 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
 #include <node_api.h>
 
-#include "game_error/error/failure.hpp"
-#include "session/service/engine.hpp"
-#include "wire/service/binary_reply.hpp"
-#include "wire/service/wire_bytes.hpp"
-#include "wire/service/wire_input.hpp"
+#include "error/failure.hpp"
+#include "protocol/skb2_reader.hpp"
+#include "protocol/skb2_writer.hpp"
+#include "session/session.hpp"
 
 #include <array>
 #include <chrono>
@@ -16,401 +15,293 @@
 #include <new>
 #include <optional>
 #include <stdexcept>
-#include <string>
+#include <string_view>
+#include <cstdint>
+#include <ratio>
+#include <span>
 
 namespace {
-    using serakki::Engine;
-    using serakki::Failure;
-    using serakki::FailureWireCode;
-    using serakki::WireBytes;
-    using serakki::WireInput;
 
-    // A different native layout must never unwrap an original-engine receiver.
-    constexpr napi_type_tag native_tag{0xa1d35a6604b74be1ULL, 0x9eff0ea136314721ULL};
+using neon::Failure;
+using neon::Session;
+using neon::Skb2Doc;
+using neon::Skb2Writer;
+using neon::WireErrorCode;
 
-    struct NativeSession {
-        std::unique_ptr<Engine> engine;
-        WireBytes bytes;
-        serakki::BinaryReplyWriter binary{bytes};
+// Restrict native receiver access to objects constructed by this addon.
+constexpr napi_type_tag kEngineTag{0x4e454f4e53455241ULL, 0x4b4b493230323601ULL};
 
-        Engine &require_engine() const {
-            if (!engine)
-                throw std::runtime_error("Engine has been released.");
-            return *engine;
-        }
-    };
+struct NativeHolder {
+    std::unique_ptr<Session> session;
+    Skb2Doc doc;
+    Skb2Writer writer;
 
-    struct PendingJavaScript final : std::exception {
-        [[nodiscard]] const char *what() const noexcept override {
-            return "JavaScript already owns the pending exception.";
-        }
-    };
-
-    void require_status(napi_env env, napi_status status) {
-        if (status == napi_ok)
-            return;
-        bool pending = status == napi_pending_exception;
-        if (!pending)
-            static_cast<void>(napi_is_exception_pending(env, &pending));
-        if (pending)
-            throw PendingJavaScript{};
-        throw std::runtime_error("Node byte boundary failed.");
+    Session &require() const {
+        if (!session) throw std::runtime_error("Engine has been released.");
+        return *session;
     }
+};
 
-    // Both host and domain errors own an empty message and a numeric data property.
-    napi_status
-    error_value(napi_env env, std::uint32_t code, bool type, napi_value *error) noexcept {
-        napi_value message = nullptr, number = nullptr;
-        auto status = napi_create_string_utf8(env, "", 0, &message);
-        if (status != napi_ok)
-            return status;
-        status = type ? napi_create_type_error(env, nullptr, message, error)
-                      : napi_create_error(env, nullptr, message, error);
-        if (status != napi_ok)
-            return status;
-        status = napi_create_uint32(env, code, &number);
-        if (status != napi_ok)
-            return status;
-        const napi_property_descriptor
-            property{"code", nullptr, nullptr, nullptr, nullptr, number, napi_default, nullptr};
-        return napi_define_properties(env, *error, 1, &property);
-    }
+struct PendingJs final : std::exception {
+    const char *what() const noexcept override { return "Pending JS exception."; }
+};
 
-    [[noreturn]] void reject_type(napi_env env, FailureWireCode code) {
-        napi_value error = nullptr;
-        require_status(env, error_value(env, static_cast<std::uint32_t>(code), true, &error));
-        require_status(env, napi_throw(env, error));
-        throw PendingJavaScript{};
-    }
+void check_napi(napi_env env, napi_status st) {
+    if (st == napi_ok) return;
+    bool pending = (st == napi_pending_exception);
+    if (!pending) (void)napi_is_exception_pending(env, &pending);
+    if (pending) throw PendingJs{};
+    throw std::runtime_error("Node-API call failed.");
+}
 
-    napi_value copy_reply(napi_env env, WireBytes &output);
+napi_status make_err(napi_env env, std::uint32_t code, bool is_type, napi_value *out) noexcept {
+    napi_value msg = nullptr, num = nullptr;
+    auto st = napi_create_string_utf8(env, "", 0, &msg);
+    if (st != napi_ok) return st;
+    st = is_type ? napi_create_type_error(env, nullptr, msg, out)
+                 : napi_create_error(env, nullptr, msg, out);
+    if (st != napi_ok) return st;
+    st = napi_create_uint32(env, code, &num);
+    if (st != napi_ok) return st;
+    const napi_property_descriptor prop{"code", nullptr, nullptr, nullptr, nullptr, num, napi_default, nullptr};
+    return napi_define_properties(env, *out, 1, &prop);
+}
 
-    void reject_host(napi_env env, FailureWireCode code) noexcept {
-        bool pending = false;
-        const auto status = napi_is_exception_pending(env, &pending);
-        if (status == napi_pending_exception || pending)
-            return;
-        napi_value error = nullptr;
-        if (error_value(env, static_cast<std::uint32_t>(code), false, &error) == napi_ok)
-            static_cast<void>(napi_throw(env, error));
-    }
+[[noreturn]] void throw_type(napi_env env, WireErrorCode code) {
+    napi_value err = nullptr;
+    check_napi(env, make_err(env, static_cast<std::uint32_t>(code), true, &err));
+    check_napi(env, napi_throw(env, err));
+    throw PendingJs{};
+}
 
-    template <typename Operation> napi_value protect(napi_env env, Operation operation) noexcept {
-        try {
-            return operation();
-        } catch (const PendingJavaScript &) {
-            return nullptr;
-        } catch (const Failure &failure) {
-            try {
-                WireBytes bytes;
-                serakki::BinaryReplyWriter writer(bytes);
-                writer.begin_value();
-                writer.failure(failure);
-                napi_value error = nullptr;
-                require_status(env, error_value(env, failure.wire_code(), false, &error));
-                // A data descriptor bypasses inherited setters. The direct code
-                // equals the code in the independently owned binary Failure value.
-                const napi_property_descriptor property{"nativeError",
-                                                        nullptr,
-                                                        nullptr,
-                                                        nullptr,
-                                                        nullptr,
-                                                        copy_reply(env, bytes),
-                                                        napi_default,
-                                                        nullptr};
-                require_status(env, napi_define_properties(env, error, 1, &property));
-                require_status(env, napi_throw(env, error));
-            } catch (const PendingJavaScript &) {
-                return nullptr;
-            } catch (const std::bad_alloc &) {
-                reject_host(env, FailureWireCode::native_resource_failure);
-            } catch (...) {
-                reject_host(env, FailureWireCode::native_engine_failure);
-            }
-        } catch (const std::bad_alloc &) {
-            reject_host(env, FailureWireCode::native_resource_failure);
-        } catch (const std::exception &) {
-            reject_host(env, FailureWireCode::native_engine_failure);
-        } catch (...) {
-            reject_host(env, FailureWireCode::native_engine_failure);
-        }
+void throw_host(napi_env env, WireErrorCode code) noexcept {
+    bool pending = false;
+    if (napi_is_exception_pending(env, &pending) != napi_ok || pending) return;
+    napi_value err = nullptr;
+    if (make_err(env, static_cast<std::uint32_t>(code), false, &err) == napi_ok)
+        (void)napi_throw(env, err);
+}
+
+napi_value copy_out(napi_env env, const Skb2Writer &w) {
+    const auto span = w.bytes();
+    void *dst = nullptr;
+    napi_value ab = nullptr, ta = nullptr;
+    check_napi(env, napi_create_arraybuffer(env, span.size(), &dst, &ab));
+    if (!span.empty()) std::memcpy(dst, span.data(), span.size());
+    check_napi(env, napi_create_typedarray(env, napi_uint8_array, span.size(), ab, 0, &ta));
+    return ta;
+}
+
+template <typename Fn>
+napi_value guard_napi(napi_env env, Fn &&fn) noexcept {
+    try {
+        return fn();
+    } catch (const PendingJs &) {
         return nullptr;
-    }
-
-    struct Arguments {
-        explicit Arguments(napi_env env, napi_callback_info info) {
-            count = values.size();
-            require_status(
-                env,
-                napi_get_cb_info(env, info, &count, values.data(), &receiver, nullptr)
-            );
+    } catch (const Failure &f) {
+        try {
+            Skb2Writer w;
+            w.begin_value();
+            w.val_failure(f);
+            napi_value err = nullptr;
+            check_napi(env, make_err(env, static_cast<std::uint32_t>(f.wire_code()), false, &err));
+            const napi_property_descriptor prop{
+                "nativeError", nullptr, nullptr, nullptr, nullptr, copy_out(env, w), napi_default, nullptr
+            };
+            check_napi(env, napi_define_properties(env, err, 1, &prop));
+            check_napi(env, napi_throw(env, err));
+        } catch (const PendingJs &) {
+            return nullptr;
+        } catch (const std::bad_alloc &) {
+            throw_host(env, WireErrorCode::native_resource_failure);
+        } catch (...) {
+            throw_host(env, WireErrorCode::native_engine_failure);
         }
-
-        // A second entry distinguishes exactly one argument from any larger count.
-        std::array<napi_value, 2> values{};
-        std::size_t count = 0;
-        napi_value receiver = nullptr;
-    };
-
-    std::string_view input_bytes(napi_env env, const Arguments &arguments) {
-        if (arguments.count != 1)
-            reject_type(env, FailureWireCode::invalid_native_arguments);
-        bool typed = false;
-        require_status(env, napi_is_typedarray(env, arguments.values[0], &typed));
-        if (!typed)
-            reject_type(env, FailureWireCode::invalid_native_arguments);
-        napi_typedarray_type type;
-        std::size_t length = 0, offset = 0;
-        void *view_data = nullptr;
-        napi_value backing = nullptr;
-        require_status(
-            env,
-            napi_get_typedarray_info(
-                env,
-                arguments.values[0],
-                &type,
-                &length,
-                &view_data,
-                &backing,
-                &offset
-            )
-        );
-        if (type != napi_uint8_array)
-            reject_type(env, FailureWireCode::invalid_native_arguments);
-        bool ordinary = false;
-        require_status(env, napi_is_arraybuffer(env, backing, &ordinary));
-        if (!ordinary)
-            reject_type(env, FailureWireCode::invalid_native_arguments);
-        bool detached = false;
-        require_status(env, napi_is_detached_arraybuffer(env, backing, &detached));
-        if (detached)
-            reject_type(env, FailureWireCode::invalid_native_arguments);
-        void *backing_data = nullptr;
-        std::size_t backing_length = 0;
-        require_status(
-            env,
-            napi_get_arraybuffer_info(env, backing, &backing_data, &backing_length)
-        );
-        if (offset > backing_length || length > backing_length - offset ||
-            (length != 0 && (!view_data || !backing_data)))
-            reject_type(env, FailureWireCode::invalid_native_arguments);
-        if (length == 0)
-            return {};
-        const auto *first = static_cast<const char *>(backing_data) + offset;
-        if (view_data != first)
-            reject_type(env, FailureWireCode::invalid_native_arguments);
-        return {first, length};
+    } catch (const std::bad_alloc &) {
+        throw_host(env, WireErrorCode::native_resource_failure);
+    } catch (...) {
+        throw_host(env, WireErrorCode::native_engine_failure);
     }
+    return nullptr;
+}
 
-    NativeSession &session(napi_env env, napi_value receiver) {
-        bool tagged = false;
-        const auto status = napi_check_object_type_tag(env, receiver, &native_tag, &tagged);
-        if (status != napi_ok) {
-            bool pending = status == napi_pending_exception;
-            if (!pending)
-                static_cast<void>(napi_is_exception_pending(env, &pending));
-            if (pending)
-                throw PendingJavaScript{};
+struct Args {
+    std::array<napi_value, 2> vals{};
+    std::size_t count = 2;
+    napi_value recv = nullptr;
+
+    Args(napi_env env, napi_callback_info info) {
+        check_napi(env, napi_get_cb_info(env, info, &count, vals.data(), &recv, nullptr));
+    }
+};
+
+std::string_view read_bytes(napi_env env, const Args &args) {
+    if (args.count != 1) throw_type(env, WireErrorCode::invalid_native_arguments);
+    bool is_ta = false;
+    check_napi(env, napi_is_typedarray(env, args.vals[0], &is_ta));
+    if (!is_ta) throw_type(env, WireErrorCode::invalid_native_arguments);
+    napi_typedarray_type type{};
+    std::size_t len = 0, off = 0;
+    void *view_ptr = nullptr;
+    napi_value ab = nullptr;
+    check_napi(env, napi_get_typedarray_info(env, args.vals[0], &type, &len, &view_ptr, &ab, &off));
+    if (type != napi_uint8_array) throw_type(env, WireErrorCode::invalid_native_arguments);
+    bool is_ab = false;
+    check_napi(env, napi_is_arraybuffer(env, ab, &is_ab));
+    if (!is_ab) throw_type(env, WireErrorCode::invalid_native_arguments);
+    bool detached = false;
+    check_napi(env, napi_is_detached_arraybuffer(env, ab, &detached));
+    if (detached) throw_type(env, WireErrorCode::invalid_native_arguments);
+    void *ab_ptr = nullptr;
+    std::size_t ab_len = 0;
+    check_napi(env, napi_get_arraybuffer_info(env, ab, &ab_ptr, &ab_len));
+    if (off > ab_len || len > ab_len - off || (len != 0 && (!view_ptr || !ab_ptr)))
+        throw_type(env, WireErrorCode::invalid_native_arguments);
+    if (len == 0) return {};
+    const char *first = static_cast<const char *>(ab_ptr) + off;
+    if (view_ptr != first) throw_type(env, WireErrorCode::invalid_native_arguments);
+    return {first, len};
+}
+
+NativeHolder &unwrap_holder(napi_env env, napi_value recv) {
+    bool tagged = false;
+    const auto st = napi_check_object_type_tag(env, recv, &kEngineTag, &tagged);
+    if (st != napi_ok) {
+        bool pending = (st == napi_pending_exception);
+        if (!pending) (void)napi_is_exception_pending(env, &pending);
+        if (pending) throw PendingJs{};
+        throw_type(env, WireErrorCode::invalid_native_receiver);
+    }
+    if (!tagged) throw_type(env, WireErrorCode::invalid_native_receiver);
+    void *ptr = nullptr;
+    check_napi(env, napi_unwrap(env, recv, &ptr));
+    if (!ptr) throw_type(env, WireErrorCode::invalid_native_receiver);
+    return *static_cast<NativeHolder *>(ptr);
+}
+
+void NAPI_CDECL destroy_holder(napi_env, void *ptr, void *) noexcept {
+    delete static_cast<NativeHolder *>(ptr);
+}
+
+napi_value NAPI_CDECL js_construct(napi_env env, napi_callback_info info) noexcept {
+    return guard_napi(env, [&] {
+        const Args args(env, info);
+        napi_value nt = nullptr;
+        check_napi(env, napi_get_new_target(env, info, &nt));
+        if (!nt) throw_type(env, WireErrorCode::invalid_native_arguments);
+        auto holder = std::make_unique<NativeHolder>();
+        holder->doc.parse(read_bytes(env, args));
+        holder->session = Session::create(holder->doc.root());
+        check_napi(env, napi_type_tag_object(env, args.recv, &kEngineTag));
+        check_napi(env, napi_wrap(env, args.recv, holder.get(), destroy_holder, nullptr, nullptr));
+        (void)holder.release();
+        return args.recv;
+    });
+}
+
+napi_value NAPI_CDECL js_command(napi_env env, napi_callback_info info) noexcept {
+    return guard_napi(env, [&] {
+        const Args args(env, info);
+        auto &h = unwrap_holder(env, args.recv);
+        auto &s = h.require();
+        h.doc.parse(read_bytes(env, args));
+        const auto root = h.doc.root();
+        const auto m = root.find("measure");
+        const bool measure = m && m->is_bool() && m->as_bool();
+        std::optional<double> core_ms;
+        if (measure) {
+            const auto t0 = std::chrono::steady_clock::now();
+            s.execute_command(root);
+            core_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        } else {
+            s.execute_command(root);
         }
-        if (status != napi_ok || !tagged)
-            reject_type(env, FailureWireCode::invalid_native_receiver);
-        void *owned = nullptr;
-        require_status(env, napi_unwrap(env, receiver, &owned));
-        if (!owned)
-            reject_type(env, FailureWireCode::invalid_native_receiver);
-        return *static_cast<NativeSession *>(owned);
-    }
+        h.writer.clear();
+        s.write_command_reply(h.writer, core_ms);
+        return copy_out(env, h.writer);
+    });
+}
 
-    napi_value copy_reply(napi_env env, WireBytes &output) {
-        const auto view = output.view();
-        void *destination = nullptr;
-        napi_value backing = nullptr, result = nullptr;
-        require_status(env, napi_create_arraybuffer(env, view.size(), &destination, &backing));
-        if (!view.empty())
-            std::memcpy(destination, view.data(), view.size());
-        require_status(
+napi_value NAPI_CDECL js_snapshot(napi_env env, napi_callback_info info) noexcept {
+    return guard_napi(env, [&] {
+        const Args args(env, info);
+        auto &h = unwrap_holder(env, args.recv);
+        h.writer.clear();
+        h.require().write_snapshot(h.writer, true);
+        return copy_out(env, h.writer);
+    });
+}
+
+napi_value NAPI_CDECL js_query(napi_env env, napi_callback_info info) noexcept {
+    return guard_napi(env, [&] {
+        const Args args(env, info);
+        auto &h = unwrap_holder(env, args.recv);
+        auto &s = h.require();
+        h.doc.parse(read_bytes(env, args));
+        h.writer.clear();
+        s.handle_query(h.doc.root(), h.writer);
+        return copy_out(env, h.writer);
+    });
+}
+
+napi_value NAPI_CDECL js_control(napi_env env, napi_callback_info info) noexcept {
+    return guard_napi(env, [&] {
+        const Args args(env, info);
+        auto &h = unwrap_holder(env, args.recv);
+        auto &s = h.require();
+        h.doc.parse(read_bytes(env, args));
+        h.writer.clear();
+        s.handle_control(h.doc.root(), h.writer);
+        return copy_out(env, h.writer);
+    });
+}
+
+napi_value NAPI_CDECL js_free(napi_env env, napi_callback_info info) noexcept {
+    return guard_napi(env, [&] {
+        const Args args(env, info);
+        auto &h = unwrap_holder(env, args.recv);
+        h.session.reset();
+        h.doc = {};
+        h.writer.release();
+        napi_value undef = nullptr;
+        check_napi(env, napi_get_undefined(env, &undef));
+        return undef;
+    });
+}
+
+napi_value NAPI_CDECL js_inspect_world(napi_env env, napi_callback_info info) noexcept {
+    return guard_napi(env, [&] {
+        const Args args(env, info);
+        auto &h = unwrap_holder(env, args.recv);
+        h.writer.clear();
+        h.require().write_world_inspection(h.writer);
+        return copy_out(env, h.writer);
+    });
+}
+
+napi_value init_addon(napi_env env, napi_value exports) noexcept {
+    return guard_napi(env, [&] {
+        constexpr std::array<napi_property_descriptor, 6> methods{{
+            {"command", nullptr, js_command, nullptr, nullptr, nullptr, napi_default_method, nullptr},
+            {"query", nullptr, js_query, nullptr, nullptr, nullptr, napi_default_method, nullptr},
+            {"control", nullptr, js_control, nullptr, nullptr, nullptr, napi_default_method, nullptr},
+            {"snapshot", nullptr, js_snapshot, nullptr, nullptr, nullptr, napi_default_method, nullptr},
+            {"free", nullptr, js_free, nullptr, nullptr, nullptr, napi_default_method, nullptr},
+            {"inspectWorld", nullptr, js_inspect_world, nullptr, nullptr, nullptr, napi_default_method, nullptr},
+        }};
+        napi_value ctor = nullptr;
+        check_napi(
             env,
-            napi_create_typedarray(env, napi_uint8_array, view.size(), backing, 0, &result)
+            napi_define_class(env, "NativeEngine", NAPI_AUTO_LENGTH, js_construct, nullptr, methods.size(), methods.data(), &ctor)
         );
-        return result;
-    }
+        check_napi(env, napi_set_named_property(env, exports, "NativeEngine", ctor));
+        napi_value fmt = nullptr;
+        check_napi(env, napi_create_string_utf8(env, "serakki-binary-2", NAPI_AUTO_LENGTH, &fmt));
+        check_napi(env, napi_set_named_property(env, exports, "wireFormat", fmt));
+        return exports;
+    });
+}
 
-    void NAPI_CDECL destroy_session(napi_env, void *owned, void *) noexcept {
-        delete static_cast<NativeSession *>(owned);
-    }
-
-    napi_value NAPI_CDECL construct(napi_env env, napi_callback_info info) noexcept {
-        return protect(env, [&] {
-            const Arguments arguments(env, info);
-            napi_value target = nullptr;
-            require_status(env, napi_get_new_target(env, info, &target));
-            if (!target)
-                reject_type(env, FailureWireCode::invalid_native_arguments);
-            const WireInput input(input_bytes(env, arguments));
-            auto owned = std::make_unique<NativeSession>();
-            owned->engine = Engine::create(input.root());
-            require_status(env, napi_type_tag_object(env, arguments.receiver, &native_tag));
-            require_status(
-                env,
-                napi_wrap(env, arguments.receiver, owned.get(), destroy_session, nullptr, nullptr)
-            );
-            [[maybe_unused]] auto *const attached = owned.release();
-            return arguments.receiver;
-        });
-    }
-
-    napi_value NAPI_CDECL command(napi_env env, napi_callback_info info) noexcept {
-        return protect(env, [&] {
-            const Arguments arguments(env, info);
-            const WireInput input(input_bytes(env, arguments));
-            const auto request = input.root();
-            auto &native = session(env, arguments.receiver);
-            auto &engine = native.require_engine();
-            const auto flag = request.find("measure");
-            const bool measure = flag && flag->is_boolean() && flag->boolean();
-            std::optional<double> core_ms;
-            if (measure) {
-                const auto started = std::chrono::steady_clock::now();
-                engine.execute(request);
-                core_ms = std::chrono::duration<double, std::milli>(
-                              std::chrono::steady_clock::now() - started
-                )
-                              .count();
-            } else {
-                engine.execute(request);
-            }
-            native.bytes.clear();
-            engine.append_binary_response(native.binary, core_ms);
-            return copy_reply(env, native.bytes);
-        });
-    }
-
-    napi_value NAPI_CDECL snapshot(napi_env env, napi_callback_info info) noexcept {
-        return protect(env, [&] {
-            const Arguments arguments(env, info);
-            auto &native = session(env, arguments.receiver);
-            const auto &engine = native.require_engine();
-            native.bytes.clear();
-            engine.append_snapshot(native.binary);
-            return copy_reply(env, native.bytes);
-        });
-    }
-
-    napi_value NAPI_CDECL query(napi_env env, napi_callback_info info) noexcept {
-        return protect(env, [&] {
-            const Arguments arguments(env, info);
-            const WireInput input(input_bytes(env, arguments));
-            const auto request = input.root();
-            auto &native = session(env, arguments.receiver);
-            native.bytes.clear();
-            native.require_engine().append_query(request, native.binary);
-            return copy_reply(env, native.bytes);
-        });
-    }
-
-    napi_value NAPI_CDECL control(napi_env env, napi_callback_info info) noexcept {
-        return protect(env, [&] {
-            const Arguments arguments(env, info);
-            const WireInput input(input_bytes(env, arguments));
-            const auto request = input.root();
-            auto &native = session(env, arguments.receiver);
-            native.bytes.clear();
-            native.require_engine().append_control(request, native.binary);
-            return copy_reply(env, native.bytes);
-        });
-    }
-
-    napi_value NAPI_CDECL free_session(napi_env env, napi_callback_info info) noexcept {
-        return protect(env, [&] {
-            const Arguments arguments(env, info);
-            auto &native = session(env, arguments.receiver);
-            native.engine.reset();
-            native.bytes.release();
-            napi_value result = nullptr;
-            require_status(env, napi_get_undefined(env, &result));
-            return result;
-        });
-    }
-
-    napi_value NAPI_CDECL inspect_world(napi_env env, napi_callback_info info) noexcept {
-        return protect(env, [&] {
-            const Arguments arguments(env, info);
-            auto &native = session(env, arguments.receiver);
-            native.bytes.clear();
-            native.require_engine().append_world_inspection(native.binary);
-            return copy_reply(env, native.bytes);
-        });
-    }
-
-    napi_value register_addon(napi_env env, napi_value exports) noexcept {
-        return protect(env, [&] {
-            constexpr std::array<napi_property_descriptor, 6> methods{{
-                {"command",
-                 nullptr,
-                 command,
-                 nullptr,
-                 nullptr,
-                 nullptr,
-                 napi_default_method,
-                 nullptr},
-                {"query", nullptr, query, nullptr, nullptr, nullptr, napi_default_method, nullptr},
-                {"control",
-                 nullptr,
-                 control,
-                 nullptr,
-                 nullptr,
-                 nullptr,
-                 napi_default_method,
-                 nullptr},
-                {"snapshot",
-                 nullptr,
-                 snapshot,
-                 nullptr,
-                 nullptr,
-                 nullptr,
-                 napi_default_method,
-                 nullptr},
-                {"free",
-                 nullptr,
-                 free_session,
-                 nullptr,
-                 nullptr,
-                 nullptr,
-                 napi_default_method,
-                 nullptr},
-                {"inspectWorld",
-                 nullptr,
-                 inspect_world,
-                 nullptr,
-                 nullptr,
-                 nullptr,
-                 napi_default_method,
-                 nullptr},
-            }};
-            napi_value constructor = nullptr;
-            require_status(
-                env,
-                napi_define_class(
-                    env,
-                    "NativeEngine",
-                    NAPI_AUTO_LENGTH,
-                    construct,
-                    nullptr,
-                    methods.size(),
-                    methods.data(),
-                    &constructor
-                )
-            );
-            require_status(env, napi_set_named_property(env, exports, "NativeEngine", constructor));
-            napi_value format = nullptr;
-            require_status(
-                env,
-                napi_create_string_utf8(env, "serakki-binary-2", NAPI_AUTO_LENGTH, &format)
-            );
-            require_status(env, napi_set_named_property(env, exports, "wireFormat", format));
-            return exports;
-        });
-    }
 } // namespace
 
-NAPI_MODULE(serakki_engine, register_addon)
+NAPI_MODULE(serakki_engine, init_addon)

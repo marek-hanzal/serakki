@@ -20,14 +20,14 @@ Example to trace: `space-reset` (receipt, reference) or `counter-transfer` (plan
 4. `@game/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, only if the Outcome names a UID.
 5. `@studio/src/game-config/fn/optimizeGameConfigFn.ts`, `@studio/src/outcome/fn/optimizeOutcomeTableFn.ts` — normally untouched (they rearrange leaves generically); change only if the new type merges or simplifies.
 6. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — normally untouched: Outcomes cross inside `production.lines` / `interactions` unchanged. Strip here only presentation-only fields.
-7. `@engine/src/catalog/schema/outcome_program.hpp` — new `*Effect` struct and `EffectValue` variant member.
-8. `@engine/src/catalog/service/catalog.cpp` — `effect()` lowering branch on the tag (wire decode is generic `WireValue`); reference resolution in the post-lowering `std::visit` over `output.effects_`.
-9. `@engine/src/outcome/schema/selected_plan.hpp` — `Selected*` step, only if planning produces a distinct selection.
-10. `@engine/src/outcome/service/outcome_planner.cpp` — planning, admission and the effect visit.
-11. `@engine/src/outcome/service/outcome_executor.cpp` — World mutation inside the transaction; append receipts. World writers in `@engine/src/world/service/world.hpp` / `construction.cpp` if new.
+7. `@engine/src/config/config_types.hpp` — compiled Outcome instruction.
+8. `@engine/src/config/program_compiler.cpp` — lower the authored tag and resolve operand references at their admission boundary.
+9. `@engine/src/outcome/outcome_types.hpp` — `Selected*` step when planning produces a distinct selection.
+10. `@engine/src/outcome/planner.cpp` — select and admit the step.
+11. `@engine/src/outcome/executor.cpp` — apply the step through [World writers](../domains/engine.md#ownership) and record receipts.
 12. Receipt/event — only if the result is observable: follow recipe 3.
 13. Persisted state — only if the Outcome adds canonical World data: follow recipe 5.
-14. `@engine/test/outcomes.cpp`, `@engine/test/outcome_application.cpp` — native proof; `@game/test/outcome/fx/<Name>Outcome.test.ts` only for a distinct boundary risk.
+14. Prove the behavior at its owner in `@engine/test/` or `@game/test/outcome/`.
 15. Studio projection: `@studio/src/outcome/type/OutcomeProjection.ts`, `@studio/src/outcome/fn/projectAuthoredOutcomeFn.ts`, `@studio/src/outcome/ui/Outcomes.tsx`.
 16. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (type label in the panel title), `readOutcomeAddOptionsFn.tsx` (plus-menu label + default), `OutcomeFields.tsx` (field form; a non-trivial form lives in its own `<Kind>OutcomeFields.tsx`), `OutcomeOption.tsx`, `ProductionLineOption.tsx` (summaries), `@studio/src/production-authoring/fn/readOutcomePresentationFn.ts`. Follow [studio-control.md](../domains/studio-control.md).
 17. `docs/mcp/gameplay-outcomes.md` — `Hint:` keyword line and the Outcome table row.
@@ -43,10 +43,10 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 2. `@game/src/rule/schema/RuleSchema.ts` — new union member extended with the shared `fields` (`not`, `hint`); a large schema gets its own file beside `PatternRuleSchema.ts` or in its owning domain (`@game/src/counter/schema/CounterRuleSchema.ts`).
 3. `@game/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, if the Rule names a UID.
 4. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — `readRuleFn` passes Rules through; change only for presentation-only fields.
-5. `@engine/src/catalog/schema/condition_program.hpp` — `ConditionCode` value, operand struct, `ConditionOperand` variant member.
-6. `@engine/src/catalog/service/catalog.cpp` — Rule lowering branch (beside `kind == "in-space"`): code, `spatial` flag, operand, fault for missing references; then the reference-resolution visit.
-7. `@engine/src/condition/service/conditions.cpp` — evaluation `case ConditionCode::…` and failure witness (`reject(...)` details).
-8. `@engine/test/conditions.cpp` — native proof.
+5. `@engine/src/config/config_types.hpp` — compiled Condition opcode and operand.
+6. `@engine/src/config/program_compiler.cpp` — Rule lowering in `compile_condition` and deferred faults for operands admitted at run time.
+7. `@engine/src/condition/condition_eval.cpp` — evaluation and deciding witness.
+8. Prove the Rule in the affected native or Game Condition tests.
 9. `@studio/src/condition/fn/optimizeConditionsFn.ts` — only if the Rule simplifies or merges.
 10. `@studio/src/rule/constant/RuleTypeOptions.ts` — type option (icon, short description); `@studio/src/rule/ui/readRuleAddOptionsFn.tsx` — default value; `@studio/src/rule/ui/RulePredicateFields.tsx` — fields; `@studio/src/rule/ui/readRuleSentenceFn.tsx` — summary text.
 11. Studio references, if the Rule names a definition: `@studio/src/condition/fn/readConditionItemUidsFn.ts` (Items), `@studio/src/item-authoring/fn/readCapabilityRelatedTermsFn.ts` (search terms). Deletion blockers derive from step 3.
@@ -55,17 +55,17 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 
 ## 3. New committed event / receipt
 
-Example to trace: `ResetRecord` → `EventTag::space_reset` → `space:reset`. Boundary map: [engine-worker.md](../domains/engine-worker.md#changing-this-island).
+Example to trace: `ResetReceipt` → `EventTag::space_reset` → `space:reset`. Boundary map: [engine-worker.md](../domains/engine-worker.md#changing-this-island).
 
-1. `@engine/src/receipt/schema/receipt.hpp` — new `*Record` struct and `Receipt` variant member.
-2. Writer — `receipts.append<…Record>(…)` where the fact commits: `@engine/src/outcome/service/outcome_executor.cpp`, `@engine/src/session/service/engine.cpp` or `@engine/src/receipt/service/retirement.cpp`.
-3. `@engine/src/session/service/project_receipts.cpp` — publication filter; the default branch publishes, add a branch only if the record can be superseded within the command.
-4. `@engine/src/wire/schema/skb2.hpp` — `EventTag` value; `@engine/src/wire/service/binary_reply.cpp` — encoding branch.
+1. `@engine/src/world/receipts.hpp` — receipt struct and variant member.
+2. Record the provisional fact at its writer, such as `@engine/src/outcome/executor.cpp` for an Outcome.
+3. `@engine/src/session/session.cpp` — publish surviving facts in `project_receipts`.
+4. Assign the event tag in `@engine/src/protocol/skb2.hpp` and encode it in `@engine/src/protocol/world_writer.cpp`.
 5. `@game/src/engine-worker/constant/Skb2.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.
 6. `@game/src/game-event/schema/GameEventEnumSchema.ts` and `@game/src/game-event/schema/GameEventSchema.ts` — event name and variant (parsed in `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts`).
-7. SFX, only if assignable: `@game/src/sfx-event/schema/SfxEventEnumSchema.ts` (remove from the exclusion list), `@engine/src/session/service/presentation.hpp` (`Sound`), `@engine/src/session/service/presentation.cpp` (cue and `sound_name`), `@studio/src/sfx-authoring/constant/SfxEventPresentation.ts` (label); content C2 because `SfxSchema` changes. Contract: [presentation.md](../game/presentation.md#sfx).
-8. Board visuals, only if visible: `@engine/src/session/service/presentation.cpp` fact push → `@game/src/game-view/schema/GameViewSchema.ts` → `@game/src/game-scene/ui/useBoardSurfaceController.ts`.
-9. Proof: `@engine/test/receipts.cpp`; codec `@game/test/engine-worker/fn/engineMessageCodec.test.ts`.
+7. For an assignable sound, update `@game/src/sfx-event/schema/SfxEventEnumSchema.ts`, the cue in `@engine/src/session/presentation.cpp`, the label in `@studio/src/sfx-authoring/constant/SfxEventPresentation.ts` and content C2. See the [SFX contract](../game/presentation.md#sfx).
+8. For a Board visual, trace `@engine/src/session/presentation.cpp` → `@game/src/game-view/schema/GameViewSchema.ts` → `@game/src/game-scene/ui/useBoardSurfaceController.ts`.
+9. Prove publication through the affected engine scenario. When encoding changes, prove the codec boundary in `@game/test/engine-worker/fn/engineMessageCodec.test.ts`.
 10. Validate: `mise -C @engine run test`, `mise -C @game run test -- test/engine-worker`, module `check`s.
 
 ## 4. New Game Worker protocol operation
@@ -76,17 +76,17 @@ Steps live in [game-worker.md](../domains/game-worker.md#changing-this-island) (
 2. `@game/src/game-worker/fx/createGameWorkerServerFx.ts`
 3. `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts`
 4. `@game/src/game-worker/fx/createGameWorkerClientFx.ts`
-5. Engine op only: `@engine/src/wire/schema/skb2.hpp` + `@game/src/engine-worker/constant/Skb2.ts` (disjoint `op` code), `@game/src/engine-worker/fn/encodeEngineMessageFn.ts`, `@engine/src/session/service/engine.cpp` (dispatch `switch`).
+5. For an engine op, mirror its code in `@engine/src/protocol/skb2.hpp` and `@game/src/engine-worker/constant/Skb2.ts`. Update `@game/src/engine-worker/fn/encodeEngineMessageFn.ts` and the dispatch in `@engine/src/session/session_commands.cpp` or `session_queries.cpp`.
 6. Add the row to the operations table in `docs/domains/game-worker.md`.
 7. Validate: `mise -C @engine run test` (engine op), `mise -C @game run test -- test/game-worker test/engine-worker`, `mise -C @web run test -- test/engine-worker` (WASM host), module `check`s.
 
 ## 5. New persisted World field
 
-Engine-side steps: [engine.md](../domains/engine.md#adding-persisted-world-state) (world.hpp → world image/import/admission → wire → `Skb2.ts`/`decodeEngineMessageFn.ts`/`StateSchema.ts`/`CheckpointSchema.ts` → `@engine/test/import.cpp`). Also:
+Use these owners alongside the [persisted World state map](../domains/engine.md#adding-persisted-world-state).
 
 1. `@game/src/game-persistence/schema/StateItemSchema.ts` — when the field is per Item rather than per World.
-2. `@engine/src/world/service/world_inspector.cpp` — only if `studio.inspectState` should show it.
-3. GameView — only if visible: `@engine/src/game_view/service/game_view.cpp` → `@game/src/game-view/schema/GameViewSchema.ts`.
+2. Inspection only if needed in `Session::write_world_inspection` in `@engine/src/session/session_queries.cpp`.
+3. For a visible value, update the [C++ projection owner](../domains/engine.md#ownership) and `@game/src/game-view/schema/GameViewSchema.ts`.
 4. Save fixtures: State literals in Game tests (`grep -rl "currentSpace:" @game/test`, e.g. `@game/test/game-persistence/fx/SerakkiSaveCodec.test.ts`, `@game/test/game-persistence/fx/fromStateFx.test.ts`). No migration ([version.md](version.md)).
 5. Validate: `mise -C @engine run test` + `test-sanitize`, `mise -C @game run test -- test/game-persistence test/engine-worker`, module `check`s.
 
@@ -104,7 +104,7 @@ Example to trace: Simple mode (`simpleMode`). Preferences are host state, never 
 8. Live change: `@game/src/installed-game/fx/bindInstalledGamePreferencesFx.ts` — subscribe and compare the new field.
 9. Protocol: `@game/src/game-worker/schema/GameWorkerProtocolSchema.ts` — `openSchema.shape.preferences` (reused by `session.preferences`); `@game/src/game-worker/fx/createGameWorkerServerFx.ts` if the server reads it.
 10. `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts` — forwards `open.preferences` to engine create and the `session.preferences` command; usually unchanged.
-11. `@engine/src/session/service/engine.cpp` — both `keys(...)` checks (`Engine::create` and the `session_preferences` command) plus the field in `@engine/src/session/service/engine.hpp` (candidate + committed pair).
+11. Admit the preference in `Session::create` in `@engine/src/session/session.cpp` and the `session_preferences` command in `session_commands.cpp`. The candidate and committed fields live in `session.hpp`.
 12. Every other session creator must supply the field: `@game/src/game-onboarding/fx/createTutorialGameFx.ts`, `@game/src/game-config-validation/fx/validateStartStateFx.ts`, `@studio/src/studio-board/fx/createStudioBoardGameFx.ts`, `@web/src/demo-game/fx/createDemoGameFx.ts`, `@web/src/board-demo/fx/createDemoBoardFx.ts`, and test support `createEngineFixtureFx.ts` in `@game/test/engine-worker/support/`, `@studio/test/engine-worker/support/`, `@web/test/engine-worker/support/`.
 13. Validate: `mise -C @engine run test`, `mise -C @game run check`, `mise -C @studio run check`, `mise -C @web run check`.
 
@@ -136,14 +136,13 @@ Owners and invariants: [authoring-mcp.md](../domains/authoring-mcp.md).
 
 ## 9. New per-step behavior
 
-1. Add the phase to `StepPhase` in [`world.hpp`](../../@engine/src/world/service/world.hpp) at its place in the step order.
-2. Run it from `Simulation::advance` in [`simulation.hpp`](../../@engine/src/simulation/service/simulation.hpp) / `simulation.cpp`, keeping the documented phase order and fixed 100 ms step.
+1. Use the phase writers in [World](../../@engine/src/world/world.hpp).
+2. Run the phase from [`Simulation::advance`](../../@engine/src/simulation/simulation.cpp) in fixed-step order.
 3. Document the new order in [game.md "Step phases"](../game/game.md#step-phases) (cross-owner gameplay order).
-4. Add a native proof in [`@engine/test/simulation.cpp`](../../@engine/test/simulation.cpp); then the closing steps C1–C3 if authored config changes.
+4. Prove the changed phase at its owner and run content C1–C3 if authored config changes.
 
 ## Uncertain owners
 
-- `@engine/src/game_view/service/game_view.cpp`: no current Outcome or Rule is projected there by type; the exact hook for a visible persisted field is inferred, not traced.
 - `benchmark/engine-template.json`: may need updating when authored config shape changes; ownership of that update is not stated.
 - Recipe 6 cheats differ: `CheatAvailabilityAtom` plus a separate `cheats` StateSchema record; trace them separately.
 - Studio Space and Atmosphere editors (`@studio/src/space-authoring`, `@studio/src/atmosphere-authoring`) were not traced for recipe 7; they follow the same form rules but their draft/validation owners differ.
