@@ -12,7 +12,6 @@ export interface LocalBackend {
 	readonly projectBackend: ProjectBackend;
 	readonly mcpBackend: StudioMcpBackend;
 	readonly commandBridge: createStudioCommandBridgeFx.Output;
-	readonly mcpFetchFn: (request: Request) => Response | Promise<Response>;
 	readonly releaseClientFn: (clientId: string) => Promise<void>;
 	readonly runPromiseFn: <A, E>(
 		operation: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>,

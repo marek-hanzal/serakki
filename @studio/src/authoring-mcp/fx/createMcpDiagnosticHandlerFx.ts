@@ -1,4 +1,4 @@
-// long-file: 269 lines; one MCP wire diagnostic observer: bounded request/response capture, argument redaction and outcome summary shape the same per-call record.
+// long-file: 274 lines; one MCP wire diagnostic observer: bounded request/response capture, argument redaction and outcome summary shape the same per-call record.
 import type { McpHttpHandler, McpHandlerRequestOptions } from "@modelcontextprotocol/server";
 import { Clock, Effect } from "effect";
 
@@ -204,7 +204,12 @@ export const createMcpDiagnosticHandlerFx = Effect.fn("createMcpDiagnosticHandle
 			await handler.close();
 		},
 		fetch: async (request: Request, options?: McpHandlerRequestOptions) => {
-			if (request.method !== "POST") return handler.fetch(request, options);
+			// A declared body above the capture cap is never observed, so the SDK's declared-length refusal comes first.
+			if (
+				request.method !== "POST" ||
+				Number(request.headers.get("content-length")) > MAX_CAPTURE_BYTES
+			)
+				return handler.fetch(request, options);
 			const observationSignal = AbortSignal.any([
 				lifetime.signal,
 				request.signal,

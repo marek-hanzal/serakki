@@ -1,72 +1,48 @@
-// long-file: 438 lines; one MCP listener route owner: status, bounded SDK transport and Board screenshot publication.
+// long-file: 370 lines; one MCP listener owner: readiness, status, SDK transport, Artwork image route and the Board screenshot publication store with its route.
 import { readArtworkImagePathFn } from "~studio/authoring-mcp/fn/readArtworkImagePathFn";
-import type { StudioMcpProjectExecution } from "~studio/authoring-mcp/type/StudioMcpProjectExecution";
+import type { StudioMcpHost } from "~studio/authoring-mcp/type/StudioMcpHost";
 import type { StudioMcpRunPromiseFn } from "~studio/authoring-mcp/type/StudioMcpRunPromiseFn";
 import { createMcpDiagnosticHandlerFx } from "~studio/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { readArtworkPreviewFx } from "~studio/authoring-mcp/fx/readArtworkPreviewFx";
 import { readArtworkAtlasFx } from "~studio/authoring-mcp/fx/readArtworkAtlasFx";
 import { createArtworkImageRouteFx } from "~studio/authoring-mcp/fx/createArtworkImageRouteFx";
-import type { IncomingMessage, RequestListener, ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
-import { toNodeHandler } from "srvx/node";
-import { BodyTooLargeError, createBodyTooLargeError } from "srvx/body-limit";
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { McpInputLimits } from "~studio/authoring-mcp/constant/McpInputLimits";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 
-import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import type { createMcpEvidenceFx } from "~studio/authoring-mcp/fx/createMcpEvidenceFx";
 import { createServerFx } from "~studio/authoring-mcp/fx/createServerFx";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 
-type NodeMcpHandler = (request: IncomingMessage, response: ServerResponse) => void;
-
-interface McpHttpHandlerOwnership {
-	readonly startFx: Effect.Effect<void, unknown, never>;
-	readonly isReadyFn: () => boolean;
-	readonly handleRequestFn: (request: IncomingMessage, response: ServerResponse) => boolean;
-	readonly clearBoardScreenshotsFn: () => void;
-	readonly closeFx: Effect.Effect<void, unknown, never>;
-	readonly closeSyncFn: () => void;
-}
-
 export namespace createMcpHttpHandlerFx {
-	export interface Props extends StudioMcpProjectExecution {
-		readonly writeMcpLogFx?: (
-			record: createMcpDiagnosticHandlerFx.Record,
-		) => Effect.Effect<void, unknown, never>;
-		readonly studio: StudioProjectServiceOwnership;
-		readonly notifyProjectChangedFn: (projectId: string) => void;
+	export interface Props extends StudioMcpHost {
 		readonly readProjectContextFn: () => string | undefined;
 		readonly readProjectContextEpochFn: () => number;
 		readonly registerBuildEvidenceFx: createMcpEvidenceFx.Output["registerFx"];
-
 		readonly runPromiseFn: StudioMcpRunPromiseFn;
 	}
 }
 
-const writeNotFoundFn = (response: ServerResponse) => {
-	response.writeHead(404, {
-		"content-type": "text/plain; charset=utf-8",
+const textResponseFn = (status: number, text: string) =>
+	new Response(text, {
+		status,
+		headers: {
+			"content-type": "text/plain; charset=utf-8",
+		},
 	});
-	response.end("Not found");
-};
 
-const writeJsonFn = (response: ServerResponse, status: number, body: unknown) => {
-	response.writeHead(status, {
-		"content-type": "application/json; charset=utf-8",
-		"cache-control": "no-store",
-	});
-	response.end(JSON.stringify(body));
-};
+const notFoundResponseFn = () => textResponseFn(404, "Not found");
 
-const writeBadRequestFn = (response: ServerResponse) => {
-	response.writeHead(400, {
-		"content-type": "text/plain; charset=utf-8",
+const jsonResponseFn = (status: number, body: unknown) =>
+	new Response(JSON.stringify(body), {
+		status,
+		headers: {
+			"content-type": "application/json; charset=utf-8",
+			"cache-control": "no-store",
+		},
 	});
-	response.end("Bad request");
-};
 
 const boardScreenshotPath = /^\/api\/board\/screenshots\/([A-Za-z0-9_-]{32})\.png$/u;
 const maxStoredBoardScreenshots = 8;
@@ -82,16 +58,17 @@ const pngSignature = Buffer.from([
 	10,
 ]);
 
-const writePngFn = (response: ServerResponse, bytes: Buffer) => {
-	response.writeHead(200, {
-		"content-type": "image/png",
-		"content-length": bytes.byteLength,
-		"cache-control": "private, no-store",
-		"referrer-policy": "no-referrer",
-		"x-content-type-options": "nosniff",
+const pngResponseFn = (bytes: Buffer) =>
+	new Response(new Uint8Array(bytes), {
+		status: 200,
+		headers: {
+			"content-type": "image/png",
+			"content-length": String(bytes.byteLength),
+			"cache-control": "private, no-store",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+		},
 	});
-	response.end(bytes);
-};
 
 type McpRoute = "mcp" | "artwork" | "board-screenshot";
 
@@ -103,9 +80,9 @@ const readMcpRouteFn = (pathname: string): McpRoute | undefined => {
 };
 
 /**
- * Owns MCP request routing on the application's existing HTTP listener. The complete bounded
- * body is admitted before diagnostics or SDK parsing; declared and chunked overflow both return
- * HTTP 413 in the JSON-RPC error envelope. Adapter failures return a private JSON-RPC 500.
+ * Owns MCP request routing on the application's existing HTTP listener. The SDK bounds the
+ * request body (HTTP 413 in the JSON-RPC error envelope); transport failures return a private
+ * JSON-RPC 500.
  */
 export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(function* ({
 	writeMcpLogFx,
@@ -120,9 +97,13 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 }: createMcpHttpHandlerFx.Props) {
 	const image = yield* EngineImage;
 	let mcpHandler: McpHttpHandler | undefined;
-	let nodeHandlerFn: NodeMcpHandler | undefined;
-	let artworkImageHandlerFn: NodeMcpHandler | undefined;
-	let boardScreenshotHandlerFn: NodeMcpHandler | undefined;
+	let started:
+		| {
+				readonly mcpFn: (request: Request) => Promise<Response>;
+				readonly artworkFn: (request: Request) => Response | Promise<Response>;
+				readonly boardScreenshotFn: (request: Request) => Response;
+		  }
+		| undefined;
 	const boardScreenshots = new Map<
 		string,
 		{
@@ -160,7 +141,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				message: "Studio project storage is unavailable.",
 				action: "Check application diagnostics and restore Studio storage, then restart Studio.",
 			};
-		if (nodeHandlerFn !== undefined)
+		if (started !== undefined)
 			return {
 				status: "ready",
 				code: "MCP_READY",
@@ -179,9 +160,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		try: async () => {
 			const currentHandler = mcpHandler;
 			mcpHandler = undefined;
-			nodeHandlerFn = undefined;
-			artworkImageHandlerFn = undefined;
-			boardScreenshotHandlerFn = undefined;
+			started = undefined;
 			boardScreenshots.clear();
 			await (currentHandler?.close() ?? Promise.resolve());
 		},
@@ -244,181 +223,136 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 						readProjectContextFn,
 						runPromiseFn,
 					});
-		const srvxNodeHandlerFn = toNodeHandler(
-			async (request) => {
-				try {
-					const signal = request.signal;
-					const hasBody = request.method !== "GET" && request.method !== "HEAD";
-					if (
-						hasBody &&
-						Number(request.headers.get("content-length")) >
-							McpInputLimits.requestBodyBytes
-					)
-						throw createBodyTooLargeError(McpInputLimits.requestBodyBytes);
-					// Settle the bounded body before SDK/diagnostic reads so chunked overflow stays a 413.
-					const body = hasBody ? await request.text() : undefined;
-					return await observedHandler.fetch(
-						new Request(request.url, {
-							method: request.method,
-							headers: request.headers,
-							signal,
-							body: body === "" ? undefined : body,
-						}),
-					);
-				} catch (error) {
-					const oversized = error instanceof BodyTooLargeError;
-					if (!oversized) console.error("Serakki Studio MCP request failed.", error);
-					return Response.json(
-						{
-							jsonrpc: "2.0",
-							error: {
-								code: oversized ? -32000 : -32603,
-								message: oversized
-									? `Payload Too Large: Request body must not exceed ${McpInputLimits.requestBodyBytes} bytes`
-									: "Internal server error",
-							},
-							id: null,
-						},
-						{
-							status: oversized ? 413 : 500,
-							headers: oversized
-								? {
-										connection: "close",
-									}
-								: undefined,
-						},
-					);
-				}
-			},
-			{
-				maxRequestBodySize: McpInputLimits.requestBodyBytes,
-			},
-		);
-		// biome-ignore lint/nursery/noUnsafeTypeAssertion: srvx declares an HTTP1/HTTP2 intersection; this listener supplies only node:http requests.
-		const mcpNodeHandlerFn = srvxNodeHandlerFn as RequestListener;
-		const boundNodeHandlerFn: NodeMcpHandler = (request, response) => {
-			// The Node/Fetch bridge can close the response while the SDK awaits a tool.
-			// Own the adapter promise until the exchange settles.
-			void Promise.resolve()
-				.then(() => mcpNodeHandlerFn(request, response))
-				.catch((error) => {
-					if (response.destroyed) return;
-					console.error("Serakki Studio MCP response failed.", error);
-					response.destroy();
-				});
-		};
 		const readArtworkImageFn = yield* createArtworkImageRouteFx({
 			repository: studio.repository,
 			readProjectContextFn,
 			runPromiseFn,
 		});
-		const boundArtworkImageHandlerFn: NodeMcpHandler = (request, response) =>
-			match(readArtworkImageFn(request))
-				.with(
-					{
-						kind: "bad-request",
-					},
-					() => writeBadRequestFn(response),
-				)
-				.with(
-					{
-						kind: "not-found",
-					},
-					() => writeNotFoundFn(response),
-				)
-				.with(
-					{
-						kind: "busy",
-					},
-					() => {
-						response.writeHead(429, {
-							"retry-after": "1",
-						});
-						response.end();
-					},
-				)
-				.with(
-					{
-						kind: "rendering",
-						bytes: P.select(),
-					},
-					(bytes) => {
-						void bytes
-							.then((png) =>
-								png === undefined
-									? writeNotFoundFn(response)
-									: writePngFn(response, png),
-							)
-							.catch(() => {
-								if (response.headersSent) response.destroy();
-								else writeNotFoundFn(response);
-							});
-					},
-				)
-				.exhaustive();
-		const boundBoardScreenshotHandlerFn: NodeMcpHandler = (request, response) => {
-			const match = boardScreenshotPath.exec(
-				new URL(request.url ?? "/", "http://127.0.0.1").pathname,
-			);
-			const snapshot = match === null ? undefined : boardScreenshots.get(match[1]!);
-			if (
-				request.method !== "GET" ||
-				snapshot === undefined ||
-				readProjectContextFn() !== snapshot.projectId
-			)
-				return writeNotFoundFn(response);
-			writePngFn(response, snapshot.bytes);
-		};
 		mcpHandler = observedHandler;
-		nodeHandlerFn = boundNodeHandlerFn;
-		artworkImageHandlerFn = boundArtworkImageHandlerFn;
-		boardScreenshotHandlerFn = boundBoardScreenshotHandlerFn;
+		started = {
+			mcpFn: async (request) => {
+				try {
+					const response = await observedHandler.fetch(request);
+					if (response.status !== 413) return response;
+					// The SDK refuses without reading the upload; closing the connection discards it.
+					const headers = new Headers(response.headers);
+					headers.set("connection", "close");
+					return new Response(response.body, {
+						status: response.status,
+						headers,
+					});
+				} catch (error) {
+					console.error("Serakki Studio MCP request failed.", error);
+					return Response.json(
+						{
+							jsonrpc: "2.0",
+							error: {
+								code: -32603,
+								message: "Internal server error",
+							},
+							id: null,
+						},
+						{
+							status: 500,
+						},
+					);
+				}
+			},
+			artworkFn: (request) =>
+				match(readArtworkImageFn(request))
+					.with(
+						{
+							kind: "bad-request",
+						},
+						() => textResponseFn(400, "Bad request"),
+					)
+					.with(
+						{
+							kind: "not-found",
+						},
+						notFoundResponseFn,
+					)
+					.with(
+						{
+							kind: "busy",
+						},
+						() =>
+							new Response(null, {
+								status: 429,
+								headers: {
+									"retry-after": "1",
+								},
+							}),
+					)
+					.with(
+						{
+							kind: "rendering",
+							bytes: P.select(),
+						},
+						(bytes) =>
+							bytes.then(
+								(png) =>
+									png === undefined ? notFoundResponseFn() : pngResponseFn(png),
+								notFoundResponseFn,
+							),
+					)
+					.exhaustive(),
+			boardScreenshotFn: (request) => {
+				const match = boardScreenshotPath.exec(new URL(request.url).pathname);
+				const snapshot = match === null ? undefined : boardScreenshots.get(match[1]!);
+				return request.method !== "GET" ||
+					snapshot === undefined ||
+					readProjectContextFn() !== snapshot.projectId
+					? notFoundResponseFn()
+					: pngResponseFn(snapshot.bytes);
+			},
+		};
 	});
 	return {
 		startFx,
-		isReadyFn: () => nodeHandlerFn !== undefined,
-		handleRequestFn: (request, response) => {
-			let pathname: string;
+		isReadyFn: () => started !== undefined,
+		fetchFn: (request: Request): Response | Promise<Response> => {
+			let url: URL;
 			try {
-				pathname = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
+				url = new URL(request.url, "http://127.0.0.1");
 			} catch {
-				writeBadRequestFn(response);
-				return true;
+				return textResponseFn(400, "Bad request");
 			}
 			// Status remains available before the SDK handler is initialized.
-			if (pathname === "/api/mcp/status") {
-				if (request.method !== "GET") {
-					response
-						.writeHead(405, {
-							allow: "GET",
+			if (url.pathname === "/api/mcp/status")
+				return request.method === "GET"
+					? jsonResponseFn(200, {
+							local: readLocalConnectionFn(),
+							projectOpen: readProjectContextFn() !== undefined,
 						})
-						.end();
-					return true;
-				}
-				writeJsonFn(response, 200, {
-					local: readLocalConnectionFn(),
-					projectOpen: readProjectContextFn() !== undefined,
+					: new Response(null, {
+							status: 405,
+							headers: {
+								allow: "GET",
+							},
+						});
+			const route = readMcpRouteFn(url.pathname);
+			if (route === undefined)
+				return new Response(null, {
+					status: 404,
 				});
-				return true;
+			if (started === undefined)
+				return route === "mcp"
+					? jsonResponseFn(503, {
+							...readLocalConnectionFn(),
+							statusUrl: "/api/mcp/status",
+						})
+					: notFoundResponseFn();
+			switch (route) {
+				case "mcp":
+					return started.mcpFn(request);
+				case "artwork":
+					return started.artworkFn(request);
+				case "board-screenshot":
+					return started.boardScreenshotFn(request);
+				default:
+					return route satisfies never;
 			}
-			const route = readMcpRouteFn(pathname);
-			if (route === undefined) return false;
-			const handlerFn = nodeHandlerFn;
-			if (handlerFn === undefined) {
-				if (route === "mcp")
-					writeJsonFn(response, 503, {
-						...readLocalConnectionFn(),
-						statusUrl: "/api/mcp/status",
-					});
-				else writeNotFoundFn(response);
-				return true;
-			}
-			match(route)
-				.with("mcp", () => handlerFn(request, response))
-				.with("artwork", () => artworkImageHandlerFn?.(request, response))
-				.with("board-screenshot", () => boardScreenshotHandlerFn?.(request, response))
-				.exhaustive();
-			return true;
 		},
 		clearBoardScreenshotsFn: () => boardScreenshots.clear(),
 		closeFx,
@@ -429,10 +363,8 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 					console.error("Serakki Studio MCP handler could not close.", error),
 				);
 			mcpHandler = undefined;
-			nodeHandlerFn = undefined;
-			artworkImageHandlerFn = undefined;
-			boardScreenshotHandlerFn = undefined;
+			started = undefined;
 			boardScreenshots.clear();
 		},
-	} satisfies McpHttpHandlerOwnership;
+	};
 });

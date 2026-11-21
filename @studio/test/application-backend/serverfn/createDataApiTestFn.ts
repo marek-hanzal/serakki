@@ -9,7 +9,10 @@ import { createApplicationApiTestHarnessFx } from "~test/application-backend/fx/
 import { createLocalTestApiFn } from "./createLocalTestApiFn";
 
 const ownership: createStudioMcpOwnershipFx.Output = {
-	handleRequestFn: () => false,
+	fetchFn: () =>
+		new Response(null, {
+			status: 404,
+		}),
 	captureBuildFx: (_projectId, buildFx) => buildFx,
 	readProjectContextFn: () => undefined,
 	setProjectContextFn: () => {},

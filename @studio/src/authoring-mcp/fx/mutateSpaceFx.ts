@@ -1,3 +1,4 @@
+// long-file: 446 lines; one Space mutation tool: the create, edit, cell-edit and delete changes share one project read, UID allocation, reference validation and config commit.
 import type { z } from "zod";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
@@ -18,7 +19,6 @@ import type { EditSpaceCellsInputSchema } from "~studio/authoring-mcp/schema/Edi
 import { commitProjectConfigFx } from "~studio/authoring-mcp/fx/commitProjectConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
-import { validateItemLineUidsFn } from "~studio/game-config-validation/fn/validateItemLineUidsFn";
 
 export namespace mutateSpaceFx {
 	export type Change =
@@ -398,16 +398,10 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		const provenance = {
 			itemSourceById: new Map<number, string>(),
 		};
-		const issues = [
-			...validateConfigReferencesFn({
-				config: prepared,
-				provenance,
-			}),
-			...validateItemLineUidsFn({
-				config: prepared,
-				provenance,
-			}),
-		].filter((issue) => issue.path?.[0] === "spaces" && issue.path[1] === spaceIndex);
+		const issues = validateConfigReferencesFn({
+			config: prepared,
+			provenance,
+		}).filter((issue) => issue.path?.[0] === "spaces" && issue.path[1] === spaceIndex);
 		if (issues.length > 0)
 			return yield* Effect.fail(
 				new Error(

@@ -1,4 +1,3 @@
-import type { IncomingMessage } from "node:http";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
@@ -55,13 +54,13 @@ type ArtworkImageRoute =
 			readonly url: URL;
 	  };
 
-const readArtworkImageRouteFn = (request: IncomingMessage): ArtworkImageRoute => {
-	if ((request.url?.length ?? 0) > 8192)
-		return {
-			kind: "bad-request",
-		};
+const readArtworkImageRouteFn = (request: Request): ArtworkImageRoute => {
 	try {
-		const url = new URL(request.url ?? "/", "http://127.0.0.1");
+		const url = new URL(request.url, "http://127.0.0.1");
+		if (url.pathname.length + url.search.length > 8192)
+			return {
+				kind: "bad-request",
+			};
 		if (request.method !== "GET")
 			return {
 				kind: "not-found",
@@ -122,7 +121,7 @@ export const createArtworkImageRouteFx = ({
 }: createArtworkImageRouteFx.Props) =>
 	Effect.sync(() => {
 		let activeArtworkPreviews = 0;
-		return (request: IncomingMessage): createArtworkImageRouteFx.Response => {
+		return (request: Request): createArtworkImageRouteFx.Response => {
 			const route = readArtworkImageRouteFn(request);
 			if (route.kind === "bad-request" || route.kind === "not-found") return route;
 			const projectId = readProjectContextFn();

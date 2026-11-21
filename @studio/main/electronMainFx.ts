@@ -1,10 +1,8 @@
-// long-file: 604 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
+// long-file: 594 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
 import { Effect, Exit, FiberSet, FileSystem, Path, Scope, Semaphore } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { join, resolve } from "node:path";
-import { toFetchHandler } from "srvx/node";
 import { match } from "ts-pattern";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
@@ -13,7 +11,7 @@ import { installLocalBackendFx } from "~studio/application-backend/fx/installLoc
 import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
 import type { BackendClient } from "~studio/application-backend/type/BackendClient";
 import { createFilesystemPreferencesFx } from "~studio/application-settings/fx/createFilesystemPreferencesFx";
-import { createScopedStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
+import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
@@ -363,7 +361,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
 
-	const studioMcpOwnership = yield* createScopedStudioMcpOwnershipFx({
+	const studioMcpOwnership = yield* createStudioMcpOwnershipFx({
 		boardCommandFx: commandBridge.runFx,
 		refreshProjectFx: commandBridge.refreshProjectFx,
 		writeMcpLogFx: diagnostics.writeMcpFx,
@@ -390,9 +388,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			contextClient = undefined;
 		}
 	};
-	const mcpFetchFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
-		if (!studioMcpOwnership.handleRequestFn(request, response)) response.writeHead(404).end();
-	});
 	const backend: LocalBackend = {
 		clients,
 		commandBridge: commandBridge,
@@ -433,7 +428,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 						}).pipe(Effect.provide(mainContext)),
 			notifyProjectChangedFn,
 		},
-		mcpFetchFn,
 		mcpBackend: {
 			ownership: studioMcpOwnership,
 			setContextFn: (client, projectId) => {

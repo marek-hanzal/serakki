@@ -1,7 +1,5 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { Effect, Semaphore } from "effect";
-import { toFetchHandler } from "srvx/node";
 import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
 import { createLocalTestApiFn } from "~test/application-backend/serverfn/createLocalTestApiFn";
 import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
@@ -68,9 +66,6 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				notifyProjectChangedFn: () => {},
 				...provided.projectBackend,
 			},
-			mcpFetchFn: toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
-				if (!ownership.handleRequestFn(request, response)) response.writeHead(404).end();
-			}),
             commandBridge: bridge,
 			mcpBackend: {
 				ownership,

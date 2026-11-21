@@ -9,8 +9,10 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	createMcpHost,
+	createProjectRepository,
 	registerMcpCleanup,
 } from "./support/createMcpHarness";
+import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -38,7 +40,6 @@ describe("createStudioMcpOwnershipFx", () => {
 					message: "Studio storage failed.",
 				},
 				notifyProjectChangedFn: () => undefined,
-				runPromiseFn: Effect.runPromise,
 			}).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		host.attachFn(ownership);
@@ -91,5 +92,49 @@ describe("createStudioMcpOwnershipFx", () => {
 				},
 			},
 		);
+	});
+
+	it("interrupts an in-flight tool before close settles", async () => {
+		const repository = await createProjectRepository();
+		let announceReadFn: () => void = () => undefined;
+		const readStarted = new Promise<void>((resolveFn) => {
+			announceReadFn = resolveFn;
+		});
+		let finalized = false;
+		const blockingRepository: OwnedStudioProjectRepository = {
+			...repository,
+			writeProjectSnapshotFx: () => Effect.die("Unexpected native publication write."),
+			readProjectSnapshotFx: () =>
+				Effect.sync(announceReadFn).pipe(
+					Effect.andThen(Effect.never),
+					Effect.ensuring(Effect.sync(() => (finalized = true))),
+				),
+		};
+		const host = await createMcpHost();
+		const ownership = await Effect.runPromise(
+			createStudioMcpOwnershipFx({
+				boardCommandFx: () => Effect.fail(new Error("Board is unavailable in this test.")),
+				studio: {
+					type: "ready",
+					repository: blockingRepository,
+				},
+				notifyProjectChangedFn: () => undefined,
+			}).pipe(Effect.provide(TestEngineImageLayer)),
+		);
+		host.attachFn(ownership);
+		registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
+		ownership.setProjectContextFn("blocked-project");
+		const client = await connectMcpClient(host.port);
+		const call = client
+			.callTool({
+				name: "project",
+				arguments: {},
+			})
+			.catch(() => undefined);
+
+		await readStarted;
+		await Effect.runPromise(ownership.closeFx);
+		expect(finalized).toBe(true);
+		await call;
 	});
 });

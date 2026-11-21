@@ -1,4 +1,5 @@
 import { request as nodeRequest, type OutgoingHttpHeaders } from "node:http";
+import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { McpInputLimits } from "~studio/authoring-mcp/constant/McpInputLimits";
 import { cleanupMcpHarnesses, createMcpHarness } from "./support/createMcpHarness";
@@ -67,8 +68,10 @@ const sendRawRequestFn = (url: URL, headers: OutgoingHttpHeaders, body?: string)
 		}
 	});
 
-it("admits exactly 1 MiB and rejects larger declared and chunked UTF-8 bodies before SDK admission", async () => {
-	const { port } = await createMcpHarness();
+it("admits exactly 1 MiB and rejects larger declared and chunked UTF-8 bodies with diagnostics on", async () => {
+	const { port } = await createMcpHarness({
+		writeMcpLogFx: () => Effect.void,
+	});
 	const url = new URL(`http://127.0.0.1:${port}/api/mcp`);
 	const request = {
 		jsonrpc: "2.0",

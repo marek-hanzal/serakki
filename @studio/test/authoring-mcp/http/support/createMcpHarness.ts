@@ -1,10 +1,6 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
-import {
-	createServer,
-	type IncomingMessage,
-	type RequestListener,
-	type ServerResponse,
-} from "node:http";
+import type { StudioMcpHost } from "~studio/authoring-mcp/type/StudioMcpHost";
+import { createServer, type RequestListener } from "node:http";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,7 +8,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
-import { toFetchHandler, toNodeHandler } from "srvx/node";
+import { toNodeHandler } from "srvx/node";
 
 import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
@@ -86,12 +82,13 @@ export const reserveReleasedPort = () =>
 
 export const createMcpHost = async () => {
 	let ownership: createStudioMcpOwnershipFx.Output | undefined;
-	const fetchHandlerFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
-		if (ownership?.handleRequestFn(request, response)) return;
-		response.writeHead(404).end();
-	});
-	// Keep the Web route boundary; srvx otherwise unwraps its own Node adapter.
-	const nodeHandlerFn = toNodeHandler((request) => fetchHandlerFn(request));
+	const nodeHandlerFn = toNodeHandler(
+		(request) =>
+			ownership?.fetchFn(request) ??
+			new Response(null, {
+				status: 404,
+			}),
+	);
 	// biome-ignore lint/nursery/noUnsafeTypeAssertion: srvx declares a Node/HTTP2 intersection, but this server only supplies Node HTTP requests.
 	const server = createServer(nodeHandlerFn as RequestListener);
 	const port = await new Promise<number>((resolve, reject) => {
@@ -183,7 +180,7 @@ interface McpProjectHarness extends McpHarness {
 interface McpHarnessOptions
 	extends Partial<
 		Pick<
-			createStudioMcpOwnershipFx.Props,
+			StudioMcpHost,
 			"boardCommandFx" | "notifyProjectChangedFn" | "refreshProjectFx" | "writeMcpLogFx"
 		>
 	> {
@@ -219,7 +216,6 @@ export async function createMcpHarness({
 				repository,
 			},
 			notifyProjectChangedFn,
-			runPromiseFn: Effect.runPromise,
 		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	host.attachFn(ownership);

@@ -4,7 +4,7 @@ Maintainer map of the project-scoped MCP server on the Studio application listen
 
 ## Entry owners
 
-All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandlerFx`](../../@studio/src/authoring-mcp/fx/createMcpHttpHandlerFx.ts) (routes and body admission on the existing listener), [`createArtworkImageRouteFx`](../../@studio/src/authoring-mcp/fx/createArtworkImageRouteFx.ts) (Artwork preview and atlas URLs with optional publication pins), [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) (listener-owned callback runner, schema catalog, evidence stores and knowledge corpus; the per-request server with its instructions, `project` and `refresh_project`, wiring the tool families), the `register*ToolsFx` tool families, [`createStudioMcpOwnershipFx`](../../@studio/src/authoring-mcp/fx/createStudioMcpOwnershipFx.ts) (startup with Studio storage, project context and epoch) and [`StudioToolAnnotations`](../../@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts) (the only behavior annotation vocabulary).
+All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandlerFx`](../../@studio/src/authoring-mcp/fx/createMcpHttpHandlerFx.ts) (Fetch routes on the existing listener), [`createArtworkImageRouteFx`](../../@studio/src/authoring-mcp/fx/createArtworkImageRouteFx.ts) (Artwork preview and atlas URLs with optional publication pins), [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) (listener-owned callback runner, schema catalog, evidence stores and knowledge corpus; the per-request server with its instructions, `project` and `refresh_project`, wiring the tool families), the `register*ToolsFx` tool families, [`createStudioMcpOwnershipFx`](../../@studio/src/authoring-mcp/fx/createStudioMcpOwnershipFx.ts) (startup with Studio storage, project context and epoch, and the callback Scope that close settles) and [`StudioToolAnnotations`](../../@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts) (the only behavior annotation vocabulary).
 
 ## Cross-owner invariants
 
@@ -46,9 +46,10 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 ## Flow
 
 ```text
-HTTP listener → createMcpHttpHandlerFx (status/media routes, bounded body, 413)
-  → createMcpDiagnosticHandlerFx (wire record)
-  → SDK entry → createServerFx.create(request)   // per-request McpServer, listener runtime
+HTTP listener → createMcpHttpHandlerFx.fetchFn (status/media routes)
+  → createMcpDiagnosticHandlerFx (wire record; skips a declared body above its capture cap)
+  → SDK entry (body bound: declared length refused before any read, 413)
+    → createServerFx.create(request)   // per-request McpServer, listener runtime
       → tool callback → admission (McpInputLimits, parseToolInputJsonFx, Zod)
       → ProjectRepository read/write under its permit (token check)
       → Board/Refresh: StudioMcpProjectExecution → studio-command bridge → renderer

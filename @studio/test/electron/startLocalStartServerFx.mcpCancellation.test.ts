@@ -11,7 +11,11 @@ const backend = vi.hoisted(() => ({
 }));
 vi.mock("~studio/application-backend/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => ({
-		mcpFetchFn: backend.fetchFn,
+		mcpBackend: {
+			ownership: {
+				fetchFn: backend.fetchFn,
+			},
+		},
 	})),
 }));
 vi.mock("electron", () => ({

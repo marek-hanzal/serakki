@@ -1,8 +1,9 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
+import type { StudioMcpProjectExecution } from "~studio/authoring-mcp/type/StudioMcpProjectExecution";
 import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createScopedStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
+import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
@@ -16,12 +17,12 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 const createFixtureFn = async (
-	ports: Pick<createScopedStudioMcpOwnershipFx.Props, "boardCommandFx" | "refreshProjectFx">,
+	ports: StudioMcpProjectExecution,
 ) => {
 	const repository = await createProjectRepository();
 	const host = await createMcpHost();
 	const ownership = await Effect.runPromise(
-		createScopedStudioMcpOwnershipFx({
+		createStudioMcpOwnershipFx({
 			...ports,
 			studio: {
 				type: "ready",

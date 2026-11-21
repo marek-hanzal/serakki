@@ -8,5 +8,5 @@ export const handleMcpRequestFn = (request: Request) => {
 		? new Response(null, {
 				status: 404,
 			})
-		: local.mcpFetchFn(request);
+		: local.mcpBackend.ownership.fetchFn(request);
 };

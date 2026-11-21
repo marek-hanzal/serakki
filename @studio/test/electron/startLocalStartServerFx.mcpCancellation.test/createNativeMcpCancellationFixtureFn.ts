@@ -1,13 +1,12 @@
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import type { IncomingMessage, ServerResponse } from "node:http";
+import type { StudioMcpProjectExecution } from "~studio/authoring-mcp/type/StudioMcpProjectExecution";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect } from "effect";
-import { toFetchHandler } from "srvx/node";
 
 import { startLocalStartServerFx } from "~studio-electron/main/startLocalStartServerFx";
-import { createScopedStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
+import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { handleMcpRequestFn } from "~studio/authoring-mcp/handler/handleMcpRequestFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
@@ -17,9 +16,9 @@ import {
 	reserveReleasedPort,
 } from "~test/authoring-mcp/http/support/createMcpHarness";
 
-/** Uses the native listener's packaged Fetch entry and the real scoped MCP callback owner. */
+/** Uses the native listener's packaged Fetch entry and the real MCP callback owner. */
 export const createNativeMcpCancellationFixtureFn = async (
-	execution: Pick<createScopedStudioMcpOwnershipFx.Props, "boardCommandFx" | "refreshProjectFx">,
+	execution: StudioMcpProjectExecution,
 ) => {
 	const root = await mkdtemp(join(tmpdir(), "serakki-native-mcp-cancellation-"));
 	registerMcpCleanup(() =>
@@ -35,7 +34,7 @@ export const createNativeMcpCancellationFixtureFn = async (
 	});
 	const port = await reserveReleasedPort();
 	const ownership = await Effect.runPromise(
-		createScopedStudioMcpOwnershipFx({
+		createStudioMcpOwnershipFx({
 			...execution,
 			studio: {
 				type: "ready",
@@ -46,9 +45,6 @@ export const createNativeMcpCancellationFixtureFn = async (
 	);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 	ownership.setProjectContextFn(project.projectId);
-	const fetchFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
-		if (!ownership.handleRequestFn(request, response)) response.writeHead(404).end();
-	});
 	const key = Symbol.for("serakki.test.native-mcp-cancellation-fetch");
 	Reflect.set(globalThis, key, (request: Request) => handleMcpRequestFn(request));
 	registerMcpCleanup(() => {
@@ -73,7 +69,7 @@ export const createNativeMcpCancellationFixtureFn = async (
 	return {
 		ownership,
 		port,
-		fetchFn,
+		fetchFn: ownership.fetchFn,
 		origin: listener.origin,
 		project,
 		repository,
