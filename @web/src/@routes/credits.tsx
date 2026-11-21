@@ -5,7 +5,7 @@ import stylesheetUrl from "~web/site-style/style/site.css?url";
 export const Route = createFileRoute("/credits")({
 	head: () => {
 		const pageHead = readPageHeadFn(
-			"/credits/",
+			"/credits",
 			"Credits — Serakki",
 			"The creator, tools and resources behind Serakki.",
 		);

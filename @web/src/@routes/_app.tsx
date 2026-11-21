@@ -13,6 +13,13 @@ export const Route = createFileRoute("/_app")({
 	ssr: false,
 	preload: false,
 	head: () => ({
+		meta: [
+			// Embedded demo document: the landing page frames it, so it stays out of search results.
+			{
+				name: "robots",
+				content: "noindex",
+			},
+		],
 		links: [
 			{
 				rel: "stylesheet",

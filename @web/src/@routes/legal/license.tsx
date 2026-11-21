@@ -5,20 +5,11 @@ import { readPageHeadFn } from "~web/site-head/fn/readPageHeadFn";
 export const Route = createFileRoute("/legal/license")({
 	head: () => {
 		const pageHead = readPageHeadFn(
-			"/legal/license/",
+			"/legal/license",
 			"License — Serakki",
 			"License information for Serakki.",
 		);
-		return {
-			...pageHead,
-			meta: [
-				...pageHead.meta,
-				{
-					name: "robots",
-					content: "noindex",
-				},
-			],
-		};
+		return pageHead;
 	},
 	component: LicensePage,
 });

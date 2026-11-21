@@ -51,11 +51,6 @@ export const createDocumentRootRouteFn = <
 					name: "viewport",
 					content: "width=device-width, initial-scale=1",
 				},
-				// Public documents opt into indexing explicitly, including in the SPA shell.
-				{
-					name: "robots",
-					content: "noindex",
-				},
 			],
 			links: [
 				{

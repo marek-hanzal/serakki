@@ -11,13 +11,6 @@ export const Route = createFileRoute("/timeline")({
 		);
 		return {
 			...pageHead,
-			meta: [
-				...pageHead.meta,
-				{
-					name: "robots",
-					content: "index, follow",
-				},
-			],
 			links: [
 				...pageHead.links,
 				{

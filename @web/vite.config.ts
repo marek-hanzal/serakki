@@ -127,7 +127,7 @@ export default defineConfig(({ command }) => {
 					tmpDir: ".out/cache/tanstack-start",
 					quoteStyle: "double",
 				},
-				// The sitemap lists exactly the prerendered pages that opt into indexing.
+				// The sitemap lists every prerendered page except the embedded demo documents, which set noindex.
 				sitemap: {
 					enabled: true,
 					host: serakkiIdentity.origin,
@@ -153,13 +153,13 @@ export default defineConfig(({ command }) => {
 						...wikiPaths,
 						"/timeline",
 						"/changelog",
+						"/credits",
+						"/legal/license",
+						"/legal/privacy",
 					].map((path) => ({
 						path,
 					})),
 					...[
-						"/legal/license",
-						"/legal/privacy",
-						"/credits",
 						"/board-demo",
 						"/studio-demo",
 						"/production-demo",
