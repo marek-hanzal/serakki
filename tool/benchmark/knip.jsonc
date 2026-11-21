@@ -5,7 +5,5 @@
 	"dependency-cruiser": true,
 	"entry": ["src/runner.ts!", "src/kernel.ts!"],
 	"treatConfigHintsAsErrors": true,
-	"treatTagHintsAsErrors": true,
-	// macOS power diagnostics are a host command, not an npm dependency.
-	"ignoreBinaries": ["pmset"]
+	"treatTagHintsAsErrors": true
 }

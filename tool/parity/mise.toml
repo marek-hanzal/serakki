@@ -61,13 +61,6 @@ run = [
   "xmake build -P . serakki-engine-next",
 ]
 
-# Times the reference and the candidate on the benchmark worlds, each run in a
-# fresh process with alternating order; both must end in the same gameplay state.
-[tasks.ab]
-dir = "{{ config_root }}"
-depends = ["napi-macos", "next"]
-run = "tsx src/ab.ts"
-
 [tasks.checked]
 dir = "{{ config_root }}"
 depends = ["napi-macos", "next", "next-checked"]

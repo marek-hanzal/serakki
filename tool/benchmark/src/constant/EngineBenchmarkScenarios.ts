@@ -48,25 +48,25 @@ const gameplay192 = {
 export const EngineBenchmarkScenarios: readonly EngineBenchmarkScenario[] = [
 	{
 		name: "dense-64",
-		description: "64 dense 17×13 rooms; current dense room",
+		version: 1,
 		current: 0,
 		rooms: roomsFn(64, 17, 13, 0.8, 0.5),
 	},
 	{
 		name: "eight-hubs",
-		description: "8 dense hubs, 24 dungeons, 32 sparse areas; current hub",
+		version: 1,
 		current: 0,
 		rooms: hubs,
 	},
 	{
 		name: "eight-hubs-away",
-		description: "The same eight-hub world; current sparse area",
+		version: 1,
 		current: 40,
 		rooms: hubs,
 	},
 	{
 		name: "five-hubs",
-		description: "5 dense hubs, 19 medium areas, 40 small areas; current hub",
+		version: 1,
 		current: 0,
 		rooms: [
 			...roomsFn(5, 17, 13, 0.8, 0.5),
@@ -76,26 +76,25 @@ export const EngineBenchmarkScenarios: readonly EngineBenchmarkScenario[] = [
 	},
 	{
 		name: "small-world",
-		description: "4×17×15, 8×13×11, 12×11×9, 16×9×7, 24×7×5; current large room",
+		version: 1,
 		current: 0,
 		rooms: small,
 	},
 	{
 		name: "small-world-away",
-		description: "The same mixed-size world; current 7×5 room",
+		version: 1,
 		current: 60,
 		rooms: small,
 	},
 	{
 		name: "dense-192",
-		description: "192 dense 17×13 rooms; reference extreme",
+		version: 1,
 		current: 0,
 		rooms: roomsFn(192, 17, 13, 0.8, 0.5),
 	},
 	{
 		name: "gameplay-30",
-		description:
-			"Agreed synthetic gameplay budget: 30 Boards, 65% authored fill and 45% active owners",
+		version: 1,
 		current: 0,
 		gameplay: gameplay30,
 		rooms: [
@@ -107,8 +106,7 @@ export const EngineBenchmarkScenarios: readonly EngineBenchmarkScenario[] = [
 	},
 	{
 		name: "gameplay-100",
-		description:
-			"Agreed synthetic gameplay budget: 100 Boards, 65% authored fill and 45% active owners",
+		version: 1,
 		current: 0,
 		gameplay: gameplay100,
 		rooms: [
@@ -120,8 +118,7 @@ export const EngineBenchmarkScenarios: readonly EngineBenchmarkScenario[] = [
 	},
 	{
 		name: "gameplay-192",
-		description:
-			"Agreed synthetic gameplay stress budget: 192 Boards, 70% authored fill and 50% active owners",
+		version: 1,
 		current: 0,
 		gameplay: gameplay192,
 		rooms: [
@@ -140,7 +137,7 @@ export const EngineBenchmarkScenarios: readonly EngineBenchmarkScenario[] = [
 		192,
 	].map((count) => ({
 		name: `scale-${count.toString().padStart(3, "0")}`,
-		description: `${count} identical dense 17×13 Boards; fixed authored fill/activity and mechanics per Board`,
+		version: 1,
 		current: 0,
 		rooms: roomsFn(count, 17, 13, 0.8, 0.5),
 	})),

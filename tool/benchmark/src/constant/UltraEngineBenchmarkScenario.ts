@@ -1,10 +1,9 @@
 import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
-/** Deliberately synchronized stress; ordinary benchmark cases remain regression controls. */
+/** Synchronized material Jobs and renewal concentrate work in the same tick. */
 export const UltraEngineBenchmarkScenario = {
 	name: "ultra-64",
-	description:
-		"64 dense Boards; every Item runs Counters, queries, movement, interactions and renewal; A/B also run material/free Jobs.",
+	version: 1,
 	current: 0,
 	ultra: true,
 	rooms: Array.from(

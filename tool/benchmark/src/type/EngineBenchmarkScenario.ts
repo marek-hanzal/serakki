@@ -1,6 +1,7 @@
 export interface EngineBenchmarkScenario {
 	readonly name: string;
-	readonly description: string;
+	/** Bump when the scenario's gameplay workload or timing method changes. */
+	readonly version: number;
 	readonly current: number;
 	readonly ultra?: true;
 	readonly conditionStress?: true;

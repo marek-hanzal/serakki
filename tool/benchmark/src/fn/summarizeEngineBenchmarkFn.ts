@@ -1,14 +1,14 @@
-/** Nearest-rank percentiles; the budget is the canonical fixed quantum, not wall-time debt. */
-export const summarizeEngineBenchmarkFn = (values: readonly number[], budget: number) => {
-	const sorted = [
-		...values,
-	].sort((a, b) => a - b);
+/** Nearest-rank percentiles over the measured wall time of individual ticks. */
+export const summarizeEngineBenchmarkFn = (samples: readonly number[]) => {
+	const sorted = samples.toSorted((a, b) => a - b);
+	const percentileFn = (rank: number) => sorted[Math.ceil(sorted.length * rank) - 1];
 	return {
-		mean: values.reduce((sum, value) => sum + value, 0) / values.length,
-		p50: sorted[Math.max(0, Math.ceil(values.length * 0.5) - 1)],
-		p95: sorted[Math.max(0, Math.ceil(values.length * 0.95) - 1)],
-		p99: sorted[Math.max(0, Math.ceil(values.length * 0.99) - 1)],
-		max: sorted[sorted.length - 1],
-		overBudget: (values.filter((value) => value > budget).length * 100) / values.length,
+		ticks: samples.length,
+		mean_ms: samples.reduce((sum, value) => sum + value, 0) / samples.length,
+		p50_ms: percentileFn(0.5),
+		p95_ms: percentileFn(0.95),
+		p99_ms: percentileFn(0.99),
+		max_ms: sorted[sorted.length - 1],
+		over_100ms: samples.filter((value) => value > 100).length,
 	};
 };

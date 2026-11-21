@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
 const gameplay = z.strictObject({
@@ -11,18 +10,11 @@ const gameplay = z.strictObject({
 	productionOwners: z.number().int().positive(),
 }) satisfies z.ZodType<NonNullable<EngineBenchmarkScenario["gameplay"]>>;
 
-export const EngineBenchmarkInputSchema = z
-	.object({
-		name: z.string(),
-		description: z.string(),
-		current: z.number().int().nonnegative(),
-		ultra: z.literal(true).optional(),
-		conditionStress: z.literal(true).optional(),
-		hubUids: z.array(IdSchema),
-		config: GameConfigSchema,
-		gameplay: gameplay.optional(),
-	})
-	.strict();
+export const EngineBenchmarkInputSchema = z.strictObject({
+	config: GameConfigSchema,
+	ultra: z.literal(true).optional(),
+	gameplay: gameplay.optional(),
+});
 export type EngineBenchmarkInputSchema = typeof EngineBenchmarkInputSchema;
 export namespace EngineBenchmarkInputSchema {
 	export type Type = z.infer<EngineBenchmarkInputSchema>;

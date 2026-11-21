@@ -27,10 +27,16 @@ run = "mise -C ../../@game run install"
 dir = "{{ config_root }}"
 run = "mise -C ../../@napi run build-macos"
 
-[tasks.run]
+[tasks.bench]
+description = "Measure tick latency and append to the benchmark history"
 dir = "{{ config_root }}"
 depends = ["napi-macos"]
 run = "tsx src/runner.ts"
+
+[tasks.query]
+description = "Query the benchmark TSV with SQLite"
+dir = "{{ config_root }}"
+run = "sqlite3 -batch -bail -cmd '.mode tabs' -cmd '.import ../../benchmark/results.tsv runs' -cmd '.headers on' :memory:"
 
 [tasks.typecheck]
 dir = "{{ config_root }}"

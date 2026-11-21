@@ -3,9 +3,9 @@
 	"project": ["src/**/*.ts!"],
 	"includeEntryExports": true,
 	"dependency-cruiser": true,
-	"entry": ["src/runner.ts!", "src/kernel.ts!", "src/ab.ts!", "src/abKernel.ts!"],
+	"entry": ["src/runner.ts!", "src/kernel.ts!"],
 	"treatConfigHintsAsErrors": true,
 	"treatTagHintsAsErrors": true,
-	// `harvest` runs Game's own Vitest installation inside @game; `ab` reads the power source with macOS `pmset`.
-	"ignoreBinaries": ["vitest", "pmset"]
+	// `harvest` uses Game's Vitest installation.
+	"ignoreBinaries": ["vitest"]
 }

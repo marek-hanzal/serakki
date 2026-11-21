@@ -105,7 +105,7 @@ const incompleteHarvest =
 	selected.length === scenarios.length &&
 	(harvest.skipped > 0 || (harvest.accepted > 0 && !(seeds >= 1)));
 
-await Effect.runPromise(buildParityKernelFx("src/kernel.ts", resolve(output, "build")));
+await Effect.runPromise(buildParityKernelFx(resolve(output, "build")));
 const kernel = resolve(output, "build/kernel.mjs");
 
 const parts = [

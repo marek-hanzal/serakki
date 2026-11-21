@@ -1,38 +1,20 @@
-import { Skb3 } from "~/engine-worker/constant/Skb3";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { z } from "zod";
-import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
-import type { PreparedEngineBenchmarkSchema } from "~benchmark/schema/PreparedEngineBenchmarkSchema";
-import { EngineBenchmarkResultSchema } from "~benchmark/schema/EngineBenchmarkResultSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { EngineBenchmarkUids } from "~benchmark/constant/EngineBenchmarkUids";
 import { summarizeEngineBenchmarkFn } from "~benchmark/fn/summarizeEngineBenchmarkFn";
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
+import type { EngineBenchmarkInputSchema } from "~benchmark/schema/EngineBenchmarkInputSchema";
 
-export namespace runPreparedEngineBenchmarkFx {
-	export interface Props {
-		readonly input: PreparedEngineBenchmarkSchema.Type;
-		readonly binding: EngineBinding;
-		readonly boundary: "command" | "snapshot";
-		readonly nativeModuleLoadMs: number;
-	}
-}
-
-const stepsPerBlock = 50,
-	warmupSteps = 350,
-	measuredSteps = 700;
-const emptyWorkFn = () => ({
-	moves: 0,
-	interactions: 0,
-	jobs: 0,
-	hits: 0,
-});
-const workEventSchema = z.object({
+const warmupSteps = 350;
+const measuredSteps = 700;
+const eventSchema = z.object({
 	type: z.string(),
 });
 const counterSchema = z.object({
@@ -44,30 +26,19 @@ const counterSchema = z.object({
 		value: z.number(),
 	}),
 });
-const readWorkFx = (events: readonly unknown[]) =>
-	Effect.sync(() => {
-		const work = emptyWorkFn();
-		for (const event of events) {
-			const { type } = workEventSchema.parse(event);
-			work.moves += Number(type === "item:moved");
-			work.interactions += Number(type === "item:interacted");
-			work.jobs += Number(type === "job:completed");
-			if (type === "counter:changed") {
-				const counter = counterSchema.parse(event);
-				if (counter.counterUid === EngineBenchmarkUids.counters.hits)
-					work.hits += Math.max(0, counter.state.value - counter.previous.value);
-			}
-		}
-		return work;
-	});
+const requiredActivity = [
+	"item:moved",
+	"item:interacted",
+	"job:completed",
+	"benchmark Counter hit",
+];
 
-/** Measures the native SKB2 call with schema, inspection and population reads outside timing. */
-export const runPreparedEngineBenchmarkFx = ({
-	input,
-	binding,
-	boundary,
-	nativeModuleLoadMs,
-}: runPreparedEngineBenchmarkFx.Props) =>
+/** Time one gameplay tick through the host binding. Validate activity and World integrity outside timing. */
+export const runPreparedEngineBenchmarkFx = (
+	input: EngineBenchmarkInputSchema.Type,
+	checkpoint: CheckpointSchema.Type,
+	binding: EngineBinding,
+) =>
 	Effect.gen(function* () {
 		const config = prepareGameConfigFn(input.config);
 		const materialLines = new Set(
@@ -78,38 +49,31 @@ export const runPreparedEngineBenchmarkFx = ({
 						.map(({ uid }) => uid) ?? [],
 			),
 		);
-		const constructor = {
-			config: readCoreGameConfigFn(config),
-			preferences: {
-				simpleMode: false,
-				cheats: false,
-			},
-			initial: {
-				kind: "restore",
-				checkpoint: input.checkpoint,
-			},
-		};
-		const constructorBytes = binding.encodeFn(constructor);
-		const instance = yield* Effect.acquireRelease(
-			Effect.sync(() => {
-				const at = performance.now();
-				const engine = binding.createFn(constructorBytes);
-				return {
-					engine,
-					instanceCreateMs: performance.now() - at,
-				};
-			}),
-			(value) => Effect.sync(() => value.engine.free()),
+		const engine = yield* Effect.acquireRelease(
+			Effect.sync(() =>
+				binding.createFn(
+					binding.encodeFn({
+						config: readCoreGameConfigFn(config),
+						preferences: {
+							simpleMode: false,
+							cheats: false,
+						},
+						initial: {
+							kind: "restore",
+							checkpoint,
+						},
+					}),
+				),
+			),
+			(engine) => Effect.sync(() => engine.free()),
 		);
-		const { engine, instanceCreateMs } = instance;
-		const startupMs = nativeModuleLoadMs + instanceCreateMs;
 		const readCheckpointFx = Effect.sync(() => {
-			const raw = binding.decodeFn(engine.snapshot()),
-				parsed = CheckpointSchema.parse(raw);
+			const raw = binding.decodeFn(engine.snapshot());
+			const parsed = CheckpointSchema.parse(raw);
 			assert.deepEqual(parsed, raw, "Benchmark checkpoint reader repaired data");
 			return parsed;
 		});
-		const inspectFx = (checkpoint: CheckpointSchema.Type) =>
+		const inspectFx = (expected: CheckpointSchema.Type) =>
 			Effect.gen(function* () {
 				const integrity = binding.decodeFn(engine.inspectWorld());
 				assert.ok(typeof integrity === "object" && integrity !== null);
@@ -118,180 +82,57 @@ export const runPreparedEngineBenchmarkFx = ({
 					true,
 					"Complete benchmark world integrity",
 				);
-				assert.deepEqual(
-					yield* readCheckpointFx,
-					checkpoint,
-					"Inspector changed benchmark world",
-				);
+				assert.deepEqual(yield* readCheckpointFx, expected, "Inspector changed benchmark world");
 			});
-		assert.deepEqual(
-			yield* readCheckpointFx,
-			input.checkpoint,
-			"Exact common checkpoint restore",
-		);
-		yield* inspectFx(input.checkpoint);
+		yield* inspectFx(checkpoint);
+
 		const operation = {
 			op: Skb3.Command["simulation.advance"],
 			payload: {
 				steps: 1,
 			},
-			measure: true,
 		};
-		const sampleFx = Effect.sync(() => {
-			const at = performance.now(),
-				bytes = engine.command(binding.encodeFn(operation));
-			const raw = binding.decodeFn(bytes);
-			let rawCheckpoint: unknown,
-				outputBytes = bytes.byteLength;
-			if (boundary === "snapshot") {
-				const snapshot = engine.snapshot();
-				rawCheckpoint = binding.decodeFn(snapshot);
-				outputBytes += snapshot.byteLength;
-			}
-			const wholeMs = performance.now() - at;
+		const samples: number[] = [];
+		const activity = new Set<string>();
+		for (let index = 0; index < warmupSteps + measuredSteps; index++) {
+			const started = performance.now();
+			const raw = binding.decodeFn(engine.command(binding.encodeFn(operation)));
+			const elapsed = performance.now() - started;
 			const reply = NativeCommandReplySchema.parse(raw);
 			assert.deepEqual(reply, raw, "Benchmark reply reader repaired data");
 			assert.deepEqual(reply.outcome, {
 				kind: "ok",
 				result: SimulationStepMs,
 			});
-			assert.ok(reply.coreMs !== undefined);
-			const checkpoint =
-				rawCheckpoint === undefined ? undefined : CheckpointSchema.parse(rawCheckpoint);
-			if (checkpoint) assert.deepEqual(checkpoint, rawCheckpoint);
-			return {
-				reply,
-				wholeMs,
-				outputBytes,
-				checkpoint,
-			};
-		});
-		const coreSamples: number[] = [],
-			wholeSamples: number[] = [],
-			batchSizes: number[] = [],
-			hubBatches: number[] = [];
-		const coreBlocks: EngineBenchmarkResultSchema.Type["blocks"] = [],
-			wholeBlocks: EngineBenchmarkResultSchema.Type["blocks"] = [];
-		const work = emptyWorkFn();
-		let blockWork = emptyWorkFn(),
-			outputBytes = 0,
-			checkpoint = input.checkpoint;
-		for (let index = 0; index < warmupSteps + measuredSteps; index++) {
-			const sample = yield* sampleFx;
-			if (sample.checkpoint) checkpoint = sample.checkpoint;
 			if (index < warmupSteps) continue;
-			assert.ok(sample.reply.coreMs !== undefined);
-			coreSamples.push(sample.reply.coreMs);
-			wholeSamples.push(sample.wholeMs);
-			batchSizes.push(input.cohort.size);
-			hubBatches.push(input.cohort.hubs);
-			outputBytes += sample.outputBytes;
-			const activity = yield* readWorkFx(sample.reply.events);
-			for (const key of [
-				"moves",
-				"interactions",
-				"jobs",
-				"hits",
-			] as const) {
-				work[key] += activity[key];
-				blockWork[key] += activity[key];
+
+			samples.push(elapsed);
+			for (const event of reply.events) {
+				const { type } = eventSchema.parse(event);
+				activity.add(type);
+				if (type === "counter:changed") {
+					const { counterUid, previous, state } = counterSchema.parse(event);
+					if (counterUid === EngineBenchmarkUids.counters.hits && state.value > previous.value)
+						activity.add("benchmark Counter hit");
+				}
 			}
-			if (coreSamples.length % stepsPerBlock !== 0) continue;
-			if (boundary === "command") checkpoint = yield* readCheckpointFx;
-			if (input.ultra)
+			if (samples.length % 50 === 0) {
+				const { state } = yield* readCheckpointFx;
+				const paidItems = input.ultra
+					? state.jobs.filter((job) => materialLines.has(job.productionUid)).length
+					: 0;
 				assert.equal(
-					checkpoint.state.items.length +
-						checkpoint.state.jobs.filter((job) => materialLines.has(job.productionUid))
-							.length,
-					input.metadata.items,
-					"Ultra material/lifecycle population changed",
-				);
-			else
-				assert.equal(
+					state.items.length + paidItems,
 					checkpoint.state.items.length,
-					input.metadata.items,
-					"Fixture population changed",
+					"Benchmark population changed",
 				);
-			for (const [samples, blocks] of [
-				[
-					coreSamples,
-					coreBlocks,
-				],
-				[
-					wholeSamples,
-					wholeBlocks,
-				],
-			] as const) {
-				const slice = samples.slice(-stepsPerBlock);
-				blocks.push({
-					...summarizeEngineBenchmarkFn(slice, SimulationStepMs),
-					samples: slice,
-					batchSizes: batchSizes.slice(-stepsPerBlock),
-					hubBatches: hubBatches.slice(-stepsPerBlock),
-					items: checkpoint.state.items.length,
-					jobs: checkpoint.state.jobs.length,
-					work: blockWork,
-				});
 			}
-			blockWork = emptyWorkFn();
-			console.error(`${input.name}/${boundary}: block ${coreBlocks.length}/14`);
+			if (samples.length % (measuredSteps / 2) === 0) {
+				for (const name of requiredActivity)
+					assert.ok(activity.has(name), `Inactive ${name} in measured half`);
+				activity.clear();
+			}
 		}
-		checkpoint = yield* readCheckpointFx;
-		yield* inspectFx(checkpoint);
-		const finalCheckpointHash = createHash("sha256").update(engine.snapshot()).digest("hex");
-		for (const cycle of [
-			coreBlocks.slice(0, 7),
-			coreBlocks.slice(7),
-		])
-			for (const key of [
-				"moves",
-				"interactions",
-				"jobs",
-				"hits",
-			] as const)
-				assert.ok(
-					cycle.some((row) => row.work[key] > 0),
-					"Inactive " + key + " renewal cycle",
-				);
-		const resultFx = (
-			samples: readonly number[],
-			blocks: EngineBenchmarkResultSchema.Type["blocks"],
-		) =>
-			Effect.sync(() =>
-				EngineBenchmarkResultSchema.parse({
-					...input.metadata,
-					name: input.name,
-					description: input.description,
-					node: process.version,
-					policyMs: SimulationStepMs,
-					stepMs: SimulationStepMs,
-					startupMs,
-					warmupSteps,
-					measuredSteps,
-					finalCheckpointHash,
-					work,
-					blocks,
-					...summarizeEngineBenchmarkFn(samples, SimulationStepMs),
-				}),
-			);
-		return {
-			boundary,
-			startup: {
-				nativeModuleLoadMs,
-				instanceCreateMs,
-			},
-			core: yield* resultFx(coreSamples, coreBlocks),
-			whole: yield* resultFx(wholeSamples, wholeBlocks),
-			adapter: {
-				...summarizeEngineBenchmarkFn(wholeSamples, SimulationStepMs),
-				samples: wholeSamples,
-				bytes: outputBytes,
-			},
-			over100Count: {
-				core: coreSamples.filter((value) => value > 100).length,
-				whole: wholeSamples.filter((value) => value > 100).length,
-			},
-			boundaryNote:
-				"Whole includes request encode, owned byte ingress, C++ command, reply encode/copy/decode; schema, inspector and population reads are outside. Startup fields are separate from steady-state samples.",
-		};
+		yield* inspectFx(yield* readCheckpointFx);
+		return summarizeEngineBenchmarkFn(samples);
 	});

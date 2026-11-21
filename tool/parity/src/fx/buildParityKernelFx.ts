@@ -5,8 +5,8 @@ import { build } from "vite";
 const directory = resolve(import.meta.dirname, "../..");
 const root = resolve(directory, "../..");
 
-/** Bundles one kernel entry with Game, benchmark, parity and generated codec sources into `<outDir>/<name>.mjs`. */
-export const buildParityKernelFx = (entry: string, outDir: string) =>
+/** Bundles the isolated correctness kernel with its generated codec. */
+export const buildParityKernelFx = (outDir: string) =>
 	Effect.promise(() =>
 		build({
 			envDir: false,
@@ -38,7 +38,7 @@ export const buildParityKernelFx = (entry: string, outDir: string) =>
 						codeSplitting: false,
 					},
 				},
-				ssr: resolve(directory, entry),
+				ssr: resolve(directory, "src/kernel.ts"),
 				outDir,
 				sourcemap: true,
 			},

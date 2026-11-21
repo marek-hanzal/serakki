@@ -102,10 +102,26 @@ mise -C @studio run preview-macos -- -- --data "$PWD/.out/scratch/data" --studio
 
 Author through Studio or Local MCP, then drive the Board with MCP `board_command` or `serakki-cli studio play --file <jsonl>` ([studio-command](../domains/studio-command.md)). Delete `.out/scratch/` when done.
 
+## Engine benchmark
+
+The [benchmark task](../../tool/benchmark/mise.toml) measures tick wall time through the native binding on macOS arm64. Pass scenario names to select a subset. Scenario versions identify the authored workload and timing method.
+
+```sh
+mise -C tool/benchmark run bench
+mise -C tool/benchmark run bench -- gameplay-30 scale-008
+```
+
+Each successful invocation appends its rows to [`benchmark/results.tsv`](../../benchmark/results.tsv). Console deltas use the last row with the same versioned scenario, host and tick count. The first measurement of a series is its baseline.
+
+The `query` task imports the TSV into an in-memory SQLite table called `runs` and prints tab-separated results. Cast numeric columns for arithmetic and numeric sorting.
+
+```sh
+mise -C tool/benchmark run query -- "SELECT at_utc, host, CAST(p95_ms AS REAL) AS p95_ms FROM runs WHERE scenario = 'gameplay-30@1' ORDER BY rowid"
+```
+
 ## Content projects
 
 - PR footage and press media: [`project/serakki-press`](../../project/serakki-press/README.md); record the real window so application cursors are captured.
 - Website demo project and landing media: [`project/serakki-web`](../../project/serakki-web/README.md), [Web](../domains/web.md).
-- Engine benchmark: [`tool/benchmark`](../../tool/benchmark/README.md).
 - Engine gameplay parity: [`tool/parity`](../../tool/parity/README.md).
 - Raw recordings stay outside Git; generated exports and diagnostics go under `.out/`.

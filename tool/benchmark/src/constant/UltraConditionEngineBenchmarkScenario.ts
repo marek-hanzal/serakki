@@ -1,11 +1,10 @@
 import { UltraEngineBenchmarkScenario } from "~benchmark/constant/UltraEngineBenchmarkScenario";
 import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
-/** Keep the original Ultra comparison intact while exercising optional boolean work. */
+/** Adds Condition gates to the synchronized Ultra workload. */
 export const UltraConditionEngineBenchmarkScenario = {
 	...UltraEngineBenchmarkScenario,
 	name: "ultra-64-conditions",
-	description:
-		"Ultra64 plus four independent 100 ms Condition gates per Item: full/short AND and OR, nested Rules, Range and Pattern; empty outcomes preserve ordinary behavior.",
+	version: 1,
 	conditionStress: true,
 } satisfies EngineBenchmarkScenario;
