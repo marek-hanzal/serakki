@@ -7,19 +7,23 @@
 				"pages": [
 					{
 						"slug": "index",
-						"title": "Overview"
+						"title": "Overview",
+						"description": "Serakki is a game of Items, places and surprising interactions. Learn to play, then build your own interactions in Studio."
 					},
 					{
 						"slug": "glossary",
-						"title": "Glossary"
+						"title": "Glossary",
+						"description": "Short explanations of the terms used in Serakki and Studio: what each means, where to find it, and which guide explains the setup."
 					},
 					{
 						"slug": "engine/game",
-						"title": "Playing Serakki"
+						"title": "Playing Serakki",
+						"description": "How to play Serakki: move Items, try combinations and watch what changes. Each world supplies its own recipes and rules."
 					},
 					{
 						"slug": "engine/config",
-						"title": "Shape your world"
+						"title": "Shape your world",
+						"description": "How a Serakki world fits together: Items, Spaces and the rules that connect them."
 					}
 				]
 			}
@@ -33,23 +37,28 @@
 				"pages": [
 					{
 						"slug": "studio/overview",
-						"title": "Start in Studio"
+						"title": "Start in Studio",
+						"description": "Start in Studio by making one Item do one useful thing, then expand your world once that works."
 					},
 					{
 						"slug": "studio/project",
-						"title": "Set up a world"
+						"title": "Set up a world",
+						"description": "Set your world's identity, opening scene and player-facing text in Studio's Project settings."
 					},
 					{
 						"slug": "studio/authoring",
-						"title": "Items and Spaces"
+						"title": "Items and Spaces",
+						"description": "Items are reusable designs whose placed copies keep their own state; Spaces supply a Board and its starting arrangement."
 					},
 					{
 						"slug": "studio/inventories",
-						"title": "Inventories and travel"
+						"title": "Inventories and travel",
+						"description": "Use Spaces as rooms: a portal can enter a shared global room, while a chest owns its own room built from the same design."
 					},
 					{
 						"slug": "studio/board",
-						"title": "Try your world"
+						"title": "Try your world",
+						"description": "Test your world on Studio's Board one change at a time, so each working interaction is easy to extend."
 					}
 				]
 			},
@@ -58,27 +67,33 @@
 				"pages": [
 					{
 						"slug": "studio/gameplay",
-						"title": "Actions and timing"
+						"title": "Actions and timing",
+						"description": "Choose how an Item acts and author its Outcomes: Production with recipes, Inputs and duration, or Intervals and Apply / Receive."
 					},
 					{
 						"slug": "studio/inputs",
-						"title": "Inputs and crafting"
+						"title": "Inputs and crafting",
+						"description": "Production Inputs are the consumable Board materials a recipe spends when work starts. Learn how to handle energy, wear and tools."
 					},
 					{
 						"slug": "studio/counters",
-						"title": "Counters"
+						"title": "Counters",
+						"description": "Counters name numbers that individual Items carry, such as health or wear, with values and limits kept per Item."
 					},
 					{
 						"slug": "studio/outcomes",
-						"title": "Outcomes"
+						"title": "Outcomes",
+						"description": "An Outcome is one change made by an action. Add Outcomes in order, gate them with Conditions, and group them into rolls or weighted sets."
 					},
 					{
 						"slug": "studio/orders",
-						"title": "Order another Item to work"
+						"title": "Order another Item to work",
+						"description": "An Order starts one exact Production recipe on another ready Item, using the same atomic start as a manual click."
 					},
 					{
 						"slug": "studio/rules",
-						"title": "Rules and Conditions"
+						"title": "Rules and Conditions",
+						"description": "Rules check facts and Outcomes make changes; Conditions connect those checks to Production, Intervals and other behavior."
 					}
 				]
 			},
@@ -87,19 +102,23 @@
 				"pages": [
 					{
 						"slug": "studio/interactions",
-						"title": "Apply and Receive"
+						"title": "Apply and Receive",
+						"description": "Apply and Receive author the immediate interaction between a dragged Item and the Item it lands on."
 					},
 					{
 						"slug": "studio/movement",
-						"title": "Automatic Move and placement"
+						"title": "Automatic Move and placement",
+						"description": "Move Outcomes advance an Item one neighboring step at a time from Production or an Interval, toward the destination you set."
 					},
 					{
 						"slug": "studio/outcome-flow",
-						"title": "Outcome order and rollback"
+						"title": "Outcome order and rollback",
+						"description": "Outcomes apply in order, and a blocking result undoes the whole attempt. Learn how triggers wait, skip or reject."
 					},
 					{
 						"slug": "studio/item-lifecycle",
-						"title": "Replace and Remove"
+						"title": "Replace and Remove",
+						"description": "Replace creates a fresh Item and Remove leaves none; both retire the acting Item and clean up its work and possessions."
 					}
 				]
 			},
@@ -108,23 +127,28 @@
 				"pages": [
 					{
 						"slug": "studio/media",
-						"title": "Artwork, images, and cursors"
+						"title": "Artwork, images, and cursors",
+						"description": "Import artwork, images and cursors once and reuse them across your world; replacing a library entry updates every use."
 					},
 					{
 						"slug": "studio/materials",
-						"title": "Materials and surfaces"
+						"title": "Materials and surfaces",
+						"description": "A Material gives an Item its picture and surface. Share one between Items that should look alike."
 					},
 					{
 						"slug": "studio/atmospheres",
-						"title": "Atmospheres and light"
+						"title": "Atmospheres and light",
+						"description": "An Atmosphere sets a Space's light and mood, from a sunny clearing to a lamp-lit cave or a changing day."
 					},
 					{
 						"slug": "studio/backgrounds",
-						"title": "Backgrounds and parallax"
+						"title": "Backgrounds and parallax",
+						"description": "Add scenery beyond the Board, such as clouds, stars or a colored distance, with backgrounds and parallax layers."
 					},
 					{
 						"slug": "studio/sound",
-						"title": "Music and sound effects"
+						"title": "Music and sound effects",
+						"description": "Music sets the mood and sound effects make actions readable. Import and preview both in Studio's libraries."
 					}
 				]
 			},
@@ -133,7 +157,8 @@
 				"pages": [
 					{
 						"slug": "studio/inspect-and-build",
-						"title": "Inspect, test, and share"
+						"title": "Inspect, test, and share",
+						"description": "Check where a definition is used, test the interaction on the Board, then export or build your world to share it."
 					}
 				]
 			},
@@ -142,59 +167,73 @@
 				"pages": [
 					{
 						"slug": "studio/patterns",
-						"title": "Choose a mechanic"
+						"title": "Choose a mechanic",
+						"description": "Pick the result you want and follow a short setup: worked examples of common Serakki mechanics built in Studio."
 					},
 					{
 						"slug": "studio/examples/lever-door",
-						"title": "A lever opens a door"
+						"title": "A lever opens a door",
+						"description": "Build a lever that opens a door: clicking it lets a conditional Interval turn a closed door into its open form."
 					},
 					{
 						"slug": "studio/examples/water-pipe",
-						"title": "Water fills a pipe"
+						"title": "Water fills a pipe",
+						"description": "Build a pipe that fills with water: each dry pipe checks its neighbor every second, starting from a water source."
 					},
 					{
 						"slug": "studio/examples/hunting-wolf",
-						"title": "A wolf chooses its prey"
+						"title": "A wolf chooses its prey",
+						"description": "Build a wolf that chooses cows or sheep, shows its hunting state and returns to normal when that prey disappears."
 					},
 					{
 						"slug": "studio/examples/production-orders",
-						"title": "From clicks to production orders"
+						"title": "From clicks to production orders",
+						"description": "Build a sawmill the player first runs by hand, then requests through batch tickets, and finally automates."
 					},
 					{
 						"slug": "studio/examples/hammer-house",
-						"title": "A hammer builds a house"
+						"title": "A hammer builds a house",
+						"description": "Drag a Hammer onto a Foundation to order its Build house Production."
 					},
 					{
 						"slug": "studio/examples/living-space",
-						"title": "A Space comes alive"
+						"title": "A Space comes alive",
+						"description": "Use a Rabbit burrow Item to grow a meadow's rabbit population and bring a Space to life."
 					},
 					{
 						"slug": "studio/examples/workshop-only",
-						"title": "A workbench needs a workshop"
+						"title": "A workbench needs a workshop",
+						"description": "Let the player move a workbench, but allow its crafting only inside a Workshop Space."
 					},
 					{
 						"slug": "studio/examples/finite-deposit",
-						"title": "Mine a finite deposit"
+						"title": "Mine a finite deposit",
+						"description": "Give each rock its own stock of ore that mining spends, so the rock becomes an empty deposit when it runs out."
 					},
 					{
 						"slug": "studio/examples/dwarf-pickaxe",
-						"title": "Equip a dwarf and keep its health"
+						"title": "Equip a dwarf and keep its health",
+						"description": "Equip a dwarf with a pickaxe that changes its look and actions, while Health and Fatigue carry over."
 					},
 					{
 						"slug": "studio/examples/workbench-saw",
-						"title": "Pause a workbench when its saw leaves"
+						"title": "Pause a workbench when its saw leaves",
+						"description": "Make a carpenter's workbench pause its paid cutting job whenever the hand saw leaves the room."
 					},
 					{
 						"slug": "studio/examples/mine-lantern",
-						"title": "Light the way to a mine cart"
+						"title": "Light the way to a mine cart",
+						"description": "Light the way to a mine cart with a real lamp the player can see and a Pattern that checks the path."
 					},
 					{
 						"slug": "studio/examples/pumpkin-field",
-						"title": "Plant seeds and grow a pumpkin field"
+						"title": "Plant seeds and grow a pumpkin field",
+						"description": "Plant seeds in an empty field and grow a ripe pumpkin crop, with its own timer for each planting."
 					},
 					{
 						"slug": "studio/examples/pitcher-and-hedge",
-						"title": "Water a hedge with a reusable pitcher"
+						"title": "Water a hedge with a reusable pitcher",
+						"description": "Fill a reusable pitcher at a spring, water a hedge to make it bloom, and use the empty pitcher again."
 					}
 				]
 			}

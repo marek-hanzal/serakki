@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Effect } from "effect";
+import { readPageHeadFn } from "~web/site-head/fn/readPageHeadFn";
 import { readWikiPageFx } from "~web/wiki/fx/readWikiPageFx";
 import { WikiArticle } from "~web/wiki/ui/WikiArticle";
 
@@ -12,22 +13,25 @@ export const Route = createFileRoute("/wiki/$")({
 			document,
 		};
 	},
-	head: ({ loaderData }) => ({
-		meta: [
-			{
-				title: `${loaderData?.document.title ?? "Knowledge"} — Serakki`,
-			},
-		],
-		links:
-			loaderData === undefined
-				? []
-				: [
-						{
-							rel: "alternate",
-							type: "text/markdown",
-							href: `/wiki/${loaderData.document.slug}.md`,
-						},
-					],
-	}),
+	head: ({ loaderData }) => {
+		if (loaderData === undefined) return {};
+		const { document } = loaderData;
+		const pageHead = readPageHeadFn(
+			`/wiki/${document.slug}`,
+			`${document.title} — Serakki`,
+			document.description,
+		);
+		return {
+			...pageHead,
+			links: [
+				...pageHead.links,
+				{
+					rel: "alternate",
+					type: "text/markdown",
+					href: `/wiki/${document.slug}.md`,
+				},
+			],
+		};
+	},
 	component: () => <WikiArticle {...Route.useLoaderData()} />,
 });
