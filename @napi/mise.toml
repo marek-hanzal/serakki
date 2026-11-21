@@ -32,10 +32,6 @@ run_windows = [{ task = "build-win-native" }]
 dir = "{{ config_root }}"
 run = ["xmake config --yes --plat=macosx --arch=arm64 --mode=release --builddir=.out/release", "xmake build serakki-engine"]
 
-[tasks.build-next-macos]
-dir = "{{ config_root }}"
-run = ["xmake config --yes --mode=release --builddir=.out/release", "xmake build serakki-engine-next"]
-
 [tasks.clangd]
 dir = "{{ config_root }}"
 run = ["xmake config --yes --plat=macosx --arch=arm64 --mode=release --builddir=.out/release", "xmake project --kind=compile_commands --lsp=clangd .out/clangd"]

@@ -1,8 +1,5 @@
 set_xmakever("3.1.2")
 includes("../@engine")
-if is_plat("macosx") then
-    includes("../@engine-next")
-end
 set_project("serakki-napi")
 set_languages("cxx23")
 set_allowedplats("macosx", "windows")
@@ -34,12 +31,3 @@ target("serakki-engine")
     else
         add_rules("nodejs.module")
     end
-
-if is_plat("macosx") then
-    target("serakki-engine-next")
-        set_default(false)
-        add_deps("engine-next")
-        add_files("src/napi_next.cpp")
-        add_packages("node-api-headers")
-        add_rules("nodejs.module")
-end

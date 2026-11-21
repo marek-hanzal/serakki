@@ -7,7 +7,6 @@ Domain maps and the concept → owner index. Which document to read for which ta
 Dense ownership islands and module internals in [`domains/`](domains). A map names the exact layer and operation of each edge: **behavior** (executes a function, Effect, service, Atom or component), **contract** (composes a runtime schema, error or constant) or **type** (erased shape). Directory names imply no direction; a schema back edge is not runtime behavior.
 
 - [engine](domains/engine.md): C++ World, transactions, scheduling, SKB3 ([spec](skb3.md)).
-- [engine-next](domains/engine-next.md): green-field engine rewrite, kernel model, SKB3.
 - [engine-worker](domains/engine-worker.md): native/WASM hosting and SKB3 on the TypeScript side.
 - [game-worker](domains/game-worker.md): Worker protocol, pacing, pause, save settlement.
 - [production](domains/production.md): recipes, input payment, Jobs, Outcomes.
