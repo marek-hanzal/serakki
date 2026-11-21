@@ -1,3 +1,4 @@
+// long-file: 266 lines; five Studio project route lifecycle scenarios on one route harness: hidden-target opening, project switching, failed replacement, stale loader data and terminal reload.
 // @vitest-environment jsdom
 
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";

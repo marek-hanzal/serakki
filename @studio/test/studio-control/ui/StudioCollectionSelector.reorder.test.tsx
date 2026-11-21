@@ -1,3 +1,4 @@
+// long-file: 285 lines; two StudioCollectionSelector reorder scenarios on one owner that share its form-panel and collection-edit harness.
 // @vitest-environment jsdom
 import {
 	createMemoryHistory,

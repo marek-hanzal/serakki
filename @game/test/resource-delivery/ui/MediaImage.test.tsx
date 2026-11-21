@@ -1,3 +1,4 @@
+// long-file: 252 lines; MediaImage lease scenarios sharing one installed renderer runtime host and root cleanup; each pins one native image load, replacement or failure ordering.
 // @vitest-environment jsdom
 import { Cause, Context, Effect, Layer, Option } from "effect";
 import { expect, it } from "@effect/vitest";

@@ -1,3 +1,4 @@
+// long-file: 1799 lines; one serialized Game lifecycle state machine: acquisition, lease adoption, cancellation, finalization, failed-save recovery, native close and shutdown are transitions over one state Ref, lifecycle lock, operation Scope and lease map.
 import { match } from "ts-pattern";
 import {
 	Cause,

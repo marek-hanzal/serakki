@@ -1,3 +1,4 @@
+// long-file: 321 lines; filesystem project build scenarios: resource ordering, portable publication, external artifact rejection, diagnostics provenance and snapshot isolation share one native project harness.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";

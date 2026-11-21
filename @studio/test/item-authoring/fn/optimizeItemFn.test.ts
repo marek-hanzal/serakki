@@ -1,3 +1,4 @@
+// long-file: 369 lines; two optimizeItemFn contracts on one Item fixture: certain-outcome simplification and retained availability; the bulk is literal outcome plans read side by side.
 const U = {
 	actor: 101,
 	reward: 102,

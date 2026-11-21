@@ -1,4 +1,4 @@
-// long-file: 294 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
+// long-file: 289 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";

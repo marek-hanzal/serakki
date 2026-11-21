@@ -1,3 +1,4 @@
+// long-file: 578 lines; one static Atmosphere preview runtime: application, textures, actors, lighting, background and item framing share one Scope, publication semaphore and cursor time.
 import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";

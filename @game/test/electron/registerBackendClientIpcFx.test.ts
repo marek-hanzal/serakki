@@ -1,3 +1,4 @@
+// long-file: 271 lines; registerBackendClientIpcFx native-lifetime scenarios on one session harness: client rebinding across death and stale callbacks, and admission revoked on each renderer termination.
 import { EventEmitter } from "node:events";
 import type { WebContents } from "electron";
 import { Deferred, Effect } from "effect";

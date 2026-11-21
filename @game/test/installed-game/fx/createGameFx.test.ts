@@ -1,22 +1,14 @@
-import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
-import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
+// long-file: 1004 lines; createGameFx session scenarios: Entry and save settlement, restore admission, preference adoption, disposal retry and bootstrap failures run on one storage and Worker harness from createGameFx.test/fixture.
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { SimpleModePreferenceAtom } from "~/application-settings/atom/SimpleModePreferenceAtom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 
 import { Cause, Deferred, Effect, Exit, Fiber, Layer, Option, Scope } from "effect";
 import { TestClock } from "effect/testing";
@@ -26,7 +18,6 @@ import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { createGameFx as createGameFromPackageFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
@@ -40,174 +31,13 @@ import {
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { installTestImageBitmap } from "~test/game-directory-support/fn/installTestImageBitmap";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-
-const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
-
-const createGameFx = ({
-	directoryStorage,
-	saveStorage,
-	registry = AtomRegistry.make(),
-	cheatPreferences = {
-		readFx: Effect.succeed(false),
-		writeFx: () => Effect.void,
-	},
-	simpleModePreferences = {
-		readFx: Effect.succeed(false),
-		writeFx: () => Effect.void,
-	},
-	onboardingPreferences = {
-		readFx: Effect.succeed(false),
-		writeFx: () => Effect.void,
-		readWriteRevisionFn: () => 0,
-		acknowledgeIfUnchangedFx: () => Effect.void,
-	},
-	...props
-}: Omit<createGameFromPackageFx.Props, "runRendererEffectFn"> & {
-	readonly directoryStorage: GameDirectoryStorage;
-	readonly saveStorage: GameSaveStorage;
-	readonly registry?: AtomRegistry.AtomRegistry;
-	readonly cheatPreferences?: CheatAvailabilityPreferences;
-	readonly simpleModePreferences?: SimpleModePreferences;
-	readonly onboardingPreferences?: GameOnboardingPreferences;
-}) =>
-	createGameFromPackageFx({
-		...props,
-		runRendererEffectFn: Effect.runSync,
-	})
-		.pipe(
-			Effect.provideService(
-				ApplicationDiagnostics,
-				Effect.runSync(
-					createTestApplicationDiagnosticsFx(() =>
-						typeof window === "undefined"
-							? undefined
-							: readTestRendererApiFn()?.diagnostics,
-					),
-				),
-			),
-		)
-		.pipe(
-			Effect.provideService(GameDirectoryStorage, directoryStorage),
-			Effect.provideService(AtomRegistry.AtomRegistry, registry),
-			Effect.provideService(CheatAvailabilityPreferences, cheatPreferences),
-			Effect.provideService(SimpleModePreferences, simpleModePreferences),
-			Effect.provideService(GameSaveStorage, saveStorage),
-			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-			Effect.provideService(GameOnboardingPreferences, onboardingPreferences),
-			Effect.provide(TestEngineImageLayer),
-		);
-
-const createActiveGameFx = (...args: Parameters<typeof createGameFx>) =>
-	createGameFx(...args).pipe(
-		Effect.tap((game) =>
-			requestGameWorkerFx({
-				game,
-				request: {
-					op: "session.activate",
-					payload: {},
-				},
-			}),
-		),
-	);
-
-const spawnWaterFn = async (game: Effect.Success<ReturnType<typeof createGameFx>>) => {
-	await game.requestFn({
-		op: "session.preferences",
-		payload: {
-			simpleMode: false,
-			cheats: true,
-		},
-	});
-	return game.requestFn({
-		op: "cheat.spawnItem",
-		payload: {
-			itemUid: U.water,
-		},
-	});
-};
-
-const createStorages = async (version = "1.0", introduction?: string) => {
-	const releaseResourcesFx = vi.fn(() => Effect.void);
-	const file: GameDirectoryStorage.InstalledFile = {
-		resourceSessionId: "installation:test",
-		packageId: testGameDirectoryConfig.meta.id,
-		contentHash: "a".repeat(64),
-		title: testGameDirectoryConfig.meta.title,
-		version,
-		serakki: SerakkiAppVersion,
-		config: compileGameConfigFn({
-			...testGameDirectoryConfig,
-			meta: {
-				...testGameDirectoryConfig.meta,
-				introduction,
-			},
-		}),
-		resources: [
-			{
-				uid: U.hero,
-				type: "image",
-				url: "serakki://test/hero",
-			},
-			{
-				uid: U.waterArtwork,
-				type: "artwork",
-				url: "serakki://test/asset-water",
-			},
-		],
-		source: "user",
-		overridesBundled: false,
-	};
-	const directoryStorage: GameDirectoryStorage = {
-		...UnusedGameDirectoryStorage,
-		releaseResourcesFx,
-		listFx: Effect.succeed([
-			file,
-		]),
-		readFx: (packageId) =>
-			Effect.succeed(
-				packageId === file.packageId
-					? [
-							file,
-						]
-					: [],
-			),
-		removeFx: () => Effect.void,
-	};
-	let saved: Uint8Array | null = null;
-	let clears = 0;
-	const saveStorage: GameSaveStorage = {
-		listFx: () => Effect.succeed([]),
-		restoreFx: (_key, bytes) =>
-			Effect.sync(() => {
-				saved = bytes.slice();
-			}),
-		readFx: () => Effect.sync(() => saved?.slice() ?? null),
-		clearFx: () =>
-			Effect.sync(() => {
-				clears += 1;
-				saved = null;
-			}),
-		writeFx: (_key, bytes) =>
-			Effect.sync(() => {
-				saved = bytes.slice();
-			}),
-	};
-	return {
-		directoryStorage,
-		releaseResourcesFx,
-		descriptor: file,
-		packageId: file.packageId,
-		saveKey: {
-			packageId: file.packageId,
-		} satisfies GameSaveStorage.Key,
-		readSaved: () => saved,
-		readClearCount: () => clears,
-		setSaved: (bytes: Uint8Array | null) => {
-			saved = bytes?.slice() ?? null;
-		},
-		saveStorage,
-	};
-};
+import {
+	createActiveGameFx,
+	createStorages,
+	createTestGameFx,
+	encodeJsonFn,
+	spawnWaterFn,
+} from "./createGameFx.test/fixture";
 
 describe("createGameFx", () => {
 	it("joins accepted Entry and durable save before installed disposal without awaiting view delivery", async () => {
@@ -319,7 +149,7 @@ describe("createGameFx", () => {
 			const transport = yield* createGameWorkerTransportFixtureFx();
 			vi.stubGlobal("Worker", transport.Worker);
 			const storages = yield* Effect.promise(() => createStorages());
-			const loadFx = createGameFx({
+			const loadFx = createTestGameFx({
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
@@ -966,11 +796,11 @@ describe("createGameFx", () => {
 			},
 		);
 
-		await expect(Effect.runPromise(createGameFx(loadProps))).rejects.toMatchObject({
+		await expect(Effect.runPromise(createTestGameFx(loadProps))).rejects.toMatchObject({
 			code: "outcome-unknown",
 		});
 		vi.stubGlobal("Worker", Worker);
-		const restored = await Effect.runPromise(createGameFx(loadProps));
+		const restored = await Effect.runPromise(createTestGameFx(loadProps));
 		await Effect.runPromise(restored.disposeWithoutSaveFx);
 
 		expect(writeFx).not.toHaveBeenCalled();
@@ -1016,7 +846,7 @@ describe("createGameFx", () => {
 
 		await expect(
 			Effect.runPromise(
-				createGameFx({
+				createTestGameFx({
 					packageId: storages.packageId,
 					directoryStorage: storages.directoryStorage,
 					saveStorage: storages.saveStorage,

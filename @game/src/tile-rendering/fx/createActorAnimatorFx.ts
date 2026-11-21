@@ -1,3 +1,4 @@
+// long-file: 392 lines; sole animated-channel writer: animate, set, cancel and close share one active set, owner-key map, per-actor channel map and frame-loop driver.
 import { Context, Effect } from "effect";
 import { match } from "ts-pattern";
 

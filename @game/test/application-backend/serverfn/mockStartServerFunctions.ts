@@ -1,3 +1,4 @@
+// long-file: 354 lines; one Start test runtime: the mocked react-start modules, middleware/validator executor and function invokers share one handler registry and per-request AsyncLocalStorage.
 import { ZodError } from "zod";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { fromJSON, toJSONAsync } from "seroval";

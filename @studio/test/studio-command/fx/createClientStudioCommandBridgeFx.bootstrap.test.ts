@@ -1,3 +1,4 @@
+// long-file: 254 lines; one gated bootstrap fixture: both settle orders of routed bootstrap and project read, plus replacement retirement, run on the same deferred create and read gates.
 // @vitest-environment jsdom
 import {
 	createMemoryHistory,

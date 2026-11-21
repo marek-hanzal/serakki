@@ -1,4 +1,4 @@
-// long-file: 282 lines; one Material catalogue: search, usage filter and the virtual card grid share the catalogue's preview renderer and usage counts.
+// long-file: 276 lines; one Material catalogue: search, usage filter and the virtual card grid share the catalogue's preview renderer and usage counts.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { readMaterialUsagesFn } from "~studio/artwork-material/fn/readMaterialUsagesFn";

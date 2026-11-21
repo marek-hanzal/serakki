@@ -1,3 +1,4 @@
+// long-file: 404 lines; three round-trip scenarios on one export/import translation exchange that share one synthetic config; the bulk is literal exchange files and expected entries.
 import { describe, expect, it } from "vitest";
 import { match } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";

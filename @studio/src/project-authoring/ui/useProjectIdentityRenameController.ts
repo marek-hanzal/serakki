@@ -1,4 +1,4 @@
-// long-file: 260 lines; one rename dialog session: open/cancel admission, the unsaved-change decision, the admitted namespace write and its terminal route share one owner lifetime.
+// long-file: 253 lines; one rename dialog session: open/cancel admission, the unsaved-change decision, the admitted namespace write and its terminal route share one owner lifetime.
 import { RegistryContext } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";

@@ -1,3 +1,4 @@
+// long-file: 360 lines; exportDiagnosticsBundleFx scenarios sharing one mocked dialog, fflate and fs boundary: interruption and cleanup settlement, bundle contents, and the no-play and cancel paths.
 import { Clock, Effect, Fiber } from "effect";
 import { unzipSync, zip, type FlateCallback } from "fflate";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";

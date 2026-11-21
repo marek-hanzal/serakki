@@ -1,3 +1,4 @@
+// long-file: 293 lines; one view-frame wire contract: createGameViewFrameFn and applyGameViewFrameFn round trips for coalescing, Board epochs, clock-only updates and resync over one large Board fixture.
 import { expect, it } from "vitest";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";

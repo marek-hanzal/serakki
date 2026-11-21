@@ -1,3 +1,4 @@
+// long-file: 272 lines; createBackendConnectionFx scenarios over one real node HTTP server per case: SSE reconnect, replaced-session stop and post-disposal body rejection.
 import { setClientTestBaseUrlFn } from "./createBackendConnectionFx.test/mockClientServerFunctions";
 import {
 	createSseResponseFn,

@@ -1,3 +1,4 @@
+// long-file: 312 lines; one client Studio command bridge: project/Board admission, Board navigation, command execution and transport settlement share one router, write admission and shutdown lifetime.
 import { Effect, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";

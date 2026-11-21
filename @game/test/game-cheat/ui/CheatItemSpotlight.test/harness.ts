@@ -1,3 +1,4 @@
+// long-file: 354 lines; one CheatItemSpotlight render harness: hoisted worker and catalog mocks, engine fixtures, provider tree and DOM helpers share one mock state, registry set and root list.
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";

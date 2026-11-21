@@ -1,3 +1,4 @@
+// long-file: 379 lines; one cursor overlay: slot priority readers, layered artwork, pointer and gesture listeners, image loading and finalizers share one anchor element, gesture slots and scope.
 import { Effect, Exit, Scope } from "effect";
 import { match } from "ts-pattern";
 

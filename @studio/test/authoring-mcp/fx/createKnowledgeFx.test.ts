@@ -1,3 +1,4 @@
+// long-file: 317 lines; createKnowledgeFx read and search scenarios on one mocked knowledge catalog; the bulk is literal topic fixtures and byte-budget cases.
 import { KnowledgeTopicSchema } from "~studio/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";

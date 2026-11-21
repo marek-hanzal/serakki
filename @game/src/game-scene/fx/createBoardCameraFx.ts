@@ -1,3 +1,4 @@
+// long-file: 1006 lines; one Board camera: pointer, wheel, keyboard, edge and external input, fit animation and bounded zoom/pan math drive one transform, navigation frame and listener lifetime.
 import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 import { CameraEvent } from "~/game-scene/constant/CameraEvent";

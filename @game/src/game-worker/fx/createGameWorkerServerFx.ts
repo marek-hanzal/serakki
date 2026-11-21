@@ -1,3 +1,4 @@
+// long-file: 1093 lines; one process-session server: request admission, queue, cancellation, open/close, freeze and host-write settlement share the single mutable session state, request map and owner scope.
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope, Semaphore } from "effect";

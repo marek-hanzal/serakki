@@ -1,3 +1,4 @@
+// long-file: 416 lines; one createTrustedRendererFx policy: origin pinning, navigation, permissions, directory grants, external links and IPC sender trust run on one fake Electron window harness.
 import { shell } from "electron";
 import { join, resolve } from "node:path";
 import type { BrowserWindow, IpcMainEvent, Session, WebContents, WebFrameMain } from "electron";

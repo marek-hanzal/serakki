@@ -1,3 +1,4 @@
+// long-file: 335 lines; three createPackageAudioFx lease and supersession scenarios that share one installed-package fixture and the audio harness.
 // @vitest-environment jsdom
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 

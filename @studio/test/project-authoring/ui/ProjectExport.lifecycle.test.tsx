@@ -1,3 +1,4 @@
+// long-file: 259 lines; useProjectExportController lifecycle scenarios that share one mocked export, project fixture and mount harness.
 // @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
 import { Cause, Effect } from "effect";

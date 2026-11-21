@@ -1,3 +1,4 @@
+// long-file: 285 lines; one OutcomeControl nested-selection scenario; the bulk is the module mocks and a literal roll-set plan driven through edits, moves and route invalidation.
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 

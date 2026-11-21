@@ -1,3 +1,4 @@
+// long-file: 362 lines; filesystem project repository deletion and invalid-project dismissal scenarios on one project test harness; each pins one catalog or removal failure ordering.
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";

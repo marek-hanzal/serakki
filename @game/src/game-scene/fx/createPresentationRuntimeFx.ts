@@ -1,3 +1,4 @@
+// long-file: 685 lines; one replaceable gameplay-feedback owner: arrive, appear, disappear, crossfade and travel claims share one slot map, generation counter and ActorAnimator retirement path.
 import { Context, Effect, Random } from "effect";
 
 import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";

@@ -1,4 +1,4 @@
-// long-file: 419 lines; one Board grid: detail and edit modes share cell geometry, slot projection and Item content; edit adds its tool rail and drag preview over the same cells.
+// long-file: 416 lines; one Board grid: detail and edit modes share cell geometry, slot projection and Item content; edit adds its tool rail and drag preview over the same cells.
 import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import { match } from "ts-pattern";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";

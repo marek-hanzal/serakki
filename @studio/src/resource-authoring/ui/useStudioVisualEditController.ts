@@ -1,4 +1,4 @@
-// long-file: 505 lines; one Artwork/Image edit draft: title and file intent, title validation focus, conflict-checked save and route-owned unsaved registration share one draft session.
+// long-file: 502 lines; one Artwork/Image edit draft: title and file intent, title validation focus, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { z } from "zod";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";

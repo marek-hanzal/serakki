@@ -1,3 +1,4 @@
+// long-file: 546 lines; one artwork material shader: the WGSL lobes are generated per transmission variant and fit the uniforms and textures that its faces bind and update.
 import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";

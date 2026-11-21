@@ -1,3 +1,4 @@
+// long-file: 802 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
 import { Deferred, Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";

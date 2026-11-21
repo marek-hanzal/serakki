@@ -1,4 +1,4 @@
-// long-file: 257 lines; one Atmosphere catalogue draft: its private lighting-draft normalization, routes and edit callbacks share one draft session.
+// long-file: 252 lines; one Atmosphere catalogue draft: its private lighting-draft normalization, routes and edit callbacks share one draft session.
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";

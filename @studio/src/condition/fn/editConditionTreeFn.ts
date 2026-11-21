@@ -1,3 +1,4 @@
+// long-file: 259 lines; one recursive Condition tree editor: every Edit variant resolves through the same path walk and group rebuilding.
 import { match, P } from "ts-pattern";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";

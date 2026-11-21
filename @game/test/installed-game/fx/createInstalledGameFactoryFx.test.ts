@@ -1,3 +1,4 @@
+// long-file: 315 lines; two installed-Game factory scenarios: session isolation with pinned host capabilities, and bootstrap reset and recovery, share one installed-file fixture and Worker transport.
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";

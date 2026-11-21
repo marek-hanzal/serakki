@@ -1,3 +1,4 @@
+// long-file: 300 lines; one Settings route harness shared by the five Settings tests: router, registry, renderer runtime, mocked preference writes and their cleanup.
 // @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RegistryContext } from "@effect/atom-react";

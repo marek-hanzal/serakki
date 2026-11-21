@@ -1,3 +1,4 @@
+// long-file: 266 lines; one load-route harness for GameLoadRouteLifecycle.test: game configs, live Worker game, router render and control helpers share the root, runtime and mock registries torn down together.
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";

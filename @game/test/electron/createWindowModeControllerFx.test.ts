@@ -1,3 +1,4 @@
+// long-file: 375 lines; createWindowModeControllerFx scenarios on one window harness and TestClock: preference persistence ordering, native transition timeouts, passive events and fullscreen restore.
 import { Clock, Deferred, Effect, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";

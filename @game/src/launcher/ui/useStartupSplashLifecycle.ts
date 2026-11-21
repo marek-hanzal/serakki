@@ -1,3 +1,4 @@
+// long-file: 350 lines; one splash lifecycle: startup warmup, renderer visibility, the minimum display interval, skip, retry and main-menu admission share one owner activity flag and navigation ref.
 import { RegistryContext, useAtomRef, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { Cause, Effect, Option } from "effect";

@@ -1,3 +1,4 @@
+// long-file: 267 lines; two capture-sharing scenarios on createItemDetailArtworkFx that share one mocked preview, Material fixture and fake engine.
 // @vitest-environment jsdom
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

@@ -1,3 +1,4 @@
+// long-file: 361 lines; one fog volume owner: its WGSL height, light, integral and sample functions feed the light and integral materials, render targets and scene fogNode that share one lazy resource lifetime.
 import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import { Effect } from "effect";
 import {

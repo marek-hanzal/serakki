@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// long-file: 379 lines; two playlist draft lifecycles on one routed publication harness; the save, default-playlist and deletion steps each depend on the preceding publication.
+// long-file: 377 lines; two playlist draft lifecycles on one routed publication harness; the save, default-playlist and deletion steps each depend on the preceding publication.
 import type { z } from "zod";
 
 import { act } from "react";

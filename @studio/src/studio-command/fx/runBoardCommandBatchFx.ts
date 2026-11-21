@@ -1,3 +1,4 @@
+// long-file: 650 lines; one ordered Board command batch: every command branch shares the replaceable session, direction pacing, step log and Markdown result it builds.
 import { match } from "ts-pattern";
 import type { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDirectionFx";
 import { readRuntimeInspectionFn } from "~studio/studio-board/fn/readRuntimeInspectionFn";

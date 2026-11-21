@@ -1,4 +1,4 @@
-// long-file: 265 lines; one Save settlement regression: a failed Save and a canonically deleted Item both keep the draft until Save or leave settles.
+// long-file: 264 lines; one Save settlement regression: a failed Save and a canonically deleted Item both keep the draft until Save or leave settles.
 // @vitest-environment jsdom
 import {
 	changeInput,

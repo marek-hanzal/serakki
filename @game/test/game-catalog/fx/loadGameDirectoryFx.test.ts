@@ -1,3 +1,4 @@
+// long-file: 263 lines; loadGameDirectoryFx scenarios on one synthetic storage: invalid host config, override and fallback choice, lease retention, and late native read release.
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Cause, Effect, Exit, Fiber, Logger, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";

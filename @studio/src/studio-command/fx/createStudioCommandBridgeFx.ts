@@ -1,3 +1,4 @@
+// long-file: 388 lines; one MCP request correlation bridge: owner registration, pending requests, cancellation, response admission and diagnostics share one owner slot and pending map.
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";

@@ -1,3 +1,4 @@
+// long-file: 323 lines; two useFormController Save-validation scenarios on one mocked project fixture; the bulk is step-by-step nested draft edits and their issue assertions.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { RuleSchema } from "~/rule/schema/RuleSchema";
 // @vitest-environment jsdom

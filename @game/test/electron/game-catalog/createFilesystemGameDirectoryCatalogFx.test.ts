@@ -1,3 +1,4 @@
+// long-file: 319 lines; six filesystem catalog scenarios on one owner that share one temporary root, game writer and catalog factory.
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
 import { access, mkdtemp, readdir, realpath, readFile, rm, writeFile } from "node:fs/promises";

@@ -1,4 +1,4 @@
-// long-file: 265 lines; one build diagnostic list: each printed diagnostic renders with the Studio route of every resolved target.
+// long-file: 255 lines; one build diagnostic list: each printed diagnostic renders with the Studio route of every resolved target.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
 import { readGameDiagnosticPresentationFn } from "~studio/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";

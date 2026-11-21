@@ -1,4 +1,4 @@
-// long-file: 304 lines; one real Studio router and runtime harness for the useProjectIdentityRenameController tests.
+// long-file: 301 lines; one real Studio router and runtime harness for the useProjectIdentityRenameController tests.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";

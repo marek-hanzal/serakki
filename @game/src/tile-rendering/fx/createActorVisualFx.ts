@@ -1,3 +1,4 @@
+// long-file: 279 lines; one actor face: its meshes, node materials, texture leases, glow, lighting and readiness share one face lifetime that late decode results must not outlive.
 import { Effect } from "effect";
 import {
 	EqualStencilFunc,

@@ -1,4 +1,4 @@
-// long-file: 267 lines; one Item form lifecycle: section navigation, form controller binding and its page chrome stay one composition.
+// long-file: 262 lines; one Item form lifecycle: section navigation, form controller binding and its page chrome stay one composition.
 import { useItemSectionShortcuts } from "~studio/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~studio/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~studio/item-authoring/ui/ItemHeaderTitle";

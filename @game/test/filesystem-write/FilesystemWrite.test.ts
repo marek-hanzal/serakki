@@ -1,3 +1,4 @@
+// long-file: 443 lines; createFilesystemWriteFx lock and write scenarios: compromise, serialization, reentrancy, cross-process waits, release and target admission share one temp root and mocked proper-lockfile.
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, Option } from "effect";

@@ -1,3 +1,4 @@
+// long-file: 299 lines; one native execution scenario walks paid work and checkpoint authority through holds, restore and a failed final flush on a single Job config.
 import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";

@@ -1,4 +1,4 @@
-// long-file: 360 lines; one real Studio router and runtime harness for the StudioSectionShortcuts tests.
+// long-file: 357 lines; one real Studio router and runtime harness for the StudioSectionShortcuts tests.
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext } from "@effect/atom-react";

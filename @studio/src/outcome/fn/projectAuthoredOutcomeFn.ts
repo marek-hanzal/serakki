@@ -1,3 +1,4 @@
+// long-file: 332 lines; one authored Outcome-plan projection: the private exhaustive per-Outcome match serves only the sequence/roll set mapping, which passes it the same title lookups.
 import type { z } from "zod";
 import { match, P } from "ts-pattern";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";

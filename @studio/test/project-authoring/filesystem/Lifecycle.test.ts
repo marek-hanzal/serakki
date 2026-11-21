@@ -1,3 +1,4 @@
+// long-file: 439 lines; filesystem project lifecycle scenarios on one harness: managed publication, reopen and delete, external open and unregister, outside-folder claims, hard refresh and duplicate project IDs.
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 
 import { access, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";

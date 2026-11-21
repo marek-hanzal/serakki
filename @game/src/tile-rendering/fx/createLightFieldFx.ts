@@ -1,3 +1,4 @@
+// long-file: 1019 lines; one lighting-frame owner: shadow-footprint culling, the ground WGSL, mask atlas, history targets and version-keyed invalidation share one caster geometry and GPU resource set behind updateFx.
 import { LightFalloffProfiles } from "~/lighting/constant/LightFalloffProfiles";
 import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";

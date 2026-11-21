@@ -1,3 +1,4 @@
+// long-file: 417 lines; one line preview: the private reference reader collects exactly the selectors, Spaces, playlists and actions this option renders as compact chips.
 import type { z } from "zod";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readOutcomeSetsFn } from "~studio/outcome/fn/readOutcomeSetsFn";

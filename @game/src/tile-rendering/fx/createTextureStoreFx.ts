@@ -1,3 +1,4 @@
+// long-file: 421 lines; one leased texture cache: per-store leases, process-shared entries, idle decoded budget, load permits and material texture sets share the same entry maps and unload lifecycle.
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { MaterialBakeSchema } from "~/artwork-material/schema/MaterialBakeSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";

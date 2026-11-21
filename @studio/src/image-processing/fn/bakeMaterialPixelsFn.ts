@@ -1,3 +1,4 @@
+// long-file: 470 lines; one material bake pipeline: resize, blur, mask, bloom and transmission kernels are private stages of the single ImageData-to-baked-maps contract; no other owner uses them.
 export namespace bakeMaterialPixelsFn {
 	export interface Input {
 		readonly albedo: ImageData;

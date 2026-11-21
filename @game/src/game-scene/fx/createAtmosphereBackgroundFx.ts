@@ -1,3 +1,4 @@
+// long-file: 678 lines; one background owner: the offscreen appearance bake and the palette, UV poses and captures that use its targets share the optical padding contract, render targets and appearance scopes.
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { Effect, Exit, Fiber, Scope } from "effect";
 import { match, P } from "ts-pattern";

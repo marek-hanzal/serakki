@@ -1,4 +1,4 @@
-// long-file: 266 lines; one cursor draft: artwork and hotspot intent, conflict-checked save and route-owned unsaved registration share one draft session.
+// long-file: 262 lines; one cursor draft: artwork and hotspot intent, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useRouter } from "@tanstack/react-router";
 import { Cause } from "effect";

@@ -1,3 +1,4 @@
+// long-file: 296 lines; one project build capability: build, version save and exact artifact reads share the operations permit, project lock, platform services and project-relative diagnostic errors.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { basename, isAbsolute, relative } from "node:path";
 import { Cause, FileSystem, Option, Path, Result } from "effect";

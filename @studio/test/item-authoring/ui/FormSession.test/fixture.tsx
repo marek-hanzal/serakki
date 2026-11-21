@@ -1,4 +1,4 @@
-// long-file: 529 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
+// long-file: 526 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

@@ -1,3 +1,4 @@
+// long-file: 369 lines; one Atmosphere phase timeline editor: the 24h gap, blend-fit and insertion rules serve only its add, move and remove handlers and its phase collection.
 import type { z } from "zod";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";

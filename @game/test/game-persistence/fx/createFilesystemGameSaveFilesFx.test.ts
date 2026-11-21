@@ -1,3 +1,4 @@
+// long-file: 407 lines; createFilesystemGameSaveFilesFx scenarios on one temp root: package isolation, slot snapshots, clear ordering, interval rotation, failed and interrupted writes, and manual/autosave serialization.
 import { Clock, FileSystem, PlatformError } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";

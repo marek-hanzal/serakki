@@ -1,3 +1,4 @@
+// long-file: 465 lines; one Space MCP tool surface: collection, read with its Board text map, create, edit, cell edits and delete share the Space input schemas and one project snapshot read.
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";

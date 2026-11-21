@@ -1,3 +1,4 @@
+// long-file: 275 lines; one native query reply decoder: the private wire schemas and per-query projections share one envelope and item-title lookup.
 import { z } from "zod";
 import { match } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";

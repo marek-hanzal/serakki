@@ -1,3 +1,4 @@
+// long-file: 287 lines; one route-lifecycle regression group: Settings, Board pause and Your games release prove the exact Game owner across one router and renderer harness.
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";

@@ -1,4 +1,4 @@
-// long-file: 372 lines; one Material page: section navigation, channel enable and disable with their starting values, preview maps and the active section share one selected section and one draft.
+// long-file: 369 lines; one Material page: section navigation, channel enable and disable with their starting values, preview maps and the active section share one selected section and one draft.
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { createClientOnlyFn } from "@tanstack/react-start";

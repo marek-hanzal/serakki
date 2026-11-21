@@ -1,4 +1,4 @@
-// long-file: 291 lines; one real Studio router and runtime harness for the BuildPublication tests.
+// long-file: 288 lines; one real Studio router and runtime harness for the BuildPublication tests.
 import {
 	createMemoryHistory,
 	createRootRoute,

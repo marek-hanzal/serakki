@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// long-file: 437 lines; one controller suite whose hoisted mock state is shared by its module mocks, renderer-runtime mock and Probe harness across three draft lifecycle scenarios.
+// long-file: 424 lines; one controller suite whose hoisted mock state is shared by its module mocks, renderer-runtime mock and Probe harness across three draft lifecycle scenarios.
 import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";

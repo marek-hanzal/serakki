@@ -1,3 +1,4 @@
+// long-file: 288 lines; one draft-session owner: retention, conflict confirmation, capture generations and pinned-token save admission share the expected token, dirty ref and confirmation AtomRef.
 import * as AtomRef from "effect/reactivity/AtomRef";
 import {
 	useCallback,

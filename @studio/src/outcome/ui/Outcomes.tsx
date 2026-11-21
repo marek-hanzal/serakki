@@ -1,3 +1,4 @@
+// long-file: 385 lines; one Outcome tree renderer: sets, rolls, groups and item/non-item rows share the caller's generic Item render callbacks.
 import type { ReactNode } from "react";
 import { isMatching, match, P } from "ts-pattern";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";

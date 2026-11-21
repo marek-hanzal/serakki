@@ -1,3 +1,4 @@
+// long-file: 318 lines; useStudioAudioPreview resource-ownership scenarios on one AudioStub fixture: retirement, replacement, retained controls, disposal, seek and volume share pending-play and reset assertions.
 // @vitest-environment jsdom
 
 import { act } from "react";

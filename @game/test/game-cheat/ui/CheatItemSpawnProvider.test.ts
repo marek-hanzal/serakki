@@ -1,3 +1,4 @@
+// long-file: 351 lines; CheatItemSpawnProvider lifecycle scenarios sharing one mocked worker command gate, registry and root cleanup, and Probe render harness.
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 

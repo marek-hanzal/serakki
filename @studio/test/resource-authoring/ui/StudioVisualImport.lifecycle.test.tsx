@@ -1,3 +1,4 @@
+// long-file: 287 lines; visual file-picker lifecycle scenarios run for both artwork and image families on one shared catalog fixture and controller capture.
 // @vitest-environment jsdom
 
 import { act, type ChangeEvent } from "react";

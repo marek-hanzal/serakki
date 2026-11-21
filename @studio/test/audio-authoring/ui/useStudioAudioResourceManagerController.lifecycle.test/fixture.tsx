@@ -1,4 +1,4 @@
-// long-file: 286 lines; one mount harness for the audio resource manager lifecycle scenario, with its project payloads and gated synthetic imports.
+// long-file: 283 lines; one mount harness for the audio resource manager lifecycle scenario, with its project payloads and gated synthetic imports.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext } from "@effect/atom-react";

@@ -1,3 +1,4 @@
+// long-file: 260 lines; three prepareProjectMaterialsFx scenarios on the memory repository: texture publication and reuse, cancelled bake, and UID collision share one Studio payload.
 import { Deferred, Effect, Fiber } from "effect";
 import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";

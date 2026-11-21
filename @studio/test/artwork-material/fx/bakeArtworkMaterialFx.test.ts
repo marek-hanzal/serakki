@@ -1,3 +1,4 @@
+// long-file: 336 lines; three bakeArtworkMaterialFx scenarios on one native bake runner: channels and Glow, alpha bounds, and wax diffusion; the bulk is literal source images.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createTestImage, readTestImage } from "~test/image-processing/testImage";

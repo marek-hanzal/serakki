@@ -1,3 +1,4 @@
+// long-file: 256 lines; one createGameFx ownership scenario; the bulk is the composed renderer service graph and a literal cyclic-Inventory save.
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";

@@ -1,3 +1,4 @@
+// long-file: 290 lines; five compiled-game admission scenarios on readGameDirectoryFx that share one synthetic config and resource set.
 import { vi } from "vitest";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect, FileSystem, Path } from "effect";

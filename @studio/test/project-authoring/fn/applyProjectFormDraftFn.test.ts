@@ -1,3 +1,4 @@
+// long-file: 330 lines; applyProjectFormDraftFn merge scenarios on one owner; each pins one external-edit preservation rule and the bulk is literal Space and template config.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { describe, expect, it } from "vitest";
 

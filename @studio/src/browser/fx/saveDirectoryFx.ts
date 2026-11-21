@@ -1,3 +1,4 @@
+// long-file: 296 lines; one browser directory publication: staged child directory, hashed media streams, manifest commit, rollback and abort share one staging target and fiber lifetime.
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { Effect, Fiber, Random, type Scope } from "effect";

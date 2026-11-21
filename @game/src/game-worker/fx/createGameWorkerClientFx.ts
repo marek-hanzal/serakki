@@ -1,3 +1,4 @@
+// long-file: 904 lines; one session client: request settlement, view/playback pumps, pause reasons, host writes, observers and close share one transport, pending-request map and lifecycle flags.
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";

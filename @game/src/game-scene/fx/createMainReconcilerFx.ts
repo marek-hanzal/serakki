@@ -1,3 +1,4 @@
+// long-file: 1151 lines; one Board-to-actor reconciler: hydrate, transition reconcile, move-contact queues, drop settlement, arrival and locate share the actor store, pending move/travel maps and one close lifetime.
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Effect } from "effect";
 

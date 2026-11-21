@@ -1,3 +1,4 @@
+// long-file: 257 lines; one Outcome table control: root type choice, sequence/roll/set fields and the detail-panel trigger share Props, line selection and validation issues.
 import { readFormValuePathFn } from "~studio/item-authoring/fn/readFormValuePathFn";
 import { useContext } from "react";
 import { AnimatePresence, motion } from "motion/react";

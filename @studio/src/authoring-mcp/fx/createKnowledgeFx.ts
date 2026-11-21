@@ -1,3 +1,4 @@
+// long-file: 499 lines; one pinned handbook corpus: section parsing, exact excerpt reads and fuzzy search share the parsed Document/Section model, line ranges and byte limits.
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import { isMatching, P } from "ts-pattern";
 import type { KnowledgeTopicSchema } from "~studio/authoring-mcp/schema/KnowledgeTopicSchema";

@@ -1,3 +1,4 @@
+// long-file: 395 lines; one lazy audio preview: the hook selects and settles the single active resource, and createActiveAudioFx owns that element's media grant, play revision and disposal; both share ActiveAudio and its failure callback.
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { Effect, Equal } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";

@@ -1,4 +1,4 @@
-// long-file: 532 lines; one real Studio router and runtime harness for the resource catalog, SFX, playlist and Board suites that mount it.
+// long-file: 527 lines; one real Studio router and runtime harness for the resource catalog, SFX, playlist and Board suites that mount it.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";

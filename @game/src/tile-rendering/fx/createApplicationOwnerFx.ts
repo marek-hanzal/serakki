@@ -1,3 +1,4 @@
+// long-file: 351 lines; one WebGPU application owner: renderer, isometric camera, render pipeline, bloom and fog, frame loop and resize share one host generation and close Scope.
 import { Effect, Exit, Scope } from "effect";
 import {
 	ACESFilmicToneMapping,

@@ -1,4 +1,4 @@
-// long-file: 429 lines; one playlist draft surface: view tabs, track selection, detail fields and delete blockers render inside one audio library bound to one playlist controller.
+// long-file: 426 lines; one playlist draft surface: view tabs, track selection, detail fields and delete blockers render inside one audio library bound to one playlist controller.
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";

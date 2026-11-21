@@ -1,3 +1,4 @@
+// long-file: 340 lines; one Game view contract: board, detail, interaction and hint schemas compose GameViewSchema, and its publication fields reuse the same interaction shape and hint budget.
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { isMatching, P } from "ts-pattern";

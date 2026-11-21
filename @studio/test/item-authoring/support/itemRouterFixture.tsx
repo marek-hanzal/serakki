@@ -1,4 +1,4 @@
-// long-file: 269 lines; one real Studio router and runtime harness shared by the Item navigation, form and delete lifecycle tests.
+// long-file: 258 lines; one real Studio router and runtime harness shared by the Item navigation, form and delete lifecycle tests.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";

@@ -1,3 +1,4 @@
+// long-file: 345 lines; native media commit operations: resource upsert, replacement and optimization share one staging root, platform services, revision guard and repository permit.
 import { optimizeImportedVisualsFx } from "~studio/resource-authoring/fx/optimizeImportedVisualsFx";
 import { Effect, Fiber, FileSystem, Path } from "effect";
 import { isMatching, match, P } from "ts-pattern";

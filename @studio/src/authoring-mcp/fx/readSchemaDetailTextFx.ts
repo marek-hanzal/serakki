@@ -1,3 +1,4 @@
+// long-file: 401 lines; one bounded schema read: pointer selection, $ref-expanding JSON tokenizer and text overview share the schema keyword sets, expansion scope and 64 KiB budget.
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import { McpReadSuggestionError } from "~studio/authoring-mcp/error/McpReadSuggestionError";
 import { Buffer } from "node:buffer";

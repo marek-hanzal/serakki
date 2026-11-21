@@ -1,4 +1,4 @@
-// long-file: 302 lines; one routed audio detail: header, section tabs, preview player and the read-only view render from one detail controller projection; edit and delete own their sections.
+// long-file: 300 lines; one routed audio detail: header, section tabs, preview player and the read-only view render from one detail controller projection; edit and delete own their sections.
 import type { z } from "zod";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { useStudioAudioResourceDetailController } from "~studio/audio-authoring/ui/useStudioAudioResourceDetailController";

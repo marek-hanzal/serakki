@@ -1,3 +1,4 @@
+// long-file: 413 lines; three createGameAudioRuntimeFx scenarios (Music unlock/retire, SFX voice pool, playlist crossfade) on one shared audio harness; the bulk is scripted playback steps.
 // @vitest-environment jsdom
 
 import { Effect } from "effect";

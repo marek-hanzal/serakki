@@ -1,4 +1,4 @@
-// long-file: 508 lines; one project-resource tool family: audio and Artwork discovery, Artwork import, rename and pinned rendering, and token-guarded batch deletion.
+// long-file: 501 lines; one project-resource tool family: audio and Artwork discovery, Artwork import, rename and pinned rendering, and token-guarded batch deletion.
 import { Effect, Result } from "effect";
 import { isMatching } from "ts-pattern";
 import { z } from "zod";

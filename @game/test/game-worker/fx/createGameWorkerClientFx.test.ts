@@ -1,3 +1,4 @@
+// long-file: 635 lines; createGameWorkerClientFx scenarios share one intercepting-Worker fixture that holds, corrupts or rejects replies, plus gate and scope cleanup; each case pins one ordering or settlement rule.
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";

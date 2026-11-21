@@ -1,3 +1,4 @@
+// long-file: 360 lines; one main-scene surface: layers, geometry, layout, hit testing, drop-target facts and feedback paint share the current Board, layout revision and close state.
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";

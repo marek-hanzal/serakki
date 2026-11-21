@@ -1,3 +1,4 @@
+// long-file: 276 lines; one hydrator scenario walks live Board metadata, media and actor-binding reuse across successive views; the bulk is its literal Items, Materials and Board frames.
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";

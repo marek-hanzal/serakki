@@ -1,3 +1,4 @@
+// long-file: 355 lines; one Node filesystem write capability: lock acquisition, nested held-lock reentry and the lock-guarded replace/remove file ops share one held-lock reference and canonical lock paths.
 import {
 	Cause,
 	Context,

@@ -1,3 +1,4 @@
+// long-file: 273 lines; createDiagnosticLogFx scenarios: per-session identity records, local-only renderer fatal evidence and snapshot-before-rotation share one mocked Electron and temp-directory cleanup.
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

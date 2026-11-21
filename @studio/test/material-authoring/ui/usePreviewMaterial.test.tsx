@@ -1,3 +1,4 @@
+// long-file: 289 lines; two usePreviewMaterial scenarios, texture reuse and bake failure, sharing one set of project, resource-URL, runtime and baker mocks with their recorded bakes and logs.
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { act } from "react";

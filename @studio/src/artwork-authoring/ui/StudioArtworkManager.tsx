@@ -1,4 +1,4 @@
-// long-file: 310 lines; one Artwork library page: channel filters, catalog states, import controls and the virtual card grid bind one manager controller.
+// long-file: 306 lines; one Artwork library page: channel filters, catalog states, import controls and the virtual card grid bind one manager controller.
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

@@ -1,4 +1,4 @@
-// long-file: 309 lines; one Music/SFX title draft: canonical pinning, validation, conflict-checked save and route-owned unsaved registration share one draft session.
+// long-file: 303 lines; one Music/SFX title draft: canonical pinning, validation, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";

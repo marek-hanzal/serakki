@@ -1,3 +1,4 @@
+// long-file: 433 lines; one draft-session freshness contract: dirty pinning, conflict confirmation, failed fresh reads, deletion and Exit settlement run through one mounted hook harness.
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
