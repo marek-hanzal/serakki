@@ -1,0 +1,216 @@
+#include "check.hpp"
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/counter.hpp"
+#include "kernel/random.hpp"
+#include "kernel/timing_wheel.hpp"
+#include "kernel/types.hpp"
+#include "movement/movement.hpp"
+#include "outcome/executor.hpp"
+#include "outcome/planner.hpp"
+#include "production/material_allocator.hpp"
+#include "production/production.hpp"
+#include "simulation/simulation.hpp"
+#include "world/receipts.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <vector>
+
+using namespace neon;
+
+static void check_board_indexes(const World &world) {
+    const auto &cfg = world.config();
+    std::vector<std::uint32_t> total_by_item(cfg.items().size());
+    std::vector<std::uint32_t> total_by_group(cfg.group_uids().size());
+    std::size_t indexed_items = 0;
+    for (const auto &board : world.raw_spaces()) {
+        if (!board.alive) continue;
+        const auto &def = cfg.space(board.active_def);
+        NEON_CHECK(board.board_indexed && board.width == def.width && board.height == def.height);
+        const auto cell_count = static_cast<std::size_t>(def.width) * def.height;
+        std::vector<Slot> cells(cell_count, kNoSlot);
+        std::vector<DefIdx> cell_defs(cell_count, kNoDef);
+        std::vector<std::uint32_t> by_item(cfg.items().size());
+        std::vector<std::uint32_t> by_group(cfg.group_uids().size());
+        std::array<std::uint64_t, kMaxBoardDim> rows{};
+        std::uint32_t population = 0;
+
+        for (std::size_t index = 0; index < world.raw_item_slots(); ++index) {
+            const Slot item = static_cast<Slot>(index);
+            const Identity id = world.item_id(item);
+            if (id == 0) continue;
+            const auto loc = world.item_loc(item);
+            if (loc.space != board.id) continue;
+
+            NEON_CHECK(world.find_item(id) == item && def.contains(loc.x, loc.y));
+            const auto item_def = world.item_def(item);
+            const auto cell = loc.y * def.width + loc.x;
+            NEON_CHECK(cells[cell] == kNoSlot);
+            cells[cell] = item;
+            cell_defs[cell] = item_def;
+            rows[loc.y] |= std::uint64_t{1} << loc.x;
+            ++population;
+            ++by_item[item_def];
+            ++total_by_item[item_def];
+            for (const DefRef group : cfg.item(item_def).groups) {
+                NEON_CHECK(group.found());
+                ++by_group[group.idx];
+                ++total_by_group[group.idx];
+            }
+        }
+
+        NEON_CHECK(board.cells == cells && board.cell_defs == cell_defs);
+        NEON_CHECK(board.occupied_rows == rows);
+        NEON_CHECK(board.count_by_item == by_item && board.count_by_group == by_group);
+        NEON_CHECK(board.item_count == population);
+        NEON_CHECK(board.empty_count == def.enabled_cells.size() - population);
+        indexed_items += population;
+    }
+    NEON_CHECK(indexed_items == world.item_count());
+    for (DefIdx def = 0; def < total_by_item.size(); ++def) {
+        const Selector sel{SelectorKind::item, {cfg.item(def).uid, def}};
+        NEON_CHECK(world.count_population(sel, Reach::world, {}) == total_by_item[def]);
+    }
+    for (DefIdx group = 0; group < total_by_group.size(); ++group) {
+        const Selector sel{SelectorKind::group, {cfg.group_uids()[group], group}};
+        NEON_CHECK(world.count_population(sel, Reach::world, {}) == total_by_group[group]);
+    }
+}
+
+static void test_board_indexes_and_reused_slots(const Config &cfg) {
+    World world(cfg);
+    const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
+    const DefIdx remote_def = cfg.find_space(11);
+    const Slot remote = world.ensure_global_space(remote_def, nullptr);
+    world.set_current_space(world.space(home).id);
+    const Slot mover = world.occupant_at(home, 0, 0);
+    const Slot retired = world.occupant_at(home, 1, 0);
+    NEON_CHECK(mover != kNoSlot && retired != kNoSlot);
+    const Identity retired_id = world.item_id(retired);
+    const Identity mover_rev = world.item_rev(mover);
+    const DefIdx other_def = cfg.find_item(2);
+    const Slot other = world.spawn_item(other_def, remote, 63, 3);
+    const auto item_slots = world.raw_item_slots();
+    const auto space_slots = world.raw_spaces().size();
+    ItemHandle discarded{};
+    Slot discarded_inventory = kNoSlot;
+
+    const auto check_original = [&] {
+        NEON_CHECK(world.occupant_at(home, 0, 0) == mover && world.item_rev(mover) == mover_rev);
+        NEON_CHECK(world.occupant_at(home, 1, 0) == retired && world.find_item(retired_id) == retired);
+        NEON_CHECK(world.occupant_at(remote, 63, 3) == other);
+        NEON_CHECK(world.item_count() == 3 && world.space_count() == 2);
+        check_board_indexes(world);
+    };
+
+    for (unsigned attempt = 0; attempt < 32; ++attempt) {
+        Identity discarded_id = 0;
+        Identity discarded_space_id = 0;
+        {
+            World::Savepoint transaction(world);
+            const auto before = world.undo_mark();
+            world.relocate_item(mover, remote, 62, 3, true);
+            world.swap_items(mover, other);
+            (void)world.retire_item_tree(retired, cfg.space(world.space(home).active_def).uid);
+            const Slot provisional = world.spawn_item(other_def, home, 1, 0);
+            discarded = world.handle_of(provisional);
+            discarded_id = world.item_id(provisional);
+            discarded_inventory = world.ensure_inventory_space(discarded_id, remote_def, nullptr);
+            discarded_space_id = world.space(discarded_inventory).id;
+
+            NEON_CHECK(world.occupant_at(remote, 63, 3) == mover);
+            NEON_CHECK(world.occupant_at(home, 1, 0) == provisional && world.find_item(retired_id) == kNoSlot);
+            check_board_indexes(world);
+            {
+                World::RewindGuard pin(world, before);
+                check_original();
+            }
+            NEON_CHECK(world.live(discarded) && world.find_space(discarded_space_id) == discarded_inventory);
+            check_board_indexes(world);
+        }
+
+        check_original();
+        NEON_CHECK(!world.live(discarded) && world.find_item(discarded_id) == kNoSlot);
+        NEON_CHECK(world.find_space(discarded_space_id) == kNoSlot);
+        NEON_CHECK(world.raw_item_slots() == item_slots + 1 && world.raw_spaces().size() == space_slots + 1);
+    }
+
+    World::Savepoint accepted(world);
+    const Slot first = world.spawn_item(other_def, home, 2, 0);
+    const Slot second = world.spawn_item(other_def, home, 3, 0);
+    NEON_CHECK(first == discarded.slot && !world.live(discarded) && first != second);
+    const Slot first_inventory = world.ensure_inventory_space(world.item_id(first), remote_def, nullptr);
+    const Slot second_inventory = world.ensure_inventory_space(world.item_id(second), remote_def, nullptr);
+    NEON_CHECK(first_inventory == discarded_inventory && first_inventory != second_inventory);
+    accepted.commit();
+    check_board_indexes(world);
+}
+
+static void test_far_job_and_interval_after_rollback(const Config &cfg) {
+    World world(cfg);
+    world.set_time(cfg.start().time);
+    const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
+    world.set_current_space(world.space(home).id);
+    const Slot owner = world.occupant_at(home, 0, 0);
+    NEON_CHECK(owner != kNoSlot);
+    const DefIdx recipe = cfg.find_recipe(world.item_def(owner), 301);
+    NEON_CHECK(recipe != kNoDef);
+    const auto runtime_ms = cfg.recipe(recipe).runtime_ms;
+    const auto due_step = runtime_ms / kStepMs;
+    NEON_CHECK(due_step > TimingWheel::kWheelSize && runtime_ms % kStepMs == 0);
+    const Slot job = world.create_job(owner, recipe);
+    const auto job_id = world.job(job).id;
+    const DefIdx counter = cfg.find_counter(101);
+    const auto start_time = world.time();
+    const auto start_timer = world.item_timer_remaining(owner, 0);
+
+    ConditionEvaluator conditions(cfg);
+    MaterialAllocator allocation(cfg);
+    OutcomePlanner planner(cfg, conditions);
+    ProductionService production(cfg, conditions, allocation);
+    PlacementPlanner placement(cfg);
+    MovementService movement(cfg, conditions, planner);
+    OutcomeExecutor executor(cfg, planner, production, movement, placement);
+    Simulation simulation(cfg, conditions, planner, executor);
+
+    const auto finish_job = [&] {
+        ReceiptArena receipts;
+        Random random({1, 2, 3, 4});
+        simulation.advance(world, receipts, random, 3);
+        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{600});
+        simulation.advance(world, receipts, random, due_step - 4);
+        NEON_CHECK(world.find_job(job_id) == job && world.job_remaining_ms(job) == kStepMs);
+        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{2000});
+        simulation.advance(world, receipts, random, 1);
+        NEON_CHECK(world.find_job(job_id) == kNoSlot && world.item_job_slot(owner) == kNoSlot);
+        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{1700});
+    };
+
+    {
+        World::Savepoint rejected(world);
+        finish_job();
+    }
+    NEON_CHECK(world.time() == start_time && world.counter_value(owner, counter) == CounterVal{500});
+    NEON_CHECK(world.find_job(job_id) == job && world.item_job_slot(owner) == job);
+    NEON_CHECK(world.job_remaining_ms(job) == runtime_ms && world.item_timer_remaining(owner, 0) == start_timer);
+
+    World::Savepoint retry(world);
+    finish_job();
+    retry.commit();
+    const Slot new_job = world.create_job(owner, recipe);
+    NEON_CHECK(new_job == job && world.job(new_job).id != job_id && world.find_job(job_id) == kNoSlot);
+    NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
+}
+
+void test_world_indexes(const Config &cfg) {
+    test_board_indexes_and_reused_slots(cfg);
+    test_far_job_and_interval_after_rollback(cfg);
+}
