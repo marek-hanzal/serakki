@@ -69,47 +69,45 @@ void World::collect_due_timer_owners(Identity cutoff, std::vector<ItemHandle> &o
     std::ranges::sort(owners, {}, [this](ItemHandle handle) { return item_id_[handle.slot]; });
 }
 
-void World::credit_timer_owner(Slot s, std::vector<std::uint32_t> &due_indices) {
+/*
+ * The caller's Savepoint rolls back credited deadlines if a later Interval phase is invalid.
+ */
+void World::credit_timer_owner(Slot item_slot, std::vector<std::uint32_t> &due_indices) {
     due_indices.clear();
-    const auto &timers = cfg_.item(item_def_[s]).intervals;
+    const auto &intervals = cfg_.item(item_def_[item_slot]).intervals;
     const std::uint64_t timeline = hdr_.timer_timeline_ms;
-    const std::uint64_t prev_tl = timeline - kStepMs;
-    auto &dls = item_timer_deadlines_[s];
+    const std::uint64_t previous_timeline = timeline - kStepMs;
+    auto &deadlines = item_timer_deadlines_[item_slot];
+    const bool record_undo = tx_depth_ > 0 && !rewinding_;
     std::uint64_t earliest = std::numeric_limits<std::uint64_t>::max();
-    for (std::uint32_t i = 0; i < timers.size(); ++i) {
-        const auto &iv = timers[i];
-        const std::uint64_t dl = dls[iv.receipt_slot];
-        const std::uint64_t pre_rem = dl > prev_tl ? (dl - prev_tl) : 0;
-        if (pre_rem == 0 || pre_rem > iv.period_ms)
+    for (std::uint32_t index = 0; index < intervals.size(); ++index) {
+        const auto &interval = intervals[index];
+        auto &deadline = deadlines[interval.receipt_slot];
+        const std::uint64_t previous_remaining = deadline > previous_timeline ? deadline - previous_timeline : 0;
+        if (previous_remaining == 0 || previous_remaining > interval.period_ms)
             throw Failure(WireErrorCode::invalid_runtime, "Interval phase is invalid.");
-        std::uint64_t next_deadline = dl;
-        if (dl <= timeline) {
-            due_indices.push_back(i);
-            next_deadline += iv.period_ms;
+        if (deadline <= timeline) {
+            due_indices.push_back(index);
+            if (record_undo) {
+                UndoEntry entry{};
+                entry.op = UndoOp::item_timer_set;
+                entry.aux16 = interval.receipt_slot;
+                entry.slot = item_slot;
+                entry.p.u64.a = deadline;
+                undo_log_.push_back(entry);
+            }
+            deadline += interval.period_ms;
         }
-        earliest = std::min(earliest, next_deadline);
+        earliest = std::min(earliest, deadline);
     }
-    for (std::uint32_t i : due_indices) {
-        const auto &iv = timers[i];
-        const auto receipt_slot = iv.receipt_slot;
-        if (tx_depth_ > 0 && !rewinding_) {
-            UndoEntry e{};
-            e.op = UndoOp::item_timer_set;
-            e.aux16 = receipt_slot;
-            e.slot = s;
-            e.p.u64.a = dls[receipt_slot];
-            undo_log_.push_back(e);
-        }
-        dls[receipt_slot] += iv.period_ms;
+    if (record_undo) {
+        UndoEntry entry{};
+        entry.op = UndoOp::timer_frontier;
+        entry.p.u64.a = hdr_.timer_frontier;
+        undo_log_.push_back(entry);
     }
-    if (tx_depth_ > 0 && !rewinding_) {
-        UndoEntry e{};
-        e.op = UndoOp::timer_frontier;
-        e.p.u64.a = hdr_.timer_frontier;
-        undo_log_.push_back(e);
-    }
-    hdr_.timer_frontier = item_id_[s];
-    timer_wheel_.rekey(s, earliest);
+    hdr_.timer_frontier = item_id_[item_slot];
+    timer_wheel_.rekey(item_slot, earliest);
     dirty_ = true;
 }
 
