@@ -50,7 +50,7 @@ static std::unique_ptr<Session> make_session(
     return Session::create(as_wire_string(w));
 }
 
-void test_session_rejects_invalid_board(std::span<const std::uint8_t> config) {
+void test_construct_rejects_invalid_config(std::span<const std::uint8_t> config) {
     try {
         (void)make_session(config);
     } catch (const Failure &failure) {

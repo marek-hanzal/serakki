@@ -36,6 +36,12 @@ using serakki::slot::Slot;
 
 static void check_board_indexes(const World &world) {
     const auto &cfg = world.config();
+    /* The authored fixture places both Items in Group 81 and only Item 2 in Group 82. */
+    const DefIdx first_item = cfg.find_item(1);
+    const DefIdx second_item = cfg.find_item(2);
+    const DefIdx shared_group = cfg.find_group(81);
+    const DefIdx extra_group = cfg.find_group(82);
+    NEON_CHECK(first_item != kNoDef && second_item != kNoDef && shared_group == 63 && extra_group == 64);
     std::vector<std::uint32_t> total_by_item(cfg.items().size());
     std::vector<std::uint32_t> total_by_group(cfg.group_uids().size());
     std::size_t indexed_items = 0;
@@ -68,10 +74,14 @@ static void check_board_indexes(const World &world) {
             ++population;
             ++by_item[item_def];
             ++total_by_item[item_def];
-            for (const DefRef group : cfg.item(item_def).groups) {
-                NEON_CHECK(group.found());
-                ++by_group[group.idx];
-                ++total_by_group[group.idx];
+            NEON_CHECK(item_def == first_item || item_def == second_item);
+            NEON_CHECK(cfg.matches_bound(item_def, SelectorKind::group, shared_group));
+            NEON_CHECK(cfg.matches_bound(item_def, SelectorKind::group, extra_group) == (item_def == second_item));
+            ++by_group[shared_group];
+            ++total_by_group[shared_group];
+            if (item_def == second_item) {
+                ++by_group[extra_group];
+                ++total_by_group[extra_group];
             }
         }
 

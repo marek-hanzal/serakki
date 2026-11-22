@@ -375,19 +375,18 @@ Config Config::compile(Skb3Val cfg) {
             }
         }
 
-        if (const auto grps = v.find("groups")) {
-            if (!grps->is_array()) bad_cfg("item.groups must be array.");
-            for (const auto g : *grps) {
-                const DefRef gref = b.ref_group(b.read_uid(g));
-                item.groups.push_back(gref);
-                if (gref.found()) {
-                    item.sorted_group_idxs.push_back(gref.idx);
-                    if (gref.idx < 64) item.group_mask64 |= (std::uint64_t{1} << gref.idx);
-                }
+        if (const auto groups = v.find("groups")) {
+            if (!groups->is_array()) bad_cfg("item.groups must be array.");
+            item.sorted_group_idxs.reserve(groups->size());
+            for (const auto group : *groups) {
+                const DefIdx group_idx = out.find_group(b.read_uid(group));
+                if (group_idx == kNoDef) bad_cfg("Item references a missing Group.");
+                item.sorted_group_idxs.push_back(group_idx);
+                if (group_idx < 64) item.group_mask64 |= std::uint64_t{1} << group_idx;
             }
             std::ranges::sort(item.sorted_group_idxs);
-            const auto dup = std::ranges::unique(item.sorted_group_idxs);
-            item.sorted_group_idxs.erase(dup.begin(), dup.end());
+            if (std::ranges::adjacent_find(item.sorted_group_idxs) != item.sorted_group_idxs.end())
+                bad_cfg("Item Group memberships must be unique.");
         }
 
         if (const auto cnts = v.find("counters")) {

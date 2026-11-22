@@ -36,7 +36,7 @@ void test_kernel();
 void test_world_transactions(const Config &cfg);
 void test_world_savepoint_model(const Config &cfg);
 void test_world_indexes(const Config &cfg);
-void test_session_rejects_invalid_board(std::span<const std::uint8_t> config);
+void test_construct_rejects_invalid_config(std::span<const std::uint8_t> config);
 void test_session_checkpoint_replay(std::span<const std::uint8_t> config);
 
 struct AuthoredBoardCell {
@@ -45,7 +45,8 @@ struct AuthoredBoardCell {
     std::uint64_t y;
 };
 
-static Skb3Writer make_test_config(std::span<const AuthoredBoardCell> unopened_board = {}) {
+static Skb3Writer make_test_config(std::span<const AuthoredBoardCell> unopened_board = {},
+                                  std::int64_t extra_group_uid = 82) {
     Skb3Writer w;
     w.begin(skb3::MessageKind::value);
     w.val_object(6);
@@ -55,11 +56,15 @@ static Skb3Writer make_test_config(std::span<const AuthoredBoardCell> unopened_b
     w.val_field("uid", std::uint64_t{101});
 
     w.val_key("groups");
-    w.val_array(2);
-    for (std::uint64_t uid : {81U, 82U}) {
+    w.val_array(65);
+    const auto write_group = [&](std::uint64_t uid) {
         w.val_object(1);
         w.val_field("uid", uid);
-    }
+    };
+    /* The populated Groups straddle the 64-bit membership mask boundary. */
+    for (std::uint64_t index = 0; index < 63; ++index) write_group(500 + index);
+    write_group(81);
+    write_group(82);
 
     w.val_key("start");
     w.val_object(3);
@@ -131,8 +136,8 @@ static Skb3Writer make_test_config(std::span<const AuthoredBoardCell> unopened_b
     w.val_field("materialUid", 50U);
     w.val_key("groups");
     w.val_array(2);
+    w.val_int(extra_group_uid);
     w.val_int(81);
-    w.val_int(82);
 
     w.val_key("spaces");
     w.val_array(2);
@@ -226,10 +231,12 @@ int main() {
     const std::array disabled_cell{AuthoredBoardCell{1, 1, 1}};
     const std::array outside_board{AuthoredBoardCell{1, 64, 0}};
     const std::array missing_item{AuthoredBoardCell{99, 0, 0}};
-    test_session_rejects_invalid_board(make_test_config(duplicate_cell).bytes());
-    test_session_rejects_invalid_board(make_test_config(disabled_cell).bytes());
-    test_session_rejects_invalid_board(make_test_config(outside_board).bytes());
-    test_session_rejects_invalid_board(make_test_config(missing_item).bytes());
+    test_construct_rejects_invalid_config(make_test_config(duplicate_cell).bytes());
+    test_construct_rejects_invalid_config(make_test_config(disabled_cell).bytes());
+    test_construct_rejects_invalid_config(make_test_config(outside_board).bytes());
+    test_construct_rejects_invalid_config(make_test_config(missing_item).bytes());
+    test_construct_rejects_invalid_config(make_test_config({}, 999).bytes());
+    test_construct_rejects_invalid_config(make_test_config({}, 81).bytes());
     const Skb3Writer config = make_test_config();
     const Config cfg = compile_test_config(config);
     test_world_transactions(cfg);

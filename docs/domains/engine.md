@@ -42,6 +42,7 @@ flowchart LR
 - Config binds each supplied Recipe gate to a Condition index on its owning Item definition. Production, Tick, and projections evaluate those indices against the live World.
 - Config admits each Item's UI, trigger, and Artwork and binds each Artwork alternative to a Condition index on that Item.
 - Config admits Apply/Receive headers for every Item and resolves selector references before building the contact table.
+- Config resolves Item Group memberships to sorted indices and a mask for the first 64 Groups. Selectors match against those indices, and World uses them to maintain Group population counts.
 - Config admits the initial layouts of all Space definitions. World populates the layout in authored order when a Space is initialized or reset and maintains the Board index throughout the transaction.
 - Config admits all initial Counter definitions, Space Atmosphere references, and the default playlist before World creation.
 - `Config::compile` admits the Interval definitions of every Item, including Items that have no live instance. Interval state in a World carries the remaining phase; an available Condition is evaluated against the live World at each pulse.

@@ -371,7 +371,6 @@ struct ItemDef {
     ItemUi ui = ItemUi::detail;
     ItemTrigger trigger = ItemTrigger::open;
     ArtworkDef artwork{};
-    std::vector<DefRef> groups;
     std::vector<DefIdx> sorted_group_idxs;
     std::uint64_t group_mask64 = 0;
     std::vector<InitialCounterDef> initial_counters;

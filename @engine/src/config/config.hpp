@@ -117,20 +117,8 @@ class Config {
     }
 
     [[nodiscard]] bool matches(DefIdx item_idx, const Selector &sel) const noexcept {
-        switch (sel.kind) {
-        case SelectorKind::any:
-            return true;
-        case SelectorKind::item:
-            return sel.target.found() && matches_bound(item_idx, SelectorKind::item, sel.target.idx);
-        case SelectorKind::group: {
-            if (sel.target.found()) return matches_bound(item_idx, SelectorKind::group, sel.target.idx);
-            for (const auto &g : items_[item_idx].groups) {
-                if (g.uid == sel.target.uid) return true;
-            }
-            return false;
-        }
-        }
-        return false;
+        if (sel.kind == SelectorKind::any) return true;
+        return sel.target.found() && matches_bound(item_idx, sel.kind, sel.target.idx);
     }
 
     [[nodiscard]] InteractionHit lookup_interaction(DefIdx dragged, DefIdx target) const noexcept {
