@@ -18,18 +18,14 @@ export const gamesReadFn = createServerFn({
 			Effect.gen(function* () {
 				const games = yield* GameBackend;
 				const backendRequest = yield* BackendRequest;
-				const clientId = backendRequest.clientId;
-				const files = yield* Effect.gen(function* () {
-					const loaded = yield* games.readFx(data.packageId, clientId);
-					if (backendRequest.isClientActiveFn()) return loaded;
-					yield* games.releaseResourcesFx(
-						clientId,
-						loaded.map(({ resourceSessionId }) => resourceSessionId),
-					);
-				});
-				if (files === undefined)
-					throw new Error("The game resource consumer closed during acquisition.");
-				return files;
+				const file = yield* games.readFx(data.packageId, backendRequest.clientId);
+				if (file === null || backendRequest.isClientActiveFn()) return file;
+				yield* games.releaseResourcesFx(backendRequest.clientId, [
+					file.resourceSessionId,
+				]);
+				return yield* Effect.fail(
+					new Error("The game resource consumer closed during acquisition."),
+				);
 			}),
 			{
 				settle: false,

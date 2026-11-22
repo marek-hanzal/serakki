@@ -18,10 +18,11 @@ export namespace GameBackend {
 
 export interface GameBackend {
 	readonly listFx: Effect.Effect<readonly GameDirectoryFileSchema.Type[], unknown>;
+	/** The user override, else the bundled directory; `null` when neither is admitted. */
 	readonly readFx: (
 		packageId: string,
 		consumerId: string,
-	) => Effect.Effect<readonly GameBackend.InstalledFile[], unknown>;
+	) => Effect.Effect<GameBackend.InstalledFile | null, unknown>;
 	/** The bundled entry practice pack; it is never a catalog entry or a playable Game. */
 	readonly readTutorialFx: (consumerId: string) => Effect.Effect<GameBackend.Pack, unknown>;
 	readonly importFx: (root: string) => Effect.Effect<GameDirectoryFileSchema.Type, unknown>;

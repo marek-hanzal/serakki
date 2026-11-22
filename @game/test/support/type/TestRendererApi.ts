@@ -43,7 +43,7 @@ export namespace TestRendererApi {
 	export interface Api {
 		readonly directory: {
 			readonly listFn: () => Promise<ReadonlyArray<GameDirectoryFile>>;
-			readonly readFn: (packageId: string) => Promise<ReadonlyArray<GameDirectoryLoadedFile>>;
+			readonly readFn: (packageId: string) => Promise<GameDirectoryLoadedFile | null>;
 			readonly releaseResourcesFn: (sessionIds: ReadonlyArray<string>) => Promise<void>;
 			readonly selectImportFileFn: () => Promise<string | null>;
 			readonly importFn: (sourcePath: string) => Promise<GameDirectoryFile>;

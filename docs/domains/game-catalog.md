@@ -25,7 +25,7 @@ Catalog descriptors are projections, never another source of filesystem identity
 
 ## Resource lifetime
 
-- A native load grants URLs only for the selected admitted directory, captured per load by the backend. The consumer Scope ([loadGameDirectoryFx](../../@game/src/game-catalog/fx/loadGameDirectoryFx.ts)) retains grant IDs, not raw candidate configurations.
+- A read returns at most one directory: the backend selects the user override, else the bundled one, and grants URLs only for it, captured per load. The consumer Scope ([loadGameDirectoryFx](../../@game/src/game-catalog/fx/loadGameDirectoryFx.ts)) revalidates that one file, reports its rejection reason, and retains only its grant ID until close.
 - Package IDs, consumer IDs and grants are opaque text. Numeric resource UIDs cross the query boundary as canonical JSON numbers.
 
 ## Changing this island

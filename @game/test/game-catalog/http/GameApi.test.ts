@@ -132,7 +132,7 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	const owner = await Effect.runPromise(createHttpGameDirectoryStorageFx(connectionFn("owner")));
 	const other = await Effect.runPromise(createHttpGameDirectoryStorageFx(connectionFn("other")));
 	await Effect.runPromise(owner.importFx!(input));
-	const [game] = await Effect.runPromise(owner.readFx(packageId));
+	const game = await Effect.runPromise(owner.readFx(packageId));
 	if (game?.resourceSessionId === undefined) throw new Error("Missing game URL session");
 	expect(game.packageId).toBe(packageId);
 	const resource = game.resources.find(({ uid }) => uid === U.waterArtwork);
@@ -184,9 +184,9 @@ it("retires a stale acquisition without releasing a successor from the same HTTP
 			...games,
 			readFx: (id, clientId) =>
 				games.readFx(id, clientId).pipe(
-					Effect.tap((files) =>
+					Effect.tap((file) =>
 						Effect.sync(() => {
-							sessionId = files[0]?.resourceSessionId;
+							sessionId = file?.resourceSessionId;
 							acquiredFn();
 						}),
 					),
@@ -209,7 +209,7 @@ it("retires a stale acquisition without releasing a successor from the same HTTP
 	if (sessionId === undefined) throw new Error("Missing acquired URL session");
 	expect(games.readResourceFn(sessionId, U.waterArtwork)).toBeDefined();
 	active = false;
-	const [successor] = await Effect.runPromise(games.readFx("game", "owner"));
+	const successor = await Effect.runPromise(games.readFx("game", "owner"));
 	if (successor?.resourceSessionId === undefined)
 		throw new Error("Missing successor URL session");
 	finishFn();

@@ -51,10 +51,7 @@ it.effect(
 				listFx: Effect.succeed([
 					file,
 				]),
-				readFx: () =>
-					Effect.succeed([
-						file,
-					]),
+				readFx: () => Effect.succeed(file),
 				removeFx: () => Effect.void,
 				releaseResourcesFx,
 			};

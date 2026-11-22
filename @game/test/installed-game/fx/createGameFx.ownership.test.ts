@@ -105,10 +105,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		listFx: Effect.succeed([
 			file,
 		]),
-		readFx: () =>
-			Effect.succeed([
-				file,
-			]),
+		readFx: () => Effect.succeed(file),
 		removeFx: () => Effect.void,
 	};
 	let current: Uint8Array | null = null;

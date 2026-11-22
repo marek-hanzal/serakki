@@ -93,11 +93,7 @@ it("retains menu playback through same-package Game leases and rejects retired s
 	const native = createGameAudioHarnessFn();
 	const registry = AtomRegistry.make();
 	const scope = Effect.runSync(Scope.make());
-	const readFx = vi.fn(() =>
-		Effect.succeed([
-			fileFn("default"),
-		]),
-	);
+	const readFx = vi.fn(() => Effect.succeed(fileFn("default")));
 	const releaseFx = vi.fn(() => Effect.void);
 	const playback = await Effect.runPromise(
 		createPackageAudioFx().pipe(
@@ -205,10 +201,7 @@ it("keeps silent selections harmless and applies live menu volume before retirin
 				...UnusedGameDirectoryStorage,
 				listFx: Effect.die("Unexpected catalog scan"),
 				removeFx: () => Effect.die("Unexpected mutation"),
-				readFx: (id) =>
-					Effect.succeed([
-						fileFn(id, id === "empty"),
-					]),
+				readFx: (id) => Effect.succeed(fileFn(id, id === "empty")),
 				releaseResourcesFx: (ids) =>
 					Effect.sync(() => {
 						expect(native.close.mock.calls.length).toBeGreaterThan(releases.length);
@@ -287,13 +280,9 @@ it("discards a slow superseded menu package before publishing the selected Game 
 						? Effect.gen(function* () {
 								yield* Deferred.succeed(entered, undefined);
 								yield* Deferred.await(resume);
-								return [
-									fileFn(id),
-								];
+								return fileFn(id);
 							})
-						: Effect.succeed([
-								fileFn(id),
-							]),
+						: Effect.succeed(fileFn(id)),
 				releaseResourcesFx: (ids) =>
 					Effect.sync(() => {
 						releases.push(...ids);

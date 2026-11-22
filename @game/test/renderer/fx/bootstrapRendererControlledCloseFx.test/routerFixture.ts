@@ -62,27 +62,25 @@ export const createCloseRouterFn = async (
 			listFx: Effect.succeed([]),
 			removeFx: () => Effect.die("Unexpected removal"),
 			readFx: (packageId) =>
-				Effect.succeed([
-					{
-						packageId,
-						resourceSessionId: "test-resource-session",
-						contentHash: "a".repeat(64),
-						title: "Package",
-						version: "1.0",
-						serakki: SerakkiAppVersion,
-						config: {
-							...testGameDirectoryConfig,
-							meta: {
-								...testGameDirectoryConfig.meta,
-								id: packageId,
-								introduction: "",
-							},
+				Effect.succeed({
+					packageId,
+					resourceSessionId: "test-resource-session",
+					contentHash: "a".repeat(64),
+					title: "Package",
+					version: "1.0",
+					serakki: SerakkiAppVersion,
+					config: {
+						...testGameDirectoryConfig,
+						meta: {
+							...testGameDirectoryConfig.meta,
+							id: packageId,
+							introduction: "",
 						},
-						resources: [],
-						source: "user",
-						overridesBundled: false,
 					},
-				]),
+					resources: [],
+					source: "user",
+					overridesBundled: false,
+				}),
 		},
 		createResourceFx: (packageId) =>
 			Effect.gen(function* () {

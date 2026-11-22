@@ -119,14 +119,7 @@ export const createStorages = async (version = "1.0", introduction?: string) => 
 		listFx: Effect.succeed([
 			file,
 		]),
-		readFx: (packageId) =>
-			Effect.succeed(
-				packageId === file.packageId
-					? [
-							file,
-						]
-					: [],
-			),
+		readFx: (packageId) => Effect.succeed(packageId === file.packageId ? file : null),
 		removeFx: () => Effect.void,
 	};
 	let saved: Uint8Array | null = null;

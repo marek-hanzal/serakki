@@ -80,14 +80,7 @@ it("lets Current bypass preferences, while a fresh, absent or unreadable save fo
 	const directoryStorage: GameDirectoryStorage = {
 		...UnusedGameDirectoryStorage,
 		listFx: Effect.die("Entry must not scan the catalog."),
-		readFx: (id) =>
-			Effect.succeed(
-				id === packageId
-					? [
-							file,
-						]
-					: [],
-			),
+		readFx: (id) => Effect.succeed(id === packageId ? file : null),
 		removeFx: mutateFx,
 	};
 	const saveStorage: GameSaveStorage = {

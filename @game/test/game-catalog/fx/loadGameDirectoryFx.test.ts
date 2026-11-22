@@ -1,4 +1,3 @@
-// long-file: 263 lines; loadGameDirectoryFx scenarios on one synthetic storage: invalid host config, override and fallback choice, lease retention, and late native read release.
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Cause, Effect, Exit, Fiber, Logger, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -31,17 +30,25 @@ const createFileFn = (
 	...props,
 });
 
-const createStorageFn = (
-	files: ReadonlyArray<GameDirectoryStorage.InstalledFile>,
-): GameDirectoryStorage => ({
+const createStorageFn = (file: GameDirectoryStorage.InstalledFile | null): GameDirectoryStorage => ({
 	...UnusedGameDirectoryStorage,
-	listFx: Effect.die("Unexpected catalog list."),
-	readFx: (packageId) => Effect.succeed(files.filter((file) => file.packageId === packageId)),
-	removeFx: () => Effect.void,
+	readFx: () => Effect.succeed(file),
 });
 
 describe("loadGameDirectoryFx", () => {
-	it("rejects an invalid host config and releases its resource session", async () => {
+	it("reports an absent package as not registered", async () => {
+		await expect(
+			Effect.runPromise(
+				Effect.scoped(
+					loadGameDirectoryFx({
+						packageId: "package:absent",
+					}).pipe(Effect.provideService(GameDirectoryStorage, createStorageFn(null))),
+				),
+			),
+		).rejects.toThrow("Game package:absent is not registered.");
+	});
+
+	it("rejects an invalid host config with its reason and releases its resource session", async () => {
 		const packageId = "package:invalid-host-config";
 		const releaseResourcesFx = vi.fn(() => Effect.void);
 		const file = createFileFn(packageId, {
@@ -61,89 +68,20 @@ describe("loadGameDirectoryFx", () => {
 						packageId,
 					}).pipe(
 						Effect.provideService(GameDirectoryStorage, {
-							...createStorageFn([
-								file,
-							]),
+							...createStorageFn(file),
 							releaseResourcesFx,
 						}),
 					),
 				),
 			),
-		).rejects.toThrow("is not registered");
+		).rejects.toThrow("but its config declares another-package");
 		expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 			"rejected-config-session",
 		]);
 	});
 
-	it("prefers the valid user override over the bundled installation", async () => {
-		const packageId = "package:user-override";
-		const loaded = await Effect.runPromise(
-			Effect.scoped(
-				loadGameDirectoryFx({
-					packageId,
-				}).pipe(
-					Effect.provideService(
-						GameDirectoryStorage,
-						createStorageFn([
-							createFileFn(packageId, {
-								source: "bundled",
-								overridesBundled: false,
-							}),
-							createFileFn(packageId, {
-								config: {
-									...testGameDirectoryConfig,
-									meta: {
-										...testGameDirectoryConfig.meta,
-										id: packageId,
-										title: "User override",
-									},
-								},
-							}),
-						]),
-					),
-				),
-			),
-		);
-		expect(loaded.descriptor.source).toBe("user");
-		expect(loaded.payload.config.meta.title).toBe("User override");
-	});
-
-	it("falls back from an invalid user record to the bundled installation", async () => {
-		const packageId = "package:fallback";
-		const loaded = await Effect.runPromise(
-			Effect.scoped(
-				loadGameDirectoryFx({
-					packageId,
-				}).pipe(
-					Effect.provideService(
-						GameDirectoryStorage,
-						createStorageFn([
-							createFileFn(packageId, {
-								source: "bundled",
-								overridesBundled: false,
-							}),
-							createFileFn(packageId, {
-								config: {
-									...testGameDirectoryConfig,
-									meta: {
-										...testGameDirectoryConfig.meta,
-										id: "other",
-									},
-								},
-							}),
-						]),
-					),
-				),
-			),
-		);
-
-		expect(loaded.descriptor).toMatchObject({
-			source: "bundled",
-		});
-	});
-
-	it("retains all candidate leases until closure and preserves defects in release Cause", async () => {
-		const packageId = "package:leased-fallback";
+	it("retains the lease until closure and preserves defects in release Cause", async () => {
+		const packageId = "package:leased";
 		const unavailable = new Error("Release unavailable");
 		const capturedWarning = vi.fn();
 		const logger = Logger.make((event) => {
@@ -169,16 +107,9 @@ describe("loadGameDirectoryFx", () => {
 			),
 			Cause.interrupt(),
 		);
-		const files = [
-			createFileFn(packageId, {
-				resourceSessionId: "bundled-lease",
-				source: "bundled",
-			}),
-			createFileFn(packageId, {
-				resourceSessionId: "invalid-user-lease",
-				config: {},
-			}),
-		];
+		const file = createFileFn(packageId, {
+			resourceSessionId: "lease",
+		});
 		for (const cause of [
 			Cause.fail(unavailable),
 			mixed,
@@ -190,20 +121,19 @@ describe("loadGameDirectoryFx", () => {
 					packageId,
 				}).pipe(
 					Effect.provideService(GameDirectoryStorage, {
-						...createStorageFn(files),
+						...createStorageFn(file),
 						releaseResourcesFx,
 					}),
 					Effect.provideService(Scope.Scope, scope),
 				),
 			);
-			expect(loaded.descriptor.source).toBe("bundled");
+			expect(loaded.descriptor.packageId).toBe(packageId);
 			expect(releaseResourcesFx).not.toHaveBeenCalled();
 			const exit = await Effect.runPromiseExit(
 				Scope.close(scope, Exit.void).pipe(Effect.provide(Logger.layer([logger]))),
 			);
 			expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
-				"bundled-lease",
-				"invalid-user-lease",
+				"lease",
 			]);
 			if (cause === mixed) {
 				expect(Exit.isFailure(exit)).toBe(true);
@@ -224,7 +154,7 @@ describe("loadGameDirectoryFx", () => {
 	it("releases a native read result that arrives after its consumer was interrupted", async () => {
 		const packageId = "package:cancelled-native-read";
 		let completeReadFn:
-			| ((files: ReadonlyArray<GameDirectoryStorage.InstalledFile>) => void)
+			| ((file: GameDirectoryStorage.InstalledFile | null) => void)
 			| undefined;
 		const releaseResourcesFx = vi.fn(() => Effect.void);
 		const fiber = Effect.runFork(
@@ -233,7 +163,7 @@ describe("loadGameDirectoryFx", () => {
 					packageId,
 				}).pipe(
 					Effect.provideService(GameDirectoryStorage, {
-						...createStorageFn([]),
+						...createStorageFn(null),
 						releaseResourcesFx,
 						readFx: () =>
 							Effect.promise(
@@ -249,11 +179,11 @@ describe("loadGameDirectoryFx", () => {
 		await vi.waitFor(() => expect(completeReadFn).toBeDefined());
 		const interrupted = Effect.runPromise(Fiber.interrupt(fiber));
 		if (completeReadFn === undefined) throw new Error("Native read did not start.");
-		completeReadFn([
+		completeReadFn(
 			createFileFn(packageId, {
 				resourceSessionId: "late-native-lease",
 			}),
-		]);
+		);
 		await interrupted;
 		expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 			"late-native-lease",

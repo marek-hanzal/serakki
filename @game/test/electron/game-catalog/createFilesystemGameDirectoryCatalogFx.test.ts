@@ -85,7 +85,7 @@ it("plays bundled directories in place and resolves the exact external override"
 	const catalog = await createCatalog();
 	await run(catalog.importFx(main));
 	const loaded = await run(catalog.readFx("main", "renderer"));
-	expect(loaded).toEqual([
+	expect(loaded).toEqual(
 		expect.objectContaining({
 			title: "Test game",
 			titleTranslations: {
@@ -95,9 +95,9 @@ it("plays bundled directories in place and resolves the exact external override"
 			isDefault: true,
 			overridesBundled: true,
 		}),
-	]);
-	expect(loaded[0]?.config.meta.title).toBe("Test game");
-	const session = loaded[0]?.resourceSessionId;
+	);
+	expect(loaded?.config.meta.title).toBe("Test game");
+	const session = loaded?.resourceSessionId;
 	if (session === undefined) throw new Error("Missing resource session");
 	expect(catalog.readResourceFn(session, U.waterArtwork)?.root).toBe(main);
 	await expect(access(join(root, "installed"))).rejects.toThrow();
@@ -122,13 +122,13 @@ it("plays bundled directories in place and resolves the exact external override"
 
 	await writeFile(join(main, "pack.json"), "invalid pack");
 	const fallback = await run(catalog.readFx("main", "renderer"));
-	expect(fallback).toEqual([
+	expect(fallback).toEqual(
 		expect.objectContaining({
 			source: "bundled",
 			isDefault: true,
 			overridesBundled: false,
 		}),
-	]);
+	);
 });
 
 it("Mini admits only its bundled default and preserves external registrations without reading them", async () => {
@@ -148,10 +148,10 @@ it("Mini admits only its bundled default and preserves external registrations wi
 			isDefault: true,
 		}),
 	]);
-	const [loaded] = await run(mini.readFx("arbitrary-default", "mini-renderer"));
+	const loaded = await run(mini.readFx("arbitrary-default", "mini-renderer"));
 	expect(loaded?.version).toBe("1.0");
-	expect(await run(mini.readFx("external", "mini-renderer"))).toEqual([]);
-	expect(await run(mini.readFx("extra", "mini-renderer"))).toEqual([]);
+	expect(await run(mini.readFx("external", "mini-renderer"))).toBeNull();
+	expect(await run(mini.readFx("extra", "mini-renderer"))).toBeNull();
 	await writeFile(registrations, "invalid old catalog");
 	expect(await run(mini.listFx)).toHaveLength(1);
 	await expect(run(mini.importFx(external))).rejects.toThrow("only plays its bundled game");
@@ -161,7 +161,7 @@ it("Mini admits only its bundled default and preserves external registrations wi
 		recursive: true,
 	});
 	expect(await run(mini.listFx)).toEqual([]);
-	expect(await run(mini.readFx("arbitrary-default", "mini-renderer"))).toEqual([]);
+	expect(await run(mini.readFx("arbitrary-default", "mini-renderer"))).toBeNull();
 });
 
 it("rejects duplicate admitted identities outside the requested package", async () => {
@@ -179,7 +179,7 @@ it("unregisters an external game without deleting its project or retiring open r
 	const source = await writeGame(join(root, "source"), "external");
 	const catalog = await createCatalog();
 	await run(catalog.importFx(source));
-	const [game] = await run(catalog.readFx("external", "owner"));
+	const game = await run(catalog.readFx("external", "owner"));
 	if (game?.resourceSessionId === undefined) throw new Error("Missing resource session");
 	await run(catalog.removeFx("external"));
 	expect(await run(catalog.listFx)).toEqual([]);

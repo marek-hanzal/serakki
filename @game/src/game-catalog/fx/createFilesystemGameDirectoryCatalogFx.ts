@@ -274,7 +274,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 						entries.find(
 							(entry) => entry.packageId === packageId && entry.source === "user",
 						) ?? bundled;
-					if (selected?.value === undefined) return [];
+					if (selected?.value === undefined) return null;
 					const { source, value: directory } = selected;
 					const descriptor = describeFn(
 						directory,
@@ -282,12 +282,10 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 						selected.isDefault || (source === "user" && packageId === defaultId),
 						source === "user" && bundled !== undefined,
 					);
-					return [
-						{
-							...descriptor,
-							...(yield* grantFx(directory, consumerId)),
-						} satisfies GameBackend.InstalledFile,
-					];
+					return {
+						...descriptor,
+						...(yield* grantFx(directory, consumerId)),
+					} satisfies GameBackend.InstalledFile;
 				}),
 			),
 	);

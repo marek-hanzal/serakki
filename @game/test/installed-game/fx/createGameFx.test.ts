@@ -166,19 +166,17 @@ describe("createGameFx", () => {
 		const corruptStorage: GameDirectoryStorage = {
 			...storages.directoryStorage,
 			readFx: () =>
-				Effect.succeed([
-					{
-						...storages.descriptor,
-						config: {
-							...testGameDirectoryConfig,
-							meta: {
-								...testGameDirectoryConfig.meta,
-								id: "wrong-package",
-							},
+				Effect.succeed({
+					...storages.descriptor,
+					config: {
+						...testGameDirectoryConfig,
+						meta: {
+							...testGameDirectoryConfig.meta,
+							id: "wrong-package",
 						},
-						resources: [],
 					},
-				]),
+					resources: [],
+				}),
 		};
 		const exit = await Effect.runPromiseExit(
 			createActiveGameFx({

@@ -116,26 +116,24 @@ export const createHarness = (initialPath: string) => {
 			...UnusedGameDirectoryStorage,
 			listFx: Effect.succeed([]),
 			readFx: (selectedPackageId) =>
-				Effect.succeed([
-					{
-						packageId: selectedPackageId,
-						resourceSessionId: "test-resource-session",
-						contentHash: "a".repeat(64),
-						title: testGameDirectoryConfig.meta.title,
-						version: "1.0",
-						serakki: SerakkiAppVersion,
-						config: {
-							...testGameDirectoryConfig,
-							meta: {
-								...testGameDirectoryConfig.meta,
-								id: selectedPackageId,
-							},
+				Effect.succeed({
+					packageId: selectedPackageId,
+					resourceSessionId: "test-resource-session",
+					contentHash: "a".repeat(64),
+					title: testGameDirectoryConfig.meta.title,
+					version: "1.0",
+					serakki: SerakkiAppVersion,
+					config: {
+						...testGameDirectoryConfig,
+						meta: {
+							...testGameDirectoryConfig.meta,
+							id: selectedPackageId,
 						},
-						resources: [],
-						source: "user",
-						overridesBundled: false,
 					},
-				]),
+					resources: [],
+					source: "user",
+					overridesBundled: false,
+				}),
 			removeFx: () => Effect.die("This route must not remove an installed package."),
 		} satisfies GameDirectoryStorage,
 		clearSaveFx: (key) =>
