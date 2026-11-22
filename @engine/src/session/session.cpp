@@ -1,4 +1,4 @@
-// long-file: 460 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 447 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -13,6 +13,7 @@
 #include "runtime/fn/restore.hpp"
 #include "skb3-event/fn/write.hpp"
 #include "skb3-failure/fn/write.hpp"
+#include "skb3-interaction/fn/write.hpp"
 #include "skb3-item-state/fn/write.hpp"
 #include "skb3-job-state/fn/write.hpp"
 #include "identity/schema/identity.hpp"
@@ -38,7 +39,6 @@ using serakki::runtime::undo::Savepoint;
 
 using serakki::counter::record::CounterChangeRecord;
 using serakki::item::record::DisappearRecord;
-using serakki::item::record::InteractionRecord;
 using serakki::item::record::PlaceRecord;
 using serakki::item::record::RemoveRecord;
 using serakki::item::record::SpawnRecord;
@@ -74,19 +74,6 @@ void write_interacted_actor(Skb3Writer &w, const InteractedActor &a) {
         w.varint(a.current->rev);
         w.write_loc(a.current->location);
     }
-}
-
-void write_interaction_body(Skb3Writer &w, const InteractionRecord &e) {
-    w.varint(e.space);
-    w.varint(e.source);
-    w.varint(e.source_uid);
-    w.varint(e.target);
-    w.varint(e.target_uid);
-    w.varint(e.rule_uid);
-    const std::uint8_t flags = (e.receive ? 1U : 0U) | (e.via_move ? 2U : 0U) |
-                               (e.target_loc.space ? 4U : 0U);
-    w.u8(flags);
-    if (e.target_loc.space) w.write_loc(e.target_loc);
 }
 
 void write_drop_result(Skb3Writer &w, const DropResult &drop) {
@@ -441,7 +428,7 @@ void Session::write_command_reply(Skb3Writer &w) const {
                 } else if constexpr (std::is_same_v<T, DropResult>) {
                     write_drop_result(w, e);
                 } else if constexpr (std::is_same_v<T, ReceiveResult>) {
-                    write_interaction_body(w, e.interaction);
+                    serakki::skb3::interaction::write(w, e.interaction);
                     serakki::skb3::item::state::write(w, records_.capture(e.source_before));
                     serakki::skb3::item::state::write(w, records_.capture(e.target_before));
                     w.bool_val(e.source_after.has_value());

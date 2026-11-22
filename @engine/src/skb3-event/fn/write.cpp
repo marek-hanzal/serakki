@@ -5,6 +5,7 @@
 #include "record/service/records.hpp"
 #include "skb3-counter/fn/write.hpp"
 #include "skb3-event/schema/tag.hpp"
+#include "skb3-interaction/fn/write.hpp"
 #include "skb3-item-state/fn/write.hpp"
 
 #include <cstdint>
@@ -81,17 +82,7 @@ void write(neon::Skb3Writer &writer, const serakki::record::Record &record, cons
                 writer.write_loc(entry.target_loc);
             } else if constexpr (std::is_same_v<RecordType, InteractionRecord>) {
                 writer.u8(static_cast<std::uint8_t>(Tag::item_interacted));
-                writer.varint(entry.space);
-                writer.varint(entry.source);
-                writer.varint(entry.source_uid);
-                writer.varint(entry.target);
-                writer.varint(entry.target_uid);
-                writer.varint(entry.rule_uid);
-                const std::uint8_t flags = static_cast<std::uint8_t>(
-                    (entry.receive ? 1U : 0U) | (entry.via_move ? 2U : 0U) | (entry.target_loc.space ? 4U : 0U)
-                );
-                writer.u8(flags);
-                if (entry.target_loc.space) writer.write_loc(entry.target_loc);
+                serakki::skb3::interaction::write(writer, entry);
             } else if constexpr (std::is_same_v<RecordType, DisappearRecord>) {
                 writer.u8(static_cast<std::uint8_t>(Tag::item_disappeared));
                 writer.varint(entry.location.space);
