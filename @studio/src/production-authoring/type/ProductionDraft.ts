@@ -43,7 +43,7 @@ export namespace ProductionDraft {
 
 	export type Production = Omit<ProductionLineSchema.Type, "outcome"> & Line;
 
-	export type InteractionBranch = OutcomeTable & Pick<InteractionBranchSchema.Type, "available">;
+	export type InteractionBranch = OutcomeTable & Pick<z.infer<typeof InteractionBranchSchema>, "available">;
 
 	export type Interval = Pick<IntervalSchema.Type, "uid" | "intervalMs" | "available"> &
 		(

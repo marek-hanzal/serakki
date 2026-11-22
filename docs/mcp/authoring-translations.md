@@ -5,7 +5,7 @@
 Hint: export_translations missing patch_translations import_translations delete_translations JSON English cs zh-Hans translation language source fields
 
 - Studio authors in English. Translatable languages are Czech (`cs`) and Simplified Chinese (`zh-Hans`).
-- Entries cover game text, Item fields, Line fields, project Counter names and Condition hints. Each has `ref` (context), `value` (exact English source) and `translation` (what you edit).
+- Entries cover game text, Item fields, Line fields, Space titles and descriptions, project Counter names and Condition hints. Each has `ref` (context), `value` (exact English source) and `translation` (what you edit).
 - A blank translation falls back to English; a translation equal to English is valid.
 
 ## Translate missing entries incrementally (preferred)

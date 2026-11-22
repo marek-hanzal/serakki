@@ -6,6 +6,7 @@ import { SpaceLayoutSchema } from "~/space/schema/SpaceLayoutSchema";
 export const CreateSpaceInputSchema = SpaceLayoutSchema.safeExtend({
 	token: OpaqueIdSchema.describe("Project token from space_collection or project."),
 	title: SpaceSchema.shape.title,
+	description: SpaceSchema.shape.description,
 	atmosphereUid: SpaceSchema.shape.atmosphereUid,
 	width: SpaceSchema.shape.width
 		.optional()

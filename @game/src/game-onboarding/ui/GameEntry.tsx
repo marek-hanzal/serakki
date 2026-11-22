@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Sparkles, House, LoaderCircle } from "lucide-rea
 import { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
 import { TutorialPage } from "~/game-onboarding/ui/TutorialPage";
 import { TutorialControls } from "~/game-onboarding/ui/TutorialControls";
+import { TutorialPages } from "~/game-onboarding/constant/TutorialPages";
 
 import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
@@ -46,56 +47,39 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 	const { translate } = useGameTranslation();
 	if (state.kind === "failed") throw state.error;
 	const { entry, page, pending } = state;
-	const letter = page === "letter";
+	const tutorialPage = page === "letter" ? undefined : TutorialPages[page];
+	const letter = tutorialPage === undefined;
 	const hasLetter = (entry.config.meta.introduction?.trim().length ?? 0) > 0;
-	const copy = match(page)
-		.with(0, () => ({
-			title: "Things have a lot to say.",
-			step: "1 of 5 · Interaction",
-		}))
-		.with(1, () => ({
-			title: "Someone can't sit still.",
-			step: "2 of 5 · A living world",
-		}))
-		.with(2, () => ({
-			title: "Try making something.",
-			step: "3 of 5 · Production",
-		}))
-		.with(3, () => ({
-			title: "It doesn't end at the campfire.",
-			step: "4 of 5 · Portals",
-		}))
-		.with(4, () => ({
-			title: "The world keeps moving.",
-			step: "5 of 5 · While you're away",
-		}))
-		.with("letter", () => ({
-			title: entry.config.meta.title,
-			step: "Your story begins",
-		}))
-		.exhaustive();
+	const lastPage = page === TutorialPages.length - 1;
+	const wide = tutorialPage?.layout === "production";
+	const copy =
+		tutorialPage === undefined
+			? {
+					title: entry.config.meta.title,
+					step: "Your story begins",
+				}
+			: tutorialPage;
 	const nextLabel = match({
-		pending,
-		page,
+		letter,
+		lastPage,
 		hasLetter,
 	})
-
 		.with(
 			{
-				page: "letter",
+				letter: true,
 			},
 			() => "Enter the world",
 		)
 		.with(
 			{
-				page: 4,
+				lastPage: true,
 				hasLetter: false,
 			},
 			() => "Enter the world",
 		)
 		.with(
 			{
-				page: 4,
+				lastPage: true,
 			},
 			() => "To the letter",
 		)
@@ -109,13 +93,13 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 				<section
 					className={`${ModalStyle.panel} flex max-h-full flex-col overflow-hidden`}
 					style={{
-						width: page === 2 ? 1200 : 960,
+						width: wide ? 1200 : 960,
 						viewTransitionName: "serakki-tutorial-panel",
 					}}
 				>
 					<Scrollable
 						style={{
-							padding: page === 2 ? 20 : 32,
+							padding: wide ? 20 : 32,
 						}}
 					>
 						<header
@@ -149,18 +133,15 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 								viewTransitionName: "serakki-tutorial-page",
 							}}
 						>
-							{letter ? (
+							{tutorialPage === undefined ? (
 								<Letter entry={entry} />
 							) : (
 								<>
-									<TutorialPage page={page} />
-
-									{page !== 4 && (
-										<TutorialControls
-											dense={page === 2}
-											portal={page === 3}
-										/>
-									)}
+									<TutorialPage page={tutorialPage} />
+									<TutorialControls
+										dense={wide}
+										portal={tutorialPage.layout === "portal"}
+									/>
 								</>
 							)}
 						</div>
@@ -168,7 +149,7 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 							className="mt-7 flex items-center justify-between border-t border-line pt-5"
 							style={{
 								viewTransitionName: "serakki-tutorial-navigation",
-								...(page === 2
+								...(wide
 									? {
 											marginTop: 8,
 											paddingTop: 8,
@@ -205,7 +186,7 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 							)}
 							<PrimaryButton
 								data-action={
-									letter || (page === 4 && !hasLetter)
+									letter || (lastPage && !hasLetter)
 										? "enter world"
 										: "next tutorial screen"
 								}

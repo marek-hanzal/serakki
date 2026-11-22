@@ -7,6 +7,8 @@ export namespace stageBundledGamesFx {
 	export interface Props {
 		readonly source: string;
 		readonly packs?: ReadonlyArray<string>;
+		/** Entry practice pack: staged under `tutorial/`, beside and never among the playable slots. */
+		readonly tutorial: string;
 		readonly outputDirectory: string;
 	}
 }
@@ -15,6 +17,7 @@ export namespace stageBundledGamesFx {
 export const stageBundledGamesFx = Effect.fn("stageBundledGamesFx")(function* ({
 	source,
 	packs,
+	tutorial,
 	outputDirectory,
 }: stageBundledGamesFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
@@ -55,6 +58,11 @@ export const stageBundledGamesFx = Effect.fn("stageBundledGamesFx")(function* ({
 						),
 					});
 				}
+				const tutorialPending = join(outputDirectory, ".bundle-tutorial.pending");
+				yield* copyGameDirectoryFx({
+					input: tutorial,
+					output: tutorialPending,
+				});
 				const target = join(outputDirectory, "default");
 				// Join accepted publication I/O before cleanup; cancellation still stops the next slot.
 				yield* fileSystem.rename(pending, target).pipe(Effect.uninterruptible);
@@ -66,6 +74,9 @@ export const stageBundledGamesFx = Effect.fn("stageBundledGamesFx")(function* ({
 					yield* fileSystem
 						.rename(game.pending, game.target)
 						.pipe(Effect.uninterruptible);
+				yield* fileSystem
+					.rename(tutorialPending, join(outputDirectory, "tutorial"))
+					.pipe(Effect.uninterruptible);
 				return target;
 			}),
 		(_, exit) =>

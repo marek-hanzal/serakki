@@ -1,7 +1,7 @@
 // long-file: 1146 lines; validateConfigReferencesFn diagnostics: each scenario pins related reference families at their exact authored paths; the bulk is literal config fixtures.
 import { describe, expect, it } from "vitest";
 
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant/DefaultAtmosphereLighting";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~studio/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~studio/outcome/fn/readOutcomeSetsFn";

@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 
 /** One live explanation per mounted Game; replay and offscreen work never announce history. */
 export const useSpaceTransitionNotice = () => {
 	const { config, getViewFn, getBoardObservationRevisionFn, subscribeViewFn } = useGameEngine();
 	const { translate } = useGameTranslation();
+	const { translateSpaceFn } = useGamePackTranslation();
 	const [message, setMessage] = useState<string | null>(null);
 	useEffect(() => {
 		setMessage(null);
@@ -71,8 +73,14 @@ export const useSpaceTransitionNotice = () => {
 			}
 			setMessage(
 				template
-					.replace("{space}", () => destroyed?.title ?? "")
-					.replace("{destination}", () => destination.title),
+					.replace("{space}", () =>
+						destroyed === undefined
+							? ""
+							: translateSpaceFn(destroyed.uid, "title", destroyed.title),
+					)
+					.replace("{destination}", () =>
+						translateSpaceFn(destination.uid, "title", destination.title),
+					),
 			);
 			timeout = window.setTimeout(() => {
 				if (active) setMessage(null);
@@ -91,6 +99,7 @@ export const useSpaceTransitionNotice = () => {
 		getBoardObservationRevisionFn,
 		subscribeViewFn,
 		translate,
+		translateSpaceFn,
 	]);
 	return message;
 };

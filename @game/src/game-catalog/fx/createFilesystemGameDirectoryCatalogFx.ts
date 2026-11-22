@@ -1,4 +1,4 @@
-// long-file: 376 lines; one filesystem catalog capability whose root registration, candidate admission and resource grants share one operation permit, catalog lock and session map.
+// long-file: 393 lines; one filesystem catalog capability whose root registration, candidate and tutorial admission and resource grants share one operation permit, catalog lock and session map.
 import { type GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { join } from "node:path";
@@ -227,6 +227,38 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 			);
 		}),
 	);
+	// Each read grants its consumer one resource session over exactly this admitted directory.
+	const grantFx = Effect.fn("GameDirectoryCatalog.grantFx")(function* (
+		directory: GameDirectory,
+		consumerId: string,
+	) {
+		const resourceSessionId = yield* yield* RuntimeIdentityFx;
+		sessions.set(resourceSessionId, {
+			consumerId,
+			resources: new Map(
+				directory.resources.map((resource) => [
+					resource.uid,
+					{
+						root: directory.root,
+						path: resource.path,
+						type: resource.type,
+					},
+				]),
+			),
+		});
+		return {
+			config: directory.config,
+			resourceSessionId,
+			resources: directory.resources.map((resource) => ({
+				uid: resource.uid,
+				type: resource.type,
+				url: `${apiBaseUrl}/media/game?${new URLSearchParams({
+					sessionId: resourceSessionId,
+					resourceUid: JSON.stringify(resource.uid),
+				})}`,
+			})),
+		} satisfies GameBackend.Pack;
+	});
 	const readFx = Effect.fn("GameDirectoryCatalog.readFx")(
 		(packageId: string, consumerId: string) =>
 			operations.withPermits(1)(
@@ -250,34 +282,10 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 						selected.isDefault || (source === "user" && packageId === defaultId),
 						source === "user" && bundled !== undefined,
 					);
-					const resourceSessionId = yield* yield* RuntimeIdentityFx;
-					const resources = directory.resources.map((resource) => ({
-						uid: resource.uid,
-						type: resource.type,
-						url: `${apiBaseUrl}/media/game?${new URLSearchParams({
-							sessionId: resourceSessionId,
-							resourceUid: JSON.stringify(resource.uid),
-						})}`,
-					}));
-					sessions.set(resourceSessionId, {
-						consumerId,
-						resources: new Map(
-							directory.resources.map((resource) => [
-								resource.uid,
-								{
-									root: directory.root,
-									path: resource.path,
-									type: resource.type,
-								},
-							]),
-						),
-					});
 					return [
 						{
 							...descriptor,
-							config: directory.config,
-							resourceSessionId,
-							resources,
+							...(yield* grantFx(directory, consumerId)),
 						} satisfies GameBackend.InstalledFile,
 					];
 				}),
@@ -286,6 +294,15 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 	return {
 		listFx,
 		readFx,
+		readTutorialFx: Effect.fn("GameDirectoryCatalog.readTutorialFx")((consumerId: string) =>
+			operations.withPermits(1)(
+				provideFx(
+					readGameDirectoryFx({
+						input: join(bundledRoot, "tutorial"),
+					}),
+				).pipe(Effect.flatMap((directory) => grantFx(directory, consumerId))),
+			),
+		),
 		importFx: Effect.fn("GameDirectoryCatalog.importFx")((root: string) =>
 			mode === "mini"
 				? Effect.fail(new Error("Mini only plays its bundled game."))

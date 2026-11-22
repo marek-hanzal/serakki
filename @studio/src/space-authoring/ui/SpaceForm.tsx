@@ -1,4 +1,4 @@
-// long-file: 267 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
+// long-file: 284 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
@@ -16,6 +16,7 @@ import { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
+import { StudioTextAreaControl } from "~studio/studio-control/ui/StudioTextAreaControl";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { useSpaceFormController } from "~studio/space-authoring/ui/useSpaceFormController";
 import type { SpaceSection } from "~studio/space-authoring/type/SpaceSection";
@@ -67,6 +68,22 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 									setValueFn({
 										...value,
 										title,
+									});
+								}}
+							/>
+							<StudioTextAreaControl
+								name="description"
+								label="Description"
+								value={value.description ?? ""}
+								required={false}
+								resizable={false}
+								rows={4}
+								error={fieldErrorFn("description")}
+								onChangeFn={(description) => {
+									touchFieldFn("description");
+									setValueFn({
+										...value,
+										description,
 									});
 								}}
 							/>

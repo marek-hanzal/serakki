@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -9,7 +10,7 @@ const optimizeInteractionsFn = (
 	interactions: ItemSchema.Type["interactions"],
 ): ItemSchema.Type["interactions"] => {
 	if (interactions === undefined) return undefined;
-	const optimizeBranchFn = (branch: InteractionBranchSchema.Type | undefined) => {
+	const optimizeBranchFn = (branch: z.infer<typeof InteractionBranchSchema> | undefined) => {
 		if (branch === undefined) return branch;
 		const optimized = optimizeOutcomeTableFn(branch);
 		if (optimized === branch) return branch;

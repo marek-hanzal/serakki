@@ -16,6 +16,7 @@ const createLocaleFn = (
 	const game: FieldTranslations = {};
 	const items = new Map<number, FieldTranslations>();
 	const lines = new Map<number, FieldTranslations>();
+	const spaces = new Map<number, FieldTranslations>();
 	const hints = new Map<number, Map<number, Map<string, string>>>();
 	const counters = new Map<number, string>();
 	for (const entry of config.translations?.[language] ?? []) {
@@ -25,6 +26,16 @@ const createLocaleFn = (
 		)
 			continue;
 		match(entry.target)
+			.with(
+				{
+					type: "space",
+				},
+				(target) => {
+					const fields = spaces.get(target.spaceUid) ?? {};
+					fields[target.field] = entry.translation;
+					spaces.set(target.spaceUid, fields);
+				},
+			)
 			.with(
 				{
 					type: "counter",
@@ -81,6 +92,7 @@ const createLocaleFn = (
 		translateGameFn: (field, source) => game[field] ?? source,
 		translateItemFn: (itemUid, field, source) => items.get(itemUid)?.[field] ?? source,
 		translateLineFn: (lineUid, field, source) => lines.get(lineUid)?.[field] ?? source,
+		translateSpaceFn: (spaceUid, field, source) => spaces.get(spaceUid)?.[field] ?? source,
 		translateHintFn: (ownerItemUid, conditionUid, source) =>
 			hints.get(ownerItemUid)?.get(conditionUid)?.get(source) ?? source,
 		translateCounterFn: (counterUid, source) => counters.get(counterUid) ?? source,

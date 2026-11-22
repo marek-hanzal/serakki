@@ -15,7 +15,7 @@ Catalog descriptors are projections, never another source of filesystem identity
 ## Admission and registration
 
 - Identity comes only from compiled `config.meta.id`. Duplicate identities within one source reject admission.
-- Bundled `default/` is the default slot; additional bundled games live under `pack/<encoded packageId>/`.
+- Bundled `default/` is the default slot; additional bundled games live under `pack/<encoded packageId>/`. Bundled `tutorial/` holds the entry practice pack in every edition: it is admitted only by `readTutorialFx` for [player entry](game-onboarding.md), with the same pack read, version gate and resource sessions, and never becomes a catalog entry.
 - A registered external directory overrides the matching bundled identity and inherits its default designation. Registration alone never makes a different game default.
 - An unreadable or invalid external override leaves its bundled counterpart eligible.
 - External registration records only root paths in `game/games/directories.json`. It copies no files, and removal preserves the source directory.

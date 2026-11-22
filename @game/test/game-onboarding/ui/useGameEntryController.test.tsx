@@ -281,19 +281,19 @@ it("admits one Enter from same-turn callbacks and keeps admission closed until i
 	expect(enterFn).toHaveBeenCalledOnce();
 });
 
-it("shows the Space cadence page before entering a pack without an authored letter and completes the tutorial on Enter or Skip", async () => {
+it("shows the last tutorial page before entering a pack without an authored letter and completes the tutorial on Enter or Skip", async () => {
 	probes.prepareFx.mockImplementation(() => Effect.succeed(entryFn(probes.seen, "  ")));
 	const enterFn = vi.fn(async () => {});
 	await renderFn("pack", enterFn);
-	for (let page = 0; page < 4; page += 1) {
+	for (let page = 0; page < 2; page += 1) {
 		expect(readyFn().page).toBe(page);
 		await act(async () => controllerFn().nextFn());
 	}
-	expect(readyFn().page).toBe(4);
+	expect(readyFn().page).toBe(2);
 	await act(async () => controllerFn().previousFn());
-	expect(readyFn().page).toBe(3);
+	expect(readyFn().page).toBe(1);
 	await act(async () => controllerFn().nextFn());
-	expect(readyFn().page).toBe(4);
+	expect(readyFn().page).toBe(2);
 	expect(enterFn).not.toHaveBeenCalled();
 	expect(probes.markSeenFn).not.toHaveBeenCalled();
 	await act(async () => controllerFn().nextFn());

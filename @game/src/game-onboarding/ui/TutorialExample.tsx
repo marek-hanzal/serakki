@@ -1,19 +1,19 @@
-// long-file: 297 lines; one tutorial example family: all three variants share the practice provider stack and reset-by-remount policy; the default and portal variants also share the Preview frame.
-import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
+// long-file: 293 lines; one tutorial example family: production and preview variants share the practice provider stack, loading/unavailable status, reset-by-remount and the Preview frame.
 import { match } from "ts-pattern";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 import { useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { usePracticeGame } from "~/game-onboarding/ui/usePracticeGame";
 import { usePracticeBoardController } from "~/game-onboarding/ui/usePracticeBoardController";
-import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
-
+import type { TutorialPage } from "~/game-onboarding/type/TutorialPage";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
@@ -27,12 +27,9 @@ const previewPanelClassName =
 const silentAudio: GameAudioControl = {
 	playSfxEventFn: () => undefined,
 };
-interface PracticeBoardProps extends usePracticeBoardController.Props {}
 
-function PracticeBoard({ spaceUid }: PracticeBoardProps) {
-	const { onRuntimeReadyFn } = usePracticeBoardController({
-		spaceUid,
-	});
+function PracticeBoard(props: usePracticeBoardController.Props) {
+	const { onRuntimeReadyFn } = usePracticeBoardController(props);
 	return (
 		<Canvas>
 			<PlayableGameShell routePresentation="embedded">
@@ -64,20 +61,39 @@ function PracticeGameProviders({
 	);
 }
 
-function Practice({ spaceUid }: { readonly spaceUid: TutorialSpaceUid }) {
-	const resource = usePracticeGame(spaceUid);
-	const game = resource?.game;
+/** Loading or an unavailable example occupies the Board's place; Try again retries the example. */
+function PracticeStatus({ practice }: { readonly practice: usePracticeGame.State }) {
 	const { translate } = useGameTranslation();
-	if (game === undefined || resource === undefined)
-		return (
-			<div className="grid size-full place-items-center text-sm text-muted">
-				{translate("Hold on. The world's still stretching…")}
-			</div>
-		);
 	return (
-		<PracticeGameProviders resource={resource}>
-			<PracticeBoard spaceUid={spaceUid} />
-		</PracticeGameProviders>
+		<div className="grid size-full place-items-center px-4 text-center text-sm text-muted">
+			{translate(
+				practice.kind === "unavailable"
+					? "This example could not be loaded."
+					: "Hold on. The world's still stretching…",
+			)}
+		</div>
+	);
+}
+
+function ResetButton({
+	resetAction,
+	resetFn,
+	className,
+}: {
+	readonly resetAction: string;
+	readonly resetFn: () => void;
+	readonly className?: string;
+}) {
+	const { translate } = useGameTranslation();
+	return (
+		<LinkButton
+			data-action={resetAction}
+			onClick={resetFn}
+			title={translate("Try again")}
+			className={className}
+		>
+			<RotateCcw className="size-4" />
+		</LinkButton>
 	);
 }
 
@@ -89,76 +105,89 @@ function Preview({
 	children,
 }: {
 	readonly title: string;
-	readonly copy: string;
+	readonly copy: string | undefined;
 	readonly resetFn: () => void;
 	readonly resetAction: string;
 	readonly children: ReactNode;
 }) {
-	const { translate } = useGameTranslation();
 	return (
 		<section
 			className={previewPanelClassName}
 			data-ui="TutorialExamplePreview"
 		>
 			<header className="flex min-h-12 items-center justify-between gap-4 px-4 py-3">
-				<h3 className="text-sm font-semibold">{translate(title)}</h3>
-				{
-					<LinkButton
-						data-action={resetAction}
-						onClick={resetFn}
-						title={translate("Try again")}
-					>
-						<RotateCcw className="size-4" />
-					</LinkButton>
-				}
+				<h3 className="text-sm font-semibold">{title}</h3>
+				<ResetButton
+					resetAction={resetAction}
+					resetFn={resetFn}
+				/>
 			</header>
 			{children}
-			<p className="border-t border-preview-frame px-4 py-3 text-sm leading-5 text-muted">
-				{translate(copy)}
-			</p>
+			{copy === undefined ? null : (
+				<p className="border-t border-preview-frame px-4 py-3 text-sm leading-5 text-muted">
+					{copy}
+				</p>
+			)}
 		</section>
 	);
 }
 
-function Example({
-	title,
-	copy,
-	spaceUid,
+const readCurrentSpaceUidFn = (status: GameWorkerProtocolSchema.Session) => status.currentSpaceUid;
+
+/** The current Space's pack-translated title and description head the live Board. */
+function SpacePreview({
+	game,
+	space,
+	framing,
+	resetFn,
+	resetAction,
 }: {
-	readonly title: string;
-	readonly copy: string;
-	readonly spaceUid: TutorialSpaceUid;
+	readonly game: GameEngine;
+	readonly space: GameConfig.Space;
+	readonly framing: usePracticeBoardController.Props["framing"];
+	readonly resetFn: () => void;
+	readonly resetAction: string;
 }) {
-	const [version, setVersionFn] = useState(0);
+	const { translateSpaceFn } = useGamePackTranslation();
+	const currentSpaceUid = useGameSelector(
+		game.subscribeStatusFn,
+		game.getStatusFn,
+		readCurrentSpaceUidFn,
+	);
+	const current = game.config.spaces.find(({ uid }) => uid === currentSpaceUid) ?? space;
 	return (
 		<Preview
-			title={title}
-			copy={copy}
-			resetFn={() => setVersionFn((v) => v + 1)}
-			resetAction={`reset ${spaceUid}`}
+			title={translateSpaceFn(current.uid, "title", current.title)}
+			copy={
+				current.description === undefined
+					? undefined
+					: translateSpaceFn(current.uid, "description", current.description)
+			}
+			resetFn={resetFn}
+			resetAction={resetAction}
 		>
 			<div
-				style={{
-					height:
-						spaceUid === TutorialUid.space.puppy ||
-						spaceUid === TutorialUid.space.puppyPlay
-							? 310
-							: 208,
-				}}
-				data-example={spaceUid}
+				className="h-80"
+				data-example={space.uid}
 			>
-				<Practice
-					key={version}
-					spaceUid={spaceUid}
+				<PracticeBoard
+					space={space}
+					framing={framing}
 				/>
 			</div>
 		</Preview>
 	);
 }
 
-function ProductionExample() {
-	const { translate } = useGameTranslation();
-	const [version, setVersionFn] = useState(0);
+function ProductionSession({
+	example,
+	resetFn,
+}: {
+	readonly example: TutorialPage.Example;
+	readonly resetFn: () => void;
+}) {
+	const practice = usePracticeGame(example);
+	const [spaceUid] = example.spaceUids;
 	return (
 		<section
 			className={`${previewPanelClassName} relative mt-2 h-[520px]`}
@@ -166,132 +195,99 @@ function ProductionExample() {
 		>
 			<div
 				className="h-full"
-				data-example="production-example"
+				data-example={spaceUid}
 			>
-				<Practice
-					key={version}
-					spaceUid={TutorialUid.space.production}
-				/>
+				{match(practice)
+					.with(
+						{
+							kind: "ready",
+						},
+						({ resource, space }) => (
+							<PracticeGameProviders resource={resource}>
+								<PracticeBoard
+									space={space}
+									framing="overview"
+								/>
+							</PracticeGameProviders>
+						),
+					)
+					.otherwise(() => (
+						<PracticeStatus practice={practice} />
+					))}
 			</div>
-			<LinkButton
-				data-action="reset production-example"
-				onClick={() => setVersionFn((v) => v + 1)}
-				title={translate("Try again")}
+			<ResetButton
+				resetAction={`reset example ${spaceUid}`}
+				resetFn={resetFn}
 				className="absolute top-3 right-3 z-20 p-2"
-			>
-				<RotateCcw className="size-4" />
-			</LinkButton>
+			/>
 		</section>
 	);
 }
 
-const readCurrentSpaceUidFn = (status: GameWorkerProtocolSchema.Session) => status.currentSpaceUid;
-
-function PortalBoard({
-	game,
+function PreviewSession({
+	example,
+	framing,
 	resetFn,
 }: {
-	readonly game: GameEngine;
+	readonly example: TutorialPage.Example;
+	readonly framing: usePracticeBoardController.Props["framing"];
 	readonly resetFn: () => void;
 }) {
-	const currentSpaceUid = useGameSelector(
-		game.subscribeStatusFn,
-		game.getStatusFn,
-		readCurrentSpaceUidFn,
-	);
-	const inCamp = currentSpaceUid === TutorialUid.space.portalCamp;
-	return (
-		<div
-			className="mx-auto mt-6 w-[560px]"
-			data-ui="TutorialPortalExample"
-		>
+	const practice = usePracticeGame(example);
+	const resetAction = `reset example ${example.spaceUids[0]}`;
+	return match(practice)
+		.with(
+			{
+				kind: "ready",
+			},
+			({ resource, space }) => (
+				<PracticeGameProviders resource={resource}>
+					<SpacePreview
+						game={resource.game}
+						space={space}
+						framing={framing}
+						resetFn={resetFn}
+						resetAction={resetAction}
+					/>
+				</PracticeGameProviders>
+			),
+		)
+		.otherwise(() => (
 			<Preview
-				title={inCamp ? "By the campfire" : "Forest clearing"}
-				copy={
-					inCamp
-						? "Click the portal and head to the clearing."
-						: "The return portal takes you back to the campfire."
-				}
+				title=""
+				copy={undefined}
 				resetFn={resetFn}
-				resetAction="reset portal example"
+				resetAction={resetAction}
 			>
-				<div
-					className="h-80"
-					data-example={"portal-camp-example"}
-				>
-					<PracticeBoard spaceUid={TutorialUid.space.portalCamp} />
+				<div className="h-80">
+					<PracticeStatus practice={practice} />
 				</div>
 			</Preview>
-		</div>
-	);
+		));
 }
 
-function PortalPractice({ resetFn }: { readonly resetFn: () => void }) {
-	const resource = usePracticeGame(TutorialUid.space.portalCamp);
-	const game = resource?.game;
-	const { translate } = useGameTranslation();
-	if (game === undefined || resource === undefined)
-		return (
-			<div className="mt-6 grid h-[414px] place-items-center text-muted">
-				{translate("Finding a way…")}
-			</div>
-		);
-	return (
-		<PracticeGameProviders resource={resource}>
-			<PortalBoard
-				game={game}
-				resetFn={resetFn}
-			/>
-		</PracticeGameProviders>
-	);
-}
-
-function PortalExample() {
+/** One practice example over real canonical sessions; Try again remounts it with a fresh session. */
+export const TutorialExample = ({
+	layout,
+	example,
+}: {
+	readonly layout: TutorialPage["layout"];
+	readonly example: TutorialPage.Example;
+}) => {
 	const [version, setVersionFn] = useState(0);
-	return (
-		<PortalPractice
+	const resetFn = () => setVersionFn((v) => v + 1);
+	return layout === "production" ? (
+		<ProductionSession
 			key={version}
-			resetFn={() => setVersionFn((v) => v + 1)}
+			example={example}
+			resetFn={resetFn}
+		/>
+	) : (
+		<PreviewSession
+			key={version}
+			example={example}
+			framing={layout === "pair" ? "fill" : "overview"}
+			resetFn={resetFn}
 		/>
 	);
-}
-
-/** Practice UI binds real canonical sessions and native item details, without an installed-game capability. */
-
-export const TutorialExample = (
-	props:
-		| {
-				readonly spaceUid: typeof TutorialUid.space.production;
-		  }
-		| {
-				readonly spaceUid: typeof TutorialUid.space.portalCamp;
-		  }
-		| {
-				readonly spaceUid: Exclude<
-					TutorialSpaceUid,
-					typeof TutorialUid.space.production | typeof TutorialUid.space.portalCamp
-				>;
-				readonly title: string;
-				readonly copy: string;
-		  },
-) =>
-	match(props)
-		.with(
-			{
-				spaceUid: TutorialUid.space.production,
-			},
-			() => <ProductionExample />,
-		)
-		.with(
-			{
-				spaceUid: TutorialUid.space.portalCamp,
-			},
-			() => <PortalExample />,
-		)
-		.otherwise(({ spaceUid, title, copy }) => (
-			<Example
-				spaceUid={spaceUid}
-				title={title}
-				copy={copy}
-			/>
-		));
+};

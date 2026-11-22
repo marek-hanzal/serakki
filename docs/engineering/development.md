@@ -33,9 +33,9 @@ mise game:build -- --target macos-arm64 --project ../project/serakki
 mise studio:build -- --target windows-x64
 ```
 
-- Game builds the renderer, packs the project with the host CLI and stages the target's Electron resources. Studio builds the renderer and bundles a CLI for the selected target.
+- Game builds the renderer, packs the projects and the shared [`project/serakki-tutorial`](../../project/serakki-tutorial/README.md) with the host CLI and stages the target's Electron resources. Studio builds the renderer and bundles a CLI for the selected target.
 - `macos-arm64` requires a Mac. `windows-x64` uses the installed MSVC and Windows SDK on Windows and the `xwin` SDK on Mac. Packaging uses the target's Electron distribution and addons.
-- Game selects the edition with `--mode game|mini` (default `game`) and content with repeated `--project`; the first project is the default and Mini accepts exactly one. There are no implicit bundled projects; [game-catalog](../domains/game-catalog.md) owns the staged layout.
+- Game selects the edition with `--mode game|mini` (default `game`) and content with repeated `--project`; the first project is the default and Mini accepts exactly one. The tutorial pack is the only implicit bundled project and is never a catalog entry; [game-catalog](../domains/game-catalog.md) owns the staged layout. An unpackaged preview reads the same staged `.out/desktop/game/`, so run `pack` before previewing the tutorial.
 - Low-level phases operate on shared prepared output; finish a matching sequence before switching source, platform or edition.
 - `package-*` only packages and `preview-macos` only opens prepared output; neither rebuilds. `package-win -- --dir` emits only the unpacked app.
 - All desktop writers share the native `serakki-desktop` mise lock; close a preview before replacing its files.
@@ -123,5 +123,6 @@ mise -C tool/benchmark run query -- "SELECT at_utc, host, CAST(p95_ms AS REAL) A
 
 - PR footage and press media: [`project/serakki-press`](../../project/serakki-press/README.md); record the real window so application cursors are captured.
 - Website demo project and landing media: [`project/serakki-web`](../../project/serakki-web/README.md), [Web](../domains/web.md).
+- Tutorial practice content: [`project/serakki-tutorial`](../../project/serakki-tutorial/README.md), [player entry](../domains/game-onboarding.md).
 - Engine gameplay parity: [`tool/parity`](../../tool/parity/README.md).
 - Raw recordings stay outside Git; generated exports and diagnostics go under `.out/`.

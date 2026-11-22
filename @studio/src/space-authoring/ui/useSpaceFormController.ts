@@ -39,6 +39,12 @@ export namespace useSpaceFormController {
 const readSpaceSaveValueFn = (value: Space): Space => ({
 	uid: value.uid,
 	title: value.title,
+	// The form edits text; a blank description is absent, never an empty authored value.
+	...(value.description === undefined || value.description.trim().length === 0
+		? {}
+		: {
+				description: value.description,
+			}),
 	atmosphereUid: value.atmosphereUid,
 	width: value.width,
 	height: value.height,

@@ -4,7 +4,7 @@
 
 Hint: Space, Board
 
-- A Space definition owns its UID, title, size, disabled-cell `mask`, starting Items (`board`) and required Atmosphere. It has no global/Inventory mode; the address decides.
+- A Space definition owns its UID, title, optional description, size, disabled-cell `mask`, starting Items (`board`) and required Atmosphere. It has no global/Inventory mode; the address decides.
 - Disabled cells hold no Items and are never placement, movement or production destinations.
 - Every instance is an isolated Board, and every existing instance keeps simulating, viewed or not.
 - Board area is a gameplay resource: leave free cells for outputs and movement. A full Board blocks otherwise valid work.

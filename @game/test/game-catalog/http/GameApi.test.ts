@@ -36,6 +36,7 @@ it("wires the same exact non-UUID resource session through media lookup and owne
 	const games: FilesystemGameDirectoryCatalog = {
 		listFx: unusedFx,
 		readFx: () => unusedFx,
+		readTutorialFx: () => unusedFx,
 		importFx: () => unusedFx,
 		removeFx: () => unusedFx,
 		releaseResourcesFx,

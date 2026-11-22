@@ -1,4 +1,4 @@
-// long-file: 446 lines; one Space mutation tool: the create, edit, cell-edit and delete changes share one project read, UID allocation, reference validation and config commit.
+// long-file: 461 lines; one Space mutation tool: the create, edit, cell-edit and delete changes share one project read, UID allocation, reference validation and config commit.
 import type { z } from "zod";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
@@ -263,6 +263,11 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 				Effect.succeed({
 					uid,
 					title: input.title,
+					...(input.description === undefined
+						? {}
+						: {
+								description: input.description,
+							}),
 					atmosphereUid: input.atmosphereUid,
 					width: input.width ?? project.config.meta.defaultSpaceSize.width,
 					height: input.height ?? project.config.meta.defaultSpaceSize.height,
@@ -288,18 +293,28 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 				},
 				previous: P.nonNullable,
 			},
-			({ change: { input }, previous }) =>
-				Effect.succeed({
-					...previous,
-					...input.patch,
+			({ change: { input }, previous }) => {
+				// A null patch description removes the key before canonical validation.
+				const { description: patched, ...patch } = input.patch;
+				const { description: _previous, ...kept } = previous;
+				const description = patched === null ? undefined : (patched ?? previous.description);
+				return Effect.succeed({
+					...kept,
+					...patch,
+					...(description === undefined
+						? {}
+						: {
+								description,
+							}),
 					mask:
-						input.patch.mask ??
+						patch.mask ??
 						resizeSpaceMaskFn({
 							mask: previous.mask,
-							width: input.patch.width ?? previous.width,
-							height: input.patch.height ?? previous.height,
+							width: patch.width ?? previous.width,
+							height: patch.height ?? previous.height,
 						}),
-				}),
+				});
+			},
 		)
 		.with(
 			{

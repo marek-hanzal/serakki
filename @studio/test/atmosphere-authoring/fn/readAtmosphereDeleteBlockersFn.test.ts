@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant/DefaultAtmosphereLighting";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readAtmosphereDeleteBlockersFn } from "~studio/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn";

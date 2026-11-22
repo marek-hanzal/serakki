@@ -199,7 +199,7 @@ read one project.json + declared typed media
 - [`SpaceSchema`](../../@game/src/space/schema/SpaceSchema.ts): UIDs and occupied cells are unique; initial Items reference existing Items and occupy enabled cells; the mask lists distinct disabled cells inside the dimensions and keeps at least one enabled.
 - `meta.defaultSpaceSize` seeds new definitions only. `start.currentSpaceUid` is also the home for forced return when the viewed Inventory is destroyed; keep it safe. `start.initialSpaceUids` is the ordered global initialization list.
 - Navigation, Inventory, transport, Item placement, `in-space` Rules, resets and startup references are validated and guard deletion with exact provenance; Item deletion is blocked by definition placements unless forced.
-- Spaces own identity, geometry, initial placements and Atmosphere; gameplay logic belongs to Items. [game.md](game.md#space-definitions) owns instances, reset and persistence.
+- Spaces own identity, title and optional description, geometry, initial placements and Atmosphere; gameplay logic belongs to Items. [game.md](game.md#space-definitions) owns instances, reset and persistence.
 
 ### Geometry admission
 

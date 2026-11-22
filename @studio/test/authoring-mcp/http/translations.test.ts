@@ -83,8 +83,8 @@ it("drains missing translations in counted batches and drops the map with its la
 	};
 	const first = await readBatchFn();
 	expect(first).toMatchObject({
-		total: 3,
-		missing: 2,
+		total: 9,
+		missing: 8,
 		returned: 1,
 	});
 	expect(first.document.entries[0]?.target).toEqual({
@@ -120,8 +120,8 @@ it("drains missing translations in counted batches and drops the map with its la
 	expect(Object.hasOwn(overviewDocument.config, "translations")).toBe(false);
 	const second = await readBatchFn();
 	expect(second).toMatchObject({
-		total: 3,
-		missing: 1,
+		total: 9,
+		missing: 7,
 		returned: 1,
 	});
 	expect(second.document.entries[0]?.target).toEqual({

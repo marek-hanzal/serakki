@@ -1,5 +1,4 @@
 import type { RouteLease } from "~/routing/type/RouteLease";
-import { match } from "ts-pattern";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -7,6 +6,7 @@ import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 import { completeTutorialFx } from "~/game-onboarding/fx/completeTutorialFx";
+import { TutorialPages } from "~/game-onboarding/constant/TutorialPages";
 
 export namespace useGameEntryController {
 	export interface Props {
@@ -15,7 +15,8 @@ export namespace useGameEntryController {
 		readonly onEnterFn: () => Promise<void>;
 		readonly onReturnFn: () => Promise<void>;
 	}
-	export type Page = 0 | 1 | 2 | 3 | 4 | "letter";
+	/** An index into `TutorialPages`, or the selected pack's letter. */
+	export type Page = number | "letter";
 	export type State =
 		| {
 				readonly kind: "ready";
@@ -215,31 +216,17 @@ export const useGameEntryController = ({
 		previousFn: () => {
 			if (state.kind !== "ready" || pendingRef.current) return;
 			changePageFn(
-				match(state.page)
-					.with("letter", () => 4 as const)
-					.with(4, () => 3 as const)
-					.with(3, () => 2 as const)
-					.with(2, () => 1 as const)
-					.with(0, 1, () => 0 as const)
-					.exhaustive(),
+				state.page === "letter" ? TutorialPages.length - 1 : Math.max(0, state.page - 1),
 			);
 		},
 		nextFn: () => {
 			if (state.kind !== "ready" || pendingRef.current) return;
-			if (state.page === "letter" || state.page === 4)
+			if (state.page === "letter" || state.page === TutorialPages.length - 1)
 				finishFn(
 					state.page === "letter" ||
 						(state.entry.config.meta.introduction?.trim().length ?? 0) === 0,
 				);
-			else
-				changePageFn(
-					match(state.page)
-						.with(0, () => 1 as const)
-						.with(1, () => 2 as const)
-						.with(2, () => 3 as const)
-						.with(3, () => 4 as const)
-						.exhaustive(),
-				);
+			else changePageFn(state.page + 1);
 		},
 		skipFn: () => {
 			if (state.kind !== "ready") return;

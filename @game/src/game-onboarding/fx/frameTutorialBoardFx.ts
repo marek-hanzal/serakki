@@ -1,35 +1,34 @@
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
 import { tileArtworkScale } from "~/tile-rendering/constant/tileArtworkScale";
 import { Effect } from "effect";
-import { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";
-import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
-import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
 import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-interface Props {
-	readonly runtime: MainRuntime;
-	readonly spaceUid: TutorialSpaceUid;
+export namespace frameTutorialBoardFx {
+	export interface Props {
+		readonly runtime: MainRuntime;
+		readonly space: Pick<GameConfigSchema.Type["spaces"][number], "width" | "height">;
+		/** `fill` covers the canvas with the Board; `overview` keeps the whole Board in view. */
+		readonly framing: "fill" | "overview";
+	}
 }
 
 /** Frames this practice canvas once when visible and focused; its Scope owns native retries. */
 export const frameTutorialBoardFx = Effect.fn("frameTutorialBoardFx")(
-	({ runtime, spaceUid }: Props) =>
+	({ runtime, space, framing }: frameTutorialBoardFx.Props) =>
 		Effect.acquireRelease(
 			Effect.sync(() => {
 				let framed = false;
 				const frameFn = () => {
 					if (framed || !document.hasFocus() || document.hidden) return;
-					const space = TutorialConfig.spaces.find((t) => t.uid === spaceUid);
-					if (space === undefined) return;
 					const layout = readMainLayoutFn({
 						boardWidth: space.width,
 						boardHeight: space.height,
 					});
 					const zoom =
-						spaceUid === TutorialUid.space.puppy ||
-						spaceUid === TutorialUid.space.puppyPlay
+						framing === "fill"
 							? Math.max(
 									runtime.canvas.clientWidth / layout.width,
 									runtime.canvas.clientHeight / layout.height,

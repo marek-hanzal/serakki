@@ -33,6 +33,7 @@ export const createDataApiTestFn = (
 		games: {
 			listFx: unusedFx,
 			readFx: () => unusedFx,
+			readTutorialFx: () => unusedFx,
 			importFx: () => unusedFx,
 			removeFx: () => unusedFx,
 			releaseResourcesFx: () => unusedFx,

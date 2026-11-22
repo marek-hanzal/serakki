@@ -1,5 +1,5 @@
 import { GameClock } from "~/game-time/constant/GameClock";
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant/DefaultAtmosphereLighting";
 import { Effect } from "effect";
 
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";

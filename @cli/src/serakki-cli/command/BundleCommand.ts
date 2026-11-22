@@ -10,6 +10,9 @@ export const BundleCommand = Command.make(
 			Flag.atLeast(1),
 			Flag.withDescription("Built project; first is default, repeat for additional games."),
 		),
+		tutorial: Flag.Directory("tutorial").pipe(
+			Flag.withDescription("Built tutorial project; every edition ships it outside the catalog."),
+		),
 		outputDirectory: Flag.String("output").pipe(
 			Flag.withDescription(
 				"New bundle directory; an existing destination is never replaced.",
@@ -20,7 +23,7 @@ export const BundleCommand = Command.make(
 			"mini",
 		]).pipe(Flag.withDefault("game")),
 	},
-	({ projects, outputDirectory, mode }) =>
+	({ projects, tutorial, outputDirectory, mode }) =>
 		Effect.gen(function* () {
 			const [source, ...otherProjects] = projects;
 			if (source === undefined) return yield* Effect.fail(new Error("Select a project."));
@@ -31,6 +34,7 @@ export const BundleCommand = Command.make(
 			const staged = yield* stageBundledGamesFx({
 				source: join(source, "build"),
 				packs: otherProjects.map((project) => join(project, "build")),
+				tutorial: join(tutorial, "build"),
 				outputDirectory,
 			});
 			yield* Console.log(`Bundled ${staged}.`);

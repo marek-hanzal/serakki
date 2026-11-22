@@ -22,8 +22,8 @@ const optimizeBlockFn = (block: Block): Block => {
 /** Guaranteed rolls can become a sequence because they spend no draw.
  * Only existing leaves are rearranged, preserving the participant's admitted operation subset. */
 export function optimizeOutcomeTableFn(
-	outcome: InteractionBranchSchema.Type,
-): InteractionBranchSchema.Type;
+	outcome: z.infer<typeof InteractionBranchSchema>,
+): z.infer<typeof InteractionBranchSchema>;
 export function optimizeOutcomeTableFn(outcome: z.infer<typeof OutcomePlanSchema>): z.infer<typeof OutcomePlanSchema>;
 export function optimizeOutcomeTableFn(outcome: z.infer<typeof OutcomePlanSchema>): z.infer<typeof OutcomePlanSchema> {
 	if (outcome.type !== "roll-set") return optimizeBlockFn(outcome);

@@ -1,6 +1,5 @@
-// long-file: 277 lines; timeOutcome config fixture: one job/interval time-outcome config and its UIDs; the bulk is literal outcome tables.
+// long-file: 279 lines; timeOutcome config fixture: one job/interval time-outcome config and its UIDs; the bulk is literal outcome tables.
 import type { z } from "zod";
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
@@ -139,7 +138,10 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			{
 				uid: U.atmosphere,
 				title: "Cycle",
-				lighting: DefaultAtmosphereLighting,
+				lighting: {
+					shadowCapacity: 1,
+					phases: [],
+				},
 			},
 			{
 				uid: T.storm,

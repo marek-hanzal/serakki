@@ -49,7 +49,7 @@ export const selfDrop = {
  * Inventory, then into the target authored in that Inventory, which reacts with `dragged`.
  */
 export const configFn = (
-	dragged: InteractionBranchSchema.Type = {
+	dragged: z.infer<typeof InteractionBranchSchema> = {
 		type: "roll",
 		roll: [
 			{

@@ -10,6 +10,7 @@ import { DiagnosticLocationRow } from "~studio/game-config-diagnostic/ui/Diagnos
 import { SpaceSectionBar } from "~studio/space-authoring/ui/SpaceSectionBar";
 import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
 import { FactList } from "~studio/studio-control/ui/FactList";
+import { Fact } from "~studio/studio-control/ui/Fact";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
@@ -148,6 +149,14 @@ export const SpaceDetail = ({
 										value={space.board.length}
 									/>
 								</FactList>
+								{space.description === undefined ? null : (
+									<FactList columns={1}>
+										<Fact
+											label="Description"
+											value={space.description}
+										/>
+									</FactList>
+								)}
 							</StudioRootCard>
 							<SpacePreview space={space} />
 						</>

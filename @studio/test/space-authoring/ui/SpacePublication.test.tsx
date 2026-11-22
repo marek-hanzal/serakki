@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// long-file: 381 lines; one Space form publication harness (captured controls over the routed fixture) shared by its placement, same-turn pinning and conflict, size, and creation and section-retention scenarios.
+// long-file: 392 lines; one Space form publication harness (captured controls over the routed fixture) shared by its placement, same-turn pinning and conflict, size, and creation and section-retention scenarios.
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -10,6 +10,7 @@ import { afterAll, beforeAll, afterEach, beforeEach, expect, it, vi } from "vite
 import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDraftConflictDialog";
 import type { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import type { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
+import type { StudioTextAreaControl } from "~studio/studio-control/ui/StudioTextAreaControl";
 import type { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import type { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
 import type { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
@@ -22,6 +23,7 @@ const controls = vi.hoisted(() => {
 	const state: {
 		page?: ComponentProps<typeof StudioFormSectionPage>;
 		title?: ComponentProps<typeof StudioTextControl>;
+		description?: ComponentProps<typeof StudioTextAreaControl>;
 		atmosphere?: ComponentProps<typeof AtmosphereSelector>;
 		numbers: Map<string, ComponentProps<typeof StudioNumberControl>>;
 		board?: ComponentProps<typeof BoardGrid>;
@@ -48,7 +50,12 @@ vi.mock("~studio/studio-control/ui/StudioTextControl", () => ({
 		return null;
 	},
 }));
-
+vi.mock("~studio/studio-control/ui/StudioTextAreaControl", () => ({
+	StudioTextAreaControl: (props: ComponentProps<typeof StudioTextAreaControl>) => {
+		controls.description = props;
+		return null;
+	},
+}));
 vi.mock("~studio/studio-control/ui/StudioNumberControl", () => ({
 	StudioNumberControl: (props: ComponentProps<typeof StudioNumberControl>) => {
 		controls.numbers.set(props.label, props);
@@ -73,6 +80,7 @@ let fixture: Awaited<ReturnType<typeof mountFormFn>> | undefined;
 beforeEach(() => {
 	controls.page = undefined;
 	controls.title = undefined;
+	controls.description = undefined;
 	controls.atmosphere = undefined;
 	controls.board = undefined;
 	controls.numbers.clear();
@@ -98,6 +106,7 @@ const editTitleFn = async (title: string) => {
 const editDraftFn = async () => {
 	if (fixture === undefined) throw new Error("Missing mounted form.");
 	await editTitleFn("Local title");
+	await act(async () => controls.description?.onChangeFn("Local description"));
 	await act(async () => controls.numbers.get("Width")?.onChangeFn(4));
 	await act(async () => controls.numbers.get("Height")?.onChangeFn(3));
 	await fixture.sectionFn("atmosphere");
@@ -117,6 +126,7 @@ const editDraftFn = async () => {
 };
 const expectDraftFn = () => {
 	expect(controls.title?.value).toBe("Local title");
+	expect(controls.description?.value).toBe("Local description");
 	expect(controls.numbers.get("Width")?.value).toBe(4);
 	expect(controls.numbers.get("Height")?.value).toBe(3);
 	expect(controls.board?.cells).toEqual([
@@ -367,6 +377,7 @@ it("edits a numeric UID separately from creation and retains a fresh draft acros
 	expect(saved?.[0]).toEqual(edited);
 	expect(created).toMatchObject({
 		title: "Local title",
+		description: "Local description",
 		width: 4,
 		height: 3,
 		board: controls.board?.cells,

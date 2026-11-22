@@ -4,7 +4,7 @@ Ordered change lists for recurring extensions. Paths are repo-relative. Each ste
 
 Shared closing steps referenced below as **content**:
 
-- C1. Update affected `project/*/project.json` content (`serakki`, `serakki-mini`, `serakki-press`, `serakki-web`).
+- C1. Update affected `project/*/project.json` content (`serakki`, `serakki-mini`, `serakki-press`, `serakki-tutorial`, `serakki-web`).
 - C2. Regenerate each `project/<name>/schema.json` when an authored schema changed: `mise -C @cli run run -- game schema --output <abs path to project/<name>/schema.json>`.
 - C3. Update synthetic test fixtures that construct the changed shape (search `@*/test` for an existing sibling literal).
 
@@ -12,7 +12,7 @@ Validation follows [testing.md](testing.md): focused tests, then `mise -C @engin
 
 ## 1. New Outcome type
 
-Example to trace: `space-reset` (receipt, reference) or `counter-transfer` (plan-local, no receipt).
+Trace `space-reset` for a command record and a reference, or `counter-transfer` for state scoped to the plan.
 
 1. `docs/game/game.md` — gameplay semantics first (Outcomes and randomness, or the owning section).
 2. `@game/src/outcome/schema/<Name>OutcomeSchema.ts` — new strict Zod variant with `.meta({ id })` and `.describe()` texts.
@@ -24,8 +24,8 @@ Example to trace: `space-reset` (receipt, reference) or `counter-transfer` (plan
 8. `@engine/src/config/program_compiler.cpp` — lower the authored tag and resolve operand references at their admission boundary.
 9. `@engine/src/outcome/outcome_types.hpp` — `Selected*` step when planning produces a distinct selection.
 10. `@engine/src/outcome/planner.cpp` — select and admit the step.
-11. `@engine/src/outcome/executor.cpp` — apply the step through [World writers](../domains/engine.md#ownership) and record receipts.
-12. Receipt/event — only if the result is observable: follow recipe 3.
+11. `@engine/src/outcome/executor.cpp` — apply the step through [World writers](../domains/engine.md#ownership).
+12. If the operation produces an observable result, add its record and event as described in [recipe 3](#3-new-committed-event).
 13. Persisted state — only if the Outcome adds canonical World data: follow recipe 5.
 14. Prove the behavior at its owner in `@engine/test/` or `@game/test/outcome/`.
 15. Studio projection: `@studio/src/outcome/type/OutcomeProjection.ts`, `@studio/src/outcome/fn/projectAuthoredOutcomeFn.ts`, `@studio/src/outcome/ui/Outcomes.tsx`.
@@ -53,13 +53,13 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 12. `docs/mcp/gameplay-rules.md` and `wiki/studio/rules.md`.
 13. Content C1–C3. Validate: `mise -C @engine run test`, `mise -C @studio run test -- test/condition`, module `check`s.
 
-## 3. New committed event / receipt
+## 3. New committed event
 
-Example to trace: `ResetReceipt` → `EventTag::space_reset` → `space:reset`. Boundary map: [engine-worker.md](../domains/engine-worker.md#changing-this-island).
+Trace `ResetRecord` → `EventTag::space_reset` → `space:reset`. See the [binary boundary map](../domains/engine-worker.md#changing-this-island).
 
-1. `@engine/src/world/receipts.hpp` — receipt struct and variant member.
-2. Record the provisional fact at its writer, such as `@engine/src/outcome/executor.cpp` for an Outcome.
-3. `@engine/src/session/session.cpp` — publish surviving facts in `project_receipts`.
+1. Define the struct and add it to `Record` in `@engine/src/world/command_records.hpp`.
+2. Record the applied operation at its writer, such as `@engine/src/outcome/executor.cpp` for an Outcome.
+3. Select records for publication in `Session::project_records` in `@engine/src/session/session.cpp`.
 4. Document the event in `docs/skb3.md`, assign the event tag in `@engine/src/protocol/skb3.hpp`, and encode it in `@engine/src/protocol/world_writer.cpp`.
 5. `@game/src/engine-worker/constant/Skb3.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.
 6. `@game/src/game-event/schema/GameEventEnumSchema.ts` — event name.

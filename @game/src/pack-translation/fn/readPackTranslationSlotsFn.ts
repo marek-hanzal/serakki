@@ -100,6 +100,22 @@ export const readPackTranslationSlotsFn = (
 			}
 		}
 	}
+	for (const space of config.spaces) {
+		const spaceRef = `Space: ${space.title} (${JSON.stringify(space.uid)})`;
+		for (const field of [
+			"title",
+			"description",
+		] as const)
+			addFn(
+				{
+					type: "space",
+					spaceUid: space.uid,
+					field,
+				},
+				`${spaceRef} / ${fieldLabels[field]}`,
+				space[field],
+			);
+	}
 	for (const counter of config.counters)
 		addFn(
 			{

@@ -76,7 +76,7 @@ export const OutcomeDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly selfItemUid?: number | null;
 	readonly emptyLabel?: string;
-	readonly outcome: z.infer<typeof OutcomePlanSchema> | InteractionBranchSchema.Type | IntervalSchema.Type;
+	readonly outcome: z.infer<typeof OutcomePlanSchema> | z.infer<typeof InteractionBranchSchema> | IntervalSchema.Type;
 	readonly title?: ReactNode;
 	readonly description?: ReactNode;
 }) => {

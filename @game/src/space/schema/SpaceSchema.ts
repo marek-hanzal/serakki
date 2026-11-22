@@ -1,5 +1,6 @@
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
+import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { SpaceLayoutSchema } from "./SpaceLayoutSchema";
 import { SpaceMaskSchema } from "./SpaceMaskSchema";
@@ -8,6 +9,9 @@ import { SpaceMaskSchema } from "./SpaceMaskSchema";
 export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 	uid: IdSchema.describe("The immutable identity of this board definition."),
 	title: TitleSchema,
+	description: DescriptionSchema.optional().describe(
+		"The optional player-facing text that introduces this Space wherever Game presents it on its own.",
+	),
 	atmosphereUid: IdSchema.describe("The Atmosphere used whenever this Space is active."),
 	...SizeSchema.shape,
 	mask: SpaceMaskSchema.default([]),

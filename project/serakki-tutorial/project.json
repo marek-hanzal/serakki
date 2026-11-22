@@ -1,0 +1,1796 @@
+{
+	"serakki": "0.6.1-dev.1",
+	"revision": 1795350925011,
+	"version": {
+		"major": 1,
+		"minor": 0
+	},
+	"config": {
+		"atmospheres": [
+			{
+				"lighting": {
+					"phases": [
+						{
+							"blend": {
+								"durationMs": 2700000
+							},
+							"frame": {
+								"bloom": 0.025,
+								"board": {
+									"color": "#A9C4FF",
+									"intensity": 0.04
+								},
+								"body": {
+									"strength": 0.18
+								},
+								"items": {
+									"color": "#64639D",
+									"intensity": 0.018
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.65
+							},
+							"timeOfDayMs": 0,
+							"title": "Midnight",
+							"uid": 1
+						},
+						{
+							"blend": {
+								"durationMs": 2700000
+							},
+							"frame": {
+								"bloom": 0,
+								"board": {
+									"color": "#7674A8",
+									"intensity": 0.025
+								},
+								"body": {
+									"strength": 0.18
+								},
+								"items": {
+									"color": "#7674A8",
+									"intensity": 0.025
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.8
+							},
+							"timeOfDayMs": 5400000,
+							"title": "Late night",
+							"uid": 2
+						},
+						{
+							"blend": {
+								"durationMs": 2700000
+							},
+							"frame": {
+								"bloom": 0.04,
+								"board": {
+									"color": "#FFC590",
+									"intensity": 0.28
+								},
+								"body": {
+									"strength": 0.14
+								},
+								"items": {
+									"color": "#FFD1AA",
+									"intensity": 0.3
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.9
+							},
+							"timeOfDayMs": 21600000,
+							"title": "Dawn",
+							"uid": 3
+						},
+						{
+							"blend": {
+								"durationMs": 2700000
+							},
+							"frame": {
+								"bloom": 0.015,
+								"board": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"body": {
+									"strength": 0.28
+								},
+								"items": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"maxBrightness": 0.9,
+								"saturation": 1
+							},
+							"timeOfDayMs": 27000000,
+							"title": "Morning",
+							"uid": 4
+						},
+						{
+							"blend": {
+								"durationMs": 2700000
+							},
+							"frame": {
+								"bloom": 0.6,
+								"board": {
+									"color": "#FFF9F0",
+									"intensity": 0.76
+								},
+								"body": {
+									"strength": 0.28
+								},
+								"items": {
+									"color": "#FFFBF5",
+									"intensity": 0.86
+								},
+								"maxBrightness": 1,
+								"saturation": 1
+							},
+							"timeOfDayMs": 43200000,
+							"title": "Noon",
+							"uid": 5
+						},
+						{
+							"blend": {
+								"durationMs": 2700000
+							},
+							"frame": {
+								"bloom": 0.015,
+								"board": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"body": {
+									"strength": 0.28
+								},
+								"items": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"maxBrightness": 0.9,
+								"saturation": 1
+							},
+							"timeOfDayMs": 48600000,
+							"title": "Afternoon",
+							"uid": 6
+						},
+						{
+							"blend": {
+								"durationMs": 2700000
+							},
+							"frame": {
+								"bloom": 0.06,
+								"board": {
+									"color": "#FF705D",
+									"intensity": 0.22
+								},
+								"body": {
+									"strength": 0.09
+								},
+								"items": {
+									"color": "#FF9A79",
+									"intensity": 0.25
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.9
+							},
+							"timeOfDayMs": 64800000,
+							"title": "Dusk",
+							"uid": 7
+						},
+						{
+							"blend": {
+								"durationMs": 2700000
+							},
+							"frame": {
+								"bloom": 0,
+								"board": {
+									"color": "#7674A8",
+									"intensity": 0.025
+								},
+								"body": {
+									"strength": 0.18
+								},
+								"items": {
+									"color": "#7674A8",
+									"intensity": 0.025
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.8
+							},
+							"timeOfDayMs": 70200000,
+							"title": "Night",
+							"uid": 8
+						}
+					],
+					"shadowCapacity": 1
+				},
+				"title": "Default",
+				"uid": 601
+			}
+		],
+		"counters": [],
+		"cursors": {},
+		"groups": [],
+		"items": {
+			"101": {
+				"artwork": {
+					"materialUid": 201,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Drag the axe onto the log. You keep the axe.",
+				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": 103,
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": 102,
+							"type": "item"
+						},
+						"uid": 701
+					}
+				],
+				"title": "Axe",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 101
+			},
+			"102": {
+				"artwork": {
+					"materialUid": 202,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Wood for the fire. Split it with the axe first.",
+				"title": "Log",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 102
+			},
+			"103": {
+				"artwork": {
+					"materialUid": 203,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Much more willing to burn now.",
+				"title": "Firewood",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 103
+			},
+			"106": {
+				"artwork": {
+					"materialUid": 206,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Some warmth. And your first discovery.",
+				"title": "Campfire",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 106
+			},
+			"107": {
+				"artwork": {
+					"materialUid": 207,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Can't sit still. Grab it and it will wait to see where you put it.",
+				"interval": [
+					{
+						"intervalMs": 2800,
+						"outcome": [
+							{
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": 801
+					}
+				],
+				"title": "Curious puppy",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 107
+			},
+			"108": {
+				"artwork": {
+					"materialUid": 208,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Soft. Fluffy. Somewhat endangered in the presence of a puppy.",
+				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": 109,
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": 107,
+							"type": "item"
+						},
+						"uid": 703
+					}
+				],
+				"title": "Pillow",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 108
+			},
+			"109": {
+				"artwork": {
+					"materialUid": 209,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Well, that took all of two seconds.",
+				"interval": [
+					{
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"itemUid": 107,
+								"type": "replace"
+							},
+							{
+								"itemUid": 110,
+								"placement": "drop",
+								"quantity": {
+									"max": 1,
+									"min": 1
+								},
+								"subject": "item",
+								"type": "item"
+							}
+						],
+						"type": "sequence",
+						"uid": 802
+					}
+				],
+				"title": "Puppy with a pillow",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 109
+			},
+			"110": {
+				"artwork": {
+					"materialUid": 210,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "The pillow had a rich inner life. Now it's outside.",
+				"title": "Pillow stuffing",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 110
+			},
+			"111": {
+				"artwork": {
+					"materialUid": 211,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Turns wood and stone into your first proper campfire.",
+				"production": {
+					"lines": [
+						{
+							"artwork": 306,
+							"input": [
+								{
+									"quantity": 1,
+									"query": {
+										"distance": "far",
+										"selector": {
+											"itemUid": 103,
+											"type": "item"
+										}
+									},
+									"type": "materials"
+								},
+								{
+									"quantity": 1,
+									"query": {
+										"distance": "far",
+										"selector": {
+											"itemUid": 112,
+											"type": "item"
+										}
+									},
+									"type": "materials"
+								}
+							],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": 106,
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 5000,
+							"title": "Make a campfire",
+							"ui": "default",
+							"uid": 901
+						}
+					]
+				},
+				"title": "Camp",
+				"trigger": "open",
+				"ui": "production",
+				"uid": 111
+			},
+			"112": {
+				"artwork": {
+					"materialUid": 212,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "A pile of wood alone does not make a proper firepit.",
+				"title": "Stone",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 112
+			},
+			"113": {
+				"artwork": {
+					"materialUid": 213,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "There is more to explore beyond this portal.",
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"space": {
+											"spaceUid": 507,
+											"type": "space"
+										},
+										"type": "space"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Go to the clearing",
+							"ui": "default",
+							"uid": 902
+						}
+					]
+				},
+				"title": "Portal to the clearing",
+				"trigger": "action",
+				"ui": "action",
+				"uid": 113
+			},
+			"114": {
+				"artwork": {
+					"materialUid": 214,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "The way back. The campfire will wait for you.",
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"space": {
+											"spaceUid": 506,
+											"type": "space"
+										},
+										"type": "space"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Return to the campfire",
+							"ui": "default",
+							"uid": 903
+						}
+					]
+				},
+				"title": "Portal to the campfire",
+				"trigger": "action",
+				"ui": "action",
+				"uid": 114
+			},
+			"115": {
+				"artwork": {
+					"materialUid": 215,
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Someone came to welcome you. Or they are just waiting for a snack.",
+				"title": "Fawn",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": 115
+			}
+		},
+		"materials": [
+			{
+				"artworkUid": 301,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9712918660287081,
+						"left": 0.029505582137161084,
+						"right": 0.9752791068580542,
+						"top": 0.02631578947368421
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 3365271317
+					}
+				},
+				"title": "Axe",
+				"uid": 201
+			},
+			{
+				"artworkUid": 302,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.8564593301435407,
+						"left": 0.08054226475279107,
+						"right": 0.9250398724082934,
+						"top": 0.11642743221690591
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 666705
+					}
+				},
+				"title": "Log",
+				"uid": 202
+			},
+			{
+				"artworkUid": 303,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.8676236044657097,
+						"left": 0.08931419457735247,
+						"right": 0.9346092503987241,
+						"top": 0.14752791068580542
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 333758640
+					}
+				},
+				"title": "Firewood",
+				"uid": 203
+			},
+			{
+				"artworkUid": 306,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.8500797448165869,
+						"left": 0.037480063795853266,
+						"right": 0.9696969696969697,
+						"top": 0.04704944178628389
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 1385950852
+					}
+				},
+				"title": "Campfire",
+				"uid": 206
+			},
+			{
+				"artworkUid": 307,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9106858054226475,
+						"left": 0.10446570972886762,
+						"right": 0.9130781499202552,
+						"top": 0.08771929824561403
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 3920459340
+					}
+				},
+				"title": "Curious puppy",
+				"uid": 207
+			},
+			{
+				"artworkUid": 308,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.854066985645933,
+						"left": 0.023125996810207338,
+						"right": 0.9856459330143541,
+						"top": 0.14035087719298245
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 4152708127
+					}
+				},
+				"title": "Pillow",
+				"uid": 208
+			},
+			{
+				"artworkUid": 309,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9633173843700159,
+						"left": 0.05661881977671451,
+						"right": 0.9529505582137161,
+						"top": 0.025518341307814992
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 2786740697
+					}
+				},
+				"title": "Puppy with a pillow",
+				"uid": 209
+			},
+			{
+				"artworkUid": 310,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.8787878787878788,
+						"left": 0.05741626794258373,
+						"right": 0.9521531100478469,
+						"top": 0.11403508771929824
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 3260911695
+					}
+				},
+				"title": "Pillow stuffing",
+				"uid": 210
+			},
+			{
+				"artworkUid": 311,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9122807017543859,
+						"left": 0.06618819776714513,
+						"right": 0.9298245614035088,
+						"top": 0.043859649122807015
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 1934639314
+					}
+				},
+				"title": "Camp",
+				"uid": 211
+			},
+			{
+				"artworkUid": 312,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.8452950558213717,
+						"left": 0.12200956937799043,
+						"right": 0.8779904306220095,
+						"top": 0.1594896331738437
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 467372234
+					}
+				},
+				"title": "Stone",
+				"uid": 212
+			},
+			{
+				"artworkUid": 313,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9832535885167464,
+						"left": 0.07416267942583732,
+						"right": 0.9513556618819776,
+						"top": 0.03269537480063796
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 48575077
+					}
+				},
+				"title": "Portal to the clearing",
+				"uid": 213
+			},
+			{
+				"artworkUid": 314,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9800637958532695,
+						"left": 0.030303030303030304,
+						"right": 0.9784688995215312,
+						"top": 0.02073365231259968
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 2163305877
+					}
+				},
+				"title": "Portal to the campfire",
+				"uid": 214
+			},
+			{
+				"artworkUid": 315,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.988835725677831,
+						"left": 0.145933014354067,
+						"right": 0.8181818181818182,
+						"top": 0.011164274322169059
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 1300897507
+					}
+				},
+				"title": "Fawn",
+				"uid": 215
+			}
+		],
+		"meta": {
+			"defaultSpaceSize": {
+				"height": 5,
+				"width": 7
+			},
+			"id": "serakki-tutorial",
+			"title": "Serakki Tutorial"
+		},
+		"resources": {
+			"hero": 316
+		},
+		"spaces": [
+			{
+				"atmosphereUid": 601,
+				"board": [
+					{
+						"itemUid": 101,
+						"x": 2,
+						"y": 2
+					},
+					{
+						"itemUid": 102,
+						"x": 4,
+						"y": 2
+					}
+				],
+				"description": "Drag the axe onto the log. The axe stays; the log changes.",
+				"height": 5,
+				"mask": [],
+				"title": "From log to firewood",
+				"uid": 501,
+				"width": 7
+			},
+			{
+				"atmosphereUid": 601,
+				"board": [
+					{
+						"itemUid": 107,
+						"x": 2,
+						"y": 2
+					},
+					{
+						"itemUid": 108,
+						"x": 4,
+						"y": 2
+					}
+				],
+				"description": "Drag the pillow onto the puppy. It can take it from there.",
+				"height": 5,
+				"mask": [],
+				"title": "The pillow has no chance",
+				"uid": 504,
+				"width": 7
+			},
+			{
+				"atmosphereUid": 601,
+				"board": [
+					{
+						"itemUid": 111,
+						"x": 6,
+						"y": 3
+					},
+					{
+						"itemUid": 103,
+						"x": 4,
+						"y": 3
+					},
+					{
+						"itemUid": 112,
+						"x": 8,
+						"y": 3
+					}
+				],
+				"height": 7,
+				"mask": [],
+				"title": "Camp",
+				"uid": 505,
+				"width": 13
+			},
+			{
+				"atmosphereUid": 601,
+				"board": [
+					{
+						"itemUid": 106,
+						"x": 2,
+						"y": 2
+					},
+					{
+						"itemUid": 113,
+						"x": 4,
+						"y": 2
+					}
+				],
+				"description": "Click the portal and head to the clearing.",
+				"height": 5,
+				"mask": [],
+				"title": "By the campfire",
+				"uid": 506,
+				"width": 7
+			},
+			{
+				"atmosphereUid": 601,
+				"board": [
+					{
+						"itemUid": 114,
+						"x": 2,
+						"y": 2
+					},
+					{
+						"itemUid": 115,
+						"x": 4,
+						"y": 2
+					}
+				],
+				"description": "The return portal takes you back to the campfire.",
+				"height": 5,
+				"mask": [],
+				"title": "Forest clearing",
+				"uid": 507,
+				"width": 7
+			}
+		],
+		"start": {
+			"currentSpaceUid": 501,
+			"initialSpaceUids": [
+				501,
+				504,
+				505,
+				506,
+				507
+			],
+			"timeOfDayMs": 43200000
+		},
+		"translations": {
+			"cs": [
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 101,
+						"type": "item"
+					},
+					"translation": "Sekera",
+					"value": "Axe"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 101,
+						"type": "item"
+					},
+					"translation": "Přetáhni sekeru na poleno. Sekera ti zůstane.",
+					"value": "Drag the axe onto the log. You keep the axe."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 102,
+						"type": "item"
+					},
+					"translation": "Poleno",
+					"value": "Log"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 102,
+						"type": "item"
+					},
+					"translation": "Dřevo na oheň. Nejdřív ho rozštípni sekerou.",
+					"value": "Wood for the fire. Split it with the axe first."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 103,
+						"type": "item"
+					},
+					"translation": "Naštípané dřevo",
+					"value": "Firewood"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 103,
+						"type": "item"
+					},
+					"translation": "Tohle už bude hořet o poznání ochotněji.",
+					"value": "Much more willing to burn now."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 106,
+						"type": "item"
+					},
+					"translation": "Táborák",
+					"value": "Campfire"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 106,
+						"type": "item"
+					},
+					"translation": "Trocha tepla. A první objev.",
+					"value": "Some warmth. And your first discovery."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 107,
+						"type": "item"
+					},
+					"translation": "Zvědavé štěně",
+					"value": "Curious puppy"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 107,
+						"type": "item"
+					},
+					"translation": "Ani chvíli neposedí. Když ho chytíš, počká, až ho někam položíš.",
+					"value": "Can't sit still. Grab it and it will wait to see where you put it."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 108,
+						"type": "item"
+					},
+					"translation": "Polštář",
+					"value": "Pillow"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 108,
+						"type": "item"
+					},
+					"translation": "Měkký. Nadýchaný. V přítomnosti štěněte poněkud ohrožený.",
+					"value": "Soft. Fluffy. Somewhat endangered in the presence of a puppy."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 109,
+						"type": "item"
+					},
+					"translation": "Štěně s polštářem",
+					"value": "Puppy with a pillow"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 109,
+						"type": "item"
+					},
+					"translation": "Tohle byla otázka dvou vteřin.",
+					"value": "Well, that took all of two seconds."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 110,
+						"type": "item"
+					},
+					"translation": "Výplň polštáře",
+					"value": "Pillow stuffing"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 110,
+						"type": "item"
+					},
+					"translation": "Polštář měl bohatý vnitřní život. Teď je venku.",
+					"value": "The pillow had a rich inner life. Now it's outside."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 111,
+						"type": "item"
+					},
+					"translation": "Tábor",
+					"value": "Camp"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 111,
+						"type": "item"
+					},
+					"translation": "Dřevo a kámen promění v první pořádný táborák.",
+					"value": "Turns wood and stone into your first proper campfire."
+				},
+				{
+					"target": {
+						"field": "title",
+						"lineUid": 901,
+						"type": "line"
+					},
+					"translation": "Vyrobit táborák",
+					"value": "Make a campfire"
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 112,
+						"type": "item"
+					},
+					"translation": "Kámen",
+					"value": "Stone"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 112,
+						"type": "item"
+					},
+					"translation": "Na pořádné ohniště nestačí jen hromada dřeva.",
+					"value": "A pile of wood alone does not make a proper firepit."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 113,
+						"type": "item"
+					},
+					"translation": "Portál na mýtinu",
+					"value": "Portal to the clearing"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 113,
+						"type": "item"
+					},
+					"translation": "Za tímhle portálem je co objevovat.",
+					"value": "There is more to explore beyond this portal."
+				},
+				{
+					"target": {
+						"field": "title",
+						"lineUid": 902,
+						"type": "line"
+					},
+					"translation": "Projít na mýtinu",
+					"value": "Go to the clearing"
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 114,
+						"type": "item"
+					},
+					"translation": "Portál k táboráku",
+					"value": "Portal to the campfire"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 114,
+						"type": "item"
+					},
+					"translation": "Cesta zpátky. Táborák na tebe počká.",
+					"value": "The way back. The campfire will wait for you."
+				},
+				{
+					"target": {
+						"field": "title",
+						"lineUid": 903,
+						"type": "line"
+					},
+					"translation": "Vrátit se k táboráku",
+					"value": "Return to the campfire"
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 115,
+						"type": "item"
+					},
+					"translation": "Koloušek",
+					"value": "Fawn"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 115,
+						"type": "item"
+					},
+					"translation": "Někdo tě tu přišel přivítat. Nebo jen čeká na svačinu.",
+					"value": "Someone came to welcome you. Or they are just waiting for a snack."
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 501,
+						"type": "space"
+					},
+					"translation": "Z polena dříví",
+					"value": "From log to firewood"
+				},
+				{
+					"target": {
+						"field": "description",
+						"spaceUid": 501,
+						"type": "space"
+					},
+					"translation": "Přetáhni sekeru na poleno. Sekera zůstane, poleno se změní.",
+					"value": "Drag the axe onto the log. The axe stays; the log changes."
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 504,
+						"type": "space"
+					},
+					"translation": "Polštář nemá šanci",
+					"value": "The pillow has no chance"
+				},
+				{
+					"target": {
+						"field": "description",
+						"spaceUid": 504,
+						"type": "space"
+					},
+					"translation": "Přetáhni polštář na štěně. Zbytek už zvládne samo.",
+					"value": "Drag the pillow onto the puppy. It can take it from there."
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 505,
+						"type": "space"
+					},
+					"translation": "Tábor",
+					"value": "Camp"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 506,
+						"type": "space"
+					},
+					"translation": "U táboráku",
+					"value": "By the campfire"
+				},
+				{
+					"target": {
+						"field": "description",
+						"spaceUid": 506,
+						"type": "space"
+					},
+					"translation": "Klikni na portál a vydej se na mýtinu.",
+					"value": "Click the portal and head to the clearing."
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 507,
+						"type": "space"
+					},
+					"translation": "Lesní mýtina",
+					"value": "Forest clearing"
+				},
+				{
+					"target": {
+						"field": "description",
+						"spaceUid": 507,
+						"type": "space"
+					},
+					"translation": "Zpáteční portál tě vrátí k táboráku.",
+					"value": "The return portal takes you back to the campfire."
+				}
+			],
+			"zh-Hans": [
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 101,
+						"type": "item"
+					},
+					"translation": "斧头",
+					"value": "Axe"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 101,
+						"type": "item"
+					},
+					"translation": "把斧头拖到原木上。斧头还会留下。",
+					"value": "Drag the axe onto the log. You keep the axe."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 102,
+						"type": "item"
+					},
+					"translation": "原木",
+					"value": "Log"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 102,
+						"type": "item"
+					},
+					"translation": "用来生火的木头。先用斧头劈开它。",
+					"value": "Wood for the fire. Split it with the axe first."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 103,
+						"type": "item"
+					},
+					"translation": "木柴",
+					"value": "Firewood"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 103,
+						"type": "item"
+					},
+					"translation": "这下肯定好烧多了。",
+					"value": "Much more willing to burn now."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 106,
+						"type": "item"
+					},
+					"translation": "篝火",
+					"value": "Campfire"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 106,
+						"type": "item"
+					},
+					"translation": "暖和起来了。你也有了第一个发现。",
+					"value": "Some warmth. And your first discovery."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 107,
+						"type": "item"
+					},
+					"translation": "好奇的小狗",
+					"value": "Curious puppy"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 107,
+						"type": "item"
+					},
+					"translation": "一刻也坐不住。不过抓住它后，它会等你把它放下。",
+					"value": "Can't sit still. Grab it and it will wait to see where you put it."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 108,
+						"type": "item"
+					},
+					"translation": "枕头",
+					"value": "Pillow"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 108,
+						"type": "item"
+					},
+					"translation": "柔软。蓬松。在小狗面前，处境有点危险。",
+					"value": "Soft. Fluffy. Somewhat endangered in the presence of a puppy."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 109,
+						"type": "item"
+					},
+					"translation": "抱着枕头的小狗",
+					"value": "Puppy with a pillow"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 109,
+						"type": "item"
+					},
+					"translation": "好吧，也就用了两秒。",
+					"value": "Well, that took all of two seconds."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 110,
+						"type": "item"
+					},
+					"translation": "枕头填充物",
+					"value": "Pillow stuffing"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 110,
+						"type": "item"
+					},
+					"translation": "枕头原本很有内涵。现在全漏出来了。",
+					"value": "The pillow had a rich inner life. Now it's outside."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 111,
+						"type": "item"
+					},
+					"translation": "营地",
+					"value": "Camp"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 111,
+						"type": "item"
+					},
+					"translation": "把木柴和石头变成你的第一堆像样的篝火。",
+					"value": "Turns wood and stone into your first proper campfire."
+				},
+				{
+					"target": {
+						"field": "title",
+						"lineUid": 901,
+						"type": "line"
+					},
+					"translation": "生篝火",
+					"value": "Make a campfire"
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 112,
+						"type": "item"
+					},
+					"translation": "石头",
+					"value": "Stone"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 112,
+						"type": "item"
+					},
+					"translation": "像样的火堆，光有一堆木头可不够。",
+					"value": "A pile of wood alone does not make a proper firepit."
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 113,
+						"type": "item"
+					},
+					"translation": "通往空地的传送门",
+					"value": "Portal to the clearing"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 113,
+						"type": "item"
+					},
+					"translation": "传送门的另一边，还有更多地方等你探索。",
+					"value": "There is more to explore beyond this portal."
+				},
+				{
+					"target": {
+						"field": "title",
+						"lineUid": 902,
+						"type": "line"
+					},
+					"translation": "前往空地",
+					"value": "Go to the clearing"
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 114,
+						"type": "item"
+					},
+					"translation": "通往篝火的传送门",
+					"value": "Portal to the campfire"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 114,
+						"type": "item"
+					},
+					"translation": "回去的路。篝火会等着你。",
+					"value": "The way back. The campfire will wait for you."
+				},
+				{
+					"target": {
+						"field": "title",
+						"lineUid": 903,
+						"type": "line"
+					},
+					"translation": "回到篝火旁",
+					"value": "Return to the campfire"
+				},
+				{
+					"target": {
+						"field": "title",
+						"itemUid": 115,
+						"type": "item"
+					},
+					"translation": "小鹿",
+					"value": "Fawn"
+				},
+				{
+					"target": {
+						"field": "description",
+						"itemUid": 115,
+						"type": "item"
+					},
+					"translation": "有人来欢迎你了。也可能只是在等点心。",
+					"value": "Someone came to welcome you. Or they are just waiting for a snack."
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 501,
+						"type": "space"
+					},
+					"translation": "原木变木柴",
+					"value": "From log to firewood"
+				},
+				{
+					"target": {
+						"field": "description",
+						"spaceUid": 501,
+						"type": "space"
+					},
+					"translation": "把斧头拖到原木上。斧头留下，原木变了样。",
+					"value": "Drag the axe onto the log. The axe stays; the log changes."
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 504,
+						"type": "space"
+					},
+					"translation": "枕头在劫难逃",
+					"value": "The pillow has no chance"
+				},
+				{
+					"target": {
+						"field": "description",
+						"spaceUid": 504,
+						"type": "space"
+					},
+					"translation": "把枕头拖到小狗身上。剩下的它自己来。",
+					"value": "Drag the pillow onto the puppy. It can take it from there."
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 505,
+						"type": "space"
+					},
+					"translation": "营地",
+					"value": "Camp"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 506,
+						"type": "space"
+					},
+					"translation": "篝火旁",
+					"value": "By the campfire"
+				},
+				{
+					"target": {
+						"field": "description",
+						"spaceUid": 506,
+						"type": "space"
+					},
+					"translation": "点击传送门，去林间空地看看。",
+					"value": "Click the portal and head to the clearing."
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 507,
+						"type": "space"
+					},
+					"translation": "林间空地",
+					"value": "Forest clearing"
+				},
+				{
+					"target": {
+						"field": "description",
+						"spaceUid": 507,
+						"type": "space"
+					},
+					"translation": "回程传送门会带你回到篝火旁。",
+					"value": "The return portal takes you back to the campfire."
+				}
+			]
+		}
+	},
+	"resources": [
+		{
+			"uid": 301,
+			"type": "artwork",
+			"title": "Axe"
+		},
+		{
+			"uid": 302,
+			"type": "artwork",
+			"title": "Log"
+		},
+		{
+			"uid": 303,
+			"type": "artwork",
+			"title": "Firewood"
+		},
+		{
+			"uid": 306,
+			"type": "artwork",
+			"title": "Campfire"
+		},
+		{
+			"uid": 307,
+			"type": "artwork",
+			"title": "Curious puppy"
+		},
+		{
+			"uid": 308,
+			"type": "artwork",
+			"title": "Pillow"
+		},
+		{
+			"uid": 309,
+			"type": "artwork",
+			"title": "Puppy with a pillow"
+		},
+		{
+			"uid": 310,
+			"type": "artwork",
+			"title": "Pillow stuffing"
+		},
+		{
+			"uid": 311,
+			"type": "artwork",
+			"title": "Camp"
+		},
+		{
+			"uid": 312,
+			"type": "artwork",
+			"title": "Stone"
+		},
+		{
+			"uid": 313,
+			"type": "artwork",
+			"title": "Portal to the clearing"
+		},
+		{
+			"uid": 314,
+			"type": "artwork",
+			"title": "Portal to the campfire"
+		},
+		{
+			"uid": 315,
+			"type": "artwork",
+			"title": "Fawn"
+		},
+		{
+			"uid": 316,
+			"type": "image",
+			"title": "Campfire hero"
+		},
+		{
+			"uid": 666705,
+			"type": "material",
+			"title": "Log"
+		},
+		{
+			"uid": 48575077,
+			"type": "material",
+			"title": "Portal to the clearing"
+		},
+		{
+			"uid": 333758640,
+			"type": "material",
+			"title": "Firewood"
+		},
+		{
+			"uid": 467372234,
+			"type": "material",
+			"title": "Stone"
+		},
+		{
+			"uid": 1300897507,
+			"type": "material",
+			"title": "Fawn"
+		},
+		{
+			"uid": 1385950852,
+			"type": "material",
+			"title": "Campfire"
+		},
+		{
+			"uid": 1934639314,
+			"type": "material",
+			"title": "Camp"
+		},
+		{
+			"uid": 2163305877,
+			"type": "material",
+			"title": "Portal to the campfire"
+		},
+		{
+			"uid": 2786740697,
+			"type": "material",
+			"title": "Puppy with a pillow"
+		},
+		{
+			"uid": 3260911695,
+			"type": "material",
+			"title": "Pillow stuffing"
+		},
+		{
+			"uid": 3365271317,
+			"type": "material",
+			"title": "Axe"
+		},
+		{
+			"uid": 3920459340,
+			"type": "material",
+			"title": "Curious puppy"
+		},
+		{
+			"uid": 4152708127,
+			"type": "material",
+			"title": "Pillow"
+		}
+	]
+}

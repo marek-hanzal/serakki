@@ -33,6 +33,14 @@ export const PackTranslationTargetSchema = z
 			})
 			.strict(),
 		z.strictObject({
+			type: z.literal("space"),
+			spaceUid: IdSchema,
+			field: z.enum([
+				"title",
+				"description",
+			]),
+		}),
+		z.strictObject({
 			type: z.literal("counter"),
 			counterUid: IdSchema,
 			field: z.literal("title"),

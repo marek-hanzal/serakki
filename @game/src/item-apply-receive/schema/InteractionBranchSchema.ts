@@ -96,7 +96,3 @@ export const InteractionBranchSchema = z
 		description:
 			"One participant's Outcome plan, excluding Move, and optional availability gate in an atomic interaction.",
 	});
-export type InteractionBranchSchema = typeof InteractionBranchSchema;
-export namespace InteractionBranchSchema {
-	export type Type = z.infer<InteractionBranchSchema>;
-}

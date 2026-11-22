@@ -1,6 +1,6 @@
 import { GameClock } from "~/game-time/constant/GameClock";
 import { Effect } from "effect";
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { PointLight } from "~/lighting/type/PointLight";
 import { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";

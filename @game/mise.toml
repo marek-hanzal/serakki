@@ -87,9 +87,9 @@ flag "--project <project>" required=#true var=#true help="First project is defau
 '''
 run = [
   "mise -C ../@cli run compile",
-  '''mise -C ../@cli run run -- game build {% for project in usage.project %}--project {% if os() == 'windows' %}'{{ [config_root, project] | join_path | absolute | replace(from="'", to="''") }}'{% else %}{{ [config_root, project] | join_path | absolute | quote }}{% endif %} {% endfor %}''',
+  '''mise -C ../@cli run run -- game build --project {% if os() == 'windows' %}'{{ [config_root, '../project/serakki-tutorial'] | join_path | absolute | replace(from="'", to="''") }}'{% else %}{{ [config_root, '../project/serakki-tutorial'] | join_path | absolute | quote }}{% endif %} {% for project in usage.project %}--project {% if os() == 'windows' %}'{{ [config_root, project] | join_path | absolute | replace(from="'", to="''") }}'{% else %}{{ [config_root, project] | join_path | absolute | quote }}{% endif %} {% endfor %}''',
   "rimraf .out/desktop/game",
-  '''mise -C ../@cli run run -- game bundle --output {% if os() == 'windows' %}'{{ [config_root, '.out/desktop/game'] | join_path | replace(from="'", to="''") }}'{% else %}{{ [config_root, '.out/desktop/game'] | join_path | quote }}{% endif %} --mode {{ usage.mode }} {% for project in usage.project %}--project {% if os() == 'windows' %}'{{ [config_root, project] | join_path | absolute | replace(from="'", to="''") }}'{% else %}{{ [config_root, project] | join_path | absolute | quote }}{% endif %} {% endfor %}''',
+  '''mise -C ../@cli run run -- game bundle --output {% if os() == 'windows' %}'{{ [config_root, '.out/desktop/game'] | join_path | replace(from="'", to="''") }}'{% else %}{{ [config_root, '.out/desktop/game'] | join_path | quote }}{% endif %} --mode {{ usage.mode }} --tutorial {% if os() == 'windows' %}'{{ [config_root, '../project/serakki-tutorial'] | join_path | absolute | replace(from="'", to="''") }}'{% else %}{{ [config_root, '../project/serakki-tutorial'] | join_path | absolute | quote }}{% endif %} {% for project in usage.project %}--project {% if os() == 'windows' %}'{{ [config_root, project] | join_path | absolute | replace(from="'", to="''") }}'{% else %}{{ [config_root, project] | join_path | absolute | quote }}{% endif %} {% endfor %}''',
 ]
 
 [tasks.electron-macos]

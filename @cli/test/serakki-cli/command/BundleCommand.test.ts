@@ -34,6 +34,8 @@ it("claims only a new bundle target, preserves ordered pack identities and remov
 				output,
 				"--mode",
 				mode,
+				"--tutorial",
+				second,
 				...inputs,
 			]);
 		const existing = join(harness.temporaryDirectory, "existing");
@@ -50,6 +52,7 @@ it("claims only a new bundle target, preserves ordered pack identities and remov
 		expect((await readdir(output)).sort()).toEqual([
 			"default",
 			"pack",
+			"tutorial",
 		]);
 		for (const [project, slot] of [
 			[
@@ -59,6 +62,10 @@ it("claims only a new bundle target, preserves ordered pack identities and remov
 			[
 				second,
 				"pack/other%20pack",
+			],
+			[
+				second,
+				"tutorial",
 			],
 		]) {
 			expect(await readFile(join(output, slot, "pack.json"))).toEqual(

@@ -10,7 +10,7 @@ import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpen
 import { AtmosphereLightingFields } from "~studio/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmospherePreview } from "~studio/atmosphere-authoring/ui/AtmospherePreview";
 import { AtmospherePhaseDetail } from "~studio/atmosphere-authoring/ui/AtmospherePhaseDetail";
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
+import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";

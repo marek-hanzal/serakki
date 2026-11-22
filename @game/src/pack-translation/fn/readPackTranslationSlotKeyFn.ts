@@ -42,6 +42,17 @@ export const readPackTranslationSlotKeyFn = (
 		)
 		.with(
 			{
+				type: "space",
+			},
+			({ spaceUid, field }) =>
+				JSON.stringify([
+					"space",
+					spaceUid,
+					field,
+				]),
+		)
+		.with(
+			{
 				type: "counter",
 			},
 			({ counterUid }) =>

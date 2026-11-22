@@ -11,6 +11,9 @@ export const EditSpaceInputSchema = z
 		spaceUid: IdSchema,
 		patch: SpaceLayoutSchema.safeExtend({
 			title: SpaceSchema.shape.title.optional(),
+			description: SpaceSchema.shape.description
+				.nullable()
+				.describe("Player-facing text introducing this Space; null removes the description."),
 			mask: SpaceMaskSchema.optional().describe(
 				"Complete replacement disabled cells; empty array enables the full rectangle.",
 			),

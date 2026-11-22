@@ -1225,6 +1225,10 @@
 				"title": {
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
+				"description": {
+					"description": "The optional player-facing text that introduces this Space wherever Game presents it on its own.",
+					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
+				},
 				"atmosphereUid": {
 					"description": "The Atmosphere used whenever this Space is active.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -1280,6 +1284,11 @@
 			"minimum": 0,
 			"maximum": 9007199254740991,
 			"description": "A whole number greater than or equal to zero."
+		},
+		"DescriptionSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A required non-empty configuration description."
 		},
 		"PackTranslationsSchema": {
 			"type": "object",
@@ -1394,6 +1403,31 @@
 					"required": [
 						"type",
 						"lineUid",
+						"field"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "space"
+						},
+						"spaceUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"field": {
+							"type": "string",
+							"enum": [
+								"title",
+								"description"
+							]
+						}
+					},
+					"required": [
+						"type",
+						"spaceUid",
 						"field"
 					],
 					"additionalProperties": false
@@ -1588,11 +1622,6 @@
 				"action-has-one-production-recipe"
 			],
 			"description": "An ordinary Item with Production and Intervals."
-		},
-		"DescriptionSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A required non-empty configuration description."
 		},
 		"ArtworkSchema": {
 			"type": "object",

@@ -1,4 +1,4 @@
-// long-file: 485 lines; one MCP Space authoring owner: the accepted Atmosphere and Space chain and the rejected cell and edit batches share one project fixture.
+// long-file: 500 lines; one MCP Space authoring owner: the accepted Atmosphere and Space chain and the rejected cell and edit batches share one project fixture.
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
@@ -125,6 +125,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 			spaceUid,
 			patch: {
 				title: "Renamed grove",
+				description: "Shady trees.",
 				width: 3,
 				board: [
 					{
@@ -137,10 +138,23 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		}),
 	});
 	expect(edited.isError, textFn(edited)).not.toBe(true);
+	const described = (await readFn()).config.spaces.find(({ uid }) => uid === spaceUid);
+	expect(described?.description).toBe("Shady trees.");
+	const cleared = await client.callTool({
+		name: "edit_space",
+		arguments: jsonToolInputFn({
+			token: readMcpReceiptTokenFn(edited),
+			spaceUid,
+			patch: {
+				description: null,
+			},
+		}),
+	});
+	expect(cleared.isError, textFn(cleared)).not.toBe(true);
 	const changed = await client.callTool({
 		name: "edit_space_cells",
 		arguments: jsonToolInputFn({
-			token: readMcpReceiptTokenFn(edited),
+			token: readMcpReceiptTokenFn(cleared),
 			spaceUid,
 			changes: [
 				{
@@ -177,6 +191,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	expect(changed.isError, textFn(changed)).not.toBe(true);
 	const saved = await readFn();
 	const canonical = saved.config.spaces.find(({ uid }) => uid === spaceUid);
+	expect(canonical === undefined || Object.hasOwn(canonical, "description")).toBe(false);
 	expect(canonical).toMatchObject({
 		title: "Renamed grove",
 		atmosphereUid,
@@ -242,7 +257,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	});
 	expect(atmosphereDeleted.isError, textFn(atmosphereDeleted)).not.toBe(true);
 	expect((await readFn()).config).toEqual(project.config);
-	expect(notifyFn).toHaveBeenCalledTimes(6);
+	expect(notifyFn).toHaveBeenCalledTimes(7);
 });
 
 it("rejects invalid ordered cell batches and Space edits outside the complete candidate without partial publication", async () => {
