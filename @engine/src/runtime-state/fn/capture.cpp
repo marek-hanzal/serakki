@@ -57,8 +57,8 @@ State capture(const Runtime &runtime) {
     }
     if (runtime.has_atmosphere_map()) {
         state.atmospheres.emplace();
-        for (Slot space_slot = runtime.first_atmosphere_space(); space_slot != kNoSlot;
-             space_slot = runtime.next_atmosphere_space(space_slot)) {
+        for (Slot space_slot = spaces.first_override(); space_slot != kNoSlot;
+             space_slot = spaces.next_override(space_slot)) {
             const auto &space = spaces[space_slot];
             std::optional<AtmosphereTransitionState> transition;
             if (space.atmosphere.from_uid != 0) {

@@ -1,4 +1,4 @@
-// long-file: 295 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
+// long-file: 300 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
 #include "protocol/world_writer.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -170,17 +170,22 @@ void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
     }
 
     if (world.has_atmosphere_map()) {
-        std::size_t count = 0;
-        for (Slot s = world.first_atmosphere_space(); s != kNoSlot; s = world.next_atmosphere_space(s)) ++count;
-        w.varint(count);
-        for (Slot s = world.first_atmosphere_space(); s != kNoSlot; s = world.next_atmosphere_space(s)) {
-            const auto &sp = spaces[s];
-            w.varint(sp.id);
-            w.varint(world.config().atmosphere(sp.atmosphere.target_idx).uid);
-            const bool has_tr = sp.atmosphere.from_uid != 0;
-            w.bool_val(has_tr);
-            if (has_tr) {
-                write_atmosphere_transition(w, {sp.atmosphere.from_uid, sp.atmosphere.duration_ms, sp.atmosphere.elapsed_ms});
+        std::size_t override_count = 0;
+        for (Slot space_slot = spaces.first_override(); space_slot != kNoSlot;
+             space_slot = spaces.next_override(space_slot)) {
+            ++override_count;
+        }
+        w.varint(override_count);
+        for (Slot space_slot = spaces.first_override(); space_slot != kNoSlot;
+             space_slot = spaces.next_override(space_slot)) {
+            const auto &space = spaces[space_slot];
+            const auto &atmosphere = space.atmosphere;
+            w.varint(space.id);
+            w.varint(world.config().atmosphere(atmosphere.target_idx).uid);
+            const bool has_transition = atmosphere.from_uid != 0;
+            w.bool_val(has_transition);
+            if (has_transition) {
+                write_atmosphere_transition(w, {atmosphere.from_uid, atmosphere.duration_ms, atmosphere.elapsed_ms});
             }
         }
     }

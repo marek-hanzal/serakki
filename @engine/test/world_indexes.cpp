@@ -1,5 +1,6 @@
-// long-file: 353 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 402 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
+#include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -27,6 +28,8 @@
 #include "protocol/world_writer.hpp"
 #include "simulation/simulation.hpp"
 #include "record/service/records.hpp"
+#include "runtime-state/fn/capture.hpp"
+#include "runtime-state/schema/state.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -36,6 +39,7 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <algorithm>
 #include <array>
@@ -257,6 +261,50 @@ static void test_population_at_pinned_mark(const Config &cfg) {
     NEON_CHECK(!conditions.evaluate_uid(401, frame).active);
 }
 
+static void test_override_checkpoint_order(const Config &cfg) {
+    Runtime runtime(cfg);
+    const DefIdx remote_def = cfg.find_space(11);
+    const Slot remote = runtime.ensure_global_space(remote_def, nullptr);
+    const Slot home = runtime.ensure_global_space(cfg.find_space(10), nullptr);
+    const Identity home_id = runtime.spaces()[home].id;
+    const Identity remote_id = runtime.spaces()[remote].id;
+    runtime.set_current_space(home_id);
+
+    constexpr serakki::uid::Uid atmosphere_uid = 30;
+    const DefIdx atmosphere = cfg.find_atmosphere(atmosphere_uid);
+    /* Install the higher ID first to distinguish checkpoint order from insertion order. */
+    runtime.install_atmosphere(home, atmosphere, std::nullopt);
+    runtime.install_atmosphere(remote, atmosphere, std::nullopt);
+
+    const auto check_overrides = [&](std::span<const Identity> expected_ids) {
+        const auto state = serakki::runtime::state::capture(runtime);
+        NEON_CHECK(state.atmospheres && state.atmospheres->size() == expected_ids.size());
+        Skb3Writer expected_overrides;
+        expected_overrides.varint(expected_ids.size());
+        for (std::size_t index = 0; index < expected_ids.size(); ++index) {
+            NEON_CHECK((*state.atmospheres)[index].space_id == expected_ids[index]);
+            expected_overrides.varint(expected_ids[index]);
+            expected_overrides.varint(atmosphere_uid);
+            expected_overrides.bool_val(false);
+        }
+        Skb3Writer encoded;
+        write_world_state(encoded, runtime, false);
+        const auto expected_bytes = expected_overrides.bytes();
+        NEON_CHECK(encoded.bytes().size() >= expected_bytes.size());
+        NEON_CHECK(std::ranges::equal(encoded.bytes().last(expected_bytes.size()), expected_bytes));
+    };
+
+    const std::array order{remote_id, home_id};
+    check_overrides(order);
+    {
+        Savepoint draft(runtime);
+        serakki::record::Records records;
+        runtime.reset_space(remote, remote_def, records, 10);
+        check_overrides(std::array{home_id});
+    }
+    check_overrides(order);
+}
+
 static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     Runtime world(cfg);
     world.set_time(cfg.start().time);
@@ -349,5 +397,6 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
 void test_world_indexes(const Config &cfg) {
     test_board_indexes_and_reused_slots(cfg);
     test_population_at_pinned_mark(cfg);
+    test_override_checkpoint_order(cfg);
     test_far_job_and_interval_after_rollback(cfg);
 }

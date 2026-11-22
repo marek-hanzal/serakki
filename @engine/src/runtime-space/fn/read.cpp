@@ -58,6 +58,14 @@ InventoryOwnerCount Spaces::inventory_owner_count() const noexcept {
     return by_owner.size();
 }
 
+serakki::slot::Slot Spaces::first_override() const noexcept {
+    return atmosphere_head;
+}
+
+serakki::slot::Slot Spaces::next_override(serakki::slot::Slot space_slot) const noexcept {
+    return rows[space_slot].atmosphere_next;
+}
+
 const std::vector<serakki::space::runtime::SpaceRuntime> &Spaces::slots() const noexcept {
     return rows;
 }

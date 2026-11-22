@@ -1,4 +1,4 @@
-/* long-file: 330 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 328 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -134,8 +134,6 @@ class Runtime {
     void settle_history(serakki::identity::Identity original_current);
 
     /* Atmosphere overrides */
-    [[nodiscard]] serakki::slot::Slot first_atmosphere_space() const noexcept;
-    [[nodiscard]] serakki::slot::Slot next_atmosphere_space(serakki::slot::Slot space_slot) const noexcept;
     void install_atmosphere(
         serakki::slot::Slot space_slot,
         neon::DefIdx target_idx,

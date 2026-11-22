@@ -38,14 +38,6 @@ using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
-serakki::slot::Slot Runtime::first_atmosphere_space() const noexcept {
-    return spaces_.atmosphere_head;
-}
-
-serakki::slot::Slot Runtime::next_atmosphere_space(serakki::slot::Slot space_slot) const noexcept {
-    return spaces_.rows[space_slot].atmosphere_next;
-}
-
 void Runtime::link_atmosphere_order(Slot space_slot) {
     const Identity space_id = spaces_.rows[space_slot].id;
     Slot previous_slot = spaces_.atmosphere_tail;

@@ -37,6 +37,20 @@ struct Spaces {
     [[nodiscard]] serakki::slot::Slot next_owned(serakki::slot::Slot space_slot) const noexcept;
     [[nodiscard]] InventoryOwnerCount inventory_owner_count() const noexcept;
 
+    /*
+     * Returns the first Space slot with an Atmosphere override, or kNoSlot
+     * for an empty list. Snapshot capture and SKB3 share the Game map's key
+     * order so both store the same sequence. IDs below UINT32_MAX go in
+     * ascending order. The other IDs follow insertion order.
+     */
+    [[nodiscard]] serakki::slot::Slot first_override() const noexcept;
+
+    /*
+     * Returns the next Space slot with an override, or kNoSlot at the end.
+     * Pass a slot yielded by the traversal in the same Runtime snapshot.
+     */
+    [[nodiscard]] serakki::slot::Slot next_override(serakki::slot::Slot space_slot) const noexcept;
+
     /* Inspect slot reuse, including slots without a live Space. */
     [[nodiscard]] const std::vector<serakki::space::runtime::SpaceRuntime> &slots() const noexcept;
 
