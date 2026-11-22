@@ -51,161 +51,159 @@ using serakki::uid::Uid;
 using serakki::world::state::WorldState;
 using serakki::world::state::validate_world_state;
 
-[[noreturn]] void malformed_checkpoint() {
-    throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
-}
-
 } // namespace
 
-Checkpoint read_checkpoint(neon::Skb3Reader &r, const neon::Config &cfg) {
-    auto check_wire = [&]() {
-        if (r.failed()) r.require_complete();
+Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config) {
+    auto throw_if_read_failed = [&]() {
+        if (reader.failed()) reader.require_complete();
     };
-    const auto seq = r.safe_int(false);
-    const auto cursor = r.safe_int(false);
-    RandomService::Words words{};
-    bool words_oob = false;
-    for (std::uint32_t i = 0; i < 4; ++i) {
-        const auto encoded_word = r.safe_int(false);
-        if (encoded_word > std::numeric_limits<RandomService::Word>::max()) words_oob = true;
-        words[i] = static_cast<RandomService::Word>(encoded_word);
+    const auto sequence = reader.safe_int(false);
+    const auto identity_cursor = reader.safe_int(false);
+    RandomService::Words random_words{};
+    bool random_word_out_of_range = false;
+    for (std::uint32_t word_index = 0; word_index < 4; ++word_index) {
+        const auto encoded_word = reader.safe_int(false);
+        if (encoded_word > std::numeric_limits<RandomService::Word>::max()) random_word_out_of_range = true;
+        random_words[word_index] = static_cast<RandomService::Word>(encoded_word);
     }
 
-    WorldState img{};
-    const std::uint8_t flags = r.flags(0x3FU);
-    check_wire();
-    img.entry_seen = (flags & 1U) != 0;
-    img.cheats_ever_enabled = (flags & 2U) != 0;
-    img.speed_up = (flags & 4U) != 0;
-    const auto time_of_day_ms = r.safe_int(false);
-    img.current_space = r.safe_int(false);
-    if (flags & 8U) img.previous_space = r.safe_int(true);
-    if (flags & 16U) img.playlist_uid = r.uid();
-    check_wire();
+    WorldState world_state{};
+    const std::uint8_t world_flags = reader.flags(0x1FU);
+    throw_if_read_failed();
+    world_state.cheats_ever_enabled = (world_flags & 1U) != 0;
+    world_state.speed_up = (world_flags & 2U) != 0;
+    const auto time_of_day_ms = reader.safe_int(false);
+    world_state.current_space = reader.safe_int(false);
+    if (world_flags & 4U) world_state.previous_space = reader.safe_int(true);
+    if (world_flags & 8U) world_state.playlist_uid = reader.uid();
+    throw_if_read_failed();
 
-    const std::size_t sp_n = r.count(4);
-    check_wire();
-    img.spaces.reserve(sp_n);
-    for (std::size_t i = 0; i < sp_n; ++i) {
-        const Identity id = r.safe_int(true);
-        const Identity owner = r.safe_int(false);
-        const Uid cdef = r.uid();
-        const Uid adef = r.uid();
-        check_wire();
-        img.spaces.push_back({id, owner, cdef, adef});
+    const std::size_t space_count = reader.count(4);
+    throw_if_read_failed();
+    world_state.spaces.reserve(space_count);
+    for (std::size_t space_index = 0; space_index < space_count; ++space_index) {
+        const Identity space_id = reader.safe_int(true);
+        const Identity owner_item_id = reader.safe_int(false);
+        const Uid creating_definition_uid = reader.uid();
+        const Uid active_definition_uid = reader.uid();
+        throw_if_read_failed();
+        world_state.spaces.push_back({space_id, owner_item_id, creating_definition_uid, active_definition_uid});
     }
 
-    bool semantic_bad = words_oob || ((words[0] | words[1] | words[2] | words[3]) == 0);
-    const auto admitted_time = Clock::admit_integer(time_of_day_ms);
-    if (!admitted_time)
-        semantic_bad = true;
+    bool has_invalid_numeric_value =
+        random_word_out_of_range || ((random_words[0] | random_words[1] | random_words[2] | random_words[3]) == 0);
+    const auto time_of_day = Clock::admit_integer(time_of_day_ms);
+    if (!time_of_day)
+        has_invalid_numeric_value = true;
     else
-        img.time = *admitted_time;
+        world_state.time = *time_of_day;
 
-    const std::size_t it_n = r.count(7);
-    check_wire();
-    img.items.reserve(it_n);
-    for (std::size_t i = 0; i < it_n; ++i) {
-        ItemState ci{};
-        ci.id = r.safe_int(true);
-        ci.revision = r.safe_int(true);
-        const std::uint8_t ifl = r.flags(7U);
-        if (ifl & 1U) ci.hold = r.safe_int(true);
-        ci.def_uid = r.uid();
-        ci.location = r.read_loc();
-        check_wire();
-        if (ifl & 2U) {
-            const std::size_t cn = r.count(3);
-            check_wire();
-            ci.counters.emplace();
-            ci.counters->reserve(cn);
-            for (std::size_t j = 0; j < cn; ++j) {
-                const Uid cuid = r.uid();
-                const std::uint8_t cfl = r.flags(3U);
-                const auto val = CounterVal::admit_integer(r.zigzag());
-                CounterState st{val.value_or(CounterVal{}), {}};
-                if (!val) semantic_bad = true;
-                if (cfl & 1U) {
-                    const auto mn = CounterVal::admit_integer(r.zigzag());
-                    if (!mn)
-                        semantic_bad = true;
+    const std::size_t item_count = reader.count(7);
+    throw_if_read_failed();
+    world_state.items.reserve(item_count);
+    for (std::size_t item_index = 0; item_index < item_count; ++item_index) {
+        ItemState item{};
+        item.id = reader.safe_int(true);
+        item.revision = reader.safe_int(true);
+        const std::uint8_t item_flags = reader.flags(7U);
+        if (item_flags & 1U) item.hold = reader.safe_int(true);
+        item.def_uid = reader.uid();
+        item.location = reader.read_loc();
+        throw_if_read_failed();
+        if (item_flags & 2U) {
+            const std::size_t counter_count = reader.count(3);
+            throw_if_read_failed();
+            item.counters.emplace();
+            item.counters->reserve(counter_count);
+            for (std::size_t counter_index = 0; counter_index < counter_count; ++counter_index) {
+                const Uid counter_uid = reader.uid();
+                const std::uint8_t counter_flags = reader.flags(3U);
+                const auto counter_value = CounterVal::admit_integer(reader.zigzag());
+                CounterState counter_state{counter_value.value_or(CounterVal{}), {}};
+                if (!counter_value) has_invalid_numeric_value = true;
+                if (counter_flags & 1U) {
+                    const auto minimum = CounterVal::admit_integer(reader.zigzag());
+                    if (!minimum)
+                        has_invalid_numeric_value = true;
                     else {
-                        st.bounds.min_u = mn->units;
-                        st.bounds.mask |= CounterBounds::kHasMin;
+                        counter_state.bounds.min_u = minimum->units;
+                        counter_state.bounds.mask |= CounterBounds::kHasMin;
                     }
                 }
-                if (cfl & 2U) {
-                    const auto mx = CounterVal::admit_integer(r.zigzag());
-                    if (!mx)
-                        semantic_bad = true;
+                if (counter_flags & 2U) {
+                    const auto maximum = CounterVal::admit_integer(reader.zigzag());
+                    if (!maximum)
+                        has_invalid_numeric_value = true;
                     else {
-                        st.bounds.max_u = mx->units;
-                        st.bounds.mask |= CounterBounds::kHasMax;
+                        counter_state.bounds.max_u = maximum->units;
+                        counter_state.bounds.mask |= CounterBounds::kHasMax;
                     }
                 }
-                check_wire();
-                if (!st.bounds.admits(st.value)) semantic_bad = true;
-                ci.counters->push_back({cuid, st});
+                throw_if_read_failed();
+                if (!counter_state.bounds.admits(counter_state.value)) has_invalid_numeric_value = true;
+                item.counters->push_back({counter_uid, counter_state});
             }
-            std::ranges::sort(*ci.counters, {}, &ItemCounterState::uid);
+            std::ranges::sort(*item.counters, {}, &ItemCounterState::uid);
         }
-        if (ifl & 4U) {
-            const std::size_t sn = r.count(2);
-            check_wire();
-            ci.schedule.emplace();
-            ci.schedule->reserve(sn);
-            for (std::size_t j = 0; j < sn; ++j) {
-                const Uid suid = r.uid();
-                const std::uint64_t rem = r.safe_int(false);
-                check_wire();
-                ci.schedule->push_back({suid, rem});
+        if (item_flags & 4U) {
+            const std::size_t interval_count = reader.count(2);
+            throw_if_read_failed();
+            item.schedule.emplace();
+            item.schedule->reserve(interval_count);
+            for (std::size_t interval_index = 0; interval_index < interval_count; ++interval_index) {
+                const Uid interval_uid = reader.uid();
+                const std::uint64_t remaining_ms = reader.safe_int(false);
+                throw_if_read_failed();
+                item.schedule->push_back({interval_uid, remaining_ms});
             }
-            std::ranges::sort(*ci.schedule, {}, &ItemIntervalState::uid);
+            std::ranges::sort(*item.schedule, {}, &ItemIntervalState::uid);
         }
-        img.items.push_back(std::move(ci));
+        world_state.items.push_back(std::move(item));
     }
 
-    const std::size_t jb_n = r.count(5);
-    check_wire();
-    img.jobs.reserve(jb_n);
-    for (std::size_t i = 0; i < jb_n; ++i) {
-        const Identity jid = r.safe_int(true);
-        const Identity owner = r.safe_int(true);
-        const Uid rec = r.uid();
-        const std::uint64_t dur = r.safe_int(false);
-        const std::uint64_t rem = r.safe_int(false);
-        check_wire();
-        img.jobs.push_back({jid, owner, rec, dur, rem});
+    const std::size_t job_count = reader.count(5);
+    throw_if_read_failed();
+    world_state.jobs.reserve(job_count);
+    for (std::size_t job_index = 0; job_index < job_count; ++job_index) {
+        const Identity job_id = reader.safe_int(true);
+        const Identity owner_item_id = reader.safe_int(true);
+        const Uid recipe_uid = reader.uid();
+        const std::uint64_t duration_ms = reader.safe_int(false);
+        const std::uint64_t remaining_ms = reader.safe_int(false);
+        throw_if_read_failed();
+        world_state.jobs.push_back({job_id, owner_item_id, recipe_uid, duration_ms, remaining_ms});
     }
 
-    if (flags & 32U) {
-        const std::size_t an = r.count(3);
-        check_wire();
-        img.atmospheres.emplace();
-        img.atmospheres->reserve(an);
-        for (std::size_t i = 0; i < an; ++i) {
-            const Identity space_id = r.safe_int(true);
-            const Uid target_uid = r.uid();
-            const bool has_transition = r.read_bool();
+    if (world_flags & 16U) {
+        const std::size_t atmosphere_count = reader.count(3);
+        throw_if_read_failed();
+        world_state.atmospheres.emplace();
+        world_state.atmospheres->reserve(atmosphere_count);
+        for (std::size_t atmosphere_index = 0; atmosphere_index < atmosphere_count; ++atmosphere_index) {
+            const Identity space_id = reader.safe_int(true);
+            const Uid target_atmosphere_uid = reader.uid();
+            const bool has_transition = reader.read_bool();
             std::optional<AtmosphereTransitionState> transition;
             if (has_transition) {
-                const Uid from_uid = r.uid();
-                const auto duration_ms = r.safe_int(false);
-                const auto elapsed_ms = r.safe_int(false);
+                const Uid source_atmosphere_uid = reader.uid();
+                const auto duration_ms = reader.safe_int(false);
+                const auto elapsed_ms = reader.safe_int(false);
                 if (std::max(duration_ms, elapsed_ms) > std::numeric_limits<std::uint32_t>::max()) {
-                    semantic_bad = true;
+                    has_invalid_numeric_value = true;
                 } else {
                     transition = AtmosphereTransitionState{
-                        from_uid, static_cast<std::uint32_t>(duration_ms), static_cast<std::uint32_t>(elapsed_ms),
+                        source_atmosphere_uid,
+                        static_cast<std::uint32_t>(duration_ms),
+                        static_cast<std::uint32_t>(elapsed_ms),
                     };
                 }
             }
-            check_wire();
-            img.atmospheres->push_back({space_id, target_uid, transition});
+            throw_if_read_failed();
+            world_state.atmospheres->push_back({space_id, target_atmosphere_uid, transition});
         }
         std::stable_sort(
-            img.atmospheres->begin(),
-            img.atmospheres->end(),
+            world_state.atmospheres->begin(),
+            world_state.atmospheres->end(),
             [](const AtmosphereState &first, const AtmosphereState &second) {
                 const bool first_is_index = first.space_id < UINT32_MAX;
                 const bool second_is_index = second.space_id < UINT32_MAX;
@@ -215,21 +213,25 @@ Checkpoint read_checkpoint(neon::Skb3Reader &r, const neon::Config &cfg) {
         );
     }
 
-    r.require_complete();
-    if (semantic_bad) malformed_checkpoint();
-
-    validate_world_state(img, cfg);
-    auto check_issued = [&](Identity id) {
-        if (id == 0 || id > cursor) malformed_checkpoint();
-    };
-    for (const auto &sp : img.spaces) check_issued(sp.id);
-    for (const auto &it : img.items) {
-        check_issued(it.id);
-        check_issued(it.revision);
-        if (it.hold) check_issued(it.hold);
+    reader.require_complete();
+    if (has_invalid_numeric_value) {
+        throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
     }
-    for (const auto &jb : img.jobs) check_issued(jb.id);
-    return {std::move(img), cursor, seq, words};
+
+    validate_world_state(world_state, config);
+    auto check_issued_identity = [&](Identity identity) {
+        if (identity == 0 || identity > identity_cursor) {
+            throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
+        }
+    };
+    for (const auto &space : world_state.spaces) check_issued_identity(space.id);
+    for (const auto &item : world_state.items) {
+        check_issued_identity(item.id);
+        check_issued_identity(item.revision);
+        if (item.hold) check_issued_identity(item.hold);
+    }
+    for (const auto &job : world_state.jobs) check_issued_identity(job.id);
+    return {std::move(world_state), identity_cursor, sequence, random_words};
 }
 
 } // namespace serakki::checkpoint
