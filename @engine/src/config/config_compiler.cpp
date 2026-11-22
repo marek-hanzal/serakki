@@ -111,20 +111,17 @@ QuerySpec ConfigBuilder::read_query(Skb3Val v, bool allow_world) const {
 }
 
 InteractionHit Config::compute_interaction_hit(DefIdx dragged, DefIdx target) const noexcept {
-    const auto &src = items_[dragged];
-    const auto &dst = items_[target];
-    if (src.interactions_faulty || dst.interactions_faulty) return {InteractionHit::kFault, 0};
-    const auto &src_rules = *src.interactions;
+    const auto &src_rules = items_[dragged].interactions;
     for (std::uint32_t i = 0; i < src_rules.size(); ++i) {
-        const auto &h = *src_rules[i].header;
-        if (h.on == ContactOn::apply && matches(target, h.selector)) {
+        const auto &header = src_rules[i].header;
+        if (header.on == ContactOn::apply && matches(target, header.selector)) {
             return {InteractionHit::kApply, i};
         }
     }
-    const auto &dst_rules = *dst.interactions;
+    const auto &dst_rules = items_[target].interactions;
     for (std::uint32_t i = 0; i < dst_rules.size(); ++i) {
-        const auto &h = *dst_rules[i].header;
-        if (h.on == ContactOn::receive && matches(dragged, h.selector)) {
+        const auto &header = dst_rules[i].header;
+        if (header.on == ContactOn::receive && matches(dragged, header.selector)) {
             return {InteractionHit::kReceive, i};
         }
     }
@@ -353,6 +350,9 @@ Config Config::compile(Skb3Val cfg) {
         }
     }
 
+    /* Rule groups share the project UID pool with the remaining definitions. */
+    b.owned_uids.insert(b.rule_group_uids.begin(), b.rule_group_uids.end());
+
     for (DefIdx ii = 0; ii < out.items_.size(); ++ii) {
         auto &item = out.items_[ii];
         const auto v = item_vals[ii];
@@ -475,46 +475,36 @@ Config Config::compile(Skb3Val cfg) {
         }
 
         if (const auto ints = v.find("interactions"); ints && !ints->is_null()) {
-            item.interactions = defer_fault([&] {
-                if (!ints->is_array()) bad_cfg("item.interactions must be array.");
-                std::vector<InteractionDef> list;
-                list.reserve(ints->size());
-                for (const auto iv : *ints) {
-                    InteractionDef d;
-                    d.header = defer_fault([&] {
-                        InteractionHeader h;
-                        h.uid = b.read_uid(iv.at("uid"));
-                        b.own_uid(h.uid);
-                        const auto on_s = iv.at("on").as_string();
-                        if (on_s == "apply")
-                            h.on = ContactOn::apply;
-                        else if (on_s == "receive")
-                            h.on = ContactOn::receive;
-                        else
-                            bad_cfg("Invalid interaction.on.");
-                        h.selector = b.read_selector(iv.at("selector"));
-                        return h;
-                    });
-                    if (!d.header) item.interactions_faulty = true;
-                    if (const auto dr = iv.find("dragged"); dr && !dr->is_null())
-                        d.dragged = b.compile_outcome(*dr, ConfigBuilder::OutcomeOwner::interaction, ii);
-                    if (const auto rc = iv.find("receiver"); rc && !rc->is_null())
-                        d.receiver = b.compile_outcome(*rc, ConfigBuilder::OutcomeOwner::interaction, ii);
-                    list.push_back(std::move(d));
-                }
-                return list;
-            });
-            if (!item.interactions) item.interactions_faulty = true;
+            if (!ints->is_array()) bad_cfg("item.interactions must be array.");
+            item.interactions.reserve(ints->size());
+            for (const auto iv : *ints) {
+                InteractionDef interaction;
+                auto &header = interaction.header;
+                header.uid = b.read_uid(iv.at("uid"));
+                b.own_uid(header.uid);
+                const auto on = iv.at("on").as_string();
+                if (on == "apply")
+                    header.on = ContactOn::apply;
+                else if (on == "receive")
+                    header.on = ContactOn::receive;
+                else
+                    bad_cfg("Invalid interaction.on.");
+                header.selector = b.read_selector(iv.at("selector"));
+                if (header.selector.kind != SelectorKind::any && !header.selector.target.found())
+                    bad_cfg("Interaction selector definition is missing.");
+                if (const auto dragged = iv.find("dragged"); dragged && !dragged->is_null())
+                    interaction.dragged = b.compile_outcome(*dragged, ConfigBuilder::OutcomeOwner::interaction, ii);
+                if (const auto receiver = iv.find("receiver"); receiver && !receiver->is_null())
+                    interaction.receiver = b.compile_outcome(*receiver, ConfigBuilder::OutcomeOwner::interaction, ii);
+                item.interactions.push_back(std::move(interaction));
+            }
         }
     }
 
     /*
-     * Intervals require a complete definition catalog. Lower them after all
-     * other UID owners, including Interactions whose faults are deferred.
-     * Rule group UIDs belong to Condition witnesses and share the UID pool.
+     * Lower Intervals against the complete catalog.
+     * The undo journal stores the zero-based receipt slot in 16 bits.
      */
-    b.owned_uids.insert(b.rule_group_uids.begin(), b.rule_group_uids.end());
-    /* The undo journal stores the zero-based Interval receipt slot in 16 bits. */
     constexpr std::uint32_t max_intervals = std::uint32_t{std::numeric_limits<std::uint16_t>::max()} + 1;
     for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
         const auto intervals = item_vals[item_index].find("interval");

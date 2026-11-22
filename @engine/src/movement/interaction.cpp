@@ -67,7 +67,7 @@ OutcomeStatus MovementService::run_interaction(
     std::size_t pop_mark,
     Slot source_slot,
     Slot target_slot,
-    const SelectedContact &contact,
+    const InteractionDef &contact,
     RandomService &random,
     OutcomeExecutor &executor
 ) {
@@ -92,7 +92,7 @@ OutcomeStatus MovementService::run_interaction(
     std::size_t count = 0;
 
     auto prepare_branch = [&](bool receiver) -> OutcomeStatus {
-        const auto prog_opt = receiver ? contact.rule->receiver : contact.rule->dragged;
+        const auto prog_opt = receiver ? contact.receiver : contact.dragged;
         if (!prog_opt) return {};
         const Slot subj_slot = receiver ? target_slot : source_slot;
         const Identity subj_id = receiver ? tgt_id : src_id;

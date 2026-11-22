@@ -142,11 +142,6 @@ struct DropRejected {
 
 using DropResult = std::variant<DropMoved, DropSwapped, DropInteracted, DropIgnored, DropRejected>;
 
-struct SelectedContact {
-    const InteractionDef *rule = nullptr;
-    InteractionHeader header{};
-};
-
 // Placement search: Manhattan-ring nearest-empty or random enabled-cell placement.
 class PlacementPlanner {
   public:
@@ -175,7 +170,7 @@ class MovementService {
     MovementService(const Config &cfg, ConditionEvaluator &cond, OutcomePlanner &planner)
         : cfg_(cfg), cond_(cond), planner_(planner) {}
 
-    [[nodiscard]] std::optional<SelectedContact> select_contact(DefIdx dragged, DefIdx target) const;
+    [[nodiscard]] const InteractionDef *select_contact(DefIdx dragged, DefIdx target) const noexcept;
 
     [[nodiscard]] skb3::DropKind preview_drop(const World &world, const DropCommand &cmd) const;
 
@@ -221,7 +216,7 @@ class MovementService {
         skb3::DropRejectedReason reason = skb3::DropRejectedReason::blocked;
         serakki::slot::Slot source_slot = kNoSlot;
         serakki::slot::Slot target_slot = kNoSlot;
-        std::optional<SelectedContact> contact;
+        const InteractionDef *contact = nullptr;
     };
 
     template <typename Cmd>
@@ -249,7 +244,7 @@ class MovementService {
         std::size_t pop_mark,
         serakki::slot::Slot source_slot,
         serakki::slot::Slot target_slot,
-        const SelectedContact &contact,
+        const InteractionDef &contact,
         serakki::random::RandomService &random,
         OutcomeExecutor &executor
     );

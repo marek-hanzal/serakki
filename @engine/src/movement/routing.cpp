@@ -1,6 +1,5 @@
 // long-file: 288 lines; picks the next Board step from occupancy, interaction rules, and deterministic routing.
 #include "movement/movement.hpp"
-#include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "random/service/random_service.hpp"
@@ -15,7 +14,6 @@
 #include <cstdint>
 #include <cstddef>
 #include <optional>
-#include <string>
 #include <vector>
 
 namespace neon {
@@ -34,33 +32,11 @@ inline serakki::grid::Position unpack_cell(std::uint16_t c) noexcept {
 
 } // namespace
 
-std::optional<SelectedContact> MovementService::select_contact(DefIdx dragged, DefIdx target) const {
+const InteractionDef *MovementService::select_contact(DefIdx dragged, DefIdx target) const noexcept {
     const InteractionHit hit = cfg_.lookup_interaction(dragged, target);
-    if (hit.kind == InteractionHit::kNone) return {};
-    if (hit.kind == InteractionHit::kApply) {
-        const auto &rule = (*cfg_.item(dragged).interactions)[hit.rule_index];
-        return SelectedContact{&rule, *rule.header};
-    }
-    if (hit.kind == InteractionHit::kReceive) {
-        const auto &rule = (*cfg_.item(target).interactions)[hit.rule_index];
-        return SelectedContact{&rule, *rule.header};
-    }
-    // Slow fallback for deferred faults on interaction headers.
-    const auto &src = cfg_.item(dragged);
-    if (!src.interactions) throw Failure(WireErrorCode::invalid_runtime, src.interactions.error().message);
-    for (const auto &rule : *src.interactions) {
-        if (!rule.header) throw Failure(WireErrorCode::invalid_runtime, rule.header.error().message);
-        if (rule.header->on == ContactOn::apply && cfg_.matches(target, rule.header->selector))
-            return SelectedContact{&rule, *rule.header};
-    }
-    const auto &dst = cfg_.item(target);
-    if (!dst.interactions) throw Failure(WireErrorCode::invalid_runtime, dst.interactions.error().message);
-    for (const auto &rule : *dst.interactions) {
-        if (!rule.header) throw Failure(WireErrorCode::invalid_runtime, rule.header.error().message);
-        if (rule.header->on == ContactOn::receive && cfg_.matches(dragged, rule.header->selector))
-            return SelectedContact{&rule, *rule.header};
-    }
-    return {};
+    if (hit.kind == InteractionHit::kNone) return nullptr;
+    const DefIdx owner = hit.kind == InteractionHit::kApply ? dragged : target;
+    return &cfg_.item(owner).interactions[hit.rule_index];
 }
 
 std::optional<MovementService::Step> MovementService::route_step(
@@ -130,7 +106,7 @@ std::optional<MovementService::Step> MovementService::route_step(
             const std::size_t idx = static_cast<std::size_t>(ny) * w + nx;
             const Slot occ = sp.cells[idx];
             if (occ != kNoSlot && world.item_hold(occ) == 0 &&
-                select_contact(src_def, sp.cell_defs[idx]).has_value()) {
+                select_contact(src_def, sp.cell_defs[idx])) {
                 choices[count++] = {{static_cast<std::uint64_t>(nx), static_cast<std::uint64_t>(ny)}, occ};
             }
         };

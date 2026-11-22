@@ -277,7 +277,7 @@ void ProjectionService::write_interaction(
         if (const Slot sp_slot = world.find_space(inter.source.location.space); sp_slot != kNoSlot) {
             for (Slot s = world.first_space_item(sp_slot); s != kNoSlot; s = world.next_space_item(s)) {
                 if (s != src && world.item_hold(s) == 0 &&
-                    move_.select_contact(src_def, world.item_def(s)).has_value()) {
+                    move_.select_contact(src_def, world.item_def(s))) {
                     candidates.push_back(world.item_id(s));
                 }
             }

@@ -337,7 +337,7 @@ struct InteractionHeader {
 };
 
 struct InteractionDef {
-    Compiled<InteractionHeader> header = InteractionHeader{};
+    InteractionHeader header{};
     std::optional<std::uint32_t> dragged;
     std::optional<std::uint32_t> receiver;
 };
@@ -374,8 +374,7 @@ struct ItemDef {
     std::vector<DefIdx> recipes;
     std::vector<IntervalDef> intervals;
     std::vector<std::uint32_t> interval_receipts;
-    Compiled<std::vector<InteractionDef>> interactions = std::vector<InteractionDef>{};
-    bool interactions_faulty = false;
+    std::vector<InteractionDef> interactions;
 };
 
 struct InitialBoardItem {
@@ -421,7 +420,6 @@ struct InteractionHit {
     static constexpr std::uint8_t kNone = 0;
     static constexpr std::uint8_t kApply = 1;
     static constexpr std::uint8_t kReceive = 2;
-    static constexpr std::uint8_t kFault = 3;
 
     std::uint8_t kind = kNone;
     std::uint32_t rule_index = 0;
