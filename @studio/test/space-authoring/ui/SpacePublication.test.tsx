@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// long-file: 377 lines; one Space form publication harness (captured controls over the routed fixture) shared by its placement, same-turn pinning and conflict, size, and creation and section-retention scenarios.
+// long-file: 381 lines; one Space form publication harness (captured controls over the routed fixture) shared by its placement, same-turn pinning and conflict, size, and creation and section-retention scenarios.
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -35,7 +35,7 @@ vi.mock("~studio/studio-control/ui/StudioFormSectionPage", () => ({
 		controls.page = props;
 		return (
 			<>
-				<StudioDraftConflictDialog confirmation={props.confirmation} />
+				<StudioDraftConflictDialog confirmation={props.draft?.confirmation} />
 				{props.notice}
 				{props.children}
 			</>
@@ -82,9 +82,13 @@ afterEach(async () => {
 	fixture = undefined;
 });
 const pageFn = () => {
-	if (controls.page === undefined) throw new Error("Missing form actions.");
-	if (controls.page.draft !== undefined) throw new Error("Expected space-owned actions.");
-	return controls.page;
+	const draft = controls.page?.draft;
+	if (draft === undefined) throw new Error("Missing Space draft actions.");
+	return {
+		saveEnabled: (draft.isNew || draft.dirty) && draft.canSave,
+		saveFn: draft.saveFn,
+		saving: draft.pending,
+	};
 };
 const editTitleFn = async (title: string) => {
 	if (controls.title === undefined) throw new Error("Missing title control.");

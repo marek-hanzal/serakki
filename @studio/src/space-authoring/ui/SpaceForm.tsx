@@ -1,4 +1,4 @@
-// long-file: 289 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
+// long-file: 267 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
@@ -10,7 +10,6 @@ import { SpacePreview } from "~studio/space-authoring/ui/SpacePreview";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
 import { SpaceAtmosphereSection } from "~studio/atmosphere-authoring/ui/SpaceAtmosphereSection";
-import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
 import { SpaceSectionBar } from "~studio/space-authoring/ui/SpaceSectionBar";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
@@ -18,38 +17,27 @@ import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSecti
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
-import { useSpaceFormNavigation } from "~studio/space-authoring/ui/useSpaceFormNavigation";
 import { useSpaceFormController } from "~studio/space-authoring/ui/useSpaceFormController";
+import type { SpaceSection } from "~studio/space-authoring/type/SpaceSection";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
+import type { z } from "zod";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 
-interface SpaceFormProps extends useSpaceFormNavigation.Props {
+interface SpaceFormProps {
+	readonly space?: z.infer<typeof SpaceSchema>;
+	readonly section: SpaceSection;
 	readonly newUid?: number;
 }
 
 export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
-	const { onSavedFn, discardFn } = useSpaceFormNavigation({
-		space,
-		section,
-	});
 	const controller = useSpaceFormController({
 		newUid,
 		space,
-		onSavedFn,
+		section,
 	});
-	const {
-		project,
-		value,
-		dimensions,
-		setValueFn,
-		touchFieldFn,
-		dirty,
-		saving,
-		saveFn,
-		error,
-		issues,
-	} = controller;
+	const { project, value, dimensions, setValueFn, touchFieldFn, issues } = controller;
 	const saveBoard = readSpaceSaveBoardFn(value);
 	const fieldErrorFn = (name: string) => issues.find((issue) => issue.path[0] === name)?.message;
 	const sectionTitle =
@@ -201,7 +189,7 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 		<StudioFormSectionPage
 			contentMode="viewport"
 			layout="workspace"
-			confirmation={controller.confirmation}
+			draft={controller}
 			secondaryNavigation={
 				<SpaceSectionBar
 					projectId={project.projectId}
@@ -239,16 +227,6 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 					section="Space"
 					name={space?.title ?? "New"}
 				/>
-			}
-			discardFn={() => discardFn(controller.missing)}
-			saveEnabled={controller.canSave && (dirty || space === undefined)}
-			saveFn={saveFn}
-			saving={saving}
-			error={error}
-			notice={
-				controller.missing ? (
-					<StudioDraftUnavailableNotice dataUi="SpaceDeletedNotice" />
-				) : undefined
 			}
 			rootCard={false}
 		>

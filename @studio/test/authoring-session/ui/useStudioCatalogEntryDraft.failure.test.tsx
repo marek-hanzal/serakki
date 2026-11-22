@@ -7,8 +7,11 @@ import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
-
-import { useSpaceFormController } from "~studio/space-authoring/ui/useSpaceFormController";
+import { createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router";
+import type { z } from "zod";
+import { CounterSchema } from "~/counter/schema/CounterSchema";
+import { createCatalogEntryAccessFn } from "~studio/authoring-session/fn/createCatalogEntryAccessFn";
+import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 const state = vi.hoisted(() => {
@@ -40,6 +43,7 @@ vi.mock("~/renderer/service/RendererRuntime", async (importOriginal) => {
 vi.mock("~studio/authoring-shell/ui/useStudioFormNavigation", () => ({
 	useStudioFormNavigation: () => ({
 		canActFn: () => true,
+		navigateFn: state.navigateFn,
 	}),
 }));
 vi.mock("~studio/authoring-session/ui/useStudioProject", () => ({
@@ -61,16 +65,10 @@ const project = ProjectPayloadSchema.parse({
 	title: studioTestConfig.meta.title,
 	config: {
 		...studioTestConfig,
-		spaces: [
-			...(studioTestConfig.spaces ?? []),
+		counters: [
 			{
-				atmosphereUid: 301,
-				mask: [],
 				uid: 12010,
 				title: "Unused",
-				width: 2,
-				height: 2,
-				board: [],
 			},
 		],
 	},
@@ -84,14 +82,43 @@ const project = ProjectPayloadSchema.parse({
 	resources: [],
 });
 
-const space = project.config.spaces!.at(-1)!;
-let form: ReturnType<typeof useSpaceFormController>;
+const counter = project.config.counters[0]!;
+const access = createCatalogEntryAccessFn(
+	{
+		uid: counter.uid,
+		isNew: false,
+	},
+	{
+		readFn: (config) => config.counters,
+		writeFn: (config, counters) => ({
+			...config,
+			counters,
+		}),
+	},
+);
+const location = createRouter({
+	routeTree: createRootRoute(),
+	history: createMemoryHistory(),
+}).state.location;
+let form: useStudioCatalogEntryDraft.Output<z.infer<typeof CounterSchema>>;
 const Surface = () => {
-	form = useSpaceFormController({
-		space,
-		onSavedFn: state.navigateFn,
+	form = useStudioCatalogEntryDraft({
+		commandName: "counter",
+		uid: counter.uid,
+		isNew: false,
+		fallback: counter,
+		schema: CounterSchema,
+		readDefinitionFn: access.readDefinitionFn,
+		replaceConfigFn: access.replaceConfigFn,
+		listLocation: location,
+		detailLocation: location,
+		route: {
+			paths: [],
+			params: {},
+		},
+		returnToDetail: true,
 	});
-	return <span>{form.error}</span>;
+	return <span>{form.error instanceof Error ? form.error.message : null}</span>;
 };
 class FailureBoundary extends Component<
 	PropsWithChildren,
@@ -149,7 +176,7 @@ const mountFn = async () =>
 	);
 const expected = new ProjectOperationError({
 	reason: "invalid-config",
-	message: "Cannot save this space.",
+	message: "Cannot save this counter.",
 });
 
 it("keeps an isolated typed save failure recoverable", async () => {
@@ -199,7 +226,7 @@ it("claims one draft save and reports its exact nonrecoverable Cause after retir
 		expect(await form.saveFn()).toBe(false);
 	});
 	expect(state.writeFn).toHaveBeenCalledOnce();
-	expect(form.saving).toBe(true);
+	expect(form.pending).toBe(true);
 	await act(async () => root.render(null));
 	Effect.runSync(Deferred.succeed(gate, undefined));
 	await act(async () => {
@@ -207,6 +234,9 @@ it("claims one draft save and reports its exact nonrecoverable Cause after retir
 	});
 	const exit = await vi.mocked(RendererRuntime.runPromiseExit).mock.results.at(-1)?.value;
 	if (exit === undefined || !Exit.isFailure(exit)) throw new Error("Expected execution failure.");
-	expect(diagnostic).toHaveBeenCalledExactlyOnceWith("Retired space command failed.", exit.cause);
+	expect(diagnostic).toHaveBeenCalledExactlyOnceWith(
+		"Retired counter command failed.",
+		exit.cause,
+	);
 	expect(state.navigateFn).not.toHaveBeenCalled();
 });

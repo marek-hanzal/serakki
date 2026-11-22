@@ -1,52 +1,42 @@
-// long-file: 364 lines; one revision-pinned Space draft: edits, validation, admitted save and unsaved-change registration share one draft session.
-import { readOutcomeSchemaIssuesFn } from "~studio/production-authoring/fn/readOutcomeSchemaIssuesFn";
-import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
+import { useRouter } from "@tanstack/react-router";
+import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { z } from "zod";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { Cause } from "effect";
-import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
-import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
-import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
-import { readSpaceAuthoringIssuesFn } from "~studio/space-authoring/fn/readSpaceAuthoringIssuesFn";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { resizeSpaceMaskFn } from "~studio/space-authoring/fn/resizeSpaceMaskFn";
-import { readSpaceSaveBoardFn } from "~studio/space-authoring/fn/readSpaceSaveBoardFn";
-import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
+import { SpaceSchema } from "~/space/schema/SpaceSchema";
+import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
-import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
-import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
-import { useStudioDraftWrite } from "~studio/authoring-session/ui/useStudioDraftWrite";
+import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
+import { readOutcomeSchemaIssuesFn } from "~studio/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
-import type { z } from "zod";
+import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+import { readSpaceAuthoringIssuesFn } from "~studio/space-authoring/fn/readSpaceAuthoringIssuesFn";
+import { readSpaceSaveBoardFn } from "~studio/space-authoring/fn/readSpaceSaveBoardFn";
+import { resizeSpaceMaskFn } from "~studio/space-authoring/fn/resizeSpaceMaskFn";
+import type { SpaceSection } from "~studio/space-authoring/type/SpaceSection";
+import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
+
+type Space = z.infer<typeof SpaceSchema>;
 
 export namespace useSpaceFormController {
-	export interface Output {
-		readonly project: ProjectPayloadSchema.Type;
-		readonly confirmation?: useStudioDraftSession.Confirmation;
-		readonly value: z.infer<typeof SpaceSchema>;
-		readonly dimensions?: SizeSchema.Type;
-		readonly setValueFn: Dispatch<SetStateAction<z.infer<typeof SpaceSchema>>>;
-		readonly touchFieldFn: (field: string) => void;
-		readonly dirty: boolean;
-		readonly missing: boolean;
-		readonly canSave: boolean;
-		readonly retainDraft: boolean;
-		readonly saving: boolean;
-		readonly saveFn: () => Promise<boolean>;
-		readonly error?: string;
-		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
-	}
 	export interface Props {
 		readonly newUid?: number;
-		readonly space?: z.infer<typeof SpaceSchema>;
-		readonly onSavedFn: (uid: number) => void | Promise<void>;
+		readonly space?: Space;
+		readonly section: SpaceSection;
+	}
+	export interface Output extends useStudioCatalogEntryDraft.State {
+		readonly project: ProjectPayloadSchema.Type;
+		readonly value: Space;
+		readonly dimensions?: SizeSchema.Type;
+		readonly setValueFn: Dispatch<SetStateAction<Space>>;
+		readonly touchFieldFn: (field: string) => void;
+		readonly retainDraft: boolean;
+		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
 	}
 }
 
-const readSpaceSaveValueFn = (value: z.infer<typeof SpaceSchema>): z.infer<typeof SpaceSchema> => ({
+const readSpaceSaveValueFn = (value: Space): Space => ({
 	uid: value.uid,
 	title: value.title,
 	atmosphereUid: value.atmosphereUid,
@@ -56,22 +46,22 @@ const readSpaceSaveValueFn = (value: z.infer<typeof SpaceSchema>): z.infer<typeo
 	board: readSpaceSaveBoardFn(value),
 });
 
-const readSpaceSchemaIssuesFn = (error: z.ZodError, candidate: unknown) =>
-	readOutcomeSchemaIssuesFn(error.issues, candidate);
+/** Save stores the draft without its guides and prepared topology. */
+const SpaceSaveSchema = z.preprocess((value: Space) => readSpaceSaveValueFn(value), SpaceSchema);
 
-/** One revision-pinned space draft; admitted persistence outlives its mounted form. */
+/** One Space draft on the shared catalogue lifetime; references are rechecked against the fresh config. */
 export const useSpaceFormController = ({
 	space,
 	newUid,
-	onSavedFn,
+	section,
 }: useSpaceFormController.Props): useSpaceFormController.Output => {
 	const project = useStudioProject();
-	const [initial] = useState(() => {
-		const uid = space?.uid ?? newUid;
-		if (uid === undefined) throw new Error("New Space routes require a reserved UID.");
-		return {
-			isNew: space === undefined,
-			value: space ?? {
+	const router = useRouter();
+	const identity = useStudioCatalogEntryIdentity({
+		uid: space?.uid,
+		newUid,
+		seedFn: (uid): Space =>
+			space ?? {
 				uid,
 				title: "",
 				atmosphereUid: project.config.atmospheres[0]?.uid ?? 0,
@@ -79,248 +69,79 @@ export const useSpaceFormController = ({
 				board: [],
 				mask: [],
 			},
-		};
 	});
-	const { canActFn } = useStudioFormNavigation({
-		projectId: project.projectId,
-		identity: `space:${initial.value.uid}:${initial.isNew}`,
-	});
-	const canonical =
-		project.config.spaces?.find((entry) => entry.uid === initial.value.uid) ??
-		space ??
-		initial.value;
-	const [draft, setDraftFn] = useState<{
-		readonly source: z.infer<typeof SpaceSchema>;
-		readonly value: z.infer<typeof SpaceSchema>;
-	}>();
-	const [error, setErrorFn] = useState<string>();
-	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
-	const [attemptedSave, setAttemptedSaveFn] = useState(false);
-	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
-	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<{
-		readonly value: z.infer<typeof SpaceSchema>;
-	}>();
-	const saving = active !== null;
-	// Only a draft or admitted write retains fields; pristine forms project canonical source directly.
-	const value = draft?.value ?? active?.value ?? canonical;
-	const dirty = draft !== undefined;
-	const setValueFn = useCallback<Dispatch<SetStateAction<z.infer<typeof SpaceSchema>>>>(
-		(next) => {
-			if (!canActFn() || readActiveFn() !== null) return;
-			setDraftFn((current) => {
-				const source = current?.source ?? canonical;
-				const previous = current?.value ?? canonical;
-				const changed = typeof next === "function" ? next(previous) : next;
-				const value =
-					changed.width !== previous.width || changed.height !== previous.height
-						? {
-								...changed,
-								mask: resizeSpaceMaskFn(changed),
-							}
-						: changed;
-				return JSON.stringify(value) === JSON.stringify(source)
-					? undefined
-					: {
-							source,
-							value,
-						};
-			});
-		},
+	const readDefinitionFn = useCallback(
+		(current: ProjectPayloadSchema.Type) =>
+			current.config.spaces.find((entry) => entry.uid === identity.uid),
 		[
-			canonical,
-			canActFn,
-			readActiveFn,
+			identity.uid,
 		],
 	);
-	const missing =
-		!initial.isNew && !project.config.spaces?.some((entry) => entry.uid === initial.value.uid);
-	const session = useStudioDraftSession({
-		identity: JSON.stringify([
-			project.projectId,
-			"space",
-			initial.value.uid,
-		]),
-		token: project.revision,
-		dirty,
-		pending: saving,
-		missing,
-	});
-	const renderCurrentFn = session.captureFn();
-	const writeFn = useStudioDraftWrite({
-		commandName: "space",
-		isCurrentFn: renderCurrentFn,
-	});
-	const candidate = readSpaceSaveValueFn(value);
-	const validation = SpaceSchema.safeParse(candidate);
-	const validationIssues = validation.success
-		? readSpaceAuthoringIssuesFn(validation.data, project.config)
-		: readSpaceSchemaIssuesFn(validation.error, candidate);
-	// Board editing remains available while unrelated draft fields are invalid.
-	const dimensions = SizeSchema.safeParse({
-		width: value.width,
-		height: value.height,
-	});
-	const touchFieldFn = useCallback(
-		(field: string) => {
-			if (!canActFn()) return;
-			setTouchedFieldsFn((current) => new Set(current).add(field));
-			setErrorFn(undefined);
-		},
-		[
-			canActFn,
-		],
-	);
-	const discardDraftFn = useCallback(() => {
-		session.resetFn();
-		setDraftFn(undefined);
-		setErrorFn(undefined);
-		setAttemptedSaveFn(false);
-		setTouchedFieldsFn(new Set());
-	}, [
-		session.resetFn,
-	]);
-	const saveDraftFn = useCallback(
-		async (canAdmitFn?: () => boolean) => {
-			if (
-				// biome-ignore lint/plugin/review-long-condition: Save admission checks the current render before invoking the caller, then checks whether that invocation left an action in flight.
-				!renderCurrentFn() ||
-				(canAdmitFn !== undefined && !canAdmitFn()) ||
-				readActiveFn() !== null
-			)
-				return false;
-			const candidate = readSpaceSaveValueFn(value);
-			const parsed = SpaceSchema.safeParse(candidate);
-			if (!parsed.success) {
-				setAttemptedSaveFn(true);
-				setErrorFn(readSpaceSchemaIssuesFn(parsed.error, candidate)[0]?.message);
-				return false;
-			}
-			const referenceIssues = readSpaceAuthoringIssuesFn(parsed.data, project.config);
-			if (referenceIssues.length > 0) {
-				setAttemptedSaveFn(true);
-				setErrorFn(referenceIssues[0]?.message);
-				return false;
-			}
-			const isCurrentFn = renderCurrentFn;
-			const action = {
-				value,
-			};
-			if (!claimFn(action)) return false;
-			setErrorFn(undefined);
-			try {
-				if (missing)
-					throw new ProjectOperationError({
-						reason: "invalid-config",
-						message:
-							"This space was deleted while you were editing. Your draft has not been saved.",
-					});
-				const attempt = await session.saveWithConfirmationFn({
-					canAdmitFn,
-					source: {
-						token: project.revision,
-						value: project,
-					},
-					readSourceFn: async () => {
-						const fresh = await writeFn(readStudioProjectSourceFx(project.projectId));
-						if (
-							!initial.isNew &&
-							!fresh.config.spaces?.some((entry) => entry.uid === value.uid)
-						)
-							throw new ProjectOperationError({
-								reason: "invalid-config",
-								message:
-									"This space was deleted while you were editing. Your draft has not been saved.",
-							});
-						return {
-							token: fresh.revision,
-							value: fresh,
-						};
-					},
-					writeFn: async ({ token, value: fresh }) => {
-						const issues = readSpaceAuthoringIssuesFn(parsed.data, fresh.config);
-						if (issues.length > 0)
-							throw new ProjectOperationError({
-								reason: "invalid-config",
-								message: issues[0]?.message ?? "Space references are invalid.",
-							});
-						const authored = serializeGameConfigFn(fresh.config);
-						return writeFn(
-							saveProjectConfigFx({
-								projectId: project.projectId,
-								expectedRevision: token,
-								config: {
-									...authored,
-									spaces: initial.isNew
-										? [
-												...authored.spaces,
-												parsed.data,
-											]
-										: authored.spaces.map((entry) =>
-												entry.uid === value.uid ? parsed.data : entry,
-											),
-								},
-							}),
-						);
-					},
+	const replaceConfigFn = useCallback(
+		(current: ProjectPayloadSchema.Type, replacement: Space | undefined) => {
+			const config = serializeGameConfigFn(current.config);
+			if (replacement === undefined)
+				return {
+					...config,
+					spaces: config.spaces.filter((entry) => entry.uid !== identity.uid),
+				};
+			const issue = readSpaceAuthoringIssuesFn(replacement, current.config)[0];
+			if (issue !== undefined)
+				throw new ProjectOperationError({
+					reason: "invalid-config",
+					message: issue.message,
 				});
-				if (!attempt.saved) return false;
-				if (!isCurrentFn()) return false;
-				// Navigation reads the unsaved owner before React necessarily commits these state updates.
-				session.settleFn(session.expectedTokenRef.current);
-				setDraftFn(undefined);
-				setAttemptedSaveFn(false);
-				setTouchedFieldsFn(new Set());
-				return true;
-			} catch (cause) {
-				if (
-					cause instanceof ProjectOperationError ||
-					cause instanceof ProjectRepositoryError
-				) {
-					if (isCurrentFn()) setErrorFn(cause.message);
-				} else {
-					if (isCurrentFn())
-						setFailureFn(Cause.isCause(cause) ? cause : Cause.die(cause));
-				}
-				return false;
-			} finally {
-				releaseFn(action);
-			}
+			return {
+				...config,
+				spaces: identity.isNew
+					? [
+							...config.spaces,
+							replacement,
+						]
+					: config.spaces.map((entry) =>
+							entry.uid === identity.uid ? replacement : entry,
+						),
+			};
 		},
 		[
-			missing,
-			project,
-			value,
-			renderCurrentFn,
-			session.saveWithConfirmationFn,
-			initial.isNew,
-			session.settleFn,
-			session.expectedTokenRef,
-			claimFn,
-			releaseFn,
-			readActiveFn,
-			writeFn,
+			identity,
 		],
 	);
-
-	const saveFn = useCallback(async () => {
-		const isCurrentFn = session.captureFn();
-		if (!canActFn()) return false;
-		const saved = await saveDraftFn(canActFn);
-		if (saved && isCurrentFn()) await onSavedFn(value.uid);
-		return saved;
-	}, [
-		saveDraftFn,
-		canActFn,
-		onSavedFn,
-		value.uid,
-		session.captureFn,
-	]);
-	useStudioUnsavedChangesRegistration({
-		id: `space:${project.projectId}:${value.uid}`,
-		discardFn: discardDraftFn,
-		isDirtyFn: session.isDirtyFn,
-		isValidFn: () => session.canSave && validationIssues.length === 0,
-		route: initial.isNew
+	const locations = useMemo(
+		() => ({
+			list: router.buildLocation({
+				to: "/studio/$projectId/spaces",
+				params: {
+					projectId: project.projectId,
+				},
+			}),
+			detail: router.buildLocation({
+				to: "/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
+				params: {
+					projectId: project.projectId,
+					spaceUid: identity.uid,
+					sectionId: section,
+				},
+			}),
+		}),
+		[
+			router,
+			project.projectId,
+			identity.uid,
+			section,
+		],
+	);
+	const draft = useStudioCatalogEntryDraft({
+		commandName: "space",
+		uid: identity.uid,
+		isNew: identity.isNew,
+		fallback: space ?? identity.seed,
+		schema: SpaceSaveSchema,
+		readDefinitionFn,
+		replaceConfigFn,
+		listLocation: locations.list,
+		detailLocation: locations.detail,
+		route: identity.isNew
 			? {
 					paths: [
 						"/studio/$projectId/spaces/new",
@@ -337,28 +158,71 @@ export const useSpaceFormController = ({
 					],
 					params: {
 						projectId: project.projectId,
-						spaceUid: value.uid,
+						spaceUid: identity.uid,
 					},
 				},
-		saveFn: saveDraftFn,
+		returnToDetail: true,
 	});
-	if (failure !== undefined) throw failure;
+	// Discard asks through the leave prompt, like the Item and Project editors, so Board work is not lost to one key.
+	const leave = useStudioFormNavigation({
+		projectId: project.projectId,
+		identity: `space-leave:${identity.uid}:${section}`,
+	});
+	const [attemptedSave, setAttemptedSaveFn] = useState(false);
+	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
+	const { updateFn } = draft;
+	const setValueFn = useCallback<Dispatch<SetStateAction<Space>>>(
+		(next) =>
+			updateFn((previous) => {
+				const changed = typeof next === "function" ? next(previous) : next;
+				return changed.width === previous.width && changed.height === previous.height
+					? changed
+					: {
+							...changed,
+							mask: resizeSpaceMaskFn(changed),
+						};
+			}),
+		[
+			updateFn,
+		],
+	);
+	const candidate = readSpaceSaveValueFn(draft.value);
+	const validation = SpaceSchema.safeParse(candidate);
+	const issues = validation.success
+		? readSpaceAuthoringIssuesFn(validation.data, project.config)
+		: readOutcomeSchemaIssuesFn(validation.error.issues, candidate);
+	// Board editing remains available while unrelated draft fields are invalid.
+	const dimensions = SizeSchema.safeParse({
+		width: draft.value.width,
+		height: draft.value.height,
+	});
+	const touchFieldFn = useCallback(
+		(field: string) => {
+			if (!leave.canActFn()) return;
+			setTouchedFieldsFn((current) => new Set(current).add(field));
+		},
+		[
+			leave.canActFn,
+		],
+	);
+	const { saveFn: saveDraftFn } = draft;
+	const saveFn = useCallback(async () => {
+		setAttemptedSaveFn(true);
+		return saveDraftFn();
+	}, [
+		saveDraftFn,
+	]);
 	return {
+		...draft,
 		project,
-		confirmation: session.confirmation,
-		value,
 		dimensions: dimensions.success ? dimensions.data : undefined,
 		setValueFn,
 		touchFieldFn,
-		dirty,
-		missing,
-		canSave: session.canSave && validationIssues.length === 0,
-		retainDraft: session.retainDraft,
-		saving,
+		retainDraft: draft.dirty || draft.pending,
+		canSave: draft.canSave && issues.length === 0,
 		saveFn,
-		error,
-		issues: validationIssues.filter(
-			(issue) => attemptedSave || touchedFields.has(String(issue.path[0])),
-		),
+		discardFn: () =>
+			void leave.discardFn(draft.isNew || draft.missing ? locations.list : locations.detail),
+		issues: issues.filter((issue) => attemptedSave || touchedFields.has(String(issue.path[0]))),
 	};
 };
