@@ -47,3 +47,41 @@ it.effect("defers a self-ordering zero-duration Job to one completion per Tick c
 		}
 	}),
 );
+
+it.effect("completes a mixed Tick cohort in ascending Job ID order", () =>
+	Effect.gen(function* () {
+		const config = configFn();
+		config.items[U.water].interval = undefined;
+		const [timed, gated] = config.items[U.forge].production?.lines ?? [];
+		if (timed === undefined || gated === undefined)
+			throw new Error("Mixed Tick fixture needs two recipes.");
+		gated.runtimeMs = timed.runtimeMs;
+		gated.runWhile = U.coinCost;
+
+		const { engine, near, far, startFn } = yield* setupFx(config);
+		startFn(far.id, timed.uid);
+		startFn(near.id, gated.uid);
+		const paid = engine.readCheckpointFn().state.jobs;
+		const [first, second] = paid;
+		if (first === undefined || second === undefined)
+			throw new Error("Mixed Tick fixture needs two paid Jobs.");
+		expect(paid.map(({ ownerItemId }) => ownerItemId)).toEqual([
+			far.id,
+			near.id,
+		]);
+		expect(first.id).toBeLessThan(second.id);
+		expect(far.id).toBeGreaterThan(near.id);
+
+		const reply = engine.advanceFn();
+		engine.resultFn(reply);
+		expect(
+			eventsFn(reply.events)
+				.filter(({ type }) => type === "job:completed")
+				.map(({ jobId }) => jobId),
+		).toEqual([
+			first.id,
+			second.id,
+		]);
+		expect(engine.readCheckpointFn().state.jobs).toEqual([]);
+	}),
+);

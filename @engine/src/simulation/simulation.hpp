@@ -64,7 +64,6 @@ class Simulation {
     OutcomeExecutor &executor_;
 
     serakki::slot::SlotVector runnable_cond_;
-    serakki::slot::SlotVector due_uncond_;
     serakki::job::handle::JobHandleVector ready_jobs_;
     serakki::slot::SlotVector due_owner_slots_;
     std::vector<TimerTurn> timer_turns_;

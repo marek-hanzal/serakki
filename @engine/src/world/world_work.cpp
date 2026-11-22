@@ -1,6 +1,8 @@
 #include "world/world.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "job-handle/schema/job_handle.hpp"
+#include "job-handle/schema/job_handle_vector.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/timing_wheel.hpp"
@@ -10,7 +12,6 @@
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
-#include "slot/schema/slot_vector.hpp"
 
 #include <cstdint>
 #include <vector>
@@ -18,6 +19,7 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::job::handle::JobHandleVector;
 using serakki::slot::Slot;
 
 void World::link_job_list(Slot j, Slot prev, Slot next) {
@@ -198,7 +200,7 @@ std::uint64_t World::job_remaining_ms(Slot s) const noexcept {
     return j.deadline_ms > hdr_.job_timeline_ms ? (j.deadline_ms - hdr_.job_timeline_ms) : 0;
 }
 
-void World::collect_due_unconditional_jobs(Identity cutoff, serakki::slot::SlotVector &out) {
+void World::collect_due_unconditional_jobs(Identity cutoff, JobHandleVector &ready_jobs) {
     job_wheel_.collect_due(hdr_.job_timeline_ms, scratch_wheel_);
     for (Slot s : scratch_wheel_) {
         auto &j = jobs_[s];
@@ -216,7 +218,7 @@ void World::collect_due_unconditional_jobs(Identity cutoff, serakki::slot::SlotV
         j.ready = true;
         j.deadline_ms = hdr_.job_timeline_ms + kStepMs;
         job_wheel_.rekey(s, j.deadline_ms);
-        out.push_back(s);
+        ready_jobs.push_back({j.id, s});
         dirty_ = true;
     }
 }

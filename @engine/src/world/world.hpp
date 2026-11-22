@@ -8,6 +8,7 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "item-state/schema/item_state.hpp"
+#include "job-handle/schema/job_handle_vector.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
@@ -345,7 +346,10 @@ class World {
      * Reports readiness after one eligible step, including an already-ready Job retrying its Outcome.
      */
     [[nodiscard]] bool credit_conditional_job(serakki::slot::Slot job_slot);
-    void collect_due_unconditional_jobs(serakki::identity::Identity cutoff, serakki::slot::SlotVector &out);
+    void collect_due_unconditional_jobs(
+        serakki::identity::Identity cutoff,
+        serakki::job::handle::JobHandleVector &ready_jobs
+    );
 
     // --- Schedule (Interval) Operations ---
 
