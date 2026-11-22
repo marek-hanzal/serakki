@@ -1,5 +1,4 @@
 #include "skb3-state/fn/read.hpp"
-#include "skb3/service/reader.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -15,6 +14,10 @@
 #include "runtime-state/schema/state.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
+#include "skb3-location/fn/read.hpp"
+#include "skb3-reader/fn/cursor.hpp"
+#include "skb3-reader/fn/read.hpp"
+#include "skb3/schema/reader.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -46,25 +49,25 @@ using serakki::runtime::state::State;
 
 State read(Reader &reader, bool &invalid_numbers) {
     auto throw_if_read_failed = [&]() {
-        if (reader.failed()) reader.require_complete();
+        if (reader.failed) reader::require_complete(reader);
     };
     State runtime_state{};
-    const std::uint8_t state_flags = reader.flags(0x07U);
+    const std::uint8_t state_flags = reader::flags(reader, 0x07U);
     throw_if_read_failed();
-    const auto time_of_day_ms = reader.safe_int(false);
-    runtime_state.current_space = reader.safe_int(false);
-    if (state_flags & 1U) runtime_state.previous_space = reader.safe_int(true);
-    if (state_flags & 2U) runtime_state.playlist_uid = reader.uid();
+    const auto time_of_day_ms = reader::safe_int(reader, false);
+    runtime_state.current_space = reader::safe_int(reader, false);
+    if (state_flags & 1U) runtime_state.previous_space = reader::safe_int(reader, true);
+    if (state_flags & 2U) runtime_state.playlist_uid = reader::uid(reader);
     throw_if_read_failed();
 
-    const std::size_t space_count = reader.count(4);
+    const std::size_t space_count = reader::count(reader, 4);
     throw_if_read_failed();
     runtime_state.spaces.reserve(space_count);
     for (std::size_t space_index = 0; space_index < space_count; ++space_index) {
-        const Identity space_id = reader.safe_int(true);
-        const Identity owner_item_id = reader.safe_int(false);
-        const Uid creating_definition_uid = reader.uid();
-        const Uid active_definition_uid = reader.uid();
+        const Identity space_id = reader::safe_int(reader, true);
+        const Identity owner_item_id = reader::safe_int(reader, false);
+        const Uid creating_definition_uid = reader::uid(reader);
+        const Uid active_definition_uid = reader::uid(reader);
         throw_if_read_failed();
         runtime_state.spaces.push_back({space_id, owner_item_id, creating_definition_uid, active_definition_uid});
     }
@@ -75,31 +78,31 @@ State read(Reader &reader, bool &invalid_numbers) {
     else
         runtime_state.time = *time_of_day;
 
-    const std::size_t item_count = reader.count(7);
+    const std::size_t item_count = reader::count(reader, 7);
     throw_if_read_failed();
     runtime_state.items.reserve(item_count);
     for (std::size_t item_index = 0; item_index < item_count; ++item_index) {
         ItemState item{};
-        item.id = reader.safe_int(true);
-        item.revision = reader.safe_int(true);
-        const std::uint8_t item_flags = reader.flags(7U);
-        if (item_flags & 1U) item.hold = reader.safe_int(true);
-        item.def_uid = reader.uid();
-        item.location = reader.read_loc();
+        item.id = reader::safe_int(reader, true);
+        item.revision = reader::safe_int(reader, true);
+        const std::uint8_t item_flags = reader::flags(reader, 7U);
+        if (item_flags & 1U) item.hold = reader::safe_int(reader, true);
+        item.def_uid = reader::uid(reader);
+        item.location = location::read(reader);
         throw_if_read_failed();
         if (item_flags & 2U) {
-            const std::size_t counter_count = reader.count(3);
+            const std::size_t counter_count = reader::count(reader, 3);
             throw_if_read_failed();
             item.counters.emplace();
             item.counters->reserve(counter_count);
             for (std::size_t counter_index = 0; counter_index < counter_count; ++counter_index) {
-                const Uid counter_uid = reader.uid();
-                const std::uint8_t counter_flags = reader.flags(3U);
-                const auto counter_value = CounterVal::admit_integer(reader.zigzag());
+                const Uid counter_uid = reader::uid(reader);
+                const std::uint8_t counter_flags = reader::flags(reader, 3U);
+                const auto counter_value = CounterVal::admit_integer(reader::zigzag(reader));
                 CounterState counter_state{counter_value.value_or(CounterVal{}), {}};
                 if (!counter_value) invalid_numbers = true;
                 if (counter_flags & 1U) {
-                    const auto minimum = CounterVal::admit_integer(reader.zigzag());
+                    const auto minimum = CounterVal::admit_integer(reader::zigzag(reader));
                     if (!minimum)
                         invalid_numbers = true;
                     else {
@@ -108,7 +111,7 @@ State read(Reader &reader, bool &invalid_numbers) {
                     }
                 }
                 if (counter_flags & 2U) {
-                    const auto maximum = CounterVal::admit_integer(reader.zigzag());
+                    const auto maximum = CounterVal::admit_integer(reader::zigzag(reader));
                     if (!maximum)
                         invalid_numbers = true;
                     else {
@@ -123,13 +126,13 @@ State read(Reader &reader, bool &invalid_numbers) {
             std::ranges::sort(*item.counters, {}, &ItemCounterState::uid);
         }
         if (item_flags & 4U) {
-            const std::size_t interval_count = reader.count(2);
+            const std::size_t interval_count = reader::count(reader, 2);
             throw_if_read_failed();
             item.schedule.emplace();
             item.schedule->reserve(interval_count);
             for (std::size_t interval_index = 0; interval_index < interval_count; ++interval_index) {
-                const Uid interval_uid = reader.uid();
-                const std::uint64_t remaining_ms = reader.safe_int(false);
+                const Uid interval_uid = reader::uid(reader);
+                const std::uint64_t remaining_ms = reader::safe_int(reader, false);
                 throw_if_read_failed();
                 item.schedule->push_back({interval_uid, remaining_ms});
             }
@@ -138,33 +141,33 @@ State read(Reader &reader, bool &invalid_numbers) {
         runtime_state.items.push_back(std::move(item));
     }
 
-    const std::size_t job_count = reader.count(5);
+    const std::size_t job_count = reader::count(reader, 5);
     throw_if_read_failed();
     runtime_state.jobs.reserve(job_count);
     for (std::size_t job_index = 0; job_index < job_count; ++job_index) {
-        const Identity job_id = reader.safe_int(true);
-        const Identity owner_item_id = reader.safe_int(true);
-        const Uid recipe_uid = reader.uid();
-        const std::uint64_t duration_ms = reader.safe_int(false);
-        const std::uint64_t remaining_ms = reader.safe_int(false);
+        const Identity job_id = reader::safe_int(reader, true);
+        const Identity owner_item_id = reader::safe_int(reader, true);
+        const Uid recipe_uid = reader::uid(reader);
+        const std::uint64_t duration_ms = reader::safe_int(reader, false);
+        const std::uint64_t remaining_ms = reader::safe_int(reader, false);
         throw_if_read_failed();
         runtime_state.jobs.push_back({job_id, owner_item_id, recipe_uid, duration_ms, remaining_ms});
     }
 
     if (state_flags & 4U) {
-        const std::size_t atmosphere_count = reader.count(3);
+        const std::size_t atmosphere_count = reader::count(reader, 3);
         throw_if_read_failed();
         runtime_state.atmospheres.emplace();
         runtime_state.atmospheres->reserve(atmosphere_count);
         for (std::size_t atmosphere_index = 0; atmosphere_index < atmosphere_count; ++atmosphere_index) {
-            const Identity space_id = reader.safe_int(true);
-            const Uid target_atmosphere_uid = reader.uid();
-            const bool has_transition = reader.read_bool();
+            const Identity space_id = reader::safe_int(reader, true);
+            const Uid target_atmosphere_uid = reader::uid(reader);
+            const bool has_transition = reader::boolean(reader);
             std::optional<AtmosphereTransitionState> transition;
             if (has_transition) {
-                const Uid source_atmosphere_uid = reader.uid();
-                const auto duration_ms = reader.safe_int(false);
-                const auto elapsed_ms = reader.safe_int(false);
+                const Uid source_atmosphere_uid = reader::uid(reader);
+                const auto duration_ms = reader::safe_int(reader, false);
+                const auto elapsed_ms = reader::safe_int(reader, false);
                 if (std::max(duration_ms, elapsed_ms) > std::numeric_limits<std::uint32_t>::max()) {
                     invalid_numbers = true;
                 } else {

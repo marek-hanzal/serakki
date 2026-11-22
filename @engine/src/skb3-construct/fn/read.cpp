@@ -1,5 +1,4 @@
 #include "skb3-construct/fn/read.hpp"
-#include "skb3/service/reader.hpp"
 #include "skb3-value/service/document.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "error/failure.hpp"
@@ -8,6 +7,9 @@
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config.hpp"
 #include "random/service/random_service.hpp"
+#include "skb3-reader/fn/cursor.hpp"
+#include "skb3-reader/fn/read.hpp"
+#include "skb3/schema/reader.hpp"
 
 #include <cstdint>
 #include <limits>
@@ -27,23 +29,23 @@ namespace {
 
 Request read(std::string_view bytes) {
     using serakki::random::RandomService;
-    serakki::skb3::Reader r(bytes);
-    r.read_header(serakki::skb3::message::Kind::construct);
+    auto r = reader::open(bytes);
+    reader::header(r, serakki::skb3::message::Kind::construct);
     serakki::skb3::value::Document cfg_doc;
     cfg_doc.parse_value(r);
-    const bool simple = r.read_bool();
-    const std::uint8_t init_kind = r.u8();
-    if (r.failed()) r.require_complete();
+    const bool simple = reader::boolean(r);
+    const std::uint8_t init_kind = reader::u8(r);
+    if (r.failed) reader::require_complete(r);
 
     if (init_kind == 0U) {
         RandomService::Words words{};
         for (std::uint32_t i = 0; i < 4; ++i) {
-            const auto encoded_word = r.safe_int(false);
+            const auto encoded_word = reader::safe_int(r, false);
             if (encoded_word > std::numeric_limits<RandomService::Word>::max())
                 invalid_message("Random word out of u32 range.");
             words[i] = static_cast<RandomService::Word>(encoded_word);
         }
-        r.require_complete();
+        reader::require_complete(r);
         auto cfg = std::make_unique<neon::Config>(neon::Config::compile(cfg_doc.root()));
         (void)RandomService(words);
         return {std::move(cfg), words, simple};

@@ -1,7 +1,6 @@
-// long-file: 578 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 588 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
-#include "skb3/service/reader.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-activation/schema/result.hpp"
 #include "session/session.hpp"
@@ -44,6 +43,9 @@
 #include "command-result/schema/terminal.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "skb3-origin/schema/kind.hpp"
+#include "skb3-location/fn/read.hpp"
+#include "skb3-reader/fn/cursor.hpp"
+#include "skb3-reader/fn/read.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -56,11 +58,19 @@
 #include <vector>
 #include <variant>
 
+namespace serakki {
+namespace skb3 {
+struct Reader;
+}  // namespace skb3
+}  // namespace serakki
+
 namespace serakki::random {
 class RandomService;
 }
 
 namespace neon {
+
+namespace wire = serakki::skb3;
 
 using serakki::skb3::Reader;
 using serakki::skb3::command::Operation;
@@ -173,13 +183,13 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return dispatch_ui_command(op, r, candidate_rng);
 
     case Operation::session_preferences: {
-        const bool simple = r.read_bool();
+        const bool simple = wire::reader::boolean(r);
         require_wire_complete(r);
         cand_simple_mode_ = simple;
         return std::monostate{};
     }
     case Operation::world_set_time: {
-        const auto time_of_day_ms = r.safe_int(false);
+        const auto time_of_day_ms = wire::reader::safe_int(r, false);
         require_wire_complete(r);
         const auto t = Clock::admit_integer(time_of_day_ms);
         if (!t) throw Failure(WireErrorCode::invalid_runtime, "World time out of range.");
@@ -216,9 +226,9 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return std::monostate{};
     }
     case Operation::item_spawn: {
-        const Uid uid = r.uid();
+        const Uid uid = wire::reader::uid(r);
         std::optional<BoardLocation> supplied;
-        if (r.read_bool()) supplied = r.read_loc();
+        if (wire::reader::boolean(r)) supplied = wire::location::read(r);
         require_wire_complete(r);
         const DefIdx def_idx = cfg_->find_item(uid);
         if (def_idx == kNoDef) {
@@ -247,9 +257,9 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return spawned;
     }
     case Operation::interaction_hold: {
-        const Identity item = r.safe_int(true);
-        const Uid uid = r.uid();
-        const BoardLocation loc = r.read_loc();
+        const Identity item = wire::reader::safe_int(r, true);
+        const Uid uid = wire::reader::uid(r);
+        const BoardLocation loc = wire::location::read(r);
         require_wire_complete(r);
         const Slot s = items.find(item);
         if (s == kNoSlot || runtime_.item_uid(s) != uid || items.location(s) != loc || items.hold(s) != 0)
@@ -257,8 +267,8 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return std::optional<serakki::command::result::HoldResult>{serakki::command::result::HoldResult{item, runtime_.hold_item(s)}};
     }
     case Operation::interaction_release: {
-        const Identity id = r.safe_int(true);
-        const Identity hold = r.safe_int(true);
+        const Identity id = wire::reader::safe_int(r, true);
+        const Identity hold = wire::reader::safe_int(r, true);
         require_wire_complete(r);
         if (const Slot s = items.find(id); s != kNoSlot && items.hold(s) == hold) {
             runtime_.release_hold(s);
@@ -282,7 +292,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return retire_item(s);
     }
     case Operation::studio_show_space: {
-        const Identity sp_id = r.safe_int(true);
+        const Identity sp_id = wire::reader::safe_int(r, true);
         require_wire_complete(r);
         if (runtime_.spaces().find(sp_id) == kNoSlot) {
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space, sp_id}}, "Space not initialized.");
@@ -291,8 +301,8 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return std::monostate{};
     }
     case Operation::studio_relocate_item: {
-        const Identity id = r.safe_int(true);
-        const BoardLocation dst = r.read_loc();
+        const Identity id = wire::reader::safe_int(r, true);
+        const BoardLocation dst = wire::location::read(r);
         require_wire_complete(r);
         const Slot s = items.find(id);
         if (s == kNoSlot)
@@ -333,8 +343,8 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return serakki::command::result::RelocationResult{id, uid, prev, dst};
     }
     case Operation::studio_reset_space: {
-        const Identity sp_id = r.safe_int(true);
-        const Uid sp_uid = r.uid();
+        const Identity sp_id = wire::reader::safe_int(r, true);
+        const Uid sp_uid = wire::reader::uid(r);
         require_wire_complete(r);
         const DefIdx def_idx = cfg_->find_space(sp_uid);
         if (def_idx == kNoDef)
@@ -356,8 +366,8 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
             ref = serakki::skb3::item::reference::read(r);
             owner_id = ref.item;
         } else {
-            owner_id = r.safe_int(true);
-            recipe_uid = r.uid();
+            owner_id = wire::reader::safe_int(r, true);
+            recipe_uid = wire::reader::uid(r);
         }
         require_wire_complete(r);
         check_non_ui_origin(origin);
@@ -394,8 +404,8 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
     }
     case Operation::production_cancel_job: {
         const OriginKind origin = serakki::skb3::origin::read(r);
-        const Identity owner_id = r.safe_int(true);
-        const Identity job_id = r.safe_int(true);
+        const Identity owner_id = wire::reader::safe_int(r, true);
+        const Identity job_id = wire::reader::safe_int(r, true);
         require_wire_complete(r);
         check_non_ui_origin(origin);
         const Slot js = runtime_.jobs().find(job_id);
@@ -404,22 +414,22 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return true;
     }
     case Operation::simulation_advance: {
-        const std::uint64_t steps = r.safe_int(false);
+        const std::uint64_t steps = wire::reader::safe_int(r, false);
         require_wire_complete(r);
         if (steps > 6000) bad_msg("Simulation advancement exceeds 6000 steps.");
         sim_.advance(runtime_, records_, candidate_rng, steps);
         return serakki::command::result::AdvanceResult{steps, steps * kStepMs};
     }
     case Operation::interaction_drop: {
-        const std::uint8_t kind = r.u8();
+        const std::uint8_t kind = wire::reader::u8(r);
         DropCommand cmd;
         if (kind == 0U) {
-            const Identity hold = r.read_bool() ? r.safe_int(true) : 0;
+            const Identity hold = wire::reader::boolean(r) ? wire::reader::safe_int(r, true) : 0;
             cmd = serakki::skb3::drop::read_semantic(r, hold);
         } else if (kind == 1U) {
             cmd = serakki::skb3::drop::read_exact(r);
         } else {
-            r.fail();
+            wire::reader::fail(r);
         }
         require_wire_complete(r);
         return move_.execute_drop(runtime_, records_, cmd, candidate_rng, exec_);
@@ -468,15 +478,15 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
     case Operation::ui_production_cancel_job: {
         const bool is_cancel = (op == Operation::ui_production_cancel_job);
         const OriginKind origin = serakki::skb3::origin::read(r);
-        const Identity owner_id = r.safe_int(true);
-        const Uid owner_uid = r.uid();
-        const BoardLocation owner_loc = r.read_loc();
+        const Identity owner_id = wire::reader::safe_int(r, true);
+        const Uid owner_uid = wire::reader::uid(r);
+        const BoardLocation owner_loc = wire::location::read(r);
         Uid recipe_uid = 0;
         Identity job_id = 0;
         if (is_cancel)
-            job_id = r.safe_int(true);
+            job_id = wire::reader::safe_int(r, true);
         else
-            recipe_uid = r.uid();
+            recipe_uid = wire::reader::uid(r);
         require_wire_complete(r);
         check_ui_origin(origin);
         if (origin == OriginKind::tool) bad_msg("UI production command requires UI origin.");
@@ -507,7 +517,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
         return start_line(owner, ridx, false);
     }
     case Operation::ui_interaction_start: {
-        const std::uint64_t id = r.safe_int(false);
+        const std::uint64_t id = wire::reader::safe_int(r, false);
         const OriginKind origin = serakki::skb3::origin::read(r);
         const Reference ref = serakki::skb3::item::reference::read(r);
         require_wire_complete(r);
@@ -533,7 +543,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
         return true;
     }
     case Operation::ui_interaction_cancel: {
-        const std::uint64_t id = r.safe_int(false);
+        const std::uint64_t id = wire::reader::safe_int(r, false);
         require_wire_complete(r);
         retire_ui_ = id;
         if (const auto &v = pres_.interaction(); v && v->id == id && v->hold) {
@@ -544,10 +554,10 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
         return std::monostate{};
     }
     case Operation::ui_interaction_execute: {
-        const std::uint8_t kind = r.u8();
+        const std::uint8_t kind = wire::reader::u8(r);
         DropCommand cmd;
         if (kind == 0U) {
-            const std::uint64_t id = r.safe_int(false);
+            const std::uint64_t id = wire::reader::safe_int(r, false);
             const auto tgt = serakki::skb3::drop::read_target(r);
             require_wire_complete(r);
             retire_ui_ = id;
@@ -565,7 +575,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             cmd = serakki::skb3::drop::read_exact(r);
             require_wire_complete(r);
         } else {
-            r.fail();
+            wire::reader::fail(r);
             require_wire_complete(r);
         }
         return move_.execute_drop(runtime_, records_, cmd, candidate_rng, exec_);

@@ -1,5 +1,4 @@
-// long-file: 276 lines; the native test entry builds the shared authored Config and runs every suite against it.
-#include "skb3/service/writer.hpp"
+// long-file: 282 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "skb3-value/service/document.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
@@ -25,6 +24,10 @@
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "skb3-writer/fn/buffer.hpp"
+#include "skb3-writer/fn/write.hpp"
+#include "skb3/schema/writer.hpp"
+#include "skb3_value.hpp"
 
 #include <array>
 #include <cstdint>
@@ -33,6 +36,8 @@
 #include <span>
 #include <string_view>
 #include <vector>
+
+namespace wire = serakki::skb3;
 
 using namespace neon;
 
@@ -59,155 +64,156 @@ struct AuthoredBoardCell {
 static serakki::skb3::Writer make_test_config(std::span<const AuthoredBoardCell> unopened_board = {},
                                   std::int64_t extra_group_uid = 82) {
     serakki::skb3::Writer w;
-    w.begin(serakki::skb3::message::Kind::value);
-    w.val_object(6);
-    w.val_key("counters");
-    w.val_array(1);
-    w.val_object(1);
-    w.val_field("uid", std::uint64_t{101});
+    wire::writer::begin(w, serakki::skb3::message::Kind::value);
+    wire::fixture::object(w, 6);
+    wire::writer::text(w, "counters");
+    wire::fixture::array(w, 1);
+    wire::fixture::object(w, 1);
+    wire::fixture::field(w, "uid", std::uint64_t{101});
 
-    w.val_key("groups");
-    w.val_array(65);
+    wire::writer::text(w, "groups");
+    wire::fixture::array(w, 65);
     const auto write_group = [&](std::uint64_t uid) {
-        w.val_object(1);
-        w.val_field("uid", uid);
+        wire::fixture::object(w, 1);
+        wire::fixture::field(w, "uid", uid);
     };
     /* The populated Groups straddle the 64-bit membership mask boundary. */
     for (std::uint64_t index = 0; index < 63; ++index) write_group(500 + index);
     write_group(81);
     write_group(82);
 
-    w.val_key("start");
-    w.val_object(3);
-    w.val_field("timeOfDayMs", std::uint64_t{43'200'000});
-    w.val_field("currentSpaceUid", std::uint64_t{10});
-    w.val_key("initialSpaceUids");
-    w.val_array(1);
-    w.val_int(10);
+    wire::writer::text(w, "start");
+    wire::fixture::object(w, 3);
+    wire::fixture::field(w, "timeOfDayMs", std::uint64_t{43'200'000});
+    wire::fixture::field(w, "currentSpaceUid", std::uint64_t{10});
+    wire::writer::text(w, "initialSpaceUids");
+    wire::fixture::array(w, 1);
+    wire::fixture::integer(w, 10);
 
-    w.val_key("items");
-    w.val_object(2);
-    w.val_key("1");
-    w.val_object(8);
-    w.val_field("uid", std::uint64_t{1});
-    w.val_field("ui", "production");
-    w.val_field("trigger", "open");
-    w.val_key("artwork");
-    w.val_object(1);
-    w.val_field("materialUid", std::uint64_t{50});
-    w.val_key("groups");
-    w.val_array(1);
-    w.val_int(81);
-    w.val_key("counters");
-    w.val_array(1);
-    w.val_object(4);
-    w.val_field("uid", std::uint64_t{101});
-    w.val_field("initial", 5);
-    w.val_field("min", 0);
-    w.val_field("max", 20);
-    w.val_key("interval");
-    w.val_array(1);
-    w.val_object(4);
-    w.val_field("uid", std::uint64_t{201});
-    w.val_field("intervalMs", std::uint64_t{300});
-    w.val_field("type", "sequence");
-    w.val_key("outcome");
-    w.val_array(1);
-    w.val_object(3);
-    w.val_field("type", "counter");
-    w.val_field("counterUid", std::uint64_t{101});
-    w.val_field("delta", 1);
+    wire::writer::text(w, "items");
+    wire::fixture::object(w, 2);
+    wire::writer::text(w, "1");
+    wire::fixture::object(w, 8);
+    wire::fixture::field(w, "uid", std::uint64_t{1});
+    wire::fixture::field(w, "ui", "production");
+    wire::fixture::field(w, "trigger", "open");
+    wire::writer::text(w, "artwork");
+    wire::fixture::object(w, 1);
+    wire::fixture::field(w, "materialUid", std::uint64_t{50});
+    wire::writer::text(w, "groups");
+    wire::fixture::array(w, 1);
+    wire::fixture::integer(w, 81);
+    wire::writer::text(w, "counters");
+    wire::fixture::array(w, 1);
+    wire::fixture::object(w, 4);
+    wire::fixture::field(w, "uid", std::uint64_t{101});
+    wire::fixture::field(w, "initial", 5);
+    wire::fixture::field(w, "min", 0);
+    wire::fixture::field(w, "max", 20);
+    wire::writer::text(w, "interval");
+    wire::fixture::array(w, 1);
+    wire::fixture::object(w, 4);
+    wire::fixture::field(w, "uid", std::uint64_t{201});
+    wire::fixture::field(w, "intervalMs", std::uint64_t{300});
+    wire::fixture::field(w, "type", "sequence");
+    wire::writer::text(w, "outcome");
+    wire::fixture::array(w, 1);
+    wire::fixture::object(w, 3);
+    wire::fixture::field(w, "type", "counter");
+    wire::fixture::field(w, "counterUid", std::uint64_t{101});
+    wire::fixture::field(w, "delta", 1);
 
-    w.val_key("production");
-    w.val_object(1);
-    w.val_key("lines");
-    w.val_array(1);
-    w.val_object(4);
-    w.val_field("uid", 301U);
-    w.val_field("runtimeMs", 52'200U);
-    w.val_key("input");
-    w.val_array(0);
-    w.val_key("outcome");
-    w.val_object(2);
-    w.val_field("type", "sequence");
-    w.val_key("outcome");
-    w.val_array(1);
-    w.val_object(3);
-    w.val_field("type", "counter");
-    w.val_field("counterUid", 101U);
-    w.val_field("delta", -4);
+    wire::writer::text(w, "production");
+    wire::fixture::object(w, 1);
+    wire::writer::text(w, "lines");
+    wire::fixture::array(w, 1);
+    wire::fixture::object(w, 4);
+    wire::fixture::field(w, "uid", 301U);
+    wire::fixture::field(w, "runtimeMs", 52'200U);
+    wire::writer::text(w, "input");
+    wire::fixture::array(w, 0);
+    wire::writer::text(w, "outcome");
+    wire::fixture::object(w, 2);
+    wire::fixture::field(w, "type", "sequence");
+    wire::writer::text(w, "outcome");
+    wire::fixture::array(w, 1);
+    wire::fixture::object(w, 3);
+    wire::fixture::field(w, "type", "counter");
+    wire::fixture::field(w, "counterUid", 101U);
+    wire::fixture::field(w, "delta", -4);
 
-    w.val_key("2");
-    w.val_object(6);
-    w.val_field("uid", 2U);
-    w.val_field("ui", "production");
-    w.val_field("trigger", "open");
-    w.val_key("artwork");
-    w.val_object(1);
-    w.val_field("materialUid", 50U);
-    w.val_key("groups");
-    w.val_array(2);
-    w.val_int(extra_group_uid);
-    w.val_int(81);
-    w.val_key("conditions");
-    w.val_array(1);
-    w.val_object(2);
-    w.val_field("uid", 401U);
-    w.val_key("root");
-    w.val_object(3);
-    w.val_field("type", "range");
-    w.val_field("max", 0U);
-    w.val_key("query");
-    w.val_object(2);
-    w.val_field("distance", "close");
-    w.val_key("selector");
-    w.val_object(2);
-    w.val_field("type", "item");
-    w.val_field("itemUid", 2U);
+    wire::writer::text(w, "2");
+    wire::fixture::object(w, 6);
+    wire::fixture::field(w, "uid", 2U);
+    wire::fixture::field(w, "ui", "production");
+    wire::fixture::field(w, "trigger", "open");
+    wire::writer::text(w, "artwork");
+    wire::fixture::object(w, 1);
+    wire::fixture::field(w, "materialUid", 50U);
+    wire::writer::text(w, "groups");
+    wire::fixture::array(w, 2);
+    wire::fixture::integer(w, extra_group_uid);
+    wire::fixture::integer(w, 81);
+    wire::writer::text(w, "conditions");
+    wire::fixture::array(w, 1);
+    wire::fixture::object(w, 2);
+    wire::fixture::field(w, "uid", 401U);
+    wire::writer::text(w, "root");
+    wire::fixture::object(w, 3);
+    wire::fixture::field(w, "type", "range");
+    wire::fixture::field(w, "max", 0U);
+    wire::writer::text(w, "query");
+    wire::fixture::object(w, 2);
+    wire::fixture::field(w, "distance", "close");
+    wire::writer::text(w, "selector");
+    wire::fixture::object(w, 2);
+    wire::fixture::field(w, "type", "item");
+    wire::fixture::field(w, "itemUid", 2U);
 
-    w.val_key("spaces");
-    w.val_array(2);
+    wire::writer::text(w, "spaces");
+    wire::fixture::array(w, 2);
     constexpr std::array home_board{AuthoredBoardCell{1, 0, 0}, AuthoredBoardCell{1, 1, 0}};
     for (std::uint64_t suid : {std::uint64_t{10}, std::uint64_t{11}}) {
-        w.val_object(6);
-        w.val_field("uid", suid);
-        w.val_field("width", suid == 11 ? 64U : 4U);
-        w.val_field("height", 4U);
-        w.val_key("mask");
+        wire::fixture::object(w, 6);
+        wire::fixture::field(w, "uid", suid);
+        wire::fixture::field(w, "width", suid == 11 ? 64U : 4U);
+        wire::fixture::field(w, "height", 4U);
+        wire::writer::text(w, "mask");
         if (suid == 11) {
-            w.val_array(1);
-            w.val_object(2);
-            w.val_field("x", 1U);
-            w.val_field("y", 1U);
+            wire::fixture::array(w, 1);
+            wire::fixture::object(w, 2);
+            wire::fixture::field(w, "x", 1U);
+            wire::fixture::field(w, "y", 1U);
         } else {
-            w.val_array(0);
+            wire::fixture::array(w, 0);
         }
-        w.val_key("board");
+        wire::writer::text(w, "board");
         const auto board = suid == 10 ? std::span<const AuthoredBoardCell>{home_board} : unopened_board;
-        w.val_array(board.size());
+        wire::fixture::array(w, board.size());
         for (const auto &cell : board) {
-            w.val_object(3);
-            w.val_field("x", cell.x);
-            w.val_field("y", cell.y);
-            w.val_field("itemUid", cell.item_uid);
+            wire::fixture::object(w, 3);
+            wire::fixture::field(w, "x", cell.x);
+            wire::fixture::field(w, "y", cell.y);
+            wire::fixture::field(w, "itemUid", cell.item_uid);
         }
-        w.val_field("atmosphereUid", std::uint64_t{30});
+        wire::fixture::field(w, "atmosphereUid", std::uint64_t{30});
     }
 
-    w.val_key("atmospheres");
-    w.val_array(1);
-    w.val_object(2);
-    w.val_field("uid", std::uint64_t{30});
-    w.val_key("lighting");
-    w.val_object(1);
-    w.val_key("phases");
-    w.val_array(0);
+    wire::writer::text(w, "atmospheres");
+    wire::fixture::array(w, 1);
+    wire::fixture::object(w, 2);
+    wire::fixture::field(w, "uid", std::uint64_t{30});
+    wire::writer::text(w, "lighting");
+    wire::fixture::object(w, 1);
+    wire::writer::text(w, "phases");
+    wire::fixture::array(w, 0);
     return w;
 }
 
 static Config compile_test_config(const serakki::skb3::Writer &w) {
     serakki::skb3::value::Document doc;
-    doc.parse_standalone(std::string_view(reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size()));
+    const auto bytes = wire::writer::bytes(w);
+    doc.parse_standalone(std::string_view(reinterpret_cast<const char *>(bytes.data()), bytes.size()));
     return Config::compile(doc.root());
 }
 
@@ -257,20 +263,20 @@ int main() {
     const std::array disabled_cell{AuthoredBoardCell{1, 1, 1}};
     const std::array outside_board{AuthoredBoardCell{1, 64, 0}};
     const std::array missing_item{AuthoredBoardCell{99, 0, 0}};
-    test_construct_rejects_invalid_config(make_test_config(duplicate_cell).bytes());
-    test_construct_rejects_invalid_config(make_test_config(disabled_cell).bytes());
-    test_construct_rejects_invalid_config(make_test_config(outside_board).bytes());
-    test_construct_rejects_invalid_config(make_test_config(missing_item).bytes());
-    test_construct_rejects_invalid_config(make_test_config({}, 999).bytes());
-    test_construct_rejects_invalid_config(make_test_config({}, 81).bytes());
+    test_construct_rejects_invalid_config(wire::writer::bytes(make_test_config(duplicate_cell)));
+    test_construct_rejects_invalid_config(wire::writer::bytes(make_test_config(disabled_cell)));
+    test_construct_rejects_invalid_config(wire::writer::bytes(make_test_config(outside_board)));
+    test_construct_rejects_invalid_config(wire::writer::bytes(make_test_config(missing_item)));
+    test_construct_rejects_invalid_config(wire::writer::bytes(make_test_config({}, 999)));
+    test_construct_rejects_invalid_config(wire::writer::bytes(make_test_config({}, 81)));
     const serakki::skb3::Writer config = make_test_config();
     const Config cfg = compile_test_config(config);
     test_world_transactions(cfg);
     test_world_savepoint_model(cfg);
     test_world_indexes(cfg);
     test_outcome_stops_when_inventory_origin_is_destroyed(cfg);
-    test_session_checkpoint_replay(config.bytes());
-    test_session_item_spawn_and_remove(config.bytes());
+    test_session_checkpoint_replay(wire::writer::bytes(config));
+    test_session_item_spawn_and_remove(wire::writer::bytes(config));
     std::printf("All engine native tests passed.\n");
     return 0;
 }

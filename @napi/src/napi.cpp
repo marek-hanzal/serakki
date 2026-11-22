@@ -1,12 +1,14 @@
-// long-file: 273 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
+// long-file: 276 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
-#include "skb3/service/writer.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include <node_api.h>
 
 #include "error/failure.hpp"
 #include "session/session.hpp"
 #include "skb3-failure/fn/write.hpp"
+#include "skb3-writer/fn/buffer.hpp"
+#include "skb3-writer/fn/write.hpp"
+#include "skb3/schema/writer.hpp"
 
 #include <array>
 #include <cstdint>
@@ -19,6 +21,8 @@
 #include <string_view>
 
 namespace {
+
+namespace wire = serakki::skb3;
 
 using neon::Failure;
 using neon::Session;
@@ -78,7 +82,7 @@ void throw_host(napi_env env, WireErrorCode code) noexcept {
 }
 
 napi_value copy_out(napi_env env, const serakki::skb3::Writer &w) {
-    const auto span = w.bytes();
+    const auto span = wire::writer::bytes(w);
     void *dst = nullptr;
     napi_value ab = nullptr, ta = nullptr;
     check_napi(env, napi_create_arraybuffer(env, span.size(), &dst, &ab));
@@ -96,7 +100,7 @@ napi_value guard_napi(napi_env env, Fn &&fn) noexcept {
     } catch (const Failure &failure) {
         try {
             serakki::skb3::Writer writer;
-            writer.begin(serakki::skb3::message::Kind::failure);
+            wire::writer::begin(writer, serakki::skb3::message::Kind::failure);
             serakki::skb3::failure::write(writer, failure);
             napi_value err = nullptr;
             check_napi(env, make_err(env, static_cast<std::uint32_t>(failure.wire_code()), false, &err));
@@ -229,7 +233,7 @@ napi_value NAPI_CDECL js_free(napi_env env, napi_callback_info info) noexcept {
         const Args args(env, info);
         auto &h = unwrap_holder(env, args.recv);
         h.session.reset();
-        h.writer.release();
+        h.writer = {};
         napi_value undef = nullptr;
         check_napi(env, napi_get_undefined(env, &undef));
         return undef;

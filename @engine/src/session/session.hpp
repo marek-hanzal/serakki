@@ -38,8 +38,8 @@ enum class Operation : std::uint32_t;
 }  // namespace serakki
 
 namespace serakki::skb3 {
-class Reader;
-class Writer;
+struct Reader;
+struct Writer;
 }
 
 namespace serakki::checkpoint {

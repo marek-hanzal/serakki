@@ -1,5 +1,4 @@
 #include "skb3-job-state/fn/write.hpp"
-#include "skb3/service/writer.hpp"
 
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -7,6 +6,7 @@
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
+#include "skb3-writer/fn/write.hpp"
 
 namespace serakki::skb3::job::state {
 
@@ -18,11 +18,11 @@ void write(
     std::uint64_t duration_ms,
     std::uint64_t remaining_ms
 ) {
-    writer.varint(job_id);
-    writer.varint(owner_item_id);
-    writer.varint(production_uid);
-    writer.varint(duration_ms);
-    writer.varint(remaining_ms);
+    writer::varint(writer, job_id);
+    writer::varint(writer, owner_item_id);
+    writer::varint(writer, production_uid);
+    writer::varint(writer, duration_ms);
+    writer::varint(writer, remaining_ms);
 }
 
 void write(Writer &writer, const serakki::runtime::Runtime &runtime, serakki::slot::Slot job_slot) {

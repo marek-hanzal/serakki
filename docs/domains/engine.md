@@ -9,7 +9,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | Owner | Responsibility |
 | --- | --- |
 | [Config](../../@engine/src/config/config.hpp) | Compiled definitions, dense references, Condition and Outcome programs, and deferred operand faults. |
-| [SKB3 Reader](../../@engine/src/skb3/service/reader.hpp) and [Writer](../../@engine/src/skb3/service/writer.hpp) | Canonical byte primitives. Compound layouts live with their `skb3-*` domains. |
+| [SKB3 Reader](../../@engine/src/skb3-reader/fn/read.hpp) and [Writer](../../@engine/src/skb3-writer/fn/write.hpp) | Byte primitives operate on borrowed input and reusable output data. Compound layouts live with their `skb3-*` domains. |
 | [Checkpoint reader](../../@engine/src/skb3-checkpoint/fn/read.hpp) | Decodes and validates saved state from SKB3. |
 | [Runtime restore](../../@engine/src/runtime/fn/restore.hpp) | Populates the live Runtime from validated state. |
 | [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |

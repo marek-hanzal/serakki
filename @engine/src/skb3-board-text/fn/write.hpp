@@ -3,7 +3,7 @@
 #include "identity/schema/identity.hpp"
 
 namespace serakki::skb3 {
-class Writer;
+struct Writer;
 }
 
 namespace serakki::runtime {

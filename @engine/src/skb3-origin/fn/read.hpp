@@ -3,7 +3,7 @@
 #include "skb3-origin/schema/kind.hpp"
 
 namespace serakki::skb3 {
-class Reader;
+struct Reader;
 }
 
 namespace serakki::skb3::origin {

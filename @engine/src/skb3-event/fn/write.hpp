@@ -3,7 +3,7 @@
 #include "record/schema/record.hpp"
 
 namespace serakki::skb3 {
-class Writer;
+struct Writer;
 }
 
 namespace serakki::record {

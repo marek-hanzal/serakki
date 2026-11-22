@@ -1,5 +1,4 @@
 #include "skb3-event/fn/write.hpp"
-#include "skb3/service/writer.hpp"
 
 #include "record/schema/record.hpp"
 #include "record/service/records.hpp"
@@ -7,6 +6,8 @@
 #include "skb3-event/schema/tag.hpp"
 #include "skb3-interaction/fn/write.hpp"
 #include "skb3-item-state/fn/write.hpp"
+#include "skb3-location/fn/write.hpp"
+#include "skb3-writer/fn/write.hpp"
 
 #include <cstdint>
 #include <stdexcept>
@@ -37,87 +38,87 @@ void write(Writer &writer, const serakki::record::Record &record, const serakki:
             } else if constexpr (std::is_same_v<RecordType, JobRecord>) {
                 switch (entry.kind) {
                 case JobRecord::Kind::started:
-                    writer.u8(static_cast<std::uint8_t>(Tag::job_started));
+                    writer::u8(writer, static_cast<std::uint8_t>(Tag::job_started));
                     break;
                 case JobRecord::Kind::completed:
-                    writer.u8(static_cast<std::uint8_t>(Tag::job_completed));
+                    writer::u8(writer, static_cast<std::uint8_t>(Tag::job_completed));
                     break;
                 case JobRecord::Kind::owner_removed:
                 case JobRecord::Kind::cancelled:
-                    writer.u8(static_cast<std::uint8_t>(Tag::job_aborted));
+                    writer::u8(writer, static_cast<std::uint8_t>(Tag::job_aborted));
                     break;
                 }
-                writer.varint(entry.space);
-                writer.varint(entry.job);
-                writer.varint(entry.owner);
-                writer.varint(entry.item_uid);
-                writer.varint(entry.recipe_uid);
+                writer::varint(writer, entry.space);
+                writer::varint(writer, entry.job);
+                writer::varint(writer, entry.owner);
+                writer::varint(writer, entry.item_uid);
+                writer::varint(writer, entry.recipe_uid);
                 if (entry.kind == JobRecord::Kind::owner_removed || entry.kind == JobRecord::Kind::cancelled)
-                    writer.u8(entry.kind == JobRecord::Kind::cancelled ? 1U : 0U);
+                    writer::u8(writer, entry.kind == JobRecord::Kind::cancelled ? 1U : 0U);
             } else if constexpr (std::is_same_v<RecordType, ResetRecord>) {
                 const auto tag = entry.initialization ? Tag::space_init : Tag::space_reset;
-                writer.u8(static_cast<std::uint8_t>(tag));
-                writer.varint(entry.space);
-                writer.varint(entry.space_uid);
+                writer::u8(writer, static_cast<std::uint8_t>(tag));
+                writer::varint(writer, entry.space);
+                writer::varint(writer, entry.space_uid);
             } else if constexpr (std::is_same_v<RecordType, MoveRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::item_moved));
-                writer.varint(entry.item);
-                writer.varint(entry.item_uid);
-                writer.write_loc(entry.previous);
-                writer.write_loc(entry.location);
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::item_moved));
+                writer::varint(writer, entry.item);
+                writer::varint(writer, entry.item_uid);
+                location::write(writer, entry.previous);
+                location::write(writer, entry.location);
             } else if constexpr (std::is_same_v<RecordType, PlaceRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::item_placed));
-                writer.varint(entry.item);
-                writer.varint(entry.item_uid);
-                writer.write_loc(entry.previous);
-                writer.write_loc(entry.location);
-                writer.varint(entry.origin);
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::item_placed));
+                writer::varint(writer, entry.item);
+                writer::varint(writer, entry.item_uid);
+                location::write(writer, entry.previous);
+                location::write(writer, entry.location);
+                writer::varint(writer, entry.origin);
             } else if constexpr (std::is_same_v<RecordType, SwapRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::item_swapped));
-                writer.varint(entry.source);
-                writer.varint(entry.source_uid);
-                writer.varint(entry.target);
-                writer.varint(entry.target_uid);
-                writer.write_loc(entry.source_loc);
-                writer.write_loc(entry.target_loc);
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::item_swapped));
+                writer::varint(writer, entry.source);
+                writer::varint(writer, entry.source_uid);
+                writer::varint(writer, entry.target);
+                writer::varint(writer, entry.target_uid);
+                location::write(writer, entry.source_loc);
+                location::write(writer, entry.target_loc);
             } else if constexpr (std::is_same_v<RecordType, InteractionRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::item_interacted));
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::item_interacted));
                 serakki::skb3::interaction::write(writer, entry);
             } else if constexpr (std::is_same_v<RecordType, DisappearRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::item_disappeared));
-                writer.varint(entry.location.space);
-                writer.varint(entry.item);
-                writer.varint(entry.item_uid);
-                writer.write_loc(entry.location);
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::item_disappeared));
+                writer::varint(writer, entry.location.space);
+                writer::varint(writer, entry.item);
+                writer::varint(writer, entry.item_uid);
+                location::write(writer, entry.location);
             } else if constexpr (std::is_same_v<RecordType, CounterChangeRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::counter_changed));
-                writer.varint(entry.item);
-                writer.varint(entry.item_uid);
-                writer.varint(entry.counter_uid);
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::counter_changed));
+                writer::varint(writer, entry.item);
+                writer::varint(writer, entry.item_uid);
+                writer::varint(writer, entry.counter_uid);
                 serakki::skb3::counter::write(writer, entry.previous);
                 serakki::skb3::counter::write(writer, entry.state);
             } else if constexpr (std::is_same_v<RecordType, RemoveRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::item_removed));
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::item_removed));
                 serakki::skb3::item::state::write(writer, records.capture(entry.capture));
             } else if constexpr (std::is_same_v<RecordType, SpawnRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::item_spawned));
-                writer.varint(entry.item);
-                writer.varint(entry.item_uid);
-                writer.varint(entry.origin);
-                writer.write_loc(entry.location);
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::item_spawned));
+                writer::varint(writer, entry.item);
+                writer::varint(writer, entry.item_uid);
+                writer::varint(writer, entry.origin);
+                location::write(writer, entry.location);
             } else if constexpr (std::is_same_v<RecordType, ConsumeRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::item_consumed));
-                writer.varint(entry.space);
-                writer.varint(entry.source);
-                writer.varint(entry.consumer);
-                writer.varint(entry.item_uid);
-                writer.write_loc(entry.location);
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::item_consumed));
+                writer::varint(writer, entry.space);
+                writer::varint(writer, entry.source);
+                writer::varint(writer, entry.consumer);
+                writer::varint(writer, entry.item_uid);
+                location::write(writer, entry.location);
             } else if constexpr (std::is_same_v<RecordType, NavigationRecord>) {
-                writer.u8(static_cast<std::uint8_t>(Tag::current_space_changed));
-                writer.varint(entry.previous);
-                writer.varint(entry.current);
-                writer.bool_val(entry.destroyed_def != 0);
-                if (entry.destroyed_def != 0) writer.varint(entry.destroyed_def);
+                writer::u8(writer, static_cast<std::uint8_t>(Tag::current_space_changed));
+                writer::varint(writer, entry.previous);
+                writer::varint(writer, entry.current);
+                writer::boolean(writer, entry.destroyed_def != 0);
+                if (entry.destroyed_def != 0) writer::varint(writer, entry.destroyed_def);
             }
         },
         record

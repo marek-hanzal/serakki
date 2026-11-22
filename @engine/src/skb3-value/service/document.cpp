@@ -2,11 +2,13 @@
 
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
-#include "skb3/service/reader.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-value/schema/member.hpp"
 #include "skb3-value/schema/node.hpp"
 #include "skb3-value/schema/tag.hpp"
+#include "skb3-reader/fn/cursor.hpp"
+#include "skb3-reader/fn/read.hpp"
+#include "skb3/schema/reader.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -25,14 +27,14 @@ namespace {
 }
 
 void Document::parse_standalone(std::string_view bytes) {
-    Reader reader(bytes);
-    reader.read_header(message::Kind::value);
+    auto reader = reader::open(bytes);
+    reader::header(reader, message::Kind::value);
     parse_value(reader);
-    reader.require_complete();
+    reader::require_complete(reader);
 }
 
 void Document::parse_value(Reader &reader) {
-    raw_base_ = reinterpret_cast<const char *>(reader.base());
+    raw_base_ = reinterpret_cast<const char *>(reader.start);
     nodes_.clear();
     array_items_.clear();
     object_members_.clear();
@@ -47,8 +49,8 @@ void Document::parse_value(Reader &reader) {
     auto read_node = [&]() -> std::uint32_t {
         const auto idx = static_cast<std::uint32_t>(nodes_.size());
         nodes_.push_back({});
-        const std::uint8_t tag = reader.u8();
-        if (reader.failed()) bad_msg("Truncated SKB3 value tag.");
+        const std::uint8_t tag = reader::u8(reader);
+        if (reader.failed) bad_msg("Truncated SKB3 value tag.");
         auto &node = nodes_[idx];
         switch (static_cast<Tag>(tag)) {
         case Tag::null_v:
@@ -63,21 +65,21 @@ void Document::parse_value(Reader &reader) {
         case Tag::integer_v: {
             constexpr auto max = static_cast<std::int64_t>(neon::kMaxSafeInt);
             node.tag = Tag::integer_v;
-            node.integer = reader.zigzag();
-            if (reader.failed() || node.integer < -max || node.integer > max) bad_msg("Invalid SKB3 integer.");
+            node.integer = reader::zigzag(reader);
+            if (reader.failed || node.integer < -max || node.integer > max) bad_msg("Invalid SKB3 integer.");
             break;
         }
         case Tag::string_v: {
-            const std::string_view sv = reader.text();
-            if (reader.failed()) bad_msg("Invalid SKB3 string.");
+            const std::string_view sv = reader::text(reader);
+            if (reader.failed) bad_msg("Invalid SKB3 string.");
             node.tag = Tag::string_v;
             node.offset = static_cast<std::uint32_t>(sv.data() - raw_base_);
             node.length = static_cast<std::uint32_t>(sv.size());
             break;
         }
         case Tag::array_v: {
-            const std::size_t cnt = reader.count(1);
-            if (reader.failed() || cnt > std::numeric_limits<std::uint32_t>::max()) bad_msg("Invalid SKB3 array count.");
+            const std::size_t cnt = reader::count(reader, 1);
+            if (reader.failed || cnt > std::numeric_limits<std::uint32_t>::max()) bad_msg("Invalid SKB3 array count.");
             const auto cnt32 = static_cast<std::uint32_t>(cnt);
             node.tag = Tag::array_v;
             node.offset = static_cast<std::uint32_t>(array_items_.size());
@@ -87,8 +89,8 @@ void Document::parse_value(Reader &reader) {
             break;
         }
         case Tag::object_v: {
-            const std::size_t cnt = reader.count(2);
-            if (reader.failed() || cnt > std::numeric_limits<std::uint32_t>::max()) bad_msg("Invalid SKB3 object count.");
+            const std::size_t cnt = reader::count(reader, 2);
+            if (reader.failed || cnt > std::numeric_limits<std::uint32_t>::max()) bad_msg("Invalid SKB3 object count.");
             const auto cnt32 = static_cast<std::uint32_t>(cnt);
             node.tag = Tag::object_v;
             node.offset = static_cast<std::uint32_t>(object_members_.size());
@@ -114,8 +116,8 @@ void Document::parse_value(Reader &reader) {
         const std::uint32_t slot = top.storage_pos++;
         --top.remaining;
         if (is_obj) {
-            const std::string_view key = reader.text();
-            if (reader.failed()) bad_msg("Invalid SKB3 object key.");
+            const std::string_view key = reader::text(reader);
+            if (reader.failed) bad_msg("Invalid SKB3 object key.");
             const auto k_off = static_cast<std::uint32_t>(key.data() - raw_base_);
             const auto k_len = static_cast<std::uint32_t>(key.size());
             const std::uint32_t child = read_node();

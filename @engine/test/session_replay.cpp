@@ -1,6 +1,4 @@
-// long-file: 366 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
-#include "skb3/service/reader.hpp"
-#include "skb3/service/writer.hpp"
+// long-file: 373 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-query/schema/operation.hpp"
@@ -12,6 +10,13 @@
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "location/schema/location.hpp"
+#include "skb3-location/fn/read.hpp"
+#include "skb3-reader/fn/cursor.hpp"
+#include "skb3-reader/fn/read.hpp"
+#include "skb3-writer/fn/buffer.hpp"
+#include "skb3-writer/fn/write.hpp"
+#include "skb3/schema/reader.hpp"
+#include "skb3/schema/writer.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -23,17 +28,19 @@
 #include <string>
 #include <utility>
 
+namespace wire = serakki::skb3;
+
 using namespace neon;
 using serakki::identity::Identity;
 using serakki::uid::Uid;
 
 static std::string_view as_wire_string(const serakki::skb3::Writer &w) {
-    return {reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size()};
+    return {reinterpret_cast<const char *>(wire::writer::bytes(w).data()), wire::writer::bytes(w).size()};
 }
 
 static void write_body(serakki::skb3::Writer &w, std::span<const std::uint8_t> bytes) {
     constexpr std::size_t header_size = 5;
-    for (const auto byte : bytes.subspan(header_size)) w.u8(byte);
+    for (const auto byte : bytes.subspan(header_size)) wire::writer::u8(w, byte);
 }
 
 static std::unique_ptr<Session> make_session(
@@ -41,15 +48,15 @@ static std::unique_ptr<Session> make_session(
     std::span<const std::uint8_t> checkpoint = {}
 ) {
     serakki::skb3::Writer w;
-    w.begin(serakki::skb3::message::Kind::construct);
+    wire::writer::begin(w, serakki::skb3::message::Kind::construct);
     write_body(w, config);
-    w.bool_val(false); // simpleMode
+    wire::writer::boolean(w, false); // simpleMode
     if (checkpoint.empty()) {
-        w.u8(0); // new
-        for (std::uint32_t word = 1; word <= 4; ++word) w.varint(word);
+        wire::writer::u8(w, 0); // new
+        for (std::uint32_t word = 1; word <= 4; ++word) wire::writer::varint(w, word);
     } else {
-        w.u8(1); // restore (positional Checkpoint)
-        for (const auto byte : checkpoint) w.u8(byte);
+        wire::writer::u8(w, 1); // restore (positional Checkpoint)
+        for (const auto byte : checkpoint) wire::writer::u8(w, byte);
     }
     return Session::create(as_wire_string(w));
 }
@@ -66,8 +73,8 @@ void test_construct_rejects_invalid_config(std::span<const std::uint8_t> config)
 
 static serakki::skb3::Writer command(Session &session, serakki::skb3::command::Operation op, const auto &write_payload) {
     serakki::skb3::Writer w;
-    w.begin(serakki::skb3::message::Kind::command);
-    w.varint(static_cast<std::uint64_t>(op));
+    wire::writer::begin(w, serakki::skb3::message::Kind::command);
+    wire::writer::varint(w, static_cast<std::uint64_t>(op));
     write_payload(w);
     session.execute_command(as_wire_string(w));
     serakki::skb3::Writer reply;
@@ -77,8 +84,8 @@ static serakki::skb3::Writer command(Session &session, serakki::skb3::command::O
 
 static serakki::skb3::Writer checkpoint(Session &session) {
     serakki::skb3::Writer q;
-    q.begin(serakki::skb3::message::Kind::query);
-    q.varint(static_cast<std::uint64_t>(serakki::skb3::query::Operation::checkpoint_save));
+    wire::writer::begin(q, serakki::skb3::message::Kind::query);
+    wire::writer::varint(q, static_cast<std::uint64_t>(serakki::skb3::query::Operation::checkpoint_save));
     serakki::skb3::Writer reply;
     session.handle_query(as_wire_string(q), reply);
     return reply;
@@ -86,14 +93,14 @@ static serakki::skb3::Writer checkpoint(Session &session) {
 
 /** Positions a reader at the Checkpoint body of a `checkpoint.save` query reply. */
 static serakki::skb3::Reader read_checkpoint(const serakki::skb3::Writer &reply) {
-    serakki::skb3::Reader r(reply.bytes());
-    r.read_header(serakki::skb3::message::Kind::query);
-    NEON_CHECK(r.varint() == static_cast<std::uint64_t>(serakki::skb3::query::Operation::checkpoint_save));
+    auto r = wire::reader::open(wire::writer::bytes(reply));
+    wire::reader::header(r, serakki::skb3::message::Kind::query);
+    NEON_CHECK(wire::reader::varint(r) == static_cast<std::uint64_t>(serakki::skb3::query::Operation::checkpoint_save));
     return r;
 }
 
 static std::span<const std::uint8_t> checkpoint_body(const serakki::skb3::Writer &reply) {
-    return reply.bytes().last(read_checkpoint(reply).remaining());
+    return wire::writer::bytes(reply).last(wire::reader::remaining(read_checkpoint(reply)));
 }
 
 struct DecodedCheckpoint {
@@ -113,83 +120,83 @@ struct DecodedCheckpoint {
 
 static DecodedCheckpoint decode_checkpoint(const serakki::skb3::Writer &reply) {
     serakki::skb3::Reader r = read_checkpoint(reply);
-    (void)r.safe_int(false); // seq
-    (void)r.safe_int(false); // cursor
-    for (int i = 0; i < 4; ++i) (void)r.safe_int(false); // random
-    const std::uint8_t flags = r.flags(0x07U);
-    (void)r.safe_int(false); // timeOfDayMs
-    (void)r.safe_int(false); // currentSpace
-    if (flags & 1U) (void)r.safe_int(true);
-    if (flags & 2U) (void)r.uid();
-    const std::size_t sp_n = r.count(4);
+    (void)wire::reader::safe_int(r, false); // seq
+    (void)wire::reader::safe_int(r, false); // cursor
+    for (int i = 0; i < 4; ++i) (void)wire::reader::safe_int(r, false); // random
+    const std::uint8_t flags = wire::reader::flags(r, 0x07U);
+    (void)wire::reader::safe_int(r, false); // timeOfDayMs
+    (void)wire::reader::safe_int(r, false); // currentSpace
+    if (flags & 1U) (void)wire::reader::safe_int(r, true);
+    if (flags & 2U) (void)wire::reader::uid(r);
+    const std::size_t sp_n = wire::reader::count(r, 4);
     for (std::size_t i = 0; i < sp_n; ++i) {
-        (void)r.safe_int(true);
-        (void)r.safe_int(false);
-        (void)r.uid();
-        (void)r.uid();
+        (void)wire::reader::safe_int(r, true);
+        (void)wire::reader::safe_int(r, false);
+        (void)wire::reader::uid(r);
+        (void)wire::reader::uid(r);
     }
     DecodedCheckpoint out;
-    const std::size_t it_n = r.count(7);
+    const std::size_t it_n = wire::reader::count(r, 7);
     for (std::size_t i = 0; i < it_n; ++i) {
         DecodedCheckpoint::Item it{};
-        it.id = r.safe_int(true);
-        (void)r.safe_int(true); // rev
-        const std::uint8_t ifl = r.flags(7U);
-        if (ifl & 1U) (void)r.safe_int(true);
-        (void)r.uid();
-        (void)r.read_loc();
+        it.id = wire::reader::safe_int(r, true);
+        (void)wire::reader::safe_int(r, true); // rev
+        const std::uint8_t ifl = wire::reader::flags(r, 7U);
+        if (ifl & 1U) (void)wire::reader::safe_int(r, true);
+        (void)wire::reader::uid(r);
+        (void)wire::location::read(r);
         if (ifl & 2U) {
-            const std::size_t cn = r.count(3);
+            const std::size_t cn = wire::reader::count(r, 3);
             for (std::size_t j = 0; j < cn; ++j) {
-                const Uid cuid = r.uid();
-                const std::uint8_t cfl = r.flags(3U);
-                const auto val = r.zigzag();
-                if (cfl & 1U) (void)r.zigzag();
-                if (cfl & 2U) (void)r.zigzag();
+                const Uid cuid = wire::reader::uid(r);
+                const std::uint8_t cfl = wire::reader::flags(r, 3U);
+                const auto val = wire::reader::zigzag(r);
+                if (cfl & 1U) (void)wire::reader::zigzag(r);
+                if (cfl & 2U) (void)wire::reader::zigzag(r);
                 it.counters.emplace_back(cuid, val);
             }
         }
         if (ifl & 4U) {
-            const std::size_t sn = r.count(2);
+            const std::size_t sn = wire::reader::count(r, 2);
             for (std::size_t j = 0; j < sn; ++j) {
-                const Uid suid = r.uid();
-                const std::uint64_t rem = r.safe_int(false);
+                const Uid suid = wire::reader::uid(r);
+                const std::uint64_t rem = wire::reader::safe_int(r, false);
                 it.schedule.emplace_back(suid, rem);
             }
         }
         out.items.push_back(std::move(it));
     }
-    const std::size_t jb_n = r.count(5);
+    const std::size_t jb_n = wire::reader::count(r, 5);
     for (std::size_t i = 0; i < jb_n; ++i) {
-        const Identity jid = r.safe_int(true);
-        (void)r.safe_int(true);
-        const Uid recipe = r.uid();
-        (void)r.safe_int(false);
-        const std::uint64_t rem = r.safe_int(false);
+        const Identity jid = wire::reader::safe_int(r, true);
+        (void)wire::reader::safe_int(r, true);
+        const Uid recipe = wire::reader::uid(r);
+        (void)wire::reader::safe_int(r, false);
+        const std::uint64_t rem = wire::reader::safe_int(r, false);
         out.jobs.push_back({jid, recipe, rem});
     }
     if (flags & 4U) {
-        const std::size_t an = r.count(3);
+        const std::size_t an = wire::reader::count(r, 3);
         for (std::size_t i = 0; i < an; ++i) {
-            (void)r.safe_int(true);
-            (void)r.uid();
-            if (r.read_bool()) {
-                (void)r.uid();
-                (void)r.safe_int(false);
-                (void)r.safe_int(false);
+            (void)wire::reader::safe_int(r, true);
+            (void)wire::reader::uid(r);
+            if (wire::reader::boolean(r)) {
+                (void)wire::reader::uid(r);
+                (void)wire::reader::safe_int(r, false);
+                (void)wire::reader::safe_int(r, false);
             }
         }
     }
-    r.require_complete();
+    wire::reader::require_complete(r);
     return out;
 }
 
 static void advance_both(Session &left, Session &right, std::uint64_t steps) {
-    const auto payload = [steps](serakki::skb3::Writer &w) { w.varint(steps); };
+    const auto payload = [steps](serakki::skb3::Writer &w) { wire::writer::varint(w, steps); };
     const auto a = command(left, serakki::skb3::command::Operation::simulation_advance, payload);
     const auto b = command(right, serakki::skb3::command::Operation::simulation_advance, payload);
-    NEON_CHECK(std::ranges::equal(a.bytes(), b.bytes()));
-    NEON_CHECK(std::ranges::equal(checkpoint(left).bytes(), checkpoint(right).bytes()));
+    NEON_CHECK(std::ranges::equal(wire::writer::bytes(a), wire::writer::bytes(b)));
+    NEON_CHECK(std::ranges::equal(wire::writer::bytes(checkpoint(left)), wire::writer::bytes(checkpoint(right))));
 }
 
 void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
@@ -198,20 +205,20 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     const auto empty_payload = [](serakki::skb3::Writer &) {};
     const auto started = command(*uninterrupted, serakki::skb3::command::Operation::game_start, empty_payload);
     const auto other_start = command(*sibling, serakki::skb3::command::Operation::game_start, empty_payload);
-    NEON_CHECK(std::ranges::equal(started.bytes(), other_start.bytes()));
+    NEON_CHECK(std::ranges::equal(wire::writer::bytes(started), wire::writer::bytes(other_start)));
 
     const auto initial_bytes = checkpoint(*uninterrupted);
     const auto initial = decode_checkpoint(initial_bytes);
     NEON_CHECK(initial.items.size() == 2);
     const Identity owner = initial.items[0].id;
     const auto start_job = [owner](serakki::skb3::Writer &w) {
-        w.u8(0); // origin: tool
-        w.varint(owner);
-        w.varint(301U);
+        wire::writer::u8(w, 0); // origin: tool
+        wire::writer::varint(w, owner);
+        wire::writer::varint(w, 301U);
     };
     const auto paid = command(*uninterrupted, serakki::skb3::command::Operation::production_start, start_job);
     const auto other_paid = command(*sibling, serakki::skb3::command::Operation::production_start, start_job);
-    NEON_CHECK(std::ranges::equal(paid.bytes(), other_paid.bytes()));
+    NEON_CHECK(std::ranges::equal(wire::writer::bytes(paid), wire::writer::bytes(other_paid)));
     advance_both(*uninterrupted, *sibling, 7);
 
     const auto saved = checkpoint(*uninterrupted);
@@ -223,7 +230,7 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
                saved_checkpoint.items[0].schedule[0].second == 200);
 
     auto restored = make_session(config, checkpoint_body(saved));
-    NEON_CHECK(std::ranges::equal(saved.bytes(), checkpoint(*restored).bytes()));
+    NEON_CHECK(std::ranges::equal(wire::writer::bytes(saved), wire::writer::bytes(checkpoint(*restored))));
     advance_both(*uninterrupted, *restored, 1);
     advance_both(*uninterrupted, *restored, remaining_ms / kStepMs - 2);
     const auto before_due = decode_checkpoint(checkpoint(*restored));
@@ -239,36 +246,36 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
 
     serakki::skb3::Writer inspection;
     restored->inspect(inspection);
-    serakki::skb3::Reader ir(inspection.bytes());
-    ir.read_header(serakki::skb3::message::Kind::inspection);
-    NEON_CHECK(ir.text() == "engine");
-    NEON_CHECK(ir.read_bool() == true);
-    NEON_CHECK(ir.read_bool() == false);
-    ir.require_complete();
+    auto ir = wire::reader::open(wire::writer::bytes(inspection));
+    wire::reader::header(ir, serakki::skb3::message::Kind::inspection);
+    NEON_CHECK(wire::reader::text(ir) == "engine");
+    NEON_CHECK(wire::reader::boolean(ir) == true);
+    NEON_CHECK(wire::reader::boolean(ir) == false);
+    wire::reader::require_complete(ir);
 }
 
 /** Positions a reader after the transaction header of a command reply, at its events. */
 static serakki::skb3::Reader read_command_reply(const serakki::skb3::Writer &reply, serakki::skb3::command::Operation op) {
-    serakki::skb3::Reader r(reply.bytes());
-    r.read_header(serakki::skb3::message::Kind::command);
-    NEON_CHECK(r.varint() == static_cast<std::uint64_t>(op));
-    (void)r.safe_int(false); // sequence
-    (void)r.safe_int(false); // identityCursor
+    auto r = wire::reader::open(wire::writer::bytes(reply));
+    wire::reader::header(r, serakki::skb3::message::Kind::command);
+    NEON_CHECK(wire::reader::varint(r) == static_cast<std::uint64_t>(op));
+    (void)wire::reader::safe_int(r, false); // sequence
+    (void)wire::reader::safe_int(r, false); // identityCursor
     return r;
 }
 
 static WireErrorCode command_failure(const serakki::skb3::Writer &reply, serakki::skb3::command::Operation op) {
     serakki::skb3::Reader r = read_command_reply(reply, op);
-    NEON_CHECK(r.count(1) == 0);
-    NEON_CHECK(r.u8() == 1U);
-    (void)r.u8(); // failure kind
-    return static_cast<WireErrorCode>(r.varint());
+    NEON_CHECK(wire::reader::count(r, 1) == 0);
+    NEON_CHECK(wire::reader::u8(r) == 1U);
+    (void)wire::reader::u8(r); // failure kind
+    return static_cast<WireErrorCode>(wire::reader::varint(r));
 }
 
 static void write_location(serakki::skb3::Writer &w, Identity space, std::uint64_t x, std::uint64_t y) {
-    w.varint(space);
-    w.varint(x);
-    w.varint(y);
+    wire::writer::varint(w, space);
+    wire::writer::varint(w, x);
+    wire::writer::varint(w, y);
 }
 
 /**
@@ -281,66 +288,66 @@ void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config) {
     constexpr Identity home_item = 3;
     constexpr Identity other_item = 4;
     serakki::skb3::Writer saved;
-    saved.varint(0); // sequence
-    saved.varint(other_item + 2); // identityCursor after both revisions
-    for (std::uint32_t word = 1; word <= 4; ++word) saved.varint(word);
-    saved.u8(0); /* State flags. */
-    saved.varint(43'200'000);
-    saved.varint(home);
-    saved.varint(2);
+    wire::writer::varint(saved, 0); // sequence
+    wire::writer::varint(saved, other_item + 2); // identityCursor after both revisions
+    for (std::uint32_t word = 1; word <= 4; ++word) wire::writer::varint(saved, word);
+    wire::writer::u8(saved, 0); /* State flags. */
+    wire::writer::varint(saved, 43'200'000);
+    wire::writer::varint(saved, home);
+    wire::writer::varint(saved, 2);
     for (const auto [space, uid] : {std::pair{home, 10U}, std::pair{other, 11U}}) {
-        saved.varint(space);
-        saved.varint(0);
-        saved.varint(uid);
-        saved.varint(uid);
+        wire::writer::varint(saved, space);
+        wire::writer::varint(saved, 0);
+        wire::writer::varint(saved, uid);
+        wire::writer::varint(saved, uid);
     }
-    saved.varint(2);
+    wire::writer::varint(saved, 2);
     for (const auto [item, space] : {std::pair{home_item, home}, std::pair{other_item, other}}) {
-        saved.varint(item);
-        saved.varint(item + 2); // revision
-        saved.u8(0);
-        saved.varint(2); // itemUid
+        wire::writer::varint(saved, item);
+        wire::writer::varint(saved, item + 2); // revision
+        wire::writer::u8(saved, 0);
+        wire::writer::varint(saved, 2); // itemUid
         write_location(saved, space, 0, 0);
     }
-    saved.varint(0); // jobs
-    auto session = make_session(config, saved.bytes());
+    wire::writer::varint(saved, 0); // jobs
+    auto session = make_session(config, wire::writer::bytes(saved));
 
     const auto spawned = command(*session, serakki::skb3::command::Operation::item_spawn, [](serakki::skb3::Writer &w) {
-        w.varint(2);
-        w.bool_val(false);
+        wire::writer::varint(w, 2);
+        wire::writer::boolean(w, false);
     });
     serakki::skb3::Reader sr = read_command_reply(spawned, serakki::skb3::command::Operation::item_spawn);
-    NEON_CHECK(sr.count(1) == 1);
-    NEON_CHECK(sr.u8() == 11U); // item:spawned
-    const Identity spawned_id = sr.safe_int(true);
+    NEON_CHECK(wire::reader::count(sr, 1) == 1);
+    NEON_CHECK(wire::reader::u8(sr) == 11U); // item:spawned
+    const Identity spawned_id = wire::reader::safe_int(sr, true);
     NEON_CHECK(spawned_id > other_item + 2);
-    NEON_CHECK(sr.uid() == 2U);
-    NEON_CHECK(sr.safe_int(false) == 0U); // originItemId
-    const auto spawned_at = sr.read_loc();
-    NEON_CHECK(sr.u8() == 0U);
-    NEON_CHECK(sr.safe_int(true) == spawned_id);
-    const Identity spawned_revision = sr.safe_int(true);
-    NEON_CHECK(sr.flags(7U) == 0U);
-    NEON_CHECK(sr.uid() == 2U);
-    NEON_CHECK(sr.read_loc() == spawned_at);
-    sr.require_complete();
+    NEON_CHECK(wire::reader::uid(sr) == 2U);
+    NEON_CHECK(wire::reader::safe_int(sr, false) == 0U); // originItemId
+    const auto spawned_at = wire::location::read(sr);
+    NEON_CHECK(wire::reader::u8(sr) == 0U);
+    NEON_CHECK(wire::reader::safe_int(sr, true) == spawned_id);
+    const Identity spawned_revision = wire::reader::safe_int(sr, true);
+    NEON_CHECK(wire::reader::flags(sr, 7U) == 0U);
+    NEON_CHECK(wire::reader::uid(sr) == 2U);
+    NEON_CHECK(wire::location::read(sr) == spawned_at);
+    wire::reader::require_complete(sr);
     NEON_CHECK(spawned_at.space == home && spawned_at != (serakki::board::location::Location{{0, 0}, home}));
 
     const auto remove_exact = [](Identity item, Identity revision) {
         return [=](serakki::skb3::Writer &w) {
-            w.u8(0); // origin: tool
-            w.u8(1); // exact
-            w.varint(item);
-            w.varint(revision);
+            wire::writer::u8(w, 0); // origin: tool
+            wire::writer::u8(w, 1); // exact
+            wire::writer::varint(w, item);
+            wire::writer::varint(w, revision);
         };
     };
     const auto remove_semantic = [](std::uint8_t origin, Identity item, Identity space) {
         return [=](serakki::skb3::Writer &w) {
-            w.u8(origin);
-            if (origin == 2U) w.varint(0); // boardEpoch
-            w.u8(0); // semantic
-            w.varint(item);
-            w.varint(2);
+            wire::writer::u8(w, origin);
+            if (origin == 2U) wire::writer::varint(w, 0); // boardEpoch
+            wire::writer::u8(w, 0); // semantic
+            wire::writer::varint(w, item);
+            wire::writer::varint(w, 2);
             write_location(w, space, 0, 0);
         };
     };

@@ -1,5 +1,5 @@
 #include "skb3-checkpoint/fn/read.hpp"
-#include "skb3/service/reader.hpp"
+
 #include "checkpoint/schema/checkpoint.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
@@ -10,6 +10,8 @@
 #include "runtime-state/schema/state.hpp"
 #include "skb3-state/fn/read.hpp"
 #include "space-state/schema/space_state.hpp"
+#include "skb3-reader/fn/cursor.hpp"
+#include "skb3-reader/fn/read.hpp"
 
 #include <cstdint>
 #include <limits>
@@ -25,12 +27,12 @@ serakki::checkpoint::Checkpoint read(Reader &reader, const neon::Config &config)
     using serakki::identity::Identity;
     using serakki::random::RandomService;
 
-    const auto sequence = reader.safe_int(false);
-    const auto identity_cursor = reader.safe_int(false);
+    const auto sequence = reader::safe_int(reader, false);
+    const auto identity_cursor = reader::safe_int(reader, false);
     RandomService::Words random_words{};
     bool random_word_out_of_range = false;
     for (std::uint32_t word_index = 0; word_index < 4; ++word_index) {
-        const auto encoded_word = reader.safe_int(false);
+        const auto encoded_word = reader::safe_int(reader, false);
         if (encoded_word > std::numeric_limits<RandomService::Word>::max()) random_word_out_of_range = true;
         random_words[word_index] = static_cast<RandomService::Word>(encoded_word);
     }
@@ -38,7 +40,7 @@ serakki::checkpoint::Checkpoint read(Reader &reader, const neon::Config &config)
     bool has_invalid_numeric_value =
         random_word_out_of_range || ((random_words[0] | random_words[1] | random_words[2] | random_words[3]) == 0);
     auto runtime_state = state::read(reader, has_invalid_numeric_value);
-    reader.require_complete();
+    reader::require_complete(reader);
     if (has_invalid_numeric_value) {
         throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
     }

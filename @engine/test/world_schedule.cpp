@@ -1,4 +1,3 @@
-#include "skb3/service/writer.hpp"
 #include "skb3-value/service/document.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
@@ -16,12 +15,18 @@
 #include "item-runtime/schema/deadlines.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "skb3-writer/fn/buffer.hpp"
+#include "skb3-writer/fn/write.hpp"
+#include "skb3/schema/writer.hpp"
+#include "skb3_value.hpp"
 
 #include <cstdint>
 #include <span>
 #include <string_view>
 #include <utility>
 #include <vector>
+
+namespace wire = serakki::skb3;
 
 using namespace neon;
 
@@ -31,48 +36,48 @@ using serakki::item::handle::ItemHandle;
 
 static Config make_schedule_config() {
     serakki::skb3::Writer writer;
-    writer.begin(serakki::skb3::message::Kind::value);
-    writer.val_object(3);
+    wire::writer::begin(writer, serakki::skb3::message::Kind::value);
+    wire::fixture::object(writer, 3);
 
-    writer.val_key("items");
-    writer.val_object(1);
-    writer.val_key("1");
-    writer.val_object(5);
-    writer.val_field("uid", 1U);
-    writer.val_field("ui", "detail");
-    writer.val_field("trigger", "open");
-    writer.val_key("artwork");
-    writer.val_object(1);
-    writer.val_field("materialUid", 50U);
-    writer.val_key("interval");
-    writer.val_array(2);
+    wire::writer::text(writer, "items");
+    wire::fixture::object(writer, 1);
+    wire::writer::text(writer, "1");
+    wire::fixture::object(writer, 5);
+    wire::fixture::field(writer, "uid", 1U);
+    wire::fixture::field(writer, "ui", "detail");
+    wire::fixture::field(writer, "trigger", "open");
+    wire::writer::text(writer, "artwork");
+    wire::fixture::object(writer, 1);
+    wire::fixture::field(writer, "materialUid", 50U);
+    wire::writer::text(writer, "interval");
+    wire::fixture::array(writer, 2);
     const auto write_interval = [&](std::uint32_t uid, std::uint64_t period) {
-        writer.val_object(4);
-        writer.val_field("uid", uid);
-        writer.val_field("intervalMs", period);
-        writer.val_field("type", "sequence");
-        writer.val_key("outcome");
-        writer.val_array(0);
+        wire::fixture::object(writer, 4);
+        wire::fixture::field(writer, "uid", uid);
+        wire::fixture::field(writer, "intervalMs", period);
+        wire::fixture::field(writer, "type", "sequence");
+        wire::writer::text(writer, "outcome");
+        wire::fixture::array(writer, 0);
     };
     write_interval(3, 200);
     write_interval(2, 300);
 
-    writer.val_key("spaces");
-    writer.val_array(1);
-    writer.val_object(3);
-    writer.val_field("uid", 10U);
-    writer.val_field("width", 1U);
-    writer.val_field("height", 1U);
+    wire::writer::text(writer, "spaces");
+    wire::fixture::array(writer, 1);
+    wire::fixture::object(writer, 3);
+    wire::fixture::field(writer, "uid", 10U);
+    wire::fixture::field(writer, "width", 1U);
+    wire::fixture::field(writer, "height", 1U);
 
-    writer.val_key("start");
-    writer.val_object(3);
-    writer.val_field("timeOfDayMs", 43'200'000U);
-    writer.val_field("currentSpaceUid", 10U);
-    writer.val_key("initialSpaceUids");
-    writer.val_array(1);
-    writer.val_int(10);
+    wire::writer::text(writer, "start");
+    wire::fixture::object(writer, 3);
+    wire::fixture::field(writer, "timeOfDayMs", 43'200'000U);
+    wire::fixture::field(writer, "currentSpaceUid", 10U);
+    wire::writer::text(writer, "initialSpaceUids");
+    wire::fixture::array(writer, 1);
+    wire::fixture::integer(writer, 10);
 
-    const auto bytes = writer.bytes();
+    const auto bytes = wire::writer::bytes(writer);
     serakki::skb3::value::Document document;
     document.parse_standalone(std::string_view(reinterpret_cast<const char *>(bytes.data()), bytes.size()));
     return Config::compile(document.root());

@@ -13,11 +13,13 @@
 // Imports are seven `wasi_snapshot_preview1` functions (`environ_get`,
 // `environ_sizes_get`, `clock_time_get`, `fd_close`, `fd_seek`, `fd_write`, `proc_exit`).
 // The WASI runtime imports the clock for timed futex waits.
-#include "skb3/service/writer.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "error/failure.hpp"
 #include "session/session.hpp"
 #include "skb3-failure/fn/write.hpp"
+#include "skb3-writer/fn/buffer.hpp"
+#include "skb3-writer/fn/write.hpp"
+#include "skb3/schema/writer.hpp"
 
 #include <array>
 #include <cstddef>
@@ -29,6 +31,7 @@
 #include <utility>
 
 namespace {
+    namespace wire = serakki::skb3;
     using neon::Failure;
     using neon::WireErrorCode;
 
@@ -45,7 +48,7 @@ namespace {
 
         void begin() noexcept {
             fallback = false;
-            writer.clear();
+            writer.size = 0;
         }
 
         void error(WireErrorCode code) noexcept {
@@ -69,7 +72,7 @@ namespace {
         }
 
         [[nodiscard]] std::span<const std::uint8_t> output() const noexcept {
-            return fallback ? std::span<const std::uint8_t>(emergency.data(), emergency_len) : writer.bytes();
+            return fallback ? std::span<const std::uint8_t>(emergency.data(), emergency_len) : wire::writer::bytes(writer);
         }
 
         [[nodiscard]] std::string_view take(std::uint32_t size) {
@@ -89,7 +92,7 @@ namespace {
             return 0;
         } catch (const Failure &failure) {
             try {
-                session.writer.begin(serakki::skb3::message::Kind::failure);
+                wire::writer::begin(session.writer, serakki::skb3::message::Kind::failure);
                 serakki::skb3::failure::write(session.writer, failure);
             } catch (const std::bad_alloc &) {
                 session.error(WireErrorCode::native_resource_failure);
@@ -188,7 +191,7 @@ std::uint32_t serakki_close() noexcept {
         session.input.reset();
         session.capacity = 0;
         session.length = 0;
-        session.writer.release();
+        session.writer = {};
     });
 }
 }

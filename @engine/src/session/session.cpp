@@ -1,7 +1,6 @@
-// long-file: 326 lines; owns Session startup and command settlement, including Record selection at the transaction boundary.
+// long-file: 330 lines; owns Session startup and command settlement, including Record selection at the transaction boundary.
 #include "session/session.hpp"
 #include "interaction-view/schema/invalidation.hpp"
-#include "skb3/service/reader.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-activation/schema/result.hpp"
@@ -24,6 +23,9 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "board-location/schema/location.hpp"
+#include "skb3-reader/fn/cursor.hpp"
+#include "skb3-reader/fn/read.hpp"
+#include "skb3/schema/reader.hpp"
 
 #include <array>
 #include <span>
@@ -36,6 +38,8 @@
 #include <variant>
 
 namespace neon {
+
+namespace wire = serakki::skb3;
 
 using serakki::skb3::Reader;
 using serakki::skb3::Writer;
@@ -101,7 +105,7 @@ Session::Session(
 }
 
 void Session::require_wire_complete(const Reader &r) {
-    if (!r.complete()) throw WireInvalidMessage{};
+    if (!wire::reader::complete(r)) throw WireInvalidMessage{};
 }
 
 std::unique_ptr<Session> Session::create(std::string_view bytes) try {
@@ -198,10 +202,10 @@ void Session::execute_command(std::string_view bytes) {
     retire_ui_.reset();
     start_ui_.reset();
 
-    Reader r(bytes);
-    r.read_header(serakki::skb3::message::Kind::command);
-    const std::uint64_t raw_op = r.varint();
-    if (r.failed()) r.require_complete();
+    auto r = wire::reader::open(bytes);
+    wire::reader::header(r, serakki::skb3::message::Kind::command);
+    const std::uint64_t raw_op = wire::reader::varint(r);
+    if (r.failed) wire::reader::require_complete(r);
     last_op_ = raw_op;
 
     try {

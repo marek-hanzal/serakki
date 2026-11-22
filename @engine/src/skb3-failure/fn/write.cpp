@@ -1,10 +1,11 @@
 #include "skb3-failure/fn/write.hpp"
-#include "skb3/service/writer.hpp"
 
 #include "error/failure.hpp"
 #include "error/world_issue.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
+#include "skb3-location/fn/write.hpp"
+#include "skb3-writer/fn/write.hpp"
 
 #include <cstdint>
 #include <string>
@@ -51,46 +52,46 @@ void write_issue(Writer &writer, const WorldIssue &issue) {
         [&](const auto &entry) {
             using IssueType = std::decay_t<decltype(entry)>;
             if constexpr (std::is_same_v<IssueType, CounterIssue>) {
-                writer.u8(0);
-                writer.varint(entry.item);
-                writer.varint(entry.counter);
-                writer.bool_val(entry.known);
+                writer::u8(writer, 0);
+                writer::varint(writer, entry.item);
+                writer::varint(writer, entry.counter);
+                writer::boolean(writer, entry.known);
             } else if constexpr (std::is_same_v<IssueType, ScheduleIssue>) {
-                writer.u8(1);
-                writer.varint(entry.item);
-                writer.u8(schedule_reason_code(entry.reason));
+                writer::u8(writer, 1);
+                writer::varint(writer, entry.item);
+                writer::u8(writer, schedule_reason_code(entry.reason));
             } else if constexpr (std::is_same_v<IssueType, AtmosphereIssue>) {
-                writer.u8(2);
-                writer.varint(entry.space);
+                writer::u8(writer, 2);
+                writer::varint(writer, entry.space);
             } else if constexpr (std::is_same_v<IssueType, PlaylistIssue>) {
-                writer.u8(3);
-                writer.varint(entry.playlist);
+                writer::u8(writer, 3);
+                writer::varint(writer, entry.playlist);
             } else if constexpr (std::is_same_v<IssueType, JobReferenceIssue>) {
                 if (entry.recipe) {
-                    writer.u8(5);
-                    writer.varint(entry.job);
-                    writer.varint(entry.owner);
-                    writer.varint(*entry.recipe);
+                    writer::u8(writer, 5);
+                    writer::varint(writer, entry.job);
+                    writer::varint(writer, entry.owner);
+                    writer::varint(writer, *entry.recipe);
                 } else {
-                    writer.u8(4);
-                    writer.varint(entry.job);
-                    writer.varint(entry.owner);
+                    writer::u8(writer, 4);
+                    writer::varint(writer, entry.job);
+                    writer::varint(writer, entry.owner);
                 }
             } else if constexpr (std::is_same_v<IssueType, JobTimeIssue>) {
-                writer.u8(6);
-                writer.varint(entry.job);
-                writer.varint(entry.duration);
-                writer.varint(entry.remaining);
-                writer.u8(entry.duration > kMaxSafeInt ? 0U : 1U);
+                writer::u8(writer, 6);
+                writer::varint(writer, entry.job);
+                writer::varint(writer, entry.duration);
+                writer::varint(writer, entry.remaining);
+                writer::u8(writer, entry.duration > kMaxSafeInt ? 0U : 1U);
             } else if constexpr (std::is_same_v<IssueType, LocationIssue>) {
-                writer.u8(7);
-                writer.varint(entry.item);
-                writer.write_loc(entry.location);
+                writer::u8(writer, 7);
+                writer::varint(writer, entry.item);
+                location::write(writer, entry.location);
             } else if constexpr (std::is_same_v<IssueType, OccupiedLocationIssue>) {
-                writer.u8(8);
-                writer.varint(entry.items.size());
-                for (serakki::identity::Identity item_id : entry.items) writer.varint(item_id);
-                writer.write_loc(entry.location);
+                writer::u8(writer, 8);
+                writer::varint(writer, entry.items.size());
+                for (serakki::identity::Identity item_id : entry.items) writer::varint(writer, item_id);
+                location::write(writer, entry.location);
             }
         },
         issue
@@ -103,53 +104,53 @@ void write(Writer &writer, const neon::Failure &failure) {
     const auto code = static_cast<std::uint32_t>(failure.wire_code());
     if (const auto *references = std::get_if<std::vector<FailureRef>>(&failure.payload());
         references && !references->empty()) {
-        writer.u8(1);
-        writer.varint(code);
-        writer.varint(references->size());
+        writer::u8(writer, 1);
+        writer::varint(writer, code);
+        writer::varint(writer, references->size());
         for (const auto &reference : *references) {
-            writer.u8(static_cast<std::uint8_t>(reference.field));
+            writer::u8(writer, static_cast<std::uint8_t>(reference.field));
             std::visit(
                 [&](const auto &value) {
                     using ReferenceValue = std::decay_t<decltype(value)>;
                     if constexpr (std::is_same_v<ReferenceValue, SingleJobRef>) {
-                        writer.varint(value.id);
+                        writer::varint(writer, value.id);
                     } else if constexpr (std::is_same_v<ReferenceValue, std::string>) {
-                        writer.text(value);
+                        writer::text(writer, value);
                     } else {
-                        writer.varint(value);
+                        writer::varint(writer, value);
                     }
                 },
                 reference.value
             );
         }
     } else if (const auto *interaction = std::get_if<InteractionFailureDetail>(&failure.payload())) {
-        writer.u8(2);
-        writer.varint(code);
-        writer.varint(interaction->rule_uid);
-        writer.u8(interaction->receiver ? 1U : 0U);
+        writer::u8(writer, 2);
+        writer::varint(writer, code);
+        writer::varint(writer, interaction->rule_uid);
+        writer::u8(writer, interaction->receiver ? 1U : 0U);
         if (interaction->changed_item) {
-            writer.u8(0);
-            writer.varint(interaction->changed_item);
+            writer::u8(writer, 0);
+            writer::varint(writer, interaction->changed_item);
         } else {
-            writer.u8(1);
+            writer::u8(writer, 1);
             const auto &condition = interaction->condition;
             const std::uint8_t flags = static_cast<std::uint8_t>(
                 (condition.active ? 1U : 0U) | (condition.has_hint ? 2U : 0U) | (condition.condition_uid ? 4U : 0U) |
                 (condition.witness.group_uid ? 8U : 0U) | (condition.witness.rule_index != kNoDef ? 16U : 0U)
             );
-            writer.u8(flags);
-            if (condition.condition_uid) writer.varint(condition.condition_uid);
-            if (condition.witness.group_uid) writer.varint(condition.witness.group_uid);
-            if (condition.witness.rule_index != kNoDef) writer.varint(condition.witness.rule_index);
+            writer::u8(writer, flags);
+            if (condition.condition_uid) writer::varint(writer, condition.condition_uid);
+            if (condition.witness.group_uid) writer::varint(writer, condition.witness.group_uid);
+            if (condition.witness.rule_index != kNoDef) writer::varint(writer, condition.witness.rule_index);
         }
     } else if (const auto *issues = std::get_if<std::vector<WorldIssue>>(&failure.payload())) {
-        writer.u8(3);
-        writer.varint(code);
-        writer.varint(issues->size());
+        writer::u8(writer, 3);
+        writer::varint(writer, code);
+        writer::varint(writer, issues->size());
         for (const auto &issue : *issues) write_issue(writer, issue);
     } else {
-        writer.u8(0);
-        writer.varint(code);
+        writer::u8(writer, 0);
+        writer::varint(writer, code);
     }
 }
 

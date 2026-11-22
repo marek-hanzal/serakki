@@ -1,5 +1,5 @@
 #include "skb3-command/fn/write.hpp"
-#include "skb3/service/writer.hpp"
+
 #include "skb3-message/schema/kind.hpp"
 #include "movement/movement.hpp"
 #include "record/service/records.hpp"
@@ -13,6 +13,8 @@
 #include "skb3-receive/fn/write.hpp"
 #include "skb3-reply/fn/begin.hpp"
 #include "slot/schema/slot.hpp"
+#include "skb3-location/fn/write.hpp"
+#include "skb3-writer/fn/write.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -43,11 +45,11 @@ void write(Writer &writer, const Reply &reply) {
     serakki::skb3::reply::begin(
         writer, message::Kind::command, reply.operation, reply.sequence, reply.runtime.identity_cursor()
     );
-    writer.varint(reply.published.size());
+    writer::varint(writer, reply.published.size());
     for (std::uint32_t record_index : reply.published) {
         serakki::skb3::event::write(writer, reply.records.at(record_index), reply.records);
     }
-    writer.u8(reply.failure ? 1U : 0U);
+    writer::u8(writer, reply.failure ? 1U : 0U);
     if (reply.failure) {
         serakki::skb3::failure::write(writer, *reply.failure);
     } else {
@@ -57,9 +59,9 @@ void write(Writer &writer, const Reply &reply) {
                 if constexpr (std::is_same_v<T, std::monostate>) {
                     // Empty positional result -> decoded as null by host for void ops.
                 } else if constexpr (std::is_same_v<T, bool>) {
-                    writer.bool_val(e);
+                    writer::boolean(writer, e);
                 } else if constexpr (std::is_same_v<T, serakki::command::result::AdvanceResult>) {
-                    writer.varint(e.simulated_ms);
+                    writer::varint(writer, e.simulated_ms);
                 } else if constexpr (std::is_same_v<T, serakki::slot::Slot>) {
                     serakki::skb3::item::state::write(writer, reply.runtime, e, true);
                 } else if constexpr (std::is_same_v<T, serakki::command::result::TerminalResult>) {
@@ -67,22 +69,22 @@ void write(Writer &writer, const Reply &reply) {
                 } else if constexpr (std::is_same_v<T, serakki::command::result::JobSnapshot>) {
                     serakki::skb3::job::state::write(writer, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
                 } else if constexpr (std::is_same_v<T, std::optional<serakki::command::result::HoldResult>>) {
-                    writer.bool_val(e.has_value());
+                    writer::boolean(writer, e.has_value());
                     if (e) {
-                        writer.varint(e->item);
-                        writer.varint(e->hold);
+                        writer::varint(writer, e->item);
+                        writer::varint(writer, e->hold);
                     }
                 } else if constexpr (std::is_same_v<T, serakki::command::result::RelocationResult>) {
-                    writer.varint(e.item);
-                    writer.varint(e.def_uid);
-                    writer.write_loc(e.previous);
-                    writer.write_loc(e.location);
+                    writer::varint(writer, e.item);
+                    writer::varint(writer, e.def_uid);
+                    location::write(writer, e.previous);
+                    location::write(writer, e.location);
                 } else if constexpr (std::is_same_v<T, neon::DropResult>) {
                     serakki::skb3::drop::write(writer, e);
                 } else if constexpr (std::is_same_v<T, neon::ReceiveResult>) {
                     serakki::skb3::receive::write(writer, e, reply.records);
                 } else if constexpr (std::is_same_v<T, serakki::skb3::activation::Result>) {
-                    writer.u8(static_cast<std::uint8_t>(e));
+                    writer::u8(writer, static_cast<std::uint8_t>(e));
                 }
             },
             reply.result

@@ -9,7 +9,7 @@ struct View;
 }
 
 namespace serakki::skb3 {
-class Writer;
+struct Writer;
 }
 
 namespace serakki::skb3::board {

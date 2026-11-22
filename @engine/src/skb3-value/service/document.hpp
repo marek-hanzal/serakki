@@ -9,7 +9,7 @@
 #include <vector>
 
 namespace serakki::skb3 {
-class Reader;
+struct Reader;
 }
 
 namespace serakki::skb3::value {

@@ -1,7 +1,7 @@
 #include "skb3-reply/fn/begin.hpp"
 
 #include "identity/schema/identity.hpp"
-#include "skb3/service/writer.hpp"
+#include "skb3-writer/fn/write.hpp"
 
 #include <cstdint>
 
@@ -22,10 +22,10 @@ void begin(
     std::uint64_t sequence,
     serakki::identity::Identity identity_cursor
 ) {
-    writer.begin(kind);
-    writer.varint(operation);
-    writer.varint(sequence);
-    writer.varint(identity_cursor);
+    writer::begin(writer, kind);
+    writer::varint(writer, operation);
+    writer::varint(writer, sequence);
+    writer::varint(writer, identity_cursor);
 }
 
 }

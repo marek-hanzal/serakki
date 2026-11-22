@@ -1,7 +1,7 @@
 #pragma once
 
 namespace serakki::skb3 {
-class Reader;
+struct Reader;
 }
 
 namespace serakki::item::reference {

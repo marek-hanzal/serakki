@@ -7,7 +7,7 @@ struct Target;
 }
 
 namespace serakki::skb3 {
-class Reader;
+struct Reader;
 }
 
 namespace neon {

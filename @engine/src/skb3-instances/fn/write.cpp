@@ -1,5 +1,5 @@
 #include "skb3-instances/fn/write.hpp"
-#include "skb3/service/writer.hpp"
+
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -11,6 +11,8 @@
 #include "identity/schema/identity.hpp"
 #include "studio-instances/schema/filter.hpp"
 #include "uid/schema/uid.hpp"
+#include "skb3-location/fn/write.hpp"
+#include "skb3-writer/fn/write.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -67,26 +69,26 @@ void write(Writer &writer, const serakki::runtime::Runtime &world, const serakki
         for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) accept(item_slot);
     }
 
-    writer.varint(matched.size());
+    writer::varint(writer, matched.size());
     for (Slot s : matched) {
-        writer.varint(items.id(s));
-        writer.varint(items.revision(s));
-        writer.varint(world.item_uid(s));
-        writer.write_loc(items.location(s));
+        writer::varint(writer, items.id(s));
+        writer::varint(writer, items.revision(s));
+        writer::varint(writer, world.item_uid(s));
+        location::write(writer, items.location(s));
         const bool has_sc = items.has_schedule(s);
-        writer.bool_val(has_sc);
+        writer::boolean(writer, has_sc);
         if (has_sc) {
             const auto &def = world.config().item(items.definition_index(s));
-            writer.varint(def.interval_receipts.size());
+            writer::varint(writer, def.interval_receipts.size());
             for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
                 const auto &iv = def.intervals[def.interval_receipts[rslot]];
-                writer.varint(iv.uid);
-                writer.varint(world.item_timer_remaining(s, rslot));
+                writer::varint(writer, iv.uid);
+                writer::varint(writer, world.item_timer_remaining(s, rslot));
             }
         }
     }
-    writer.varint(missing.size());
-    for (Identity id : missing) writer.varint(id);
+    writer::varint(writer, missing.size());
+    for (Identity id : missing) writer::varint(writer, id);
 }
 
 }

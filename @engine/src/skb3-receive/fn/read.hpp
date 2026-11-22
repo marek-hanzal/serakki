@@ -5,7 +5,7 @@ struct ReceiveCommand;
 }
 
 namespace serakki::skb3 {
-class Reader;
+struct Reader;
 }
 
 namespace serakki::skb3::receive {

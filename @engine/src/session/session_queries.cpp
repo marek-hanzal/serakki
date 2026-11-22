@@ -1,7 +1,5 @@
-// long-file: 260 lines; routes read-only queries, presentation controls and explicit inspection for one Session.
+// long-file: 270 lines; routes read-only queries, presentation controls and explicit inspection for one Session.
 #include "interaction-view/schema/target.hpp"
-#include "skb3/service/reader.hpp"
-#include "skb3/service/writer.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-query/schema/operation.hpp"
 #include "skb3-control/schema/operation.hpp"
@@ -37,6 +35,10 @@
 #include "identity/schema/identity.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "board-view/schema/notice.hpp"
+#include "skb3-reader/fn/cursor.hpp"
+#include "skb3-reader/fn/read.hpp"
+#include "skb3-writer/fn/write.hpp"
+#include "skb3/schema/reader.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -46,7 +48,15 @@
 #include <string_view>
 #include <utility>
 
+namespace serakki {
+namespace skb3 {
+struct Writer;
+}  // namespace skb3
+}  // namespace serakki
+
 namespace neon {
+
+namespace wire = serakki::skb3;
 
 using serakki::skb3::Reader;
 using serakki::skb3::Writer;
@@ -64,13 +74,13 @@ namespace {
 } // namespace
 
 void Session::handle_query(std::string_view bytes, Writer &w) try {
-    Reader r(bytes);
-    r.read_header(serakki::skb3::message::Kind::query);
-    const std::uint64_t raw_op = r.varint();
-    if (r.failed()) r.require_complete();
+    auto r = wire::reader::open(bytes);
+    wire::reader::header(r, serakki::skb3::message::Kind::query);
+    const std::uint64_t raw_op = wire::reader::varint(r);
+    if (r.failed) wire::reader::require_complete(r);
 
     if (raw_op < 64 || raw_op > 72) {
-        r.require_complete();
+        wire::reader::require_complete(r);
         if (raw_op > 255) bad_msg("Invalid op code.");
         throw Failure(WireErrorCode::unsupported_operation, "Unknown query operation.");
     }
@@ -78,16 +88,16 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
 
     switch (op) {
     case QueryOperation::checkpoint_save: {
-        r.require_complete();
-        w.begin(serakki::skb3::message::Kind::query);
-        w.varint(static_cast<std::uint64_t>(op));
+        wire::reader::require_complete(r);
+        wire::writer::begin(w, serakki::skb3::message::Kind::query);
+        wire::writer::varint(w, static_cast<std::uint64_t>(op));
         serakki::skb3::checkpoint::write(w, runtime_, seq_, rng_.words());
         return;
     }
     case QueryOperation::publication_context: {
-        r.require_complete();
-        w.begin(serakki::skb3::message::Kind::query);
-        w.varint(static_cast<std::uint64_t>(op));
+        wire::reader::require_complete(r);
+        wire::writer::begin(w, serakki::skb3::message::Kind::query);
+        wire::writer::varint(w, static_cast<std::uint64_t>(op));
         serakki::skb3::publication::context::write(w, runtime_, pres_, seq_);
         return;
     }
@@ -97,13 +107,13 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         return;
     }
     case QueryOperation::board_read: {
-        const Identity sp_id = r.read_bool() ? r.safe_int(true) : runtime_.current_space();
-        r.require_complete();
+        const Identity sp_id = wire::reader::boolean(r) ? wire::reader::safe_int(r, true) : runtime_.current_space();
+        wire::reader::require_complete(r);
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
         const bool found = runtime_.spaces().find(sp_id) != kNoSlot;
-        w.bool_val(found);
+        wire::writer::boolean(w, found);
         if (found) serakki::skb3::board::write(w, proj_.build_board(runtime_, sp_id), pres_.epoch(), {});
         return;
     }
@@ -116,8 +126,8 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         return;
     }
     case QueryOperation::studio_production_status: {
-        const Identity owner = r.safe_int(true);
-        r.require_complete();
+        const Identity owner = wire::reader::safe_int(r, true);
+        wire::reader::require_complete(r);
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
@@ -125,8 +135,8 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         return;
     }
     case QueryOperation::studio_board_text: {
-        const Identity sp_id = r.read_bool() ? r.safe_int(true) : runtime_.current_space();
-        r.require_complete();
+        const Identity sp_id = wire::reader::boolean(r) ? wire::reader::safe_int(r, true) : runtime_.current_space();
+        wire::reader::require_complete(r);
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
@@ -134,24 +144,24 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         return;
     }
     case QueryOperation::studio_inspect_state: {
-        const std::uint8_t focus_kind = r.u8();
+        const std::uint8_t focus_kind = wire::reader::u8(r);
         if (focus_kind == 0U) {
-            r.require_complete();
+            wire::reader::require_complete(r);
             serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
-            w.u8(0);
+            wire::writer::u8(w, 0);
             serakki::skb3::state::write(w, runtime_, true);
         } else if (focus_kind == 1U) {
-            const Identity item_id = r.safe_int(true);
-            r.require_complete();
+            const Identity item_id = wire::reader::safe_int(r, true);
+            wire::reader::require_complete(r);
             serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
             serakki::skb3::item::inspection::write(w, runtime_, item_id);
         } else {
-            r.fail();
-            r.require_complete();
+            wire::reader::fail(r);
+            wire::reader::require_complete(r);
         }
         return;
     }
@@ -170,13 +180,13 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
 }
 
 void Session::handle_control(std::string_view bytes, Writer &w) try {
-    Reader r(bytes);
-    r.read_header(serakki::skb3::message::Kind::control);
-    const std::uint64_t raw_op = r.varint();
-    if (r.failed()) r.require_complete();
+    auto r = wire::reader::open(bytes);
+    wire::reader::header(r, serakki::skb3::message::Kind::control);
+    const std::uint64_t raw_op = wire::reader::varint(r);
+    if (r.failed) wire::reader::require_complete(r);
 
     if (raw_op < 128 || raw_op > 131) {
-        r.require_complete();
+        wire::reader::require_complete(r);
         if (raw_op > 255) bad_msg("Invalid op code.");
         throw Failure(WireErrorCode::unsupported_operation, "Unknown control operation.");
     }
@@ -184,30 +194,30 @@ void Session::handle_control(std::string_view bytes, Writer &w) try {
 
     switch (op) {
     case ControlOperation::view_set: {
-        const std::uint64_t rev = r.safe_int(false);
+        const std::uint64_t rev = wire::reader::safe_int(r, false);
         std::optional<std::uint64_t> obs;
-        if (r.read_bool()) obs = r.safe_int(false);
+        if (wire::reader::boolean(r)) obs = wire::reader::safe_int(r, false);
         std::optional<std::uint64_t> watch;
         Identity target = 0;
-        if (r.read_bool()) {
-            watch = r.safe_int(false);
-            target = r.safe_int(true);
+        if (wire::reader::boolean(r)) {
+            watch = wire::reader::safe_int(r, false);
+            target = wire::reader::safe_int(r, true);
         }
-        r.require_complete();
+        wire::reader::require_complete(r);
         if (obs && *obs > rev) bad_msg("boardObservationRevision exceeds viewRevision.");
         pres_.set_selection(rev, obs, watch, target, seq_);
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::control, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
-        w.varint(pres_.revision());
+        wire::writer::varint(w, pres_.revision());
         return;
     }
     case ControlOperation::interaction_target: {
-        const std::uint64_t id = r.safe_int(false);
-        const std::uint64_t rev = r.safe_int(false);
+        const std::uint64_t id = wire::reader::safe_int(r, false);
+        const std::uint64_t rev = wire::reader::safe_int(r, false);
         std::optional<serakki::interaction::view::Target> tgt;
-        if (r.read_bool()) tgt = serakki::skb3::drop::read_target(r);
-        r.require_complete();
+        if (wire::reader::boolean(r)) tgt = serakki::skb3::drop::read_target(r);
+        wire::reader::require_complete(r);
         pres_.set_target(id, rev, std::move(tgt));
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::control, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
@@ -215,12 +225,12 @@ void Session::handle_control(std::string_view bytes, Writer &w) try {
         return;
     }
     case ControlOperation::publication_consume: {
-        const std::uint64_t through = r.safe_int(false);
-        const std::uint64_t rev = r.safe_int(false);
-        const std::uint64_t reset_rev = r.safe_int(false);
+        const std::uint64_t through = wire::reader::safe_int(r, false);
+        const std::uint64_t rev = wire::reader::safe_int(r, false);
+        const std::uint64_t reset_rev = wire::reader::safe_int(r, false);
         std::optional<std::uint64_t> nav_seq;
-        if (r.read_bool()) nav_seq = r.safe_int(false);
-        r.require_complete();
+        if (wire::reader::boolean(r)) nav_seq = wire::reader::safe_int(r, false);
+        wire::reader::require_complete(r);
         if (through > seq_ || rev > pres_.revision() || reset_rev > pres_.reset_revision())
             bad_msg("Publication consume exceeds engine state.");
         if (nav_seq && *nav_seq > through) bad_msg("navigationSequence exceeds throughSequence.");
@@ -228,11 +238,11 @@ void Session::handle_control(std::string_view bytes, Writer &w) try {
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::control, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
-        w.bool_val(pres_.pending());
+        wire::writer::boolean(w, pres_.pending());
         return;
     }
     case ControlOperation::publication_reset: {
-        r.require_complete();
+        wire::reader::require_complete(r);
         pres_.reset();
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::control, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()

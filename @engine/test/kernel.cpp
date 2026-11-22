@@ -1,5 +1,3 @@
-#include "skb3/service/reader.hpp"
-#include "skb3/service/writer.hpp"
 #include "skb3-value/service/document.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
@@ -12,6 +10,13 @@
 #include "kernel/types.hpp"
 #include "slot/schema/slot_vector.hpp"
 #include "skb3-value/schema/value.hpp"
+#include "skb3-reader/fn/cursor.hpp"
+#include "skb3-reader/fn/read.hpp"
+#include "skb3-writer/fn/buffer.hpp"
+#include "skb3-writer/fn/write.hpp"
+#include "skb3/schema/reader.hpp"
+#include "skb3/schema/writer.hpp"
+#include "skb3_value.hpp"
 
 #include <array>
 #include <cstdint>
@@ -21,6 +26,8 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+
+namespace wire = serakki::skb3;
 
 using namespace neon;
 
@@ -104,18 +111,18 @@ static void test_timing_wheel() {
 static void test_skb3_roundtrip() {
     // Tagged value roundtrip
     serakki::skb3::Writer w;
-    w.begin(serakki::skb3::message::Kind::value);
-    w.val_object(4);
+    wire::writer::begin(w, serakki::skb3::message::Kind::value);
+    wire::fixture::object(w, 4);
     constexpr auto max_integer = static_cast<std::int64_t>(kMaxSafeInt);
-    w.val_field("min", -max_integer);
-    w.val_field("max", max_integer);
-    w.val_field("flag", true);
-    w.val_key("arr");
-    w.val_array(2);
-    w.val_str("hello");
-    w.val_null();
+    wire::fixture::field(w, "min", -max_integer);
+    wire::fixture::field(w, "max", max_integer);
+    wire::fixture::field(w, "flag", true);
+    wire::writer::text(w, "arr");
+    wire::fixture::array(w, 2);
+    wire::fixture::string(w, "hello");
+    wire::fixture::null(w);
 
-    const std::string_view sv(reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size());
+    const std::string_view sv(reinterpret_cast<const char *>(wire::writer::bytes(w).data()), wire::writer::bytes(w).size());
     serakki::skb3::value::Document doc;
     doc.parse_standalone(sv);
     const auto r = doc.root();
@@ -129,23 +136,23 @@ static void test_skb3_roundtrip() {
     NEON_CHECK(a.elem(1).is_null());
 
     serakki::skb3::Writer p;
-    p.begin(serakki::skb3::message::Kind::value);
-    p.varint(0);
-    p.varint(kMaxSafeInt);
-    p.zigzag(-1234567);
+    wire::writer::begin(p, serakki::skb3::message::Kind::value);
+    wire::writer::varint(p, 0);
+    wire::writer::varint(p, kMaxSafeInt);
+    wire::writer::zigzag(p, -1234567);
 
-    serakki::skb3::Reader pr(p.bytes());
-    pr.read_header(serakki::skb3::message::Kind::value);
-    NEON_CHECK(pr.varint() == 0);
-    NEON_CHECK(pr.safe_int(true) == kMaxSafeInt);
-    NEON_CHECK(pr.zigzag() == -1234567);
-    NEON_CHECK(pr.complete());
+    auto pr = wire::reader::open(wire::writer::bytes(p));
+    wire::reader::header(pr, serakki::skb3::message::Kind::value);
+    NEON_CHECK(wire::reader::varint(pr) == 0);
+    NEON_CHECK(wire::reader::safe_int(pr, true) == kMaxSafeInt);
+    NEON_CHECK(wire::reader::zigzag(pr) == -1234567);
+    NEON_CHECK(wire::reader::complete(pr));
 
     // Non-minimal varint must fail
     const std::array<std::uint8_t, 2> non_min_varint{0x80, 0x00};
-    serakki::skb3::Reader nmv(non_min_varint);
-    (void)nmv.varint();
-    NEON_CHECK(nmv.failed());
+    auto nmv = wire::reader::open(non_min_varint);
+    (void)wire::reader::varint(nmv);
+    NEON_CHECK(nmv.failed);
 }
 
 static void test_clock_and_counter() {
@@ -191,10 +198,10 @@ static void test_skb3_tagged_admission() {
     serakki::skb3::Writer writer;
     serakki::skb3::value::Document document;
     for (const auto payload : malformed) {
-        writer.begin(serakki::skb3::message::Kind::value);
-        for (const char byte : payload) writer.u8(static_cast<std::uint8_t>(byte));
+        wire::writer::begin(writer, serakki::skb3::message::Kind::value);
+        for (const char byte : payload) wire::writer::u8(writer, static_cast<std::uint8_t>(byte));
         try {
-            document.parse_standalone({reinterpret_cast<const char *>(writer.bytes().data()), writer.size()});
+            document.parse_standalone({reinterpret_cast<const char *>(wire::writer::bytes(writer).data()), writer.size});
             NEON_CHECK(false);
         } catch (const Failure &failure) {
             NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_message);
@@ -202,10 +209,10 @@ static void test_skb3_tagged_admission() {
     }
 
     constexpr int depth = 8000;
-    writer.begin(serakki::skb3::message::Kind::value);
-    for (int level = 0; level < depth; ++level) writer.val_array(1);
-    writer.val_null();
-    document.parse_standalone({reinterpret_cast<const char *>(writer.bytes().data()), writer.size()});
+    wire::writer::begin(writer, serakki::skb3::message::Kind::value);
+    for (int level = 0; level < depth; ++level) wire::fixture::array(writer, 1);
+    wire::fixture::null(writer);
+    document.parse_standalone({reinterpret_cast<const char *>(wire::writer::bytes(writer).data()), writer.size});
     auto value = document.root();
     for (int level = 0; level < depth; ++level) {
         NEON_CHECK(value.is_array() && value.size() == 1);

@@ -13,7 +13,7 @@ enum class Kind : std::uint8_t;
 }  // namespace serakki
 
 namespace serakki::skb3 {
-class Writer;
+struct Writer;
 }
 
 namespace serakki::skb3::reply {

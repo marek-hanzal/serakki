@@ -1,5 +1,4 @@
-// long-file: 402 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
-#include "skb3/service/writer.hpp"
+// long-file: 406 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -40,6 +39,9 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "uid/schema/uid.hpp"
+#include "skb3-writer/fn/buffer.hpp"
+#include "skb3-writer/fn/write.hpp"
+#include "skb3/schema/writer.hpp"
 
 #include <algorithm>
 #include <array>
@@ -49,6 +51,8 @@
 #include <span>
 #include <variant>
 #include <vector>
+
+namespace wire = serakki::skb3;
 
 using namespace neon;
 
@@ -181,7 +185,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         NEON_CHECK(items.count() == 3 && world.spaces().count() == 2);
         serakki::skb3::Writer restored_state;
         serakki::skb3::state::write(restored_state, world, false);
-        NEON_CHECK(std::ranges::equal(restored_state.bytes(), original_state.bytes()));
+        NEON_CHECK(std::ranges::equal(wire::writer::bytes(restored_state), wire::writer::bytes(original_state)));
         check_board_indexes(world);
     };
 
@@ -280,18 +284,18 @@ static void test_override_checkpoint_order(const Config &cfg) {
         const auto state = serakki::runtime::state::capture(runtime);
         NEON_CHECK(state.atmospheres && state.atmospheres->size() == expected_ids.size());
         serakki::skb3::Writer expected_overrides;
-        expected_overrides.varint(expected_ids.size());
+        wire::writer::varint(expected_overrides, expected_ids.size());
         for (std::size_t index = 0; index < expected_ids.size(); ++index) {
             NEON_CHECK((*state.atmospheres)[index].space_id == expected_ids[index]);
-            expected_overrides.varint(expected_ids[index]);
-            expected_overrides.varint(atmosphere_uid);
-            expected_overrides.bool_val(false);
+            wire::writer::varint(expected_overrides, expected_ids[index]);
+            wire::writer::varint(expected_overrides, atmosphere_uid);
+            wire::writer::boolean(expected_overrides, false);
         }
         serakki::skb3::Writer encoded;
         serakki::skb3::state::write(encoded, runtime, false);
-        const auto expected_bytes = expected_overrides.bytes();
-        NEON_CHECK(encoded.bytes().size() >= expected_bytes.size());
-        NEON_CHECK(std::ranges::equal(encoded.bytes().last(expected_bytes.size()), expected_bytes));
+        const auto expected_bytes = wire::writer::bytes(expected_overrides);
+        NEON_CHECK(wire::writer::bytes(encoded).size() >= expected_bytes.size());
+        NEON_CHECK(std::ranges::equal(wire::writer::bytes(encoded).last(expected_bytes.size()), expected_bytes));
     };
 
     const std::array order{remote_id, home_id};
