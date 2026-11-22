@@ -1,12 +1,15 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import {
+	createStartedEngineFixtureFx,
+	restoreEngineFixtureFx,
+} from "~test/engine-worker/support/createEngineFixtureFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { configFn, OrderTestUids as O } from "~test/outcome/fx/OrderOutcome.test/fixture";
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 it.effect(
-	"keeps a zero-duration Production ready when nobody accepts Order, then retries through ordinary paid completion",
+	"restores a zero-duration Production blocked on Order and retries until a target accepts it",
 	() =>
 		Effect.gen(function* () {
 			const config = configFn();
@@ -36,21 +39,26 @@ it.effect(
 					y: 0,
 				},
 			];
-			const engine = yield* createStartedEngineFixtureFx({
-				config: prepareGameConfigFn(config),
+			const prepared = prepareGameConfigFn(config);
+			const initial = yield* createStartedEngineFixtureFx({
+				config: prepared,
 			});
-			const owner = engine.readCheckpointFn().state.items[0];
+			const owner = initial.readCheckpointFn().state.items[0];
 			if (owner === undefined) throw new Error("Order completion has no source.");
-			engine.resultFn(engine.startLineFn(owner.id, 206));
-			engine.resultFn(engine.advanceFn());
-			const blocked = engine.readCheckpointFn();
+			initial.resultFn(initial.startLineFn(owner.id, 206));
+			initial.resultFn(initial.advanceFn());
+			const blocked = initial.readCheckpointFn();
 			expect(blocked.state.jobs).toMatchObject([
 				{
 					ownerItemId: owner.id,
 					remainingMs: 0,
 				},
 			]);
-			engine.resultFn(engine.advanceFn());
+			const engine = yield* restoreEngineFixtureFx(prepared, blocked);
+			expect(engine.readCheckpointFn()).toEqual(blocked);
+			const retried = engine.advanceFn();
+			engine.resultFn(retried);
+			expect(retried.events).toEqual([]);
 			expect(engine.readCheckpointFn().state.jobs).toEqual(blocked.state.jobs);
 			engine.spawnFn(U.forge, 1, 0, owner.location.space);
 			const target = engine

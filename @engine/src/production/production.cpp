@@ -6,8 +6,6 @@
 #include "production/material_allocator.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
-#include "world/world_types.hpp"
-#include "item-state/schema/item_state.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
@@ -15,11 +13,10 @@
 #include "job-runtime/schema/job_runtime.hpp"
 
 #include <stdexcept>
-#include <utility>
 #include <optional>
 #include <span>
 #include <string>
-#include <vector>
+#include <utility>
 
 namespace neon {
 
@@ -143,21 +140,7 @@ void ProductionService::pay(World &world, ReceiptArena &receipts, Identity consu
             throw std::logic_error("Admitted material cohort became stale.");
         const serakki::board::location::Location loc = world.item_loc(claim.item_slot);
         const Uid def_uid = world.item_uid(claim.item_slot);
-        auto report = world.retire_item_tree(claim.item_slot, home_uid);
-        for (const auto &ab : report.aborted_jobs) {
-            if (ab.owner_id == claim.item_id) {
-                receipts.append(
-                    WorkReceipt{WorkEventKind::owner_removed, ab.space, ab.job_id, ab.owner_id, ab.owner_uid, ab.recipe_uid}
-                );
-            }
-        }
-        if (report.evacuated_from) {
-            receipts.append(NavReceipt{report.evacuated_from, report.evacuated_to, report.evacuated_def});
-        }
-        for (auto &ci : report.items) {
-            const auto cap = receipts.store_capture(std::move(ci));
-            receipts.append(RemoveReceipt{cap});
-        }
+        receipts.append_item_retirement(world.retire_item_tree(claim.item_slot, home_uid));
         receipts.append(ConsumeReceipt{loc.space, claim.item_id, consumer, def_uid, loc});
     }
 }

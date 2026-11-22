@@ -493,20 +493,8 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
     }
     case UndoOp::create_job: {
         const Slot s = e.slot;
-        const auto &j = jobs_[s];
         if constexpr (!kRollback) {
-            const DestroyedJobSnap snap{
-                s,
-                j.id,
-                j.owner_slot,
-                j.recipe_idx,
-                j.duration_ms,
-                j.remaining_ms,
-                j.deadline_ms,
-                j.conditional,
-                j.prev,
-                j.next,
-            };
+            const auto snap = snapshot_job_for_undo(s);
             if (e.p.snap.idx == kNoSnap) {
                 e.p.snap.idx = static_cast<std::uint32_t>(undo_job_snaps_.size());
                 undo_job_snaps_.push_back(snap);
@@ -515,15 +503,7 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
             }
             e.op = UndoOp::destroy_job;
         }
-        job_by_id_.erase(j.id);
-        if (j.owner_slot != kNoSlot && item_job_slot_[j.owner_slot] == s) item_job_slot_[j.owner_slot] = kNoSlot;
-        unlink_job_list(s);
-        if (j.conditional)
-            unlink_cond_job_list(s);
-        else
-            job_wheel_.erase(s);
-        jobs_[s].alive = false;
-        --job_count_;
+        detach_job(s);
         if constexpr (kRollback) deferred_free_jobs_.push_back(s);
         return;
     }

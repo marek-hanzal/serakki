@@ -17,7 +17,6 @@
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
-#include "item-state/schema/item_state.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
@@ -181,25 +180,11 @@ TerminalResult Session::retire_item(Slot item_slot) {
     const BoardLocation loc = world_.item_loc(item_slot);
     const Uid uid = world_.item_uid(item_slot);
     receipts_.append(DisappearReceipt{id, uid, loc, 0, true});
-    auto rep = world_.retire_item_tree(item_slot, cfg_->start().current_space.uid);
-    for (const auto &ab : rep.aborted_jobs) {
-        if (ab.owner_id == id) {
-            receipts_.append(
-                WorkReceipt{WorkEventKind::owner_removed, ab.space, ab.job_id, ab.owner_id, ab.owner_uid, ab.recipe_uid}
-            );
-        }
-    }
-    if (rep.evacuated_from) {
-        receipts_.append(NavReceipt{rep.evacuated_from, rep.evacuated_to, rep.evacuated_def});
-    }
-    std::optional<std::uint32_t> root_cap;
-    for (auto &ci : rep.items) {
-        const auto cap = receipts_.store_capture(std::move(ci));
-        if (!root_cap) root_cap = cap;
-        receipts_.append(RemoveReceipt{cap});
-    }
-    if (!root_cap) throw std::logic_error("Exact retirement lost its terminal capture.");
-    return TerminalResult{*root_cap};
+    const auto root_capture = receipts_.append_item_retirement(
+        world_.retire_item_tree(item_slot, cfg_->start().current_space.uid)
+    );
+    if (!root_capture) throw std::logic_error("Exact retirement lost its terminal capture.");
+    return TerminalResult{*root_capture};
 }
 
 JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require_visible) {

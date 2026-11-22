@@ -144,6 +144,10 @@ it.effect("keeps paid work until both placement and availability permit completi
 			},
 		});
 		expect(engine.readCheckpointFn()).toEqual(blocked);
+		const retried = engine.advanceFn();
+		engine.resultFn(retried);
+		expect(retried.events).toEqual([]);
+		expect(engine.readCheckpointFn().state.jobs).toEqual(blocked.state.jobs);
 		const setTimeFn = (time: number) =>
 			engine.resultFn(
 				engine.commandFn({

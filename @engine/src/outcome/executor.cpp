@@ -11,7 +11,6 @@
 #include "movement/movement.hpp"
 #include "outcome/planner.hpp"
 #include "production/production.hpp"
-#include "item-state/schema/item_state.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "identity/schema/identity.hpp"
@@ -69,25 +68,6 @@ bool contains_owner_in_ancestry(const World &world, Identity owner_id, Slot dest
         cur = world.item_space_slot(parent_item);
     }
     return false;
-}
-
-void emit_retire(ReceiptArena &receipts, RetireReport &&rep, Identity root_job_owner) {
-    if (root_job_owner != 0) {
-        for (const auto &ab : rep.aborted_jobs) {
-            if (ab.owner_id == root_job_owner) {
-                receipts.append(
-                    WorkReceipt{WorkEventKind::owner_removed, ab.space, ab.job_id, ab.owner_id, ab.owner_uid, ab.recipe_uid}
-                );
-            }
-        }
-    }
-    if (rep.evacuated_from) {
-        receipts.append(NavReceipt{rep.evacuated_from, rep.evacuated_to, rep.evacuated_def});
-    }
-    for (auto &ci : rep.items) {
-        const auto cap = receipts.store_capture(std::move(ci));
-        receipts.append(RemoveReceipt{cap});
-    }
 }
 
 } // namespace
@@ -248,8 +228,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
                     const BoardLocation loc = world.item_loc(s);
                     const Uid uid = world.item_uid(s);
-                    auto rep = world.retire_item_tree(s, home_uid);
-                    emit_retire(receipts, std::move(rep), e.owner_id);
+                    receipts.append_item_retirement(world.retire_item_tree(s, home_uid));
                     receipts.append(DisappearReceipt{e.owner_id, uid, loc, 0, true});
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedReplace>) {
@@ -262,10 +241,10 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     std::vector<ItemCounterEntry> saved_counters(
                         world.item_counters(s).begin(), world.item_counters(s).end()
                     );
-                    auto rep = world.retire_item_tree(s, home_uid);
+                    auto report = world.retire_item_tree(s, home_uid);
                     const Slot succ = world.spawn_item(e.next_item.idx, sp_slot, loc.x, loc.y);
                     const Identity succ_id = world.item_id(succ);
-                    emit_retire(receipts, std::move(rep), e.owner_id);
+                    receipts.append_item_retirement(std::move(report));
                     receipts.append(DisappearReceipt{e.owner_id, old_uid, loc, succ_id, true});
                     receipts.append(SpawnReceipt{succ_id, e.next_item.uid, e.owner_id, loc});
                     last_replace = ReplaceReceipt{e.owner_id, succ_id, std::move(saved_counters)};

@@ -7,6 +7,7 @@
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
+#include <optional>
 #include <variant>
 #include <vector>
 #include <cstddef>
@@ -14,6 +15,8 @@
 #include <utility>
 
 namespace neon {
+
+struct RetireReport;
 
 enum class WorkEventKind : std::uint8_t {
     started,
@@ -182,6 +185,12 @@ class ReceiptArena {
         captures_.push_back(std::move(item));
         return idx;
     }
+
+    /*
+     * Records retirement of one Item tree. World supplies the root first
+     * so the returned capture can serve as the command's terminal state.
+     */
+    std::optional<std::uint32_t> append_item_retirement(RetireReport &&report);
 
     [[nodiscard]] std::size_t size() const noexcept { return receipts_.size(); }
     [[nodiscard]] const Receipt &at(std::size_t i) const noexcept { return receipts_[i]; }

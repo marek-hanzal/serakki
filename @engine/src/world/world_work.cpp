@@ -126,30 +126,24 @@ Slot World::create_job(Slot owner_slot, DefIdx recipe_idx) {
     return s;
 }
 
-void World::erase_job(Slot s) {
+DestroyedJobSnap World::snapshot_job_for_undo(Slot s) const noexcept {
     const auto &j = jobs_[s];
-    if (!j.alive) return;
-    if (tx_depth_ > 0 && !rewinding_) {
-        const auto snap_idx = static_cast<std::uint32_t>(undo_job_snaps_.size());
-        undo_job_snaps_.push_back({
-            s,
-            j.id,
-            j.owner_slot,
-            j.recipe_idx,
-            j.duration_ms,
-            j.remaining_ms,
-            j.deadline_ms,
-            j.conditional,
-            j.prev,
-            j.next,
-        });
-        UndoEntry e{};
-        e.op = UndoOp::destroy_job;
-        e.slot = s;
-        e.p.snap.idx = snap_idx;
-        undo_log_.push_back(e);
-    }
+    return {
+        s,
+        j.id,
+        j.owner_slot,
+        j.recipe_idx,
+        j.duration_ms,
+        j.remaining_ms,
+        j.deadline_ms,
+        j.conditional,
+        j.prev,
+        j.next,
+    };
+}
 
+void World::detach_job(Slot s) {
+    auto &j = jobs_[s];
     job_by_id_.erase(j.id);
     if (j.owner_slot != kNoSlot && item_job_slot_[j.owner_slot] == s) item_job_slot_[j.owner_slot] = kNoSlot;
     unlink_job_list(s);
@@ -157,8 +151,23 @@ void World::erase_job(Slot s) {
         unlink_cond_job_list(s);
     else
         job_wheel_.erase(s);
-    jobs_[s].alive = false;
+    j.alive = false;
     --job_count_;
+}
+
+void World::erase_job(Slot s) {
+    if (!jobs_[s].alive) return;
+    if (tx_depth_ > 0 && !rewinding_) {
+        const auto snap_idx = static_cast<std::uint32_t>(undo_job_snaps_.size());
+        undo_job_snaps_.push_back(snapshot_job_for_undo(s));
+        UndoEntry e{};
+        e.op = UndoOp::destroy_job;
+        e.slot = s;
+        e.p.snap.idx = snap_idx;
+        undo_log_.push_back(e);
+    }
+
+    detach_job(s);
     if (tx_depth_ > 0)
         deferred_free_jobs_.push_back(s);
     else

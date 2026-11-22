@@ -165,22 +165,20 @@ it.effect(
 			expect(paid.state.items.some(({ itemUid }) => itemUid === U.fuel)).toBe(false);
 			const consumed = initial.startLineFn(upgrade.id, U.upgradeLine);
 			expect(consumed.outcome.kind).toBe("ok");
-			expect(consumed.events).toContainEqual(
-				expect.objectContaining({
+			expect(consumed.events).toMatchObject([
+				{ type: "job:started", ownerItemId: upgrade.id },
+				{
 					type: "job:aborted",
 					jobId: sourceJob.id,
 					ownerItemId: worker.id,
 					reason: "owner-removed",
-				}),
-			);
-			expect(consumed.events).toContainEqual(
-				expect.objectContaining({
+				},
+				{
 					type: "item:removed",
-					snapshot: expect.objectContaining({
-						id: worker.id,
-					}),
-				}),
-			);
+					snapshot: { id: worker.id },
+				},
+				{ type: "item:consumed", sourceItemId: worker.id, ownerItemId: upgrade.id },
+			]);
 			const checkpoint = initial.readCheckpointFn();
 			expect(checkpoint.state.items.map(({ id }) => id)).toEqual([
 				upgrade.id,

@@ -1,4 +1,4 @@
-// long-file: 525 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
+// long-file: 534 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
 #include "board-location/schema/location.hpp"
@@ -422,6 +422,15 @@ class World {
     void unlink_job_list(serakki::slot::Slot j);
     void link_cond_job_list(serakki::slot::Slot j);
     void unlink_cond_job_list(serakki::slot::Slot j);
+    /*
+     * Capture a live Job and its neighbors so undo can restore its place
+     * in World traversal order.
+     */
+    DestroyedJobSnap snapshot_job_for_undo(serakki::slot::Slot job_slot) const noexcept;
+    /*
+     * Remove a live Job from its indexes. The caller controls slot reuse.
+     */
+    void detach_job(serakki::slot::Slot job_slot);
 
     void activate_item_timers(serakki::slot::Slot item_slot);
     void deactivate_item_timers(serakki::slot::Slot item_slot);

@@ -1,4 +1,4 @@
-// long-file: 261 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
+// long-file: 269 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
 #include "check.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -235,14 +235,22 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const Slot replacement = world.spawn_item(owner_def, home, 0, 0);
     const Identity replacement_id = world.item_id(replacement);
     NEON_CHECK(replacement == owner && replacement_id != owner_id && world.item_job_slot(replacement) == kNoSlot);
+    World::Savepoint reuse(world);
+    const auto before_job = world.undo_mark();
     const Slot new_job = world.create_job(replacement, recipe);
     const Identity new_job_id = world.job(new_job).id;
     NEON_CHECK(new_job == job && new_job_id != job_id && world.find_job(job_id) == kNoSlot);
+    {
+        World::RewindGuard pin(world, before_job);
+        NEON_CHECK(world.first_job() == kNoSlot && world.find_job(new_job_id) == kNoSlot);
+        NEON_CHECK(world.item_job_slot(replacement) == kNoSlot && world.deferred_free_total() == 0);
+    }
+    NEON_CHECK(world.first_job() == new_job && world.find_job(new_job_id) == new_job);
+    NEON_CHECK(world.item_job_slot(replacement) == new_job);
     NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
 
     ReceiptArena receipts;
     serakki::random::RandomService random({1, 2, 3, 4});
-    World::Savepoint reuse(world);
     simulation.advance(world, receipts, random, due_step - 1);
     NEON_CHECK(world.job_remaining_ms(new_job) == kStepMs);
     receipts.clear();
