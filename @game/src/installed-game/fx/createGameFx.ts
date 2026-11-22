@@ -3,7 +3,6 @@ import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Clock, Effect, Exit, Scope } from "effect";
 import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
-import { createGameEntryAcknowledgementFx } from "~/game-onboarding/fx/createGameEntryAcknowledgementFx";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
@@ -27,7 +26,7 @@ export namespace createGameFx {
 	}
 }
 
-/** The installed aggregate owns Worker, accepted host saves, entry acknowledgement and media leases together. */
+/** The installed aggregate owns Worker, accepted host saves and media leases together. */
 export const createGameFx = Effect.fn("createGameFx")(function* ({
 	packageId,
 	runRendererEffectFn,
@@ -127,17 +126,8 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			playerPreferences,
 		);
 
-		const entry = yield* createGameEntryAcknowledgementFx({
-			game: client,
-			preferences,
-		});
 		const disposeFx = (save: "flush" | "discard") =>
-			entry.retireFx.pipe(
-				// An earlier entry flush may fail; closing still gets its own durable flush/discard receipt.
-				Effect.catchCause((cause) =>
-					Effect.logWarning("Game entry settlement failed before close.", cause),
-				),
-				Effect.andThen(retirePreferencesFx),
+			retirePreferencesFx.pipe(
 				Effect.andThen(retireHostFx),
 				Effect.andThen(Effect.tryPromise(() => client.closeFn(save))),
 				Effect.andThen(() =>
@@ -159,7 +149,6 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 				type,
 			})),
 			diagnosticSessionId: sessionId,
-			acknowledgeEntryFx: entry.acknowledgeFx,
 			disposeFx: disposeFx("flush"),
 			disposeWithoutSaveFx: disposeFx("discard"),
 			manualSaveFx: requestGameWorkerFx({

@@ -128,8 +128,10 @@ it.each([
 					},
 					() =>
 						client.requestFn({
-							op: "game.acknowledgeEntry",
-							payload: {},
+							op: "cheat.setSpeedUp",
+							payload: {
+								enabled: false,
+							},
 						}),
 				),
 			]);

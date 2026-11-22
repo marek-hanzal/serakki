@@ -83,7 +83,6 @@ export namespace GameWorkerExecution {
 		| "currentSpace"
 		| "currentSpaceUid"
 		| "currentPlaylistUid"
-		| "entrySeen"
 		| "cheats"
 	>;
 	export interface Snapshot {

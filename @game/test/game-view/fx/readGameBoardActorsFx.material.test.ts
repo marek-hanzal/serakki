@@ -185,7 +185,6 @@ it("selects each live face in priority order from committed facts without changi
 					return result.value.value.board;
 				});
 				const beforeRead = yield* fixture.inspectFx;
-				expect(beforeRead.state.entrySeen).toBe(false);
 				const actors = (yield* boardFx).actors;
 				expect(
 					actors.map(({ id, materialUid }) => [

@@ -62,7 +62,6 @@ export const createGameWorkerClientFixture = ({
 		currentSpace: 1,
 		currentSpaceUid: 3,
 		currentPlaylistUid: null,
-		entrySeen: false,
 		cheats: {
 			enabled: false,
 			everEnabled: false,

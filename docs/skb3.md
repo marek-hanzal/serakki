@@ -94,15 +94,15 @@ Values and effective bounds are signed whole amounts in `[-1,000,000, 1,000,000]
 3. `transition: opt<AtmosphereTransition>`
 
 ### `WorldState`
-1. `flags: u8` — bit `0`: `entrySeen`, bit `1`: `cheats.everEnabled`, bit `2`: `cheats.speedUpGameplay`, bit `3`: has `previousSpace`, bit `4`: has `currentPlaylistUid`, bit `5`: has `atmosphereBySpace` (bits `6..7` must be `0`)
+1. `flags: u8` — bit `0`: `cheats.everEnabled`, bit `1`: `cheats.speedUpGameplay`, bit `2`: has `previousSpace`, bit `3`: has `currentPlaylistUid`, bit `4`: has `atmosphereBySpace` (bits `5..7` must be `0`)
 2. `timeOfDayMs: varint`
 3. `currentSpace: varint`
-4. `[previousSpace: varint]` if bit `3`
-5. `[currentPlaylistUid: varint]` if bit `4`
+4. `[previousSpace: varint]` if bit `2`
+5. `[currentPlaylistUid: varint]` if bit `3`
 6. `spaces: array<SpaceState>`
 7. `items: array<StateItem>`
 8. `jobs: array<JobState>`
-9. `[atmosphereBySpace: array<SpaceAtmosphere>]` if bit `5`
+9. `[atmosphereBySpace: array<SpaceAtmosphere>]` if bit `4`
 
 ### `Checkpoint`
 1. `sequence: varint`
@@ -199,7 +199,6 @@ A complete request for an unknown operation in `0..255` returns `UnsupportedOper
 | Op | Name | Request payload | Accepted result (`outcome = 0`) |
 | --- | --- | --- | --- |
 | `1` | `session.preferences` | `simpleMode: bool`, `cheats: bool` | *(empty → `null`)* |
-| `2` | `game.acknowledgeEntry` | *(empty)* | `bool` |
 | `3` | `cheat.setSpeedUp` | `enabled: bool` | `everEnabled: bool`, `speedUpGameplay: bool` |
 | `4` | `cheat.setWorldTime` | `timeOfDayMs: varint` | *(empty → `null`)* |
 | `5` | `game.start` | *(empty)* | *(empty → `null`)* |
@@ -264,7 +263,7 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 ### Query reply layouts
 
 - **`Context`** (op `65`):
-  - `readSequence: varint`, `identityCursor: varint`, `flags: u8` (bit `0`: `hasBoardFacts`, bit `1`: `entrySeen`, bit `2`: `cheats.enabled`, bit `3`: `cheats.everEnabled`, bit `4`: `cheats.speedUpGameplay`)
+  - `readSequence: varint`, `identityCursor: varint`, `flags: u8` (bit `0`: `hasBoardFacts`, bit `1`: `cheats.enabled`, bit `2`: `cheats.everEnabled`, bit `3`: `cheats.speedUpGameplay`)
   - `timeOfDayMs: varint`, `currentSpace: varint`, `currentSpaceUid: varint`, `currentPlaylistUid: null<varint>`
   - `boardEpoch: varint`, `watchId: null<varint>`, `ownerItemId: null<varint>`
   - `items: varint`, `jobs: varint`, `initializedSpaces: varint`

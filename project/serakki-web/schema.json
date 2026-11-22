@@ -299,7 +299,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
 				"introduction": {
-					"description": "Optional Markdown letter shown before entering the world for a new or unacknowledged save. Saves with entrySeen=true skip both tutorial and letter.",
+					"description": "Optional Markdown letter shown as the final entry screen before entering the world. Outside New Game, a Current save skips entry.",
 					"type": "string"
 				},
 				"defaultSpaceSize": {
@@ -1565,6 +1565,7 @@
 				},
 				"interval": {
 					"minItems": 1,
+					"maxItems": 65536,
 					"type": "array",
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/IntervalSchema"

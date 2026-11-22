@@ -12,7 +12,6 @@ export const Skb3 = {
 	},
 	Command: {
 		"session.preferences": 1,
-		"game.acknowledgeEntry": 2,
 		"cheat.setSpeedUp": 3,
 		"cheat.setWorldTime": 4,
 		"game.start": 5,

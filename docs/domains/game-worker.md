@@ -50,7 +50,6 @@ Every envelope has `protocol: 1` and an opaque `sessionId`; each load, restore o
 - Closing the originating watch or panel cannot revoke an accepted mutation.
 - Ordinary requests share the admission budget, including successful mutations awaiting their applied projection. Excess requests reject before transport. Lifecycle, cancellation and coalesced view/playback control stay available when it is full.
 - A successful mutation resolves once its `settledThroughSequence` is applied or its presentation retired. Retirement never turns an acknowledged commit into failure.
-- `game.acknowledgeEntry` resolves on its canonical reply without the applied-view barrier, because installed close waits for entry settlement ([Player entry](game-onboarding.md)).
 - Cancellation is a request, not rollback. An admitted atomic commit or host write finishes, and its result wins.
 - No automatic mutation retry exists. A broken transport settles pending requests as `outcome-unknown` and keeps the transport failure as diagnostics.
 

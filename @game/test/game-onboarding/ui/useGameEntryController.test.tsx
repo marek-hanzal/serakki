@@ -1,4 +1,4 @@
-// long-file: 346 lines; useGameEntryController scenarios sharing one mocked runtime and preferences, a held view transition, the entry config and one lease-rendering harness tied to the per-test root.
+// long-file: 366 lines; useGameEntryController scenarios sharing one mocked runtime and preferences, a held view transition, the entry config and one lease-rendering harness tied to the per-test root.
 // @vitest-environment jsdom
 import { Effect, Exit, Scope } from "effect";
 import { createRouteLeaseFx } from "~/routing/fx/createRouteLeaseFx";
@@ -16,6 +16,7 @@ const probes = vi.hoisted(() => ({
 	prepareFx: vi.fn<(packageId: string) => Effect.Effect<GameEntry, unknown, Scope.Scope>>(),
 	markSeenFn: vi.fn(),
 	seen: false,
+	failWrite: false,
 }));
 vi.mock("~/game-onboarding/fx/prepareGameEntryFx", () => ({
 	prepareGameEntryFx: (packageId: string) => probes.prepareFx(packageId),
@@ -30,16 +31,17 @@ vi.mock("~/renderer/service/RendererRuntime", () => ({
 			Effect.runPromiseExit(
 				effect.pipe(
 					Effect.provideService(PlayerPreferences, {
-						readTutorialWriteRevisionFn: () => 0,
-						acknowledgeTutorialIfUnchangedFx: () => Effect.void,
 						readFx: Effect.sync(() => ({
 							...TestPlayerPreferences,
 							tutorialSeen: probes.seen,
 						})),
 						updateFx: () =>
-							Effect.sync(() => {
+							Effect.suspend(() => {
 								probes.markSeenFn();
+								if (probes.failWrite)
+									return Effect.fail(new Error("Preferences unavailable"));
 								probes.seen = true;
+								return Effect.void;
 							}),
 					}),
 				),
@@ -192,6 +194,7 @@ beforeEach(() => {
 	root = createRoot(document.createElement("div"));
 	latest = undefined;
 	probes.seen = false;
+	probes.failWrite = false;
 	probes.markSeenFn.mockReset();
 	probes.prepareFx.mockReset().mockImplementation(() => Effect.succeed(entryFn(probes.seen)));
 });
@@ -278,7 +281,7 @@ it("admits one Enter from same-turn callbacks and keeps admission closed until i
 	expect(enterFn).toHaveBeenCalledOnce();
 });
 
-it("shows the Space cadence page before entering a pack without an authored letter", async () => {
+it("shows the Space cadence page before entering a pack without an authored letter and completes the tutorial on Enter or Skip", async () => {
 	probes.prepareFx.mockImplementation(() => Effect.succeed(entryFn(probes.seen, "  ")));
 	const enterFn = vi.fn(async () => {});
 	await renderFn("pack", enterFn);
@@ -295,11 +298,28 @@ it("shows the Space cadence page before entering a pack without an authored lett
 	expect(probes.markSeenFn).not.toHaveBeenCalled();
 	await act(async () => controllerFn().nextFn());
 	expect(enterFn).toHaveBeenCalledOnce();
-	expect(probes.markSeenFn).not.toHaveBeenCalled();
+	expect(probes.markSeenFn).toHaveBeenCalledOnce();
+	expect(probes.seen).toBe(true);
+	probes.seen = false;
 	await act(async () => root.render(null));
-	await renderFn("pack", enterFn);
+	await renderFn("skipped-pack", enterFn);
 	expect(readyFn().page).toBe(0);
+	await act(async () => controllerFn().skipFn());
+	expect(enterFn).toHaveBeenCalledTimes(2);
+	expect(probes.markSeenFn).toHaveBeenCalledTimes(2);
+	expect(probes.seen).toBe(true);
+});
+
+it("enters the world when the tutorial completion write fails", async () => {
+	probes.failWrite = true;
+	const enterFn = vi.fn(async () => {});
+	await renderFn("pack", enterFn);
+	await act(async () => controllerFn().skipFn());
+	expect(readyFn().page).toBe("letter");
+	await act(async () => controllerFn().nextFn());
+	expect(probes.markSeenFn).toHaveBeenCalledOnce();
 	expect(enterFn).toHaveBeenCalledOnce();
+	expect(probes.seen).toBe(false);
 });
 
 it("replaces the exact lease and rejects a delayed page transition from its retired owner", async () => {

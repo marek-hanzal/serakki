@@ -28,8 +28,8 @@ export const createMalformedCommandInputsFn = (
 	string,
 	Uint8Array,
 ])[] => {
-	const acknowledge = encodeFn({
-		op: Skb3.Command["game.acknowledgeEntry"],
+	const start = encodeFn({
+		op: Skb3.Command["game.start"],
 		payload: {},
 	});
 	const advance = encodeFn({
@@ -40,7 +40,7 @@ export const createMalformedCommandInputsFn = (
 	});
 	return [
 		...[
-			acknowledge,
+			start,
 			advance,
 		].flatMap((source) =>
 			Array.from(
@@ -57,7 +57,7 @@ export const createMalformedCommandInputsFn = (
 		[
 			"trailing byte",
 			Uint8Array.from([
-				...acknowledge,
+				...start,
 				0,
 			]),
 		],
@@ -67,23 +67,27 @@ export const createMalformedCommandInputsFn = (
 		],
 		[
 			"SKB2 magic",
-			withByteFn(acknowledge, 3, 0x32),
+			withByteFn(start, 3, 0x32),
 		],
 		[
 			"query kind as command",
-			withByteFn(acknowledge, 4, Skb3.MessageKind.Query),
+			withByteFn(start, 4, Skb3.MessageKind.Query),
 		],
 		[
 			"value kind as command",
-			withByteFn(acknowledge, 4, Skb3.MessageKind.Value),
+			withByteFn(start, 4, Skb3.MessageKind.Value),
 		],
 		[
 			"unknown kind",
-			withByteFn(acknowledge, 4, 8),
+			withByteFn(start, 4, 8),
 		],
 		[
 			"non-minimal varint op",
 			commandFn(0x82, 0x00),
+		],
+		[
+			"trailing byte after unassigned op 2",
+			commandFn(2, 0x00),
 		],
 		[
 			"non-minimal varint steps",

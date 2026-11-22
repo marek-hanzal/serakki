@@ -122,10 +122,7 @@ describe("C++ State admission", () => {
 					},
 				});
 				expect(second.readCheckpointFn()).toEqual(first.readCheckpointFn());
-				expect(first.readCheckpointFn().state).toEqual({
-					...state,
-					entrySeen: false,
-				});
+				expect(first.readCheckpointFn().state).toEqual(state);
 				second.resultFn(second.advanceFn());
 				expect(second.readCheckpointFn().state.timeOfDayMs).toBe(64_800_000);
 				expect(second.readCheckpointFn().state.items.map((item) => item.revision)).toEqual(
@@ -276,10 +273,7 @@ describe("C++ State admission", () => {
 				expect(Result.isSuccess(result)).toBe(true);
 				if (!Result.isSuccess(result))
 					throw new Error("Active geometry restore was rejected.");
-				expect(CheckpointSchema.parse(result.success).state).toEqual({
-					...saved,
-					entrySeen: false,
-				});
+				expect(CheckpointSchema.parse(result.success).state).toEqual(saved);
 				const missing = {
 					...saved,
 					currentSpace: U.start,

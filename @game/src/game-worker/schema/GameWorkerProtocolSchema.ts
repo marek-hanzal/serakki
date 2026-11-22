@@ -176,7 +176,6 @@ const sessionSchema = controlSchema.extend({
 	currentSpace: RuntimeIdSchema,
 	currentSpaceUid: IdSchema,
 	currentPlaylistUid: IdSchema.nullable(),
-	entrySeen: z.boolean(),
 	cheats: CheatStateSchema.extend({
 		enabled: z.boolean(),
 	}),
@@ -389,12 +388,6 @@ const operationSchema = z.discriminatedUnion("op", [
 		.object({
 			op: z.literal("session.preferences"),
 			payload: openSchema.shape.preferences,
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("game.acknowledgeEntry"),
-			payload: emptySchema,
 		})
 		.strict(),
 	z
@@ -735,16 +728,6 @@ const resultSchema = z.discriminatedUnion("op", [
 		.object({
 			op: z.literal("session.preferences"),
 			value: emptySchema,
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("game.acknowledgeEntry"),
-			value: z
-				.object({
-					changed: z.boolean(),
-				})
-				.strict(),
 		})
 		.strict(),
 	z

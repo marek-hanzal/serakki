@@ -85,13 +85,7 @@ it.effect("issues the final safe runtime identity once and keeps wide Space iden
 	Effect.gen(function* () {
 		const last = createCheckpointFn(Number.MAX_SAFE_INTEGER - 1);
 		const final = yield* restoreEngineFixtureFx(jobConfig, last);
-		expect(final.readCheckpointFn()).toEqual({
-			...last,
-			state: {
-				...last.state,
-				entrySeen: false,
-			},
-		});
+		expect(final.readCheckpointFn()).toEqual(last);
 		expect(final.startLineFn(ownerItemId, BoundsUids.line)).toMatchObject({
 			identityCursor: Number.MAX_SAFE_INTEGER,
 			outcome: {

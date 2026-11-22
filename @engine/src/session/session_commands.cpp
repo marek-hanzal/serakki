@@ -238,12 +238,6 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         if (cand_cheats_) world_.set_cheats(true, world_.speed_up());
         return std::monostate{};
     }
-    case skb3::CommandOp::game_acknowledge_entry: {
-        require_wire_complete(r);
-        const bool fresh = !world_.entry_seen();
-        world_.set_entry_seen(true);
-        return fresh;
-    }
     case skb3::CommandOp::cheat_set_speed_up: {
         const bool enabled = r.read_bool();
         require_wire_complete(r);
@@ -508,6 +502,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         return move_.execute_receive(world_, receipts_, cmd, candidate_rng, exec_);
     }
     }
+    require_wire_complete(r);
     throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
 }
 

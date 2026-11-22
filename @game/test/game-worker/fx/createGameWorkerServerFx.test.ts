@@ -1,4 +1,4 @@
-// long-file: 802 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
+// long-file: 810 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
 import { Deferred, Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
@@ -339,8 +339,10 @@ describe("createGameWorkerServerFx", () => {
 			});
 			await expect(
 				fixture.requestFn({
-					op: "game.acknowledgeEntry",
-					payload: {},
+					op: "cheat.setSpeedUp",
+					payload: {
+						enabled: true,
+					},
 				}),
 			).rejects.toMatchObject({
 				code: "frozen",
@@ -541,8 +543,10 @@ describe("createGameWorkerServerFx", () => {
 			});
 			await expect(
 				fixture.requestFn({
-					op: "game.acknowledgeEntry",
-					payload: {},
+					op: "cheat.setSpeedUp",
+					payload: {
+						enabled: true,
+					},
 				}),
 			).rejects.toMatchObject({
 				code: "not-active",
@@ -610,14 +614,18 @@ describe("createGameWorkerServerFx", () => {
 				},
 				() =>
 					fixture.sendFn({
-						op: "game.acknowledgeEntry",
-						payload: {},
+						op: "cheat.setSpeedUp",
+						payload: {
+							enabled: true,
+						},
 					}),
 			);
 			await expect(
 				fixture.requestFn({
-					op: "game.acknowledgeEntry",
-					payload: {},
+					op: "cheat.setSpeedUp",
+					payload: {
+						enabled: true,
+					},
 				}),
 			).rejects.toMatchObject({
 				code: "too-many-requests",

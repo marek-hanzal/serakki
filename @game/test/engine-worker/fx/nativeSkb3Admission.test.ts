@@ -1,3 +1,4 @@
+// long-file: 257 lines; one native SKB3 admission suite: malformed command bytes, unknown op codes and each Construct definition refusal share the engine fixture, checkpoint read and native-error decoding.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -100,6 +101,10 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 
 				const ops = [
 					[
+						2,
+						EngineErrorCode.UnsupportedOperation,
+					],
+					[
 						258,
 						EngineErrorCode.InvalidMessage,
 					],
@@ -130,14 +135,18 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 				expect(saveFn(engine, binding.encodeFn)).toEqual(before);
 				expect(
 					commandFn({
-						op: "game.acknowledgeEntry",
-						payload: {},
+						op: "cheat.setSpeedUp",
+						payload: {
+							enabled: true,
+						},
 					}),
 				).toMatchObject({
 					sequence: 1,
 					outcome: {
 						kind: "ok",
-						result: true,
+						result: {
+							speedUpGameplay: true,
+						},
 					},
 				});
 			}),

@@ -314,10 +314,6 @@ export const createPlayerParityScriptFn = ({
 					op: "board.read",
 				}
 			);
-		if (roll < 97)
-			return {
-				op: "game.acknowledgeEntry",
-			};
 		return {
 			op: "checkpoint.restore",
 		};

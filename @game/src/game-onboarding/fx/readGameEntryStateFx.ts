@@ -4,13 +4,17 @@ import type { LoadedGameDirectory } from "~/game-catalog/type/LoadedGameDirector
 import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { readGameSaveStateFx } from "~/installed-game/fx/readGameSaveStateFx";
 
-/** Entry preflight returns no media capability; its caller may immediately release the package. */
+/**
+ * A Current save skips entry; otherwise the `tutorialSeen` preference decides whether tutorial pages
+ * precede the letter. Entry preflight returns no media capability; its caller may immediately release
+ * the package.
+ */
 export const readGameEntryStateFx = Effect.fn("readGameEntryStateFx")(function* (
 	loaded: LoadedGameDirectory,
 	newGame = false,
 ) {
 	if (!newGame) {
-		const saved = yield* readGameSaveStateFx({
+		const current = yield* readGameSaveStateFx({
 			saveKey: {
 				packageId: loaded.descriptor.packageId,
 			},
@@ -23,7 +27,7 @@ export const readGameEntryStateFx = Effect.fn("readGameEntryStateFx")(function* 
 					: Effect.failCause(cause),
 			),
 		);
-		if (saved?.state.entrySeen === true)
+		if (current !== undefined)
 			return {
 				kind: "skip" as const,
 			};

@@ -21,7 +21,7 @@ export const MetaSchema = z
 			.string()
 			.optional()
 			.describe(
-				"Optional Markdown letter shown before entering the world for a new or unacknowledged save. Saves with entrySeen=true skip both tutorial and letter.",
+				"Optional Markdown letter shown as the final entry screen before entering the world. Outside New Game, a Current save skips entry.",
 			),
 		/**
 		 * Default dimensions for newly created Space definitions.

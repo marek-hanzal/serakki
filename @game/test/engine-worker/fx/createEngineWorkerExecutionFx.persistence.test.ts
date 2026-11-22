@@ -1,3 +1,4 @@
+// long-file: 253 lines; one C++ persistence settlement suite: autosave failure, disabled saving, checkpoint coalescing, manual snapshots and joined close share the fake-timer setup and write receipt helper.
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "@effect/vitest";
 import { createSessionFixtureFx } from "~test/engine-worker/support/createSessionFixtureFx";
@@ -232,8 +233,10 @@ describe("C++ persistence settlement", () => {
 						Exit.isFailure(
 							yield* Effect.exit(
 								commandFx({
-									op: "game.acknowledgeEntry",
-									payload: {},
+									op: "cheat.setSpeedUp",
+									payload: {
+										enabled: true,
+									},
 								}),
 							),
 						),

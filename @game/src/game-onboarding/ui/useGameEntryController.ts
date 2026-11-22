@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
+import { completeTutorialFx } from "~/game-onboarding/fx/completeTutorialFx";
 
 export namespace useGameEntryController {
 	export interface Props {
@@ -35,7 +36,7 @@ export namespace useGameEntryController {
 	}
 }
 
-/** Preparation owns media and the host alone admits the actual Game; pages never acknowledge entry. */
+/** Preparation owns media and the host alone admits the actual Game; only entering the world (Enter world, or finishing a pack without a letter) completes the tutorial preference. */
 export const useGameEntryController = ({
 	entryLease,
 	readAdmittedFn,
@@ -172,6 +173,7 @@ export const useGameEntryController = ({
 			Effect.gen(function* () {
 				if (owner.signal.aborted) return;
 				if (enter) {
+					if (!state.entry.tutorialSeen) yield* completeTutorialFx();
 					if (
 						owner.signal.aborted ||
 						ownerRef.current !== owner ||

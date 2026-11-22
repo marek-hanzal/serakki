@@ -10,10 +10,6 @@ export namespace createHttpPreferencesFx {
 		readonly updateFx: (
 			patch: Readonly<Record<string, unknown>>,
 		) => Effect.Effect<void, unknown>;
-		/** Decides the patch only once its write is admitted after every earlier one; undefined writes nothing. */
-		readonly decideUpdateFx: (
-			decideFn: () => Readonly<Record<string, unknown>> | undefined,
-		) => Effect.Effect<void, unknown>;
 	}
 }
 
@@ -57,12 +53,5 @@ export const createHttpPreferencesFx = Effect.fn("createHttpPreferencesFx")(func
 			),
 		),
 		updateFx: (patch) => admitWriteFx(writeFx(patch)),
-		decideUpdateFx: (decideFn) =>
-			admitWriteFx(
-				Effect.suspend(() => {
-					const patch = decideFn();
-					return patch === undefined ? Effect.void : writeFx(patch);
-				}),
-			),
 	} satisfies createHttpPreferencesFx.Output<PreferencesSchema.Type>;
 });

@@ -265,18 +265,17 @@ const atmosphereTransitionFn = (reader: Reader) => ({
 });
 
 const worldStateFn = (reader: Reader) => {
-	const flags = flagsFn(reader, 0x3f);
+	const flags = flagsFn(reader, 0x1f);
 	const state: Record<string, unknown> = {
 		timeOfDayMs: safeIntFn(reader, false),
-		entrySeen: (flags & 1) !== 0,
 		cheats: {
-			everEnabled: (flags & 2) !== 0,
-			speedUpGameplay: (flags & 4) !== 0,
+			everEnabled: (flags & 1) !== 0,
+			speedUpGameplay: (flags & 2) !== 0,
 		},
 		currentSpace: safeIntFn(reader, false),
 	};
-	if ((flags & 8) !== 0) state.previousSpace = safeIntFn(reader, true);
-	if ((flags & 16) !== 0) state.currentPlaylistUid = uidFn(reader);
+	if ((flags & 4) !== 0) state.previousSpace = safeIntFn(reader, true);
+	if ((flags & 8) !== 0) state.currentPlaylistUid = uidFn(reader);
 
 	const spaceCount = countFn(reader, 4);
 	const spaces: unknown[] = new Array(spaceCount);
@@ -304,7 +303,7 @@ const worldStateFn = (reader: Reader) => {
 	}
 	state.jobs = jobs;
 
-	if ((flags & 32) !== 0) {
+	if ((flags & 16) !== 0) {
 		const atmoCount = countFn(reader, 3);
 		const atmo: Record<string, unknown> = {};
 		for (let i = 0; i < atmoCount && !reader.invalid; i++) {
@@ -774,7 +773,6 @@ const commandResultFn = (reader: Reader, op: number): unknown => {
 		case Skb3.Command["studio.resetSpace"]:
 		case Skb3.Command["ui.interaction.cancel"]:
 			return null;
-		case Skb3.Command["game.acknowledgeEntry"]:
 		case Skb3.Command["production.cancelJob"]:
 		case Skb3.Command["ui.production.cancelJob"]:
 		case Skb3.Command["ui.interaction.start"]:
@@ -1200,7 +1198,7 @@ const queryReplyFn = (reader: Reader): unknown => {
 		case Skb3.Query["publication.context"]: {
 			const readSequence = safeIntFn(reader, false);
 			const identityCursor = safeIntFn(reader, false);
-			const fl = flagsFn(reader, 0x1f);
+			const fl = flagsFn(reader, 0x0f);
 			const timeOfDayMs = safeIntFn(reader, false);
 			const currentSpace = safeIntFn(reader, false);
 			const currentSpaceUid = safeIntFn(reader, false);
@@ -1217,11 +1215,10 @@ const queryReplyFn = (reader: Reader): unknown => {
 					currentSpace,
 					currentSpaceUid,
 					currentPlaylistUid,
-					entrySeen: (fl & 2) !== 0,
 					cheats: {
-						enabled: (fl & 4) !== 0,
-						everEnabled: (fl & 8) !== 0,
-						speedUpGameplay: (fl & 16) !== 0,
+						enabled: (fl & 2) !== 0,
+						everEnabled: (fl & 4) !== 0,
+						speedUpGameplay: (fl & 8) !== 0,
 					},
 				},
 				boardEpoch,

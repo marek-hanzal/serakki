@@ -28,11 +28,13 @@ it("keeps returned bytes owned when WASM memory grows and the instance closes", 
 				);
 				expect(
 					fixture.commandFn({
-						op: "game.acknowledgeEntry",
-						payload: {},
+						op: "cheat.setSpeedUp",
+						payload: {
+							enabled: true,
+						},
 					}).outcome.kind,
 				).toBe("ok");
-				expect(fixture.readCheckpointFn().state.entrySeen).toBe(true);
+				expect(fixture.readCheckpointFn().state.cheats.speedUpGameplay).toBe(true);
 				fixture.engine.free();
 				expect(held).toEqual(before);
 			}),

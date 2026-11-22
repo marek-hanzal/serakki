@@ -119,9 +119,9 @@ Player-facing presentation and application behavior of the installed Game and St
 ## Game entry and tutorial
 
 - Serakki and Mini share a five-page tutorial; the first four pages embed real practice sessions, the fifth explains that other initialized rooms keep simulating, pausing stops the whole world and day/night uses one shared clock. Practice config is type-checked against completed config types; practice never touches the selected Serapack's saves or installed Game.
-- Two acknowledgements: the `tutorialSeen` preference controls tutorial pages for a new game; the save's monotonic `entrySeen` acknowledges the whole entry, including the letter. A save with `entrySeen=true` goes straight to gameplay; Settings cannot clear it, and a New Game ignores the previous save's acknowledgement.
-- Only the first successfully prepared real Board commits `entrySeen`, updates the preference and flushes the save. Finishing practice, Skip, reaching the letter, failed loading and departure before Board readiness do not acknowledge entry.
-- Letter: the nonblank `meta.introduction` is the final entry screen, as scrollable Markdown with authored translations, only for a new or unacknowledged save. Skip goes to the letter. Missing or wrongly typed images show their caption without blocking entry.
+- Outside New Game, a Current save skips entry; New Game ignores Current and Enter replaces it; Hard reset clears it. Main Menu from a New Game entry leaves the old Current in place. When entry is shown, the `tutorialSeen` preference decides the start: unset shows the tutorial pages, set starts at the letter, and set without a letter skips entry.
+- Entering the world from entry sets `tutorialSeen` when it is still unset: **Enter world** on the letter, or finishing or skipping the tutorial of a pack without a letter. Page navigation, Skip to the letter and Main Menu do not. A failed preference write never blocks entering.
+- Letter: the nonblank `meta.introduction` is the final entry screen, as scrollable Markdown with authored translations. Skip goes to the letter. Missing or wrongly typed images show their caption without blocking entry.
 - Before **Enter world**, entry owns only static package presentation and isolated practice; it creates no session, Board or save writer. Enter admits the ordinary installed-game load once. Leaving entry retires its media leases and practice sessions.
 - Main Menu stays available through tutorial and letter. Studio's live Board never mounts the entry flow.
 
@@ -157,5 +157,5 @@ Slots and cadence belong to [version.md](../engineering/version.md#save-slots).
 
 ## Hard reset
 
-- Game Menu Hard reset is renderer lifecycle, not an authored Item command: it discards the exact Game without a final save, clears its complete save set (Current, Manual, checkpoints), acquires a fresh Game and shows entry again as an unacknowledged save.
+- Game Menu Hard reset is renderer lifecycle, not an authored Item command: it discards the exact Game without a final save, clears its complete save set (Current, Manual, checkpoints) and returns to entry, which then follows the `tutorialSeen` preference.
 - Settings Hard reset removes the whole selected data root through a main-process relaunch ([`requestApplicationHardResetFx`](../../@game/main/requestApplicationHardResetFx.ts)).

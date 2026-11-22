@@ -16,7 +16,7 @@ import {
 	testGameDirectoryConfig,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
-it("lets acknowledged Current bypass preferences, while fresh or unacknowledged entry retains its letter", async () => {
+it("lets Current bypass preferences, while a fresh, absent or unreadable save follows the tutorial preference", async () => {
 	const packageId = testGameDirectoryConfig.meta.id;
 	const config = {
 		...testGameDirectoryConfig,
@@ -60,12 +60,6 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 						payload: {},
 					}).outcome.kind,
 				).toBe("ok");
-				expect(
-					fixture.commandFn({
-						op: "game.acknowledgeEntry",
-						payload: {},
-					}).outcome.kind,
-				).toBe("ok");
 				return fixture.readCheckpointFn();
 			}),
 		),
@@ -104,8 +98,6 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		listFx: () => Effect.die("Entry reads Current directly."),
 	};
 	const preferences: PlayerPreferences = {
-		readTutorialWriteRevisionFn: () => 0,
-		acknowledgeTutorialIfUnchangedFx: mutateFx,
 		readFx: Effect.suspend(readPreferenceFx).pipe(
 			Effect.map((tutorialSeen) => ({
 				...TestPlayerPreferences,
@@ -133,31 +125,18 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 	readSaveFx
 		.mockClear()
 		.mockImplementation(() => Effect.die("Fresh intent must ignore old Current."));
-	readPreferenceFx.mockReturnValue(Effect.succeed(false));
+	readPreferenceFx.mockReturnValue(Effect.succeed(true));
 	const fresh = await Effect.runPromise(prepareFx(true));
 	expect(fresh?.config.meta.introduction).toBe(config.meta.introduction);
-	expect(fresh?.tutorialSeen).toBe(false);
+	expect(fresh?.tutorialSeen).toBe(true);
 	expect(readSaveFx).not.toHaveBeenCalled();
 	expect(readPreferenceFx).toHaveBeenCalledOnce();
 
-	readSaveFx.mockReturnValue(
-		Effect.succeed(
-			encodeSerakkiSaveFn({
-				version: "1.0",
-				checkpoint: {
-					...checkpoint,
-					state: {
-						...checkpoint.state,
-						entrySeen: false,
-					},
-				},
-			}),
-		),
-	);
-	readPreferenceFx.mockReturnValue(Effect.succeed(true));
-	const unseen = await Effect.runPromise(prepareFx());
-	expect(unseen?.config.meta.introduction).toBe(config.meta.introduction);
-	expect(unseen?.tutorialSeen).toBe(true);
+	readSaveFx.mockReturnValue(Effect.succeed(null));
+	readPreferenceFx.mockReturnValue(Effect.succeed(false));
+	const absent = await Effect.runPromise(prepareFx());
+	expect(absent?.config.meta.introduction).toBe(config.meta.introduction);
+	expect(absent?.tutorialSeen).toBe(false);
 	expect(readSaveFx).toHaveBeenCalledExactlyOnceWith({
 		packageId,
 	});
@@ -172,6 +151,7 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 	);
 	const incompatible = await Effect.runPromise(prepareFx());
 	expect(incompatible?.config.meta.introduction).toBe(config.meta.introduction);
+	expect(incompatible?.tutorialSeen).toBe(false);
 
 	const readFailure = new Error("Current read rejected");
 	const readDefect = new Error("Current storage defect");

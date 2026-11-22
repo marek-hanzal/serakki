@@ -554,10 +554,8 @@ it("rejects a valid reply for another operation before settling the pending comm
 				outcome: {
 					kind: "ok",
 					result: {
-						op: "game.acknowledgeEntry",
-						value: {
-							changed: true,
-						},
+						op: "session.preferences",
+						value: {},
 					},
 				},
 			} satisfies GameWorkerProtocolSchema.Type,

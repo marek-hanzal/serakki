@@ -31,12 +31,6 @@ struct WorldState {
     neon::Clock time{};
 
     /**
-     * Whether the player has acknowledged entry for this save. The Game uses
-     * it to skip the entry tutorial and introduction when reopening the save.
-     */
-    bool entry_seen = false;
-
-    /**
      * Records whether Cheat mode has ever been enabled for this save. It
      * preserves that history across sessions with different cheat permissions.
      */

@@ -485,7 +485,6 @@ const encodeCheckpointStateFn = (writer: Writer, stateRaw: unknown): void => {
 			"spaces",
 			"items",
 			"jobs",
-			"entrySeen",
 			"previousSpace",
 			"currentPlaylistUid",
 			"atmosphereBySpace",
@@ -497,12 +496,7 @@ const encodeCheckpointStateFn = (writer: Writer, stateRaw: unknown): void => {
 		return;
 	const everEnabled = propFn(writer, cheats, "everEnabled");
 	const speedUp = propFn(writer, cheats, "speedUpGameplay");
-	const entrySeenRaw = propFn(writer, state, "entrySeen");
-	if (
-		typeof everEnabled !== "boolean" ||
-		typeof speedUp !== "boolean" ||
-		(entrySeenRaw !== undefined && typeof entrySeenRaw !== "boolean")
-	) {
+	if (typeof everEnabled !== "boolean" || typeof speedUp !== "boolean") {
 		writer.invalid = true;
 		return;
 	}
@@ -511,12 +505,11 @@ const encodeCheckpointStateFn = (writer: Writer, stateRaw: unknown): void => {
 	const atmoRaw = propFn(writer, state, "atmosphereBySpace");
 
 	const flags =
-		(entrySeenRaw === true ? 1 : 0) |
-		(everEnabled ? 2 : 0) |
-		(speedUp ? 4 : 0) |
-		(prevSpace !== undefined ? 8 : 0) |
-		(playlistUid !== undefined ? 16 : 0) |
-		(atmoRaw !== undefined ? 32 : 0);
+		(everEnabled ? 1 : 0) |
+		(speedUp ? 2 : 0) |
+		(prevSpace !== undefined ? 4 : 0) |
+		(playlistUid !== undefined ? 8 : 0) |
+		(atmoRaw !== undefined ? 16 : 0);
 	byteFn(writer, flags);
 	safeIntFn(writer, propFn(writer, state, "timeOfDayMs"), false);
 	safeIntFn(writer, propFn(writer, state, "currentSpace"), false);
@@ -698,7 +691,7 @@ const encodeUiProductionOwnerFn = (writer: Writer, payload: object): boolean => 
 	return true;
 };
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Linear positional command encoder mirrors all 25 ops in docs/skb3.md without dynamic dispatch or allocations.
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Linear positional command encoder mirrors all 24 ops in docs/skb3.md without dynamic dispatch or allocations.
 const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown): void => {
 	const payload = requirePlainFn(writer, rawPayload);
 	if (payload === undefined) return;
@@ -708,7 +701,6 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 			boolFn(writer, propFn(writer, payload, "simpleMode"));
 			boolFn(writer, propFn(writer, payload, "cheats"));
 			return;
-		case Skb3.Command["game.acknowledgeEntry"]:
 		case Skb3.Command["game.start"]:
 			checkKeysFn(writer, payload, []);
 			return;

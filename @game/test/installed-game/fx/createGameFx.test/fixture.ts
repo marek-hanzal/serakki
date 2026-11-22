@@ -173,7 +173,7 @@ export const createStorages = async (version = "1.0", introduction?: string) => 
 	};
 };
 
-/** Registers the per-test Worker transport stub that every createGameFx session test runs on and returns the reader of its Scope. */
+/** Registers the per-test Worker transport stub that every createGameFx session test runs on. */
 export const installWorkerTransportFn = () => {
 	let transportScope: Scope.Closeable;
 	beforeEach(async () => {
@@ -189,5 +189,4 @@ export const installWorkerTransportFn = () => {
 		vi.restoreAllMocks();
 		vi.unstubAllGlobals();
 	});
-	return () => transportScope;
 };

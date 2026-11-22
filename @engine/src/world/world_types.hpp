@@ -91,7 +91,6 @@ struct RetireReport {
 // Complete scalar header of World.
 struct WorldHeader {
     Clock time{};
-    bool entry_seen = false;
     bool cheats_ever_enabled = false;
     bool speed_up = false;
     serakki::identity::Identity current_space = 0;

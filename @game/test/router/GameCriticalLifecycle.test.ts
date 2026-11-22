@@ -54,7 +54,6 @@ const createGame = ({
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
 	...createGameWorkerClientFixture().client,
-	acknowledgeEntryFx: Effect.succeed(false),
 	saveKey: {
 		packageId,
 	},

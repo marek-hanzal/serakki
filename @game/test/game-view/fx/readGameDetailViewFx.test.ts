@@ -15,7 +15,6 @@ it("projects fixed duration and accepted Stop independently of new input readine
 		Effect.scoped(
 			Effect.gen(function* () {
 				const fixture = yield* createDetailExecutionFx();
-				expect((yield* fixture.inspectFx).state.entrySeen).toBe(false);
 				const detail = yield* readDetailFx(fixture.execution);
 				expect(detail.lines[0]).toMatchObject({
 					runtimeMs: 2000,

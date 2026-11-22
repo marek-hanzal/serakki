@@ -7,7 +7,7 @@ import {
 	GameDirectoryTestUids as U,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
-it.effect("captures a detached complete checkpoint and resumes the same acknowledged world", () =>
+it.effect("captures a detached complete checkpoint and resumes the same world", () =>
 	Effect.gen(function* () {
 		const config = prepareGameConfigFn(testGameDirectoryConfig);
 		const first = yield* createEngineFixtureFx({
@@ -19,28 +19,8 @@ it.effect("captures a detached complete checkpoint and resumes the same acknowle
 				payload: {},
 			}).outcome.kind,
 		).toBe("ok");
-		expect(first.readCheckpointFn().state.entrySeen).toBe(false);
-		expect(
-			first.commandFn({
-				op: "game.acknowledgeEntry",
-				payload: {},
-			}).outcome,
-		).toEqual({
-			kind: "ok",
-			result: true,
-		});
 		const checkpoint = first.readCheckpointFn();
 		const bytes = first.binding.encodeFn(checkpoint);
-		expect(
-			first.commandFn({
-				op: "game.acknowledgeEntry",
-				payload: {},
-			}).outcome,
-		).toEqual({
-			kind: "ok",
-			result: false,
-		});
-		expect(first.readCheckpointFn()).toEqual(checkpoint);
 		expect(
 			first.commandFn({
 				op: "cheat.spawnItem",
@@ -66,16 +46,6 @@ it.effect("captures a detached complete checkpoint and resumes the same acknowle
 				kind: "restore",
 				checkpoint,
 			},
-		});
-		expect(restored.readCheckpointFn()).toEqual(checkpoint);
-		expect(
-			restored.commandFn({
-				op: "game.acknowledgeEntry",
-				payload: {},
-			}).outcome,
-		).toEqual({
-			kind: "ok",
-			result: false,
 		});
 		expect(restored.readCheckpointFn()).toEqual(checkpoint);
 		first.engine.free();

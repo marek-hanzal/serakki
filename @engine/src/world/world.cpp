@@ -187,13 +187,6 @@ void World::set_time(Clock t) {
     dirty_ = true;
 }
 
-void World::set_entry_seen(bool v) {
-    if (hdr_.entry_seen == v) return;
-    log_header();
-    hdr_.entry_seen = v;
-    dirty_ = true;
-}
-
 void World::set_cheats(bool ever_enabled, bool speed_up) {
     if (hdr_.cheats_ever_enabled == ever_enabled && hdr_.speed_up == speed_up) return;
     log_header();

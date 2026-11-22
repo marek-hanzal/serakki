@@ -9,11 +9,6 @@ export interface PlayerPreferences extends Preferences {
 	readonly updateFx: (
 		patch: PreferencesPatch<PlayerPreferencesSchema.Type>,
 	) => Effect.Effect<void, unknown>;
-	/** Explicit tutorial writes supersede an automatic acknowledgement admitted earlier. */
-	readonly readTutorialWriteRevisionFn: () => number;
-	readonly acknowledgeTutorialIfUnchangedFx: (
-		writeRevision: number,
-	) => Effect.Effect<void, unknown>;
 }
 
 export const PlayerPreferences = Context.Service<PlayerPreferences>("PlayerPreferences");

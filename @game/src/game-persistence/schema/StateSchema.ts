@@ -11,12 +11,6 @@ export const StateSchema = z
 	.object({
 		timeOfDayMs: GameTimeSchema,
 		atmosphereBySpace: AtmosphereStateBySpaceSchema.optional(),
-		entrySeen: z
-			.boolean()
-			.optional()
-			.describe(
-				"Whether this exact save has acknowledged its Game entry; omission means unseen.",
-			),
 		cheats: CheatStateSchema.describe("Persisted cheat switches for this exact Game save."),
 		currentSpace: RuntimeIdSchema.or(z.literal(0)).describe(
 			"The persistent board space currently presented to the player.",

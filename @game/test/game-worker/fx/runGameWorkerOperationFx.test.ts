@@ -1,4 +1,4 @@
-// long-file: 567 lines; one Worker operation-admission suite: each scenario covers a distinct origin, queued-recheck, diagnostics or Manual-mode admission boundary over the shared fixture.
+// long-file: 569 lines; one Worker operation-admission suite: each scenario covers a distinct origin, queued-recheck, diagnostics or Manual-mode admission boundary over the shared fixture.
 import { Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
@@ -521,8 +521,10 @@ describe("C++ Worker finite operation admission", () => {
 						failureFn(
 							yield* Effect.exit(
 								f.requestFx({
-									op: "game.acknowledgeEntry",
-									payload: {},
+									op: "cheat.setSpeedUp",
+									payload: {
+										enabled: true,
+									},
 								}),
 							),
 						),

@@ -116,9 +116,9 @@ void write_atmosphere_transition(
 
 void write_world_state(Skb3Writer &w, const World &world, bool include_hold) {
     const std::uint8_t flags = static_cast<std::uint8_t>(
-        (world.entry_seen() ? 1U : 0U) | (world.cheats_ever_enabled() ? 2U : 0U) |
-        (world.speed_up() ? 4U : 0U) | (world.previous_space() ? 8U : 0U) |
-        (world.playlist_uid() ? 16U : 0U) | (world.has_atmosphere_map() ? 32U : 0U)
+        (world.cheats_ever_enabled() ? 1U : 0U) | (world.speed_up() ? 2U : 0U) |
+        (world.previous_space() ? 4U : 0U) | (world.playlist_uid() ? 8U : 0U) |
+        (world.has_atmosphere_map() ? 16U : 0U)
     );
     w.u8(flags);
     w.varint(world.time().milliseconds);

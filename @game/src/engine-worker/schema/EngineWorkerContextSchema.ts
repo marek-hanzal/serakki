@@ -15,7 +15,6 @@ export const EngineWorkerContextSchema = z.strictObject({
 		currentSpace: RuntimeIdSchema,
 		currentSpaceUid: IdSchema,
 		currentPlaylistUid: IdSchema.nullable(),
-		entrySeen: z.boolean(),
 		cheats: CheatStateSchema.extend({
 			enabled: z.boolean(),
 		}),

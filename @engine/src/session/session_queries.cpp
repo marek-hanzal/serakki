@@ -67,9 +67,8 @@ void Session::write_context(Skb3Writer &w) const {
     }
     w.varint(seq_);
     w.varint(world_.identity_cursor());
-    const std::uint8_t flags = (pres_.has_board_facts() ? 1U : 0U) | (world_.entry_seen() ? 2U : 0U) |
-                               (cheats_ ? 4U : 0U) | (world_.cheats_ever_enabled() ? 8U : 0U) |
-                               (world_.speed_up() ? 16U : 0U);
+    const std::uint8_t flags = (pres_.has_board_facts() ? 1U : 0U) | (cheats_ ? 2U : 0U) |
+                               (world_.cheats_ever_enabled() ? 4U : 0U) | (world_.speed_up() ? 8U : 0U);
     w.u8(flags);
     w.varint(world_.time().milliseconds);
     w.varint(world_.current_space());

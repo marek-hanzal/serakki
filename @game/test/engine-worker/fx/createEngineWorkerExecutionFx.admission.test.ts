@@ -24,8 +24,10 @@ describe("C++ execution finite command admission", () => {
 						Exit.isFailure(
 							yield* Effect.exit(
 								commandFx({
-									op: "game.acknowledgeEntry",
-									payload: {},
+									op: "cheat.setSpeedUp",
+									payload: {
+										enabled: true,
+									},
 								}),
 							),
 						),

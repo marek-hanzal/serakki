@@ -1,6 +1,5 @@
 import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { createHttpPreferencesFx } from "~/settings/fx/createHttpPreferencesFx";
-import { createPlayerPreferencesFx } from "~/settings/fx/createPlayerPreferencesFx";
 import { Preferences } from "~/settings/service/Preferences";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { Effect, Layer } from "effect";
@@ -20,12 +19,7 @@ export const HttpBackendLayer = Layer.unwrap(
 		// One ordered client serves Game's player preferences and their shared core.
 		const preferencesLayer = Layer.effect(Preferences, PlayerPreferences).pipe(
 			Layer.provideMerge(
-				Layer.effect(
-					PlayerPreferences,
-					createHttpPreferencesFx(connection).pipe(
-						Effect.flatMap(createPlayerPreferencesFx),
-					),
-				),
+				Layer.effect(PlayerPreferences, createHttpPreferencesFx(connection)),
 			),
 		);
 		const dataLayer = Layer.mergeAll(

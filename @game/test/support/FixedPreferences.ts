@@ -6,6 +6,4 @@ import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 export const FixedPreferences: PlayerPreferences = {
 	readFx: Effect.succeed(TestPlayerPreferences),
 	updateFx: () => Effect.void,
-	readTutorialWriteRevisionFn: () => 0,
-	acknowledgeTutorialIfUnchangedFx: () => Effect.void,
 };

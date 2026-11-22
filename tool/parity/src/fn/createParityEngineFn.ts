@@ -289,7 +289,6 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 	const applyFn = (intent: ParityIntent): ParityOutcome => {
 		switch (intent.op) {
 			case "game.start":
-			case "game.acknowledgeEntry":
 				return commandFn(intent.op, {});
 			case "session.preferences": {
 				const outcome = commandFn(intent.op, {

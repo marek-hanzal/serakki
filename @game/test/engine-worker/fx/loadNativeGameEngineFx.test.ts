@@ -96,15 +96,19 @@ it.effect(
 
 			const reply = engine.command(
 				binding.encodeFn({
-					op: Skb3.Command["game.acknowledgeEntry"],
-					payload: {},
+					op: Skb3.Command["cheat.setSpeedUp"],
+					payload: {
+						enabled: true,
+					},
 				}),
 			);
 			expect(NativeCommandReplySchema.parse(binding.decodeFn(reply)).outcome.kind).toBe("ok");
 			const updated = saveFn(engine, binding.encodeFn);
 			expect(binding.decodeFn(updated)).toMatchObject({
 				state: {
-					entrySeen: true,
+					cheats: {
+						speedUpGameplay: true,
+					},
 				},
 			});
 			const updatedCopy = updated.slice();

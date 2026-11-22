@@ -28,7 +28,6 @@ enum class ValueTag : std::uint8_t {
 
 enum class CommandOp : std::uint32_t {
     session_preferences = 1,
-    game_acknowledge_entry = 2,
     cheat_set_speed_up = 3,
     cheat_set_world_time = 4,
     game_start = 5,

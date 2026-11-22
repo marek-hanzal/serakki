@@ -44,7 +44,6 @@ using serakki::world::state::WorldState;
 void hydrate_world(World &world, const WorldState &img) {
     const auto &cfg = world.config();
     world.set_time(img.time);
-    world.set_entry_seen(img.entry_seen);
     world.set_cheats(img.cheats_ever_enabled, img.speed_up);
     world.set_current_space(img.current_space);
     world.set_previous_space(img.previous_space);
@@ -116,7 +115,6 @@ void hydrate_world(World &world, const WorldState &img) {
 static void validate_live_world(const World &world) {
     WorldState img{};
     img.time = world.time();
-    img.entry_seen = world.entry_seen();
     img.cheats_ever_enabled = world.cheats_ever_enabled();
     img.speed_up = world.speed_up();
     img.current_space = world.current_space();

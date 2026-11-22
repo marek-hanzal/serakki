@@ -22,33 +22,16 @@ const callbackHost: createTestPreferencesFx.Host = {
 /**
  * Serializes one renderer client over a host (by default the installed callbacks; an in-memory
  * `createPreferencesFx` owner fits as well). A queued caller may cancel; an admitted write keeps its
- * permit until the host settles. Tutorial revisions follow the HTTP client contract, which its own
- * suite proves.
+ * permit until the host settles.
  */
 export const createTestPreferencesFx = Effect.fn("createTestPreferencesFx")(function* (
 	host: createTestPreferencesFx.Host = callbackHost,
 ) {
 	const requests = yield* Semaphore.make(1);
-	let tutorialWriteRevision = 0;
 	const admitWriteFx = (requestFx: Effect.Effect<void, unknown>) =>
 		requests.withPermits(1)(Effect.uninterruptible(requestFx));
 	return {
 		readFx: requests.withPermits(1)(host.readFx),
-		updateFx: (patch) =>
-			Effect.suspend(() => {
-				if (patch.tutorialSeen !== undefined) tutorialWriteRevision += 1;
-				return admitWriteFx(host.updateFx(patch));
-			}),
-		readTutorialWriteRevisionFn: () => tutorialWriteRevision,
-		acknowledgeTutorialIfUnchangedFx: (writeRevision) =>
-			admitWriteFx(
-				Effect.suspend(() =>
-					writeRevision === tutorialWriteRevision
-						? host.updateFx({
-								tutorialSeen: true,
-							})
-						: Effect.void,
-				),
-			),
+		updateFx: (patch) => admitWriteFx(host.updateFx(patch)),
 	} satisfies PlayerPreferences;
 });

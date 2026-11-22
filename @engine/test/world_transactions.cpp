@@ -109,18 +109,18 @@ static void test_world_savepoint_restores_dirty(const Config &cfg) {
     World::Savepoint outer(world);
     {
         World::Savepoint inner(world);
-        world.set_entry_seen(true);
+        world.set_cheats(false, true);
         NEON_CHECK(world.dirty());
     }
-    NEON_CHECK(!world.entry_seen());
+    NEON_CHECK(!world.speed_up());
     NEON_CHECK(!world.dirty());
 
-    world.set_entry_seen(true);
+    world.set_cheats(false, true);
     {
         World::Savepoint inner(world);
-        world.set_entry_seen(false);
+        world.set_cheats(false, false);
     }
-    NEON_CHECK(world.entry_seen());
+    NEON_CHECK(world.speed_up());
     NEON_CHECK(world.dirty());
     outer.commit();
     NEON_CHECK(world.dirty());
@@ -272,7 +272,7 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
             World::Savepoint inner(world);
             const Slot extra = world.spawn_item(0, home, 3, 0);
             (void)world.ensure_inventory_space(world.item_id(extra), sp11_def, nullptr);
-            world.set_entry_seen(true);
+            world.set_cheats(true, true);
             world.install_atmosphere(home, 0, std::nullopt);
             (void)world.retire_item_tree(created, 10);
             NEON_CHECK(world.undo_watermarks().items > wm_before.items);

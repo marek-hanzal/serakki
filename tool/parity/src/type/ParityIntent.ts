@@ -40,9 +40,6 @@ export type ParityIntent =
 			readonly cheats: boolean;
 	  }
 	| {
-			readonly op: "game.acknowledgeEntry";
-	  }
-	| {
 			readonly op: "simulation.advance";
 			readonly steps: number;
 	  }

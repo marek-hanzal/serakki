@@ -1,7 +1,5 @@
-// long-file: 285 lines; the one renderer preferences client: write settlement order, rejection with interruption, read retirement and FIFO admission, and tutorial acknowledgement share one HTTP fixture.
 import { createDataApiTestFn } from "~test/server/serverfn/createDataApiTestFn";
 import { createHttpPreferencesFx } from "~/settings/fx/createHttpPreferencesFx";
-import { createPlayerPreferencesFx } from "~/settings/fx/createPlayerPreferencesFx";
 import type { PreferencesPatch } from "~/settings/type/PreferencesPatch";
 import type { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import type { BackendConnection } from "~/client/service/BackendConnection";
@@ -240,46 +238,4 @@ it("aborts a departed read, then orders a queued read after the admitted write b
 		await Promise.all(responses);
 		app.backend.clients.closeFn();
 	}
-});
-
-it("does not overwrite an explicit tutorial reset with an older automatic acknowledgement", async () => {
-	const writes: PreferencesPatch<PlayerPreferencesSchema.Type>[] = [];
-	const release = Promise.withResolvers<void>();
-	const entered = Promise.withResolvers<void>();
-	const app = createDataApiTestFn({
-		preferences: {
-			readFx: Effect.succeed(TestPlayerPreferences),
-			updateFx: (patch) =>
-				Effect.sync(() => {
-					writes.push(patch);
-				}),
-		},
-	});
-	const preferences = await Effect.runPromise(
-		createHttpPreferencesFx(
-			createConnectionFn(async (input, init) => {
-				entered.resolve();
-				await release.promise;
-				return app.fetch(new Request(input, init));
-			}),
-		).pipe(Effect.flatMap(createPlayerPreferencesFx)),
-	);
-	const revision = preferences.readTutorialWriteRevisionFn();
-	const reset = Effect.runPromise(
-		preferences.updateFx({
-			tutorialSeen: false,
-		}),
-	);
-	await entered.promise;
-	const automatic = Effect.runPromise(preferences.acknowledgeTutorialIfUnchangedFx(revision));
-	release.resolve();
-	await Promise.all([
-		reset,
-		automatic,
-	]);
-	expect(writes).toEqual([
-		{
-			tutorialSeen: false,
-		},
-	]);
 });

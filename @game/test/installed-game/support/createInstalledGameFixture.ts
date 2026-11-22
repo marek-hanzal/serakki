@@ -9,7 +9,6 @@ export const createInstalledGameFixture = (overrides: Partial<Game> = {}) => {
 	const game = {
 		...fixture.game,
 		diagnosticSessionId: crypto.randomUUID(),
-		acknowledgeEntryFx: Effect.succeed(false),
 		manualSaveFx: Effect.void,
 		listSavesFx: Effect.succeed([]),
 		prepareRestoreFx: () => Effect.succeed(Effect.void),

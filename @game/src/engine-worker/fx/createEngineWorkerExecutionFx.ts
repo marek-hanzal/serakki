@@ -513,17 +513,6 @@ export const createEngineWorkerExecutionFx = (
 							)
 							.with(
 								{
-									op: "game.acknowledgeEntry",
-								},
-								({ op, payload }) => ({
-									op,
-									value: {
-										changed: z.boolean().parse(commandFn(op, payload)),
-									},
-								}),
-							)
-							.with(
-								{
 									op: "cheat.setSpeedUp",
 								},
 								({ op, payload }) => ({

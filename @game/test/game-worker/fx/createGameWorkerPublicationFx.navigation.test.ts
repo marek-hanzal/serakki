@@ -136,8 +136,10 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		});
 		await removeOwnerFn(first.id);
 		await fixture.requestFn({
-			op: "game.acknowledgeEntry",
-			payload: {},
+			op: "cheat.setSpeedUp",
+			payload: {
+				enabled: true,
+			},
 		});
 		expect(fixture.messages.filter(({ kind }) => kind === "view")).toHaveLength(2);
 		acknowledgeFn();

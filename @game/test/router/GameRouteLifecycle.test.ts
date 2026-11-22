@@ -47,7 +47,6 @@ const createGame = (disposeFx: Game["disposeFx"] = Effect.void): Game => ({
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
 	...createGameWorkerClientFixture().client,
-	acknowledgeEntryFx: Effect.succeed(false),
 	saveKey: {
 		packageId: "package-route",
 	},
