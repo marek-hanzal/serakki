@@ -324,7 +324,8 @@ struct IntervalDef {
     serakki::uid::Uid uid = 0;
     std::uint64_t period_ms = 0;
     std::uint32_t outcome = kNoDef;
-    std::uint32_t receipt_slot = kNoDef;
+    /* Position in the Item's UID-ordered schedule, shared by deadlines and undo. */
+    std::uint16_t receipt_slot = 0;
 };
 
 enum class ContactOn : std::uint8_t { apply, receive };

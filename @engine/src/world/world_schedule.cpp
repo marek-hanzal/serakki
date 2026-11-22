@@ -90,16 +90,16 @@ void World::credit_timer_owner(Slot s, std::vector<std::uint32_t> &due_indices) 
     }
     for (std::uint32_t i : due_indices) {
         const auto &iv = timers[i];
-        const std::uint32_t rslot = iv.receipt_slot;
+        const auto receipt_slot = iv.receipt_slot;
         if (tx_depth_ > 0 && !rewinding_) {
             UndoEntry e{};
             e.op = UndoOp::item_timer_set;
-            e.aux16 = UndoEntry::checked_index(rslot);
+            e.aux16 = receipt_slot;
             e.slot = s;
-            e.p.u64.a = dls[rslot];
+            e.p.u64.a = dls[receipt_slot];
             undo_log_.push_back(e);
         }
-        dls[rslot] += iv.period_ms;
+        dls[receipt_slot] += iv.period_ms;
     }
     if (tx_depth_ > 0 && !rewinding_) {
         UndoEntry e{};

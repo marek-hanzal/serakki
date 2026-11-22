@@ -539,7 +539,7 @@ Config Config::compile(Skb3Val cfg) {
             return item.intervals[left].uid < item.intervals[right].uid;
         });
         for (std::uint32_t slot = 0; slot < item.interval_receipts.size(); ++slot)
-            item.intervals[item.interval_receipts[slot]].receipt_slot = slot;
+            item.intervals[item.interval_receipts[slot]].receipt_slot = static_cast<std::uint16_t>(slot);
         out.total_interval_slots_ = std::max(out.total_interval_slots_, intervals->size());
     }
 
