@@ -1,4 +1,4 @@
-// long-file: 599 lines; lowers authored Conditions and Outcomes into Config-owned program, probe, and operand tables.
+// long-file: 576 lines; lowers authored Conditions and Outcomes into Config-owned program, probe, and operand tables.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -32,6 +32,10 @@ struct SyntaxErr final : std::exception {};
 
 [[noreturn]] void syntax_err() { throw SyntaxErr{}; }
 
+[[noreturn]] void bad_condition(const char *message = "Invalid Condition operand.") {
+    throw Failure(WireErrorCode::invalid_message, message);
+}
+
 } // namespace
 
 CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val) {
@@ -41,12 +45,6 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
     prog.code.begin = static_cast<std::uint32_t>(out.cond_code_.size());
     prog.probes.begin = static_cast<std::uint32_t>(out.cond_probes_.size());
     prog.prereqs.begin = static_cast<std::uint32_t>(out.cond_prereqs_.size());
-
-    auto push_fault = [&](DeferredFault f, std::uint32_t instr, Uid grp, std::uint32_t ridx) {
-        const std::uint32_t fidx = add_fault(std::move(f));
-        out.cond_probes_.push_back({ProbeKind::fault, instr, fidx, grp, ridx});
-        prog.has_fault_probe = true;
-    };
 
     struct Frame {
         Skb3Val node;
@@ -85,189 +83,168 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
         const std::uint32_t ridx = f.rule_index;
         const auto instr = static_cast<std::uint32_t>(out.cond_code_.size());
 
-        try {
-            if (!node.is_object()) syntax_err();
-            const auto kind = node.at("type").as_string();
-            const bool inv = f.inverted != node.flag("not", false);
+        if (!node.is_object()) bad_condition();
+        const auto kind = node.at("type").as_string();
+        const bool inv = f.inverted != node.flag("not", false);
 
-            if (kind == "group") {
-                const Uid guid = read_uid(node.at("uid"));
-                rule_group_uids.push_back(guid);
-                const Skb3Val ch = node.at("children");
-                if (!ch.is_array()) syntax_err();
-                if (ch.size() == 0) {
-                    push_fault({"", FaultKind::empty_group, 0}, instr, guid, kNoDef);
-                    stack.pop_back();
-                    continue;
-                }
-                const auto op_s = node.at("operator").as_string();
-                if (op_s != "and" && op_s != "or") syntax_err();
-                CondInstr head{};
-                head.op = ((op_s == "and") != inv) ? CondOp::group_and : CondOp::group_or;
-                out.cond_code_.push_back(head);
-                f.head = instr;
-                f.child_group_uid = guid;
-                f.children_arr = ch;
-                f.next_child = 0;
-                f.inverted = inv;
-                prog.stack_depth = std::max(prog.stack_depth, f.depth + 1);
-                continue;
-            }
-
-            CondInstr ins{};
-            ins.inverted = inv;
-            ins.has_hint = node.flag("hasHint", false);
-            ins.group_uid = grp;
-            ins.rule_index = ridx;
-            ins.end = instr + 1;
-
-            const auto op_idx = static_cast<std::uint32_t>(out.cond_operands_.size());
-            CondOperand operand{};
-
-            if (kind == "has-counter") {
-                ins.op = CondOp::has_counter;
-                const DefRef cref = ref_counter(read_uid(node.at("counterUid")));
-                operand = HasCounterOp{cref};
-                out.cond_probes_.push_back({ProbeKind::counter, instr, op_idx, grp, ridx});
-            } else if (kind == "counter") {
-                ins.op = CondOp::counter_range;
-                const DefRef cref = ref_counter(read_uid(node.at("counterUid")));
-                CounterRangeOp cr{};
-                cr.counter = cref;
-                if (const auto mn = node.find("min")) {
-                    const auto mv = CounterVal::admit_integer(mn->as_integer());
-                    if (!mv) syntax_err();
-                    cr.min_v = *mv;
-                }
-                if (const auto mx = node.find("max")) {
-                    const auto mv = CounterVal::admit_integer(mx->as_integer());
-                    if (!mv) syntax_err();
-                    cr.max_v = *mv;
-                }
-                if (!cr.min_v && !cr.max_v) syntax_err();
-                if (cr.min_v && cr.max_v && cr.max_v->units < cr.min_v->units) syntax_err();
-                cr.min_inc = node.flag("minInclusive", true);
-                cr.max_inc = node.flag("maxInclusive", true);
-                operand = cr;
-                out.cond_probes_.push_back({ProbeKind::counter, instr, op_idx, grp, ridx});
-                out.cond_prereqs_.push_back({cref, instr});
-                if (cref.found() && cref.idx < 64) {
-                    prog.prereq_mask64 |= (std::uint64_t{1} << cref.idx);
-                } else {
-                    prog.prereq_all_under64 = false;
-                }
-            } else if (kind == "time") {
-                ins.op = CondOp::clock_range;
-                const auto mn = Clock::admit_integer(node.at("min").as_integer());
-                const auto mx = Clock::admit_integer(node.at("max").as_integer());
-                if (!mn || !mx) syntax_err();
-                operand = ClockRangeOp{*mn, *mx};
-            } else if (kind == "range") {
-                ins.op = CondOp::pop_range;
-                const QuerySpec q = read_query(node.at("query"), true);
-                PopRangeOp pr{};
-                pr.query = q;
-                if (const auto mn = node.find("min")) pr.min_c = read_u64(*mn);
-                if (const auto mx = node.find("max")) pr.max_c = read_u64(*mx);
-                if (!pr.min_c && !pr.max_c) syntax_err();
-                if (pr.min_c && pr.max_c && *pr.max_c < *pr.min_c) syntax_err();
-                operand = pr;
-                if (q.reach != Reach::world)
-                    out.cond_probes_.push_back({ProbeKind::origin, instr, op_idx, grp, ridx});
-                if (q.selector.kind == SelectorKind::item && !q.selector.target.found())
-                    push_fault({"", FaultKind::missing_item, q.selector.target.uid}, instr, grp, ridx);
-                else if (q.selector.kind == SelectorKind::group && !q.selector.target.found())
-                    push_fault({"", FaultKind::missing_group, q.selector.target.uid}, instr, grp, ridx);
-            } else if (kind == "pattern") {
-                ins.op = CondOp::pattern;
-                const Skb3Val cells = node.at("cells");
-                if (!cells.is_array() || cells.size() == 0 || cells.size() > 8) syntax_err();
-                PatternOp pop{};
-                pop.cells.begin = static_cast<std::uint32_t>(out.pattern_cells_.size());
-                pop.occupancy_only = true;
-                std::uint16_t seen_mask = 0;
-                out.cond_probes_.push_back({ProbeKind::origin, instr, op_idx, grp, ridx});
-                for (const auto cv : cells) {
-                    const auto dx = cv.at("dx").as_integer();
-                    const auto dy = cv.at("dy").as_integer();
-                    if (dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx == 0 && dy == 0)) syntax_err();
-                    const unsigned bit = static_cast<unsigned>((dy + 1) * 3 + (dx + 1));
-                    if (seen_mask & (std::uint16_t{1} << bit)) syntax_err();
-                    seen_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
-                    PatternCell pc{};
-                    pc.dx = static_cast<std::int8_t>(dx);
-                    pc.dy = static_cast<std::int8_t>(dy);
-                    const Skb3Val ex = cv.at("expect");
-                    if (ex.is_string() && ex.as_string() == "empty") {
-                        pc.expect_empty = true;
-                        pop.occ_empty_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
-                    } else {
-                        pc.selector = read_selector(ex);
-                        if (pc.selector.kind == SelectorKind::any) {
-                            pop.occ_req_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
-                        } else {
-                            pop.occupancy_only = false;
-                            if (pc.selector.kind == SelectorKind::item && !pc.selector.target.found())
-                                push_fault({"", FaultKind::missing_item, pc.selector.target.uid}, instr, grp, ridx);
-                            else if (pc.selector.kind == SelectorKind::group && !pc.selector.target.found())
-                                push_fault({"", FaultKind::missing_group, pc.selector.target.uid}, instr, grp, ridx);
-                        }
-                    }
-                    out.pattern_cells_.push_back(pc);
-                }
-                pop.cells.count = static_cast<std::uint32_t>(out.pattern_cells_.size()) - pop.cells.begin;
-                operand = pop;
-            } else if (kind == "in-space") {
-                ins.op = CondOp::in_space;
-                const DefRef sref = ref_space(read_uid(node.at("spaceUid")));
-                operand = InSpaceOp{sref};
-                out.cond_probes_.push_back({ProbeKind::origin, instr, op_idx, grp, ridx});
-                if (!sref.found())
-                    push_fault({"", FaultKind::missing_space, sref.uid}, instr, grp, ridx);
-            } else if (kind == "atmosphere-phase") {
-                ins.op = CondOp::atmo_phase;
-                AtmoPhaseOp aop{};
-                const Skb3Val spv = node.at("space");
-                const auto spt = spv.at("type").as_string();
-                if (spt == "origin") {
-                    out.cond_probes_.push_back({ProbeKind::origin, instr, op_idx, grp, ridx});
-                } else if (spt == "space") {
-                    aop.named_space = ref_space(read_uid(spv.at("spaceUid")));
-                    if (!aop.named_space.found())
-                        push_fault({"", FaultKind::missing_space, aop.named_space.uid}, instr, grp, ridx);
-                } else {
-                    syntax_err();
-                }
-                aop.atmosphere = ref_atmo(read_uid(node.at("atmosphereUid")));
-                const Uid puid = read_opt_uid(node, "phaseUid", true);
-                if (puid) {
-                    aop.phase.uid = puid;
-                    if (aop.atmosphere.found()) {
-                        const auto &phases = out.atmospheres_[aop.atmosphere.idx].phases;
-                        for (DefIdx pi = 0; pi < phases.size(); ++pi) {
-                            if (phases[pi].uid == puid) {
-                                aop.phase.idx = pi;
-                                break;
-                            }
-                        }
-                    }
-                }
-                operand = aop;
-                if (!aop.atmosphere.found())
-                    push_fault({"", FaultKind::missing_atmosphere, aop.atmosphere.uid}, instr, grp, ridx);
-                else if (puid && !aop.phase.found())
-                    push_fault({"", FaultKind::missing_phase, puid}, instr, grp, ridx);
-            } else {
-                syntax_err();
-            }
-
-            ins.operand = op_idx;
-            out.cond_operands_.push_back(operand);
-            out.cond_code_.push_back(ins);
-            if (ins.has_hint) last_hint = instr;
-        } catch (...) {
-            push_fault({"Invalid Condition operand.", FaultKind::invalid_data, 0}, instr, grp, ridx);
+        if (kind == "group") {
+            const Uid guid = read_uid(node.at("uid"));
+            rule_group_uids.push_back(guid);
+            const Skb3Val ch = node.at("children");
+            if (!ch.is_array()) bad_condition();
+            if (ch.size() == 0) bad_condition("Condition group must have at least one child.");
+            const auto op_s = node.at("operator").as_string();
+            if (op_s != "and" && op_s != "or") bad_condition();
+            CondInstr head{};
+            head.op = ((op_s == "and") != inv) ? CondOp::group_and : CondOp::group_or;
+            out.cond_code_.push_back(head);
+            f.head = instr;
+            f.child_group_uid = guid;
+            f.children_arr = ch;
+            f.next_child = 0;
+            f.inverted = inv;
+            prog.stack_depth = std::max(prog.stack_depth, f.depth + 1);
+            continue;
         }
+
+        CondInstr ins{};
+        ins.inverted = inv;
+        ins.has_hint = node.flag("hasHint", false);
+        ins.group_uid = grp;
+        ins.rule_index = ridx;
+        ins.end = instr + 1;
+
+        const auto op_idx = static_cast<std::uint32_t>(out.cond_operands_.size());
+        CondOperand operand{};
+
+        if (kind == "has-counter") {
+            ins.op = CondOp::has_counter;
+            const DefRef cref = ref_counter(read_uid(node.at("counterUid")));
+            if (!cref.found()) bad_condition("Condition Counter definition is missing.");
+            operand = HasCounterOp{cref};
+            out.cond_probes_.push_back({ProbeKind::counter, cref.uid, grp, ridx});
+        } else if (kind == "counter") {
+            ins.op = CondOp::counter_range;
+            const DefRef cref = ref_counter(read_uid(node.at("counterUid")));
+            if (!cref.found()) bad_condition("Condition Counter definition is missing.");
+            CounterRangeOp cr{};
+            cr.counter = cref;
+            if (const auto mn = node.find("min")) {
+                const auto mv = CounterVal::admit_integer(mn->as_integer());
+                if (!mv) bad_condition();
+                cr.min_v = *mv;
+            }
+            if (const auto mx = node.find("max")) {
+                const auto mv = CounterVal::admit_integer(mx->as_integer());
+                if (!mv) bad_condition();
+                cr.max_v = *mv;
+            }
+            if (!cr.min_v && !cr.max_v) bad_condition();
+            if (cr.min_v && cr.max_v && cr.max_v->units < cr.min_v->units) bad_condition();
+            cr.min_inc = node.flag("minInclusive", true);
+            cr.max_inc = node.flag("maxInclusive", true);
+            operand = cr;
+            out.cond_probes_.push_back({ProbeKind::counter, cref.uid, grp, ridx});
+            out.cond_prereqs_.push_back({cref, instr});
+            if (cref.idx < 64) {
+                prog.prereq_mask64 |= (std::uint64_t{1} << cref.idx);
+            } else {
+                prog.prereq_all_under64 = false;
+            }
+        } else if (kind == "time") {
+            ins.op = CondOp::clock_range;
+            const auto mn = Clock::admit_integer(node.at("min").as_integer());
+            const auto mx = Clock::admit_integer(node.at("max").as_integer());
+            if (!mn || !mx) bad_condition();
+            operand = ClockRangeOp{*mn, *mx};
+        } else if (kind == "range") {
+            ins.op = CondOp::pop_range;
+            const QuerySpec q = read_query(node.at("query"), true);
+            if (q.selector.kind != SelectorKind::any && !q.selector.target.found())
+                bad_condition("Condition range selector definition is missing.");
+            PopRangeOp pr{};
+            pr.query = q;
+            if (const auto mn = node.find("min")) pr.min_c = read_u64(*mn);
+            if (const auto mx = node.find("max")) pr.max_c = read_u64(*mx);
+            if (!pr.min_c && !pr.max_c) bad_condition();
+            if (pr.min_c && pr.max_c && *pr.max_c < *pr.min_c) bad_condition();
+            operand = pr;
+            if (q.reach != Reach::world)
+                out.cond_probes_.push_back({.kind = ProbeKind::origin, .group_uid = grp, .rule_index = ridx});
+        } else if (kind == "pattern") {
+            ins.op = CondOp::pattern;
+            const Skb3Val cells = node.at("cells");
+            if (!cells.is_array() || cells.size() == 0 || cells.size() > 8) bad_condition();
+            PatternOp pop{};
+            pop.cells.begin = static_cast<std::uint32_t>(out.pattern_cells_.size());
+            pop.occupancy_only = true;
+            std::uint16_t seen_mask = 0;
+            out.cond_probes_.push_back({.kind = ProbeKind::origin, .group_uid = grp, .rule_index = ridx});
+            for (const auto cv : cells) {
+                const auto dx = cv.at("dx").as_integer();
+                const auto dy = cv.at("dy").as_integer();
+                if (dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx == 0 && dy == 0)) bad_condition();
+                const unsigned bit = static_cast<unsigned>((dy + 1) * 3 + (dx + 1));
+                if (seen_mask & (std::uint16_t{1} << bit)) bad_condition();
+                seen_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
+                PatternCell pc{};
+                pc.dx = static_cast<std::int8_t>(dx);
+                pc.dy = static_cast<std::int8_t>(dy);
+                const Skb3Val ex = cv.at("expect");
+                if (ex.is_string() && ex.as_string() == "empty") {
+                    pc.expect_empty = true;
+                    pop.occ_empty_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
+                } else {
+                    pc.selector = read_selector(ex);
+                    if (pc.selector.kind == SelectorKind::any) {
+                        pop.occ_req_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
+                    } else {
+                        pop.occupancy_only = false;
+                        if (!pc.selector.target.found())
+                            bad_condition("Condition pattern selector definition is missing.");
+                    }
+                }
+                out.pattern_cells_.push_back(pc);
+            }
+            pop.cells.count = static_cast<std::uint32_t>(out.pattern_cells_.size()) - pop.cells.begin;
+            operand = pop;
+        } else if (kind == "in-space") {
+            ins.op = CondOp::in_space;
+            const DefRef sref = ref_space(read_uid(node.at("spaceUid")));
+            if (!sref.found()) bad_condition("Condition Space definition is missing.");
+            operand = InSpaceOp{sref};
+            out.cond_probes_.push_back({.kind = ProbeKind::origin, .group_uid = grp, .rule_index = ridx});
+        } else if (kind == "atmosphere-phase") {
+            ins.op = CondOp::atmo_phase;
+            AtmoPhaseOp aop{};
+            const Skb3Val spv = node.at("space");
+            const auto spt = spv.at("type").as_string();
+            if (spt == "origin") {
+                out.cond_probes_.push_back({.kind = ProbeKind::origin, .group_uid = grp, .rule_index = ridx});
+            } else if (spt == "space") {
+                aop.named_space = ref_space(read_uid(spv.at("spaceUid")));
+                if (!aop.named_space.found()) bad_condition("Condition Space definition is missing.");
+            } else {
+                bad_condition();
+            }
+            aop.atmosphere = ref_atmo(read_uid(node.at("atmosphereUid")));
+            if (!aop.atmosphere.found()) bad_condition("Condition Atmosphere definition is missing.");
+            const Uid phase_uid = read_opt_uid(node, "phaseUid", true);
+            if (phase_uid) {
+                const auto &phases = out.atmospheres_[aop.atmosphere.idx].phases;
+                const auto phase = std::ranges::find(phases, phase_uid, &AtmoPhaseDef::uid);
+                if (phase == phases.end()) bad_condition("Condition phase must belong to its Atmosphere.");
+                aop.phase = {phase_uid, static_cast<DefIdx>(phase - phases.begin())};
+            }
+            operand = aop;
+        } else {
+            bad_condition();
+        }
+
+        ins.operand = op_idx;
+        out.cond_operands_.push_back(operand);
+        out.cond_code_.push_back(ins);
+        if (ins.has_hint) last_hint = instr;
         stack.pop_back();
     }
 
@@ -288,7 +265,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, OutcomeOwner owne
         } catch (const std::invalid_argument &) {
         }
         if (strict) throw Failure(WireErrorCode::invalid_message, "Invalid Interval Outcome value.");
-        return std::unexpected{DeferredFault{"Invalid functional Outcome value.", FaultKind::invalid_data, 0}};
+        return std::unexpected{DeferredFault{"Invalid functional Outcome value."}};
     };
     auto checked_reference = [strict](DefRef ref) {
         if (strict && ref.uid != 0 && !ref.found()) syntax_err();
@@ -378,7 +355,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, OutcomeOwner owne
             };
         } else if (t == "move") {
             if (owner == OutcomeOwner::interaction) {
-                res.body = InvalidEff{{"Move is not allowed in interaction branches.", FaultKind::invalid_data, 0}};
+                res.body = InvalidEff{{"Move is not allowed in interaction branches."}};
             } else {
                 res.body = MoveEff{outcome_operand([&]() -> std::optional<Selector> {
                     const auto tv = ev.find("target");
@@ -415,7 +392,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, OutcomeOwner owne
             const auto subj = outcome_operand([&] { return ev.at("subject").as_string(); });
             if (!subj || (*subj != "item" && *subj != "self")) {
                 if (strict) syntax_err();
-                res.body = InvalidEff{{"Invalid item outcome subject.", FaultKind::invalid_data, 0}};
+                res.body = InvalidEff{{"Invalid item outcome subject."}};
                 return res;
             }
             ie.is_self = (*subj == "self");
@@ -468,7 +445,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, OutcomeOwner owne
             res.body = std::move(ie);
         } else {
             if (strict) syntax_err();
-            res.body = InvalidEff{{"Unknown Outcome type.", FaultKind::invalid_data, 0}};
+            res.body = InvalidEff{{"Unknown Outcome type."}};
         }
         return res;
     };

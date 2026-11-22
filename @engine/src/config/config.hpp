@@ -85,7 +85,6 @@ class Config {
     [[nodiscard]] std::span<const PatternCell> pattern_cells(Slice s) const noexcept {
         return std::span<const PatternCell>(pattern_cells_).subspan(s.begin, s.count);
     }
-    [[nodiscard]] const DeferredFault &fault(std::uint32_t i) const noexcept { return faults_[i]; }
 
     [[nodiscard]] const OutcomeProgram &outcome(std::uint32_t i) const noexcept {
         return outcome_programs_[i];
@@ -165,7 +164,6 @@ class Config {
     std::vector<CounterPrereq> cond_prereqs_;
     std::vector<CondOperand> cond_operands_;
     std::vector<PatternCell> pattern_cells_;
-    std::vector<DeferredFault> faults_;
 
     std::vector<OutcomeProgram> outcome_programs_;
     std::vector<ChoiceBranch> choices_;

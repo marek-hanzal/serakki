@@ -30,20 +30,8 @@ struct Slice {
     std::uint32_t count = 0;
 };
 
-enum class FaultKind : std::uint8_t {
-    invalid_data,
-    empty_group,
-    missing_item,
-    missing_group,
-    missing_space,
-    missing_atmosphere,
-    missing_phase,
-};
-
 struct DeferredFault {
     std::string message;
-    FaultKind kind = FaultKind::invalid_data;
-    serakki::uid::Uid ref_uid = 0;
 };
 
 template <typename T>
@@ -155,12 +143,11 @@ struct CondInstr {
     std::uint32_t rule_index = kNoDef;
 };
 
-enum class ProbeKind : std::uint8_t { origin, counter, fault };
+enum class ProbeKind : std::uint8_t { origin, counter };
 
 struct CondProbe {
     ProbeKind kind = ProbeKind::origin;
-    std::uint32_t instr = kNoDef;
-    std::uint32_t operand = kNoDef;
+    serakki::uid::Uid counter_uid = 0;
     serakki::uid::Uid group_uid = 0;
     std::uint32_t rule_index = kNoDef;
 };
@@ -179,7 +166,6 @@ struct CondProgram {
     std::uint32_t stack_depth = 0;
     std::uint64_t prereq_mask64 = 0;
     bool prereq_all_under64 = true;
-    bool has_fault_probe = false;
 };
 
 // --- Outcomes ---

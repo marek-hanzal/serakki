@@ -45,9 +45,9 @@ auto defer_fault(Fn &&fn, const char *msg = "Invalid functional Config operand."
     try {
         return fn();
     } catch (const Failure &) {
-        return std::unexpected{DeferredFault{msg, FaultKind::invalid_data, 0}};
+        return std::unexpected{DeferredFault{msg}};
     } catch (const std::invalid_argument &) {
-        return std::unexpected{DeferredFault{msg, FaultKind::invalid_data, 0}};
+        return std::unexpected{DeferredFault{msg}};
     }
 }
 
@@ -108,12 +108,6 @@ Selector ConfigBuilder::read_selector(Skb3Val v) const {
 
 QuerySpec ConfigBuilder::read_query(Skb3Val v, bool allow_world) const {
     return {read_selector(v.at("selector")), read_reach(v.at("distance"), allow_world)};
-}
-
-std::uint32_t ConfigBuilder::add_fault(DeferredFault f) {
-    const auto idx = static_cast<std::uint32_t>(out.faults_.size());
-    out.faults_.push_back(std::move(f));
-    return idx;
 }
 
 InteractionHit Config::compute_interaction_hit(DefIdx dragged, DefIdx target) const noexcept {

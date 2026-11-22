@@ -11,6 +11,7 @@ import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
+import { createConditionConstructInputsFn } from "./nativeSkb3Admission.test/conditionConstructInputs";
 import {
 	createIntervalConstructInputsFn,
 	createMalformedCommandInputsFn,
@@ -224,4 +225,15 @@ it("rejects zero material quantity in Construct even for an Item absent at start
 	expect(constructFailureFn(binding, constructFn())).toEqual({
 		code: EngineErrorCode.InvalidMessage,
 	});
+});
+
+it("rejects invalid Condition definitions in Construct even for an Item absent at start", async () => {
+	const binding = await Effect.runPromise(loadTestEngineBindingFx());
+	const { valid, invalid } = createConditionConstructInputsFn();
+	binding.createFn(binding.encodeFn(valid)).free();
+	for (const [name, input] of invalid) {
+		expect(constructFailureFn(binding, input), name).toEqual({
+			code: EngineErrorCode.InvalidMessage,
+		});
+	}
 });

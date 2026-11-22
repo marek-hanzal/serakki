@@ -1,4 +1,3 @@
-// long-file: 257 lines; one Item activation contract: trigger, Open, refused UI states and invariant failures share one forge fixture.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -196,25 +195,12 @@ describe("C++ Item activation", () => {
 		() =>
 			Effect.gen(function* () {
 				const config = configFn();
-				config.items[U.forge].production!.lines[0]!.runWhile = C.daytime;
-				for (const condition of config.items[U.forge].conditions)
-					if (condition.root.type === "group")
-						condition.root.children = [
-							{
-								type: "range",
-								min: 1,
-								not: false,
-								query: {
-									selector: {
-										type: "item",
-										itemUid: 202,
-									},
-									distance: "any",
-								},
-							},
-						];
-				const fixture = yield* fixtureFx(config),
-					before = fixture.readCheckpointFn();
+				const spawned = yield* fixtureFx(config, true);
+				const fixture = yield* createDropFixtureFx(config, {
+					...spawned.readCheckpointFn(),
+					identityCursor: Number.MAX_SAFE_INTEGER,
+				});
+				const before = fixture.readCheckpointFn();
 				expect(
 					fixture.resultFn(
 						fixture.commandFn({
@@ -224,7 +210,7 @@ describe("C++ Item activation", () => {
 									kind: "tool",
 								},
 								item: {
-									...semanticReferenceFn(fixture.owner),
+									...semanticReferenceFn(spawned.owner),
 									itemUid: 201,
 								},
 							},
@@ -238,18 +224,14 @@ describe("C++ Item activation", () => {
 							origin: {
 								kind: "tool",
 							},
-							item: semanticReferenceFn(fixture.owner),
+							item: semanticReferenceFn(spawned.owner),
 						},
 					}).outcome,
 				).toMatchObject({
 					kind: "error",
-					error: [
-						EngineErrorCode.ItemNotFoundError,
-						[
-							Skb3.FailureField.itemUid,
-							202,
-						],
-					],
+					error: {
+						code: EngineErrorCode.InvalidRuntime,
+					},
 				});
 				expect(fixture.readCheckpointFn()).toEqual(before);
 			}),

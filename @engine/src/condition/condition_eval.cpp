@@ -1,4 +1,4 @@
-// long-file: 443 lines; flat bytecode Condition evaluator with O(1) counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
+// long-file: 388 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -34,20 +34,12 @@ using serakki::slot::Slot;
 
 namespace {
 
-struct FaultDetails {
-    Uid counter = 0;
-    Uid group = 0;
-    Uid space = 0;
-    Uid atmo = 0;
-    Uid phase = 0;
-};
-
 [[noreturn]] void reject_cond(
     Uid cond_uid,
     Uid author_uid,
     const char *reason,
     RuleWitness witness = {},
-    FaultDetails d = {}
+    Uid counter_uid = 0
 ) {
     std::vector<FailureRef> refs{
         {FailureField::definitions_uid, author_uid},
@@ -56,11 +48,7 @@ struct FaultDetails {
     if (witness.group_uid) refs.emplace_back(FailureField::ruleset_uid, witness.group_uid);
     if (witness.rule_index != kNoDef) refs.emplace_back(FailureField::rule_index, witness.rule_index);
     refs.emplace_back(FailureField::reason, reason);
-    if (d.group) refs.emplace_back(FailureField::group_uid, d.group);
-    if (d.space) refs.emplace_back(FailureField::space_uid, d.space);
-    if (d.counter) refs.emplace_back(FailureField::counter_uid, d.counter);
-    if (d.atmo) refs.emplace_back(FailureField::atmosphere_uid, d.atmo);
-    if (d.phase) refs.emplace_back(FailureField::phase_uid, d.phase);
+    if (counter_uid) refs.emplace_back(FailureField::counter_uid, counter_uid);
     throw Failure(WireErrorCode::condition_evaluation, std::move(refs), "Condition evaluation failed.");
 }
 
@@ -71,7 +59,6 @@ bool eval_pattern(
     const World &w,
     const Config &cfg
 ) noexcept {
-    if (pat.cells.count == 0) return false;
     if (pat.occupancy_only) {
         std::uint16_t win = 0;
         if (sp_slot != kNoSlot) {
@@ -112,7 +99,6 @@ bool eval_atmo_phase(
     if (ctx_w.effective_atmosphere(sp_slot).uid != op.atmosphere.uid) return false;
     if (op.phase.uid == 0) return true;
     const auto &phases = cfg.atmosphere(op.atmosphere.idx).phases;
-    if (phases.empty()) return false;
     const std::uint32_t now = pop_clock.milliseconds;
     DefIdx matched = static_cast<DefIdx>(phases.size() - 1);
     for (std::size_t i = phases.size(); i-- > 0;) {
@@ -188,7 +174,7 @@ ConditionResult ConditionEvaluator::execute(
         return code[addr - prog->code.begin];
     };
 
-    // 1. Probe admission (deferred faults, origin check, counter/self check).
+    /* Resolve the live context required by the admitted rules. */
     bool origin_checked = false;
     bool origin_sp_resolved = false;
     Slot cached_origin_sp = kNoSlot;
@@ -207,42 +193,7 @@ ConditionResult ConditionEvaluator::execute(
     };
     for (const auto &probe : cfg_.cond_probes(prog->probes)) {
         const RuleWitness witness{probe.group_uid, probe.rule_index};
-        if (probe.kind == ProbeKind::fault) {
-            const auto &flt = cfg_.fault(probe.operand);
-            FaultDetails d{};
-            if (probe.instr >= prog->code.begin && probe.instr - prog->code.begin < code.size()) {
-                const auto &ins = instr_at(probe.instr);
-                if (ins.operand != kNoDef) {
-                    if (const auto *at = std::get_if<AtmoPhaseOp>(&cfg_.cond_operand(ins.operand))) {
-                        d.space = at->named_space.uid;
-                        d.atmo = at->atmosphere.uid;
-                        d.phase = at->phase.uid;
-                    }
-                }
-            }
-            switch (flt.kind) {
-            case FaultKind::invalid_data:
-                throw Failure(WireErrorCode::invalid_runtime, flt.message);
-            case FaultKind::empty_group:
-                reject_cond(uid, frame.author.uid, "empty-ruleset", witness);
-            case FaultKind::missing_item:
-                throw Failure(
-                    WireErrorCode::item_not_found,
-                    {{FailureField::item_uid, flt.ref_uid}},
-                    "Condition Item definition is missing."
-                );
-            case FaultKind::missing_group:
-                d.group = flt.ref_uid;
-                reject_cond(uid, frame.author.uid, "missing-group", witness, d);
-            case FaultKind::missing_space:
-                d.space = flt.ref_uid;
-                reject_cond(uid, frame.author.uid, "missing-space", witness, d);
-            case FaultKind::missing_atmosphere:
-                reject_cond(uid, frame.author.uid, "missing-atmosphere", witness, d);
-            case FaultKind::missing_phase:
-                reject_cond(uid, frame.author.uid, "missing-atmosphere-phase", witness, d);
-            }
-        } else if (probe.kind == ProbeKind::origin) {
+        if (probe.kind == ProbeKind::origin) {
             if (origin_checked) continue;
             if (!frame.origin) reject_cond(uid, frame.author.uid, "missing-origin", witness);
             auto check_origin = [&] {
@@ -262,10 +213,6 @@ ConditionResult ConditionEvaluator::execute(
                 with_mark(frame.ctx_mark, check_origin);
             origin_checked = true;
         } else { // ProbeKind::counter
-            const auto &op = cfg_.cond_operand(probe.operand);
-            const DefRef cref = std::holds_alternative<HasCounterOp>(op)
-                                    ? std::get<HasCounterOp>(op).counter
-                                    : std::get<CounterRangeOp>(op).counter;
             if (self_slot == kNoSlot && frame.subject_id != 0) {
                 if (same_snap) {
                     self_slot = w.find_item(frame.subject_id);
@@ -280,9 +227,7 @@ ConditionResult ConditionEvaluator::execute(
                 }
             }
             if (self_slot == kNoSlot)
-                reject_cond(uid, frame.author.uid, "missing-subject", witness, {.counter = cref.uid});
-            if (!cref.found())
-                reject_cond(uid, frame.author.uid, "missing-counter", witness, {.counter = cref.uid});
+                reject_cond(uid, frame.author.uid, "missing-subject", witness, probe.counter_uid);
         }
     }
 

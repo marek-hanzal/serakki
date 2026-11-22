@@ -49,7 +49,6 @@ struct ConfigBuilder {
     Selector read_selector(Skb3Val v) const;
     QuerySpec read_query(Skb3Val v, bool allow_world) const;
 
-    std::uint32_t add_fault(DeferredFault f);
     CondProgram compile_condition(DefIdx owner_item, Skb3Val cond_val);
     std::uint32_t compile_outcome(Skb3Val plan_val, OutcomeOwner owner, DefIdx owner_item);
     void build_interaction_table();
