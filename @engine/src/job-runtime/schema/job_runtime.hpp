@@ -61,8 +61,9 @@ struct JobRuntime {
 
     /**
      * Work left in milliseconds for a conditional Job, updated on each
-     * credited step. Ready Jobs keep zero here. An unconditional Job's
-     * live progress until readiness comes from its deadline.
+     * credited step. Zero marks completed work for either kind of Job,
+     * including retries of a blocked Outcome. An unconditional Job's
+     * progress before completion is derived from its deadline.
      */
     std::uint64_t remaining_ms = 0;
 
@@ -77,12 +78,6 @@ struct JobRuntime {
      * separate list so Simulation can evaluate their gate before crediting.
      */
     bool conditional = false;
-
-    /**
-     * Whether this Job has received all its required work.
-     * A blocked outcome can retain the run in this state for another Tick.
-     */
-    bool ready = false;
 
     /**
      * Whether the Job slot currently holds a live run. World clears this

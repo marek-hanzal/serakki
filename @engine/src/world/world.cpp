@@ -505,7 +505,6 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
                 j.remaining_ms,
                 j.deadline_ms,
                 j.conditional,
-                j.ready,
                 j.prev,
                 j.next,
             };
@@ -542,7 +541,6 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
         j.remaining_ms = snap.remaining_ms;
         j.deadline_ms = snap.deadline_ms;
         j.conditional = snap.conditional;
-        j.ready = snap.ready;
         j.alive = true;
         job_by_id_.insert_or_assign(j.id, s);
         if (j.owner_slot != kNoSlot) item_job_slot_[j.owner_slot] = s;
@@ -566,13 +564,9 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
         if constexpr (kRollback) {
             j.remaining_ms = e.p.u64.a;
             j.deadline_ms = e.p.u64.b;
-            j.ready = (e.flags & 1U) != 0;
         } else {
             std::swap(j.remaining_ms, e.p.u64.a);
             std::swap(j.deadline_ms, e.p.u64.b);
-            const bool old_ready = (e.flags & 1U) != 0;
-            e.flags = j.ready ? 1U : 0U;
-            j.ready = old_ready;
         }
         if (!j.conditional && !j.wheel_dirty) {
             j.wheel_dirty = true;

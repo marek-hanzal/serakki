@@ -85,7 +85,6 @@ struct DestroyedJobSnap {
     std::uint64_t remaining_ms = 0;
     std::uint64_t deadline_ms = 0;
     bool conditional = false;
-    bool ready = false;
     serakki::slot::Slot prev = kNoSlot;
     serakki::slot::Slot next = kNoSlot;
 };

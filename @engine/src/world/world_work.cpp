@@ -103,7 +103,6 @@ Slot World::import_job(
     j.recipe_idx = recipe_idx;
     j.duration_ms = duration_ms;
     j.remaining_ms = remaining_ms;
-    j.ready = (remaining_ms == 0);
     j.deadline_ms = conditional ? 0 : (hdr_.job_timeline_ms + (remaining_ms == 0 ? kStepMs : remaining_ms));
     j.conditional = conditional;
     j.alive = true;
@@ -147,7 +146,6 @@ void World::erase_job(Slot s) {
             j.remaining_ms,
             j.deadline_ms,
             j.conditional,
-            j.ready,
             j.prev,
             j.next,
         });
@@ -176,27 +174,23 @@ void World::erase_job(Slot s) {
 
 bool World::credit_conditional_job(Slot s) {
     auto &j = jobs_[s];
-    const std::uint64_t next_rem = j.remaining_ms > kStepMs ? j.remaining_ms - kStepMs : 0;
-    const bool next_ready = (next_rem == 0);
-    if (next_rem == j.remaining_ms && next_ready == j.ready) return next_ready;
+    if (j.remaining_ms == 0) return true;
     if (tx_depth_ > 0 && !rewinding_) {
         UndoEntry e{};
         e.op = UndoOp::job_clock;
-        e.flags = j.ready ? 1U : 0U;
         e.slot = s;
         e.p.u64.a = j.remaining_ms;
         e.p.u64.b = j.deadline_ms;
         undo_log_.push_back(e);
     }
-    j.remaining_ms = next_rem;
-    j.ready = next_ready;
+    j.remaining_ms = j.remaining_ms > kStepMs ? j.remaining_ms - kStepMs : 0;
     dirty_ = true;
-    return next_ready;
+    return j.remaining_ms == 0;
 }
 
 std::uint64_t World::job_remaining_ms(Slot s) const noexcept {
     const auto &j = jobs_[s];
-    if (j.conditional || j.ready) return j.remaining_ms;
+    if (j.conditional || j.remaining_ms == 0) return j.remaining_ms;
     return j.deadline_ms > hdr_.job_timeline_ms ? (j.deadline_ms - hdr_.job_timeline_ms) : 0;
 }
 
@@ -208,14 +202,12 @@ void World::collect_due_unconditional_jobs(Identity cutoff, JobHandleVector &rea
         if (tx_depth_ > 0 && !rewinding_) {
             UndoEntry e{};
             e.op = UndoOp::job_clock;
-            e.flags = j.ready ? 1U : 0U;
             e.slot = s;
             e.p.u64.a = j.remaining_ms;
             e.p.u64.b = j.deadline_ms;
             undo_log_.push_back(e);
         }
         j.remaining_ms = 0;
-        j.ready = true;
         j.deadline_ms = hdr_.job_timeline_ms + kStepMs;
         job_wheel_.rekey(s, j.deadline_ms);
         ready_jobs.push_back({j.id, s});
