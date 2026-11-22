@@ -117,16 +117,8 @@ BoardView ProjectionService::build_board(World &world, serakki::identity::Identi
         BoardActorView actor{world.item_id(s), world.item_uid(s), 0, loc};
         if (const Slot jslot = world.item_job_slot(s); jslot != kNoSlot) {
             const auto &jb = world.job(jslot);
-            const DefIdx ridx = cfg_.find_recipe(world.item_def(s), jb.recipe_uid);
-            if (ridx == kNoDef) {
-                throw Failure(
-                    WireErrorCode::production_line_not_found,
-                    {{FailureField::item_id, actor.id}, {FailureField::production_uid, jb.recipe_uid}},
-                    "Live Job recipe is missing."
-                );
-            }
             actor.running =
-                eval_recipe_gate(world, s, cfg_.recipe(ridx).run_while_idx, false).active && jb.duration_ms > 0;
+                eval_recipe_gate(world, s, cfg_.recipe(jb.recipe_idx).run_while_idx, false).active && jb.duration_ms > 0;
             if (jb.duration_ms > 0) {
                 actor.remaining_ms = world.job_remaining_ms(jslot);
                 actor.duration_ms = jb.duration_ms;

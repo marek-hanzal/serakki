@@ -125,15 +125,7 @@ void ProjectionService::write_production_status(Skb3Writer &w, World &world, Ide
     w.varint(active != kNoSlot ? 1U : 0U);
     if (active != kNoSlot) {
         const auto &jb = world.job(active);
-        const DefIdx ridx = cfg_.find_recipe(item.idx, jb.recipe_uid);
-        if (ridx == kNoDef) {
-            throw Failure(
-                WireErrorCode::production_line_not_found,
-                {{FailureField::item_id, owner_id}, {FailureField::production_uid, jb.recipe_uid}},
-                "Paid Job recipe is missing."
-            );
-        }
-        const auto run = eval_recipe_gate(world, owner, cfg_.recipe(ridx).run_while_idx, true);
+        const auto run = eval_recipe_gate(world, owner, cfg_.recipe(jb.recipe_idx).run_while_idx, true);
         const std::uint64_t rem = world.job_remaining_ms(active);
         w.varint(jb.id);
         w.varint(jb.recipe_uid);

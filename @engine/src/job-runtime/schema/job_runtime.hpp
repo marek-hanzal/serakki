@@ -45,8 +45,9 @@ struct JobRuntime {
     serakki::uid::Uid recipe_uid = 0;
 
     /**
-     * Admitted Config index used by Simulation for Run while and completion.
-     * Job creation and checkpoint restore bind it to the owner's definition.
+     * Admitted Config index of the owner's Recipe. Simulation uses it to
+     * credit and complete work. Projections use it to report Run while.
+     * Job creation and checkpoint restore bind it before the Job goes live.
      * The undo journal carries it with the run through rewind and rollback.
      */
     neon::DefIdx recipe_idx = neon::kNoDef;
