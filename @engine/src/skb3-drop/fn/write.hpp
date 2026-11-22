@@ -2,17 +2,17 @@
 
 #include "movement/movement.hpp"
 
-namespace neon {
-class Skb3Writer;
+namespace serakki::skb3 {
+class Writer;
 }
 
 namespace serakki::skb3::drop {
 
 /*
  * Appends the result payload shared by interaction.drop and
- * ui.interaction.execute. The DropKind byte selects the fields the host
+ * ui.interaction.execute. The kind byte selects the fields the host
  * uses to settle a move, swap, interaction, ignored or rejected drop.
  */
-void write(neon::Skb3Writer &writer, const neon::DropResult &result);
+void write(Writer &writer, const neon::DropResult &result);
 
 }

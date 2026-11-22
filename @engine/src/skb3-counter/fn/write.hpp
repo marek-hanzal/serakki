@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-class Skb3Writer;
+namespace serakki::skb3 {
+class Writer;
 }
 
 namespace serakki::counter::state {
@@ -16,6 +16,6 @@ namespace serakki::skb3::counter {
  * present limit are signed ZigZag integers. The containing record owns
  * the Counter UID, which can identify more than one state in an event.
  */
-void write(neon::Skb3Writer &writer, serakki::counter::state::CounterState state);
+void write(Writer &writer, serakki::counter::state::CounterState state);
 
 }

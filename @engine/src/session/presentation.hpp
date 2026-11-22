@@ -1,8 +1,12 @@
 #pragma once
 
+#include "board-view/schema/notice.hpp"
+#include "detail-subject/schema/subject.hpp"
+#include "interaction-view/schema/invalidation.hpp"
+#include "interaction-view/schema/target.hpp"
+#include "interaction-view/schema/view.hpp"
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
-#include "projection/projection.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/flat_map.hpp"
 #include "movement/movement.hpp"
@@ -15,6 +19,17 @@
 #include <vector>
 #include <utility>
 
+namespace serakki {
+namespace board {
+namespace observation {
+struct Board;
+}  // namespace observation
+namespace view {
+struct View;
+}  // namespace view
+}  // namespace board
+}  // namespace serakki
+
 namespace serakki::runtime {
 class Runtime;
 }
@@ -23,23 +38,14 @@ namespace serakki::record {
 class Records;
 }
 
+namespace serakki::presentation::hint {
+struct Hint;
+}
+
 namespace neon {
-class Skb3Writer;
 
 class Presentation {
   public:
-    struct ObservedActor {
-        serakki::identity::Identity id = 0;
-        serakki::uid::Uid item_uid = 0;
-        serakki::uid::Uid material_uid = 0;
-    };
-
-    struct ObservedBoard {
-        std::uint64_t epoch = 0;
-        serakki::identity::Identity space = 0;
-        std::vector<ObservedActor> actors;
-    };
-
     enum class Sound : std::uint8_t {
         job_started,
         job_completed,
@@ -98,10 +104,10 @@ class Presentation {
 
     struct Delta {
         std::uint64_t steps = 0;
-        std::optional<DetailSubject> subject;
-        std::optional<InteractionInvalidation> invalidation;
+        std::optional<serakki::detail::subject::Subject> subject;
+        std::optional<serakki::interaction::view::Invalidation> invalidation;
         std::optional<LiveNavigation> navigation;
-        std::optional<BoardNotice> notice;
+        std::optional<serakki::board::view::Notice> notice;
         bool board_retired = false;
         bool reset = false;
         std::vector<Fact> facts;
@@ -117,7 +123,7 @@ class Presentation {
     [[nodiscard]] std::optional<LiveNavigation> navigation() const noexcept {
         return navigation_baseline_ ? std::nullopt : navigation_;
     }
-    [[nodiscard]] const std::optional<ActiveInteractionView> &interaction() const noexcept {
+    [[nodiscard]] const std::optional<serakki::interaction::view::View> &interaction() const noexcept {
         return interaction_;
     }
     [[nodiscard]] bool has_board_facts() const noexcept { return observation_.has_value() && !facts_.empty(); }
@@ -128,7 +134,7 @@ class Presentation {
         return retired_.has_value() && id <= *retired_;
     }
 
-    [[nodiscard]] InteractionInvalidation check_invalidation(const serakki::runtime::Runtime &world) const noexcept;
+    [[nodiscard]] serakki::interaction::view::Invalidation check_invalidation(const serakki::runtime::Runtime &world) const noexcept;
 
     [[nodiscard]] Delta prepare_delta(
         const serakki::runtime::Runtime &world,
@@ -151,8 +157,8 @@ class Presentation {
         serakki::identity::Identity target,
         std::uint64_t cur_seq
     );
-    void set_target(std::uint64_t id, std::uint64_t rev, std::optional<InteractionTargetView> tgt);
-    void started_interaction(ActiveInteractionView inter) noexcept { interaction_ = std::move(inter); }
+    void set_target(std::uint64_t id, std::uint64_t rev, std::optional<serakki::interaction::view::Target> tgt);
+    void started_interaction(serakki::interaction::view::View inter) noexcept { interaction_ = std::move(inter); }
     void retire_interaction(std::uint64_t id) noexcept;
     void consume(
         std::uint64_t through_seq,
@@ -162,22 +168,27 @@ class Presentation {
     );
     void reset();
 
-    void write_detail_context(Skb3Writer &w) const;
-    void write_projection(
-        Skb3Writer &w,
-        ProjectionService &proj,
-        serakki::runtime::Runtime &world,
-        const ObservedBoard *prev_board,
-        bool simple_mode
-    );
+    [[nodiscard]] bool observes_board() const noexcept { return observation_.has_value(); }
+    [[nodiscard]] std::optional<std::uint64_t> watch_id() const noexcept { return watch_; }
+    [[nodiscard]] const serakki::detail::subject::Subject &watched_subject() const noexcept { return subject_; }
+    [[nodiscard]] const std::optional<serakki::board::view::Notice> &board_notice() const noexcept { return notice_; }
+
+    /*
+     * Selects the pending facts visible from the previous and current
+     * Board. Without a Board observation, only a watched owner's Job
+     * start can reach the host.
+     */
+    [[nodiscard]] std::vector<serakki::presentation::hint::Hint> select_hints(
+        const serakki::runtime::Runtime &world, const serakki::board::view::View *board, const serakki::board::observation::Board *previous
+    ) const;
 
   private:
     std::uint64_t revision_ = 0;
     std::optional<std::uint64_t> observation_;
     std::uint64_t observed_after_ = 0;
     std::optional<std::uint64_t> watch_;
-    DetailSubject subject_{};
-    std::optional<ActiveInteractionView> interaction_;
+    serakki::detail::subject::Subject subject_{};
+    std::optional<serakki::interaction::view::View> interaction_;
     std::optional<std::uint64_t> retired_;
     std::uint64_t epoch_ = 0;
     std::uint64_t steps_ = 0;
@@ -185,7 +196,7 @@ class Presentation {
     bool reset_ = false;
     bool navigation_baseline_ = false;
     std::optional<LiveNavigation> navigation_;
-    std::optional<BoardNotice> notice_;
+    std::optional<serakki::board::view::Notice> notice_;
     std::vector<Fact> facts_;
     mutable std::vector<serakki::identity::Identity> scratch_old_ids_;
     mutable std::vector<serakki::identity::Identity> scratch_moved_items_;

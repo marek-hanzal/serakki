@@ -1,8 +1,11 @@
 #pragma once
 
+namespace serakki::skb3 {
+class Writer;
+}
+
 namespace neon {
 class Failure;
-class Skb3Writer;
 }
 
 namespace serakki::skb3::failure {
@@ -12,6 +15,6 @@ namespace serakki::skb3::failure {
  * The caller supplies the framing for a command reply, an inspection
  * response or a standalone failure from a host.
  */
-void write(neon::Skb3Writer &writer, const neon::Failure &failure);
+void write(Writer &writer, const neon::Failure &failure);
 
 }

@@ -1,10 +1,10 @@
 // long-file: 273 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
+#include "skb3/service/writer.hpp"
+#include "skb3-message/schema/kind.hpp"
 #include <node_api.h>
 
 #include "error/failure.hpp"
-#include "protocol/skb3.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
 #include "skb3-failure/fn/write.hpp"
 
@@ -22,7 +22,6 @@ namespace {
 
 using neon::Failure;
 using neon::Session;
-using neon::Skb3Writer;
 using neon::WireErrorCode;
 
 // Restrict native receiver access to objects constructed by this addon.
@@ -30,7 +29,7 @@ constexpr napi_type_tag kEngineTag{0x4e454f4e53455241ULL, 0x4b4b493230323601ULL}
 
 struct NativeHolder {
     std::unique_ptr<Session> session;
-    Skb3Writer writer;
+    serakki::skb3::Writer writer;
 
     Session &require() const {
         if (!session) throw std::runtime_error("Engine has been released.");
@@ -78,7 +77,7 @@ void throw_host(napi_env env, WireErrorCode code) noexcept {
         (void)napi_throw(env, err);
 }
 
-napi_value copy_out(napi_env env, const Skb3Writer &w) {
+napi_value copy_out(napi_env env, const serakki::skb3::Writer &w) {
     const auto span = w.bytes();
     void *dst = nullptr;
     napi_value ab = nullptr, ta = nullptr;
@@ -96,8 +95,8 @@ napi_value guard_napi(napi_env env, Fn &&fn) noexcept {
         return nullptr;
     } catch (const Failure &failure) {
         try {
-            Skb3Writer writer;
-            writer.begin(neon::skb3::MessageKind::failure);
+            serakki::skb3::Writer writer;
+            writer.begin(serakki::skb3::message::Kind::failure);
             serakki::skb3::failure::write(writer, failure);
             napi_value err = nullptr;
             check_napi(env, make_err(env, static_cast<std::uint32_t>(failure.wire_code()), false, &err));

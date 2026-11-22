@@ -76,7 +76,7 @@ Steps live in [game-worker.md](../domains/game-worker.md#changing-this-island) (
 2. `@game/src/game-worker/fx/createGameWorkerServerFx.ts`
 3. `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts`
 4. `@game/src/game-worker/fx/createGameWorkerClientFx.ts`
-5. For an engine op, document its layout in `docs/skb3.md` and mirror its code in `@engine/src/protocol/skb3.hpp` and `@game/src/engine-worker/constant/Skb3.ts`. Update `@game/src/engine-worker/fn/encodeEngineMessageFn.ts`, `@game/src/engine-worker/fn/decodeEngineMessageFn.ts`, and the dispatch in `@engine/src/session/session_commands.cpp` or `session_queries.cpp`.
+5. For an engine op, document its layout in `docs/skb3.md` and mirror its code in the matching [C++ operation schema](../domains/engine-worker.md) and `@game/src/engine-worker/constant/Skb3.ts`. Update `@game/src/engine-worker/fn/encodeEngineMessageFn.ts`, `@game/src/engine-worker/fn/decodeEngineMessageFn.ts`, and the dispatch in `@engine/src/session/session_commands.cpp` or `session_queries.cpp`.
 6. Add the row to the operations table in `docs/domains/game-worker.md`.
 7. Validate: `mise -C @engine run test` (engine op), `mise -C @game run test -- test/game-worker test/engine-worker`, `mise -C @web run test -- test/engine-worker` (WASM host), module `check`s.
 

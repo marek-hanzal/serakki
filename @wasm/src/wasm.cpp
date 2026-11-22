@@ -13,9 +13,9 @@
 // Imports are seven `wasi_snapshot_preview1` functions (`environ_get`,
 // `environ_sizes_get`, `clock_time_get`, `fd_close`, `fd_seek`, `fd_write`, `proc_exit`).
 // The WASI runtime imports the clock for timed futex waits.
+#include "skb3/service/writer.hpp"
+#include "skb3-message/schema/kind.hpp"
 #include "error/failure.hpp"
-#include "protocol/skb3.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
 #include "skb3-failure/fn/write.hpp"
 
@@ -38,7 +38,7 @@ namespace {
         std::unique_ptr<neon::Session> engine;
         std::unique_ptr<char[]> input;
         std::uint32_t capacity = 0, length = 0;
-        neon::Skb3Writer writer;
+        serakki::skb3::Writer writer;
         std::array<std::uint8_t, 11> emergency{};
         std::size_t emergency_len = 0;
         bool fallback = false, closed = false;
@@ -55,7 +55,7 @@ namespace {
             emergency[1] = 'K';
             emergency[2] = 'B';
             emergency[3] = '3';
-            emergency[4] = static_cast<std::uint8_t>(neon::skb3::MessageKind::failure);
+            emergency[4] = static_cast<std::uint8_t>(serakki::skb3::message::Kind::failure);
             emergency[5] = 0;
             std::size_t n = 6;
             std::uint32_t v = static_cast<std::uint32_t>(code);
@@ -89,7 +89,7 @@ namespace {
             return 0;
         } catch (const Failure &failure) {
             try {
-                session.writer.begin(neon::skb3::MessageKind::failure);
+                session.writer.begin(serakki::skb3::message::Kind::failure);
                 serakki::skb3::failure::write(session.writer, failure);
             } catch (const std::bad_alloc &) {
                 session.error(WireErrorCode::native_resource_failure);

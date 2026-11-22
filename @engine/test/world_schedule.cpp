@@ -1,3 +1,6 @@
+#include "skb3/service/writer.hpp"
+#include "skb3-value/service/document.hpp"
+#include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -9,9 +12,6 @@
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
-#include "protocol/skb3.hpp"
-#include "protocol/skb3_reader.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "runtime/service/runtime.hpp"
 #include "item-runtime/schema/deadlines.hpp"
 #include "runtime-space/schema/spaces.hpp"
@@ -30,8 +30,8 @@ using serakki::runtime::undo::Savepoint;
 using serakki::item::handle::ItemHandle;
 
 static Config make_schedule_config() {
-    Skb3Writer writer;
-    writer.begin(skb3::MessageKind::value);
+    serakki::skb3::Writer writer;
+    writer.begin(serakki::skb3::message::Kind::value);
     writer.val_object(3);
 
     writer.val_key("items");
@@ -73,7 +73,7 @@ static Config make_schedule_config() {
     writer.val_int(10);
 
     const auto bytes = writer.bytes();
-    Skb3Doc document;
+    serakki::skb3::value::Document document;
     document.parse_standalone(std::string_view(reinterpret_cast<const char *>(bytes.data()), bytes.size()));
     return Config::compile(document.root());
 }

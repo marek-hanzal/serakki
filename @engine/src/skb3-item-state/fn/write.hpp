@@ -2,8 +2,8 @@
 
 #include "slot/schema/slot.hpp"
 
-namespace neon {
-class Skb3Writer;
+namespace serakki::skb3 {
+class Writer;
 }
 
 namespace serakki::item::state {
@@ -23,7 +23,7 @@ namespace serakki::skb3::item::state {
  * the optional hold and distinguishes omitted Counter and Interval lists
  * from lists that are present but empty.
  */
-void write(neon::Skb3Writer &writer, const serakki::item::state::ItemState &item);
+void write(Writer &writer, const serakki::item::state::ItemState &item);
 
 /*
  * Appends the same StateItem layout directly from a live Runtime slot,
@@ -32,7 +32,7 @@ void write(neon::Skb3Writer &writer, const serakki::item::state::ItemState &item
  * Durable checkpoints omit it by passing false for include_hold.
  */
 void write(
-    neon::Skb3Writer &writer,
+    Writer &writer,
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot item_slot,
     bool include_hold = true

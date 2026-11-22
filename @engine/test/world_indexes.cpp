@@ -1,4 +1,5 @@
 // long-file: 402 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+#include "skb3/service/writer.hpp"
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -24,7 +25,6 @@
 #include "population/fn/world.hpp"
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "skb3-state/fn/write.hpp"
 #include "simulation/simulation.hpp"
 #include "record/service/records.hpp"
@@ -169,7 +169,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
      * Compare the state bytes in the checkpoint. Identity issuance during
      * the draft survives rollback.
      */
-    Skb3Writer original_state;
+    serakki::skb3::Writer original_state;
     serakki::skb3::state::write(original_state, world, false);
     serakki::item::handle::ItemHandle discarded{};
     Slot discarded_inventory = kNoSlot;
@@ -179,7 +179,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         NEON_CHECK(occupant(spaces[home], 1, 0) == retired && items.find(retired_id) == retired);
         NEON_CHECK(occupant(spaces[remote], 63, 3) == other);
         NEON_CHECK(items.count() == 3 && world.spaces().count() == 2);
-        Skb3Writer restored_state;
+        serakki::skb3::Writer restored_state;
         serakki::skb3::state::write(restored_state, world, false);
         NEON_CHECK(std::ranges::equal(restored_state.bytes(), original_state.bytes()));
         check_board_indexes(world);
@@ -279,7 +279,7 @@ static void test_override_checkpoint_order(const Config &cfg) {
     const auto check_overrides = [&](std::span<const Identity> expected_ids) {
         const auto state = serakki::runtime::state::capture(runtime);
         NEON_CHECK(state.atmospheres && state.atmospheres->size() == expected_ids.size());
-        Skb3Writer expected_overrides;
+        serakki::skb3::Writer expected_overrides;
         expected_overrides.varint(expected_ids.size());
         for (std::size_t index = 0; index < expected_ids.size(); ++index) {
             NEON_CHECK((*state.atmospheres)[index].space_id == expected_ids[index]);
@@ -287,7 +287,7 @@ static void test_override_checkpoint_order(const Config &cfg) {
             expected_overrides.varint(atmosphere_uid);
             expected_overrides.bool_val(false);
         }
-        Skb3Writer encoded;
+        serakki::skb3::Writer encoded;
         serakki::skb3::state::write(encoded, runtime, false);
         const auto expected_bytes = expected_overrides.bytes();
         NEON_CHECK(encoded.bytes().size() >= expected_bytes.size());

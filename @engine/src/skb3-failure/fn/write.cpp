@@ -1,10 +1,10 @@
 #include "skb3-failure/fn/write.hpp"
+#include "skb3/service/writer.hpp"
 
 #include "error/failure.hpp"
 #include "error/world_issue.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
-#include "protocol/skb3_writer.hpp"
 
 #include <cstdint>
 #include <string>
@@ -46,7 +46,7 @@ std::uint8_t schedule_reason_code(ScheduleIssueReason reason) noexcept {
  * Appends one issue from a runtime validation failure. The enclosing
  * Failure supplies the shared code and the number of issues.
  */
-void write_issue(neon::Skb3Writer &writer, const WorldIssue &issue) {
+void write_issue(Writer &writer, const WorldIssue &issue) {
     std::visit(
         [&](const auto &entry) {
             using IssueType = std::decay_t<decltype(entry)>;
@@ -99,7 +99,7 @@ void write_issue(neon::Skb3Writer &writer, const WorldIssue &issue) {
 
 } // namespace
 
-void write(neon::Skb3Writer &writer, const neon::Failure &failure) {
+void write(Writer &writer, const neon::Failure &failure) {
     const auto code = static_cast<std::uint32_t>(failure.wire_code());
     if (const auto *references = std::get_if<std::vector<FailureRef>>(&failure.payload());
         references && !references->empty()) {

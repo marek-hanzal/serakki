@@ -1,7 +1,10 @@
-// long-file: 574 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
+// long-file: 423 lines; owns Presentation lifetime and applies command Records to its pending view and audio facts.
 #include "session/presentation.hpp"
+#include "board-view/schema/notice.hpp"
+#include "detail-subject/schema/subject.hpp"
+#include "interaction-view/schema/invalidation.hpp"
+#include "interaction-view/schema/target.hpp"
 #include "board/fn/occupant.hpp"
-
 #include "space-runtime/schema/space_runtime.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -9,12 +12,10 @@
 #include "item-state/schema/item_state.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
-#include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
@@ -56,43 +57,18 @@ Uid cur_space_def_uid(const Runtime &w) noexcept {
     return sp != kNoSlot ? w.config().space(w.spaces()[sp].active_def).uid : 0;
 }
 
-template <typename Actor>
-const Actor *find_actor(const std::vector<Actor> &actors, Identity id, Uid uid) noexcept {
-    for (const auto &a : actors) {
-        if (a.id == id && a.item_uid == uid) return &a;
-    }
-    return nullptr;
-}
-
-std::optional<Uid> find_material(
-    const Presentation::ObservedBoard &prev,
-    const BoardView &cur,
-    const SemanticDropSource &actor
-) noexcept {
-    if (const auto *b = find_actor(prev.actors, actor.id, actor.def_uid)) return b->material_uid;
-    if (const auto *a = find_actor(cur.actors, actor.id, actor.def_uid)) return a->material_uid;
-    return {};
-}
-
-void write_hint_actor(Skb3Writer &w, const SemanticDropSource &a, Uid mat_uid) {
-    w.varint(a.id);
-    w.write_loc(a.location);
-    w.varint(a.def_uid);
-    w.varint(mat_uid);
-}
-
 } // namespace
 
-InteractionInvalidation Presentation::check_invalidation(const Runtime &world) const noexcept {
-    if (!interaction_ || interaction_->invalidated != InteractionInvalidation::none)
-        return InteractionInvalidation::none;
+serakki::interaction::view::Invalidation Presentation::check_invalidation(const Runtime &world) const noexcept {
+    if (!interaction_ || interaction_->invalidated != serakki::interaction::view::Invalidation::none)
+        return serakki::interaction::view::Invalidation::none;
     const auto &v = *interaction_;
     const Slot s = world.items().find(v.source.id);
     if (s == kNoSlot || world.item_uid(s) != v.source.def_uid)
-        return InteractionInvalidation::unavailable;
-    if (world.items().location(s) != v.source.location) return InteractionInvalidation::moved;
-    return (v.hold && world.items().hold(s) != v.hold) ? InteractionInvalidation::unavailable
-                                                    : InteractionInvalidation::none;
+        return serakki::interaction::view::Invalidation::unavailable;
+    if (world.items().location(s) != v.source.location) return serakki::interaction::view::Invalidation::moved;
+    return (v.hold && world.items().hold(s) != v.hold) ? serakki::interaction::view::Invalidation::unavailable
+                                                    : serakki::interaction::view::Invalidation::none;
 }
 
 Presentation::Delta Presentation::prepare_delta(
@@ -109,7 +85,7 @@ Presentation::Delta Presentation::prepare_delta(
     Delta delta{};
     delta.steps = steps;
     const auto inv = check_invalidation(world);
-    if (inv != InteractionInvalidation::none) delta.invalidation = inv;
+    if (inv != serakki::interaction::view::Invalidation::none) delta.invalidation = inv;
 
     if (watch_ && !subject_.removed && world.items().find(subject_.item_id) == kNoSlot) {
         const serakki::item::state::ItemState *removed = nullptr;
@@ -125,8 +101,8 @@ Presentation::Delta Presentation::prepare_delta(
             const Slot sp = spaces.find(location.space);
             const Slot succ = sp != kNoSlot ? serakki::board::occupant(spaces[sp], location.x, location.y) : kNoSlot;
             delta.subject = succ != kNoSlot
-                                ? DetailSubject{world.items().id(succ), {}, 0}
-                                : DetailSubject{removed->id, *removed, next_seq};
+                                ? serakki::detail::subject::Subject{world.items().id(succ), {}, 0}
+                                : serakki::detail::subject::Subject{removed->id, *removed, next_seq};
         }
     }
 
@@ -181,7 +157,7 @@ Presentation::Delta Presentation::prepare_delta(
             delta.navigation = LiveNavigation{next_seq, initialized};
             if (nav->destroyed_def != 0) {
                 const Slot home_sp = world.spaces().find(0, home_uid);
-                delta.notice = BoardNotice{
+                delta.notice = serakki::board::view::Notice{
                     next_seq,
                     after_def,
                     nav->destroyed_def,
@@ -189,7 +165,7 @@ Presentation::Delta Presentation::prepare_delta(
                 };
             }
         }
-        if (rebuilt && !delta.notice) delta.notice = BoardNotice{next_seq, after_def, 0, false};
+        if (rebuilt && !delta.notice) delta.notice = serakki::board::view::Notice{next_seq, after_def, 0, false};
     }
 
     if ((delta.reset && (epoch_ == kMaxSafeInt || reset_revision_ == kMaxSafeInt)) ||
@@ -408,9 +384,9 @@ void Presentation::set_selection(
     watch_ = watch;
 }
 
-void Presentation::set_target(std::uint64_t id, std::uint64_t rev, std::optional<InteractionTargetView> tgt) {
+void Presentation::set_target(std::uint64_t id, std::uint64_t rev, std::optional<serakki::interaction::view::Target> tgt) {
     if (!interaction_ || interaction_->id != id ||
-        interaction_->invalidated != InteractionInvalidation::none || rev <= interaction_->target_rev)
+        interaction_->invalidated != serakki::interaction::view::Invalidation::none || rev <= interaction_->target_rev)
         return;
     interaction_->target_rev = rev;
     interaction_->target = std::move(tgt);
@@ -442,133 +418,6 @@ void Presentation::reset() {
     reset_ = true;
     navigation_baseline_ = true;
     facts_.clear();
-}
-
-void Presentation::write_detail_context(Skb3Writer &w) const {
-    w.opt_varint(watch_);
-    w.opt_varint((watch_ && !subject_.removed) ? std::optional{subject_.item_id} : std::nullopt);
-}
-
-void Presentation::write_projection(
-    Skb3Writer &w,
-    ProjectionService &proj,
-    Runtime &world,
-    const ObservedBoard *prev,
-    bool simple_mode
-) {
-    const Identity space = world.current_space();
-    const auto board = observation_ ? std::optional{proj.build_board(world, space)} : std::nullopt;
-
-    w.bool_val(board.has_value());
-    if (board) ProjectionService::write_board(w, *board, epoch_, notice_);
-
-    w.bool_val(watch_.has_value());
-    if (watch_) proj.write_detail(w, world, *watch_, subject_);
-
-    if (interaction_)
-        proj.write_interaction(w, world, *interaction_, simple_mode);
-    else
-        w.bool_val(false);
-
-    auto on_board = [&](Identity id) noexcept {
-        const Slot s = world.items().find(id);
-        return s != kNoSlot && world.items().location(s).space == space;
-    };
-
-    struct EmittedHint {
-        const Fact *fact = nullptr;
-        Uid mat_a = 0;
-        Uid mat_b = 0;
-        bool show_origin = false;
-    };
-    std::vector<EmittedHint> emitted;
-
-    if (!reset_) {
-        emitted.reserve(facts_.size());
-        for (const auto &fact : facts_) {
-            if (board) {
-                if (!prev || prev->epoch != epoch_ || fact.space != space) continue;
-            } else {
-                const auto *ps = std::get_if<ProdStartedFact>(&fact.payload);
-                if (!ps || !watch_ || subject_.removed || ps->owner != subject_.item_id) continue;
-            }
-            std::visit(
-                [&](const auto &v) {
-                    using T = std::decay_t<decltype(v)>;
-                    if constexpr (std::is_same_v<T, ProdStartedFact> || std::is_same_v<T, AudioFact>) {
-                        emitted.push_back({&fact, 0, 0, false});
-                    } else if constexpr (std::is_same_v<T, MatConsumedFact>) {
-                        if (prev->space != space || !find_actor(prev->actors, v.source, v.item_uid) ||
-                            on_board(v.source) || !on_board(v.owner))
-                            return;
-                        emitted.push_back({&fact, 0, 0, false});
-                    } else if constexpr (std::is_same_v<T, MoveContactFact>) {
-                        const auto sm = find_material(*prev, *board, v.source);
-                        const auto tm = find_material(*prev, *board, v.target);
-                        if (!sm || !tm) return;
-                        emitted.push_back({&fact, *sm, *tm, false});
-                    } else if constexpr (std::is_same_v<T, PlaceOriginFact>) {
-                        const auto *vis = find_actor(board->actors, v.item.id, v.item.def_uid);
-                        if (!vis || vis->pos != v.item.location) return;
-                        const bool show_orig =
-                            v.origin && v.origin->location.space == space &&
-                            (std::ranges::any_of(prev->actors, [&](const ObservedActor &a) {
-                                 return a.id == v.origin->item;
-                             }) ||
-                             on_board(v.origin->item));
-                        emitted.push_back({&fact, vis->material_uid, 0, show_orig});
-                    }
-                },
-                fact.payload
-            );
-        }
-    }
-
-    w.varint(emitted.size());
-    for (const auto &h : emitted) {
-        const Fact &fact = *h.fact;
-        std::visit(
-            [&](const auto &v) {
-                using T = std::decay_t<decltype(v)>;
-                if constexpr (std::is_same_v<T, ProdStartedFact>) {
-                    w.u8(0);
-                    w.varint(fact.sequence);
-                    w.varint(fact.space);
-                    w.varint(v.owner);
-                    w.varint(v.recipe);
-                } else if constexpr (std::is_same_v<T, AudioFact>) {
-                    w.u8(1);
-                    w.varint(fact.sequence);
-                    w.varint(fact.space);
-                    w.u8(static_cast<std::uint8_t>(v.event));
-                    w.u8(v.strength_quarters);
-                } else if constexpr (std::is_same_v<T, MatConsumedFact>) {
-                    w.u8(2);
-                    w.varint(fact.sequence);
-                    w.varint(fact.space);
-                    w.varint(v.source);
-                    w.varint(v.owner);
-                } else if constexpr (std::is_same_v<T, MoveContactFact>) {
-                    w.u8(3);
-                    w.varint(fact.sequence);
-                    w.varint(fact.space);
-                    write_hint_actor(w, v.source, h.mat_a);
-                    write_hint_actor(w, v.target, h.mat_b);
-                } else if constexpr (std::is_same_v<T, PlaceOriginFact>) {
-                    w.u8(4);
-                    w.varint(fact.sequence);
-                    w.varint(fact.space);
-                    write_hint_actor(w, v.item, h.mat_a);
-                    w.bool_val(h.show_origin);
-                    if (h.show_origin) {
-                        w.varint(v.origin->item);
-                        w.write_loc(v.origin->location);
-                    }
-                }
-            },
-            fact.payload
-        );
-    }
 }
 
 } // namespace neon

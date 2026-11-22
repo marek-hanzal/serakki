@@ -1,9 +1,9 @@
 #include "skb3-drop/fn/write.hpp"
+#include "skb3/service/writer.hpp"
+#include "skb3-drop/schema/kind.hpp"
 
 #include "board-location/schema/location.hpp"
 #include "config/config_types.hpp"
-#include "protocol/skb3.hpp"
-#include "protocol/skb3_writer.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -17,7 +17,7 @@ namespace {
  * Writes the revision issued by relocation and both Board cells. A Swap
  * writes this layout once for each participant.
  */
-void write_moved(neon::Skb3Writer &writer, const neon::MovedActor &actor) {
+void write_moved(Writer &writer, const neon::MovedActor &actor) {
     writer.varint(actor.id);
     writer.varint(actor.rev);
     writer.write_loc(actor.previous);
@@ -28,7 +28,7 @@ void write_moved(neon::Skb3Writer &writer, const neon::MovedActor &actor) {
  * Writes the Item reference from before contact. The optional current
  * reference follows when that Item survived the interaction.
  */
-void write_interacted_actor(neon::Skb3Writer &writer, const neon::InteractedActor &actor) {
+void write_interacted_actor(Writer &writer, const neon::InteractedActor &actor) {
     writer.varint(actor.id);
     writer.varint(actor.prev_rev);
     writer.write_loc(actor.previous);
@@ -43,31 +43,30 @@ void write_interacted_actor(neon::Skb3Writer &writer, const neon::InteractedActo
 
 }
 
-void write(neon::Skb3Writer &writer, const neon::DropResult &result) {
-    using neon::skb3::DropKind;
+void write(Writer &writer, const neon::DropResult &result) {
     std::visit(
         [&](const auto &entry) {
             using ResultType = std::decay_t<decltype(entry)>;
             if constexpr (std::is_same_v<ResultType, neon::DropMoved>) {
-                writer.u8(static_cast<std::uint8_t>(DropKind::move));
+                writer.u8(static_cast<std::uint8_t>(Kind::move));
                 write_moved(writer, entry.actor);
             } else if constexpr (std::is_same_v<ResultType, neon::DropSwapped>) {
-                writer.u8(static_cast<std::uint8_t>(DropKind::swap));
+                writer.u8(static_cast<std::uint8_t>(Kind::swap));
                 write_moved(writer, entry.source);
                 write_moved(writer, entry.target);
             } else if constexpr (std::is_same_v<ResultType, neon::DropInteracted>) {
-                writer.u8(static_cast<std::uint8_t>(DropKind::interaction));
+                writer.u8(static_cast<std::uint8_t>(Kind::interaction));
                 writer.varint(entry.rule_uid);
                 writer.u8(entry.on == neon::ContactOn::apply ? 0U : 1U);
                 write_interacted_actor(writer, entry.source);
                 write_interacted_actor(writer, entry.target.actor);
                 writer.varint(entry.target.def_uid);
             } else if constexpr (std::is_same_v<ResultType, neon::DropIgnored>) {
-                writer.u8(static_cast<std::uint8_t>(DropKind::ignored));
+                writer.u8(static_cast<std::uint8_t>(Kind::ignored));
                 writer.varint(entry.id);
                 writer.write_loc(entry.location);
             } else if constexpr (std::is_same_v<ResultType, neon::DropRejected>) {
-                writer.u8(static_cast<std::uint8_t>(DropKind::reject));
+                writer.u8(static_cast<std::uint8_t>(Kind::reject));
                 writer.u8(static_cast<std::uint8_t>(entry.reason));
                 writer.varint(entry.id);
                 writer.bool_val(entry.target != 0);

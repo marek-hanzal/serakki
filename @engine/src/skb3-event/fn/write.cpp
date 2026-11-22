@@ -1,6 +1,6 @@
 #include "skb3-event/fn/write.hpp"
+#include "skb3/service/writer.hpp"
 
-#include "protocol/skb3_writer.hpp"
 #include "record/schema/record.hpp"
 #include "record/service/records.hpp"
 #include "skb3-counter/fn/write.hpp"
@@ -28,7 +28,7 @@ using serakki::job::record::JobRecord;
 using serakki::space::record::NavigationRecord;
 using serakki::space::record::ResetRecord;
 
-void write(neon::Skb3Writer &writer, const serakki::record::Record &record, const serakki::record::Records &records) {
+void write(Writer &writer, const serakki::record::Record &record, const serakki::record::Records &records) {
     std::visit(
         [&](const auto &entry) {
             using RecordType = std::decay_t<decltype(entry)>;

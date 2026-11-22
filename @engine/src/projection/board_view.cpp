@@ -1,3 +1,5 @@
+#include "board-view/schema/actor.hpp"
+#include "board-view/schema/view.hpp"
 #include "projection/projection.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/schema/mark.hpp"
@@ -8,8 +10,6 @@
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "production/material_allocator.hpp"
-#include "protocol/skb3_writer.hpp"
-#include "skb3-atmosphere-transition/fn/write.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -21,7 +21,6 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -104,7 +103,7 @@ bool ProjectionService::control_enabled(
            eval_recipe_gate(world, owner_slot, line.run_while_idx, false).active;
 }
 
-BoardView ProjectionService::build_board(Runtime &world, serakki::identity::Identity space_id) {
+serakki::board::view::View ProjectionService::build_board(Runtime &world, serakki::identity::Identity space_id) {
     const Slot sp_slot = world.spaces().find(space_id);
     if (sp_slot == kNoSlot) {
         throw Failure(
@@ -115,12 +114,12 @@ BoardView ProjectionService::build_board(Runtime &world, serakki::identity::Iden
     }
     const auto &sp = world.spaces()[sp_slot];
     const auto &sdef = cfg_.space(sp.active_def);
-    BoardView out{space_id, sdef.uid, sdef.atmosphere.uid, {}, {}};
+    serakki::board::view::View out{space_id, sdef.uid, sdef.atmosphere.uid, {}, {}};
     out.actors.reserve(sp.item_count);
 
     for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
         const auto loc = world.items().location(s);
-        BoardActorView actor{world.items().id(s), world.item_uid(s), 0, loc};
+        serakki::board::view::Actor actor{world.items().id(s), world.item_uid(s), 0, loc};
         if (const Slot jslot = world.items().job_slot(s); jslot != kNoSlot) {
             const auto &jb = world.jobs()[jslot];
             actor.running =
@@ -136,7 +135,7 @@ BoardView ProjectionService::build_board(Runtime &world, serakki::identity::Iden
     }
 
     if (sp.atmosphere.present) {
-        out.atmo_uid = cfg_.atmosphere(sp.atmosphere.target_idx).uid;
+        out.atmosphere_uid = cfg_.atmosphere(sp.atmosphere.target_idx).uid;
         if (sp.atmosphere.from_uid != 0) {
             out.transition = serakki::atmosphere::state::AtmosphereTransitionState{
                 sp.atmosphere.from_uid, sp.atmosphere.duration_ms, sp.atmosphere.elapsed_ms,
@@ -144,47 +143,6 @@ BoardView ProjectionService::build_board(Runtime &world, serakki::identity::Iden
         }
     }
     return out;
-}
-
-void ProjectionService::write_board(
-    Skb3Writer &w,
-    const BoardView &board,
-    std::uint64_t epoch,
-    const std::optional<BoardNotice> &notice
-) {
-    w.varint(epoch);
-    w.varint(board.space);
-    w.varint(board.space_uid);
-    w.bool_val(notice.has_value());
-    if (notice) {
-        w.varint(notice->sequence);
-        const bool destroyed = notice->destroyed_space_uid != 0;
-        w.bool_val(destroyed);
-        if (destroyed) w.varint(notice->destroyed_space_uid);
-        w.varint(notice->dest_space_uid);
-        if (destroyed) w.bool_val(notice->home);
-    }
-    w.varint(board.actors.size());
-    for (const auto &a : board.actors) {
-        w.varint(a.id);
-        w.varint(a.item_uid);
-        w.varint(a.pos.x);
-        w.varint(a.pos.y);
-        w.varint(a.material_uid);
-        const bool has_job_progress = a.duration_ms > 0;
-        const std::uint8_t flags = static_cast<std::uint8_t>(
-            (a.running ? 1U : 0U) | (a.shortcut ? 2U : 0U) | (has_job_progress ? 4U : 0U)
-        );
-        w.u8(flags);
-        if (has_job_progress) {
-            w.varint(a.remaining_ms);
-            w.varint(a.duration_ms);
-        }
-    }
-    w.bool_val(board.atmo_uid != 0);
-    if (board.atmo_uid != 0) w.varint(board.atmo_uid);
-    w.bool_val(board.transition.has_value());
-    if (board.transition) serakki::skb3::atmosphere::transition::write(w, *board.transition);
 }
 
 } // namespace neon

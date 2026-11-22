@@ -1,0 +1,92 @@
+#include "skb3-instances/fn/write.hpp"
+#include "skb3/service/writer.hpp"
+#include "kernel/types.hpp"
+#include "runtime/service/runtime.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "slot/schema/slot.hpp"
+#include "board-location/schema/location.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "identity/schema/identity.hpp"
+#include "studio-instances/schema/filter.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <algorithm>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <unordered_set>
+#include <vector>
+#include <utility>
+
+namespace serakki::skb3::instances {
+
+using neon::kNoSlot;
+using serakki::identity::Identity;
+using serakki::slot::Slot;
+
+using serakki::uid::Uid;
+
+void write(Writer &writer, const serakki::runtime::Runtime &world, const serakki::studio::instances::Filter &filter) {
+    const auto &items = world.items();
+    std::unordered_set<Uid> def_set(filter.definitions.begin(), filter.definitions.end());
+    std::vector<Slot> matched;
+    std::vector<Identity> missing;
+
+    auto accept = [&](Slot s) {
+        const Uid uid = world.item_uid(s);
+        if ((filter.definition && *filter.definition != uid) || (!def_set.empty() && !def_set.contains(uid))) return;
+        matched.push_back(s);
+    };
+
+    if (!filter.items.empty()) {
+        struct Ordered {
+            std::uint64_t order;
+            Slot slot;
+        };
+        std::vector<Ordered> found;
+        found.reserve(filter.items.size());
+        std::unordered_set<Identity> seen;
+        for (Identity id : filter.items) {
+            if (!seen.insert(id).second) continue;
+            const Slot s = items.find(id);
+            if (s == kNoSlot) {
+                missing.push_back(id);
+            } else if (!filter.space || items.location(s).space == *filter.space) {
+                found.push_back({items.order_key(s), s});
+            }
+        }
+        std::ranges::sort(found, {}, &Ordered::order);
+        for (const auto &o : found) accept(o.slot);
+    } else if (filter.space) {
+        if (const Slot sp = world.spaces().find(*filter.space); sp != kNoSlot) {
+            for (Slot s = world.first_space_item(sp); s != kNoSlot; s = world.next_space_item(s)) accept(s);
+        }
+    } else {
+        for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) accept(item_slot);
+    }
+
+    writer.varint(matched.size());
+    for (Slot s : matched) {
+        writer.varint(items.id(s));
+        writer.varint(items.revision(s));
+        writer.varint(world.item_uid(s));
+        writer.write_loc(items.location(s));
+        const bool has_sc = items.has_schedule(s);
+        writer.bool_val(has_sc);
+        if (has_sc) {
+            const auto &def = world.config().item(items.definition_index(s));
+            writer.varint(def.interval_receipts.size());
+            for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
+                const auto &iv = def.intervals[def.interval_receipts[rslot]];
+                writer.varint(iv.uid);
+                writer.varint(world.item_timer_remaining(s, rslot));
+            }
+        }
+    }
+    writer.varint(missing.size());
+    for (Identity id : missing) writer.varint(id);
+}
+
+}

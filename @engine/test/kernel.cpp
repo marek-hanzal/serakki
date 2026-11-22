@@ -1,3 +1,7 @@
+#include "skb3/service/reader.hpp"
+#include "skb3/service/writer.hpp"
+#include "skb3-value/service/document.hpp"
+#include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
@@ -6,10 +10,8 @@
 #include "kernel/small_vec.hpp"
 #include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
-#include "protocol/skb3.hpp"
-#include "protocol/skb3_reader.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "slot/schema/slot_vector.hpp"
+#include "skb3-value/schema/value.hpp"
 
 #include <array>
 #include <cstdint>
@@ -101,8 +103,8 @@ static void test_timing_wheel() {
 
 static void test_skb3_roundtrip() {
     // Tagged value roundtrip
-    Skb3Writer w;
-    w.begin(skb3::MessageKind::value);
+    serakki::skb3::Writer w;
+    w.begin(serakki::skb3::message::Kind::value);
     w.val_object(4);
     constexpr auto max_integer = static_cast<std::int64_t>(kMaxSafeInt);
     w.val_field("min", -max_integer);
@@ -114,7 +116,7 @@ static void test_skb3_roundtrip() {
     w.val_null();
 
     const std::string_view sv(reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size());
-    Skb3Doc doc;
+    serakki::skb3::value::Document doc;
     doc.parse_standalone(sv);
     const auto r = doc.root();
     NEON_CHECK(r.is_object() && r.size() == 4);
@@ -126,14 +128,14 @@ static void test_skb3_roundtrip() {
     NEON_CHECK(a.elem(0).as_string() == "hello");
     NEON_CHECK(a.elem(1).is_null());
 
-    Skb3Writer p;
-    p.begin(skb3::MessageKind::value);
+    serakki::skb3::Writer p;
+    p.begin(serakki::skb3::message::Kind::value);
     p.varint(0);
     p.varint(kMaxSafeInt);
     p.zigzag(-1234567);
 
-    Skb3Reader pr(p.bytes());
-    pr.read_header(skb3::MessageKind::value);
+    serakki::skb3::Reader pr(p.bytes());
+    pr.read_header(serakki::skb3::message::Kind::value);
     NEON_CHECK(pr.varint() == 0);
     NEON_CHECK(pr.safe_int(true) == kMaxSafeInt);
     NEON_CHECK(pr.zigzag() == -1234567);
@@ -141,7 +143,7 @@ static void test_skb3_roundtrip() {
 
     // Non-minimal varint must fail
     const std::array<std::uint8_t, 2> non_min_varint{0x80, 0x00};
-    Skb3Reader nmv(non_min_varint);
+    serakki::skb3::Reader nmv(non_min_varint);
     (void)nmv.varint();
     NEON_CHECK(nmv.failed());
 }
@@ -186,10 +188,10 @@ static void test_skb3_tagged_admission() {
         "\x06\x01\x02\xc0\xaf\x00"sv,                // overlong UTF-8 object key
         "\x05\xff\xff\xff\xff\x0f"sv,                // array count beyond remaining input
     };
-    Skb3Writer writer;
-    Skb3Doc document;
+    serakki::skb3::Writer writer;
+    serakki::skb3::value::Document document;
     for (const auto payload : malformed) {
-        writer.begin(skb3::MessageKind::value);
+        writer.begin(serakki::skb3::message::Kind::value);
         for (const char byte : payload) writer.u8(static_cast<std::uint8_t>(byte));
         try {
             document.parse_standalone({reinterpret_cast<const char *>(writer.bytes().data()), writer.size()});
@@ -200,7 +202,7 @@ static void test_skb3_tagged_admission() {
     }
 
     constexpr int depth = 8000;
-    writer.begin(skb3::MessageKind::value);
+    writer.begin(serakki::skb3::message::Kind::value);
     for (int level = 0; level < depth; ++level) writer.val_array(1);
     writer.val_null();
     document.parse_standalone({reinterpret_cast<const char *>(writer.bytes().data()), writer.size()});

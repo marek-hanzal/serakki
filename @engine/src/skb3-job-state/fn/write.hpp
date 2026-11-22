@@ -6,8 +6,8 @@
 
 #include <cstdint>
 
-namespace neon {
-class Skb3Writer;
+namespace serakki::skb3 {
+class Writer;
 }
 
 namespace serakki::runtime {
@@ -23,7 +23,7 @@ namespace serakki::skb3::job::state {
  * at the point when the operation produced it.
  */
 void write(
-    neon::Skb3Writer &writer,
+    Writer &writer,
     serakki::identity::Identity job_id,
     serakki::identity::Identity owner_item_id,
     serakki::uid::Uid production_uid,
@@ -36,6 +36,6 @@ void write(
  * inspection. Resolves the owner Item ID and Production line UID from
  * Runtime and Config and reads the remaining work at the time of the query.
  */
-void write(neon::Skb3Writer &writer, const serakki::runtime::Runtime &runtime, serakki::slot::Slot job_slot);
+void write(Writer &writer, const serakki::runtime::Runtime &runtime, serakki::slot::Slot job_slot);
 
 }

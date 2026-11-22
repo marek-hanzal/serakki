@@ -1,8 +1,9 @@
 #pragma once
 
-#include "board-location/schema/location.hpp"
+#include "interaction-view/schema/view.hpp"
 #include "identity/schema/identity.hpp"
 #include "condition/condition.hpp"
+#include "command-result/schema/result.hpp"
 #include "config/config.hpp"
 #include "error/failure.hpp"
 #include "random/service/random_service.hpp"
@@ -13,81 +14,49 @@
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "projection/projection.hpp"
-#include "protocol/skb3.hpp"
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
-#include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "command-result/schema/job.hpp"
+#include "command-result/schema/terminal.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <string_view>
-#include <variant>
 #include <vector>
+
+namespace serakki {
+namespace skb3 {
+namespace command {
+enum class Operation : std::uint32_t;
+}  // namespace command
+}  // namespace skb3
+}  // namespace serakki
+
+namespace serakki::skb3 {
+class Reader;
+class Writer;
+}
 
 namespace serakki::checkpoint {
 struct Checkpoint;
 }
 
 namespace neon {
-class Skb3Reader;
-class Skb3Writer;
-
-struct AdvanceResult {
-    std::uint64_t steps = 0;
-    std::uint64_t simulated_ms = 0;
-};
-
-struct TerminalResult {
-    std::uint32_t capture = 0;
-};
-
-struct HoldResult {
-    serakki::identity::Identity item = 0;
-    serakki::identity::Identity hold = 0;
-};
-
-struct RelocationResult {
-    serakki::identity::Identity item = 0;
-    serakki::uid::Uid def_uid = 0;
-    serakki::board::location::Location previous{};
-    serakki::board::location::Location location{};
-};
-
-struct JobSnapshot {
-    serakki::identity::Identity id = 0;
-    serakki::identity::Identity owner = 0;
-    serakki::uid::Uid recipe = 0;
-    std::uint64_t duration_ms = 0;
-    std::uint64_t remaining_ms = 0;
-};
-
-using CommandResult = std::variant<
-    std::monostate,
-    bool,
-    serakki::slot::Slot, // live spawned item slot
-    TerminalResult,
-    JobSnapshot,
-    std::optional<HoldResult>,
-    RelocationResult,
-    DropResult,
-    ReceiveResult,
-    skb3::ActivationResult,
-    AdvanceResult>;
 
 class Session {
   public:
     static std::unique_ptr<Session> create(std::string_view bytes);
 
     void execute_command(std::string_view bytes);
-    void write_command_reply(Skb3Writer &w) const;
-    void handle_query(std::string_view bytes, Skb3Writer &w);
-    void handle_control(std::string_view bytes, Skb3Writer &w);
-    void inspect(Skb3Writer &writer) const;
+    void write_command_reply(serakki::skb3::Writer &w) const;
+    void handle_query(std::string_view bytes, serakki::skb3::Writer &w);
+    void handle_control(std::string_view bytes, serakki::skb3::Writer &w);
+    void inspect(serakki::skb3::Writer &writer) const;
 
   private:
     // Wire-framing/primitive violation inside command decoding escapes into out-of-band InvalidMessage.
@@ -106,24 +75,21 @@ class Session {
         bool simple_mode
     );
 
-    static void require_wire_complete(const Skb3Reader &r);
+    static void require_wire_complete(const serakki::skb3::Reader &r);
 
-    CommandResult dispatch_command(
-        skb3::CommandOp op, Skb3Reader &r, serakki::random::RandomService &candidate_rng
+    serakki::command::result::CommandResult dispatch_command(
+        serakki::skb3::command::Operation op, serakki::skb3::Reader &r, serakki::random::RandomService &candidate_rng
     );
-    CommandResult dispatch_ui_command(
-        skb3::CommandOp op, Skb3Reader &r, serakki::random::RandomService &candidate_rng
+    serakki::command::result::CommandResult dispatch_ui_command(
+        serakki::skb3::command::Operation op, serakki::skb3::Reader &r, serakki::random::RandomService &candidate_rng
     );
 
-    TerminalResult retire_item(serakki::slot::Slot item_slot);
-    JobSnapshot start_line(serakki::slot::Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
+    serakki::command::result::TerminalResult retire_item(serakki::slot::Slot item_slot);
+    serakki::command::result::JobSnapshot start_line(serakki::slot::Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
     void cancel_job(serakki::slot::Slot job_slot);
     void cleanup_interaction(std::uint64_t id);
     void project_records(serakki::identity::Identity original_current);
 
-    void write_checkpoint_body(Skb3Writer &w) const;
-    void write_context(Skb3Writer &w) const;
-    void begin_read_reply(Skb3Writer &w, skb3::QueryOp op) const;
 
     std::unique_ptr<Config> cfg_;
     serakki::runtime::Runtime runtime_;
@@ -149,10 +115,10 @@ class Session {
     std::vector<std::size_t> settled_jobs_dirty_;
     serakki::identity::Identity cmd_base_cursor_ = 0;
     std::uint64_t last_op_ = 0;
-    CommandResult result_{};
+    serakki::command::result::CommandResult result_{};
     std::optional<Failure> failure_;
     std::optional<std::uint64_t> retire_ui_;
-    std::optional<ActiveInteractionView> start_ui_;
+    std::optional<serakki::interaction::view::View> start_ui_;
 };
 
 } // namespace neon

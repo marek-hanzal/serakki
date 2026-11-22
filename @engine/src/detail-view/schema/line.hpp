@@ -1,0 +1,36 @@
+#pragma once
+
+#include "detail-view/schema/work.hpp"
+#include "error/failure.hpp"
+#include "production/material_allocator.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+namespace serakki::detail::view {
+
+/*
+ * Carries one Recipe's controls, active work, material readiness and blocking
+ * Condition for a single Detail read. Visibility and enabled state also
+ * determine which lines the host receives and their order.
+ */
+struct Line {
+    serakki::uid::Uid recipe_uid = 0;
+    std::uint64_t runtime_ms = 0;
+    std::size_t input_count = 0;
+    bool visible = false;
+    bool enabled = false;
+    bool controllable = false;
+    bool paid = false;
+    bool material_ready = false;
+    bool play_ready = false;
+    bool can_cancel = false;
+    std::optional<Work> work;
+    std::optional<std::vector<neon::MaterialAllocator::Availability>> readiness;
+    std::optional<neon::ConditionResult> blocking_hint;
+};
+
+}

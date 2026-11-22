@@ -11,12 +11,15 @@
 #include <vector>
 #include <cstddef>
 
+namespace serakki::skb3::value {
+class Value;
+}
+
 namespace neon {
-class Skb3Val;
 
 class Config {
   public:
-    static Config compile(Skb3Val config_val);
+    static Config compile(serakki::skb3::value::Value config_val);
 
     [[nodiscard]] const StartConfig &start() const noexcept { return start_; }
     [[nodiscard]] std::span<const serakki::uid::Uid> counter_uids() const noexcept { return counter_uids_; }

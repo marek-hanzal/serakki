@@ -1,11 +1,11 @@
 #pragma once
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::skb3 {
+class Writer;
 }
 
-namespace neon {
-class Skb3Writer;
+namespace serakki::runtime {
+class Runtime;
 }
 
 namespace serakki::skb3::state {
@@ -17,6 +17,6 @@ namespace serakki::skb3::state {
  * Studio includes active interaction holds. Checkpoints pass false for
  * include_hold so transient pointer ownership stays out of saved state.
  */
-void write(neon::Skb3Writer &writer, const serakki::runtime::Runtime &runtime, bool include_hold = true);
+void write(Writer &writer, const serakki::runtime::Runtime &runtime, bool include_hold = true);
 
 }

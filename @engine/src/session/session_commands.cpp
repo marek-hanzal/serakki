@@ -1,4 +1,9 @@
-// long-file: 650 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
+// long-file: 578 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+#include "interaction-view/schema/invalidation.hpp"
+#include "interaction-view/schema/view.hpp"
+#include "skb3/service/reader.hpp"
+#include "skb3-command/schema/operation.hpp"
+#include "skb3-activation/schema/result.hpp"
 #include "session/session.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -13,8 +18,11 @@
 #include "outcome/outcome_types.hpp"
 #include "production/production.hpp"
 #include "projection/projection.hpp"
-#include "protocol/skb3.hpp"
-#include "protocol/skb3_reader.hpp"
+#include "item-reference/schema/reference.hpp"
+#include "skb3-drop/fn/read.hpp"
+#include "skb3-item-reference/fn/read.hpp"
+#include "skb3-origin/fn/read.hpp"
+#include "skb3-receive/fn/read.hpp"
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
 #include "record/service/records.hpp"
@@ -22,13 +30,20 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
-#include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "command-result/schema/advance.hpp"
+#include "command-result/schema/hold.hpp"
+#include "command-result/schema/job.hpp"
+#include "command-result/schema/relocation.hpp"
+#include "command-result/schema/result.hpp"
+#include "command-result/schema/terminal.hpp"
+#include "interaction-view/schema/target.hpp"
+#include "skb3-origin/schema/kind.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -46,6 +61,12 @@ class RandomService;
 }
 
 namespace neon {
+
+using serakki::skb3::Reader;
+using serakki::skb3::command::Operation;
+using serakki::item::reference::Reference;
+using OriginKind = serakki::skb3::origin::Kind;
+using serakki::command::result::CommandResult;
 
 using serakki::runtime::Runtime;
 
@@ -66,30 +87,6 @@ namespace {
     throw Failure(WireErrorCode::invalid_message, msg);
 }
 
-enum class OriginKind : std::uint8_t {
-    tool = 0,
-    board_bare = 1,
-    board_ui = 2,
-    detail_ui = 3,
-};
-
-OriginKind read_origin(Skb3Reader &r) noexcept {
-    const std::uint8_t tag = r.u8();
-    switch (tag) {
-    case 0: return OriginKind::tool;
-    case 1: return OriginKind::board_bare;
-    case 2:
-        (void)r.safe_int(false); // boardEpoch
-        return OriginKind::board_ui;
-    case 3:
-        (void)r.safe_int(false); // watchId
-        return OriginKind::detail_ui;
-    default:
-        r.fail();
-        return OriginKind::tool;
-    }
-}
-
 void check_non_ui_origin(OriginKind k) {
     if (k != OriginKind::tool && k != OriginKind::board_bare) bad_msg("Invalid origin kind.");
 }
@@ -98,42 +95,16 @@ void check_ui_origin(OriginKind k) {
     if (k == OriginKind::board_bare) bad_msg("Invalid UI origin kind.");
 }
 
-struct ItemRef {
-    Identity item = 0;
-    Identity rev = 0;
-    Uid def_uid = 0;
-    BoardLocation loc{};
-    bool exact = false;
-};
-
-ItemRef read_item_ref(Skb3Reader &r) noexcept {
-    ItemRef ref{};
-    const std::uint8_t tag = r.u8();
-    if (tag == 0U) {
-        ref.exact = false;
-        ref.item = r.safe_int(true);
-        ref.def_uid = r.uid();
-        ref.loc = r.read_loc();
-    } else if (tag == 1U) {
-        ref.exact = true;
-        ref.item = r.safe_int(true);
-        ref.rev = r.safe_int(true);
-    } else {
-        r.fail();
-    }
-    return ref;
-}
-
-Slot resolve_item_ref(const Runtime &w, const ItemRef &ref) {
+Slot resolve_item_ref(const Runtime &w, const Reference &ref) {
     const Slot s = w.items().find(ref.item);
     if (ref.exact) {
         if (s == kNoSlot)
             throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, ref.item}}, "Item missing.");
-        if (w.items().revision(s) != ref.rev)
+        if (w.items().revision(s) != ref.revision)
             throw Failure(WireErrorCode::revision_conflict, {{FailureField::entity_id, ref.item}}, "Stale revision.");
         return s;
     }
-    if (s == kNoSlot || w.item_uid(s) != ref.def_uid || w.items().location(s) != ref.loc) {
+    if (s == kNoSlot || w.item_uid(s) != ref.definition || w.items().location(s) != ref.location) {
         throw Failure(
             WireErrorCode::board_item_reference_conflict,
             {{FailureField::item_id, ref.item}},
@@ -143,47 +114,9 @@ Slot resolve_item_ref(const Runtime &w, const ItemRef &ref) {
     return s;
 }
 
-InteractionTargetView read_slot_target(Skb3Reader &r) noexcept {
-    InteractionTargetView out{r.read_loc(), {}};
-    if (r.read_bool()) {
-        out.occupant = SemanticDropOccupant{r.safe_int(true), r.uid()};
-    }
-    return out;
-}
-
-struct ExactTarget {
-    BoardLocation location{};
-    std::optional<ExactDropOccupant> occupant;
-};
-
-ExactTarget read_exact_target(Skb3Reader &r) noexcept {
-    ExactTarget out{r.read_loc(), {}};
-    if (r.read_bool()) {
-        out.occupant = ExactDropOccupant{r.safe_int(true), r.safe_int(true)};
-    }
-    return out;
-}
-
-SemanticDropCommand read_semantic_drop(Skb3Reader &r, Identity hold) noexcept {
-    const Identity item = r.safe_int(true);
-    const Uid uid = r.uid();
-    const BoardLocation loc = r.read_loc();
-    const auto tgt = read_slot_target(r);
-    return SemanticDropCommand{hold, {item, uid, loc}, tgt.location, tgt.occupant};
-}
-
-ExactDropCommand read_exact_drop(Skb3Reader &r) noexcept {
-    const Identity hold = r.read_bool() ? r.safe_int(true) : 0;
-    const Identity item = r.safe_int(true);
-    const Identity rev = r.safe_int(true);
-    const BoardLocation loc = r.read_loc();
-    const auto tgt = read_exact_target(r);
-    return ExactDropCommand{hold, {item, rev, loc}, tgt.location, tgt.occupant};
-}
-
 } // namespace
 
-TerminalResult Session::retire_item(Slot item_slot) {
+serakki::command::result::TerminalResult Session::retire_item(Slot item_slot) {
     const Identity id = runtime_.items().id(item_slot);
     if (runtime_.items().hold(item_slot) != 0)
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, id}}, "Item is held.");
@@ -194,10 +127,10 @@ TerminalResult Session::retire_item(Slot item_slot) {
         runtime_.retire_item_tree(item_slot, cfg_->start().current_space.uid)
     );
     if (!root_capture) throw std::logic_error("Exact retirement lost its terminal capture.");
-    return TerminalResult{*root_capture};
+    return serakki::command::result::TerminalResult{*root_capture};
 }
 
-JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require_visible) {
+serakki::command::result::JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require_visible) {
     const serakki::runtime::undo::Mark mark = runtime_.undo_mark();
     const DefIdx def_idx = runtime_.items().definition_index(owner_slot);
     EvalFrame ef{
@@ -228,24 +161,24 @@ void Session::cancel_job(Slot job_slot) {
     }
 }
 
-CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, RandomService &candidate_rng) {
+CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &candidate_rng) {
     const auto &items = runtime_.items();
     switch (op) {
-    case skb3::CommandOp::ui_item_activate:
-    case skb3::CommandOp::ui_production_start:
-    case skb3::CommandOp::ui_production_cancel_job:
-    case skb3::CommandOp::ui_interaction_start:
-    case skb3::CommandOp::ui_interaction_cancel:
-    case skb3::CommandOp::ui_interaction_execute:
+    case Operation::ui_item_activate:
+    case Operation::ui_production_start:
+    case Operation::ui_production_cancel_job:
+    case Operation::ui_interaction_start:
+    case Operation::ui_interaction_cancel:
+    case Operation::ui_interaction_execute:
         return dispatch_ui_command(op, r, candidate_rng);
 
-    case skb3::CommandOp::session_preferences: {
+    case Operation::session_preferences: {
         const bool simple = r.read_bool();
         require_wire_complete(r);
         cand_simple_mode_ = simple;
         return std::monostate{};
     }
-    case skb3::CommandOp::world_set_time: {
+    case Operation::world_set_time: {
         const auto time_of_day_ms = r.safe_int(false);
         require_wire_complete(r);
         const auto t = Clock::admit_integer(time_of_day_ms);
@@ -253,7 +186,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         runtime_.set_time(*t);
         return std::monostate{};
     }
-    case skb3::CommandOp::game_start: {
+    case Operation::game_start: {
         require_wire_complete(r);
         if (runtime_.current_space() != 0 || items.count() != 0 || runtime_.spaces().count() != 0) {
             throw Failure(
@@ -282,7 +215,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         runtime_.set_current_space(runtime_.spaces()[home].id);
         return std::monostate{};
     }
-    case skb3::CommandOp::item_spawn: {
+    case Operation::item_spawn: {
         const Uid uid = r.uid();
         std::optional<BoardLocation> supplied;
         if (r.read_bool()) supplied = r.read_loc();
@@ -313,17 +246,17 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         records_.append(SpawnRecord{items.id(spawned), uid, 0, {pt, sp_id}});
         return spawned;
     }
-    case skb3::CommandOp::interaction_hold: {
+    case Operation::interaction_hold: {
         const Identity item = r.safe_int(true);
         const Uid uid = r.uid();
         const BoardLocation loc = r.read_loc();
         require_wire_complete(r);
         const Slot s = items.find(item);
         if (s == kNoSlot || runtime_.item_uid(s) != uid || items.location(s) != loc || items.hold(s) != 0)
-            return std::optional<HoldResult>{std::nullopt};
-        return std::optional<HoldResult>{HoldResult{item, runtime_.hold_item(s)}};
+            return std::optional<serakki::command::result::HoldResult>{std::nullopt};
+        return std::optional<serakki::command::result::HoldResult>{serakki::command::result::HoldResult{item, runtime_.hold_item(s)}};
     }
-    case skb3::CommandOp::interaction_release: {
+    case Operation::interaction_release: {
         const Identity id = r.safe_int(true);
         const Identity hold = r.safe_int(true);
         require_wire_complete(r);
@@ -332,9 +265,9 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         }
         return std::monostate{};
     }
-    case skb3::CommandOp::item_remove: {
-        const OriginKind origin = read_origin(r);
-        const ItemRef ref = read_item_ref(r);
+    case Operation::item_remove: {
+        const OriginKind origin = serakki::skb3::origin::read(r);
+        const Reference ref = serakki::skb3::item::reference::read(r);
         require_wire_complete(r);
         if ((origin != OriginKind::tool && origin != OriginKind::board_ui) || (origin == OriginKind::tool) != ref.exact)
             bad_msg("Removal reference does not match origin.");
@@ -348,7 +281,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         }
         return retire_item(s);
     }
-    case skb3::CommandOp::studio_show_space: {
+    case Operation::studio_show_space: {
         const Identity sp_id = r.safe_int(true);
         require_wire_complete(r);
         if (runtime_.spaces().find(sp_id) == kNoSlot) {
@@ -357,7 +290,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         runtime_.set_current_space(sp_id);
         return std::monostate{};
     }
-    case skb3::CommandOp::studio_relocate_item: {
+    case Operation::studio_relocate_item: {
         const Identity id = r.safe_int(true);
         const BoardLocation dst = r.read_loc();
         require_wire_complete(r);
@@ -397,9 +330,9 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         else
             runtime_.relocate_item(s, dst_sp, dst.x, dst.y, true);
         records_.append(PlaceRecord{id, uid, prev, dst, id});
-        return RelocationResult{id, uid, prev, dst};
+        return serakki::command::result::RelocationResult{id, uid, prev, dst};
     }
-    case skb3::CommandOp::studio_reset_space: {
+    case Operation::studio_reset_space: {
         const Identity sp_id = r.safe_int(true);
         const Uid sp_uid = r.uid();
         require_wire_complete(r);
@@ -412,15 +345,15 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         runtime_.reset_space(sp_slot, def_idx, records_, cfg_->start().current_space.uid);
         return std::monostate{};
     }
-    case skb3::CommandOp::production_start:
-    case skb3::CommandOp::item_activate: {
-        const bool is_act = (op == skb3::CommandOp::item_activate);
-        const OriginKind origin = read_origin(r);
-        ItemRef ref{};
+    case Operation::production_start:
+    case Operation::item_activate: {
+        const bool is_act = (op == Operation::item_activate);
+        const OriginKind origin = serakki::skb3::origin::read(r);
+        Reference ref{};
         Identity owner_id = 0;
         Uid recipe_uid = 0;
         if (is_act) {
-            ref = read_item_ref(r);
+            ref = serakki::skb3::item::reference::read(r);
             owner_id = ref.item;
         } else {
             owner_id = r.safe_int(true);
@@ -431,7 +364,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         if (is_act) {
             if (ref.exact) bad_msg("Activation requires Board reference.");
             (void)resolve_item_ref(runtime_, ref);
-            if (ref.loc.space != runtime_.current_space()) {
+            if (ref.location.space != runtime_.current_space()) {
                 throw Failure(
                     WireErrorCode::board_item_reference_conflict,
                     {{FailureField::item_id, owner_id}},
@@ -459,8 +392,8 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         }
         return start_line(owner, ridx, is_act);
     }
-    case skb3::CommandOp::production_cancel_job: {
-        const OriginKind origin = read_origin(r);
+    case Operation::production_cancel_job: {
+        const OriginKind origin = serakki::skb3::origin::read(r);
         const Identity owner_id = r.safe_int(true);
         const Identity job_id = r.safe_int(true);
         require_wire_complete(r);
@@ -470,34 +403,29 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         cancel_job(js);
         return true;
     }
-    case skb3::CommandOp::simulation_advance: {
+    case Operation::simulation_advance: {
         const std::uint64_t steps = r.safe_int(false);
         require_wire_complete(r);
         if (steps > 6000) bad_msg("Simulation advancement exceeds 6000 steps.");
         sim_.advance(runtime_, records_, candidate_rng, steps);
-        return AdvanceResult{steps, steps * kStepMs};
+        return serakki::command::result::AdvanceResult{steps, steps * kStepMs};
     }
-    case skb3::CommandOp::interaction_drop: {
+    case Operation::interaction_drop: {
         const std::uint8_t kind = r.u8();
         DropCommand cmd;
         if (kind == 0U) {
             const Identity hold = r.read_bool() ? r.safe_int(true) : 0;
-            cmd = read_semantic_drop(r, hold);
+            cmd = serakki::skb3::drop::read_semantic(r, hold);
         } else if (kind == 1U) {
-            cmd = read_exact_drop(r);
+            cmd = serakki::skb3::drop::read_exact(r);
         } else {
             r.fail();
         }
         require_wire_complete(r);
         return move_.execute_drop(runtime_, records_, cmd, candidate_rng, exec_);
     }
-    case skb3::CommandOp::internal_apply_receive: {
-        const ReceiveCommand cmd{
-            r.safe_int(true),
-            r.safe_int(true),
-            r.safe_int(true),
-            r.safe_int(true),
-        };
+    case Operation::internal_apply_receive: {
+        const auto cmd = serakki::skb3::receive::read(r);
         require_wire_complete(r);
         return move_.execute_receive(runtime_, records_, cmd, candidate_rng, exec_);
     }
@@ -506,21 +434,21 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
 }
 
-CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, RandomService &candidate_rng) {
+CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomService &candidate_rng) {
     const auto &items = runtime_.items();
     switch (op) {
-    case skb3::CommandOp::ui_item_activate: {
-        const OriginKind origin = read_origin(r);
-        const ItemRef ref = read_item_ref(r);
+    case Operation::ui_item_activate: {
+        const OriginKind origin = serakki::skb3::origin::read(r);
+        const Reference ref = serakki::skb3::item::reference::read(r);
         require_wire_complete(r);
         check_ui_origin(origin);
         if (ref.exact) bad_msg("UI activation requires semantic identity.");
         const Slot owner = items.find(ref.item);
-        if (owner == kNoSlot || runtime_.item_uid(owner) != ref.def_uid || items.location(owner) != ref.loc)
-            return skb3::ActivationResult::stale;
+        if (owner == kNoSlot || runtime_.item_uid(owner) != ref.definition || items.location(owner) != ref.location)
+            return serakki::skb3::activation::Result::stale;
         const auto &idef = cfg_->item(items.definition_index(owner));
         if (idef.trigger == ItemTrigger::open)
-            return skb3::ActivationResult::open_detail;
+            return serakki::skb3::activation::Result::open_detail;
         const DefIdx ridx = idef.recipes.front();
         const serakki::runtime::undo::Mark mark = runtime_.undo_mark();
         EvalFrame ef{
@@ -528,18 +456,18 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         };
         const DefIdx visible_idx = cfg_->recipe(ridx).visible_idx;
         if (visible_idx != kNoDef && !cond_.evaluate_bound(visible_idx, ef, false).active)
-            return skb3::ActivationResult::open_detail;
+            return serakki::skb3::activation::Result::open_detail;
         auto started = prod_.start(runtime_, records_, owner, ridx, ef);
         if (!started) {
             if (started.error().block == StartBlock::held) throw start_refusal_to_failure(started.error());
-            return skb3::ActivationResult::open_detail;
+            return serakki::skb3::activation::Result::open_detail;
         }
-        return skb3::ActivationResult::accepted;
+        return serakki::skb3::activation::Result::accepted;
     }
-    case skb3::CommandOp::ui_production_start:
-    case skb3::CommandOp::ui_production_cancel_job: {
-        const bool is_cancel = (op == skb3::CommandOp::ui_production_cancel_job);
-        const OriginKind origin = read_origin(r);
+    case Operation::ui_production_start:
+    case Operation::ui_production_cancel_job: {
+        const bool is_cancel = (op == Operation::ui_production_cancel_job);
+        const OriginKind origin = serakki::skb3::origin::read(r);
         const Identity owner_id = r.safe_int(true);
         const Uid owner_uid = r.uid();
         const BoardLocation owner_loc = r.read_loc();
@@ -557,7 +485,7 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
             job_slot = runtime_.jobs().find(job_id);
             if (job_slot == kNoSlot || items.id(runtime_.jobs()[job_slot].owner_slot) != owner_id) return false;
         }
-        const ItemRef ref{owner_id, 0, owner_uid, owner_loc, false};
+        const Reference ref{owner_id, 0, owner_uid, owner_loc, false};
         const Slot owner = resolve_item_ref(runtime_, ref);
         const DefIdx ridx = is_cancel ? runtime_.jobs()[job_slot].recipe_idx
                                       : cfg_->find_recipe(items.definition_index(owner), recipe_uid);
@@ -578,10 +506,10 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         }
         return start_line(owner, ridx, false);
     }
-    case skb3::CommandOp::ui_interaction_start: {
+    case Operation::ui_interaction_start: {
         const std::uint64_t id = r.safe_int(false);
-        const OriginKind origin = read_origin(r);
-        const ItemRef ref = read_item_ref(r);
+        const OriginKind origin = serakki::skb3::origin::read(r);
+        const Reference ref = serakki::skb3::item::reference::read(r);
         require_wire_complete(r);
         check_ui_origin(origin);
         if (ref.exact) bad_msg("Interaction start requires semantic identity.");
@@ -595,16 +523,16 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         }
         retire_ui_ = id;
         const Slot owner = items.find(ref.item);
-        if (owner == kNoSlot || runtime_.item_uid(owner) != ref.def_uid || items.location(owner) != ref.loc ||
+        if (owner == kNoSlot || runtime_.item_uid(owner) != ref.definition || items.location(owner) != ref.location ||
             items.hold(owner) != 0)
             return false;
         const Identity hold = runtime_.hold_item(owner);
-        start_ui_ = ActiveInteractionView{
-            id, hold, {ref.item, ref.def_uid, ref.loc}, 0, {}, InteractionInvalidation::none
+        start_ui_ = serakki::interaction::view::View{
+            id, hold, {ref.item, ref.definition, ref.location}, 0, {}, serakki::interaction::view::Invalidation::none
         };
         return true;
     }
-    case skb3::CommandOp::ui_interaction_cancel: {
+    case Operation::ui_interaction_cancel: {
         const std::uint64_t id = r.safe_int(false);
         require_wire_complete(r);
         retire_ui_ = id;
@@ -615,26 +543,26 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         }
         return std::monostate{};
     }
-    case skb3::CommandOp::ui_interaction_execute: {
+    case Operation::ui_interaction_execute: {
         const std::uint8_t kind = r.u8();
         DropCommand cmd;
         if (kind == 0U) {
             const std::uint64_t id = r.safe_int(false);
-            const auto tgt = read_slot_target(r);
+            const auto tgt = serakki::skb3::drop::read_target(r);
             require_wire_complete(r);
             retire_ui_ = id;
             const auto &v = pres_.interaction();
-            if (!v || v->id != id || v->invalidated != InteractionInvalidation::none || !v->hold) {
+            if (!v || v->id != id || v->invalidated != serakki::interaction::view::Invalidation::none || !v->hold) {
                 throw Failure(WireErrorCode::interaction_retired, "Interaction no longer owns its source.");
             }
             cmd = SemanticDropCommand{v->hold, v->source, tgt.location, tgt.occupant};
         } else if (kind == 1U) {
-            const OriginKind origin = read_origin(r);
-            cmd = read_semantic_drop(r, 0);
+            const OriginKind origin = serakki::skb3::origin::read(r);
+            cmd = serakki::skb3::drop::read_semantic(r, 0);
             require_wire_complete(r);
             check_ui_origin(origin);
         } else if (kind == 2U) {
-            cmd = read_exact_drop(r);
+            cmd = serakki::skb3::drop::read_exact(r);
             require_wire_complete(r);
         } else {
             r.fail();

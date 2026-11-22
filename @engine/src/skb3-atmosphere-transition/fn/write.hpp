@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-class Skb3Writer;
+namespace serakki::skb3 {
+class Writer;
 }
 
 namespace serakki::atmosphere::state {
@@ -16,6 +16,6 @@ namespace serakki::skb3::atmosphere::transition {
  * the saved position. A Board reply uses them to place the blend front.
  * The containing record writes the presence flag and target Atmosphere UID.
  */
-void write(neon::Skb3Writer &writer, const serakki::atmosphere::state::AtmosphereTransitionState &transition);
+void write(Writer &writer, const serakki::atmosphere::state::AtmosphereTransitionState &transition);
 
 }

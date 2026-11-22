@@ -1,9 +1,9 @@
 #include "skb3-job-state/fn/write.hpp"
+#include "skb3/service/writer.hpp"
 
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
@@ -11,7 +11,7 @@
 namespace serakki::skb3::job::state {
 
 void write(
-    neon::Skb3Writer &writer,
+    Writer &writer,
     serakki::identity::Identity job_id,
     serakki::identity::Identity owner_item_id,
     serakki::uid::Uid production_uid,
@@ -25,7 +25,7 @@ void write(
     writer.varint(remaining_ms);
 }
 
-void write(neon::Skb3Writer &writer, const serakki::runtime::Runtime &runtime, serakki::slot::Slot job_slot) {
+void write(Writer &writer, const serakki::runtime::Runtime &runtime, serakki::slot::Slot job_slot) {
     const auto &job = runtime.jobs()[job_slot];
     const serakki::uid::Uid production_uid = runtime.config().recipe(job.recipe_idx).uid;
     write(

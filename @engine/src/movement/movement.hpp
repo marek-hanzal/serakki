@@ -1,13 +1,14 @@
-// long-file: 267 lines; PlacementPlanner and MovementService interfaces and command/result value types.
+// long-file: 268 lines; Movement's placement, routing and settlement interfaces share the Board and contact types.
 #pragma once
 
+#include "skb3-drop/schema/kind.hpp"
+#include "skb3-drop/schema/reason.hpp"
 #include "board-location/schema/location.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-record/schema/interaction_record.hpp"
 #include "outcome/outcome_types.hpp"
-#include "protocol/skb3.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
@@ -142,7 +143,7 @@ struct DropIgnored {
 };
 
 struct DropRejected {
-    skb3::DropRejectedReason reason = skb3::DropRejectedReason::blocked;
+    serakki::skb3::drop::Reason reason = serakki::skb3::drop::Reason::blocked;
     serakki::identity::Identity id = 0;
     serakki::identity::Identity target = 0;
 };
@@ -179,7 +180,7 @@ class MovementService {
 
     [[nodiscard]] const InteractionDef *select_contact(DefIdx dragged, DefIdx target) const noexcept;
 
-    [[nodiscard]] skb3::DropKind preview_drop(const serakki::runtime::Runtime &world, const DropCommand &cmd) const;
+    [[nodiscard]] serakki::skb3::drop::Kind preview_drop(const serakki::runtime::Runtime &world, const DropCommand &cmd) const;
 
     DropResult execute_drop(
         serakki::runtime::Runtime &world,
@@ -219,8 +220,8 @@ class MovementService {
     };
 
     struct DropPlan {
-        skb3::DropKind kind = skb3::DropKind::reject;
-        skb3::DropRejectedReason reason = skb3::DropRejectedReason::blocked;
+        serakki::skb3::drop::Kind kind = serakki::skb3::drop::Kind::reject;
+        serakki::skb3::drop::Reason reason = serakki::skb3::drop::Reason::blocked;
         serakki::slot::Slot source_slot = kNoSlot;
         serakki::slot::Slot target_slot = kNoSlot;
         const InteractionDef *contact = nullptr;

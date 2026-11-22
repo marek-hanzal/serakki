@@ -1,0 +1,35 @@
+#pragma once
+
+#include "skb3-activation/schema/result.hpp"
+#include "command-result/schema/advance.hpp"
+#include "command-result/schema/hold.hpp"
+#include "command-result/schema/job.hpp"
+#include "command-result/schema/relocation.hpp"
+#include "command-result/schema/terminal.hpp"
+#include "movement/movement.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <optional>
+#include <variant>
+
+namespace serakki::command::result {
+
+/*
+ * Successful outcomes before SKB3 framing. Slot refers to the live Item
+ * of a successful spawn. The terminal alternative uses its own Records
+ * capture, since the removed Item can no longer be read from Runtime.
+ */
+using CommandResult = std::variant<
+    std::monostate,
+    bool,
+    serakki::slot::Slot, // live spawned item slot
+    TerminalResult,
+    JobSnapshot,
+    std::optional<HoldResult>,
+    RelocationResult,
+    neon::DropResult,
+    neon::ReceiveResult,
+    serakki::skb3::activation::Result,
+    AdvanceResult>;
+
+}

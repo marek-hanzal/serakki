@@ -1,4 +1,7 @@
 // long-file: 276 lines; the native test entry builds the shared authored Config and runs every suite against it.
+#include "skb3/service/writer.hpp"
+#include "skb3-value/service/document.hpp"
+#include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -15,9 +18,6 @@
 #include "outcome/planner.hpp"
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
-#include "protocol/skb3.hpp"
-#include "protocol/skb3_reader.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -56,10 +56,10 @@ struct AuthoredBoardCell {
     std::uint64_t y;
 };
 
-static Skb3Writer make_test_config(std::span<const AuthoredBoardCell> unopened_board = {},
+static serakki::skb3::Writer make_test_config(std::span<const AuthoredBoardCell> unopened_board = {},
                                   std::int64_t extra_group_uid = 82) {
-    Skb3Writer w;
-    w.begin(skb3::MessageKind::value);
+    serakki::skb3::Writer w;
+    w.begin(serakki::skb3::message::Kind::value);
     w.val_object(6);
     w.val_key("counters");
     w.val_array(1);
@@ -205,8 +205,8 @@ static Skb3Writer make_test_config(std::span<const AuthoredBoardCell> unopened_b
     return w;
 }
 
-static Config compile_test_config(const Skb3Writer &w) {
-    Skb3Doc doc;
+static Config compile_test_config(const serakki::skb3::Writer &w) {
+    serakki::skb3::value::Document doc;
     doc.parse_standalone(std::string_view(reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size()));
     return Config::compile(doc.root());
 }
@@ -263,7 +263,7 @@ int main() {
     test_construct_rejects_invalid_config(make_test_config(missing_item).bytes());
     test_construct_rejects_invalid_config(make_test_config({}, 999).bytes());
     test_construct_rejects_invalid_config(make_test_config({}, 81).bytes());
-    const Skb3Writer config = make_test_config();
+    const serakki::skb3::Writer config = make_test_config();
     const Config cfg = compile_test_config(config);
     test_world_transactions(cfg);
     test_world_savepoint_model(cfg);

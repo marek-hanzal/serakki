@@ -9,7 +9,8 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | Owner | Responsibility |
 | --- | --- |
 | [Config](../../@engine/src/config/config.hpp) | Compiled definitions, dense references, Condition and Outcome programs, and deferred operand faults. |
-| [Checkpoint reader](../../@engine/src/checkpoint/fn/read_checkpoint.hpp) | Decodes and validates saved state from SKB3. |
+| [SKB3 Reader](../../@engine/src/skb3/service/reader.hpp) and [Writer](../../@engine/src/skb3/service/writer.hpp) | Canonical byte primitives. Compound layouts live with their `skb3-*` domains. |
+| [Checkpoint reader](../../@engine/src/skb3-checkpoint/fn/read.hpp) | Decodes and validates saved state from SKB3. |
 | [Runtime restore](../../@engine/src/runtime/fn/restore.hpp) | Populates the live Runtime from validated state. |
 | [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
 | [Runtime state capture](../../@engine/src/runtime-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
@@ -61,7 +62,7 @@ flowchart LR
 A new canonical World record (like a Job, hold or schedule) touches, in order:
 
 1. Rows and writers in [Runtime](../../@engine/src/runtime/service/runtime.hpp) and any required [undo entries](../../@engine/src/runtime-undo/schema/entry.hpp).
-2. [`runtime::state::State`](../../@engine/src/runtime-state/schema/state.hpp), [live state capture](../../@engine/src/runtime-state/fn/capture.cpp), [state validation](../../@engine/src/runtime-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read_checkpoint.cpp) and [Runtime restore](../../@engine/src/runtime/fn/restore.cpp).
+2. [`runtime::state::State`](../../@engine/src/runtime-state/schema/state.hpp), [live state capture](../../@engine/src/runtime-state/fn/capture.cpp), [state validation](../../@engine/src/runtime-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/skb3-checkpoint/fn/read.cpp) and [Runtime restore](../../@engine/src/runtime/fn/restore.cpp).
 3. [SKB3 State serialization](../../@engine/src/skb3-state/fn/write.cpp) for checkpoints and world inspection.
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).

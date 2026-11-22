@@ -1,4 +1,5 @@
 #include "skb3-item-state/fn/write.hpp"
+#include "skb3/service/writer.hpp"
 
 #include "item-state/schema/item_state.hpp"
 #include "board-location/schema/location.hpp"
@@ -9,7 +10,6 @@
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_interval_state.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "skb3-counter/fn/write.hpp"
@@ -21,7 +21,7 @@
 
 namespace serakki::skb3::item::state {
 
-void write(neon::Skb3Writer &writer, const serakki::item::state::ItemState &item) {
+void write(Writer &writer, const serakki::item::state::ItemState &item) {
     writer.varint(item.id);
     writer.varint(item.revision);
     const std::uint8_t flags = static_cast<std::uint8_t>(
@@ -48,7 +48,7 @@ void write(neon::Skb3Writer &writer, const serakki::item::state::ItemState &item
 }
 
 void write(
-    neon::Skb3Writer &writer,
+    Writer &writer,
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot item_slot,
     bool include_hold

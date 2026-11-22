@@ -1,14 +1,14 @@
 #include "skb3-interaction/fn/write.hpp"
+#include "skb3/service/writer.hpp"
 
 #include "board-location/schema/location.hpp"
 #include "item-record/schema/interaction_record.hpp"
-#include "protocol/skb3_writer.hpp"
 
 #include <cstdint>
 
 namespace serakki::skb3::interaction {
 
-void write(neon::Skb3Writer &writer, const serakki::item::record::InteractionRecord &record) {
+void write(Writer &writer, const serakki::item::record::InteractionRecord &record) {
     writer.varint(record.space);
     writer.varint(record.source);
     writer.varint(record.source_uid);

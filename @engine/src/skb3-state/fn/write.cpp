@@ -1,4 +1,5 @@
 #include "skb3-state/fn/write.hpp"
+#include "skb3/service/writer.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -6,7 +7,6 @@
 #include "config/config_types.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
-#include "protocol/skb3_writer.hpp"
 #include "skb3-atmosphere-transition/fn/write.hpp"
 #include "skb3-item-state/fn/write.hpp"
 #include "skb3-job-state/fn/write.hpp"
@@ -24,7 +24,7 @@ namespace serakki::skb3::state {
 
 using serakki::slot::Slot;
 
-void write(neon::Skb3Writer &writer, const serakki::runtime::Runtime &runtime, bool include_hold) {
+void write(Writer &writer, const serakki::runtime::Runtime &runtime, bool include_hold) {
     const std::uint8_t flags = static_cast<std::uint8_t>(
         (runtime.previous_space() ? 1U : 0U) | (runtime.playlist_uid() ? 2U : 0U) |
         (runtime.has_atmosphere_map() ? 4U : 0U)

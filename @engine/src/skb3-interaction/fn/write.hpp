@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-class Skb3Writer;
+namespace serakki::skb3 {
+class Writer;
 }
 
 namespace serakki::item::record {
@@ -16,6 +16,6 @@ namespace serakki::skb3::interaction {
  * cell. The event stream precedes these fields with the item:interacted
  * tag. The internal.applyReceive result follows them with Item snapshots.
  */
-void write(neon::Skb3Writer &writer, const serakki::item::record::InteractionRecord &record);
+void write(Writer &writer, const serakki::item::record::InteractionRecord &record);
 
 }

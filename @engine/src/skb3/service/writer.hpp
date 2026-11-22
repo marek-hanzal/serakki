@@ -1,0 +1,145 @@
+#pragma once
+
+#include "board-location/schema/location.hpp"
+#include "skb3-value/schema/tag.hpp"
+
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <span>
+#include <string_view>
+
+namespace serakki {
+namespace skb3 {
+namespace message {
+enum class Kind : std::uint8_t;
+}  // namespace message
+}  // namespace skb3
+}  // namespace serakki
+
+namespace serakki::skb3 {
+
+/*
+ * Owns the reusable buffer of one engine host. A message starts with begin.
+ * The resulting bytes borrow that buffer until its next write or release.
+ */
+class Writer {
+  public:
+    Writer() = default;
+
+    void clear() noexcept { size_ = 0; }
+    void release() noexcept {
+        data_.reset();
+        size_ = 0;
+        capacity_ = 0;
+    }
+
+    void reserve_extra(std::size_t extra) {
+        if (capacity_ - size_ < extra) [[unlikely]]
+            grow(extra);
+    }
+
+    [[nodiscard]] std::span<const std::uint8_t> bytes() const noexcept { return {data_.get(), size_}; }
+    [[nodiscard]] std::size_t size() const noexcept { return size_; }
+
+    void begin(message::Kind kind) {
+        size_ = 0;
+        std::uint8_t *p = alloc(5);
+        p[0] = 0x53U;
+        p[1] = 0x4bU;
+        p[2] = 0x42U;
+        p[3] = 0x33U;
+        p[4] = static_cast<std::uint8_t>(kind);
+    }
+
+    void u8(std::uint8_t v) { *alloc(1) = v; }
+    void bool_val(bool v) { *alloc(1) = v ? 1U : 0U; }
+
+    void varint(std::uint64_t v) {
+        std::uint8_t *p = alloc(10);
+        std::size_t n = 0;
+        while (v >= 0x80U) {
+            p[n++] = static_cast<std::uint8_t>(v | 0x80U);
+            v >>= 7U;
+        }
+        p[n++] = static_cast<std::uint8_t>(v);
+        size_ -= (10U - n);
+    }
+
+    void zigzag(std::int64_t v) {
+        varint((static_cast<std::uint64_t>(v) << 1U) ^ static_cast<std::uint64_t>(v >> 63));
+    }
+
+    void text(std::string_view s);
+
+    void opt_varint(std::optional<std::uint64_t> v) {
+        bool_val(v.has_value());
+        if (v) varint(*v);
+    }
+
+    void write_loc(serakki::board::location::Location location) {
+        varint(location.space);
+        varint(location.x);
+        varint(location.y);
+    }
+
+    // Tagged `value` helpers (used for tests and standalone value serialization).
+    void val_null() { u8(static_cast<std::uint8_t>(value::Tag::null_v)); }
+    void val_bool(bool v) { u8(static_cast<std::uint8_t>(v ? value::Tag::true_v : value::Tag::false_v)); }
+    void val_int(std::int64_t v) {
+        u8(static_cast<std::uint8_t>(value::Tag::integer_v));
+        zigzag(v);
+    }
+    void val_str(std::string_view s) {
+        u8(static_cast<std::uint8_t>(value::Tag::string_v));
+        text(s);
+    }
+    void val_array(std::size_t count) {
+        u8(static_cast<std::uint8_t>(value::Tag::array_v));
+        varint(count);
+    }
+    void val_object(std::size_t count) {
+        u8(static_cast<std::uint8_t>(value::Tag::object_v));
+        varint(count);
+    }
+    void val_key(std::string_view k) { text(k); }
+    void val_field(std::string_view k, std::nullptr_t) {
+        text(k);
+        val_null();
+    }
+    void val_field(std::string_view k, std::integral auto v) {
+        text(k);
+        if constexpr (std::same_as<decltype(v), bool>) {
+            val_bool(v);
+        } else {
+            val_int(static_cast<std::int64_t>(v));
+        }
+    }
+    void val_field(std::string_view k, std::string_view v) {
+        text(k);
+        val_str(v);
+    }
+    void val_field(std::string_view k, const char *v) {
+        text(k);
+        val_str(v);
+    }
+
+  private:
+    std::uint8_t *alloc(std::size_t count) {
+        if (capacity_ - size_ < count) [[unlikely]]
+            grow(count);
+        std::uint8_t *p = data_.get() + size_;
+        size_ += count;
+        return p;
+    }
+
+    void grow(std::size_t extra);
+
+    std::unique_ptr<std::uint8_t[]> data_;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+};
+
+} // namespace serakki::skb3

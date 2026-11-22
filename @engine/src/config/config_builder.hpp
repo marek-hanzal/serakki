@@ -11,8 +11,11 @@
 #include <cstdint>
 #include <vector>
 
+namespace serakki::skb3::value {
+class Value;
+}
+
 namespace neon {
-class Skb3Val;
 
 struct ConfigBuilder {
     enum class OutcomeOwner { production, interval, interaction };
@@ -23,11 +26,11 @@ struct ConfigBuilder {
 
     void own_uid(serakki::uid::Uid uid);
 
-    static std::uint64_t read_u64(Skb3Val v);
-    static serakki::uid::Uid read_uid(Skb3Val v);
+    static std::uint64_t read_u64(serakki::skb3::value::Value v);
+    static serakki::uid::Uid read_uid(serakki::skb3::value::Value v);
     static serakki::uid::Uid read_uid_key(std::string_view key);
-    static serakki::uid::Uid read_opt_uid(Skb3Val obj, std::string_view key, bool null_ok = false);
-    static Reach read_reach(Skb3Val v, bool allow_world);
+    static serakki::uid::Uid read_opt_uid(serakki::skb3::value::Value obj, std::string_view key, bool null_ok = false);
+    static Reach read_reach(serakki::skb3::value::Value v, bool allow_world);
 
     [[nodiscard]] DefRef ref_item(serakki::uid::Uid uid) const noexcept { return {uid, out.find_item(uid)}; }
     [[nodiscard]] DefRef ref_space(serakki::uid::Uid uid) const noexcept { return {uid, out.find_space(uid)}; }
@@ -46,11 +49,11 @@ struct ConfigBuilder {
         return {uid, p ? *p : kNoDef};
     }
 
-    Selector read_selector(Skb3Val v) const;
-    QuerySpec read_query(Skb3Val v, bool allow_world) const;
+    Selector read_selector(serakki::skb3::value::Value v) const;
+    QuerySpec read_query(serakki::skb3::value::Value v, bool allow_world) const;
 
-    CondProgram compile_condition(DefIdx owner_item, Skb3Val cond_val);
-    std::uint32_t compile_outcome(Skb3Val plan_val, OutcomeOwner owner, DefIdx owner_item);
+    CondProgram compile_condition(DefIdx owner_item, serakki::skb3::value::Value cond_val);
+    std::uint32_t compile_outcome(serakki::skb3::value::Value plan_val, OutcomeOwner owner, DefIdx owner_item);
     void build_interaction_table();
 };
 
