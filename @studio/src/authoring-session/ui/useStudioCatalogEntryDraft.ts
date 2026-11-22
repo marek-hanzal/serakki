@@ -1,4 +1,4 @@
-// long-file: 342 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
+// long-file: 349 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useState } from "react";
@@ -32,7 +32,6 @@ export namespace useStudioCatalogEntryDraft {
 		readonly isNew: boolean;
 		readonly fallback: Draft;
 		readonly schema: z.ZodType<Value>;
-		readonly normalizeDraftFn?: (draft: Draft) => Draft;
 		readonly readDefinitionFn: (project: ProjectPayloadSchema.Type) => Value | undefined;
 		readonly replaceConfigFn: (
 			project: ProjectPayloadSchema.Type,
@@ -60,6 +59,8 @@ export namespace useStudioCatalogEntryDraft {
 		readonly value: Draft;
 		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 		readonly editFn: (change: Partial<Omit<Draft, "uid">>) => void;
+		/** Composes successive edits from the latest local draft, e.g. pointer strokes or toggles. */
+		readonly updateFn: (update: (current: Draft) => Draft) => void;
 	}
 }
 
@@ -73,7 +74,6 @@ export const useStudioCatalogEntryDraft = <
 	isNew,
 	fallback,
 	schema,
-	normalizeDraftFn,
 	readDefinitionFn,
 	replaceConfigFn,
 	listLocation,
@@ -123,18 +123,15 @@ export const useStudioCatalogEntryDraft = <
 		commandName,
 		isCurrentFn,
 	});
-	const editFn = useCallback(
-		(change: Partial<Omit<Draft, "uid">>) => {
+	const updateFn = useCallback(
+		(update: (current: Draft) => Draft) => {
 			if (!navigation.canActFn() || action.readActiveFn() !== null) return;
 			setDraftFn((current) => {
 				const next = {
-					...(current ?? canonical),
-					...change,
+					...update(current ?? canonical),
 					uid,
 				};
-				const normalized = normalizeDraftFn?.(next) ?? next;
-				const baseline = normalizeDraftFn?.(canonical) ?? canonical;
-				return equalProjectValueFn(normalized, baseline) ? undefined : normalized;
+				return equalProjectValueFn(next, canonical) ? undefined : next;
 			});
 			setErrorFn(undefined);
 		},
@@ -143,7 +140,16 @@ export const useStudioCatalogEntryDraft = <
 			action.readActiveFn,
 			canonical,
 			uid,
-			normalizeDraftFn,
+		],
+	);
+	const editFn = useCallback(
+		(change: Partial<Omit<Draft, "uid">>) =>
+			updateFn((current) => ({
+				...current,
+				...change,
+			})),
+		[
+			updateFn,
 		],
 	);
 	const clearDraftFn = useCallback(() => {
@@ -328,6 +334,7 @@ export const useStudioCatalogEntryDraft = <
 		value,
 		validationIssues,
 		editFn,
+		updateFn,
 		isNew,
 		dirty,
 		pending,

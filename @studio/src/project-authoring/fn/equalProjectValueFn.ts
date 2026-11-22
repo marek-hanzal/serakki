@@ -1,4 +1,7 @@
-// Canonical project sections are JSON values; object key order is not a change.
+const readDefinedKeysFn = (value: object) =>
+	Object.keys(value).filter((key) => Reflect.get(value, key) !== undefined);
+
+// Canonical project sections are JSON values: key order and keys holding `undefined` are not changes.
 export const equalProjectValueFn = (left: unknown, right: unknown): boolean => {
 	if (Object.is(left, right)) return true;
 	if (left === null || right === null || typeof left !== "object" || typeof right !== "object")
@@ -10,13 +13,9 @@ export const equalProjectValueFn = (left: unknown, right: unknown): boolean => {
 			left.length === right.length &&
 			left.every((value, index) => equalProjectValueFn(value, right[index]))
 		);
-	const keys = Object.keys(left);
+	const keys = readDefinedKeysFn(left);
 	return (
-		keys.length === Object.keys(right).length &&
-		keys.every(
-			(key) =>
-				Object.hasOwn(right, key) &&
-				equalProjectValueFn(Reflect.get(left, key), Reflect.get(right, key)),
-		)
+		keys.length === readDefinedKeysFn(right).length &&
+		keys.every((key) => equalProjectValueFn(Reflect.get(left, key), Reflect.get(right, key)))
 	);
 };

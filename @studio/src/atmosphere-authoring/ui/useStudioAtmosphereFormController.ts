@@ -1,7 +1,6 @@
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
-import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { createCatalogEntryAccessFn } from "~studio/authoring-session/fn/createCatalogEntryAccessFn";
@@ -39,58 +38,6 @@ export namespace useStudioAtmosphereFormController {
 		readonly setLightingFn: (lighting: AtmosphereLightingSchema.Type) => void;
 	}
 }
-
-const omitUndefinedFieldsFn = <Value extends object>(
-	value: Value,
-	fields: ReadonlyArray<keyof Value>,
-) => {
-	let normalized = value;
-	for (const field of fields) {
-		if (!Object.hasOwn(value, field) || value[field] !== undefined) continue;
-		if (normalized === value)
-			normalized = {
-				...value,
-			};
-		delete normalized[field];
-	}
-	return normalized;
-};
-
-const normalizeAtmosphereFrameFn = (frame: AtmosphereLightingFrameSchema.Type) => {
-	const normalized = omitUndefinedFieldsFn(frame, [
-		"background",
-		"boardOcclusionColor",
-		"fog",
-		"body",
-	]);
-	const background = normalized.background;
-	if (background === undefined) return normalized;
-	const nextBackground = omitUndefinedFieldsFn(background, [
-		"color",
-		"materialUid",
-	]);
-	return nextBackground === background
-		? normalized
-		: {
-				...normalized,
-				background: nextBackground,
-			};
-};
-
-const normalizeAtmosphereDraftFn = (
-	atmosphere: z.infer<typeof AtmosphereSchema>,
-): z.infer<typeof AtmosphereSchema> => ({
-	...atmosphere,
-	lighting: {
-		...omitUndefinedFieldsFn(atmosphere.lighting, [
-			"backgroundPeriodMs",
-		]),
-		phases: atmosphere.lighting.phases.map((phase) => ({
-			...phase,
-			frame: normalizeAtmosphereFrameFn(phase.frame),
-		})),
-	},
-});
 
 /** Atmosphere fields and exact catalogue/route binding compose the shared routed draft lifetime. */
 export const useStudioAtmosphereFormController = ({
@@ -160,7 +107,6 @@ export const useStudioAtmosphereFormController = ({
 		isNew: identity.isNew,
 		fallback: atmosphere ?? identity.seed,
 		schema: AtmosphereSchema,
-		normalizeDraftFn: normalizeAtmosphereDraftFn,
 		readDefinitionFn: access.readDefinitionFn,
 		replaceConfigFn: access.replaceConfigFn,
 		listLocation: locations.list,
