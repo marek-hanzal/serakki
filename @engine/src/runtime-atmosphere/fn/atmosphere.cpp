@@ -1,6 +1,7 @@
 #include "runtime/service/runtime.hpp"
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
+#include "atmosphere/fn/effective.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
@@ -43,14 +44,6 @@ serakki::slot::Slot Runtime::first_atmosphere_space() const noexcept {
 
 serakki::slot::Slot Runtime::next_atmosphere_space(serakki::slot::Slot space_slot) const noexcept {
     return spaces_.rows[space_slot].atmosphere_next;
-}
-
-DefRef Runtime::effective_atmosphere(Slot space_slot) const noexcept {
-    const auto &space = spaces_.rows[space_slot];
-    if (space.atmosphere.present) {
-        return {config_.atmosphere(space.atmosphere.target_idx).uid, space.atmosphere.target_idx};
-    }
-    return config_.space(space.active_def).atmosphere;
 }
 
 void Runtime::link_atmosphere_order(Slot space_slot) {
@@ -182,7 +175,7 @@ void Runtime::select_atmosphere(Identity space_id, Uid target_uid, serakki::time
     if (target_index == kNoDef) throw transition_failure("missing-atmosphere");
     const Slot space_slot = spaces_.find(space_id);
     if (space_slot == kNoSlot) throw transition_failure("missing-space");
-    const DefRef current_atmosphere = effective_atmosphere(space_slot);
+    const DefRef current_atmosphere = serakki::atmosphere::effective(spaces_[space_slot], config_);
     if (current_atmosphere.uid == 0) throw transition_failure("missing-atmosphere");
     if (current_atmosphere.uid == target_uid) return;
     if (duration_ms > Clock::kDayMs)

@@ -1,4 +1,4 @@
-/* long-file: 323 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 330 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -48,7 +48,6 @@ struct ItemHandle;
 
 namespace neon {
 class Config;
-struct DefRef;
 struct CounterVal;
 }
 
@@ -135,7 +134,6 @@ class Runtime {
     void settle_history(serakki::identity::Identity original_current);
 
     /* Atmosphere overrides */
-    [[nodiscard]] neon::DefRef effective_atmosphere(serakki::slot::Slot space_slot) const noexcept;
     [[nodiscard]] serakki::slot::Slot first_atmosphere_space() const noexcept;
     [[nodiscard]] serakki::slot::Slot next_atmosphere_space(serakki::slot::Slot space_slot) const noexcept;
     void install_atmosphere(
@@ -143,6 +141,11 @@ class Runtime {
         neon::DefIdx target_idx,
         std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition
     );
+    /*
+     * Sets the Atmosphere override of a live Space. A nonzero duration
+     * records the current logical Atmosphere as the source of the blend.
+     * A request for the current target is already satisfied.
+     */
     void select_atmosphere(
         serakki::identity::Identity space_id,
         serakki::uid::Uid target_uid,
@@ -150,7 +153,11 @@ class Runtime {
     );
     void advance_atmospheres(serakki::identity::Identity step_cutoff);
 
-    /* Population indexes */
+    /*
+     * Exposes the global Item and Group counters for population Ranges.
+     * Reads through this reference reflect the state at the current undo
+     * cursor, so a caller evaluating a pinned snapshot reads inside its rewind.
+     */
     [[nodiscard]] const index::Population &population() const noexcept;
 
     /* Items */

@@ -1,5 +1,7 @@
-// long-file: 410 lines; evaluates one compiled Condition against its pinned snapshots and selects the blocking witness.
+// long-file: 394 lines; evaluates one compiled Condition against its pinned snapshots and selects the blocking witness.
 #include "condition/condition.hpp"
+#include "atmosphere/fn/effective.hpp"
+#include "atmosphere/fn/phase.hpp"
 #include "board/fn/matches.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
@@ -27,7 +29,6 @@
 #include <array>
 #include <stdexcept>
 #include <utility>
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -98,28 +99,6 @@ bool eval_pattern(
         if (cell.expect_empty ? hit : !hit) return false;
     }
     return true;
-}
-
-bool eval_atmo_phase(
-    const AtmoPhaseOp &op,
-    Slot sp_slot,
-    const Runtime &ctx_w,
-    Clock pop_clock,
-    const Config &cfg
-) noexcept {
-    if (sp_slot == kNoSlot) return false;
-    if (ctx_w.effective_atmosphere(sp_slot).uid != op.atmosphere.uid) return false;
-    if (op.phase.uid == 0) return true;
-    const auto &phases = cfg.atmosphere(op.atmosphere.idx).phases;
-    const std::uint32_t now = pop_clock.milliseconds;
-    DefIdx matched = static_cast<DefIdx>(phases.size() - 1);
-    for (std::size_t i = phases.size(); i-- > 0;) {
-        if (phases[i].time.milliseconds <= now) {
-            matched = static_cast<DefIdx>(i);
-            break;
-        }
-    }
-    return matched == op.phase.idx;
 }
 
 } // namespace
@@ -344,17 +323,22 @@ ConditionResult ConditionEvaluator::execute(
             });
         }
         case CondOp::atmo_phase: {
-            const auto &ap = std::get<AtmoPhaseOp>(op);
-            if (same_snap) {
-                const Slot sp = ap.named_space.uid != 0 ? spaces.find(0, ap.named_space.uid)
-                                                        : resolve_origin_sp();
-                return eval_atmo_phase(ap, sp, w, pop_clock, cfg_);
-            }
-            return with_mark(frame.ctx_mark, [&] {
-                const Slot sp = ap.named_space.uid != 0 ? spaces.find(0, ap.named_space.uid)
-                                                        : spaces.find(frame.origin->space);
-                return eval_atmo_phase(ap, sp, w, pop_clock, cfg_);
-            });
+            const auto &rule = std::get<AtmoPhaseOp>(op);
+            /*
+             * The Space and its override belong to the context snapshot.
+             * Its phase is evaluated at the pinned population clock.
+             */
+            const auto matches_phase = [&] {
+                const Slot space_slot = rule.named_space.uid != 0
+                    ? spaces.find(0, rule.named_space.uid)
+                    : (same_snap ? resolve_origin_sp() : spaces.find(frame.origin->space));
+                if (space_slot == kNoSlot) return false;
+                if (serakki::atmosphere::effective(spaces[space_slot], w.config()).uid != rule.atmosphere.uid)
+                    return false;
+                return rule.phase.uid == 0 ||
+                       serakki::atmosphere::phase(cfg_.atmosphere(rule.atmosphere.idx), pop_clock) == rule.phase.idx;
+            };
+            return same_snap ? matches_phase() : with_mark(frame.ctx_mark, matches_phase);
         }
         case CondOp::group_and:
         case CondOp::group_or:

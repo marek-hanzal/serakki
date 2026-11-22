@@ -15,9 +15,15 @@ struct SpaceRuntime;
 namespace serakki::population {
 
 /*
- * Counts Items on a resolved Space for a Board-local reach. Neighborhood
- * scans can return a lower bound once at least stop_at Items match. A range
- * check supplies the count at which its result is already determined.
+ * Gives a Board-local population Range its count on the Space resolved
+ * in the snapshot being evaluated. The query selects which Items qualify
+ * and which cells are in reach of position. Config supplies the compiled
+ * Item and Group definitions used to match occupied cells.
+ *
+ * Whole-Board, Self and Far counts are exact. A neighborhood scan can
+ * return a lower bound once it reaches stop_at, and may exceed it when a
+ * row contributes several matches. Set stop_at to the count that settles
+ * the Range. For example, the third match fails a maximum of two.
  */
 [[nodiscard]] serakki::runtime::index::PopulationCount board(
     const serakki::space::runtime::SpaceRuntime &space,

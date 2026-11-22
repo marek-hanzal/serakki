@@ -14,9 +14,13 @@ struct Population;
 namespace serakki::population {
 
 /*
- * Counts matching live Items across the Runtime. Any uses the Items total.
- * The compiled Item and Group indexes address their population counters.
- * Supply the total and the counters from the same Runtime snapshot.
+ * Gives a population Range with "spaces" reach the exact count of matching
+ * live Items, including Items inside Inventories. The Runtime maintains
+ * the totals alongside the live Items, so the count takes constant time.
+ *
+ * population holds totals keyed by compiled Item and Group indexes.
+ * item_count supplies the total for the Any selector. Supply both from
+ * the same Runtime snapshot, including during a rewind.
  */
 [[nodiscard]] serakki::runtime::index::PopulationCount world(
     const serakki::runtime::index::Population &population,
