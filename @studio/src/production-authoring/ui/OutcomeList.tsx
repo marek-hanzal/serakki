@@ -15,9 +15,10 @@ import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollec
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
-import { readOutcomePresentationFn } from "~studio/production-authoring/fn/readOutcomePresentationFn";
+import { readOutcomePresentationFn } from "~studio/outcome/fn/readOutcomePresentationFn";
+import { readOutcomeTitleFn } from "~studio/outcome/fn/readOutcomeTitleFn";
 import { OutcomeFields } from "~studio/production-authoring/ui/OutcomeFields";
-import { OutcomeOption } from "~studio/production-authoring/ui/OutcomeOption";
+import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { readOutcomeAddOptionsFn } from "~studio/production-authoring/ui/readOutcomeAddOptionsFn";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
@@ -140,10 +141,7 @@ export const OutcomeList = ({
 					"Add at least one outcome.",
 				)}
 				initialSelectedIndex={initialOutcomeIndex}
-				itemLabelFn={(index) => {
-					const { label } = presentations[index];
-					return `Outcome ${index + 1} — ${label}`;
-				}}
+				itemLabelFn={(index) => readOutcomeTitleFn(index, presentations[index])}
 				itemSearchTermsFn={(index) => presentations[index].searchTerms}
 				label="Outcomes"
 				itemMetaFn={(index) => presentations[index].summary}

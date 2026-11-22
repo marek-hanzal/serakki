@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
-import { readOutcomePresentationFn } from "~studio/production-authoring/fn/readOutcomePresentationFn";
+import { readOutcomePresentationFn } from "~studio/outcome/fn/readOutcomePresentationFn";
 
 /** Shared authoring labels and searchable identities for outcome sets and rolls. */
 export const readOutcomeCollectionSummaryFn = ({

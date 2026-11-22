@@ -4,70 +4,95 @@ import { match, P } from "ts-pattern";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import { readOutcomeSetsFn } from "~studio/outcome/fn/readOutcomeSetsFn";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { DetailReference } from "~studio/item-authoring/ui/DetailReference";
-import { projectAuthoredOutcomeFn } from "~studio/outcome/fn/projectAuthoredOutcomeFn";
-import type { OutcomeProjection } from "~studio/outcome/type/OutcomeProjection";
-import { Outcomes } from "~studio/outcome/ui/Outcomes";
-import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
-import { Fact } from "~studio/studio-control/ui/Fact";
-import { FactList } from "~studio/studio-control/ui/FactList";
+import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
+import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
+import { ConditionReferenceDetail } from "~studio/item-authoring/ui/ConditionReferenceDetail";
+import { OutcomeRowDetail } from "~studio/item-authoring/ui/OutcomeRowDetail";
 import { Markdown } from "~/primitive/ui/Markdown";
-
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
 
-import { SpaceDetailReference } from "~studio/space-authoring/ui/SpaceDetailReference";
-
-const OutcomeConditionsDetail = ({
-	value,
-	item,
-}: {
-	readonly value: OutcomeProjection.Availability;
+interface RowsProps {
 	readonly item: ItemSchema.Type;
-}) => {
-	const project = useStudioProject();
-	const conditionUid = value.available;
-	if (conditionUid === undefined) return null;
-	const condition = item.conditions.find(({ uid }) => uid === conditionUid);
-	return (
-		<div data-ui="StudioOutcomeConditionsDetail">
-			<FactList>
-				<Fact
-					label="Available"
-					value={
-						condition === undefined ? (
-							"Condition not found."
-						) : (
-							<ButtonLink
-								data-action={`open condition ${conditionUid}`}
-								to="/studio/$projectId/items/$itemUid/detail/$sectionId"
-								params={{
-									projectId: project.projectId,
-									itemUid: item.uid,
-									sectionId: "conditions",
-								}}
-								search={{
-									conditionUid,
-								}}
-								className="min-h-0 w-fit justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
-							>
-								{condition.title}
-							</ButtonLink>
-						)
-					}
+	readonly selfItemUid: number | null;
+	readonly emptyLabel: string;
+}
+
+/** An empty direct list is authored "do nothing", so it shows the empty label in place of rows. */
+const OutcomeRows = ({
+	item,
+	selfItemUid,
+	emptyLabel,
+	outcomes,
+}: RowsProps & {
+	readonly outcomes: readonly z.infer<typeof OutcomeSchema>[];
+}) =>
+	outcomes.length === 0 ? (
+		<p className="py-3 text-sm text-muted">{emptyLabel}</p>
+	) : (
+		<div
+			className="grid gap-3"
+			data-ui="StudioOutcomeDetailRows"
+		>
+			{outcomes.map((outcome, index) => (
+				<OutcomeRowDetail
+					key={index}
+					item={item}
+					index={index}
+					outcome={outcome}
+					selfItemUid={selfItemUid}
 				/>
-			</FactList>
+			))}
 		</div>
 	);
-};
 
-/** Renders canonical authored outcome through the shared outcome presentation. */
+/** Direct Outcomes list their rows; Rolls head each group with its authored chance. */
+const OutcomeGroupDetail = ({
+	group,
+	...rows
+}: RowsProps & {
+	readonly group: z.infer<typeof OutcomeSequenceSchema> | z.infer<typeof OutcomeRollsSchema>;
+}) =>
+	match(group)
+		.with(
+			{
+				type: "sequence",
+			},
+			({ outcome }) => (
+				<OutcomeRows
+					{...rows}
+					outcomes={outcome}
+				/>
+			),
+		)
+		.with(
+			{
+				type: "roll",
+			},
+			({ roll }) =>
+				roll.map((entry, rollIndex) => (
+					<div
+						key={rollIndex}
+						className="grid gap-2"
+						data-ui="StudioOutcomeDetailRoll"
+					>
+						<h6 className="text-xs font-medium uppercase tracking-[0.08em] text-muted">
+							Roll {rollIndex + 1} · {entry.chance}%
+						</h6>
+						<OutcomeRows
+							{...rows}
+							outcomes={entry.outcome}
+						/>
+					</div>
+				)),
+		)
+		.exhaustive();
+
+/** Renders an authored Outcome plan as read-only Edit-list rows under its gates, sets and rolls. */
 export const OutcomeDetail = ({
 	item,
-	emptyLabel,
+	emptyLabel = "No outcome configured.",
 	outcome,
 	title,
 	description,
@@ -76,13 +101,18 @@ export const OutcomeDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly selfItemUid?: number | null;
 	readonly emptyLabel?: string;
-	readonly outcome: z.infer<typeof OutcomePlanSchema> | z.infer<typeof InteractionBranchSchema> | IntervalSchema.Type;
+	readonly outcome:
+		| z.infer<typeof OutcomePlanSchema>
+		| z.infer<typeof InteractionBranchSchema>
+		| IntervalSchema.Type;
 	readonly title?: ReactNode;
 	readonly description?: ReactNode;
 }) => {
-	const project = useStudioProject();
-
-	const items = project.config.itemById;
+	const rows = {
+		item,
+		selfItemUid,
+		emptyLabel,
+	};
 	return (
 		<section
 			className="min-w-0"
@@ -106,79 +136,73 @@ export const OutcomeDetail = ({
 					{
 						available: P.number,
 					},
-					(plan) => (
-						<OutcomeConditionsDetail
-							value={plan}
+					({ available }) => (
+						<ConditionReferenceDetail
+							conditionUid={available}
 							item={item}
 						/>
 					),
 				)
 				.otherwise(() => null)}
-			{readOutcomeSetsFn(outcome).length === 1 ? (
-				<div className="mb-3 border-t border-line" />
-			) : null}
-			<Outcomes
-				emptyLabel={emptyLabel ?? "No outcome configured."}
-				outcome={projectAuthoredOutcomeFn(
-					outcome,
-					items,
-					project.config.groups,
-					project.config.spaces,
-					project.config.music?.playlists,
-					selfItemUid ?? undefined,
-					project.config.atmospheres,
-					project.config.counters,
-				)}
-				renderItemDetailFn={(outputItem) => (
-					<div className="ml-24">
-						<OutcomeConditionsDetail
-							value={outputItem}
-							item={item}
+			{match(outcome)
+				.with(
+					{
+						type: "roll-set",
+					},
+					({ sets }) => {
+						const totalWeight = sets.reduce((total, { weight }) => total + weight, 0);
+						return (
+							<div className="flex flex-col gap-6">
+								{sets.map((set, setIndex) => (
+									<div
+										key={setIndex}
+										className="grid min-w-0 gap-3"
+										data-ui="StudioOutcomeDetailSet"
+									>
+										{sets.length > 1 ? (
+											<header
+												className="flex items-center gap-3"
+												data-ui="StudioOutcomeDetailSetHeading"
+											>
+												<h5 className="shrink-0 text-lg font-semibold text-foreground">
+													Outcome set {setIndex + 1}
+												</h5>
+												<span className="min-w-0 flex-1 border-t border-line-strong" />
+												<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
+													Weight {set.weight} ·{" "}
+													{Number(
+														((set.weight / totalWeight) * 100).toFixed(
+															1,
+														),
+													)}{" "}
+													%
+												</span>
+											</header>
+										) : (
+											<div className="border-t border-line" />
+										)}
+										<ConditionReferenceDetail
+											conditionUid={set.available}
+											item={item}
+										/>
+										<OutcomeGroupDetail
+											{...rows}
+											group={set}
+										/>
+									</div>
+								))}
+							</div>
+						);
+					},
+				)
+				.otherwise((group) => (
+					<div className="grid gap-3 border-t border-line pt-3">
+						<OutcomeGroupDetail
+							{...rows}
+							group={group}
 						/>
 					</div>
-				)}
-				renderNonItemDetailFn={(outcome) => (
-					<OutcomeConditionsDetail
-						value={outcome}
-						item={item}
-					/>
-				)}
-				renderItemFn={(item, eyebrow) => (
-					<DetailReference
-						eyebrow={eyebrow}
-						itemUid={item.itemUid}
-						description={item.placement === "random" ? "Random" : "Drop"}
-					/>
-				)}
-				renderSetDetailFn={(set) =>
-					match(set)
-						.with(
-							{
-								available: P.number,
-							},
-							(gated) => (
-								<div className="mb-3 grid gap-3">
-									<FormSectionDivider
-										title="Conditions"
-										variant="secondary"
-									/>
-									<OutcomeConditionsDetail
-										value={gated}
-										item={item}
-									/>
-									<FormSectionDivider
-										title="Outcomes"
-										variant="secondary"
-									/>
-								</div>
-							),
-						)
-						.otherwise(() => null)
-				}
-				renderSpaceReferenceFn={(spaceUid, label) => (
-					<SpaceDetailReference spaceUid={spaceUid}>{label}</SpaceDetailReference>
-				)}
-			/>
+				))}
 		</section>
 	);
 };

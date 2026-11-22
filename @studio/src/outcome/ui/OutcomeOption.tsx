@@ -13,7 +13,7 @@ import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbna
 import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollectionOption";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { readOutcomePresentationFn } from "~studio/production-authoring/fn/readOutcomePresentationFn";
+import type { readOutcomePresentationFn } from "~studio/outcome/fn/readOutcomePresentationFn";
 
 /** Item thumbnails collapse repeated identities; navigation and space occurrences remain ordered. */
 const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Output[]) => {

@@ -1,5 +1,5 @@
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
-import type { readOutcomePresentationFn } from "~studio/production-authoring/fn/readOutcomePresentationFn";
+import type { readOutcomePresentationFn } from "~studio/outcome/fn/readOutcomePresentationFn";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { readOutcomeCollectionSummaryFn } from "~studio/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -7,7 +7,7 @@ import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthori
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
 import { OutcomeSetControl } from "~studio/production-authoring/ui/OutcomeSetControl";
-import { OutcomeOption } from "~studio/production-authoring/ui/OutcomeOption";
+import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { useStudioItemOptionLabel } from "~studio/authoring-form/ui/useStudioItemOptionLabel";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";

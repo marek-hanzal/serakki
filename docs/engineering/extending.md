@@ -28,8 +28,8 @@ Trace `space-reset` for a command record and a reference, or `counter-transfer` 
 12. If the operation produces an observable result, add its record and event as described in [recipe 3](#3-new-committed-event).
 13. Persisted state — only if the Outcome adds canonical World data: follow recipe 5.
 14. Prove the behavior at its owner in `@engine/test/` or `@game/test/outcome/`.
-15. Studio projection: `@studio/src/outcome/type/OutcomeProjection.ts`, `@studio/src/outcome/fn/projectAuthoredOutcomeFn.ts`, `@studio/src/outcome/ui/Outcomes.tsx`.
-16. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (type label in the panel title), `readOutcomeAddOptionsFn.tsx` (plus-menu label + default), `OutcomeFields.tsx` (field form; a non-trivial form lives in its own `<Kind>OutcomeFields.tsx`), `OutcomeOption.tsx`, `ProductionLineOption.tsx` (summaries), `@studio/src/production-authoring/fn/readOutcomePresentationFn.ts`. Follow [studio-control.md](../domains/studio-control.md).
+15. Studio presentation: `@studio/src/outcome/fn/readOutcomePresentationFn.ts` (label, summary, search terms) and `@studio/src/outcome/ui/OutcomeOption.tsx` (reference chips); the Edit lists and the read-only Item View both render these rows.
+16. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (type label in the panel title), `readOutcomeAddOptionsFn.tsx` (plus-menu label + default), `OutcomeFields.tsx` (field form; a non-trivial form lives in its own `<Kind>OutcomeFields.tsx`), `ProductionLineOption.tsx` (summaries). Follow [studio-control.md](../domains/studio-control.md).
 17. `docs/mcp/gameplay-outcomes.md` — the Outcome table row.
 18. `wiki/studio/outcomes.md` (and `wiki/studio/outcome-flow.md` if plan semantics change) — public author documentation.
 19. Content C1–C3.

@@ -14,7 +14,7 @@ import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidat
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import { readOutcomeCollectionSummaryFn } from "~studio/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
-import { OutcomeOption } from "~studio/production-authoring/ui/OutcomeOption";
+import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { RollControl } from "~studio/production-authoring/ui/RollControl";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 

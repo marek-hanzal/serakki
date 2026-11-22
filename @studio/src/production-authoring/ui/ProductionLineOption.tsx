@@ -13,7 +13,7 @@ import { ArrowRight, Asterisk, ListMusic, Map as MapIcon, Tags } from "lucide-re
 import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollectionOption";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readOutcomePresentationFn } from "~studio/production-authoring/fn/readOutcomePresentationFn";
+import { readOutcomePresentationFn } from "~studio/outcome/fn/readOutcomePresentationFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 /** Preview authored selectors without expanding Group or Any into catalogue members. */
