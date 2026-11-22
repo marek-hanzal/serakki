@@ -15,6 +15,10 @@ namespace serakki::random {
 class RandomService;
 }
 
+namespace serakki::placement {
+struct Scratch;
+}
+
 namespace serakki::record {
 class Records;
 }
@@ -23,7 +27,6 @@ namespace neon {
 class Config;
 class MovementService;
 class OutcomePlanner;
-class PlacementPlanner;
 class ProductionService;
 
 class OutcomeExecutor {
@@ -33,9 +36,9 @@ class OutcomeExecutor {
         OutcomePlanner &planner,
         ProductionService &production,
         MovementService &movement,
-        PlacementPlanner &placement
+        serakki::placement::Scratch &placement_scratch
     )
-        : cfg_(cfg), planner_(planner), prod_(production), move_(movement), place_(placement) {}
+        : cfg_(cfg), planner_(planner), prod_(production), move_(movement), placement_scratch_(placement_scratch) {}
 
     OutcomeStatus attempt(
         serakki::runtime::Runtime &world,
@@ -71,7 +74,11 @@ class OutcomeExecutor {
     OutcomePlanner &planner_;
     ProductionService &prod_;
     MovementService &move_;
-    PlacementPlanner &place_;
+    /*
+     * The Session scratch also used by item.spawn. Plans are consumed within
+     * a single Outcome.
+     */
+    serakki::placement::Scratch &placement_scratch_;
     SelectedPlan attempt_plan_;
 };
 

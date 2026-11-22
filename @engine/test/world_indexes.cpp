@@ -1,4 +1,4 @@
-// long-file: 406 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 407 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -20,6 +20,7 @@
 #include "movement/movement.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
+#include "placement/schema/scratch.hpp"
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
 #include "production/material_allocator.hpp"
@@ -333,7 +334,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     MaterialAllocator allocation(cfg);
     OutcomePlanner planner(cfg, conditions);
     ProductionService production(cfg, conditions, allocation);
-    PlacementPlanner placement(cfg);
+    serakki::placement::Scratch placement;
     MovementService movement(cfg, conditions, planner);
     OutcomeExecutor executor(cfg, planner, production, movement, placement);
     Simulation simulation(cfg, conditions, planner, executor);

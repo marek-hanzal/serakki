@@ -1,4 +1,4 @@
-// long-file: 483 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
+// long-file: 492 lines; applies Outcomes in plan order and carries state across Replace and Move steps.
 #include "outcome/executor.hpp"
 
 #include "counter-runtime/schema/counter_runtime.hpp"
@@ -12,6 +12,7 @@
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "outcome/planner.hpp"
+#include "placement/fn/plan.hpp"
 #include "production/production.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
@@ -443,13 +444,21 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         return std::unexpected(dest_err(DestFailReason::self_inventory, "self-inventory"));
                     }
 
-                    auto cells = place_.plan_cells(
-                        world, dst_slot, anchor, e.placement, e.quantity,
-                        e.is_self ? self_slot : kNoSlot, random, is_dest_err
+                    const auto &destination = spaces[dst_slot];
+                    const std::optional<Position> ignored_location =
+                        e.is_self && world.items().space_slot(self_slot) == dst_slot
+                            ? std::optional<Position>{world.items().location(self_slot)}
+                            : std::nullopt;
+                    const auto cells = serakki::placement::plan(
+                        destination, cfg_.space(destination.active_def), anchor, e.placement, e.quantity,
+                        ignored_location, random, placement_scratch_
                     );
-                    if (!cells) return std::unexpected(cells.error());
+                    if (!cells) {
+                        if (is_dest_err) return std::unexpected(dest_err(DestFailReason::full, "full"));
+                        return std::unexpected(OutcomeRefusal{FullRefusal{}, "board:full"});
+                    }
 
-                    const Identity dst_sp_id = spaces[dst_slot].id;
+                    const Identity dst_sp_id = destination.id;
                     if (e.is_self) {
                         const Position pt = (*cells)[0];
                         const BoardLocation prev_loc = world.items().location(self_slot);

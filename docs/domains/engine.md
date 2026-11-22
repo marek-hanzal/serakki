@@ -15,7 +15,8 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
 | [Runtime state capture](../../@engine/src/runtime-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
 | [Runtime state validator](../../@engine/src/runtime-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live Runtime inspection. |
-| [Movement](../../@engine/src/movement/movement.hpp) | Routing, placement and interaction decisions. |
+| [Movement](../../@engine/src/movement/movement.hpp) | Routing and interaction decisions. |
+| [Placement](../../@engine/src/placement/fn/plan.hpp) | Finds free Board cells for spawns and Outcome drops. |
 | [Production](../../@engine/src/production/production.hpp) | Job admission and payment through [material allocation](../../@engine/src/production/material_allocator.hpp). |
 | [Outcome](../../@engine/src/outcome/planner.hpp) | Selection, followed by [application](../../@engine/src/outcome/executor.hpp) through World writers. |
 | [Simulation](../../@engine/src/simulation/simulation.cpp) | Fixed-step phase order, Job completion and scheduled work. |

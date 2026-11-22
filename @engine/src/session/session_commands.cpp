@@ -1,4 +1,4 @@
-// long-file: 588 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 590 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "skb3-command/schema/operation.hpp"
@@ -15,6 +15,7 @@
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "outcome/outcome_types.hpp"
+#include "placement/fn/plan.hpp"
 #include "production/production.hpp"
 #include "projection/projection.hpp"
 #include "item-reference/schema/reference.hpp"
@@ -245,12 +246,13 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
             if (sp_id) refs.emplace_back(FailureField::space, sp_id);
             throw Failure(WireErrorCode::space_not_found, std::move(refs), "Space has no active Board.");
         }
-        const auto &sdef = cfg_->space(runtime_.spaces()[sp_slot].active_def);
+        const auto &space = runtime_.spaces()[sp_slot];
+        const auto &sdef = cfg_->space(space.active_def);
         const Position anchor = supplied ? *supplied : Position{sdef.width / 2U, sdef.height / 2U};
-        auto cells = place_.plan_cells(
-            runtime_, sp_slot, anchor, PlacementKind::drop, 1, kNoSlot, candidate_rng, false
+        const auto cells = serakki::placement::plan(
+            space, sdef, anchor, PlacementKind::drop, 1, std::nullopt, candidate_rng, placement_scratch_
         );
-        if (!cells) throw outcome_refusal_to_failure(cells.error());
+        if (!cells) throw outcome_refusal_to_failure(OutcomeRefusal{FullRefusal{}, "board:full"});
         const Position pt = (*cells)[0];
         const Slot spawned = runtime_.spawn_item(def_idx, sp_slot, pt.x, pt.y);
         records_.append(SpawnRecord{items.id(spawned), uid, 0, {pt, sp_id}});

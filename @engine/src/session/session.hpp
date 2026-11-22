@@ -11,6 +11,7 @@
 #include "movement/movement.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
+#include "placement/schema/scratch.hpp"
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "projection/projection.hpp"
@@ -97,7 +98,7 @@ class Session {
     MaterialAllocator alloc_;
     OutcomePlanner planner_;
     ProductionService prod_;
-    PlacementPlanner place_;
+    serakki::placement::Scratch placement_scratch_;
     MovementService move_;
     OutcomeExecutor exec_;
     Simulation sim_;

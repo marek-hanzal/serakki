@@ -1,4 +1,4 @@
-// long-file: 421 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 422 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -20,6 +20,7 @@
 #include "movement/movement.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
+#include "placement/schema/scratch.hpp"
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "simulation/simulation.hpp"
@@ -332,9 +333,9 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     MaterialAllocator alloc(cfg);
     OutcomePlanner planner(cfg, cond);
     ProductionService prod(cfg, cond, alloc);
-    PlacementPlanner place(cfg);
+    serakki::placement::Scratch placement;
     MovementService move(cfg, cond, planner);
-    OutcomeExecutor exec(cfg, planner, prod, move, place);
+    OutcomeExecutor exec(cfg, planner, prod, move, placement);
     Simulation sim(cfg, cond, planner, exec);
     serakki::record::Records records;
 

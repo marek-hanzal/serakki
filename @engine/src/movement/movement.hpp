@@ -1,4 +1,3 @@
-// long-file: 268 lines; Movement's placement, routing and settlement interfaces share the Board and contact types.
 #pragma once
 
 #include "skb3-drop/schema/kind.hpp"
@@ -17,11 +16,8 @@
 
 #include <array>
 #include <cstdint>
-#include <expected>
 #include <optional>
-#include <span>
 #include <variant>
-#include <vector>
 
 namespace serakki::runtime {
 class Runtime;
@@ -149,28 +145,6 @@ struct DropRejected {
 };
 
 using DropResult = std::variant<DropMoved, DropSwapped, DropInteracted, DropIgnored, DropRejected>;
-
-// Placement search: Manhattan-ring nearest-empty or random enabled-cell placement.
-class PlacementPlanner {
-  public:
-    explicit PlacementPlanner(const Config &cfg) : cfg_(cfg) {}
-
-    [[nodiscard]] std::expected<std::span<const serakki::grid::Position>, OutcomeRefusal> plan_cells(
-        const serakki::runtime::Runtime &world,
-        serakki::slot::Slot space_slot,
-        serakki::grid::Position anchor,
-        PlacementKind kind,
-        std::uint64_t quantity,
-        serakki::slot::Slot ignored_self_slot,
-        serakki::random::RandomService &random,
-        bool is_dest_error
-    );
-
-  private:
-    const Config &cfg_;
-    std::vector<serakki::grid::Position> out_;
-    std::array<std::uint64_t, 64> occ_{};
-};
 
 // Routing, BFS pathfinding, Wander, Apply/Receive interaction, and Drop execution.
 class MovementService {

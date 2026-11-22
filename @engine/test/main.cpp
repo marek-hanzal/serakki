@@ -1,4 +1,4 @@
-// long-file: 282 lines; the native test entry builds the shared authored Config and runs every suite against it.
+// long-file: 283 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "skb3-value/service/document.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
@@ -15,6 +15,7 @@
 #include "outcome/executor.hpp"
 #include "outcome/outcome_types.hpp"
 #include "outcome/planner.hpp"
+#include "placement/schema/scratch.hpp"
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "record/service/records.hpp"
@@ -235,7 +236,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     MaterialAllocator allocation(cfg);
     OutcomePlanner planner(cfg, conditions);
     ProductionService production(cfg, conditions, allocation);
-    PlacementPlanner placement(cfg);
+    serakki::placement::Scratch placement;
     MovementService movement(cfg, conditions, planner);
     OutcomeExecutor executor(cfg, planner, production, movement, placement);
 
