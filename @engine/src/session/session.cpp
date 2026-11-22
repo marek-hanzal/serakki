@@ -1,4 +1,4 @@
-// long-file: 394 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 388 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -14,9 +14,9 @@
 #include "skb3-drop/fn/write.hpp"
 #include "skb3-event/fn/write.hpp"
 #include "skb3-failure/fn/write.hpp"
-#include "skb3-interaction/fn/write.hpp"
 #include "skb3-item-state/fn/write.hpp"
 #include "skb3-job-state/fn/write.hpp"
+#include "skb3-receive/fn/write.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -375,13 +375,7 @@ void Session::write_command_reply(Skb3Writer &w) const {
                 } else if constexpr (std::is_same_v<T, DropResult>) {
                     serakki::skb3::drop::write(w, e);
                 } else if constexpr (std::is_same_v<T, ReceiveResult>) {
-                    serakki::skb3::interaction::write(w, e.interaction);
-                    serakki::skb3::item::state::write(w, records_.capture(e.source_before));
-                    serakki::skb3::item::state::write(w, records_.capture(e.target_before));
-                    w.bool_val(e.source_after.has_value());
-                    if (e.source_after) serakki::skb3::item::state::write(w, records_.capture(*e.source_after));
-                    w.bool_val(e.target_after.has_value());
-                    if (e.target_after) serakki::skb3::item::state::write(w, records_.capture(*e.target_after));
+                    serakki::skb3::receive::write(w, e, records_);
                 } else if constexpr (std::is_same_v<T, skb3::ActivationResult>) {
                     w.u8(static_cast<std::uint8_t>(e));
                 }
