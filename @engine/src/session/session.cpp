@@ -1,4 +1,4 @@
-// long-file: 447 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 394 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -11,6 +11,7 @@
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "runtime/fn/restore.hpp"
+#include "skb3-drop/fn/write.hpp"
 #include "skb3-event/fn/write.hpp"
 #include "skb3-failure/fn/write.hpp"
 #include "skb3-interaction/fn/write.hpp"
@@ -54,60 +55,6 @@ namespace {
 
 [[noreturn]] void bad_msg(const char *msg) {
     throw Failure(WireErrorCode::invalid_message, msg);
-}
-
-void write_moved(Skb3Writer &w, const MovedActor &m) {
-    w.varint(m.id);
-    w.varint(m.rev);
-    w.write_loc(m.previous);
-    w.write_loc(m.location);
-}
-
-void write_interacted_actor(Skb3Writer &w, const InteractedActor &a) {
-    w.varint(a.id);
-    w.varint(a.prev_rev);
-    w.write_loc(a.previous);
-    w.bool_val(a.current.has_value());
-    if (a.current) {
-        w.varint(a.current->id);
-        w.varint(a.current->def_uid);
-        w.varint(a.current->rev);
-        w.write_loc(a.current->location);
-    }
-}
-
-void write_drop_result(Skb3Writer &w, const DropResult &drop) {
-    std::visit(
-        [&](const auto &e) {
-            using T = std::decay_t<decltype(e)>;
-            if constexpr (std::is_same_v<T, DropMoved>) {
-                w.u8(static_cast<std::uint8_t>(skb3::DropKind::move));
-                write_moved(w, e.actor);
-            } else if constexpr (std::is_same_v<T, DropSwapped>) {
-                w.u8(static_cast<std::uint8_t>(skb3::DropKind::swap));
-                write_moved(w, e.source);
-                write_moved(w, e.target);
-            } else if constexpr (std::is_same_v<T, DropInteracted>) {
-                w.u8(static_cast<std::uint8_t>(skb3::DropKind::interaction));
-                w.varint(e.rule_uid);
-                w.u8(e.on == ContactOn::apply ? 0U : 1U);
-                write_interacted_actor(w, e.source);
-                write_interacted_actor(w, e.target.actor);
-                w.varint(e.target.def_uid);
-            } else if constexpr (std::is_same_v<T, DropIgnored>) {
-                w.u8(static_cast<std::uint8_t>(skb3::DropKind::ignored));
-                w.varint(e.id);
-                w.write_loc(e.location);
-            } else if constexpr (std::is_same_v<T, DropRejected>) {
-                w.u8(static_cast<std::uint8_t>(skb3::DropKind::reject));
-                w.u8(static_cast<std::uint8_t>(e.reason));
-                w.varint(e.id);
-                w.bool_val(e.target != 0);
-                if (e.target) w.varint(e.target);
-            }
-        },
-        drop
-    );
 }
 
 } // namespace
@@ -426,7 +373,7 @@ void Session::write_command_reply(Skb3Writer &w) const {
                     w.write_loc(e.previous);
                     w.write_loc(e.location);
                 } else if constexpr (std::is_same_v<T, DropResult>) {
-                    write_drop_result(w, e);
+                    serakki::skb3::drop::write(w, e);
                 } else if constexpr (std::is_same_v<T, ReceiveResult>) {
                     serakki::skb3::interaction::write(w, e.interaction);
                     serakki::skb3::item::state::write(w, records_.capture(e.source_before));
