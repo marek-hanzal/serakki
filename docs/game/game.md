@@ -237,7 +237,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 - Planning resolves Item quantities, Move's Self and target selector, Space destination selectors, Inventory owner and definition identities, and [Space reset](#space-reset) definition references before application. Inventory allocation waits until application, when the owner must still exist.
 - One application boundary applies placement, Move, Remove, navigation, Space reset, Order, Time, Atmosphere and Playlist in authored order inside the owning attempt. The last applied navigation, Time, Atmosphere or Playlist selection wins; later rejection rolls back the attempt. Conditions are never re-evaluated against the intermediate draft.
 - If an Inventory created earlier in the same transaction is destroyed, later Outcomes anchored there are skipped.
-- Move advances actual Self toward its optional target selector ([`Movement`](../../@engine/src/movement/movement.hpp) owns routing). It is available only in Production and Intervals, so a contact cannot synchronously start another Move. Routing reads the evolving draft only when that Move is reached.
+- Move advances actual Self toward its optional target selector. It is available only in Production and Intervals, so a contact cannot synchronously start another Move. Routing reads the evolving draft only when that Move is reached. [Routing](../../@engine/src/routing/fn/next.hpp)
 
 ### Identity holds
 

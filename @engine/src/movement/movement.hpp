@@ -4,17 +4,16 @@
 #include "skb3-drop/schema/reason.hpp"
 #include "board-location/schema/location.hpp"
 #include "runtime-undo/schema/mark.hpp"
-#include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-record/schema/interaction_record.hpp"
 #include "outcome/outcome_types.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
+#include "routing/schema/scratch.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 
-#include <array>
 #include <cstdint>
 #include <optional>
 #include <variant>
@@ -146,12 +145,18 @@ struct DropRejected {
 
 using DropResult = std::variant<DropMoved, DropSwapped, DropInteracted, DropIgnored, DropRejected>;
 
-// Routing, BFS pathfinding, Wander, Apply/Receive interaction, and Drop execution.
+/*
+ * Executes Board moves, drops and direct contacts using the same Apply/Receive rules.
+ */
 class MovementService {
   public:
     MovementService(const Config &cfg, ConditionEvaluator &cond, OutcomePlanner &planner)
         : cfg_(cfg), cond_(cond), planner_(planner) {}
 
+    /*
+     * Resolves an Apply or Receive match to its owning Item's compiled rule.
+     * Config supplies the precedence for this source and target pair.
+     */
     [[nodiscard]] const InteractionDef *select_contact(DefIdx dragged, DefIdx target) const noexcept;
 
     [[nodiscard]] serakki::skb3::drop::Kind preview_drop(const serakki::runtime::Runtime &world, const DropCommand &cmd) const;
@@ -172,6 +177,10 @@ class MovementService {
         OutcomeExecutor &executor
     );
 
+    /*
+     * Spends one Move evaluation on a live, unheld owner within the caller's
+     * allowance. Applies the chosen step and records the relocation or contact.
+     */
     OutcomeStatus execute_move(
         serakki::runtime::Runtime &world,
         serakki::record::Records &records,
@@ -183,16 +192,6 @@ class MovementService {
     );
 
   private:
-    struct Step {
-        serakki::grid::Position cell{};
-        serakki::slot::Slot contact_slot = kNoSlot;
-    };
-
-    struct QueueEntry {
-        std::uint16_t cell = 0;
-        std::uint16_t first = 0;
-    };
-
     struct DropPlan {
         serakki::skb3::drop::Kind kind = serakki::skb3::drop::Kind::reject;
         serakki::skb3::drop::Reason reason = serakki::skb3::drop::Reason::blocked;
@@ -213,13 +212,6 @@ class MovementService {
         OutcomeExecutor &executor
     );
 
-    std::optional<Step> route_step(
-        const serakki::runtime::Runtime &world,
-        serakki::slot::Slot source_slot,
-        const std::optional<Selector> &target_sel,
-        serakki::random::RandomService &random
-    );
-
     OutcomeStatus run_interaction(
         serakki::runtime::Runtime &world,
         serakki::record::Records &records,
@@ -235,8 +227,7 @@ class MovementService {
     ConditionEvaluator &cond_;
     OutcomePlanner &planner_;
 
-    // Pre-allocated zero-malloc BFS scratch (4096 cells max for 64x64 board).
-    std::array<QueueEntry, 4096> queue_{};
+    serakki::routing::Scratch routing_scratch_;
 };
 
 } // namespace neon

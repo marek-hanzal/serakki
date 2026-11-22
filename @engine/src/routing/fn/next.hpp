@@ -1,0 +1,41 @@
+#pragma once
+
+#include "routing/schema/step.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <optional>
+
+namespace neon {
+struct Selector;
+}
+
+namespace serakki::random {
+class RandomService;
+}
+
+namespace serakki::runtime {
+class Runtime;
+}
+
+namespace serakki::routing {
+
+struct Scratch;
+
+/*
+ * Picks one step on the source Item's live Board. A selector asks for the
+ * first hop of a shortest path to an unheld matching Item. Ties use Board
+ * scan order for the target, then for the first hop.
+ * Without a selector, Wander chooses among legal adjacent cells, including
+ * occupied cells with a matching Apply or Receive header. It draws randomness
+ * only if there is a choice. Both orthogonal neighbors must be walkable for a diagonal.
+ * A missing result means no legal step. Scratch can be reused after the call.
+ */
+[[nodiscard]] std::optional<Step> next(
+    const serakki::runtime::Runtime &runtime,
+    serakki::slot::Slot source_slot,
+    const std::optional<neon::Selector> &target,
+    serakki::random::RandomService &random,
+    Scratch &scratch
+);
+
+}

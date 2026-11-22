@@ -1,4 +1,4 @@
-// long-file: 518 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
+// long-file: 528 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
 #include "skb3-drop/schema/kind.hpp"
 #include "skb3-drop/schema/reason.hpp"
 #include "movement/movement.hpp"
@@ -15,6 +15,8 @@
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
 #include "record/service/records.hpp"
+#include "routing/fn/next.hpp"
+#include "routing/schema/step.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -33,6 +35,7 @@
 #include <string>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace serakki::random {
 class RandomService;
@@ -75,6 +78,13 @@ InteractedActor build_actor_result(
 }
 
 } // namespace
+
+const InteractionDef *MovementService::select_contact(DefIdx dragged, DefIdx target) const noexcept {
+    const InteractionHit hit = cfg_.lookup_interaction(dragged, target);
+    if (hit.kind == InteractionHit::kNone) return nullptr;
+    const DefIdx owner = hit.kind == InteractionHit::kApply ? dragged : target;
+    return &cfg_.item(owner).interactions[hit.rule_index];
+}
 
 OutcomeStatus MovementService::run_interaction(
     Runtime &world,
@@ -192,7 +202,7 @@ OutcomeStatus MovementService::execute_move(
     --remaining_moves;
 
     const BoardLocation prev = world.items().location(src);
-    const auto step = route_step(world, src, mv.target, random);
+    const auto step = serakki::routing::next(world, src, mv.target, random, routing_scratch_);
     if (!step) return std::unexpected(OutcomeRefusal{MoveRefusal{MoveBlockReason::no_route}, "no-route"});
 
     const BoardLocation dst{step->cell, prev.space};
