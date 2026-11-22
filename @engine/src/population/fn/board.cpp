@@ -1,0 +1,120 @@
+#include "population/fn/board.hpp"
+
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
+#include "runtime-index/schema/population_count.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstdint>
+#include <cstdlib>
+#include <vector>
+
+namespace serakki::population {
+
+using neon::DefIdx;
+using neon::Reach;
+using neon::SelectorKind;
+using neon::kNoDef;
+using serakki::runtime::index::PopulationCount;
+
+PopulationCount board(
+    const serakki::space::runtime::SpaceRuntime &space,
+    const neon::Config &config,
+    const neon::QuerySpec &query,
+    serakki::grid::Position position,
+    PopulationCount stop_at
+) noexcept {
+    const auto &selector = query.selector;
+    const Reach reach = query.reach;
+
+    const auto space_total = [&]() -> PopulationCount {
+        switch (selector.kind) {
+        case SelectorKind::any:
+            return space.item_count;
+        case SelectorKind::item:
+            return selector.target.found() ? space.count_by_item[selector.target.idx] : 0;
+        case SelectorKind::group:
+            return selector.target.found() ? space.count_by_group[selector.target.idx] : 0;
+        }
+        return 0;
+    };
+
+    const PopulationCount total = space_total();
+    if (reach == Reach::board || total == 0) return total;
+
+    if (reach == Reach::self) {
+        if (position.x >= space.width || position.y >= space.height) return 0;
+        const DefIdx definition = space.cell_defs[static_cast<std::size_t>(position.y) * space.width + position.x];
+        return (definition != kNoDef && config.matches(definition, selector)) ? 1 : 0;
+    }
+    if (reach == Reach::away) {
+        if (position.x >= space.width || position.y >= space.height) return total;
+        const DefIdx definition = space.cell_defs[static_cast<std::size_t>(position.y) * space.width + position.x];
+        return total - ((definition != kNoDef && config.matches(definition, selector)) ? 1 : 0);
+    }
+
+    /* Bitboard Chebyshev neighborhood: close (1), near-close (1..2), near (2). */
+    const int radius = (reach == Reach::adjacent) ? 1 : 2;
+    const int center_x = static_cast<int>(position.x);
+    const int center_y = static_cast<int>(position.y);
+    const int first_row = std::max(0, center_y - radius);
+    const int last_row = std::min(static_cast<int>(space.height) - 1, center_y + radius);
+    const int first_column = std::max(0, center_x - radius);
+    const int last_column = std::min(static_cast<int>(space.width) - 1, center_x + radius);
+    if (first_column > last_column || first_row > last_row) return 0;
+
+    const std::uint64_t full_column_mask =
+        (last_column - first_column == 63)
+            ? ~std::uint64_t{0}
+            : (((std::uint64_t{1} << (last_column - first_column + 1)) - 1) << first_column);
+    /* For Reach::two, the inner rows contribute only the two edge columns. */
+    std::uint64_t ring_edge_mask = 0;
+    if (reach == Reach::two) {
+        if (center_x - 2 >= 0) ring_edge_mask |= (std::uint64_t{1} << (center_x - 2));
+        if (center_x + 2 < space.width) ring_edge_mask |= (std::uint64_t{1} << (center_x + 2));
+    }
+
+    PopulationCount count = 0;
+    for (int row = first_row; row <= last_row; ++row) {
+        const int row_distance = std::abs(row - center_y);
+        std::uint64_t column_mask = (reach == Reach::two && row_distance < 2) ? ring_edge_mask : full_column_mask;
+        if (row_distance == 0 && reach != Reach::two && center_x >= 0 && center_x < space.width) {
+            column_mask &= ~(std::uint64_t{1} << center_x);
+        }
+        std::uint64_t occupied = space.occupied_rows[row] & column_mask;
+        if (!occupied) continue;
+
+        if (selector.kind == SelectorKind::any) {
+            count += static_cast<std::uint64_t>(std::popcount(occupied));
+            if (count >= stop_at) return count;
+            continue;
+        }
+
+        const DefIdx *row_definitions = space.cell_defs.data() + static_cast<std::size_t>(row) * space.width;
+        if (selector.kind == SelectorKind::item) {
+            const DefIdx target_definition = selector.target.idx;
+            while (occupied) {
+                const int column = std::countr_zero(occupied);
+                occupied &= occupied - 1;
+                if (row_definitions[column] == target_definition) {
+                    if (++count >= stop_at) return count;
+                }
+            }
+        } else {
+            while (occupied) {
+                const int column = std::countr_zero(occupied);
+                occupied &= occupied - 1;
+                if (config.matches(row_definitions[column], selector)) {
+                    if (++count >= stop_at) return count;
+                }
+            }
+        }
+    }
+    return count;
+}
+
+}

@@ -1,4 +1,4 @@
-// long-file: 407 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
+// long-file: 410 lines; evaluates one compiled Condition against its pinned snapshots and selects the blocking witness.
 #include "condition/condition.hpp"
 #include "board/fn/matches.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -12,6 +12,8 @@
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
+#include "population/fn/board.hpp"
+#include "population/fn/world.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -304,21 +306,22 @@ ConditionResult ConditionEvaluator::execute(
                        : (now >= cl.from.milliseconds || now < cl.until.milliseconds);
         }
         case CondOp::pop_range: {
-            const auto &pr = std::get<PopRangeOp>(op);
-            if (!pr.max_c && pr.min_c.value_or(0) == 0) return true;
-            const std::uint64_t stop_at = pr.max_c ? (*pr.max_c + 1) : pr.min_c.value_or(0);
-            const BoardLocation orig = frame.origin.value_or(BoardLocation{});
-            const std::uint64_t cnt =
-                same_snap
-                    ? (pr.query.reach == Reach::world
-                           ? w.count_population(pr.query.selector, Reach::world, orig, stop_at)
-                           : w.count_population_in_space(
-                                 resolve_origin_sp(), pr.query.selector, pr.query.reach, orig, stop_at
-                             ))
-                    : with_mark(frame.pop_mark, [&] {
-                          return w.count_population(pr.query.selector, pr.query.reach, orig, stop_at);
-                      });
-            return (!pr.min_c || cnt >= *pr.min_c) && (!pr.max_c || cnt <= *pr.max_c);
+            const auto &range = std::get<PopRangeOp>(op);
+            if (!range.max_c && range.min_c.value_or(0) == 0) return true;
+            const std::uint64_t stop_at = range.max_c ? (*range.max_c + 1) : range.min_c.value_or(0);
+            const BoardLocation origin = frame.origin.value_or(BoardLocation{});
+            const auto read_population = [&]() -> std::uint64_t {
+                if (range.query.reach == Reach::world) {
+                    return serakki::population::world(w.population(), items.count(), range.query.selector);
+                }
+                const Slot space_slot = same_snap ? resolve_origin_sp() : spaces.find(origin.space);
+                if (space_slot == kNoSlot) return 0;
+                return serakki::population::board(
+                    spaces[space_slot], w.config(), range.query, {origin.x, origin.y}, stop_at
+                );
+            };
+            const std::uint64_t count = same_snap ? read_population() : with_mark(frame.pop_mark, read_population);
+            return (!range.min_c || count >= *range.min_c) && (!range.max_c || count <= *range.max_c);
         }
         case CondOp::pattern: {
             const auto &pat = std::get<PatternOp>(op);

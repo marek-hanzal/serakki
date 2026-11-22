@@ -4,6 +4,7 @@
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
+#include "runtime-index/schema/population.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-space/schema/spaces.hpp"
@@ -71,6 +72,10 @@ const item::Items &Runtime::items() const noexcept {
 
 const job::Jobs &Runtime::jobs() const noexcept {
     return jobs_;
+}
+
+const index::Population &Runtime::population() const noexcept {
+    return population_;
 }
 
 void Runtime::finalize_import() {

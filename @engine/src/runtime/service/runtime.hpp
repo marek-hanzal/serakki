@@ -1,4 +1,4 @@
-/* long-file: 339 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 323 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -12,7 +12,6 @@
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
 #include "runtime-index/schema/population.hpp"
-#include "runtime-index/schema/population_count.hpp"
 #include "runtime-interval/schema/receipt_index.hpp"
 #include "runtime-interval/schema/schedule.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -35,7 +34,6 @@
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -51,8 +49,6 @@ struct ItemHandle;
 namespace neon {
 class Config;
 struct DefRef;
-enum class Reach : std::uint8_t;
-struct Selector;
 struct CounterVal;
 }
 
@@ -155,19 +151,7 @@ class Runtime {
     void advance_atmospheres(serakki::identity::Identity step_cutoff);
 
     /* Population indexes */
-    [[nodiscard]] index::PopulationCount count_population_in_space(
-        serakki::slot::Slot space_slot,
-        const neon::Selector &selector,
-        neon::Reach reach,
-        serakki::board::location::Location origin,
-        index::PopulationCount stop_at = std::numeric_limits<index::PopulationCount>::max()
-    ) const noexcept;
-    [[nodiscard]] index::PopulationCount count_population(
-        const neon::Selector &selector,
-        neon::Reach reach,
-        serakki::board::location::Location origin,
-        index::PopulationCount stop_at = std::numeric_limits<index::PopulationCount>::max()
-    ) const noexcept;
+    [[nodiscard]] const index::Population &population() const noexcept;
 
     /* Items */
     [[nodiscard]] const item::Items &items() const noexcept;

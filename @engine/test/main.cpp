@@ -1,4 +1,4 @@
-// long-file: 261 lines; the native test entry builds the shared authored Config and runs every suite against it.
+// long-file: 276 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -138,7 +138,7 @@ static Skb3Writer make_test_config(std::span<const AuthoredBoardCell> unopened_b
     w.val_field("delta", -4);
 
     w.val_key("2");
-    w.val_object(5);
+    w.val_object(6);
     w.val_field("uid", 2U);
     w.val_field("ui", "production");
     w.val_field("trigger", "open");
@@ -149,6 +149,21 @@ static Skb3Writer make_test_config(std::span<const AuthoredBoardCell> unopened_b
     w.val_array(2);
     w.val_int(extra_group_uid);
     w.val_int(81);
+    w.val_key("conditions");
+    w.val_array(1);
+    w.val_object(2);
+    w.val_field("uid", 401U);
+    w.val_key("root");
+    w.val_object(3);
+    w.val_field("type", "range");
+    w.val_field("max", 0U);
+    w.val_key("query");
+    w.val_object(2);
+    w.val_field("distance", "close");
+    w.val_key("selector");
+    w.val_object(2);
+    w.val_field("type", "item");
+    w.val_field("itemUid", 2U);
 
     w.val_key("spaces");
     w.val_array(2);

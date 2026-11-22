@@ -1,4 +1,4 @@
-// long-file: 317 lines; World index checks cover Board, checkpoint order and schedules across rollback and slot reuse.
+// long-file: 353 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "board/fn/matches.hpp"
 #include "board/fn/occupant.hpp"
@@ -9,6 +9,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter/fn/value.hpp"
+#include "error/failure.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
@@ -18,6 +19,8 @@
 #include "movement/movement.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
+#include "population/fn/board.hpp"
+#include "population/fn/world.hpp"
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "protocol/skb3_writer.hpp"
@@ -117,11 +120,11 @@ static void check_board_indexes(const Runtime &world) {
     NEON_CHECK(indexed_items == items.count());
     for (DefIdx def = 0; def < total_by_item.size(); ++def) {
         const Selector sel{SelectorKind::item, {cfg.item(def).uid, def}};
-        NEON_CHECK(world.count_population(sel, Reach::world, {}) == total_by_item[def]);
+        NEON_CHECK(serakki::population::world(world.population(), items.count(), sel) == total_by_item[def]);
     }
     for (DefIdx group = 0; group < total_by_group.size(); ++group) {
         const Selector sel{SelectorKind::group, {cfg.group_uids()[group], group}};
-        NEON_CHECK(world.count_population(sel, Reach::world, {}) == total_by_group[group]);
+        NEON_CHECK(serakki::population::world(world.population(), items.count(), sel) == total_by_group[group]);
     }
 }
 
@@ -222,6 +225,38 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
     check_board_indexes(world);
 }
 
+static void test_population_at_pinned_mark(const Config &cfg) {
+    Runtime runtime(cfg);
+    Savepoint draft(runtime);
+    const auto before_space = runtime.undo_mark();
+    const Slot remote = runtime.ensure_global_space(cfg.find_space(11), nullptr);
+    const DefIdx item_definition = cfg.find_item(2);
+    runtime.spawn_item(item_definition, remote, 0, 0);
+    runtime.spawn_item(item_definition, remote, 1, 0);
+    const auto after_spawn = runtime.undo_mark();
+    const Identity origin_space = runtime.spaces()[remote].id;
+    const DefRef item{2, item_definition};
+
+    const QuerySpec adjacent_items{{SelectorKind::item, item}, Reach::adjacent};
+    NEON_CHECK(serakki::population::board(runtime.spaces()[remote], cfg, adjacent_items, {0, 1}, 1) == 1);
+    NEON_CHECK(serakki::population::board(runtime.spaces()[remote], cfg, adjacent_items, {0, 1}, 2) == 2);
+
+    ConditionEvaluator conditions(cfg);
+    EvalFrame frame{
+        .world = runtime,
+        .pop_mark = before_space,
+        .ctx_mark = after_spawn,
+        .self_mark = after_spawn,
+        .origin = serakki::board::location::Location{{0, 1}, origin_space},
+        .author = item,
+    };
+    /* The origin exists in context. Its pinned population is zero before Space creation. */
+    NEON_CHECK(conditions.evaluate_uid(401, frame).active);
+    NEON_CHECK(runtime.undo_mark() == after_spawn && runtime.spaces().find(origin_space) == remote);
+    frame.pop_mark = after_spawn;
+    NEON_CHECK(!conditions.evaluate_uid(401, frame).active);
+}
+
 static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     Runtime world(cfg);
     world.set_time(cfg.start().time);
@@ -313,5 +348,6 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
 
 void test_world_indexes(const Config &cfg) {
     test_board_indexes_and_reused_slots(cfg);
+    test_population_at_pinned_mark(cfg);
     test_far_job_and_interval_after_rollback(cfg);
 }
