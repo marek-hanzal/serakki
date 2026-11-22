@@ -31,7 +31,6 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/board"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/build"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/cursors"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/export"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images"
@@ -50,8 +49,6 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/$counterUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/new"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/cursors/index"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/cursors/$cursorId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/$groupUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/new"
@@ -80,8 +77,6 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDeleteRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/$counterUid/delete"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/$counterUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/$counterUid/form"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/cursors/$cursorId/delete"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/cursors/$cursorId/edit"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/$groupUid/delete"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/$groupUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/$groupUid/form"
@@ -90,7 +85,9 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid/form"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/materials/$materialUid/detail"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/materials/$materialUid/form"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists/$playlistUid/detail"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists/$playlistUid/form"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/detail/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/detail/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/form/index"
@@ -244,15 +241,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRo
     {
       id: "/counters",
       path: "/counters",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteImport.update(
-    {
-      id: "/cursors",
-      path: "/cursors",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
     } as any,
@@ -417,24 +405,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNe
       path: "/new",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRouteImport.update(
-    {
-      id: "/",
-      path: "/",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteImport.update(
-    {
-      id: "/$cursorId",
-      path: "/$cursorId",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute =
@@ -689,24 +659,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCo
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRouteImport.update(
-    {
-      id: "/delete",
-      path: "/delete",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRouteImport.update(
-    {
-      id: "/edit",
-      path: "/edit",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRoute,
-    } as any,
-  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRouteImport.update(
     {
@@ -779,11 +731,29 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsM
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRoute,
     } as any,
   )
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRouteImport.update(
+    {
+      id: "/form",
+      path: "/form",
+      getParentRoute: () =>
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRoute,
+    } as any,
+  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRouteImport.update(
     {
       id: "/detail",
       path: "/detail",
+      getParentRoute: () =>
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRoute,
+    } as any,
+  )
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRouteImport.update(
+    {
+      id: "/form",
+      path: "/form",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRoute,
     } as any,
@@ -990,7 +960,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/board": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteWithChildren
   "/studio/$projectId/build": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute
   "/studio/$projectId/counters": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteWithChildren
-  "/studio/$projectId/cursors": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteWithChildren
   "/studio/$projectId/export": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute
   "/studio/$projectId/groups": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteWithChildren
   "/studio/$projectId/images": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren
@@ -1006,7 +975,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/audio/$audioType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren
   "/studio/$projectId/counters/$counterUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRouteWithChildren
   "/studio/$projectId/counters/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRoute
-  "/studio/$projectId/cursors/$cursorId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteWithChildren
   "/studio/$projectId/groups/$groupUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRouteWithChildren
   "/studio/$projectId/groups/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewRoute
   "/studio/$projectId/images/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteWithChildren
@@ -1025,7 +993,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/atmospheres/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresIndexRoute
   "/studio/$projectId/board/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardIndexRoute
   "/studio/$projectId/counters/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersIndexRoute
-  "/studio/$projectId/cursors/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRoute
   "/studio/$projectId/groups/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute
   "/studio/$projectId/images/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
   "/studio/$projectId/materials/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRoute
@@ -1039,8 +1006,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/counters/$counterUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDeleteRoute
   "/studio/$projectId/counters/$counterUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDetailRoute
   "/studio/$projectId/counters/$counterUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidFormRoute
-  "/studio/$projectId/cursors/$cursorId/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRoute
-  "/studio/$projectId/cursors/$cursorId/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRoute
   "/studio/$projectId/groups/$groupUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRoute
   "/studio/$projectId/groups/$groupUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRoute
   "/studio/$projectId/groups/$groupUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidFormRoute
@@ -1049,7 +1014,9 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/items/$itemUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/studio/$projectId/items/$itemUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio/$projectId/materials/$materialUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
+  "/studio/$projectId/materials/$materialUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRoute
   "/studio/$projectId/playlists/$playlistUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute
+  "/studio/$projectId/playlists/$playlistUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRoute
   "/studio/$projectId/project/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailSectionIdRoute
   "/studio/$projectId/project/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
@@ -1095,7 +1062,6 @@ export interface FileRoutesByTo {
   "/studio/$projectId/atmospheres/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresNewRoute
   "/studio/$projectId/counters/$counterUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRouteWithChildren
   "/studio/$projectId/counters/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRoute
-  "/studio/$projectId/cursors/$cursorId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteWithChildren
   "/studio/$projectId/groups/$groupUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRouteWithChildren
   "/studio/$projectId/groups/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewRoute
   "/studio/$projectId/images/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteWithChildren
@@ -1112,7 +1078,6 @@ export interface FileRoutesByTo {
   "/studio/$projectId/atmospheres": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresIndexRoute
   "/studio/$projectId/board": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardIndexRoute
   "/studio/$projectId/counters": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersIndexRoute
-  "/studio/$projectId/cursors": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRoute
   "/studio/$projectId/groups": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute
   "/studio/$projectId/images": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
   "/studio/$projectId/materials": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRoute
@@ -1125,15 +1090,15 @@ export interface FileRoutesByTo {
   "/studio/$projectId/counters/$counterUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDeleteRoute
   "/studio/$projectId/counters/$counterUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDetailRoute
   "/studio/$projectId/counters/$counterUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidFormRoute
-  "/studio/$projectId/cursors/$cursorId/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRoute
-  "/studio/$projectId/cursors/$cursorId/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRoute
   "/studio/$projectId/groups/$groupUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRoute
   "/studio/$projectId/groups/$groupUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRoute
   "/studio/$projectId/groups/$groupUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidFormRoute
   "/studio/$projectId/images/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute
   "/studio/$projectId/items/$itemUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio/$projectId/materials/$materialUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
+  "/studio/$projectId/materials/$materialUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRoute
   "/studio/$projectId/playlists/$playlistUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute
+  "/studio/$projectId/playlists/$playlistUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRoute
   "/studio/$projectId/project/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailSectionIdRoute
   "/studio/$projectId/project/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
@@ -1179,7 +1144,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/board": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteWithChildren
   "/_app/studio/$projectId/build": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute
   "/_app/studio/$projectId/counters": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteWithChildren
-  "/_app/studio/$projectId/cursors": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteWithChildren
   "/_app/studio/$projectId/export": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute
   "/_app/studio/$projectId/groups": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteWithChildren
   "/_app/studio/$projectId/images": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren
@@ -1195,7 +1159,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/audio/$audioType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren
   "/_app/studio/$projectId/counters/$counterUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRouteWithChildren
   "/_app/studio/$projectId/counters/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRoute
-  "/_app/studio/$projectId/cursors/$cursorId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteWithChildren
   "/_app/studio/$projectId/groups/$groupUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRouteWithChildren
   "/_app/studio/$projectId/groups/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewRoute
   "/_app/studio/$projectId/images/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteWithChildren
@@ -1214,7 +1177,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/atmospheres/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresIndexRoute
   "/_app/studio/$projectId/board/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardIndexRoute
   "/_app/studio/$projectId/counters/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersIndexRoute
-  "/_app/studio/$projectId/cursors/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRoute
   "/_app/studio/$projectId/groups/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute
   "/_app/studio/$projectId/images/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
   "/_app/studio/$projectId/materials/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRoute
@@ -1228,8 +1190,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/counters/$counterUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDeleteRoute
   "/_app/studio/$projectId/counters/$counterUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDetailRoute
   "/_app/studio/$projectId/counters/$counterUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidFormRoute
-  "/_app/studio/$projectId/cursors/$cursorId/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRoute
-  "/_app/studio/$projectId/cursors/$cursorId/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRoute
   "/_app/studio/$projectId/groups/$groupUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRoute
   "/_app/studio/$projectId/groups/$groupUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRoute
   "/_app/studio/$projectId/groups/$groupUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidFormRoute
@@ -1238,7 +1198,9 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/items/$itemUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/_app/studio/$projectId/items/$itemUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/_app/studio/$projectId/materials/$materialUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
+  "/_app/studio/$projectId/materials/$materialUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRoute
   "/_app/studio/$projectId/playlists/$playlistUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute
+  "/_app/studio/$projectId/playlists/$playlistUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRoute
   "/_app/studio/$projectId/project/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailSectionIdRoute
   "/_app/studio/$projectId/project/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRoute
   "/_app/studio/$projectId/spaces/$spaceUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
@@ -1284,7 +1246,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/board"
     | "/studio/$projectId/build"
     | "/studio/$projectId/counters"
-    | "/studio/$projectId/cursors"
     | "/studio/$projectId/export"
     | "/studio/$projectId/groups"
     | "/studio/$projectId/images"
@@ -1300,7 +1261,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/audio/$audioType"
     | "/studio/$projectId/counters/$counterUid"
     | "/studio/$projectId/counters/new"
-    | "/studio/$projectId/cursors/$cursorId"
     | "/studio/$projectId/groups/$groupUid"
     | "/studio/$projectId/groups/new"
     | "/studio/$projectId/images/$resourceUid"
@@ -1319,7 +1279,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/atmospheres/"
     | "/studio/$projectId/board/"
     | "/studio/$projectId/counters/"
-    | "/studio/$projectId/cursors/"
     | "/studio/$projectId/groups/"
     | "/studio/$projectId/images/"
     | "/studio/$projectId/materials/"
@@ -1333,8 +1292,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/counters/$counterUid/delete"
     | "/studio/$projectId/counters/$counterUid/detail"
     | "/studio/$projectId/counters/$counterUid/form"
-    | "/studio/$projectId/cursors/$cursorId/delete"
-    | "/studio/$projectId/cursors/$cursorId/edit"
     | "/studio/$projectId/groups/$groupUid/delete"
     | "/studio/$projectId/groups/$groupUid/detail"
     | "/studio/$projectId/groups/$groupUid/form"
@@ -1343,7 +1300,9 @@ export interface FileRouteTypes {
     | "/studio/$projectId/items/$itemUid/detail"
     | "/studio/$projectId/items/$itemUid/form"
     | "/studio/$projectId/materials/$materialUid/detail"
+    | "/studio/$projectId/materials/$materialUid/form"
     | "/studio/$projectId/playlists/$playlistUid/detail"
+    | "/studio/$projectId/playlists/$playlistUid/form"
     | "/studio/$projectId/project/detail/$sectionId"
     | "/studio/$projectId/project/form/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form"
@@ -1389,7 +1348,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/atmospheres/new"
     | "/studio/$projectId/counters/$counterUid"
     | "/studio/$projectId/counters/new"
-    | "/studio/$projectId/cursors/$cursorId"
     | "/studio/$projectId/groups/$groupUid"
     | "/studio/$projectId/groups/new"
     | "/studio/$projectId/images/$resourceUid"
@@ -1406,7 +1364,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/atmospheres"
     | "/studio/$projectId/board"
     | "/studio/$projectId/counters"
-    | "/studio/$projectId/cursors"
     | "/studio/$projectId/groups"
     | "/studio/$projectId/images"
     | "/studio/$projectId/materials"
@@ -1419,15 +1376,15 @@ export interface FileRouteTypes {
     | "/studio/$projectId/counters/$counterUid/delete"
     | "/studio/$projectId/counters/$counterUid/detail"
     | "/studio/$projectId/counters/$counterUid/form"
-    | "/studio/$projectId/cursors/$cursorId/delete"
-    | "/studio/$projectId/cursors/$cursorId/edit"
     | "/studio/$projectId/groups/$groupUid/delete"
     | "/studio/$projectId/groups/$groupUid/detail"
     | "/studio/$projectId/groups/$groupUid/form"
     | "/studio/$projectId/images/$resourceUid/edit"
     | "/studio/$projectId/items/$itemUid/form"
     | "/studio/$projectId/materials/$materialUid/detail"
+    | "/studio/$projectId/materials/$materialUid/form"
     | "/studio/$projectId/playlists/$playlistUid/detail"
+    | "/studio/$projectId/playlists/$playlistUid/form"
     | "/studio/$projectId/project/detail/$sectionId"
     | "/studio/$projectId/project/form/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form"
@@ -1472,7 +1429,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/board"
     | "/_app/studio/$projectId/build"
     | "/_app/studio/$projectId/counters"
-    | "/_app/studio/$projectId/cursors"
     | "/_app/studio/$projectId/export"
     | "/_app/studio/$projectId/groups"
     | "/_app/studio/$projectId/images"
@@ -1488,7 +1444,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/audio/$audioType"
     | "/_app/studio/$projectId/counters/$counterUid"
     | "/_app/studio/$projectId/counters/new"
-    | "/_app/studio/$projectId/cursors/$cursorId"
     | "/_app/studio/$projectId/groups/$groupUid"
     | "/_app/studio/$projectId/groups/new"
     | "/_app/studio/$projectId/images/$resourceUid"
@@ -1507,7 +1462,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/atmospheres/"
     | "/_app/studio/$projectId/board/"
     | "/_app/studio/$projectId/counters/"
-    | "/_app/studio/$projectId/cursors/"
     | "/_app/studio/$projectId/groups/"
     | "/_app/studio/$projectId/images/"
     | "/_app/studio/$projectId/materials/"
@@ -1521,8 +1475,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/counters/$counterUid/delete"
     | "/_app/studio/$projectId/counters/$counterUid/detail"
     | "/_app/studio/$projectId/counters/$counterUid/form"
-    | "/_app/studio/$projectId/cursors/$cursorId/delete"
-    | "/_app/studio/$projectId/cursors/$cursorId/edit"
     | "/_app/studio/$projectId/groups/$groupUid/delete"
     | "/_app/studio/$projectId/groups/$groupUid/detail"
     | "/_app/studio/$projectId/groups/$groupUid/form"
@@ -1531,7 +1483,9 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/items/$itemUid/detail"
     | "/_app/studio/$projectId/items/$itemUid/form"
     | "/_app/studio/$projectId/materials/$materialUid/detail"
+    | "/_app/studio/$projectId/materials/$materialUid/form"
     | "/_app/studio/$projectId/playlists/$playlistUid/detail"
+    | "/_app/studio/$projectId/playlists/$playlistUid/form"
     | "/_app/studio/$projectId/project/detail/$sectionId"
     | "/_app/studio/$projectId/project/form/$sectionId"
     | "/_app/studio/$projectId/spaces/$spaceUid/form"
@@ -1723,13 +1677,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
     }
-    "/_app/studio/$projectId/cursors": {
-      id: "/_app/studio/$projectId/cursors"
-      path: "/cursors"
-      fullPath: "/studio/$projectId/cursors"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
-    }
     "/_app/studio/$projectId/export": {
       id: "/_app/studio/$projectId/export"
       path: "/export"
@@ -1855,20 +1802,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/counters/new"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRoute
-    }
-    "/_app/studio/$projectId/cursors/": {
-      id: "/_app/studio/$projectId/cursors/"
-      path: "/"
-      fullPath: "/studio/$projectId/cursors/"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRoute
-    }
-    "/_app/studio/$projectId/cursors/$cursorId": {
-      id: "/_app/studio/$projectId/cursors/$cursorId"
-      path: "/$cursorId"
-      fullPath: "/studio/$projectId/cursors/$cursorId"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRoute
     }
     "/_app/studio/$projectId/groups/": {
       id: "/_app/studio/$projectId/groups/"
@@ -2066,20 +1999,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidFormRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRoute
     }
-    "/_app/studio/$projectId/cursors/$cursorId/delete": {
-      id: "/_app/studio/$projectId/cursors/$cursorId/delete"
-      path: "/delete"
-      fullPath: "/studio/$projectId/cursors/$cursorId/delete"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRoute
-    }
-    "/_app/studio/$projectId/cursors/$cursorId/edit": {
-      id: "/_app/studio/$projectId/cursors/$cursorId/edit"
-      path: "/edit"
-      fullPath: "/studio/$projectId/cursors/$cursorId/edit"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRoute
-    }
     "/_app/studio/$projectId/groups/$groupUid/delete": {
       id: "/_app/studio/$projectId/groups/$groupUid/delete"
       path: "/delete"
@@ -2136,11 +2055,25 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRoute
     }
+    "/_app/studio/$projectId/materials/$materialUid/form": {
+      id: "/_app/studio/$projectId/materials/$materialUid/form"
+      path: "/form"
+      fullPath: "/studio/$projectId/materials/$materialUid/form"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRoute
+    }
     "/_app/studio/$projectId/playlists/$playlistUid/detail": {
       id: "/_app/studio/$projectId/playlists/$playlistUid/detail"
       path: "/detail"
       fullPath: "/studio/$projectId/playlists/$playlistUid/detail"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRoute
+    }
+    "/_app/studio/$projectId/playlists/$playlistUid/form": {
+      id: "/_app/studio/$projectId/playlists/$playlistUid/form"
+      path: "/form"
+      fullPath: "/studio/$projectId/playlists/$playlistUid/form"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRoute
     }
     "/_app/studio/$projectId/project/detail/": {
@@ -2442,42 +2375,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRo
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteChildren,
   )
 
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRoute
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdDeleteRoute,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdEditRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteChildren,
-  )
-
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteWithChildren
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteWithChildren,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsIndexRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteChildren,
-  )
-
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRouteChildren {
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRoute
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRoute
@@ -2654,12 +2551,15 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRoute
 
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRouteChildren {
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRoute
 }
 
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRouteChildren =
   {
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute,
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRoute,
   }
 
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRouteWithChildren =
@@ -2690,12 +2590,15 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsR
 
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteChildren {
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRoute
 }
 
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteChildren =
   {
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute,
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidFormRoute,
   }
 
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteWithChildren =
@@ -2862,7 +2765,6 @@ interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteC
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteWithChildren
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren
@@ -2887,8 +2789,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChild
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteWithChildren,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRoute:
