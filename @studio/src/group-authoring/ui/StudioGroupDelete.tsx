@@ -14,6 +14,7 @@ import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioSh
 import { StudioGroupSections } from "~studio/group-authoring/ui/StudioGroupSections";
 import { useStudioGroupFormController } from "~studio/group-authoring/ui/useStudioGroupFormController";
 import { readGroupDeleteBlockersFn } from "~studio/group-authoring/fn/readGroupDeleteBlockersFn";
+import { DiagnosticLocationRow } from "~studio/game-config-diagnostic/ui/DiagnosticLocationRow";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
 
 export const StudioGroupDelete = ({ group }: { readonly group: z.infer<typeof GroupSchema> }) => {
@@ -68,6 +69,7 @@ export const StudioGroupDelete = ({ group }: { readonly group: z.infer<typeof Gr
 			secondaryNavigation={
 				<StudioGroupSections
 					groupUid={group.uid}
+					page="delete"
 					disabled={controller.pending || controller.missing}
 				/>
 			}
@@ -87,19 +89,15 @@ export const StudioGroupDelete = ({ group }: { readonly group: z.infer<typeof Gr
 					onConfirmFn: () => void controller.deleteFn(),
 				}}
 			>
-				{blockedCount === 0 ? undefined : (
-					<ul className="ak-list grid">
-						{blockers.map((blocker) => (
-							<li
-								key={JSON.stringify(blocker.path)}
-								className="ak-list-row grid gap-1 p-4"
-							>
-								<p className="text-sm">{blocker.message}</p>
-								<code className="text-xs text-muted">{blocker.path.join(".")}</code>
-							</li>
+				{blockedCount === 0
+					? undefined
+					: blockers.map((blocker) => (
+							<DiagnosticLocationRow
+								dataUi="GroupDeleteBlocker"
+								diagnostic={blocker}
+								key={blocker.path.join(".")}
+							/>
 						))}
-					</ul>
-				)}
 			</StudioDeleteSection>
 		</StudioSectionPage>
 	);

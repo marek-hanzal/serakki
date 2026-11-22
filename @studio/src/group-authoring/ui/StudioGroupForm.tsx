@@ -36,8 +36,7 @@ export const StudioGroupForm = createClientOnlyFn((props: useStudioGroupFormCont
 			secondaryNavigation={
 				<StudioGroupSections
 					groupUid={controller.groupUid}
-					editing
-					isNew={controller.isNew}
+					page={controller.isNew ? "new" : "form"}
 					disabled={controller.pending || controller.missing}
 				/>
 			}

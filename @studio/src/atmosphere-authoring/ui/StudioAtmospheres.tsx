@@ -1,22 +1,17 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ArrowRight, CloudOff, CloudSun, Plus, SearchX } from "lucide-react";
+import { CloudOff, CloudSun, SearchX } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
-import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { readAtmosphereDeleteBlockersFn } from "~studio/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn";
 import { AtmosphereHelp } from "~studio/atmosphere-authoring/ui/AtmosphereHelp";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { StudioCatalogPage } from "~studio/authoring-shell/ui/StudioCatalogPage";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
+import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
-import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
-import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
-import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
-import { SearchInput } from "~/primitive/ui/SearchInput";
-import { Status } from "~/primitive/ui/Status";
-import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
+import { useStudioCatalogSearch } from "~studio/authoring-shell/ui/useStudioCatalogSearch";
 
 const atmosphereFilters = [
 	{
@@ -36,9 +31,7 @@ const atmosphereFilters = [
 /** Projects the canonical Atmosphere catalog; search remains a local presentation choice. */
 export const StudioAtmospheres = createClientOnlyFn(() => {
 	const project = useStudioProject();
-	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const search = useDebouncedSearchQuery(query).trim();
 	// One walker pass without any Atmosphere leaves each Atmosphere's usage as its blockers.
 	const usages = useMemo(
 		() =>
@@ -50,92 +43,42 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 			project.config,
 		],
 	);
-	const searchFn = useMemo(
-		() =>
-			createFuzzySearchFn({
-				candidates: project.config.atmospheres.map((atmosphere) => ({
-					value: atmosphere,
-					terms: [
-						atmosphere.title,
-					],
-					identityTerms: [
-						atmosphere.uid,
-					],
-				})),
-			}),
-		[
-			project.config.atmospheres,
-		],
-	);
-	const atmospheres = useMemo(
-		() => searchFn(search).filter(({ uid }) => filter === "all" || !usages.has(uid)),
-		[
-			searchFn,
-			search,
-			filter,
-			usages,
-		],
-	);
-	const emptyState = match({
-		hasAtmospheres: project.config.atmospheres.length > 0,
-		unusedOnly: filter === "unused" && search === "",
-	})
-		.with(
-			{
-				hasAtmospheres: false,
-			},
-			() => ({
-				icon: CloudSun,
-				title: "No atmospheres yet",
-				description: "Create an atmosphere, then assign it to a Space.",
-			}),
-		)
-		.with(
-			{
-				unusedOnly: true,
-			},
-			() => ({
-				icon: SearchX,
-				title: "No unused atmospheres",
-				description: "Every Atmosphere is used by a Space, Outcome or Rule.",
-			}),
-		)
-		.otherwise(() => ({
-			icon: SearchX,
-			title: "No matching atmospheres",
-			description: "Try a different search.",
-		}));
+	const search = useStudioCatalogSearch(project.config.atmospheres);
+	const atmospheres = search.matches.filter(({ uid }) => filter === "all" || !usages.has(uid));
 	return (
-		<StudioSectionPage
-			header={
-				<header className="flex min-w-0 items-center gap-2">
-					<StudioHistoryBackButton
-						to="/studio/$projectId/items/list"
-						params={{
-							projectId: project.projectId,
-						}}
-					/>
-					<SearchInput
-						value={query}
-						onValueChangeFn={setQueryFn}
-						containerClassName="min-w-64 flex-1"
-						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
-						placeholder={`Search atmospheres... (${project.config.atmospheres.length})`}
-						data-ui="AtmosphereSearch"
-					/>
-					<PrimaryButtonLink
-						data-action="create atmosphere"
-						to="/studio/$projectId/atmospheres/new"
-						params={{
-							projectId: project.projectId,
-						}}
-						className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-					>
-						<Plus className="size-4" />
-						New atmosphere
-					</PrimaryButtonLink>
-				</header>
+		<StudioCatalogPage
+			dataUi="StudioAtmospheres"
+			title="Atmospheres"
+			entity="atmosphere"
+			icon={CloudSun}
+			count={project.config.atmospheres.length}
+			matchCount={atmospheres.length}
+			search={search}
+			emptyDescription="Create an atmosphere, then assign it to a Space."
+			filterEmpty={
+				filter === "all"
+					? undefined
+					: {
+							icon: SearchX,
+							title: "No unused atmospheres",
+							description: "Every Atmosphere is used by a Space, Outcome or Rule.",
+						}
 			}
+			back={
+				<StudioHistoryBackButton
+					to="/studio/$projectId/items/list"
+					params={{
+						projectId: project.projectId,
+					}}
+				/>
+			}
+			create={{
+				"data-action": "create atmosphere",
+				to: "/studio/$projectId/atmospheres/new",
+				params: {
+					projectId: project.projectId,
+				},
+			}}
 			secondaryNavigation={
 				<StudioSectionBar help={<StudioPageHelp {...AtmosphereHelp} />}>
 					<StudioSectionShortcutNavigation
@@ -148,59 +91,34 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 			}
 		>
 			<div
-				className="grid w-full gap-4"
-				data-ui="StudioAtmospheres"
+				className="ak-list grid"
+				data-ui="AtmosphereList"
 			>
-				<FormSectionDivider title="Atmospheres" />
-				{atmospheres.length === 0 ? (
-					<Status
-						icon={emptyState.icon}
-						size="large"
-						variant="flat"
-						title={emptyState.title}
-						description={emptyState.description}
+				{atmospheres.map((atmosphere) => (
+					<StudioReferenceRow
+						key={atmosphere.uid}
+						title={atmosphere.title}
+						detail={
+							<>
+								{match(atmosphere.lighting.phases.length)
+									.with(0, () => "Off")
+									.with(1, () => "All day")
+									.otherwise((count) => `${count} phases`)}
+								{` · ${usages.get(atmosphere.uid)?.length ?? 0} references`}
+							</>
+						}
+						leading={<CloudSun className="size-6 shrink-0 text-accent" />}
+						link={{
+							"data-action": `open atmosphere ${atmosphere.uid}`,
+							to: "/studio/$projectId/atmospheres/$atmosphereUid/detail",
+							params: {
+								projectId: project.projectId,
+								atmosphereUid: atmosphere.uid,
+							},
+						}}
 					/>
-				) : (
-					<ul
-						className="ak-list grid gap-2"
-						data-ui="AtmosphereList"
-					>
-						{atmospheres.map((atmosphere) => (
-							<li key={atmosphere.uid}>
-								<ButtonLink
-									data-action={`open atmosphere ${atmosphere.uid}`}
-									to="/studio/$projectId/atmospheres/$atmosphereUid/detail"
-									params={{
-										projectId: project.projectId,
-										atmosphereUid: atmosphere.uid,
-									}}
-									className="ak-list-row ak-list-row-interactive flex w-full justify-start gap-4 p-4 text-left"
-								>
-									<CloudSun className="size-6 shrink-0 text-accent" />
-									<span className="grid min-w-0 flex-1 gap-1">
-										<span className="truncate font-semibold">
-											{atmosphere.title}
-										</span>
-										<span className="flex items-center gap-1.5 text-sm font-normal text-muted">
-											<span>
-												{match(atmosphere.lighting.phases.length)
-													.with(0, () => "Off")
-													.with(1, () => "All day")
-													.otherwise((count) => `${count} phases`)}
-											</span>
-											<span>·</span>
-											<span>
-												{`${usages.get(atmosphere.uid)?.length ?? 0} references`}
-											</span>
-										</span>
-									</span>
-									<ArrowRight className="size-4 text-muted" />
-								</ButtonLink>
-							</li>
-						))}
-					</ul>
-				)}
+				))}
 			</div>
-		</StudioSectionPage>
+		</StudioCatalogPage>
 	);
 });

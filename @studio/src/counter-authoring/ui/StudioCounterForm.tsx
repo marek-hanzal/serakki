@@ -33,8 +33,7 @@ export const StudioCounterForm = createClientOnlyFn(
 				secondaryNavigation={
 					<StudioCounterSections
 						counterUid={controller.counterUid}
-						editing
-						isNew={controller.isNew}
+						page={controller.isNew ? "new" : "form"}
 						disabled={controller.pending || controller.missing}
 					/>
 				}

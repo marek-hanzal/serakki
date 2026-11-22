@@ -1,107 +1,55 @@
-import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ArrowRight, ListMusic, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ListMusic } from "lucide-react";
+import { useMemo } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { StudioCatalogPage } from "~studio/authoring-shell/ui/StudioCatalogPage";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
+import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
-import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
-import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
-import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
-import { SearchInput } from "~/primitive/ui/SearchInput";
-import { Status } from "~/primitive/ui/Status";
-import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
+import { useStudioCatalogSearch } from "~studio/authoring-shell/ui/useStudioCatalogSearch";
 
 /** Projects the project's playlists and optional default selection. */
 export const StudioPlaylists = createClientOnlyFn(() => {
 	const project = useStudioProject();
-	const [query, setQueryFn] = useState("");
 	const all = useMemo(
 		() =>
-			Object.entries(project.config.music?.playlists ?? {})
-				.map(
-					([uid, playlist]) =>
-						[
-							Number(uid),
-							playlist,
-						] as const,
-				)
-				.sort(
-					([leftUid, left], [rightUid, right]) =>
-						left.title.localeCompare(right.title, undefined, {
-							sensitivity: "base",
-						}) || leftUid - rightUid,
-				),
+			Object.entries(project.config.music?.playlists ?? {}).map(([uid, playlist]) => ({
+				...playlist,
+				uid: Number(uid),
+			})),
 		[
 			project.config.music?.playlists,
 		],
 	);
-	const search = useDebouncedSearchQuery(query);
-	const searchFn = useMemo(
-		() =>
-			createFuzzySearchFn({
-				candidates: all.map(([uid, playlist]) => ({
-					value: [
-						uid,
-						playlist,
-					] as const,
-					terms: [
-						playlist.title,
-					],
-					identityTerms: [
-						uid,
-					],
-				})),
-			}),
-		[
-			all,
-		],
-	);
-	const playlists = useMemo(
-		() => searchFn(search),
-		[
-			searchFn,
-			search,
-		],
-	);
-	const createButton = (
-		<PrimaryButtonLink
-			data-action="create playlist"
-			to="/studio/$projectId/playlists/new"
-			params={{
-				projectId: project.projectId,
-			}}
-			className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-		>
-			<Plus className="size-4" />
-			New playlist
-		</PrimaryButtonLink>
-	);
+	const search = useStudioCatalogSearch(all);
 	return (
-		<StudioSectionPage
-			header={
-				<header className="flex min-w-0 items-center gap-2">
-					<StudioHistoryBackButton
-						to="/studio/$projectId/audio/$audioType"
-						params={{
-							projectId: project.projectId,
-							audioType: "music",
-						}}
-					/>
-					<SearchInput
-						value={query}
-						onValueChangeFn={setQueryFn}
-						containerClassName="min-w-64 flex-1"
-						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
-						data-ui="StudioPlaylistSearch"
-						placeholder={`Search playlists… (${all.length})`}
-					/>
-					{createButton}
-				</header>
+		<StudioCatalogPage
+			dataUi="StudioPlaylists"
+			title="Playlists"
+			entity="playlist"
+			icon={ListMusic}
+			count={all.length}
+			matchCount={search.matches.length}
+			search={search}
+			emptyDescription="Create a playlist and choose songs from your track library."
+			back={
+				<StudioHistoryBackButton
+					to="/studio/$projectId/audio/$audioType"
+					params={{
+						projectId: project.projectId,
+						audioType: "music",
+					}}
+				/>
 			}
+			create={{
+				"data-action": "create playlist",
+				to: "/studio/$projectId/playlists/new",
+				params: {
+					projectId: project.projectId,
+				},
+			}}
 			secondaryNavigation={
 				<StudioSectionBar
 					help={
@@ -116,64 +64,30 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 							}
 						/>
 					}
-				>
-					<StudioSectionTitle section="Playlists" />
-				</StudioSectionBar>
+				/>
 			}
 		>
 			<div
-				data-ui="StudioPlaylists"
-				className="grid w-full min-w-0 gap-3"
+				className="ak-list grid"
+				data-ui="StudioPlaylistList"
 			>
-				{playlists.length === 0 ? (
-					<Status
-						icon={ListMusic}
-						size="large"
-						variant="flat"
-						title={all.length === 0 ? "No playlists yet" : "No matching playlists"}
-						description={
-							all.length === 0
-								? "Create a playlist and choose songs from your track library."
-								: "Try a different search."
-						}
-						action={all.length === 0 ? createButton : undefined}
+				{search.matches.map((playlist) => (
+					<StudioReferenceRow
+						key={playlist.uid}
+						title={playlist.title}
+						detail={`${playlist.tracks.length} Tracks${project.config.music?.defaultPlaylistUid === playlist.uid ? " · Default on start" : ""}`}
+						leading={<ListMusic className="size-6 shrink-0 text-accent" />}
+						link={{
+							"data-action": `open playlist ${playlist.uid}`,
+							to: "/studio/$projectId/playlists/$playlistUid/detail",
+							params: {
+								projectId: project.projectId,
+								playlistUid: playlist.uid,
+							},
+						}}
 					/>
-				) : (
-					<ul
-						className="ak-list grid gap-2"
-						data-ui="StudioPlaylistList"
-					>
-						{playlists.map(([uid, playlist]) => (
-							<li
-								key={uid}
-								className="ak-list-row ak-list-row-interactive relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 p-4"
-							>
-								<ListMusic className="size-6 text-accent" />
-								<div className="grid min-w-0 gap-1">
-									<ButtonLink
-										data-action={`open playlist ${uid}`}
-										to="/studio/$projectId/playlists/$playlistUid/detail"
-										params={{
-											projectId: project.projectId,
-											playlistUid: uid,
-										}}
-										className="min-h-0 w-fit max-w-full justify-start border-0 bg-transparent p-0 text-left shadow-none before:absolute before:inset-0 before:content-[''] hover:bg-transparent"
-									>
-										<span className="truncate">{playlist.title}</span>
-									</ButtonLink>
-									<p className="text-sm text-muted">
-										{playlist.tracks.length} Tracks
-										{project.config.music?.defaultPlaylistUid === uid
-											? " · Default on start"
-											: ""}
-									</p>
-								</div>
-								<ArrowRight className="size-4 text-muted" />
-							</li>
-						))}
-					</ul>
-				)}
+				))}
 			</div>
-		</StudioSectionPage>
+		</StudioCatalogPage>
 	);
 });

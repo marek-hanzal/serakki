@@ -14,7 +14,7 @@ import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioSh
 import { StudioCounterSections } from "~studio/counter-authoring/ui/StudioCounterSections";
 import { useStudioCounterFormController } from "~studio/counter-authoring/ui/useStudioCounterFormController";
 import { readCounterReferencesFn } from "~studio/counter-authoring/fn/readCounterReferencesFn";
-import { StudioCounterReferences } from "~studio/counter-authoring/ui/StudioCounterReferences";
+import { DiagnosticLocationRow } from "~studio/game-config-diagnostic/ui/DiagnosticLocationRow";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 
 export const StudioCounterDelete = ({
@@ -73,6 +73,7 @@ export const StudioCounterDelete = ({
 			secondaryNavigation={
 				<StudioCounterSections
 					counterUid={counter.uid}
+					page="delete"
 					disabled={controller.pending || controller.missing}
 				/>
 			}
@@ -91,7 +92,15 @@ export const StudioCounterDelete = ({
 					onConfirmFn: () => void controller.deleteFn(),
 				}}
 			>
-				{blockedCount === 0 ? undefined : <StudioCounterReferences references={references} />}
+				{blockedCount === 0
+					? undefined
+					: references.map((reference) => (
+							<DiagnosticLocationRow
+								dataUi="CounterDeleteBlocker"
+								diagnostic={reference}
+								key={reference.path.join(".")}
+							/>
+						))}
 			</StudioDeleteSection>
 		</StudioSectionPage>
 	);

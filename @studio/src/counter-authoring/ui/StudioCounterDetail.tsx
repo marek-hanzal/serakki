@@ -9,7 +9,7 @@ import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioSh
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { StudioCounterSections } from "~studio/counter-authoring/ui/StudioCounterSections";
 import { readCounterReferencesFn } from "~studio/counter-authoring/fn/readCounterReferencesFn";
-import { StudioCounterReferences } from "~studio/counter-authoring/ui/StudioCounterReferences";
+import { DiagnosticLocationRow } from "~studio/game-config-diagnostic/ui/DiagnosticLocationRow";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 
@@ -59,7 +59,12 @@ export const StudioCounterDetail = ({
 					}
 				/>
 			}
-			secondaryNavigation={<StudioCounterSections counterUid={counter.uid} />}
+			secondaryNavigation={
+				<StudioCounterSections
+					counterUid={counter.uid}
+					page="detail"
+				/>
+			}
 		>
 			<div
 				className="grid gap-4"
@@ -70,7 +75,13 @@ export const StudioCounterDetail = ({
 					<p className="text-sm text-muted">No authored references.</p>
 				) : (
 					<div className="ak-list grid">
-						<StudioCounterReferences references={references} />
+						{references.map((reference) => (
+							<DiagnosticLocationRow
+								dataUi="CounterReference"
+								diagnostic={reference}
+								key={reference.path.join(".")}
+							/>
+						))}
 					</div>
 				)}
 			</div>

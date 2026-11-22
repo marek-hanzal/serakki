@@ -56,7 +56,12 @@ export const StudioGroupDetail = ({ group }: { readonly group: z.infer<typeof Gr
 					}
 				/>
 			}
-			secondaryNavigation={<StudioGroupSections groupUid={group.uid} />}
+			secondaryNavigation={
+				<StudioGroupSections
+					groupUid={group.uid}
+					page="detail"
+				/>
+			}
 		>
 			<div
 				className="grid gap-4"

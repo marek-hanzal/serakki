@@ -7,7 +7,7 @@ import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 const rowClassName =
 	"ak-list-row flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left";
 
-/** Lays out the owner and exact use in a navigable or informational Studio reference row. */
+/** Lays out one navigable or informational Studio list row: an owner or catalogue entry and its exact use or summary. */
 export const StudioReferenceRow = <
 	TRouter extends AnyRouter = RegisteredRouter,
 	const TFrom extends string = string,

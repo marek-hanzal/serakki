@@ -1,11 +1,8 @@
-// long-file: 276 lines; one Material catalogue: search, usage filter and the virtual card grid share the catalogue's preview renderer and usage counts.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { readMaterialUsagesFn } from "~studio/artwork-material/fn/readMaterialUsagesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { BadgeCheck, ImageOff, Layers3, LoaderCircle, Plus, SearchX } from "lucide-react";
+import { BadgeCheck, ImageOff, Layers3, LoaderCircle } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";
-import { match } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { MaterialHelp } from "~studio/material-authoring/ui/MaterialHelp";
 import { useMaterialCatalogPreviewController } from "~studio/material-authoring/ui/useMaterialCatalogPreviewController";
@@ -13,17 +10,13 @@ import { useMaterialThumbnailController } from "~studio/material-authoring/ui/us
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
-import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
+import { StudioCatalogPage } from "~studio/authoring-shell/ui/StudioCatalogPage";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { StudioVirtualCollection } from "~studio/studio-control/ui/StudioVirtualCollection";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
-import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
-import { SearchInput } from "~/primitive/ui/SearchInput";
-import { Status } from "~/primitive/ui/Status";
-import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
+import { useStudioCatalogSearch } from "~studio/authoring-shell/ui/useStudioCatalogSearch";
 
 const materialFilters = [
 	{
@@ -132,9 +125,7 @@ const MaterialGrid = memo(
 export const StudioMaterials = createClientOnlyFn(() => {
 	const project = useStudioProject();
 	const preview = useMaterialCatalogPreviewController();
-	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const search = useDebouncedSearchQuery(query).trim();
 	const itemCounts = useMemo(() => {
 		const counts = new Map<IdSchema.Type, number>();
 		for (const { materialUid: uid } of readMaterialUsagesFn(project.config)) {
@@ -144,96 +135,51 @@ export const StudioMaterials = createClientOnlyFn(() => {
 	}, [
 		project.config,
 	]);
-	const searchFn = useMemo(
-		() =>
-			createFuzzySearchFn({
-				candidates: project.config.materials.map((material) => ({
-					value: material,
-					terms: [
-						material.title,
-					],
-					identityTerms: [
-						material.uid,
-					],
-				})),
-			}),
-		[
-			project.config.materials,
-		],
-	);
+	const search = useStudioCatalogSearch(project.config.materials);
 	const materials = useMemo(
-		() => searchFn(search).filter(({ uid }) => filter === "all" || !itemCounts.has(uid)),
+		() => search.matches.filter(({ uid }) => filter === "all" || !itemCounts.has(uid)),
 		[
-			searchFn,
-			search,
+			search.matches,
 			filter,
 			itemCounts,
 		],
 	);
-	const emptyStatus = match({
-		total: project.config.materials.length,
-		filter,
-		search,
-	})
-		.with(
-			{
-				total: 0,
-			},
-			() => ({
-				icon: Layers3,
-				title: "No materials yet",
-				description: "Create a material, then assign it to an Item.",
-			}),
-		)
-		.with(
-			{
-				filter: "unused",
-				search: "",
-			},
-			() => ({
-				icon: BadgeCheck,
-				title: "No unused materials",
-				description: "Every material is assigned to an Item or Atmosphere background.",
-			}),
-		)
-		.otherwise(() => ({
-			icon: SearchX,
-			title: "No matching materials",
-			description: "Try another search or change the active filter.",
-		}));
 	return (
-		<StudioSectionPage
-			fillContent={materials.length === 0}
-			scrollRestorationId="studio-materials-list"
-			header={
-				<header className="flex min-w-0 items-center gap-2">
-					<StudioHistoryBackButton
-						to="/studio/$projectId/items/list"
-						params={{
-							projectId: project.projectId,
-						}}
-					/>
-					<SearchInput
-						value={query}
-						onValueChangeFn={setQueryFn}
-						containerClassName="min-w-64 flex-1"
-						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
-						placeholder={`Search materials... (${project.config.materials.length})`}
-						data-ui="MaterialSearch"
-					/>
-					<PrimaryButtonLink
-						data-action="create material"
-						to="/studio/$projectId/materials/new"
-						params={{
-							projectId: project.projectId,
-						}}
-						className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-					>
-						<Plus className="size-4" />
-						New material
-					</PrimaryButtonLink>
-				</header>
+		<StudioCatalogPage
+			dataUi="StudioMaterials"
+			title="Materials"
+			entity="material"
+			icon={Layers3}
+			count={project.config.materials.length}
+			matchCount={materials.length}
+			search={search}
+			emptyDescription="Create a material, then assign it to an Item."
+			filterEmpty={
+				filter === "all"
+					? undefined
+					: {
+							icon: BadgeCheck,
+							title: "No unused materials",
+							description:
+								"Every material is assigned to an Item or Atmosphere background.",
+						}
 			}
+			scrollRestorationId="studio-materials-list"
+			back={
+				<StudioHistoryBackButton
+					to="/studio/$projectId/items/list"
+					params={{
+						projectId: project.projectId,
+					}}
+				/>
+			}
+			create={{
+				"data-action": "create material",
+				to: "/studio/$projectId/materials/new",
+				params: {
+					projectId: project.projectId,
+				},
+			}}
 			secondaryNavigation={
 				<StudioSectionBar help={<StudioPageHelp {...MaterialHelp} />}>
 					<StudioSectionShortcutNavigation
@@ -246,31 +192,15 @@ export const StudioMaterials = createClientOnlyFn(() => {
 			}
 		>
 			<div
-				className="flex flex-1 flex-col gap-4"
-				data-ui="StudioMaterials"
-			>
-				<FormSectionDivider title="Materials" />
-				<div
-					ref={preview.hostRef}
-					className="pointer-events-none invisible fixed left-0 top-0 size-66"
-					data-ui="StudioMaterialRenderer"
-				/>
-				{materials.length === 0 ? (
-					<Status
-						icon={emptyStatus.icon}
-						size="large"
-						variant="flat"
-						title={emptyStatus.title}
-						description={emptyStatus.description}
-					/>
-				) : (
-					<MaterialGrid
-						materials={materials}
-						rendererState={preview.state}
-						itemCounts={itemCounts}
-					/>
-				)}
-			</div>
-		</StudioSectionPage>
+				ref={preview.hostRef}
+				className="pointer-events-none invisible fixed left-0 top-0 size-66"
+				data-ui="StudioMaterialRenderer"
+			/>
+			<MaterialGrid
+				materials={materials}
+				rendererState={preview.state}
+				itemCounts={itemCounts}
+			/>
+		</StudioCatalogPage>
 	);
 });
