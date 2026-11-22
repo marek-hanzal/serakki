@@ -1,4 +1,4 @@
-// long-file: 534 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
+// long-file: 529 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
 #include "board-location/schema/location.hpp"
@@ -121,8 +121,6 @@ class World {
     [[nodiscard]] const Config &config() const noexcept { return cfg_; }
     [[nodiscard]] const WorldHeader &header() const noexcept { return hdr_; }
     [[nodiscard]] Clock time() const noexcept { return hdr_.time; }
-    [[nodiscard]] bool cheats_ever_enabled() const noexcept { return hdr_.cheats_ever_enabled; }
-    [[nodiscard]] bool speed_up() const noexcept { return hdr_.speed_up; }
     [[nodiscard]] serakki::identity::Identity current_space() const noexcept { return hdr_.current_space; }
     [[nodiscard]] serakki::identity::Identity previous_space() const noexcept { return hdr_.previous_space; }
     [[nodiscard]] serakki::uid::Uid playlist_uid() const noexcept { return hdr_.playlist_uid; }
@@ -131,7 +129,6 @@ class World {
     // --- Header & Step-Phase Writers ---
 
     void set_time(Clock t);
-    void set_cheats(bool ever_enabled, bool speed_up);
     void set_current_space(serakki::identity::Identity space);
     void set_previous_space(serakki::identity::Identity space);
     void set_playlist(serakki::uid::Uid uid);

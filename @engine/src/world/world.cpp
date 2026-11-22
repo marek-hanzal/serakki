@@ -1,4 +1,4 @@
-// long-file: 748 lines; the World journal restores canonical values, defers wheel horizon rebucketing, and maintains spatial queries.
+// long-file: 660 lines; the World journal restores canonical values, defers wheel horizon rebucketing, and maintains spatial queries.
 #include "world/world.hpp"
 
 #include "error/failure.hpp"
@@ -184,14 +184,6 @@ void World::set_time(Clock t) {
     if (hdr_.time == t) return;
     log_header();
     hdr_.time = t;
-    dirty_ = true;
-}
-
-void World::set_cheats(bool ever_enabled, bool speed_up) {
-    if (hdr_.cheats_ever_enabled == ever_enabled && hdr_.speed_up == speed_up) return;
-    log_header();
-    hdr_.cheats_ever_enabled = ever_enabled;
-    hdr_.speed_up = speed_up;
     dirty_ = true;
 }
 

@@ -27,7 +27,6 @@ it.effect(
 			const input = binding.encodeFn({
 				config: readCoreGameConfigFn(prepareGameConfigFn(createJobTestConfig())),
 				preferences: {
-					cheats: false,
 					simpleMode: false,
 				},
 				initial: {
@@ -96,9 +95,9 @@ it.effect(
 
 			const reply = engine.command(
 				binding.encodeFn({
-					op: Skb3.Command["cheat.setSpeedUp"],
+					op: Skb3.Command["world.setTime"],
 					payload: {
-						enabled: true,
+						timeOfDayMs: 1_000,
 					},
 				}),
 			);
@@ -106,9 +105,7 @@ it.effect(
 			const updated = saveFn(engine, binding.encodeFn);
 			expect(binding.decodeFn(updated)).toMatchObject({
 				state: {
-					cheats: {
-						speedUpGameplay: true,
-					},
+					timeOfDayMs: 1_000,
 				},
 			});
 			const updatedCopy = updated.slice();

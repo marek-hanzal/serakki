@@ -40,11 +40,9 @@ const createWorkerGameFx = Effect.fnUntraced(function* () {
 			},
 			preferences: {
 				simpleMode: false,
-				cheats: false,
 			},
 			simulation: {
 				mode: "automatic",
-				speedUpMultiplier: 1,
 			},
 			persistence: {
 				kind: "none",

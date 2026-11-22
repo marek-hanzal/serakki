@@ -54,10 +54,6 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 				4,
 			],
 			state: StateSchema.parse({
-				cheats: {
-					everEnabled: false,
-					speedUpGameplay: false,
-				},
 				timeOfDayMs: 43_200_000,
 				currentSpace: homeId,
 				spaces: [
@@ -202,14 +198,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		expect(restoreFx).not.toHaveBeenCalled();
 		expect(current).toEqual(saved);
 		await resource.game.requestFn({
-			op: "session.preferences",
-			payload: {
-				simpleMode: false,
-				cheats: true,
-			},
-		});
-		await resource.game.requestFn({
-			op: "cheat.spawnItem",
+			op: "item.spawn",
 			payload: {
 				itemUid: U.forge,
 			},

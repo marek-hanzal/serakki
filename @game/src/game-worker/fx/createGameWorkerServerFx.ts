@@ -1,4 +1,4 @@
-// long-file: 1093 lines; one process-session server: request admission, queue, cancellation, open/close, freeze and host-write settlement share the single mutable session state, request map and owner scope.
+// long-file: 1074 lines; one process-session server: request admission, queue, cancellation, open/close, freeze and host-write settlement share the single mutable session state, request map and owner scope.
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope, Semaphore } from "effect";
@@ -9,6 +9,7 @@ import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchem
 import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
 import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
+import { isGameWorkerControlFn } from "~/game-worker/fn/isGameWorkerControlFn";
 import { createGameWorkerPublicationFx } from "~/game-worker/fx/createGameWorkerPublicationFx";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
@@ -43,20 +44,6 @@ const requestHeaderSchema = z.object({
 	sessionId: OpaqueIdSchema,
 	requestId: NonNegativeIntegerSchema,
 });
-const controlFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
-	match(op)
-		.with(
-			"session.open",
-			"session.activate",
-			"session.close",
-			"session.fail",
-			"request.cancel",
-			"playback.set",
-			"view.set",
-			"interaction.cancel",
-			() => true,
-		)
-		.otherwise(() => false);
 const queryFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 	match(op)
 		.with(
@@ -122,7 +109,7 @@ const readLifecycleAdmissionFn = (
 	match(lifecycle)
 		.with("active", () => null)
 		.with("prepared", () =>
-			controlFn(op) || queryFn(op) || op === "session.preferences"
+			isGameWorkerControlFn(op) || queryFn(op) || op === "session.preferences"
 				? null
 				: {
 						code: "not-active" as const,
@@ -170,10 +157,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	const playbackGate = yield* Semaphore.make(1);
 	let sessionId: string | null = null;
 	let execution: GameWorkerExecution | null = null;
-	let opened: Pick<
-		GameWorkerProtocolSchema.Open,
-		"preferences" | "simulation" | "persistence"
-	> | null = null;
+	let opened: Pick<GameWorkerProtocolSchema.Open, "persistence"> | null = null;
 	let openReady = false;
 	let opening: PendingRequest | null = null;
 	let publication: createGameWorkerPublicationFx.Output | null = null;
@@ -184,6 +168,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	let playbackRevision = 0;
 	let mode: "automatic" | "manual" = "automatic";
 	let paused = true;
+	let speedMultiplier = 1;
 	let lastCheckpointChangeSequence = 0;
 	let lastCurrentReceipt: GameWorkerProtocolSchema.SaveReceipt | null = null;
 	let hostRequestId = 0;
@@ -209,9 +194,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 		manual: mode === "manual",
 		ephemeral: opened?.persistence.kind === "none",
 	});
-	const readControlFn = (
-		facts = execution?.readSnapshotFn().session,
-	): GameWorkerProtocolSchema.Control => ({
+	const readControlFn = (): GameWorkerProtocolSchema.Control => ({
 		statusRevision,
 		lifecycle,
 		playback: {
@@ -219,10 +202,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			mode,
 			paused,
 			running: lifecycle === "active" && mode === "automatic" && !paused,
-			speedMultiplier:
-				opened?.preferences.cheats && facts?.cheats.speedUpGameplay
-					? Math.max(1, opened?.simulation.speedUpMultiplier ?? 1)
-					: 1,
+			speedMultiplier,
 		},
 		persistence: {
 			enabled: activated && opened?.persistence.kind === "host",
@@ -237,12 +217,8 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	const readSessionFn = (
 		facts: GameWorkerExecution.SessionFacts,
 	): GameWorkerProtocolSchema.Session => ({
-		...readControlFn(facts),
+		...readControlFn(),
 		...facts,
-		cheats: {
-			...facts.cheats,
-			enabled: opened?.preferences.cheats ?? false,
-		},
 	});
 	const postFn = (message: GameWorkerProtocolSchema.Type) => {
 		if (!transportAvailable) return;
@@ -532,8 +508,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	const openFx = (payload: GameWorkerProtocolSchema.Open) =>
 		Effect.gen(function* () {
 			opened = {
-				preferences: payload.preferences,
-				simulation: payload.simulation,
 				persistence: payload.persistence,
 			};
 			mode = payload.simulation.mode;
@@ -547,7 +521,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				writeSaveFx: writeHostFx,
 			}).pipe(Scope.provide(ownerScope));
 			execution = created;
-			let previousSpeedUp = created.readSnapshotFn().session.cheats.speedUpGameplay;
 			publication = yield* createGameWorkerPublicationFx({
 				execution: created,
 				readSessionFn,
@@ -565,12 +538,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 								.with("presentation", () => "presentation-failed" as const)
 								.otherwise(() => "invalid-runtime" as const),
 						);
-					if (
-						before !== readControlFn().persistence.dirty ||
-						previousSpeedUp !== snapshot.session.cheats.speedUpGameplay
-					)
-						statusFn();
-					previousSpeedUp = snapshot.session.cheats.speedUpGameplay;
+					if (before !== readControlFn().persistence.dirty) statusFn();
 				},
 				postFrameFn: (frame) => {
 					if (sessionId !== null)
@@ -632,16 +600,8 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 							const result = yield* execution.executeFx(
 								operation,
 								contextFn(),
-								() => {
-									if (!protectFn() || opened === null) return false;
-									opened = {
-										...opened,
-										preferences: operation.payload,
-									};
-									return true;
-								},
+								protectFn,
 							);
-							statusFn();
 							publication?.dirtyFn();
 							return result;
 						}),
@@ -753,6 +713,27 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 										yield* execution.setPlaybackFx(paused);
 									statusFn();
 								}
+								return {
+									op,
+									value: readControlFn().playback,
+								};
+							}),
+						),
+				)
+				.with(
+					{
+						op: "playback.setSpeed",
+					},
+					({ op, payload }) =>
+						playbackGate.withPermits(1)(
+							Effect.gen(function* () {
+								speedMultiplier = payload.speedMultiplier;
+								if (
+									execution !== null &&
+									execution.readSnapshotFn().fatal === null
+								)
+									yield* execution.setSpeedFx(speedMultiplier);
+								statusFn();
 								return {
 									op,
 									value: readControlFn().playback,
@@ -1025,7 +1006,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						rejectFn(message, admissionError);
 						return;
 					}
-					const ordinary = !controlFn(op);
+					const ordinary = !isGameWorkerControlFn(op);
 					if (ordinary && ordinaryCount >= GameWorkerLimits.maxPendingRequests) {
 						rejectFn(message, {
 							code: "too-many-requests",

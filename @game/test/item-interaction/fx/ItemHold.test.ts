@@ -1,4 +1,4 @@
-// long-file: 507 lines; one player-hold owner: held work, obstacles, Space and ancestor lifetime, readiness witnesses and save exclusion share its fixture.
+// long-file: 515 lines; one player-hold owner: held work, obstacles, Space and ancestor lifetime, readiness witnesses and save exclusion share its fixture.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -466,6 +466,14 @@ describe("player Item hold", () => {
 					}),
 				);
 				const childHold = fixture.holdFn(child);
+				fixture.resultFn(
+					fixture.commandFn({
+						op: "studio.showSpace",
+						payload: {
+							space: ancestor.location.space,
+						},
+					}),
+				);
 				fixture.resultFn(fixture.removeFn(ancestor.id));
 				fixture.resultFn(
 					fixture.commandFn({

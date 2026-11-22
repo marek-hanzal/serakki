@@ -106,7 +106,7 @@ describe("C++ SKB3 numeric wire errors", () => {
 	it("rejects unknown IDs and malformed C++ error payloads", () => {
 		expect(EngineErrorSchema.safeParse({ code: 0x00050005 + 0.5 }).success).toBe(false);
 		for (const error of [
-			{ code: 0x00050014 },
+			{ code: 0x00050015 },
 			{ code: 0x100010001 },
 			{ code: -1 },
 			{ code: "ConditionEvaluationError" },

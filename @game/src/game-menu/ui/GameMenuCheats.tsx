@@ -11,7 +11,7 @@ import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSem
 
 const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** Borrows the paused exact Game for its save-scoped Speed up option; closing the card never leaves its Board. */
+/** Borrows the paused exact Game for its temporary Speed up; closing the card never leaves its Board. */
 export const GameMenuCheats = ({
 	game,
 	onCloseFn,
@@ -40,21 +40,20 @@ export const GameMenuCheats = ({
 						<h1 className="text-xl font-semibold">{translate("Cheats")}</h1>
 						<p className="text-sm leading-6 text-muted">
 							{translate(
-								"Speed up belongs to this saved game. Enable cheats in Settings to use it.",
+								"Speed up lasts until you leave this game.",
 							)}
 						</p>
 					</header>
 
 					<div className="ak-list grid gap-2">
 						<label
-							className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3 data-[ui-enabled=false]:cursor-default data-[ui-enabled=false]:opacity-60 data-[ui-pending=true]:cursor-progress"
+							className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3 data-[ui-pending=true]:cursor-progress"
 							{...readDataUiFn({
 								dataUi: "CheatsSpeedUpGameplay",
 								state: {
-									enabled: model.enabled,
 									pending: model.blocked,
 									cursor: readControlCursorSemanticFn({
-										disabled: model.blocked || !model.enabled,
+										disabled: model.blocked,
 										intent: cursorIntent,
 									}),
 								},
@@ -74,7 +73,7 @@ export const GameMenuCheats = ({
 								type="checkbox"
 								checked={model.speedUpGameplay}
 								className="size-5 shrink-0 accent-accent"
-								disabled={model.blocked || !model.enabled}
+								disabled={model.blocked}
 								onChange={(event) =>
 									model.setSpeedUpGameplayFn(event.currentTarget.checked)
 								}
@@ -100,12 +99,6 @@ export const GameMenuCheats = ({
 						{match(model.status)
 							.with(
 								{
-									kind: "pending",
-								},
-								() => <p className="text-subtle">{translate("Saving…")}</p>,
-							)
-							.with(
-								{
 									kind: "error",
 								},
 								({ error }) => (
@@ -117,11 +110,8 @@ export const GameMenuCheats = ({
 							)
 							.with(
 								{
-									kind: "saved",
+									kind: "pending",
 								},
-								() => <p className="text-subtle">{translate("Saved.")}</p>,
-							)
-							.with(
 								{
 									kind: "idle",
 								},

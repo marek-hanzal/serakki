@@ -1,4 +1,4 @@
-// long-file: 679 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
+// long-file: 641 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
 #include "session/session.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -45,6 +45,7 @@ namespace neon {
 
 using serakki::item::record::DisappearRecord;
 using serakki::item::record::PlaceRecord;
+using serakki::item::record::SpawnRecord;
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
@@ -226,7 +227,6 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     case skb3::CommandOp::ui_item_activate:
     case skb3::CommandOp::ui_production_start:
     case skb3::CommandOp::ui_production_cancel_job:
-    case skb3::CommandOp::ui_cheat_remove_item:
     case skb3::CommandOp::ui_interaction_start:
     case skb3::CommandOp::ui_interaction_cancel:
     case skb3::CommandOp::ui_interaction_execute:
@@ -234,23 +234,13 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
 
     case skb3::CommandOp::session_preferences: {
         const bool simple = r.read_bool();
-        const bool cheats = r.read_bool();
         require_wire_complete(r);
         cand_simple_mode_ = simple;
-        cand_cheats_ = cheats;
-        if (cand_cheats_) world_.set_cheats(true, world_.speed_up());
         return std::monostate{};
     }
-    case skb3::CommandOp::cheat_set_speed_up: {
-        const bool enabled = r.read_bool();
-        require_wire_complete(r);
-        world_.set_cheats(world_.cheats_ever_enabled(), enabled);
-        return CheatsResult{world_.cheats_ever_enabled(), world_.speed_up()};
-    }
-    case skb3::CommandOp::cheat_set_world_time: {
+    case skb3::CommandOp::world_set_time: {
         const auto time_of_day_ms = r.safe_int(false);
         require_wire_complete(r);
-        if (!cheats_) throw Failure(WireErrorCode::cheat_mode_disabled, "World time requires Cheat mode.");
         const auto t = Clock::admit_integer(time_of_day_ms);
         if (!t) throw Failure(WireErrorCode::invalid_runtime, "World time out of range.");
         world_.set_time(*t);
@@ -285,7 +275,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         world_.set_current_space(world_.space(home).id);
         return std::monostate{};
     }
-    case skb3::CommandOp::cheat_spawn_item: {
+    case skb3::CommandOp::item_spawn: {
         const Uid uid = r.uid();
         std::optional<BoardLocation> supplied;
         if (r.read_bool()) supplied = r.read_loc();
@@ -295,10 +285,9 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             throw Failure(
                 WireErrorCode::item_not_found,
                 {{FailureField::item_uid, uid}},
-                "Cheat Item definition is missing."
+                "Item definition is missing."
             );
         }
-        if (!cheats_) throw Failure(WireErrorCode::cheat_mode_disabled, "Cheats are disabled.");
         const Identity sp_id = supplied ? supplied->space : world_.current_space();
         const Slot sp_slot = world_.find_space(sp_id);
         if (sp_slot == kNoSlot) {
@@ -313,7 +302,9 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         );
         if (!cells) throw outcome_refusal_to_failure(cells.error());
         const Position pt = (*cells)[0];
-        return world_.spawn_item(def_idx, sp_slot, pt.x, pt.y);
+        const Slot spawned = world_.spawn_item(def_idx, sp_slot, pt.x, pt.y);
+        records_.append(SpawnRecord{world_.item_id(spawned), uid, 0, {pt, sp_id}});
+        return spawned;
     }
     case skb3::CommandOp::interaction_hold: {
         const Identity item = r.safe_int(true);
@@ -334,20 +325,18 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         }
         return std::monostate{};
     }
-    case skb3::CommandOp::cheat_remove_item: {
+    case skb3::CommandOp::item_remove: {
         const OriginKind origin = read_origin(r);
         const ItemRef ref = read_item_ref(r);
         require_wire_complete(r);
-        check_non_ui_origin(origin);
-        if ((origin == OriginKind::tool) != ref.exact)
+        if ((origin != OriginKind::tool && origin != OriginKind::board_ui) || (origin == OriginKind::tool) != ref.exact)
             bad_msg("Removal reference does not match origin.");
-        if (!cheats_) throw Failure(WireErrorCode::cheat_mode_disabled, "Cheats are disabled.");
         const Slot s = resolve_item_ref(world_, ref);
-        if (!ref.exact && ref.loc.space != world_.current_space()) {
+        if (const Identity space = world_.item_loc(s).space; space != world_.current_space()) {
             throw Failure(
-                WireErrorCode::board_item_reference_conflict,
-                {{FailureField::item_id, ref.item}},
-                "Item is not in active Space."
+                WireErrorCode::item_outside_active_space,
+                {{FailureField::item_id, ref.item}, {FailureField::space, space}},
+                "Item is not in the active Space."
             );
         }
         return retire_item(s);
@@ -579,16 +568,6 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
             return true;
         }
         return start_line(owner, ridx, false);
-    }
-    case skb3::CommandOp::ui_cheat_remove_item: {
-        const OriginKind origin = read_origin(r);
-        const ItemRef ref = read_item_ref(r);
-        require_wire_complete(r);
-        check_ui_origin(origin);
-        if (origin == OriginKind::detail_ui || ((origin == OriginKind::tool) != ref.exact))
-            bad_msg("Removal reference does not match UI origin.");
-        if (!cheats_) throw Failure(WireErrorCode::cheat_mode_disabled, "Cheats are disabled.");
-        return retire_item(resolve_item_ref(world_, ref));
     }
     case skb3::CommandOp::ui_interaction_start: {
         const std::uint64_t id = r.safe_int(false);

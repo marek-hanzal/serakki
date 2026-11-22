@@ -75,10 +75,6 @@ export const createValidationConfigFn = (homeUid: number = U.start) =>
 export const loaded = createValidationConfigFn();
 
 export const createStateFn = (): z.infer<typeof StateSchema> => ({
-	cheats: {
-		everEnabled: false,
-		speedUpGameplay: false,
-	},
 	timeOfDayMs: 43_200_000,
 	currentSpace: space,
 	spaces: [

@@ -6,7 +6,6 @@ export interface ParityWorld {
 	readonly config: unknown;
 	readonly preferences: {
 		readonly simpleMode: boolean;
-		readonly cheats: boolean;
 	};
 	readonly initial:
 		| {

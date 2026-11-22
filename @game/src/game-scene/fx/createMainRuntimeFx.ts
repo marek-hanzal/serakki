@@ -1,4 +1,4 @@
-// long-file: 652 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
+// long-file: 656 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
 import { readBoardAtmosphereFn } from "~/game-scene/fn/readBoardAtmosphereFn";
 import { readGameSceneFrameFn } from "~/game-scene/fn/readGameSceneFrameFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
@@ -50,6 +50,8 @@ import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfac
 import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";
 
 interface CreateMainRuntimeProps {
+	/** UI policy deciding whether Delete or Backspace during a drag removes the dragged Item. */
+	readonly canRemoveItemsFn: () => boolean;
 	readonly dragThreshold: number;
 	readonly edgePan?: boolean;
 	readonly fitPadding?: number;
@@ -75,6 +77,7 @@ interface CreateMainRuntimeProps {
  * dependency order on both partial initialization failure and normal teardown.
  */
 export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
+	canRemoveItemsFn,
 	dragThreshold,
 	edgePan,
 	fitPadding,
@@ -367,6 +370,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const drag = yield* acquireOwnerFx(
 			createMainDragControllerFx({
 				application,
+				canRemoveItemsFn,
 				cursorGrab,
 				dragThreshold,
 				dropSubmission,

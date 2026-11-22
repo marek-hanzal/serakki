@@ -19,7 +19,7 @@ describe("C++ execution commit delivery", () => {
 				});
 				try {
 					yield* commandFx({
-						op: "cheat.spawnItem",
+						op: "item.spawn",
 						payload: {
 							itemUid: 2,
 						},
@@ -28,7 +28,7 @@ describe("C++ execution commit delivery", () => {
 						initial + 1,
 					]);
 					yield* commandFx({
-						op: "cheat.spawnItem",
+						op: "item.spawn",
 						payload: {
 							itemUid: 2,
 						},
@@ -60,7 +60,7 @@ describe("C++ execution commit delivery", () => {
 				try {
 					unsubscribe();
 					yield* commandFx({
-						op: "cheat.spawnItem",
+						op: "item.spawn",
 						payload: {
 							itemUid: 2,
 						},
@@ -95,7 +95,7 @@ describe("C++ execution commit delivery", () => {
 				});
 				try {
 					yield* commandFx({
-						op: "cheat.spawnItem",
+						op: "item.spawn",
 						payload: {
 							itemUid: 2,
 						},

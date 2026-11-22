@@ -8,6 +8,7 @@ import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameA
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
+import { GameplaySpeedUpMultiplier } from "~/simulation-time/constant/GameplaySpeedUpMultiplier";
 
 export namespace updateGameCheatsAtom {
 	export type Command =
@@ -30,9 +31,6 @@ export namespace updateGameCheatsAtom {
 		| {
 				readonly kind: "error";
 				readonly error: unknown;
-		  }
-		| {
-				readonly kind: "saved";
 		  };
 }
 
@@ -62,9 +60,9 @@ export const updateGameCheatsAtom = Effect.runSync(
 							requestGameWorkerFx({
 								game,
 								request: {
-									op: "cheat.setSpeedUp",
+									op: "playback.setSpeed",
 									payload: {
-										enabled,
+										speedMultiplier: enabled ? GameplaySpeedUpMultiplier : 1,
 									},
 								},
 							}).pipe(Effect.uninterruptible),
@@ -120,13 +118,9 @@ export const updateGameCheatsAtom = Effect.runSync(
 						error: failure.value,
 					};
 				}
-				return request.command.action === "control"
-					? {
-							kind: "idle",
-						}
-					: {
-							kind: "saved",
-						};
+				return {
+					kind: "idle",
+				};
 			},
 			(context, command: updateGameCheatsAtom.Command) => {
 				// Studio control commands do not require player Cheat availability; mutations do.

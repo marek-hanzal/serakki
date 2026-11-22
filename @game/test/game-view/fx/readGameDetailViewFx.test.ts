@@ -1,4 +1,4 @@
-// long-file: 410 lines; one native Detail projection owner; its fixture already lives in readGameDetailViewFx.test/.
+// long-file: 367 lines; one native Detail projection owner; its fixture already lives in readGameDetailViewFx.test/.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -325,7 +325,7 @@ it("follows replacements between publications and retains the exact terminal sub
 					itemId: replacement.id,
 				});
 				yield* fixture.commandFx({
-					op: "cheat.removeItem",
+					op: "item.remove",
 					payload: {
 						origin: {
 							kind: "tool",

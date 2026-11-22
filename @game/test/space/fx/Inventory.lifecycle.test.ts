@@ -41,7 +41,7 @@ it.effect("returns to the existing rebuilt home instead of surviving history aft
 		const saved = yield* fixture.saveFx;
 		const restored = yield* createInventoryExecutionFx(config, saved);
 		expect(yield* restored.saveFx).toEqual(saved);
-		const removed = yield* restored.removeFx(second.id);
+		const removed = yield* restored.discardFx(second.id);
 		expect(removed.currentSpace).toBe(1);
 		expect(removed.previousSpace).toBe(one.currentSpace);
 		expect(removed.spaces.find(({ id }) => id === 1)).toEqual({
@@ -93,7 +93,7 @@ it.effect(
 			expect(inner.items).toHaveLength(5);
 			expect(inner.spaces).toHaveLength(3);
 			expect(inner.previousSpace).toBe(outer.currentSpace);
-			const removed = yield* fixture.removeFx(first.id);
+			const removed = yield* fixture.discardFx(first.id);
 			expect(yield* fixture.navigationFx).toMatchObject({
 				reason: "destroyed",
 				destroyedSpaceUid: U.room,

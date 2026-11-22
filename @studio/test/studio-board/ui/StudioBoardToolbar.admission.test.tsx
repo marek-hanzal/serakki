@@ -85,7 +85,7 @@ it("rejects a captured Board mode through Exit and admits a fresh callback after
 	const readSpeedUpFn = () => {
 		const state = RendererRuntime.runSync(SubscriptionRef.get(owner.state));
 		if (state.type !== "ready") throw Error("Missing live Board.");
-		return state.resource.game.getStatusFn().cheats.speedUpGameplay;
+		return state.resource.game.getStatusFn().playback.speedMultiplier > 1;
 	};
 	const retainedFn = callbacks.modeFn;
 	const retainedTimeFn = callbacks.timeFn;

@@ -47,13 +47,13 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 			payload: {},
 		});
 		await fixture.requestFn({
-			op: "cheat.spawnItem",
+			op: "item.spawn",
 			payload: {
 				itemUid: U.modifier,
 			},
 		});
 		await fixture.requestFn({
-			op: "cheat.spawnItem",
+			op: "item.spawn",
 			payload: {
 				itemUid: U.water,
 			},

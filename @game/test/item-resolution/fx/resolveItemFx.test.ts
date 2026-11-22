@@ -14,7 +14,7 @@ it.effect("keeps a missing maximum Item UID as a coded admission refusal", () =>
 		});
 		const before = fixture.readCheckpointFn();
 		const reply = fixture.commandFn({
-			op: "cheat.spawnItem",
+			op: "item.spawn",
 			payload: {
 				itemUid,
 			},

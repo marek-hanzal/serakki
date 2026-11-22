@@ -1,3 +1,4 @@
+// long-file: 364 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
 #include "check.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
@@ -5,8 +6,10 @@
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
+#include "location/schema/location.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -39,7 +42,6 @@ static std::unique_ptr<Session> make_session(
     w.begin(skb3::MessageKind::construct);
     write_body(w, config);
     w.bool_val(false); // simpleMode
-    w.bool_val(false); // cheats
     if (checkpoint.empty()) {
         w.u8(0); // new
         for (std::uint32_t word = 1; word <= 4; ++word) w.varint(word);
@@ -112,11 +114,11 @@ static DecodedCheckpoint decode_checkpoint(const Skb3Writer &reply) {
     (void)r.safe_int(false); // seq
     (void)r.safe_int(false); // cursor
     for (int i = 0; i < 4; ++i) (void)r.safe_int(false); // random
-    const std::uint8_t flags = r.flags(0x3FU);
+    const std::uint8_t flags = r.flags(0x07U);
     (void)r.safe_int(false); // timeOfDayMs
     (void)r.safe_int(false); // currentSpace
-    if (flags & 8U) (void)r.safe_int(true);
-    if (flags & 16U) (void)r.uid();
+    if (flags & 1U) (void)r.safe_int(true);
+    if (flags & 2U) (void)r.uid();
     const std::size_t sp_n = r.count(4);
     for (std::size_t i = 0; i < sp_n; ++i) {
         (void)r.safe_int(true);
@@ -164,7 +166,7 @@ static DecodedCheckpoint decode_checkpoint(const Skb3Writer &reply) {
         const std::uint64_t rem = r.safe_int(false);
         out.jobs.push_back({jid, recipe, rem});
     }
-    if (flags & 32U) {
+    if (flags & 4U) {
         const std::size_t an = r.count(3);
         for (std::size_t i = 0; i < an; ++i) {
             (void)r.safe_int(true);
@@ -241,4 +243,122 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     NEON_CHECK(ir.read_bool() == true);
     NEON_CHECK(ir.read_bool() == false);
     ir.require_complete();
+}
+
+/** Positions a reader after the transaction header of a command reply, at its events. */
+static Skb3Reader read_command_reply(const Skb3Writer &reply, skb3::CommandOp op) {
+    Skb3Reader r(reply.bytes());
+    r.read_header(skb3::MessageKind::command);
+    NEON_CHECK(r.varint() == static_cast<std::uint64_t>(op));
+    (void)r.safe_int(false); // sequence
+    (void)r.safe_int(false); // identityCursor
+    return r;
+}
+
+static WireErrorCode command_failure(const Skb3Writer &reply, skb3::CommandOp op) {
+    Skb3Reader r = read_command_reply(reply, op);
+    NEON_CHECK(r.count(1) == 0);
+    NEON_CHECK(r.u8() == 1U);
+    (void)r.u8(); // failure kind
+    return static_cast<WireErrorCode>(r.varint());
+}
+
+static void write_location(Skb3Writer &w, Identity space, std::uint64_t x, std::uint64_t y) {
+    w.varint(space);
+    w.varint(x);
+    w.varint(y);
+}
+
+/**
+ * Item spawning publishes its creation like any other spawn, and Item removal
+ * accepts only Items of the active Space for every origin.
+ */
+void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config) {
+    constexpr Identity home = 1;
+    constexpr Identity other = 2;
+    constexpr Identity home_item = 3;
+    constexpr Identity other_item = 4;
+    Skb3Writer saved;
+    saved.varint(0); // sequence
+    saved.varint(other_item + 2); // identityCursor after both revisions
+    for (std::uint32_t word = 1; word <= 4; ++word) saved.varint(word);
+    saved.u8(0); // WorldState flags
+    saved.varint(43'200'000);
+    saved.varint(home);
+    saved.varint(2);
+    for (const auto [space, uid] : {std::pair{home, 10U}, std::pair{other, 11U}}) {
+        saved.varint(space);
+        saved.varint(0);
+        saved.varint(uid);
+        saved.varint(uid);
+    }
+    saved.varint(2);
+    for (const auto [item, space] : {std::pair{home_item, home}, std::pair{other_item, other}}) {
+        saved.varint(item);
+        saved.varint(item + 2); // revision
+        saved.u8(0);
+        saved.varint(2); // itemUid
+        write_location(saved, space, 0, 0);
+    }
+    saved.varint(0); // jobs
+    auto session = make_session(config, saved.bytes());
+
+    const auto spawned = command(*session, skb3::CommandOp::item_spawn, [](Skb3Writer &w) {
+        w.varint(2);
+        w.bool_val(false);
+    });
+    Skb3Reader sr = read_command_reply(spawned, skb3::CommandOp::item_spawn);
+    NEON_CHECK(sr.count(1) == 1);
+    NEON_CHECK(sr.u8() == 11U); // item:spawned
+    const Identity spawned_id = sr.safe_int(true);
+    NEON_CHECK(spawned_id > other_item + 2);
+    NEON_CHECK(sr.uid() == 2U);
+    NEON_CHECK(sr.safe_int(false) == 0U); // originItemId
+    const auto spawned_at = sr.read_loc();
+    NEON_CHECK(sr.u8() == 0U);
+    NEON_CHECK(sr.safe_int(true) == spawned_id);
+    const Identity spawned_revision = sr.safe_int(true);
+    NEON_CHECK(sr.flags(7U) == 0U);
+    NEON_CHECK(sr.uid() == 2U);
+    NEON_CHECK(sr.read_loc() == spawned_at);
+    sr.require_complete();
+    NEON_CHECK(spawned_at.space == home && spawned_at != (serakki::board::location::Location{{0, 0}, home}));
+
+    const auto remove_exact = [](Identity item, Identity revision) {
+        return [=](Skb3Writer &w) {
+            w.u8(0); // origin: tool
+            w.u8(1); // exact
+            w.varint(item);
+            w.varint(revision);
+        };
+    };
+    const auto remove_semantic = [](std::uint8_t origin, Identity item, Identity space) {
+        return [=](Skb3Writer &w) {
+            w.u8(origin);
+            if (origin == 2U) w.varint(0); // boardEpoch
+            w.u8(0); // semantic
+            w.varint(item);
+            w.varint(2);
+            write_location(w, space, 0, 0);
+        };
+    };
+    constexpr auto remove = skb3::CommandOp::item_remove;
+    NEON_CHECK(
+        command_failure(command(*session, remove, remove_exact(other_item, other_item + 2)), remove) ==
+        WireErrorCode::item_outside_active_space
+    );
+    NEON_CHECK(
+        command_failure(command(*session, remove, remove_semantic(2, other_item, other)), remove) ==
+        WireErrorCode::item_outside_active_space
+    );
+    NEON_CHECK(
+        command_failure(command(*session, remove, remove_semantic(1, home_item, home)), remove) ==
+        WireErrorCode::invalid_message
+    );
+    NEON_CHECK(decode_checkpoint(checkpoint(*session)).items.size() == 3);
+
+    (void)command(*session, remove, remove_semantic(2, home_item, home));
+    (void)command(*session, remove, remove_exact(spawned_id, spawned_revision));
+    const auto remaining = decode_checkpoint(checkpoint(*session));
+    NEON_CHECK(remaining.items.size() == 1 && remaining.items[0].id == other_item);
 }

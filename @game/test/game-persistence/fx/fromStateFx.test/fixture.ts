@@ -56,10 +56,6 @@ export const config = GameConfigSchema.parse({
 
 export const state = StateSchema.parse({
 	timeOfDayMs: 64_797_750,
-	cheats: {
-		everEnabled: false,
-		speedUpGameplay: false,
-	},
 	currentSpace: 1,
 	currentPlaylistUid: U.ambient,
 	spaces: [

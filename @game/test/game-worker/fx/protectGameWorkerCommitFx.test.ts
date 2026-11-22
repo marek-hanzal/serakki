@@ -14,9 +14,9 @@ it("finishes the admitted synchronous command when its caller aborts at the comm
 					Effect.runPromiseExit(
 						fixture.commandFx(
 							{
-								op: "cheat.setSpeedUp",
+								op: "world.setTime",
 								payload: {
-									enabled: true,
+									timeOfDayMs: 12_345,
 								},
 							},
 							() => {
@@ -34,7 +34,7 @@ it("finishes the admitted synchronous command when its caller aborts at the comm
 				expect(Exit.isSuccess(exit)).toBe(true);
 				expect(admissions).toBe(1);
 				const after = yield* fixture.saveFx;
-				expect(after.state.cheats.speedUpGameplay).toBe(true);
+				expect(after.state.timeOfDayMs).toBe(12_345);
 				expect(after.sequence).toBe(before.sequence + 1);
 				expect(after.identityCursor).toBe(before.identityCursor);
 				expect(after.random).toEqual(before.random);

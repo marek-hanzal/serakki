@@ -39,9 +39,6 @@ enum class WireErrorCode : std::uint32_t {
     counter_evaluation = 0x00020003,
     input_run_plan_invalid = 0x00020004,
 
-    cheats_disabled = 0x00030001,
-    cheat_mode_disabled = 0x00030002,
-
     unsupported_operation = 0x00040001,
 
     admission_rejected = 0x00050001,
@@ -63,6 +60,7 @@ enum class WireErrorCode : std::uint32_t {
     interaction_rule_not_found = 0x00050011,
     job_owner_busy = 0x00050012,
     drop_destination_unavailable = 0x00050013,
+    item_outside_active_space = 0x00050014,
 
     owner_unavailable = 0x00060001,
     item_not_found = 0x00060002,

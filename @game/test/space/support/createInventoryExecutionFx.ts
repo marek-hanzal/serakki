@@ -58,12 +58,14 @@ export const createInventoryExecutionFx = (
 				return yield* stateFx;
 			});
 		const enterFx = (ownerItemId: number) => completeLineFx(ownerItemId, U.enter);
+		/** Removes a Warehouse through its authored Discard Line, also while the player is inside its Room. */
+		const discardFx = (ownerItemId: number) => completeLineFx(ownerItemId, U.discard);
 		const removeFx = (itemId: number) =>
 			Effect.gen(function* () {
 				const item = (yield* stateFx).items.find(({ id }) => id === itemId);
 				if (item === undefined) throw new Error("Missing exact removal subject.");
 				yield* fixture.commandFx({
-					op: "cheat.removeItem",
+					op: "item.remove",
 					payload: {
 						origin: {
 							kind: "tool",
@@ -113,6 +115,7 @@ export const createInventoryExecutionFx = (
 			startFx,
 			completeLineFx,
 			enterFx,
+			discardFx,
 			removeFx,
 			interactFx,
 			navigationFx,

@@ -74,21 +74,13 @@ export const createActiveGameFx = (...args: Parameters<typeof createTestGameFx>)
 		),
 	);
 
-export const spawnWaterFn = async (game: Effect.Success<ReturnType<typeof createTestGameFx>>) => {
-	await game.requestFn({
-		op: "session.preferences",
-		payload: {
-			simpleMode: false,
-			cheats: true,
-		},
-	});
-	return game.requestFn({
-		op: "cheat.spawnItem",
+export const spawnWaterFn = (game: Effect.Success<ReturnType<typeof createTestGameFx>>) =>
+	game.requestFn({
+		op: "item.spawn",
 		payload: {
 			itemUid: U.water,
 		},
 	});
-};
 
 export const createStorages = async (version = "1.0", introduction?: string) => {
 	const releaseResourcesFx = vi.fn(() => Effect.void);

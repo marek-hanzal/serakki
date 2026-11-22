@@ -27,7 +27,6 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 						],
 					},
 					preferences: {
-						cheats: true,
 						simpleMode: false,
 					},
 				}),

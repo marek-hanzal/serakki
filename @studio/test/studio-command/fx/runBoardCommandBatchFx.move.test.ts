@@ -74,11 +74,9 @@ it("pins both move participants from one current exact read after Counter commit
 					},
 					preferences: {
 						simpleMode: false,
-						cheats: true,
 					},
 					simulation: {
 						mode: "manual",
-						speedUpMultiplier: 25,
 					},
 					persistence: {
 						kind: "none",
@@ -96,7 +94,7 @@ it("pins both move participants from one current exact read after Counter commit
 		if (board === null) throw new Error("Missing Board.");
 		const spawnFn = (x: number) =>
 			client.requestFn({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: U.water,
 					origin: {

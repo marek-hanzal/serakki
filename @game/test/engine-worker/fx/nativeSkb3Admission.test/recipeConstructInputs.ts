@@ -28,7 +28,7 @@ export const createRecipeConstructInputsFn = () => {
 				[other.uid]: { ...other, conditions: [{ uid: foreignCondition, root }] },
 			},
 		},
-		preferences: { simpleMode: false, cheats: false },
+		preferences: { simpleMode: false },
 		initial: { kind: "new", random: [1, 2, 3, 4] },
 	});
 	return {

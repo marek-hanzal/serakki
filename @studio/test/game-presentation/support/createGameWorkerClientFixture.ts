@@ -62,11 +62,6 @@ export const createGameWorkerClientFixture = ({
 		currentSpace: 1,
 		currentSpaceUid: 3,
 		currentPlaylistUid: null,
-		cheats: {
-			enabled: false,
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
 	};
 	let view: GameWorkerClient.View = {
 		publicationId: 0,

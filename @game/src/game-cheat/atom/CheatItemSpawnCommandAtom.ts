@@ -69,7 +69,7 @@ export const CheatItemSpawnCommandAtom = Effect.runSync(
 						requestGameWorkerFx({
 							game,
 							request: {
-								op: "cheat.spawnItem",
+								op: "item.spawn",
 								payload: {
 									itemUid: command.itemUid,
 									origin: command.origin,

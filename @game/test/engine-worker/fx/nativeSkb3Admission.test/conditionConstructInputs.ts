@@ -29,7 +29,7 @@ export const createConditionConstructInputsFn = () => {
 				[output.uid]: { ...output, conditions: [{ uid: 3000, root }] },
 			},
 		},
-		preferences: { simpleMode: false, cheats: false },
+		preferences: { simpleMode: false },
 		initial: { kind: "new", random: [1, 2, 3, 4] },
 	});
 	const invalid = [

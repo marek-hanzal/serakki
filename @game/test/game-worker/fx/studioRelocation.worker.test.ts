@@ -1,4 +1,4 @@
-// long-file: 318 lines; studio.relocateItem scenarios on one Worker server fixture; the main proof walks paid work, clocks, Counters and nested Inventory through one relocation.
+// long-file: 316 lines; studio.relocateItem scenarios on one Worker server fixture; the main proof walks paid work, clocks, Counters and nested Inventory through one relocation.
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -257,7 +257,6 @@ it("rejects fixture relocation outside a Manual ephemeral session before mutatio
 		{
 			simulation: {
 				mode: "automatic" as const,
-				speedUpMultiplier: 25,
 			},
 		},
 		{

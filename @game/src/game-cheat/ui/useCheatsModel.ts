@@ -1,5 +1,5 @@
 import { useAtom } from "@effect/atom-react";
-import { type Effect, Equal } from "effect";
+import type { Effect } from "effect";
 import { useCallback, useMemo } from "react";
 
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
@@ -10,7 +10,6 @@ import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 export namespace useCheatsModel {
 	export interface View {
 		readonly blocked: boolean;
-		readonly enabled: boolean;
 		readonly speedUpGameplay: boolean;
 		readonly status: updateGameCheatsAtom.State;
 		readonly setSpeedUpGameplayFn: (enabled: boolean) => void;
@@ -20,17 +19,13 @@ export namespace useCheatsModel {
 	}
 }
 
-const readCheatsFn = (status: GameWorkerProtocolSchema.Session) => status.cheats;
+const readSpeedUpFn = (status: GameWorkerProtocolSchema.Session) =>
+	status.playback.speedMultiplier > 1;
 
 /** Owns the one exact-Game Cheat command state shared by the Cheat card and Studio Board controls. */
 export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
-	// Saved cheat history/options and projected live host permission for this exact Game.
-	const cheats = useGameSelector(
-		game.subscribeStatusFn,
-		game.getStatusFn,
-		readCheatsFn,
-		Equal.equals,
-	);
+	// Temporary Worker playback speed of this exact Game; it is never saved.
+	const speedUpGameplay = useGameSelector(game.subscribeStatusFn, game.getStatusFn, readSpeedUpFn);
 	const commandAtom = updateGameCheatsAtom(game);
 	const [commandState, runCommandFn] = useAtom(commandAtom);
 	const requestControlFn = useCallback(
@@ -58,15 +53,13 @@ export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
 	return useMemo(
 		() => ({
 			blocked: commandState.kind === "pending",
-			enabled: cheats.enabled,
-			speedUpGameplay: cheats.speedUpGameplay,
+			speedUpGameplay,
 			status: commandState,
 			requestControlFn,
 			setSpeedUpGameplayFn,
 		}),
 		[
-			cheats.enabled,
-			cheats.speedUpGameplay,
+			speedUpGameplay,
 			commandState,
 			requestControlFn,
 			setSpeedUpGameplayFn,

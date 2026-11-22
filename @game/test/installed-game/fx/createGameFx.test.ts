@@ -126,10 +126,6 @@ describe("createGameFx", () => {
 				],
 				state: {
 					timeOfDayMs: testGameDirectoryConfig.start.timeOfDayMs,
-					cheats: {
-						everEnabled: false,
-						speedUpGameplay: false,
-					},
 					currentSpace,
 					spaces: [
 						{

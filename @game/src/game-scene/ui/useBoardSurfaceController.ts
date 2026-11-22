@@ -21,6 +21,8 @@ import { toDiagnosticValueResultFn } from "~/diagnostics/fn/toDiagnosticValueRes
 
 export namespace useBoardSurfaceController {
 	export interface Props {
+		/** UI policy deciding whether Delete or Backspace during a drag removes the dragged Item; never by default. */
+		readonly canRemoveItemsFn?: () => boolean;
 		/** Automatic camera movement near canvas edges; enabled unless explicitly disabled. */
 		readonly edgePan?: boolean;
 		/** Total padding added to each axis of the projected Board when fitting the camera. */
@@ -35,8 +37,11 @@ export namespace useBoardSurfaceController {
 	}
 }
 
+const neverFn = () => false;
+
 /** Binds desktop activation, audio and diagnostics to the existing scene lifetime owner. */
 export const useBoardSurfaceController = ({
+	canRemoveItemsFn = neverFn,
 	edgePan,
 	fitPadding,
 	onRuntimeReadyFn,
@@ -87,6 +92,7 @@ export const useBoardSurfaceController = ({
 	const createRuntimeFx = useCallback(
 		(host: HTMLElement) =>
 			createMainRuntimeFx({
+				canRemoveItemsFn,
 				graphics,
 				onCaptureDiagnosticFn: (record) => {
 					const frame = toDiagnosticValueResultFn(record.data, 48 * 1024);
@@ -120,6 +126,7 @@ export const useBoardSurfaceController = ({
 			}),
 		[
 			activateFn,
+			canRemoveItemsFn,
 			edgePan,
 			fitPadding,
 			game,

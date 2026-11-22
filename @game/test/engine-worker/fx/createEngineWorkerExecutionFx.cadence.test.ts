@@ -18,12 +18,7 @@ describe("engine worker automatic cadence", () => {
 		Effect.gen(function* () {
 			vi.useRealTimers();
 			const fixture = yield* createSessionFixtureFx();
-			yield* fixture.commandFx({
-				op: "cheat.setSpeedUp",
-				payload: {
-					enabled: true,
-				},
-			});
+			yield* fixture.execution.setSpeedFx(20);
 			const before = fixture.execution.readSnapshotFn().sequence;
 			yield* fixture.execution.setPlaybackFx(false);
 			yield* Effect.promise(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
@@ -66,13 +61,8 @@ describe("engine worker automatic cadence", () => {
 	);
 	it.live("schedules individual accelerated steps at five-millisecond wall boundaries", () =>
 		Effect.gen(function* () {
-			const { execution, commandFx, inspectFx, startFx } = yield* createSessionFixtureFx();
-			yield* commandFx({
-				op: "cheat.setSpeedUp",
-				payload: {
-					enabled: true,
-				},
-			});
+			const { execution, inspectFx, startFx } = yield* createSessionFixtureFx();
+			yield* execution.setSpeedFx(20);
 			yield* startFx;
 			yield* execution.setPlaybackFx(false);
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(9));

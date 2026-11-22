@@ -1,4 +1,4 @@
-// long-file: 254 lines; one Make settlement scenario on useItemLineMakeController over a real Worker client and transport fixture; the bulk is Worker setup and retirement steps.
+// long-file: 251 lines; one Make settlement scenario on useItemLineMakeController over a real Worker client and transport fixture; the bulk is Worker setup and retirement steps.
 import { JobTestUids } from "~test/production-job/support/jobTestConfig";
 // @vitest-environment jsdom
 
@@ -56,11 +56,9 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 					},
 					preferences: {
 						simpleMode: false,
-						cheats: true,
 					},
 					simulation: {
 						mode: "manual",
-						speedUpMultiplier: 25,
 					},
 					persistence: {
 						kind: "host",
@@ -84,7 +82,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 			payload: {},
 		});
 		const owner = await client.requestFn({
-			op: "cheat.spawnItem",
+			op: "item.spawn",
 			payload: {
 				itemUid: JobTestUids.forge,
 			},

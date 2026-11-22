@@ -316,7 +316,7 @@ it("requires the exact Item definition, tolerates stationary revision changes, a
 					for (let x = 0; x < 5; x++)
 						if (x !== 1 || y !== 0)
 							yield* f.commandFx({
-								op: "cheat.spawnItem",
+								op: "item.spawn",
 								payload: {
 									itemUid: U.tool,
 									origin: {

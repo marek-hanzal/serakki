@@ -41,7 +41,7 @@ it.effect("resolves the maximum 32-bit Item UID exactly beside an ordinary Item 
 		]);
 		expect(
 			fixture.commandFn({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: maxItemUid,
 					origin: cellFn(currentSpace, 2),

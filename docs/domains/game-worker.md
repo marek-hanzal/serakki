@@ -44,7 +44,7 @@ Every envelope has `protocol: 1` and an opaque `sessionId`; each load, restore o
 
 - UI never evaluates Conditions, selects materials, plans production, validates a drop or reconstructs Job state.
 - Board-origin intents carry exact Item ID, definition UID and cell. C++ rechecks them and the gameplay rules inside its World transaction. Counter changes do not retire the reference; transform, relocation, removal or replacement does.
-- Tool-origin `interaction.execute` (`exact`) and `cheat.removeItem` carry revisions from a pinned `studio.instances` query, never from the UI projection. The Worker never refreshes a caller's expected revision.
+- Tool-origin `interaction.execute` (`exact`) and `item.remove` carry revisions from a pinned `studio.instances` query, never from the UI projection. The Worker never refreshes a caller's expected revision.
 - Direct `interaction.execute` variants (`semantic`, `exact`) cannot bypass another interaction's hold.
 - An interaction owns its source and hold independently of input method, displayed Board and navigation. The host cancels it when its input flow retires. Close retires ownership even when a frozen session refuses release.
 - Closing the originating watch or panel cannot revoke an accepted mutation.
@@ -63,7 +63,7 @@ Every envelope has `protocol: 1` and an opaque `sessionId`; each load, restore o
 - Cosmetic hints are bounded and may be dropped or rebased. Board, terminal Detail, interaction invalidation and command results are not cosmetic.
 - The Worker validates every incoming message against the full protocol; the renderer trusts frame contents on the private port.
 - The navigation notice is one latest receipt that survives coalescing and resync. Board observation starts after the current commit, so offscreen history is never replayed. The shell admits a notice only from a frame whose `boardObservationRevision` covers its current observation.
-- Assistance and cheat permission come from current host preferences and are never saved; changing them dirties projection without replacing an interaction.
+- Assistance comes from the current host preference and is never saved; changing it dirties projection without replacing an interaction.
 
 ## Time and lifecycle
 
@@ -78,7 +78,8 @@ prepared → active → closing → closed
 ### Pacing
 
 - Automatic time is local to the execution process. Each due wake advances at most one canonical 100 ms step and yields the event loop.
-- Pause/resume rebases cadence. A late wake discards excess intervals, including under Speed up. There is no catch-up debt, enlarged `dt` or UI clock round-trip; slow hardware slows simulation.
+- `playback.setSpeed` sets the wall-clock multiplier; its lifetime is owned by `speedMultiplier` in [`GameWorkerProtocolSchema`](../../@game/src/game-worker/schema/GameWorkerProtocolSchema.ts).
+- Pause/resume and speed changes rebase cadence. A late wake discards excess intervals, including under a raised speed. There is no catch-up debt, enlarged `dt` or UI clock round-trip; slow hardware slows simulation.
 - Manual `simulation.advance` executes a bounded number of whole steps in one atomic operation.
 
 ### Pause reasons

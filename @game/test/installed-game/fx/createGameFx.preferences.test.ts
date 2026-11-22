@@ -1,4 +1,4 @@
-// long-file: 318 lines; two createGameFx global-preference adoption scenarios, during drag/restore and during bootstrap; the bulk is the scripted preference, Worker and save steps each one walks.
+// long-file: 309 lines; two createGameFx global-preference adoption scenarios, during drag/restore and during bootstrap; the bulk is the scripted preference, Worker and save steps each one walks.
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
@@ -16,6 +16,7 @@ import { it } from "@effect/vitest";
 import { describe, expect, vi } from "vitest";
 
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
+import { GameplaySpeedUpMultiplier } from "~/simulation-time/constant/GameplaySpeedUpMultiplier";
 import { GameDirectoryTestUids as U } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import {
 	createActiveGameFx,
@@ -26,7 +27,7 @@ import {
 describe("createGameFx preferences", () => {
 	installWorkerTransportFn();
 
-	it("uses current global preferences during drag and restore while preserving world and cheat history", async () => {
+	it("uses current global preferences during drag and restore and returns revoked Speed up to 1×", async () => {
 		const storages = await createStorages("1.0", "# Welcome");
 		const registry = AtomRegistry.make();
 		const scope = Effect.runSync(Scope.make());
@@ -107,21 +108,29 @@ describe("createGameFx preferences", () => {
 				return interaction?.state === "active" ? interaction.assistance.enabled : undefined;
 			};
 			await vi.waitFor(() => expect(assistanceFn(first)).toBe(true));
+			await first.requestFn({
+				op: "playback.setSpeed",
+				payload: {
+					speedMultiplier: GameplaySpeedUpMultiplier,
+				},
+			});
+			await vi.waitFor(() =>
+				expect(first.getStatusFn().playback.speedMultiplier).toBe(
+					GameplaySpeedUpMultiplier,
+				),
+			);
 			await selectFn(false, false);
 			await vi.waitFor(() => {
-				expect(first.getStatusFn().cheats.enabled).toBe(false);
+				expect(first.getStatusFn().playback.speedMultiplier).toBe(1);
 				expect(assistanceFn(first)).toBe(false);
 				expect(first.getViewFn().view.interaction?.interactionId).toBe(drag.interactionId);
 			});
-			await expect(
-				first.requestFn({
-					op: "cheat.spawnItem",
-					payload: {
-						itemUid: U.water,
-					},
-				}),
-			).rejects.toMatchObject({
-				code: "cheats-disabled",
+			// Item spawning is an ordinary Worker operation; only the UI gates it on Cheats.
+			const spawned = await first.requestFn({
+				op: "item.spawn",
+				payload: {
+					itemUid: U.water,
+				},
 			});
 			await selectFn(true, true);
 			await vi.waitFor(() => expect(assistanceFn(first)).toBe(true));
@@ -132,16 +141,10 @@ describe("createGameFx preferences", () => {
 				},
 			});
 			drag.stopFn();
-			const spawned = await first.requestFn({
-				op: "cheat.spawnItem",
-				payload: {
-					itemUid: U.water,
-				},
-			});
 			await first.requestFn({
-				op: "cheat.setSpeedUp",
+				op: "playback.setSpeed",
 				payload: {
-					enabled: true,
+					speedMultiplier: GameplaySpeedUpMultiplier,
 				},
 			});
 			await first.requestFn({
@@ -152,20 +155,11 @@ describe("createGameFx preferences", () => {
 			if (bytes === null) throw new Error("Expected saved world.");
 			const saved = await Effect.runPromise(decodeSerakkiSaveFx(bytes));
 			expect(saved.checkpoint.state).not.toHaveProperty("simpleMode");
-			expect(saved.checkpoint.state.cheats).toEqual({
-				everEnabled: true,
-				speedUpGameplay: true,
-			});
 			await Effect.runPromise(first.disposeFx);
 			game = undefined;
 			await selectFn(false, false);
 			game = await loadFn();
 			const restored = game;
-			expect(restored.getStatusFn().cheats).toEqual({
-				enabled: false,
-				everEnabled: true,
-				speedUpGameplay: true,
-			});
 			expect(restored.getStatusFn().playback.speedMultiplier).toBe(1);
 			const restoredDrag = await readAssistanceFn(restored);
 			await vi.waitFor(() => expect(assistanceFn(restored)).toBe(false));
@@ -177,10 +171,7 @@ describe("createGameFx preferences", () => {
 			expect(board.value.board.actors).toHaveLength(2);
 			expect(board.value.board.actors.map(({ id }) => id)).toContain(spawned.itemId);
 			await selectFn(true, true);
-			await vi.waitFor(() => {
-				expect(restored.getStatusFn().cheats.enabled).toBe(true);
-				expect(assistanceFn(restored)).toBe(true);
-			});
+			await vi.waitFor(() => expect(assistanceFn(restored)).toBe(true));
 			await restored.requestFn({
 				op: "interaction.cancel",
 				payload: {

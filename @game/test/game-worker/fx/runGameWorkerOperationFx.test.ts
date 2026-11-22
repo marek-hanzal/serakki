@@ -1,4 +1,4 @@
-// long-file: 569 lines; one Worker operation-admission suite: each scenario covers a distinct origin, queued-recheck, diagnostics or Manual-mode admission boundary over the shared fixture.
+// long-file: 570 lines; one Worker operation-admission suite: each scenario covers a distinct origin, queued-recheck, diagnostics or Manual-mode admission boundary over the shared fixture.
 import { Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
@@ -143,7 +143,7 @@ describe("C++ Worker finite operation admission", () => {
 							});
 						if (change === "visibility")
 							yield* f.commandFx({
-								op: "cheat.setWorldTime",
+								op: "world.setTime",
 								payload: {
 									timeOfDayMs: 0,
 								},
@@ -196,7 +196,7 @@ describe("C++ Worker finite operation admission", () => {
 						},
 					});
 					yield* f.commandFx({
-						op: "cheat.setWorldTime",
+						op: "world.setTime",
 						payload: {
 							timeOfDayMs: 0,
 						},
@@ -228,8 +228,8 @@ describe("C++ Worker finite operation admission", () => {
 	});
 	it.each([
 		"item.activate",
-		"cheat.removeItem",
-	] as const)("settles an admitted %s against its original Item after navigation", async (op) => {
+		"item.remove",
+	] as const)("settles an admitted %s against its original Item and the active Space after navigation", async (op) => {
 		const config = configFn();
 		config.items[U.forge].trigger = "action";
 		config.items[U.forge].production!.lines.splice(1);
@@ -257,15 +257,16 @@ describe("C++ Worker finite operation admission", () => {
 							space: f.remote.id,
 						},
 					});
-					expect(yield* accepted).toEqual({
-						op,
-						value:
-							op === "item.activate"
-								? "accepted"
-								: {
-										removed: true,
-									},
-					});
+					// Removal accepts only an Item of the active Space, which navigation has replaced.
+					if (op === "item.activate")
+						expect(yield* accepted).toEqual({
+							op,
+							value: "accepted",
+						});
+					else
+						expect(failureFn(yield* Effect.exit(accepted))).toMatchObject({
+							code: "outside-active-space",
+						});
 					const after = yield* f.inspectFx;
 					expect(after.state.currentSpace).toBe(f.remote.id);
 					if (op === "item.activate")
@@ -275,7 +276,7 @@ describe("C++ Worker finite operation admission", () => {
 								productionUid: U.line,
 							},
 						]);
-					else expect(after.state.items.some(({ id }) => id === f.owner.id)).toBe(false);
+					else expect(after.state.items.some(({ id }) => id === f.owner.id)).toBe(true);
 					expect(failureFn(yield* Effect.exit(f.requestFx(operation)))).toMatchObject({
 						code: "retired-view",
 					});
@@ -521,9 +522,9 @@ describe("C++ Worker finite operation admission", () => {
 						failureFn(
 							yield* Effect.exit(
 								f.requestFx({
-									op: "cheat.setSpeedUp",
+									op: "world.setTime",
 									payload: {
-										enabled: true,
+										timeOfDayMs: 12_345,
 									},
 								}),
 							),

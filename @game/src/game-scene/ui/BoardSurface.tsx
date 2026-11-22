@@ -10,12 +10,14 @@ interface BoardSurfaceProps extends useBoardSurfaceController.Props {}
  * only the scene mount and pointer/display lifetime.
  */
 export const BoardSurface = ({
+	canRemoveItemsFn,
 	edgePan,
 	fitPadding,
 	onRuntimeReadyFn,
 	reveal,
 }: BoardSurfaceProps) => {
 	const { hostRef, pending } = useBoardSurfaceController({
+		canRemoveItemsFn,
 		edgePan,
 		fitPadding,
 		onRuntimeReadyFn,

@@ -1,4 +1,4 @@
-// long-file: 1839 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1820 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 
@@ -265,17 +265,13 @@ const atmosphereTransitionFn = (reader: Reader) => ({
 });
 
 const worldStateFn = (reader: Reader) => {
-	const flags = flagsFn(reader, 0x1f);
+	const flags = flagsFn(reader, 0x07);
 	const state: Record<string, unknown> = {
 		timeOfDayMs: safeIntFn(reader, false),
-		cheats: {
-			everEnabled: (flags & 1) !== 0,
-			speedUpGameplay: (flags & 2) !== 0,
-		},
 		currentSpace: safeIntFn(reader, false),
 	};
-	if ((flags & 4) !== 0) state.previousSpace = safeIntFn(reader, true);
-	if ((flags & 8) !== 0) state.currentPlaylistUid = uidFn(reader);
+	if ((flags & 1) !== 0) state.previousSpace = safeIntFn(reader, true);
+	if ((flags & 2) !== 0) state.currentPlaylistUid = uidFn(reader);
 
 	const spaceCount = countFn(reader, 4);
 	const spaces: unknown[] = new Array(spaceCount);
@@ -303,7 +299,7 @@ const worldStateFn = (reader: Reader) => {
 	}
 	state.jobs = jobs;
 
-	if ((flags & 16) !== 0) {
+	if ((flags & 4) !== 0) {
 		const atmoCount = countFn(reader, 3);
 		const atmo: Record<string, unknown> = {};
 		for (let i = 0; i < atmoCount && !reader.invalid; i++) {
@@ -645,7 +641,8 @@ const eventFn = (reader: Reader): unknown => {
 				type: "item:spawned",
 				itemId: safeIntFn(reader, true),
 				itemUid: uidFn(reader),
-				originItemId: safeIntFn(reader, true),
+				// Zero when the spawn has no originating Item, such as `item.spawn`.
+				originItemId: safeIntFn(reader, false),
 				location: locationFn(reader),
 			};
 		case Skb3.EventTag.ItemConsumed:
@@ -766,7 +763,7 @@ const dropResultFn = (reader: Reader): unknown => {
 const commandResultFn = (reader: Reader, op: number): unknown => {
 	switch (op) {
 		case Skb3.Command["session.preferences"]:
-		case Skb3.Command["cheat.setWorldTime"]:
+		case Skb3.Command["world.setTime"]:
 		case Skb3.Command["game.start"]:
 		case Skb3.Command["interaction.release"]:
 		case Skb3.Command["studio.showSpace"]:
@@ -777,14 +774,8 @@ const commandResultFn = (reader: Reader, op: number): unknown => {
 		case Skb3.Command["ui.production.cancelJob"]:
 		case Skb3.Command["ui.interaction.start"]:
 			return boolFn(reader);
-		case Skb3.Command["cheat.setSpeedUp"]:
-			return {
-				everEnabled: boolFn(reader),
-				speedUpGameplay: boolFn(reader),
-			};
-		case Skb3.Command["cheat.spawnItem"]:
-		case Skb3.Command["cheat.removeItem"]:
-		case Skb3.Command["ui.cheat.removeItem"]:
+		case Skb3.Command["item.spawn"]:
+		case Skb3.Command["item.remove"]:
 			return stateItemFn(reader);
 		case Skb3.Command["interaction.hold"]:
 			return boolFn(reader)
@@ -1198,7 +1189,7 @@ const queryReplyFn = (reader: Reader): unknown => {
 		case Skb3.Query["publication.context"]: {
 			const readSequence = safeIntFn(reader, false);
 			const identityCursor = safeIntFn(reader, false);
-			const fl = flagsFn(reader, 0x0f);
+			const fl = flagsFn(reader, 0x01);
 			const timeOfDayMs = safeIntFn(reader, false);
 			const currentSpace = safeIntFn(reader, false);
 			const currentSpaceUid = safeIntFn(reader, false);
@@ -1215,11 +1206,6 @@ const queryReplyFn = (reader: Reader): unknown => {
 					currentSpace,
 					currentSpaceUid,
 					currentPlaylistUid,
-					cheats: {
-						enabled: (fl & 2) !== 0,
-						everEnabled: (fl & 4) !== 0,
-						speedUpGameplay: (fl & 8) !== 0,
-					},
 				},
 				boardEpoch,
 				detail: {
@@ -1680,7 +1666,6 @@ interface Construct {
 	readonly config: unknown;
 	readonly preferences: {
 		readonly simpleMode: boolean;
-		readonly cheats: boolean;
 	};
 	readonly initial:
 		| {
@@ -1697,7 +1682,6 @@ const constructFn = (reader: Reader): Construct | undefined => {
 	const config = taggedValueFn(reader);
 	const preferences = {
 		simpleMode: boolFn(reader),
-		cheats: boolFn(reader),
 	};
 	switch (byteFn(reader)) {
 		case 0:

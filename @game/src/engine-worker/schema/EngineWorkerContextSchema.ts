@@ -3,7 +3,6 @@ import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeInteger
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 
 /** O(1) native authority for origin admission and lifecycle; no Items or world mirror cross here. */
 export const EngineWorkerContextSchema = z.strictObject({
@@ -15,9 +14,6 @@ export const EngineWorkerContextSchema = z.strictObject({
 		currentSpace: RuntimeIdSchema,
 		currentSpaceUid: IdSchema,
 		currentPlaylistUid: IdSchema.nullable(),
-		cheats: CheatStateSchema.extend({
-			enabled: z.boolean(),
-		}),
 	}),
 	boardEpoch: NonNegativeIntegerSchema,
 	detail: z.strictObject({

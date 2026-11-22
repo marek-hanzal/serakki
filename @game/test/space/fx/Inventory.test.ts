@@ -67,7 +67,7 @@ it.effect(
 			const saved = yield* fixture.saveFx;
 			const restored = yield* createInventoryExecutionFx(config, saved);
 			expect(yield* restored.saveFx).toEqual(saved);
-			const removed = yield* restored.removeFx(2);
+			const removed = yield* restored.discardFx(2);
 			expect(removed.currentSpace).toBe(1);
 			expect(removed.spaces).toEqual(checkpoint.state.spaces);
 			expect(

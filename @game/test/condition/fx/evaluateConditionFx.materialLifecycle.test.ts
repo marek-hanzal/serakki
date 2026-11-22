@@ -83,7 +83,7 @@ it.effect.each([
 				.pipe(Effect.map((projection) => projection?.view.detail?.lines[0]?.enabled));
 			expect(yield* readyFx).toBe(false);
 			yield* fixture.commandFx({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: 2,
 					origin: {

@@ -1,4 +1,4 @@
-// long-file: 285 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
+// long-file: 284 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
 #include "protocol/world_writer.hpp"
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -130,9 +130,8 @@ void write_atmosphere_transition(
 
 void write_world_state(Skb3Writer &w, const World &world, bool include_hold) {
     const std::uint8_t flags = static_cast<std::uint8_t>(
-        (world.cheats_ever_enabled() ? 1U : 0U) | (world.speed_up() ? 2U : 0U) |
-        (world.previous_space() ? 4U : 0U) | (world.playlist_uid() ? 8U : 0U) |
-        (world.has_atmosphere_map() ? 16U : 0U)
+        (world.previous_space() ? 1U : 0U) | (world.playlist_uid() ? 2U : 0U) |
+        (world.has_atmosphere_map() ? 4U : 0U)
     );
     w.u8(flags);
     w.varint(world.time().milliseconds);

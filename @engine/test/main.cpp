@@ -1,3 +1,4 @@
+// long-file: 252 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "check.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -38,6 +39,7 @@ void test_world_savepoint_model(const Config &cfg);
 void test_world_indexes(const Config &cfg);
 void test_construct_rejects_invalid_config(std::span<const std::uint8_t> config);
 void test_session_checkpoint_replay(std::span<const std::uint8_t> config);
+void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config);
 
 struct AuthoredBoardCell {
     std::uint64_t item_uid;
@@ -244,6 +246,7 @@ int main() {
     test_world_indexes(cfg);
     test_outcome_stops_when_inventory_origin_is_destroyed(cfg);
     test_session_checkpoint_replay(config.bytes());
+    test_session_item_spawn_and_remove(config.bytes());
     std::printf("All engine native tests passed.\n");
     return 0;
 }

@@ -89,7 +89,7 @@ describe("C++ persistence settlement", () => {
 					isSavingEnabledFn: () => enabled,
 				});
 				yield* commandFx({
-					op: "cheat.spawnItem",
+					op: "item.spawn",
 					payload: {
 						itemUid: 2,
 					},
@@ -115,7 +115,7 @@ describe("C++ persistence settlement", () => {
 				yield* execution.setPlaybackFx(true);
 				for (let n = 0; n < 2; n++)
 					yield* commandFx({
-						op: "cheat.spawnItem",
+						op: "item.spawn",
 						payload: {
 							itemUid: 2,
 						},
@@ -233,9 +233,9 @@ describe("C++ persistence settlement", () => {
 						Exit.isFailure(
 							yield* Effect.exit(
 								commandFx({
-									op: "cheat.setSpeedUp",
+									op: "session.preferences",
 									payload: {
-										enabled: true,
+										simpleMode: true,
 									},
 								}),
 							),

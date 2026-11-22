@@ -278,7 +278,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					yield* requireManualFx;
 					const { itemUid, space, x, y } = command.data;
 					const created = yield* requestFx({
-						op: "cheat.spawnItem",
+						op: "item.spawn",
 						payload: {
 							itemUid,
 							origin: {
@@ -304,7 +304,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					yield* requireManualFx;
 					const item = yield* readInstanceFx(command.data.itemId);
 					const result = yield* requestFx({
-						op: "cheat.removeItem",
+						op: "item.remove",
 						payload: {
 							origin: {
 								kind: "tool",
@@ -460,7 +460,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				case "set_time": {
 					yield* requireManualFx;
 					const result = yield* requestFx({
-						op: "cheat.setWorldTime",
+						op: "world.setTime",
 						payload: command.data,
 					});
 					return {

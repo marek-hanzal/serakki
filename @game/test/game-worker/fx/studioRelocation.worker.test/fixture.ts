@@ -99,10 +99,6 @@ export const checkpoint = CheckpointSchema.parse({
 	],
 	state: {
 		timeOfDayMs: 43_200_000,
-		cheats: {
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
 		currentSpace: home,
 		previousSpace: remote,
 		spaces: [

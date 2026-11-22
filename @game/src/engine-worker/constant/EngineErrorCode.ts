@@ -9,9 +9,6 @@ export const EngineErrorCode = {
 	CounterEvaluationError: 0x00020003,
 	InputRunPlanInvalidError: 0x00020004,
 
-	CheatsDisabled: 0x00030001,
-	CheatModeDisabledError: 0x00030002,
-
 	UnsupportedOperation: 0x00040001,
 
 	AdmissionRejected: 0x00050001,
@@ -33,6 +30,7 @@ export const EngineErrorCode = {
 	InteractionRuleNotFoundError: 0x00050011,
 	JobOwnerBusyError: 0x00050012,
 	DropDestinationUnavailableError: 0x00050013,
+	ItemOutsideActiveSpaceError: 0x00050014,
 
 	OwnerUnavailable: 0x00060001,
 	ItemNotFoundError: 0x00060002,

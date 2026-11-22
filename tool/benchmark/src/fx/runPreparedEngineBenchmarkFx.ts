@@ -56,7 +56,6 @@ export const runPreparedEngineBenchmarkFx = (
 						config: readCoreGameConfigFn(config),
 						preferences: {
 							simpleMode: false,
-							cheats: false,
 						},
 						initial: {
 							kind: "restore",

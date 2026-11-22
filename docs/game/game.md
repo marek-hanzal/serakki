@@ -170,7 +170,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 - A `time` Outcome assigns an absolute daily value in Production, Intervals and direct interaction plans. Multiple assignments run in order; the last wins; later rejection rolls it back.
 - It changes only the shared clock: no Job work, Interval phase, playback, Speed up or Atmosphere-transition state. Each operation resolves gates and rolls from its pinned snapshot, so an assignment never rerolls earlier results or changes later gates in the same operation; later lifecycle operations see it.
 - Assigning the current value keeps the exact Runtime and restarts no presentation. An assignment outside Tick commits immediately; the next step first earns its ordinary quantum. The Outcome has no cheat or developer gate.
-- Cheat-only retiming atomically replaces a validated `timeOfDayMs` without advancing Jobs, schedules or playback mode. Studio Board reads the startup value from the project.
+- The `world.setTime` operation atomically replaces a validated `timeOfDayMs` without advancing Jobs, schedules or playback mode. Studio Board reads the startup value from the project.
 
 ### Jobs
 
@@ -313,10 +313,9 @@ One Board placement policy serves ordinary drops, Line Outcomes and existing-ide
 
 ## Cheats and Speed up
 
-- Cheat permission is one global player preference ([presentation.md](presentation.md#player-settings)); the Worker receives it explicitly and engine commands and Tick enforce it. Enabling it permanently marks the save with `cheats.everEnabled`, which never grants permission. A fresh Studio Board supplies its own enabled permission.
-- Speed up is a per-save option effective only while permission is ON, using the fixed [`GameplaySpeedUpMultiplier`](../../@game/src/game-cheat/constant/GameplaySpeedUpMultiplier.ts). Tick still requests ordinary steps at a faster wall-time cadence; excess wall time is discarded; switching advances nothing. Domain timers never read the multiplier.
-- Cheat removal uses Remove's destructive cleanup and validates identity, definition and cell under the write lock; tool removal keeps exact revision admission.
-- The cheat Item picker spawns with ordinary Drop semantics at a captured instance and cell; a full Board rejects atomically. Studio `spawn_item` coordinates use the same semantics.
+- Cheats are not a gameplay rule: neither the engine nor the Game Worker knows about them and State records nothing about them. Which surfaces offer cheat tools: [presentation.md](presentation.md#cheat-controls). Cheat tools and Studio Board tools call the same ordinary operations ([skb3.md](../skb3.md#messagekindcommand-1)).
+- Speed up requests the fixed [`GameplaySpeedUpMultiplier`](../../@game/src/simulation-time/constant/GameplaySpeedUpMultiplier.ts) and changes only wall-clock cadence ([game-worker.md](../domains/game-worker.md)): Tick still requests ordinary steps, switching advances nothing, and domain timers never read the multiplier.
+- Removing an Item applies Remove's destructive cleanup. Spawning an Item places it with ordinary Drop semantics; a full Board rejects atomically.
 
 ## State and hydration
 

@@ -31,11 +31,9 @@ export const createExampleGameFx = Effect.fn("createExampleGameFx")(function* ({
 			},
 			preferences: {
 				simpleMode,
-				cheats: false,
 			},
 			simulation: {
 				mode: "automatic",
-				speedUpMultiplier: 1,
 			},
 			persistence: {
 				kind: "none",

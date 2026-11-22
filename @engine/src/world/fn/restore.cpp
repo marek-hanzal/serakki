@@ -36,7 +36,6 @@ using serakki::slot::Slot;
 void restore(neon::World &world, const state::WorldState &world_state) {
     const auto &config = world.config();
     world.set_time(world_state.time);
-    world.set_cheats(world_state.cheats_ever_enabled, world_state.speed_up);
     world.set_current_space(world_state.current_space);
     world.set_previous_space(world_state.previous_space);
     world.set_playlist(world_state.playlist_uid);

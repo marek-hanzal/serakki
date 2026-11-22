@@ -1,4 +1,4 @@
-// long-file: 824 lines; one pointer-gesture state machine: press, hover, drag preview, release, Cheat removal and close share the single gesture slot, pointer sampler and listener lifetimes.
+// long-file: 827 lines; one pointer-gesture state machine: press, hover, drag preview, release, Item removal and close share the single gesture slot, pointer sampler and listener lifetimes.
 import { createMainDragAssistanceFx } from "~/tile-interaction/fx/createMainDragAssistanceFx";
 import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import { Cause, Effect, Exit, Option } from "effect";
@@ -23,6 +23,8 @@ import { readItemHoverKindFn } from "~/tile-interaction/fn/readItemHoverKindFn";
 
 interface Props {
 	readonly application: SceneApplication;
+	/** UI policy deciding whether Delete or Backspace during a drag removes the dragged Item. */
+	readonly canRemoveItemsFn: () => boolean;
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dragThreshold: number;
 	readonly dropSubmission: DropSubmission;
@@ -56,6 +58,7 @@ interface ActiveDrag extends createMainDragPreviewFx.State {
  */
 export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx")(function* ({
 	application,
+	canRemoveItemsFn,
 	cursorGrab,
 	dragThreshold,
 	dropSubmission,
@@ -562,10 +565,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			event.target.closest("input, textarea, select, [contenteditable]")
 		)
 			return;
-		if (!game.getStatusFn().cheats.enabled) return;
+		if (!canRemoveItemsFn()) return;
 		runSyncFn(pointerSampler.flushFx());
 		const drag = activeDrag;
-		// biome-ignore lint/plugin/review-if-heavy-block: Key admission, editable-target exclusion, cheat access and the flushed drag state guard separate steps of deletion.
+		// biome-ignore lint/plugin/review-if-heavy-block: Key admission, editable-target exclusion, removal policy and the flushed drag state guard separate steps of deletion.
 		if (drag === null || drag.phase !== "dragging") {
 			return;
 		}
@@ -580,7 +583,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			requestGameWorkerFx({
 				game,
 				request: {
-					op: "cheat.removeItem",
+					op: "item.remove",
 					payload: {
 						origin: {
 							kind: "board",

@@ -37,32 +37,27 @@ export type ParityIntent =
 	| {
 			readonly op: "session.preferences";
 			readonly simpleMode: boolean;
-			readonly cheats: boolean;
 	  }
 	| {
 			readonly op: "simulation.advance";
 			readonly steps: number;
 	  }
 	| {
-			readonly op: "cheat.setSpeedUp";
-			readonly enabled: boolean;
-	  }
-	| {
-			readonly op: "cheat.setWorldTime";
+			readonly op: "world.setTime";
 			readonly timeOfDayMs: number;
 	  }
 	| {
-			readonly op: "cheat.spawnItem";
+			readonly op: "item.spawn";
 			readonly itemUid: number;
 			readonly origin?: Location;
 	  }
 	| {
-			readonly op: "cheat.removeItem";
+			readonly op: "item.remove";
 			readonly origin: "board";
 			readonly item: ParityItem;
 	  }
 	| {
-			readonly op: "cheat.removeItem";
+			readonly op: "item.remove";
 			readonly origin: "tool";
 			readonly item: ParityExactItem;
 	  }

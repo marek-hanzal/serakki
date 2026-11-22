@@ -29,8 +29,6 @@ using serakki::uid::Uid;
 WorldState capture(const neon::World &world) {
     WorldState world_state{};
     world_state.time = world.time();
-    world_state.cheats_ever_enabled = world.cheats_ever_enabled();
-    world_state.speed_up = world.speed_up();
     world_state.current_space = world.current_space();
     world_state.previous_space = world.previous_space();
     world_state.playlist_uid = world.playlist_uid();

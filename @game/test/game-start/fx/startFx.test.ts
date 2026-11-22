@@ -73,7 +73,7 @@ it.effect("initializes separate named Spaces with independent item identities an
 			fixture.spawnFn(U.log, 1, 0, room.id);
 			expect(
 				fixture.commandFn({
-					op: "cheat.spawnItem",
+					op: "item.spawn",
 					payload: {
 						itemUid: U.log,
 						origin: {
@@ -96,7 +96,7 @@ it.effect("rejects an already populated runtime without changing it", () =>
 		});
 		fixture.resultFn(
 			fixture.commandFn({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: U.tree,
 				},

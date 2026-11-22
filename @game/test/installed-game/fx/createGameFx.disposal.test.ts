@@ -63,7 +63,7 @@ describe("createGameFx disposal", () => {
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
 		await expect(
 			game.requestFn({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: U.water,
 				},

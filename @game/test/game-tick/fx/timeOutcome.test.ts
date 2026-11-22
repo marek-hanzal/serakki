@@ -106,10 +106,6 @@ it.effect.each<TimeOutcomePath>([
 			}
 			const assigned = yield* replayFx(first, 1);
 			expect(assigned.state.timeOfDayMs).toBe(43_200_000);
-			expect(assigned.state.cheats).toEqual({
-				everEnabled: false,
-				speedUpGameplay: false,
-			});
 			expect(
 				assigned.state.items.find(({ id }) => id === water.id)?.counters?.[T.seen],
 			).toEqual({

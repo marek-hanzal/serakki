@@ -1,4 +1,4 @@
-// long-file: 328 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
+// long-file: 326 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
 #include "session/session.hpp"
 #include "checkpoint/fn/read_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
@@ -70,9 +70,7 @@ void Session::write_context(Skb3Writer &w) const {
     }
     w.varint(seq_);
     w.varint(world_.identity_cursor());
-    const std::uint8_t flags = (pres_.has_board_facts() ? 1U : 0U) | (cheats_ ? 2U : 0U) |
-                               (world_.cheats_ever_enabled() ? 4U : 0U) | (world_.speed_up() ? 8U : 0U);
-    w.u8(flags);
+    w.u8(pres_.has_board_facts() ? 1U : 0U);
     w.varint(world_.time().milliseconds);
     w.varint(world_.current_space());
     w.varint(def_uid);

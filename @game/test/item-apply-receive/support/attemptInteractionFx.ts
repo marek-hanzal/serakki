@@ -46,10 +46,6 @@ export const interactionStateFn = (
 		boardItemFn(InteractionRefs.target, U.target, 1),
 	],
 ): z.infer<typeof StateSchema> => ({
-	cheats: {
-		everEnabled: false,
-		speedUpGameplay: false,
-	},
 	timeOfDayMs: 43_200_000,
 	currentSpace: 1,
 	spaces: [

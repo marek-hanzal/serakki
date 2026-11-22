@@ -67,14 +67,12 @@ Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config)
     }
 
     WorldState world_state{};
-    const std::uint8_t world_flags = reader.flags(0x1FU);
+    const std::uint8_t world_flags = reader.flags(0x07U);
     throw_if_read_failed();
-    world_state.cheats_ever_enabled = (world_flags & 1U) != 0;
-    world_state.speed_up = (world_flags & 2U) != 0;
     const auto time_of_day_ms = reader.safe_int(false);
     world_state.current_space = reader.safe_int(false);
-    if (world_flags & 4U) world_state.previous_space = reader.safe_int(true);
-    if (world_flags & 8U) world_state.playlist_uid = reader.uid();
+    if (world_flags & 1U) world_state.previous_space = reader.safe_int(true);
+    if (world_flags & 2U) world_state.playlist_uid = reader.uid();
     throw_if_read_failed();
 
     const std::size_t space_count = reader.count(4);
@@ -173,7 +171,7 @@ Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config)
         world_state.jobs.push_back({job_id, owner_item_id, recipe_uid, duration_ms, remaining_ms});
     }
 
-    if (world_flags & 16U) {
+    if (world_flags & 4U) {
         const std::size_t atmosphere_count = reader.count(3);
         throw_if_read_failed();
         world_state.atmospheres.emplace();

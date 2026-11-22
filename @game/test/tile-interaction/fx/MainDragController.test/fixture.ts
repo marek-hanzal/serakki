@@ -1,4 +1,4 @@
-// long-file: 675 lines; one controller harness: fake canvas, animator, surface, preview and Worker gesture ports wired into a single mounted MainDragController.
+// long-file: 671 lines; one controller harness: fake canvas, animator, surface, preview and Worker gesture ports wired into a single mounted MainDragController.
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -146,7 +146,7 @@ export const pointer = (x: number, y: number, button = 0): FakePointerEvent => (
 export const mountController = ({
 	client,
 	item = testItem,
-	cheatsEnabled = false,
+	canRemoveItems = false,
 	beginResult,
 	dropResultFx,
 	removeResultFx,
@@ -154,7 +154,7 @@ export const mountController = ({
 }: {
 	readonly client?: GameWorkerClient;
 	readonly item?: TileActorItem;
-	readonly cheatsEnabled?: boolean;
+	readonly canRemoveItems?: boolean;
 	readonly beginResult?: () => Promise<{
 		accepted: boolean;
 	}>;
@@ -397,7 +397,7 @@ export const mountController = ({
 			}
 			return Promise.resolve({});
 		}
-		if (operation.op === "cheat.removeItem") {
+		if (operation.op === "item.remove") {
 			removalState.remove(operation.payload);
 			return Effect.runPromise(removeResultFx ?? Effect.void);
 		}
@@ -430,11 +430,6 @@ export const mountController = ({
 					navigationNotice: null,
 				},
 				interaction: drag,
-			},
-		}),
-		getStatusFn: () => ({
-			cheats: {
-				enabled: cheatsEnabled,
 			},
 		}),
 		requestFn,
@@ -528,6 +523,7 @@ export const mountController = ({
 	try {
 		controller = Effect.runSync(
 			createMainDragControllerFx({
+				canRemoveItemsFn: () => canRemoveItems,
 				application: {
 					addResizeListenerFx: () => Effect.succeed(() => {}),
 					canvas,

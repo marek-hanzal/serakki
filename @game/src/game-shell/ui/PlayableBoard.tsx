@@ -1,5 +1,6 @@
+import { RegistryContext } from "@effect/atom-react";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { useCallback, useRef } from "react";
+import { use, useCallback, useRef } from "react";
 
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
@@ -7,8 +8,9 @@ import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { BoardSurface } from "~/game-scene/ui/BoardSurface";
 import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 
-/** Shared Board gameplay leaf with its exact cheat presentation. */
+/** Shared Board gameplay leaf with its exact cheat presentation: the item Spotlight and drag Delete. */
 export const PlayableBoard = createClientOnlyFn(
 	({
 		cheatAlwaysAvailable,
@@ -41,6 +43,14 @@ export const PlayableBoard = createClientOnlyFn(
 				? null
 				: RendererRuntime.runSync(runtime.readViewportCenterLocationFx);
 		}, []);
+		const registry = use(RegistryContext);
+		const canRemoveItemsFn = useCallback(
+			() => cheatAlwaysAvailable === true || registry.get(CheatAvailabilityAtom),
+			[
+				cheatAlwaysAvailable,
+				registry,
+			],
+		);
 		const game = useGameEngine();
 		const { interaction } = useGameSceneRuntime();
 		const cancelInteractionFn = useCallback(() => {
@@ -56,6 +66,7 @@ export const PlayableBoard = createClientOnlyFn(
 					data-ui="GameBoardLayout"
 				>
 					<BoardSurface
+						canRemoveItemsFn={canRemoveItemsFn}
 						edgePan={edgePan}
 						reveal={reveal}
 						onRuntimeReadyFn={bindRuntimeFn}

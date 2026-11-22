@@ -571,7 +571,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			yield* requestGameWorkerFx({
 				game: oldGame,
 				request: {
-					op: "cheat.spawnItem",
+					op: "item.spawn",
 					payload: {
 						itemUid: U.water,
 						origin: {

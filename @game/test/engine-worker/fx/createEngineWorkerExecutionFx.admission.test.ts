@@ -24,9 +24,9 @@ describe("C++ execution finite command admission", () => {
 						Exit.isFailure(
 							yield* Effect.exit(
 								commandFx({
-									op: "cheat.setSpeedUp",
+									op: "session.preferences",
 									payload: {
-										enabled: true,
+										simpleMode: true,
 									},
 								}),
 							),
@@ -52,7 +52,7 @@ describe("C++ execution finite command admission", () => {
 				try {
 					yield* commandFx(
 						{
-							op: "cheat.spawnItem",
+							op: "item.spawn",
 							payload: {
 								itemUid: 2,
 							},

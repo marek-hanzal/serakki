@@ -168,7 +168,7 @@ describe("Studio Board Manual settlement", () => {
 					expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
 					const state = yield* SubscriptionRef.get(owner.state);
 					if (state.type !== "ready") throw new Error("Expected ready Board.");
-					expect(state.resource.game.getStatusFn().cheats.speedUpGameplay).toBe(false);
+					expect(state.resource.game.getStatusFn().playback.speedMultiplier).toBe(1);
 					yield* owner.releaseCurrentFx;
 					expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(false);
 				} finally {

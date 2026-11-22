@@ -13,6 +13,8 @@ export interface GameWorkerExecution {
 		onCommitFn: () => boolean,
 	) => Effect.Effect<GameWorkerExecution.Result, unknown>;
 	readonly setPlaybackFx: (paused: boolean) => Effect.Effect<void, unknown>;
+	/** Sets the wall-clock multiplier of automatic simulation; temporary playback state, never saved. */
+	readonly setSpeedFx: (speedMultiplier: number) => Effect.Effect<void, unknown>;
 	readonly flushSaveFx: Effect.Effect<void, unknown>;
 	readonly saveManualFx: Effect.Effect<GameWorkerProtocolSchema.SaveReceipt, unknown>;
 	/** Retires interaction ownership before final flush/discard and backend release. */
@@ -45,6 +47,7 @@ export namespace GameWorkerExecution {
 				| "session.fail"
 				| "request.cancel"
 				| "playback.set"
+				| "playback.setSpeed"
 				| "view.set"
 				| "save.flush"
 				| "save.manual";
@@ -83,7 +86,6 @@ export namespace GameWorkerExecution {
 		| "currentSpace"
 		| "currentSpaceUid"
 		| "currentPlaylistUid"
-		| "cheats"
 	>;
 	export interface Snapshot {
 		readonly sequence: number;

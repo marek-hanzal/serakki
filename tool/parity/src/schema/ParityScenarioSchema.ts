@@ -2,7 +2,6 @@ import { z } from "zod";
 
 const preferences = z.strictObject({
 	simpleMode: z.boolean(),
-	cheats: z.boolean(),
 });
 
 /** One serialized scenario the runner hands to an isolated kernel process. */

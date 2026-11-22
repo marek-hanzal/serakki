@@ -159,7 +159,21 @@ it.effect(
 				},
 			});
 			expect(restored.readCheckpointFn()).toEqual(saved);
-			restored.resultFn(restored.removeFn(blocker.id));
+			restored.resultFn(
+				restored.commandFn({
+					op: "studio.relocateItem",
+					payload: {
+						itemId: blocker.id,
+						location: {
+							space: checkpoint.state.items[0]!.location.space,
+							position: {
+								x: 5,
+								y: 0,
+							},
+						},
+					},
+				}),
+			);
 			restored.resultFn(restored.advanceFn());
 			const runtime = restored.readCheckpointFn().state;
 			expect(runtime.jobs).toEqual([]);

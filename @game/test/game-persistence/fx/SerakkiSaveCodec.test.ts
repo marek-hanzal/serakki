@@ -15,10 +15,6 @@ const checkpoint: CheckpointSchema.Type = {
 		4,
 	],
 	state: {
-		cheats: {
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
 		timeOfDayMs: 64_797_750,
 		currentSpace: 1,
 		spaces: [

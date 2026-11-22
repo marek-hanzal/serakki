@@ -110,7 +110,7 @@ describe("C++ autosave cadence", () => {
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(40));
 				expect(writes).toHaveLength(1);
 				yield* commandFx({
-					op: "cheat.spawnItem",
+					op: "item.spawn",
 					payload: {
 						itemUid: 2,
 					},

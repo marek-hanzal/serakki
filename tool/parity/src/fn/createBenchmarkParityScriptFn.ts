@@ -18,7 +18,6 @@ export const createBenchmarkParityScriptFn = ({
 	readonly catalog: ParityCatalogSchema.Type;
 	readonly preferences: {
 		readonly simpleMode: boolean;
-		readonly cheats: boolean;
 	};
 	readonly startProduction: boolean;
 	readonly ticks: number;

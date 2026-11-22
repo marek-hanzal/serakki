@@ -18,7 +18,6 @@ export const readEngineAdmissionFx = Effect.fnUntraced(function* ({
 	const bytes = binding.encodeFn({
 		config: readCoreGameConfigFn(config),
 		preferences: {
-			cheats: false,
 			simpleMode: false,
 		},
 		initial: {

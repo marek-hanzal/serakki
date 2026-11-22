@@ -2,7 +2,6 @@ import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect, Exit, Scope } from "effect";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -65,11 +64,9 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 				},
 				preferences: {
 					simpleMode: false,
-					cheats: true,
 				},
 				simulation: {
 					mode: startPaused ? "manual" : "automatic",
-					speedUpMultiplier: GameplaySpeedUpMultiplier,
 				},
 				persistence: {
 					kind: "none",

@@ -1,4 +1,4 @@
-// long-file: 354 lines; one CheatItemSpotlight render harness: hoisted worker and catalog mocks, engine fixtures, provider tree and DOM helpers share one mock state, registry set and root list.
+// long-file: 345 lines; one CheatItemSpotlight render harness: hoisted worker and catalog mocks, engine fixtures, provider tree and DOM helpers share one mock state, registry set and root list.
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
@@ -73,8 +73,7 @@ vi.mock("~/game-worker/fx/requestGameWorkerFx", async () => {
 			};
 		}) =>
 			Effect.suspend(() => {
-				if (request.op !== "cheat.spawnItem")
-					throw new Error("Unexpected Worker operation.");
+				if (request.op !== "item.spawn") throw new Error("Unexpected Worker operation.");
 				state.spawn(request.payload.itemUid);
 				if (state.failure !== undefined) return Effect.fail(state.failure);
 				if (state.mode === "success") return Effect.void;
@@ -158,14 +157,6 @@ export const createGame = async (): Promise<GameEngine> => {
 		},
 	});
 	const fixture = createGameEngineFixture(prepareGameConfigFn(config));
-	fixture.publishStatusFn({
-		...fixture.game.getStatusFn(),
-		cheats: {
-			enabled: true,
-			everEnabled: true,
-			speedUpGameplay: false,
-		},
-	});
 	sessions.push(fixture.game);
 	return fixture.game;
 };

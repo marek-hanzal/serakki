@@ -170,7 +170,7 @@ describe("C++ Move Outcome routing and atomic attempts", () => {
 				fixture.spawnFn(U.output, 0);
 				fixture.resultFn(
 					fixture.commandFn({
-						op: "cheat.setWorldTime",
+						op: "world.setTime",
 						payload: {
 							timeOfDayMs: 0,
 						},
@@ -195,7 +195,7 @@ describe("C++ Move Outcome routing and atomic attempts", () => {
 				);
 				fixture.resultFn(
 					fixture.commandFn({
-						op: "cheat.setWorldTime",
+						op: "world.setTime",
 						payload: {
 							timeOfDayMs: 43_200_000,
 						},

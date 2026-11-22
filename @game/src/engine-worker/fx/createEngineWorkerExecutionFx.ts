@@ -1,4 +1,4 @@
-// long-file: 806 lines; one execution closure: native World lifetime, tick pacing, save settlement, finite command admission and first-failure freeze share the native handle, context, save mutex and lifecycle flags.
+// long-file: 780 lines; one execution closure: native World lifetime, tick pacing, save settlement, finite command admission and first-failure freeze share the native handle, context, save mutex and lifecycle flags.
 import { Cause, Clock, Effect, FiberSet, Option, Semaphore } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { isMatching, match, P } from "ts-pattern";
@@ -22,7 +22,6 @@ import { readPreviousBoardWitnessFn } from "~/engine-worker/fn/readPreviousBoard
 import { bindEngineWorkerViewFn } from "~/engine-worker/fn/bindEngineWorkerViewFn";
 import { readEngineWorkerQueryFn } from "~/engine-worker/fn/readEngineWorkerQueryFn";
 import { readEngineRequestErrorFn } from "~/engine-worker/fn/readEngineRequestErrorFn";
-import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
 import { NativeDropItemResultSchema } from "~/engine-worker/schema/NativeDropItemResultSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
@@ -108,6 +107,7 @@ export const createEngineWorkerExecutionFx = (
 		let closing = false;
 		let discarded = false;
 		let paused = true;
+		let speedMultiplier = 1;
 		let fatal: GameWorkerExecution.Snapshot["fatal"] = null;
 		let tickTimer: ReturnType<typeof setTimeout> | undefined;
 		let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -299,11 +299,7 @@ export const createEngineWorkerExecutionFx = (
 			if (reply.outcome.kind === "error") throw readEngineRequestErrorFn(reply.outcome.error);
 			return reply.outcome.result;
 		};
-		const wallStepFn = () =>
-			SimulationStepMs /
-			(context.session.cheats.enabled && context.session.cheats.speedUpGameplay
-				? Math.max(1, open.simulation.speedUpMultiplier)
-				: 1);
+		const wallStepFn = () => SimulationStepMs / speedMultiplier;
 		const scheduleTickFn = (delayMs = wallStepFn()) => {
 			clearTimeout(tickTimer);
 			tickTimer = undefined;
@@ -421,12 +417,7 @@ export const createEngineWorkerExecutionFx = (
 									"Showing an exact Space requires an ephemeral Studio session.",
 							} satisfies GameWorkerErrorSchema.Type;
 						if (!onCommitFn()) throw cancelled;
-						const previousWallStep =
-							operation.op === "cheat.setSpeedUp" ||
-							operation.op === "session.preferences"
-								? wallStepFn()
-								: undefined;
-						const result = match(operation)
+						return match(operation)
 							.returnType<GameWorkerExecution.Result>()
 							.with(
 								{
@@ -513,16 +504,7 @@ export const createEngineWorkerExecutionFx = (
 							)
 							.with(
 								{
-									op: "cheat.setSpeedUp",
-								},
-								({ op, payload }) => ({
-									op,
-									value: CheatStateSchema.parse(commandFn(op, payload)),
-								}),
-							)
-							.with(
-								{
-									op: "cheat.spawnItem",
+									op: "item.spawn",
 								},
 								({ op, payload }) => {
 									const item = StateItemSchema.parse(commandFn(op, payload));
@@ -539,10 +521,10 @@ export const createEngineWorkerExecutionFx = (
 							)
 							.with(
 								{
-									op: "cheat.removeItem",
+									op: "item.remove",
 								},
 								({ op, payload }) => {
-									commandFn("ui.cheat.removeItem", payload);
+									commandFn(op, payload);
 									return {
 										op,
 										value: {
@@ -553,7 +535,7 @@ export const createEngineWorkerExecutionFx = (
 							)
 							.with(
 								{
-									op: "cheat.setWorldTime",
+									op: "world.setTime",
 								},
 								({ op, payload }) => {
 									commandFn(op, payload);
@@ -652,9 +634,6 @@ export const createEngineWorkerExecutionFx = (
 								},
 							)
 							.exhaustive();
-						if (previousWallStep !== undefined && previousWallStep !== wallStepFn())
-							scheduleTickFn();
-						return result;
 					},
 					catch: (cause) => cause,
 				}),
@@ -690,6 +669,12 @@ export const createEngineWorkerExecutionFx = (
 					paused = nextPaused;
 					scheduleTickFn();
 					scheduleSaveFn();
+				}),
+			setSpeedFx: (nextSpeedMultiplier) =>
+				Effect.sync(() => {
+					if (speedMultiplier === nextSpeedMultiplier) return;
+					speedMultiplier = nextSpeedMultiplier;
+					scheduleTickFn();
 				}),
 			flushSaveFx,
 			saveManualFx: saveMutex.withPermits(1)(

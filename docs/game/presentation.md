@@ -130,7 +130,7 @@ Player-facing presentation and application behavior of the installed Game and St
 - Settings → Game and Sound are global application preferences, independent of saves and Serapacks; Game Menu reuses the same model.
 - **Simple mode**: one global choice applying to the current and later installed Games; State never stores it. Studio Board, tutorial and public demos use explicit isolated inputs. Effect: [Drag assistance](#drag-assistance).
 - **Tutorial completed** exposes `tutorialSeen` in both directions; Serakki and Mini share it within one preferences store.
-- **Cheats**: one global permission for the current and later installed Games ([game.md](game.md#cheats-and-speed-up)).
+- **Cheats**: one global choice for the current and later installed Games; State never stores it. Effect: [Cheat controls](#cheat-controls).
 - **Cursor size**: one slider ([`CursorSize`](../../@game/src/settings/constant/CursorSize.ts)) with a passive preview.
 
 ## Game Menu and pause
@@ -152,7 +152,8 @@ Slots and cadence belong to [version.md](../engineering/version.md#save-slots).
 
 ## Cheat controls
 
-- With cheats enabled, Backspace or Delete removes the actively dragged Item through the Cheat command; text editing, modifiers, key repeat and an ordinary press never admit removal.
+- The Cheats preference is the only gate ([game.md](game.md#cheats-and-speed-up)). While it is on, Game Menu shows the Cheats card, the item picker opens, and Backspace or Delete removes the actively dragged Item through `item.remove`; text editing, modifiers, key repeat and an ordinary press never admit removal. Studio Board offers the picker and drag removal unconditionally.
+- Turning Cheats off closes the Cheats card and the item picker and returns the simulation speed to 1×.
 - The cheat Item picker captures the viewport center at confirmation as the Drop anchor; the command carries only the Space instance and origin. Scene transition or retirement admits no spawn.
 
 ## Hard reset

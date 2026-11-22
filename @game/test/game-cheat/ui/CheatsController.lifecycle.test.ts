@@ -34,8 +34,11 @@ const createGameFn = async () => {
 	const config = prepareGameConfigFn(createJobTestConfig());
 	const { game, requestFn } = createGameEngineFixture(config);
 	requestFn.mockResolvedValue({
-		everEnabled: true,
-		speedUpGameplay: false,
+		revision: 0,
+		mode: "automatic",
+		paused: false,
+		running: true,
+		speedMultiplier: 1,
 	});
 	cleanups.push(() => Effect.runPromise(game.disposeWithoutSaveFx));
 	return game;

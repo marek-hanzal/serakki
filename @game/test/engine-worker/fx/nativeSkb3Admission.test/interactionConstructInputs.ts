@@ -29,7 +29,7 @@ export const createInteractionConstructInputsFn = () => {
 				[output.uid]: { ...output, conditions: [condition], interactions },
 			},
 		},
-		preferences: { simpleMode: false, cheats: false },
+		preferences: { simpleMode: false },
 		initial: { kind: "new", random: [1, 2, 3, 4] },
 	});
 	const invalid = [

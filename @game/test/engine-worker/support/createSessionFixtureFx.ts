@@ -116,12 +116,10 @@ export const createSessionOpenFn = (
 		kind: "new",
 	},
 	preferences: {
-		cheats: true,
 		simpleMode: false,
 	},
 	simulation: {
 		mode: "manual",
-		speedUpMultiplier: 20,
 	},
 	persistence: {
 		kind: "none",

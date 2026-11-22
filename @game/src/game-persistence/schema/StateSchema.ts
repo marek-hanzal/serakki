@@ -2,7 +2,6 @@ import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStat
 import { SpaceInstanceSchema } from "~/space/schema/SpaceInstanceSchema";
 import { z } from "zod";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
@@ -11,7 +10,6 @@ export const StateSchema = z
 	.object({
 		timeOfDayMs: GameTimeSchema,
 		atmosphereBySpace: AtmosphereStateBySpaceSchema.optional(),
-		cheats: CheatStateSchema.describe("Persisted cheat switches for this exact Game save."),
 		currentSpace: RuntimeIdSchema.or(z.literal(0)).describe(
 			"The persistent board space currently presented to the player.",
 		),

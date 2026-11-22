@@ -30,7 +30,6 @@ it.effect(
 			f.runFn(f.toolFn(firstRoom).id, A.line);
 			const assigned = f.engine.readCheckpointFn();
 			expect(assigned.state.currentSpace).toBe(f.home);
-			expect(assigned.state.cheats.everEnabled).toBe(false);
 			expect(assigned.state.atmosphereBySpace?.[f.lab]).toMatchObject({
 				atmosphereUid: A.warm,
 				transition: {

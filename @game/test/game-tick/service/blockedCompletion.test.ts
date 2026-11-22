@@ -151,7 +151,7 @@ it.effect("keeps paid work until both placement and availability permit completi
 		const setTimeFn = (time: number) =>
 			engine.resultFn(
 				engine.commandFn({
-					op: "cheat.setWorldTime",
+					op: "world.setTime",
 					payload: {
 						timeOfDayMs: time,
 					},

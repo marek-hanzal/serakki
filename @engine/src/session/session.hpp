@@ -42,11 +42,6 @@ struct AdvanceResult {
     std::uint64_t simulated_ms = 0;
 };
 
-struct CheatsResult {
-    bool ever_enabled = false;
-    bool speed_up = false;
-};
-
 struct TerminalResult {
     std::uint32_t capture = 0;
 };
@@ -74,7 +69,6 @@ struct JobSnapshot {
 using CommandResult = std::variant<
     std::monostate,
     bool,
-    CheatsResult,
     serakki::slot::Slot, // live spawned item slot
     TerminalResult,
     JobSnapshot,
@@ -104,13 +98,11 @@ class Session {
         serakki::random::RandomService::Words rnd,
         serakki::identity::Identity cursor,
         std::uint64_t seq,
-        bool cheats,
         bool simple_mode
     );
     Session(
         std::unique_ptr<Config> cfg,
         const serakki::checkpoint::Checkpoint &checkpoint,
-        bool cheats,
         bool simple_mode
     );
 
@@ -148,9 +140,7 @@ class Session {
 
     serakki::random::RandomService rng_;
     std::uint64_t seq_ = 0;
-    bool cheats_ = false;
     bool simple_mode_ = false;
-    bool cand_cheats_ = false;
     bool cand_simple_mode_ = false;
 
     CommandRecords records_;

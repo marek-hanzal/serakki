@@ -1,4 +1,4 @@
-// long-file: 415 lines; two publication-credit scenarios, each needing its complete frame and ACK sequence.
+// long-file: 411 lines; two publication-credit scenarios, each needing its complete frame and ACK sequence.
 import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
@@ -257,12 +257,12 @@ describe("Worker publication credit", () => {
 			});
 			const first = await nextViewFn(0);
 			const spawned = await fixture.requestFn({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: U.water,
 				},
 			});
-			if (spawned.op !== "cheat.spawnItem") throw new Error("Unexpected spawn reply.");
+			if (spawned.op !== "item.spawn") throw new Error("Unexpected spawn reply.");
 			await fixture.requestFn({
 				op: "view.set",
 				payload: {
@@ -305,7 +305,7 @@ describe("Worker publication credit", () => {
 				},
 			});
 			await fixture.requestFn({
-				op: "cheat.removeItem",
+				op: "item.remove",
 				payload: {
 					origin: {
 						kind: "tool",
@@ -317,9 +317,9 @@ describe("Worker publication credit", () => {
 				},
 			});
 			await fixture.requestFn({
-				op: "cheat.setSpeedUp",
+				op: "world.setTime",
 				payload: {
-					enabled: true,
+					timeOfDayMs: 12_345,
 				},
 			});
 			const read = await fixture.requestFn({
@@ -378,9 +378,9 @@ describe("Worker publication credit", () => {
 			});
 			acknowledgeFn(terminal.frame.publicationId);
 			await fixture.requestFn({
-				op: "cheat.setSpeedUp",
+				op: "world.setTime",
 				payload: {
-					enabled: false,
+					timeOfDayMs: 23_456,
 				},
 			});
 			await fixture.requestFn({
@@ -393,11 +393,7 @@ describe("Worker publication credit", () => {
 			expect(final.frame).toMatchObject({
 				mode: "update",
 				basePublicationId: resynced.frame.publicationId,
-				session: {
-					cheats: {
-						speedUpGameplay: false,
-					},
-				},
+				session: 23_456,
 			});
 			const times = fixture.messages.flatMap((message, index) =>
 				message.kind === "view"

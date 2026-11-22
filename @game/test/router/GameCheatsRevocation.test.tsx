@@ -152,24 +152,15 @@ it.each([
 	{
 		action: "Speed up",
 		selector: '[data-ui="CheatsSpeedUpGameplay"] input',
-		enabled: true,
 	},
 ])(
 	"refuses new $action writes during an accepted departure, including retained callbacks",
 	async (scenario) => {
 		const game = await createLiveGameFn();
-		if (scenario.enabled)
-			await game.requestFn({
-				op: "session.preferences",
-				payload: {
-					simpleMode: false,
-					cheats: true,
-				},
-			});
 		const admittedFn = vi.spyOn(game, "requestFn");
 		const f = await mountCheatsFn(game);
 		const retainedFn = f.model.setSpeedUpGameplayFn;
-		const before = game.getStatusFn().cheats;
+		const before = game.getStatusFn().playback;
 		const settings = f.router.routesById["/_app/_launcher/settings/game"];
 		const previous = settings.options.beforeLoad;
 		const gate = Promise.withResolvers<void>();
@@ -192,7 +183,7 @@ it.each([
 				retainedFn(true);
 			});
 			expect(admittedFn).not.toHaveBeenCalled();
-			expect(game.getStatusFn().cheats).toEqual(before);
+			expect(game.getStatusFn().playback).toEqual(before);
 		} finally {
 			settings.options.beforeLoad = previous;
 			gate.resolve();

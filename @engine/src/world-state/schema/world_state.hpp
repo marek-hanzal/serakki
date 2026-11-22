@@ -31,18 +31,6 @@ struct WorldState {
     neon::Clock time{};
 
     /**
-     * Records whether Cheat mode has ever been enabled for this save. It
-     * preserves that history across sessions with different cheat permissions.
-     */
-    bool cheats_ever_enabled = false;
-
-    /**
-     * Saved Speed Up option. While Cheat mode is enabled, the Game Worker
-     * uses it to select the configured multiplier for automatic simulation.
-     */
-    bool speed_up = false;
-
-    /**
      * Runtime ID of the Space currently selected for navigation and Board
      * presentation. Zero denotes an empty, unstarted World.
      */

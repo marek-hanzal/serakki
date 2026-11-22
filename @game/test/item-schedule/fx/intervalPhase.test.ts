@@ -17,7 +17,6 @@ const startFx = (config: GameConfigSchema.Type) =>
 	createStartedEngineFixtureFx({
 		config: prepareGameConfigFn(config),
 		preferences: {
-			cheats: true,
 			simpleMode: true,
 		},
 	});

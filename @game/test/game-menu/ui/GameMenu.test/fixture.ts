@@ -1,4 +1,4 @@
-// long-file: 383 lines; one GameMenu render harness: router tree, mount and Game-replacement switch, lifecycle stubs and menu helpers share one render lifetime.
+// long-file: 359 lines; one GameMenu render harness: router tree, mount and Game-replacement switch, lifecycle stubs and menu helpers share one render lifetime.
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -71,27 +71,7 @@ class MenuFailureBoundary extends Component<
 	}
 }
 
-const gameSnapshots = {
-	disabled: {
-		cheats: {
-			enabled: false,
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
-	},
-	enabled: {
-		cheats: {
-			enabled: true,
-			everEnabled: true,
-			speedUpGameplay: false,
-		},
-	},
-} as const;
-
-export const createGame = (
-	manualSaveFx: Game["manualSaveFx"] = Effect.void,
-	cheatEnabled = false,
-): Game => {
+export const createGame = (manualSaveFx: Game["manualSaveFx"] = Effect.void): Game => {
 	const fixture = createInstalledGameFixture({
 		manualSaveFx,
 		directory: {
@@ -105,10 +85,6 @@ export const createGame = (
 		saveKey: {
 			packageId: "package:menu",
 		},
-	});
-	fixture.publishStatusFn({
-		...fixture.game.getStatusFn(),
-		cheats: cheatEnabled ? gameSnapshots.enabled.cheats : gameSnapshots.disabled.cheats,
 	});
 	return fixture.game;
 };

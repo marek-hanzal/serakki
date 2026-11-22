@@ -1,4 +1,4 @@
-// long-file: 461 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 448 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "checkpoint/fn/read_checkpoint.hpp"
@@ -121,7 +121,6 @@ Session::Session(
     RandomService::Words rnd,
     Identity cursor,
     std::uint64_t seq,
-    bool cheats,
     bool simple_mode
 )
     : cfg_(std::move(cfg)),
@@ -137,9 +136,7 @@ Session::Session(
       proj_(*cfg_, cond_, alloc_, move_),
       rng_(rnd),
       seq_(seq),
-      cheats_(cheats),
       simple_mode_(simple_mode),
-      cand_cheats_(cheats),
       cand_simple_mode_(simple_mode) {
     world_.set_identity_cursor(cursor);
     world_.set_time(cfg_->start().time);
@@ -150,12 +147,9 @@ Session::Session(
 Session::Session(
     std::unique_ptr<Config> cfg,
     const serakki::checkpoint::Checkpoint &checkpoint,
-    bool cheats,
     bool simple_mode
 )
-    : Session(
-          std::move(cfg), checkpoint.random_words, checkpoint.identity_cursor, checkpoint.sequence, cheats, simple_mode
-      ) {
+    : Session(std::move(cfg), checkpoint.random_words, checkpoint.identity_cursor, checkpoint.sequence, simple_mode) {
     serakki::world::restore(world_, checkpoint.state);
 }
 
@@ -169,7 +163,6 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
     Skb3Doc cfg_doc;
     cfg_doc.parse_value(r);
     const bool simple = r.read_bool();
-    const bool cheats = r.read_bool();
     const std::uint8_t init_kind = r.u8();
     if (r.failed()) r.require_complete();
 
@@ -184,12 +177,12 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
         r.require_complete();
         auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
         (void)RandomService(words);
-        return std::unique_ptr<Session>(new Session(std::move(cfg), words, 0, 0, cheats, simple));
+        return std::unique_ptr<Session>(new Session(std::move(cfg), words, 0, 0, simple));
     }
     if (init_kind == 1U) {
         auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
         const auto checkpoint = serakki::checkpoint::read_checkpoint(r, *cfg);
-        return std::unique_ptr<Session>(new Session(std::move(cfg), checkpoint, cheats, simple));
+        return std::unique_ptr<Session>(new Session(std::move(cfg), checkpoint, simple));
     }
     bad_msg("Unknown initial world kind.");
 } catch (const Failure &) {
@@ -274,7 +267,6 @@ void Session::execute_command(std::string_view bytes) {
     result_ = std::monostate{};
     last_op_ = 0;
     cmd_base_cursor_ = world_.identity_cursor();
-    cand_cheats_ = cheats_;
     cand_simple_mode_ = simple_mode_;
     retire_ui_.reset();
     start_ui_.reset();
@@ -286,7 +278,7 @@ void Session::execute_command(std::string_view bytes) {
     last_op_ = raw_op;
 
     try {
-        if (raw_op == 0 || raw_op > 25) {
+        if (raw_op == 0 || raw_op > static_cast<std::uint64_t>(skb3::CommandOp::ui_interaction_execute)) {
             require_wire_complete(r);
             if (raw_op > 255) bad_msg("Operation code must be an unsigned byte.");
             throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
@@ -345,7 +337,6 @@ void Session::execute_command(std::string_view bytes) {
         sp.commit();
         if (changed) ++seq_;
         rng_ = candidate_rng;
-        cheats_ = cand_cheats_;
         simple_mode_ = cand_simple_mode_;
         pres_.apply_delta(std::move(delta));
         if (start_ui_) {
@@ -418,9 +409,6 @@ void Session::write_command_reply(Skb3Writer &w) const {
                     w.bool_val(e);
                 } else if constexpr (std::is_same_v<T, AdvanceResult>) {
                     w.varint(e.simulated_ms);
-                } else if constexpr (std::is_same_v<T, CheatsResult>) {
-                    w.bool_val(e.ever_enabled);
-                    w.bool_val(e.speed_up);
                 } else if constexpr (std::is_same_v<T, Slot>) {
                     write_live_item(w, world_, e, true);
                 } else if constexpr (std::is_same_v<T, TerminalResult>) {

@@ -59,11 +59,9 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 					},
 					preferences: {
 						simpleMode: false,
-						cheats: true,
 					},
 					simulation: {
 						mode: "manual",
-						speedUpMultiplier: 25,
 					},
 					persistence: {
 						kind: "host",
@@ -87,19 +85,19 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 		});
 		closeBoardFn = client.observeBoardFn();
 		const producer = await client.requestFn({
-			op: "cheat.spawnItem",
+			op: "item.spawn",
 			payload: {
 				itemUid: U.forge,
 			},
 		});
 		const reference = await client.requestFn({
-			op: "cheat.spawnItem",
+			op: "item.spawn",
 			payload: {
 				itemUid: U.water,
 			},
 		});
 		await client.requestFn({
-			op: "cheat.spawnItem",
+			op: "item.spawn",
 			payload: {
 				itemUid: U.tool,
 			},

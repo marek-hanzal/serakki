@@ -1,4 +1,4 @@
-// long-file: 357 lines; one seeded decision table: every gameplay intent and its deliberate invalid variants are drawn from one stream in one order.
+// long-file: 344 lines; one seeded decision table: every gameplay intent and its deliberate invalid variants are drawn from one stream in one order.
 import { GameClock } from "~/game-time/constant/GameClock";
 import type { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
 import type { ParityScript } from "~parity/type/ParityScript";
@@ -35,7 +35,6 @@ export const createPlayerParityScriptFn = ({
 	readonly restored: boolean;
 	readonly preferences: {
 		readonly simpleMode: boolean;
-		readonly cheats: boolean;
 	};
 	readonly seed: number;
 	readonly steps: number;
@@ -56,7 +55,7 @@ export const createPlayerParityScriptFn = ({
 	);
 	const queue: ParityIntent[] = [];
 	let taken = 0,
-		{ cheats, simpleMode } = preferences;
+		{ simpleMode } = preferences;
 
 	const intentFn = (state: ParityStateSchema.Type["state"]): ParityIntent => {
 		const current = state.spaces.find(({ id }) => id === state.currentSpace);
@@ -220,7 +219,7 @@ export const createPlayerParityScriptFn = ({
 		}
 		if (roll < 75)
 			return {
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				itemUid: pickFn(definitions) ?? unknownIdentity,
 				...(chanceFn(0.7)
 					? {
@@ -231,7 +230,7 @@ export const createPlayerParityScriptFn = ({
 		if (roll < 78)
 			return chanceFn(0.5)
 				? {
-						op: "cheat.removeItem",
+						op: "item.remove",
 						origin: "tool",
 						item: {
 							itemId: item.itemId,
@@ -239,28 +238,21 @@ export const createPlayerParityScriptFn = ({
 						},
 					}
 				: {
-						op: "cheat.removeItem",
+						op: "item.remove",
 						origin: "board",
 						item: owner,
 					};
 		if (roll < 80)
-			return chanceFn(0.5)
-				? {
-						op: "cheat.setWorldTime",
-						timeOfDayMs:
-							Math.floor(randomFn() * (GameClock.DayMs / GameClock.MinuteMs)) * GameClock.MinuteMs,
-					}
-				: {
-						op: "cheat.setSpeedUp",
-						enabled: chanceFn(0.5),
-					};
+			return {
+				op: "world.setTime",
+				timeOfDayMs:
+					Math.floor(randomFn() * (GameClock.DayMs / GameClock.MinuteMs)) * GameClock.MinuteMs,
+			};
 		if (roll < 82) {
-			if (chanceFn(0.5)) cheats = !cheats;
-			else simpleMode = !simpleMode;
+			simpleMode = !simpleMode;
 			return {
 				op: "session.preferences",
 				simpleMode,
-				cheats,
 			};
 		}
 		if (roll < 85)
@@ -328,7 +320,6 @@ export const createPlayerParityScriptFn = ({
 	queue.push({
 		op: "session.preferences",
 		simpleMode,
-		cheats,
 	});
 	return (latest) => {
 		if (latest === null) {

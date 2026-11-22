@@ -1,4 +1,4 @@
-// long-file: 384 lines; one semantic Board identity contract across activation, held drop, cheat removal and stale references on the same config.
+// long-file: 384 lines; one semantic Board identity contract across activation, held drop, Item removal and stale references on the same config.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -220,7 +220,7 @@ describe("Board Item semantic identity", () => {
 				fixture.resultFn(fixture.advanceFn());
 				fixture.resultFn(
 					fixture.commandFn({
-						op: "ui.cheat.removeItem",
+						op: "item.remove",
 						payload: {
 							origin: {
 								kind: "board",
@@ -232,7 +232,7 @@ describe("Board Item semantic identity", () => {
 				);
 				expect(
 					fixture.commandFn({
-						op: "cheat.removeItem",
+						op: "item.remove",
 						payload: {
 							origin: {
 								kind: "tool",
@@ -316,7 +316,7 @@ describe("Board Item semantic identity", () => {
 					).toBe(Skb3.ActivationResult.Stale);
 					expect(
 						fixture.commandFn({
-							op: "ui.cheat.removeItem",
+							op: "item.remove",
 							payload: {
 								origin: {
 									kind: "board",

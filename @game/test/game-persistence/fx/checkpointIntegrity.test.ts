@@ -175,7 +175,6 @@ it("refuses to encode checkpoints with Job times beyond the exact integer range"
 			config: readCoreGameConfigFn(config),
 			preferences: {
 				simpleMode: false,
-				cheats: false,
 			},
 			initial: {
 				kind: "restore",

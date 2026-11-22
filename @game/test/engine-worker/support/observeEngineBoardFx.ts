@@ -19,7 +19,6 @@ export const observeEngineBoardFx = Effect.fn("observeEngineBoardFx")(function* 
 	const fixture = yield* createEngineFixtureFx({
 		config: prepareGameConfigFn(config),
 		preferences: {
-			cheats: true,
 			simpleMode: true,
 		},
 	});

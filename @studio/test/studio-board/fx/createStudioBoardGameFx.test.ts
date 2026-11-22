@@ -95,7 +95,7 @@ describe("Studio Board createStudioBoardGameFx", () => {
 			payload: {},
 		});
 		await game.requestFn({
-			op: "cheat.spawnItem",
+			op: "item.spawn",
 			payload: {
 				itemUid: U.water,
 				origin: {

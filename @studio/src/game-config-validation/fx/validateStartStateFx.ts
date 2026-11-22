@@ -34,7 +34,6 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 			binding.encodeFn({
 				config: readCoreGameConfigFn(config),
 				preferences: {
-					cheats: false,
 					simpleMode: false,
 				},
 				initial: {

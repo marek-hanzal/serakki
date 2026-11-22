@@ -2,53 +2,14 @@ import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { createSessionFixtureFx } from "~test/engine-worker/support/createSessionFixtureFx";
 
-describe("C++ execution Speed up admission", () => {
-	it.effect("admits independent owner jobs before one shared manual Tick settles them", () =>
+describe("C++ execution speed", () => {
+	it.effect("keeps the speed multiplier out of the commit sequence and the saved World", () =>
 		Effect.gen(function* () {
-			const { commandFx, inspectFx } = yield* createSessionFixtureFx();
-			yield* commandFx({
-				op: "cheat.setSpeedUp",
-				payload: {
-					enabled: true,
-				},
-			});
-			yield* commandFx({
-				op: "cheat.spawnItem",
-				payload: {
-					itemUid: 1,
-				},
-			});
-			const owners = (yield* inspectFx).state.items.filter((item) => item.itemUid === 1);
-			expect(owners).toHaveLength(2);
-			yield* Effect.all(
-				owners.map((owner) =>
-					commandFx({
-						op: "production.start",
-						payload: {
-							origin: {
-								kind: "tool",
-							},
-							ownerItemId: owner.id,
-							productionUid: 30,
-						},
-					}),
-				),
-				{
-					concurrency: "unbounded",
-				},
-			);
-			expect((yield* inspectFx).state.jobs.map((job) => job.ownerItemId)).toEqual(
-				owners.map((item) => item.id),
-			);
-			yield* commandFx({
-				op: "simulation.advance",
-				payload: {
-					steps: 2,
-				},
-			});
-			const after = yield* inspectFx;
-			expect(after.state.jobs).toEqual([]);
-			expect(after.state.items.filter((item) => item.itemUid === 2)).toHaveLength(2);
+			const { execution, inspectFx } = yield* createSessionFixtureFx();
+			const before = yield* inspectFx;
+			yield* execution.setSpeedFx(25);
+			expect(yield* inspectFx).toEqual(before);
+			expect(execution.readSnapshotFn().sequence).toBe(before.sequence);
 		}),
 	);
 });

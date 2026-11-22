@@ -72,10 +72,6 @@ it.effect(
 			});
 			const space = Ids.space;
 			const state = StateSchema.parse({
-				cheats: {
-					everEnabled: false,
-					speedUpGameplay: false,
-				},
 				timeOfDayMs: 43_200_000,
 				currentSpace: space,
 				spaces: [

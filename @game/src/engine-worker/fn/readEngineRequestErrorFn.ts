@@ -28,13 +28,6 @@ export const readEngineRequestErrorFn = (
 			message: "The interaction no longer owns its source.",
 		}))
 		.with(
-			P.union(EngineErrorCode.CheatsDisabled, EngineErrorCode.CheatModeDisabledError),
-			() => ({
-				code: "cheats-disabled",
-				message: "Cheats are disabled.",
-			}),
-		)
-		.with(
 			P.union(
 				EngineErrorCode.OwnerUnavailable,
 				EngineErrorCode.ItemNotFoundError,
@@ -55,6 +48,10 @@ export const readEngineRequestErrorFn = (
 				message: "The Line control is no longer available.",
 			}),
 		)
+		.with(EngineErrorCode.ItemOutsideActiveSpaceError, () => ({
+			code: "outside-active-space",
+			message: "The Item is not in the active Space.",
+		}))
 		.with(
 			P.union(
 				EngineErrorCode.StaleReference,

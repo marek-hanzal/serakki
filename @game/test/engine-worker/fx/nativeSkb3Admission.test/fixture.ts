@@ -86,8 +86,8 @@ export const createMalformedCommandInputsFn = (
 			commandFn(0x82, 0x00),
 		],
 		[
-			"trailing byte after unassigned op 2",
-			commandFn(2, 0x00),
+			"trailing byte after unassigned op 23",
+			commandFn(23, 0x00),
 		],
 		[
 			"non-minimal varint steps",
@@ -95,7 +95,7 @@ export const createMalformedCommandInputsFn = (
 		],
 		[
 			"non-minimal clock varint",
-			commandFn(Skb3.Command["cheat.setWorldTime"], 0x80, 0x00),
+			commandFn(Skb3.Command["world.setTime"], 0x80, 0x00),
 		],
 	];
 };
@@ -152,7 +152,6 @@ export const createIntervalConstructInputsFn = () => {
 		},
 		preferences: {
 			simpleMode: false,
-			cheats: false,
 		},
 		initial: {
 			kind: "new",

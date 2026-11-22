@@ -1,4 +1,4 @@
-// long-file: 1157 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
+// long-file: 1138 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
@@ -12,7 +12,6 @@ import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeInteger
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
 import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
@@ -146,7 +145,13 @@ const playbackSchema = z
 		]),
 		paused: z.boolean(),
 		running: z.boolean(),
-		speedMultiplier: z.number().finite().positive(),
+		speedMultiplier: z
+			.number()
+			.finite()
+			.min(1)
+			.describe(
+				"Wall-clock multiplier of automatic simulation. Temporary Worker playback state: never saved, and every opened session starts at 1.",
+			),
 	})
 	.strict();
 const persistenceSchema = z
@@ -176,9 +181,6 @@ const sessionSchema = controlSchema.extend({
 	currentSpace: RuntimeIdSchema,
 	currentSpaceUid: IdSchema,
 	currentPlaylistUid: IdSchema.nullable(),
-	cheats: CheatStateSchema.extend({
-		enabled: z.boolean(),
-	}),
 });
 const limitsSchema = z
 	.object({
@@ -205,7 +207,6 @@ const openSchema = z
 		preferences: z
 			.object({
 				simpleMode: z.boolean(),
-				cheats: z.boolean(),
 			})
 			.strict(),
 		simulation: z
@@ -214,7 +215,6 @@ const openSchema = z
 					"automatic",
 					"manual",
 				]),
-				speedUpMultiplier: z.number().finite().positive(),
 			})
 			.strict(),
 		persistence: z.discriminatedUnion("kind", [
@@ -246,20 +246,16 @@ const playerOwnerFields = {
 		itemId: true,
 	}),
 };
-const enabledSchema = z
-	.object({
-		enabled: z.boolean(),
-	})
-	.strict();
 /**
  * Request vocabulary. `session.*` prepares, admits, settles or freezes one session;
  * `request.cancel` cancels before the protected commit boundary. `playback.set` carries
- * a revisioned desired pause/mode and `simulation.advance` a bounded manual step count
- * (tool work, never elapsed-time compensation). `view.set` selects the Board and at most
- * one Detail watch. `session.preferences` carries host assistance/cheat permission and
- * is never saved. `studio.showSpace` and `studio.relocateItem` are ephemeral (relocation
- * preserves ownership and paid work); `studio.resetSpace` resets one initialized Space
- * atomically. `board.read` and `studio.*` reads are explicit pinned tool reads, never a
+ * a revisioned desired pause/mode, `playback.setSpeed` the automatic simulation speed and
+ * `simulation.advance` a bounded manual step count (tool work, never elapsed-time
+ * compensation). `view.set` selects the Board and at most one Detail watch.
+ * `session.preferences` carries host assistance and is never saved. Engine-forwarded
+ * command semantics (`item.*`, `world.setTime`): docs/skb3.md. `studio.showSpace` and
+ * `studio.relocateItem` are ephemeral (relocation preserves ownership and paid work);
+ * `studio.resetSpace` resets one initialized Space atomically. `board.read` and `studio.*` reads are explicit pinned tool reads, never a
  * UI subscription.
  */
 const operationSchema = z.discriminatedUnion("op", [
@@ -329,6 +325,14 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
+			op: z.literal("playback.setSpeed"),
+			payload: playbackSchema.pick({
+				speedMultiplier: true,
+			}),
+		})
+		.strict(),
+	z
+		.object({
 			op: z.literal("simulation.advance"),
 			payload: z
 				.object({
@@ -392,13 +396,7 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("cheat.setSpeedUp"),
-			payload: enabledSchema,
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("cheat.spawnItem"),
+			op: z.literal("item.spawn"),
 			payload: z
 				.object({
 					itemUid: IdSchema,
@@ -409,7 +407,7 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("cheat.removeItem"),
+			op: z.literal("item.remove"),
 			payload: z.union([
 				z
 					.object({
@@ -428,7 +426,7 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("cheat.setWorldTime"),
+			op: z.literal("world.setTime"),
 			payload: z
 				.object({
 					timeOfDayMs: GameTimeSchema,
@@ -673,6 +671,12 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
+			op: z.literal("playback.setSpeed"),
+			value: playbackSchema,
+		})
+		.strict(),
+	z
+		.object({
 			op: z.literal("simulation.advance"),
 			value: z
 				.object({
@@ -732,13 +736,7 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("cheat.setSpeedUp"),
-			value: CheatStateSchema,
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("cheat.spawnItem"),
+			op: z.literal("item.spawn"),
 			value: strictSourceSchema.extend({
 				itemUid: IdSchema,
 			}),
@@ -746,7 +744,7 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("cheat.removeItem"),
+			op: z.literal("item.remove"),
 			value: z
 				.object({
 					removed: z.boolean(),
@@ -756,7 +754,7 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("cheat.setWorldTime"),
+			op: z.literal("world.setTime"),
 			value: z
 				.object({
 					timeOfDayMs: GameTimeSchema,

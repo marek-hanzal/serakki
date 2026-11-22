@@ -31,10 +31,6 @@ it("keeps interleaved work attached to its exact owner across Spaces", async () 
 					state: {
 						timeOfDayMs: 43_200_000,
 						currentSpace: 1,
-						cheats: {
-							everEnabled: true,
-							speedUpGameplay: false,
-						},
 						spaces: [
 							{
 								id: 1,

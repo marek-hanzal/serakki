@@ -95,10 +95,6 @@ export const createConditionWorldFx = Effect.fn("createConditionWorldFx")(functi
 						: {
 								atmosphereBySpace,
 							}),
-					cheats: {
-						everEnabled: true,
-						speedUpGameplay: false,
-					},
 					currentSpace,
 					spaces: spaces.map(({ id, def, ownerId = 0 }) => ({
 						id,

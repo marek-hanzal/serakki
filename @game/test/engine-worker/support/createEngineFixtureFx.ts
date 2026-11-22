@@ -29,7 +29,6 @@ export namespace createEngineFixtureFx {
 					readonly checkpoint: CheckpointSchema.Type;
 			  };
 		readonly preferences?: {
-			readonly cheats: boolean;
 			readonly simpleMode: boolean;
 		};
 	}
@@ -49,7 +48,6 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 			],
 		},
 		preferences = {
-			cheats: true,
 			simpleMode: false,
 		},
 	}: createEngineFixtureFx.Props,
@@ -151,7 +149,7 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 			StateItemSchema.parse(
 				resultFn(
 					commandFn({
-						op: "cheat.spawnItem",
+						op: "item.spawn",
 						payload: {
 							itemUid,
 							origin: {
@@ -170,7 +168,7 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 			const item = readCheckpointFn().state.items.find(({ id }) => id === itemId);
 			if (item === undefined) throw new Error(`Missing exact removal subject ${itemId}.`);
 			return commandFn({
-				op: "cheat.removeItem",
+				op: "item.remove",
 				payload: {
 					origin: {
 						kind: "tool",

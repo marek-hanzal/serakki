@@ -126,7 +126,7 @@ describe("C++ SKB3 binary message bytes", () => {
 	it("rejects a fractional value in Construct.config", () => {
 		const construct = {
 			config: { start: { timeOfDayMs: 1 } },
-			preferences: { simpleMode: false, cheats: false },
+			preferences: { simpleMode: false },
 			initial: { kind: "new", random: [1, 2, 3, 4] },
 		};
 		expect(encodeEngineMessageFn(construct).ok).toBe(true);

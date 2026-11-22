@@ -50,7 +50,6 @@ export const createParityScenariosFx = ({
 					config,
 					preferences: start?.preferences ?? {
 						simpleMode: seed % 3 === 0,
-						cheats: seed % 2 === 0,
 					},
 					initial: start?.initial ?? {
 						kind: "new",
@@ -78,7 +77,6 @@ export const createParityScenariosFx = ({
 				config,
 				preferences: {
 					simpleMode: false,
-					cheats: false,
 				},
 				initial: {
 					kind: "new",

@@ -1,4 +1,4 @@
-// long-file: 620 lines; intent dispatch and the Game Worker observation, watch, interaction and publication state it drives share one Session lifetime.
+// long-file: 613 lines; intent dispatch and the Game Worker observation, watch, interaction and publication state it drives share one Session lifetime.
 import { Effect } from "effect";
 import { z } from "zod";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
@@ -293,12 +293,10 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 			case "session.preferences": {
 				const outcome = commandFn(intent.op, {
 					simpleMode: intent.simpleMode,
-					cheats: intent.cheats,
 				});
 				if (outcome.kind === "accepted")
 					preferences = {
 						simpleMode: intent.simpleMode,
-						cheats: intent.cheats,
 					};
 				return outcome;
 			}
@@ -306,15 +304,11 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 				return commandFn(intent.op, {
 					steps: intent.steps,
 				});
-			case "cheat.setSpeedUp":
-				return commandFn(intent.op, {
-					enabled: intent.enabled,
-				});
-			case "cheat.setWorldTime":
+			case "world.setTime":
 				return commandFn(intent.op, {
 					timeOfDayMs: intent.timeOfDayMs,
 				});
-			case "cheat.spawnItem":
+			case "item.spawn":
 				return commandFn(
 					intent.op,
 					intent.origin === undefined
@@ -326,9 +320,9 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 								origin: intent.origin,
 							},
 				);
-			case "cheat.removeItem": {
+			case "item.remove": {
 				if (intent.origin === "tool")
-					return commandFn("ui.cheat.removeItem", {
+					return commandFn(intent.op, {
 						origin: originFn("tool"),
 						item: intent.item,
 					});
@@ -341,7 +335,7 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 						op: intent.op,
 						payload,
 					},
-					() => commandFn("ui.cheat.removeItem", payload),
+					() => commandFn(intent.op, payload),
 				);
 			}
 			case "studio.showSpace":

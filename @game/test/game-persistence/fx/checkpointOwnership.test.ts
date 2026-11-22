@@ -23,7 +23,7 @@ it.effect("captures a detached complete checkpoint and resumes the same world", 
 		const bytes = first.binding.encodeFn(checkpoint);
 		expect(
 			first.commandFn({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: U.water,
 					origin: {

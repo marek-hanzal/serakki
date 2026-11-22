@@ -68,28 +68,22 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 			},
 		});
 	};
-	const removeOwnerFn = async (itemId: number) => {
-		const read = await fixture.requestFn({
-			op: "studio.instances",
-			payload: {
-				itemIds: [
-					itemId,
-				],
-			},
-		});
-		if (read.op !== "studio.instances") throw new Error("Missing owner query.");
-		const owner = read.value.value.instances.find((item) => item.itemId === itemId);
-		if (owner === undefined) throw new Error("Missing room owner.");
+	/** Destroys a room owner through its authored Discard Line, also while the player is inside its room. */
+	const discardOwnerFn = async (ownerItemId: number) => {
 		await fixture.requestFn({
-			op: "cheat.removeItem",
+			op: "production.start",
 			payload: {
 				origin: {
 					kind: "tool",
 				},
-				item: {
-					itemId: owner.itemId,
-					revision: owner.revision,
-				},
+				ownerItemId,
+				productionUid: U.discard,
+			},
+		});
+		await fixture.requestFn({
+			op: "simulation.advance",
+			payload: {
+				steps: 1,
 			},
 		});
 	};
@@ -134,11 +128,11 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 				spaceUid: U.room7,
 			},
 		});
-		await removeOwnerFn(first.id);
+		await discardOwnerFn(first.id);
 		await fixture.requestFn({
-			op: "cheat.setSpeedUp",
+			op: "world.setTime",
 			payload: {
-				enabled: true,
+				timeOfDayMs: 12_345,
 			},
 		});
 		expect(fixture.messages.filter(({ kind }) => kind === "view")).toHaveLength(2);
@@ -234,7 +228,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		await selectFn(6, false);
 		acknowledgeFn();
 		await nextFrameFn();
-		await removeOwnerFn(second.id);
+		await discardOwnerFn(second.id);
 		acknowledgeFn();
 		expect((await nextFrameFn()).liveCurrentSpaceChanged).toBeNull();
 		expect(applied.session.currentSpace).toBe(home);

@@ -31,7 +31,7 @@ vi.mock("~/game-worker/fx/requestGameWorkerFx", () => ({
 			};
 		};
 	}) => {
-		if (request.op !== "cheat.spawnItem") throw new Error("Unexpected operation");
+		if (request.op !== "item.spawn") throw new Error("Unexpected operation");
 		const { itemUid } = request.payload;
 		const commandFx = commandState.byItemUid.get(itemUid);
 		if (commandFx === undefined) throw new Error(`Missing spawn command for ${itemUid}.`);

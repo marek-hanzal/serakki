@@ -1,4 +1,4 @@
-// long-file: 635 lines; createGameWorkerClientFx scenarios share one intercepting-Worker fixture that holds, corrupts or rejects replies, plus gate and scope cleanup; each case pins one ordering or settlement rule.
+// long-file: 641 lines; createGameWorkerClientFx scenarios share one intercepting-Worker fixture that holds, corrupts or rejects replies, plus gate and scope cleanup; each case pins one ordering or settlement rule.
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -45,7 +45,7 @@ const fixtureFn = async (
 				const message = GameWorkerProtocolSchema.parse(event.data);
 				if (message.kind === "reply" && message.outcome.kind === "ok") {
 					if (
-						message.outcome.result.op === "cheat.setSpeedUp" &&
+						message.outcome.result.op === "world.setTime" &&
 						props.holdMutationReplies?.()
 					)
 						event.stopImmediatePropagation();
@@ -100,11 +100,9 @@ const fixtureFn = async (
 				},
 				preferences: {
 					simpleMode: false,
-					cheats: true,
 				},
 				simulation: {
 					mode: "manual",
-					speedUpMultiplier: 25,
 				},
 				persistence:
 					props.saveFn === undefined
@@ -187,7 +185,7 @@ it("publishes an Item Detail opened while the previous Board selection reply dra
 	const { client, worker } = await fixtureFn();
 	const { currentSpace } = client.getStatusFn();
 	const { itemId } = await client.requestFn({
-		op: "cheat.spawnItem",
+		op: "item.spawn",
 		payload: {
 			itemUid: U.water,
 			origin: {
@@ -216,20 +214,31 @@ it("publishes an Item Detail opened while the previous Board selection reply dra
 
 it("bounds a burst of 1000 UI mutations before transport and resolves accepted commands against applied projections", async () => {
 	const { client, worker } = await fixtureFn();
-	const replies = await Promise.allSettled(
+	const burst = Promise.allSettled(
 		Array.from(
 			{
 				length: 1000,
 			},
 			(_, index) =>
 				client.requestFn({
-					op: "cheat.setSpeedUp",
+					op: "world.setTime",
 					payload: {
-						enabled: index % 2 === 1,
+						timeOfDayMs: index,
 					},
 				}),
 		),
 	);
+	// Control operations never count against the exhausted ordinary budget.
+	const speed = client.requestFn({
+		op: "playback.setSpeed",
+		payload: {
+			speedMultiplier: 25,
+		},
+	});
+	const replies = await burst;
+	await expect(speed).resolves.toMatchObject({
+		speedMultiplier: 25,
+	});
 	expect(replies.filter((reply) => reply.status === "fulfilled")).toHaveLength(64);
 	expect(
 		replies.filter(
@@ -241,10 +250,10 @@ it("bounds a burst of 1000 UI mutations before transport and resolves accepted c
 			.map((message) => GameWorkerProtocolSchema.parse(message))
 			.filter(
 				(message) =>
-					message.kind === "request" && message.operation.op === "cheat.setSpeedUp",
+					message.kind === "request" && message.operation.op === "world.setTime",
 			),
 	).toHaveLength(64);
-	expect(client.getViewFn().session.cheats.speedUpGameplay).toBe(true);
+	expect(client.getViewFn().session.timeOfDayMs).toBe(63);
 	expect(client.getViewFn().throughSequence).toBeGreaterThan(0);
 });
 
@@ -263,9 +272,9 @@ it("acknowledges the applied cache before notifying status or view consumers", a
 	const stopStatusFn = client.subscribeStatusFn(readCreditFn);
 	const stopViewFn = client.subscribeViewFn(readCreditFn);
 	await client.requestFn({
-		op: "cheat.setSpeedUp",
+		op: "world.setTime",
 		payload: {
-			enabled: true,
+			timeOfDayMs: 12_345,
 		},
 	});
 	stopStatusFn();
@@ -286,9 +295,9 @@ it("counts unobserved successful commands against the limit and closes without w
 		},
 		(_, index) =>
 			client.requestFn({
-				op: "cheat.setSpeedUp",
+				op: "world.setTime",
 				payload: {
-					enabled: index % 2 === 0,
+					timeOfDayMs: index,
 				},
 			}),
 	);
@@ -298,15 +307,15 @@ it("counts unobserved successful commands against the limit and closes without w
 				(message) =>
 					message.kind === "reply" &&
 					message.outcome.kind === "ok" &&
-					message.outcome.result.op === "cheat.setSpeedUp",
+					message.outcome.result.op === "world.setTime",
 			),
 		).toHaveLength(64),
 	);
 	await expect(
 		client.requestFn({
-			op: "cheat.setSpeedUp",
+			op: "world.setTime",
 			payload: {
-				enabled: false,
+				timeOfDayMs: 0,
 			},
 		}),
 	).rejects.toMatchObject({
@@ -339,9 +348,9 @@ it("cancels a queued mutation behind a protected host save without cancelling th
 	const controller = new AbortController();
 	const command = client.requestFn(
 		{
-			op: "cheat.setSpeedUp",
+			op: "world.setTime",
 			payload: {
-				enabled: true,
+				timeOfDayMs: 12_345,
 			},
 		},
 		controller.signal,
@@ -354,7 +363,7 @@ it("cancels a queued mutation behind a protected host save without cancelling th
 	await expect(save).resolves.toMatchObject({
 		status: "written",
 	});
-	expect(client.getStatusFn().cheats.speedUpGameplay).toBe(false);
+	expect(client.getStatusFn().timeOfDayMs).not.toBe(12_345);
 });
 
 it("drains an accepted host write after the Worker transport dies before allowing discard to finish", async () => {
@@ -412,9 +421,9 @@ it("requests a fresh snapshot after a corrupt delta without acknowledging the re
 	});
 	corrupt = true;
 	await client.requestFn({
-		op: "cheat.setSpeedUp",
+		op: "world.setTime",
 		payload: {
-			enabled: true,
+			timeOfDayMs: 12_345,
 		},
 	});
 	const sent = worker.toWorker.map((message) => GameWorkerProtocolSchema.parse(message));
@@ -426,7 +435,7 @@ it("requests a fresh snapshot after a corrupt delta without acknowledging the re
 				message.kind === "view-ack" && message.publicationId === resync.failedPublicationId,
 		),
 	).toBe(false);
-	expect(client.getViewFn().session.cheats.speedUpGameplay).toBe(true);
+	expect(client.getViewFn().session.timeOfDayMs).toBe(12_345);
 	expect(client.getViewFn().presentation).toBe("reset");
 });
 
@@ -503,15 +512,15 @@ it("reports an unknown outcome when a committed command loses its reply", async 
 		holdMutationReplies: () => true,
 	});
 	const command = client.requestFn({
-		op: "cheat.setSpeedUp",
+		op: "world.setTime",
 		payload: {
-			enabled: true,
+			timeOfDayMs: 12_345,
 		},
 	});
 	const failed = expect(command).rejects.toMatchObject({
 		code: "outcome-unknown",
 	});
-	await vi.waitFor(() => expect(client.getViewFn().session.cheats.speedUpGameplay).toBe(true));
+	await vi.waitFor(() => expect(client.getViewFn().session.timeOfDayMs).toBe(12_345));
 	worker.dispatchEvent(
 		new MessageEvent("messageerror", {
 			data: "lost reply",
@@ -529,9 +538,9 @@ it("rejects a valid reply for another operation before settling the pending comm
 		holdMutationReplies: () => true,
 	});
 	const command = client.requestFn({
-		op: "cheat.setSpeedUp",
+		op: "world.setTime",
 		payload: {
-			enabled: true,
+			timeOfDayMs: 12_345,
 		},
 	});
 	const failed = expect(command).rejects.toMatchObject({
@@ -542,7 +551,7 @@ it("rejects a valid reply for another operation before settling the pending comm
 			(message) =>
 				message.kind === "reply" &&
 				message.outcome.kind === "ok" &&
-				message.outcome.result.op === "cheat.setSpeedUp",
+				message.outcome.result.op === "world.setTime",
 		);
 		if (reply?.kind !== "reply") throw new Error("Expected the held command reply.");
 		return reply;

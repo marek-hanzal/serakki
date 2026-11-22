@@ -23,9 +23,9 @@ describe("C++ execution final save lifecycle", () => {
 				Exit.isFailure(
 					yield* Effect.exit(
 						commandFx({
-							op: "cheat.setSpeedUp",
+							op: "session.preferences",
 							payload: {
-								enabled: true,
+								simpleMode: true,
 							},
 						}),
 					),
@@ -141,7 +141,7 @@ describe("C++ execution final save lifecycle", () => {
 				const cancelled = yield* Effect.exit(
 					commandFx(
 						{
-							op: "cheat.spawnItem",
+							op: "item.spawn",
 							payload: {
 								itemUid: 2,
 							},

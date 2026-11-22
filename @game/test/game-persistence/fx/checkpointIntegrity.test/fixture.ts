@@ -141,10 +141,6 @@ export const createCheckpointFn = (): CheckpointSchema.Type => ({
 	],
 	state: {
 		timeOfDayMs: 0,
-		cheats: {
-			everEnabled: true,
-			speedUpGameplay: false,
-		},
 		currentSpace: 1,
 		spaces: [
 			{

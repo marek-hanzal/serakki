@@ -5,7 +5,6 @@ import { Clock, Effect, Exit, Scope } from "effect";
 import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import type { Game } from "~/installed-game/type/Game";
 import { GameSaveRestoreError } from "~/installed-game/error/GameSaveRestoreError";
@@ -49,10 +48,9 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		});
 		const config = prepareGameConfigFn(loaded.payload.config);
 		// This provisional read seeds this Worker; renderer bootstrap and accepted Settings writes own the global projections.
-		const { simpleMode, cheats } = yield* preferences.readFx;
+		const { simpleMode } = yield* preferences.readFx;
 		const playerPreferences = {
 			simpleMode,
-			cheats,
 		};
 		const resourceUrls = yield* createGameMediaUrlsFx(loaded.payload.resources);
 		yield* Effect.addFinalizer(() => resourceUrls.releaseFx);
@@ -80,7 +78,6 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 				preferences: playerPreferences,
 				simulation: {
 					mode: "automatic",
-					speedUpMultiplier: GameplaySpeedUpMultiplier,
 				},
 				persistence: {
 					kind: "host",

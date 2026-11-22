@@ -129,7 +129,7 @@ it.effect(
 			// Reset retires the Inventory's Items, so a fresh owner observes the reset instance.
 			world.resultFn(
 				world.commandFn({
-					op: "cheat.spawnItem",
+					op: "item.spawn",
 					payload: {
 						itemUid: U.owner,
 						origin: {

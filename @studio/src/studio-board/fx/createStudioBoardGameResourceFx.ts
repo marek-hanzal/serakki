@@ -1,4 +1,4 @@
-// long-file: 485 lines; one serialized Studio Board owner: sync, reset, publish, release, mode and command batches share one lifecycle permit, current session, state ref, launch routing and scene-capture registration.
+// long-file: 488 lines; one serialized Studio Board owner: sync, reset, publish, release, mode and command batches share one lifecycle permit, current session, state ref, launch routing and scene-capture registration.
 import type { StudioBoardLaunchSearchSchema } from "~studio/studio-board/schema/StudioBoardLaunchSearchSchema";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -31,6 +31,7 @@ import { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDir
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { toDiagnosticValueResultFn } from "~/diagnostics/fn/toDiagnosticValueResultFn";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
+import { GameplaySpeedUpMultiplier } from "~/simulation-time/constant/GameplaySpeedUpMultiplier";
 
 const ownsRevisionFn = (
 	resource: GameEngineResource<StudioBoardGame>,
@@ -250,7 +251,9 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 
 		const readModeFn = (): StudioBoardModeSchema.Type => {
 			if (SubscriptionRef.getUnsafe(manualMode)) return "manual";
-			return current?.game.getStatusFn().cheats.speedUpGameplay ? "speed_up" : "default";
+			return (current?.game.getStatusFn().playback.speedMultiplier ?? 1) > 1
+				? "speed_up"
+				: "default";
 		};
 		const setModeOwnedFx = (mode: StudioBoardModeSchema.Type) =>
 			Effect.gen(function* () {
@@ -265,9 +268,9 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 				yield* requestGameWorkerFx({
 					game,
 					request: {
-						op: "cheat.setSpeedUp",
+						op: "playback.setSpeed",
 						payload: {
-							enabled: mode === "speed_up",
+							speedMultiplier: mode === "speed_up" ? GameplaySpeedUpMultiplier : 1,
 						},
 					},
 				});

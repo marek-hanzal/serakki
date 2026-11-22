@@ -1,4 +1,4 @@
-// long-file: 1204 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
+// long-file: 1177 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 
 const MAX_U32 = 0xffffffff;
@@ -480,7 +480,6 @@ const encodeCheckpointStateFn = (writer: Writer, stateRaw: unknown): void => {
 		state === undefined ||
 		!checkKeysFn(writer, state, [
 			"timeOfDayMs",
-			"cheats",
 			"currentSpace",
 			"spaces",
 			"items",
@@ -491,25 +490,14 @@ const encodeCheckpointStateFn = (writer: Writer, stateRaw: unknown): void => {
 		])
 	)
 		return;
-	const cheats = requirePlainFn(writer, propFn(writer, state, "cheats"));
-	if (cheats === undefined || !checkKeysFn(writer, cheats, ["everEnabled", "speedUpGameplay"]))
-		return;
-	const everEnabled = propFn(writer, cheats, "everEnabled");
-	const speedUp = propFn(writer, cheats, "speedUpGameplay");
-	if (typeof everEnabled !== "boolean" || typeof speedUp !== "boolean") {
-		writer.invalid = true;
-		return;
-	}
 	const prevSpace = propFn(writer, state, "previousSpace");
 	const playlistUid = propFn(writer, state, "currentPlaylistUid");
 	const atmoRaw = propFn(writer, state, "atmosphereBySpace");
 
 	const flags =
-		(everEnabled ? 1 : 0) |
-		(speedUp ? 2 : 0) |
-		(prevSpace !== undefined ? 4 : 0) |
-		(playlistUid !== undefined ? 8 : 0) |
-		(atmoRaw !== undefined ? 16 : 0);
+		(prevSpace !== undefined ? 1 : 0) |
+		(playlistUid !== undefined ? 2 : 0) |
+		(atmoRaw !== undefined ? 4 : 0);
 	byteFn(writer, flags);
 	safeIntFn(writer, propFn(writer, state, "timeOfDayMs"), false);
 	safeIntFn(writer, propFn(writer, state, "currentSpace"), false);
@@ -691,28 +679,23 @@ const encodeUiProductionOwnerFn = (writer: Writer, payload: object): boolean => 
 	return true;
 };
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Linear positional command encoder mirrors all 24 ops in docs/skb3.md without dynamic dispatch or allocations.
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Linear positional command encoder mirrors all 22 ops in docs/skb3.md without dynamic dispatch or allocations.
 const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown): void => {
 	const payload = requirePlainFn(writer, rawPayload);
 	if (payload === undefined) return;
 	switch (op) {
 		case Skb3.Command["session.preferences"]:
-			if (!checkKeysFn(writer, payload, ["simpleMode", "cheats"])) return;
+			if (!checkKeysFn(writer, payload, ["simpleMode"])) return;
 			boolFn(writer, propFn(writer, payload, "simpleMode"));
-			boolFn(writer, propFn(writer, payload, "cheats"));
 			return;
 		case Skb3.Command["game.start"]:
 			checkKeysFn(writer, payload, []);
 			return;
-		case Skb3.Command["cheat.setSpeedUp"]:
-			if (!checkKeysFn(writer, payload, ["enabled"])) return;
-			boolFn(writer, propFn(writer, payload, "enabled"));
-			return;
-		case Skb3.Command["cheat.setWorldTime"]:
+		case Skb3.Command["world.setTime"]:
 			if (!checkKeysFn(writer, payload, ["timeOfDayMs"])) return;
 			safeIntFn(writer, propFn(writer, payload, "timeOfDayMs"), false);
 			return;
-		case Skb3.Command["cheat.spawnItem"]: {
+		case Skb3.Command["item.spawn"]: {
 			if (!checkKeysFn(writer, payload, ["itemUid", "origin"])) return;
 			uidFn(writer, propFn(writer, payload, "itemUid"));
 			const origin = propFn(writer, payload, "origin");
@@ -735,10 +718,9 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 			safeIntFn(writer, propFn(writer, payload, "itemId"), true);
 			safeIntFn(writer, propFn(writer, payload, "holdId"), true);
 			return;
-		case Skb3.Command["cheat.removeItem"]:
+		case Skb3.Command["item.remove"]:
 		case Skb3.Command["item.activate"]:
 		case Skb3.Command["ui.item.activate"]:
-		case Skb3.Command["ui.cheat.removeItem"]:
 			if (!checkKeysFn(writer, payload, ["origin", "item"])) return;
 			originFn(writer, propFn(writer, payload, "origin"));
 			itemRefFn(writer, propFn(writer, payload, "item"));
@@ -1070,9 +1052,8 @@ const encodeConstructFn = (writer: Writer, input: object): void => {
 	writeHeaderFn(writer, Skb3.MessageKind.Construct);
 	encodeTaggedValueFn(writer, propFn(writer, input, "config"));
 	const prefs = requirePlainFn(writer, propFn(writer, input, "preferences"));
-	if (prefs === undefined || !checkKeysFn(writer, prefs, ["simpleMode", "cheats"])) return;
+	if (prefs === undefined || !checkKeysFn(writer, prefs, ["simpleMode"])) return;
 	boolFn(writer, propFn(writer, prefs, "simpleMode"));
-	boolFn(writer, propFn(writer, prefs, "cheats"));
 	const initial = requirePlainFn(writer, propFn(writer, input, "initial"));
 	if (initial === undefined) return;
 	const kind = propFn(writer, initial, "kind");

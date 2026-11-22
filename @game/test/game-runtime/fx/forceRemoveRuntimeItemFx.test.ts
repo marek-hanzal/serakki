@@ -76,10 +76,6 @@ it.effect(
 					4,
 				],
 				state: {
-					cheats: {
-						everEnabled: false,
-						speedUpGameplay: false,
-					},
 					timeOfDayMs: 43_200_000,
 					currentSpace: 100,
 					spaces: [

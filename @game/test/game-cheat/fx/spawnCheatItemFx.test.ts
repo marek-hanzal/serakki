@@ -6,7 +6,7 @@ import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 
-describe("Cheat item spawning", () => {
+describe("Item spawning", () => {
 	it.effect(
 		"uses ordinary nearest-free Drop from occupied, masked and outside anchors and rolls back a full Board",
 		() =>
@@ -44,7 +44,7 @@ describe("Cheat item spawning", () => {
 							StateItemSchema.parse(
 								fixture.resultFn(
 									fixture.commandFn({
-										op: "cheat.spawnItem",
+										op: "item.spawn",
 										payload: {
 											itemUid: U.water,
 											origin: {
@@ -89,7 +89,7 @@ describe("Cheat item spawning", () => {
 				for (let i = 0; i < 5; i++)
 					fixture.resultFn(
 						fixture.commandFn({
-							op: "cheat.spawnItem",
+							op: "item.spawn",
 							payload: {
 								itemUid: U.water,
 							},
@@ -98,7 +98,7 @@ describe("Cheat item spawning", () => {
 				const before = fixture.readCheckpointFn();
 				expect(
 					fixture.commandFn({
-						op: "cheat.spawnItem",
+						op: "item.spawn",
 						payload: {
 							itemUid: U.water,
 							origin: {
@@ -122,93 +122,5 @@ describe("Cheat item spawning", () => {
 				});
 				expect(fixture.readCheckpointFn()).toEqual(before);
 			}),
-	);
-	it.effect("authorizes standard Board placement only from the current Cheat mode", () =>
-		Effect.gen(function* () {
-			const fixture = yield* createDropFixtureFx(createJobTestConfig());
-			fixture.resultFn(
-				fixture.commandFn({
-					op: "session.preferences",
-					payload: {
-						cheats: false,
-						simpleMode: false,
-					},
-				}),
-			);
-			const before = fixture.readCheckpointFn();
-			expect(
-				fixture.commandFn({
-					op: "cheat.spawnItem",
-					payload: {
-						itemUid: U.water,
-					},
-				}).outcome,
-			).toMatchObject({
-				kind: "error",
-				error: {
-					code: EngineErrorCode.CheatModeDisabledError,
-				},
-			});
-			expect(fixture.readCheckpointFn()).toEqual(before);
-			fixture.resultFn(
-				fixture.commandFn({
-					op: "session.preferences",
-					payload: {
-						cheats: true,
-						simpleMode: false,
-					},
-				}),
-			);
-			const spawned = StateItemSchema.parse(
-				fixture.resultFn(
-					fixture.commandFn({
-						op: "cheat.spawnItem",
-						payload: {
-							itemUid: U.water,
-						},
-					}),
-				),
-			);
-			expect(spawned.itemUid).toBe(U.water);
-			expect(fixture.readCheckpointFn().state.items).toContainEqual(spawned);
-			expect(fixture.readCheckpointFn().state.cheats.everEnabled).toBe(true);
-		}),
-	);
-	it.effect("authorizes item removal from the current Game Cheat mode", () =>
-		Effect.gen(function* () {
-			const fixture = yield* createDropFixtureFx(createJobTestConfig()),
-				spawned = fixture.spawnFn(U.water, 0);
-			fixture.resultFn(
-				fixture.commandFn({
-					op: "session.preferences",
-					payload: {
-						cheats: false,
-						simpleMode: false,
-					},
-				}),
-			);
-			const before = fixture.readCheckpointFn();
-			const removeFn = () => fixture.removeFn(spawned.id);
-			expect(removeFn().outcome).toMatchObject({
-				kind: "error",
-				error: {
-					code: EngineErrorCode.CheatModeDisabledError,
-				},
-			});
-			expect(fixture.readCheckpointFn()).toEqual(before);
-			fixture.resultFn(
-				fixture.commandFn({
-					op: "session.preferences",
-					payload: {
-						cheats: true,
-						simpleMode: false,
-					},
-				}),
-			);
-			fixture.resultFn(removeFn());
-			expect(fixture.readCheckpointFn().state.items.some(({ id }) => id === spawned.id)).toBe(
-				false,
-			);
-		}),
 	);
 });

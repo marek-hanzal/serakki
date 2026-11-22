@@ -110,10 +110,6 @@ export const createCheckpointFn = (identityCursor: number): CheckpointSchema.Typ
 	],
 	state: {
 		timeOfDayMs: 43_200_000,
-		cheats: {
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
 		currentSpace: homeSpace,
 		previousSpace: wideSpace,
 		spaces: [

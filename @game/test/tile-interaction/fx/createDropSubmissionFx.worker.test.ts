@@ -41,11 +41,9 @@ it.each([
 						},
 						preferences: {
 							simpleMode: false,
-							cheats: true,
 						},
 						simulation: {
 							mode: "manual",
-							speedUpMultiplier: 25,
 						},
 						persistence: {
 							kind: "host",
@@ -70,7 +68,7 @@ it.each([
 			client.observeBoardFn();
 			await vi.waitFor(() => expect(client.getViewFn().view.board).not.toBeNull());
 			const source = await client.requestFn({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: JobTestUids.water,
 					origin: {
@@ -128,9 +126,9 @@ it.each([
 					},
 					() =>
 						client.requestFn({
-							op: "cheat.setSpeedUp",
+							op: "session.preferences",
 							payload: {
-								enabled: false,
+								simpleMode: false,
 							},
 						}),
 				),

@@ -7,7 +7,7 @@ describe("C++ Item owner lifecycle", () => {
 	it.effect.each([
 		"exact",
 		"semantic",
-	] as const)("removes busy owners through %s cheats without refunds or completion", (kind) =>
+	] as const)("removes busy owners through %s removal without refunds or completion", (kind) =>
 		Effect.gen(function* () {
 			const config = createJobTestConfig();
 			config.items[U.forge].production!.lines[0]!.outcome = {
@@ -38,7 +38,7 @@ describe("C++ Item owner lifecycle", () => {
 				kind === "exact"
 					? fixture.removeFn(owner.id)
 					: fixture.commandFn({
-							op: "ui.cheat.removeItem",
+							op: "item.remove",
 							payload: {
 								origin: {
 									kind: "board",

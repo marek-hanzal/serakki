@@ -76,9 +76,9 @@ In Studio, open **Project → Build**. [Guide](studio/inspect-and-build.md#expor
 
 ## Cheats
 
-A global player permission for cheat tools in the current and subsequent installed games. Enabling it marks the loaded save as having used cheats. Speed up remains a choice saved with that game and works while permission is enabled.
+A global player choice that shows cheat tools in the current and subsequent installed games: Speed up, the item picker and removing a dragged Item. Saves record nothing about cheats, and Speed up lasts until you leave the game.
 
-In the game, open **Settings → Game → Cheats**. Studio's test Board supplies its own permission. [Guide](engine/game.md#player-settings).
+In the game, open **Settings → Game → Cheats**. Studio's test Board always offers these tools. [Guide](engine/game.md#player-settings).
 
 ## Condition
 

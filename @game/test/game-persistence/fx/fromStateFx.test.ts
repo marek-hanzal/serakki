@@ -1,4 +1,4 @@
-// long-file: 295 lines; C++ State admission owns exact restore round trips and its deciding rejections.
+// long-file: 286 lines; C++ State admission owns exact restore round trips and its deciding rejections.
 import {
 	createEngineFixtureFx,
 	createStartedEngineFixtureFx,
@@ -86,7 +86,6 @@ describe("C++ State admission", () => {
 				const fresh = yield* createStartedEngineFixtureFx({
 					config: prepared,
 					preferences: {
-						cheats: false,
 						simpleMode: false,
 					},
 				});
@@ -106,7 +105,6 @@ describe("C++ State admission", () => {
 						checkpoint: checkpointFn(state),
 					},
 					preferences: {
-						cheats: false,
 						simpleMode: false,
 					},
 				});
@@ -117,7 +115,6 @@ describe("C++ State admission", () => {
 						checkpoint: first.readCheckpointFn(),
 					},
 					preferences: {
-						cheats: false,
 						simpleMode: false,
 					},
 				});

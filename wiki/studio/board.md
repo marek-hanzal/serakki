@@ -14,7 +14,7 @@ Saved behavior changes reset the live test simulation. Keep a simple starting la
 
 **Default** timing proves ordinary pacing. **Speed up** accelerates the simulation; **Manual** pauses automatic updates so you can advance with **[Tick](../glossary.md#tick)**. The Board clock can test a time or phase without changing the Project’s Initial time. **Reset** returns the test to its saved starting layout and initial clock.
 
-Studio's Board supplies its own cheat permission for testing. The installed game's global [Cheats](../glossary.md#cheats) and [Simple mode](../glossary.md#simple-mode) preferences do not configure this preview.
+Studio's Board always offers the item picker and drag removal for testing. The installed game's global [Cheats](../glossary.md#cheats) and [Simple mode](../glossary.md#simple-mode) preferences do not configure this preview.
 
 Use **Preview language** to inspect translated content. It changes this Board preview, not the game’s authored English text.
 

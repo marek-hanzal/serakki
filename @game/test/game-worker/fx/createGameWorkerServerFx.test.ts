@@ -1,4 +1,4 @@
-// long-file: 810 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
+// long-file: 808 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
 import { Deferred, Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
@@ -139,7 +139,7 @@ describe("createGameWorkerServerFx", () => {
 				payload: {},
 			});
 			const spawn = await fixture.requestFn({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: U.water,
 				},
@@ -149,7 +149,7 @@ describe("createGameWorkerServerFx", () => {
 				payload: {},
 			});
 			if (
-				spawn.op !== "cheat.spawnItem" ||
+				spawn.op !== "item.spawn" ||
 				board.op !== "board.read" ||
 				board.value.value.kind !== "ready"
 			)
@@ -246,7 +246,7 @@ describe("createGameWorkerServerFx", () => {
 			});
 			blocked = true;
 			const spawnId = fixture.sendFn({
-				op: "cheat.spawnItem",
+				op: "item.spawn",
 				payload: {
 					itemUid: U.water,
 				},
@@ -339,9 +339,9 @@ describe("createGameWorkerServerFx", () => {
 			});
 			await expect(
 				fixture.requestFn({
-					op: "cheat.setSpeedUp",
+					op: "world.setTime",
 					payload: {
-						enabled: true,
+						timeOfDayMs: 12_345,
 					},
 				}),
 			).rejects.toMatchObject({
@@ -543,9 +543,9 @@ describe("createGameWorkerServerFx", () => {
 			});
 			await expect(
 				fixture.requestFn({
-					op: "cheat.setSpeedUp",
+					op: "world.setTime",
 					payload: {
-						enabled: true,
+						timeOfDayMs: 12_345,
 					},
 				}),
 			).rejects.toMatchObject({
@@ -614,17 +614,17 @@ describe("createGameWorkerServerFx", () => {
 				},
 				() =>
 					fixture.sendFn({
-						op: "cheat.setSpeedUp",
+						op: "world.setTime",
 						payload: {
-							enabled: true,
+							timeOfDayMs: 12_345,
 						},
 					}),
 			);
 			await expect(
 				fixture.requestFn({
-					op: "cheat.setSpeedUp",
+					op: "world.setTime",
 					payload: {
-						enabled: true,
+						timeOfDayMs: 12_345,
 					},
 				}),
 			).rejects.toMatchObject({
@@ -725,11 +725,9 @@ describe("createGameWorkerServerFx", () => {
 			await fixture.openFn({
 				preferences: {
 					simpleMode: false,
-					cheats: false,
 				},
 				simulation: {
 					mode: "automatic",
-					speedUpMultiplier: 25,
 				},
 				persistence: {
 					kind: "host",

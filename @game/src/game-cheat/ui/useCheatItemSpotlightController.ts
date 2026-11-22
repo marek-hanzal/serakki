@@ -1,4 +1,4 @@
-// long-file: 273 lines; one Spotlight controller whose phase, hotkey, focus restore and spawn status bind one surface.
+// long-file: 272 lines; one Spotlight controller whose phase, hotkey, focus restore and spawn status bind one surface.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
@@ -139,8 +139,7 @@ export const useCheatItemSpotlightController = ({
 		() =>
 			owner.active &&
 			!game.presentation.isRetiredFn() &&
-			(alwaysAvailable || registry.get(CheatAvailabilityAtom)) &&
-			game.getStatusFn().cheats.enabled,
+			(alwaysAvailable || registry.get(CheatAvailabilityAtom)),
 		[
 			owner,
 			alwaysAvailable,

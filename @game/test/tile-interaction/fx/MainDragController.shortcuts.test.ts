@@ -24,9 +24,22 @@ describe("main drag controller: shortcuts", () => {
 		expect(mounted.reportCriticalFailureFn).not.toHaveBeenCalled();
 	});
 
-	it("treats an interrupted Cheat removal as cancellation after releasing the gesture", async () => {
+	it("keeps dragging on Delete while the removal policy refuses", async () => {
+		const mounted = mountController();
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		mounted.stage.emit("globalpointermove", pointer(30, 20));
+		mounted.flushFrame();
+		mounted.keyboardTarget.emit(keyboard("Delete"));
+		await flushMicrotasks();
+
+		expect(mounted.removeDraggedItem).not.toHaveBeenCalled();
+		expect(mounted.actor.dragging).toBe(true);
+		Effect.runSync(mounted.controller.closeFx);
+	});
+
+	it("treats an interrupted removal as cancellation after releasing the gesture", async () => {
 		const mounted = mountController({
-			cheatsEnabled: true,
+			canRemoveItems: true,
 			removeResultFx: Effect.interrupt,
 		});
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
@@ -43,7 +56,7 @@ describe("main drag controller: shortcuts", () => {
 
 	it("keeps a rejected removal recoverable while ending the drag and releasing its hold", async () => {
 		const mounted = mountController({
-			cheatsEnabled: true,
+			canRemoveItems: true,
 			removeResultFx: Effect.fail(new Error("Item has active work")),
 		});
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
@@ -64,7 +77,7 @@ describe("main drag controller: shortcuts", () => {
 		const removalGate = Effect.runSync(Deferred.make<void>());
 		const removed = vi.fn();
 		const old = mountController({
-			cheatsEnabled: true,
+			canRemoveItems: true,
 			removeResultFx: Deferred.await(removalGate).pipe(
 				Effect.andThen(Effect.die(new Error("Old Game removal failed"))),
 				Effect.ensuring(Effect.sync(removed)),
@@ -85,7 +98,7 @@ describe("main drag controller: shortcuts", () => {
 		await flushMicrotasks();
 		expect(closed).toBe(true);
 		const next = mountController({
-			cheatsEnabled: true,
+			canRemoveItems: true,
 		});
 		old.keyboardTarget.emit(keyboard("Delete"));
 		old.stage.emit("pointerup", pointer(45, 20));

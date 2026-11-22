@@ -143,5 +143,5 @@ Owners and invariants: [authoring-mcp.md](../domains/authoring-mcp.md).
 ## Uncertain owners
 
 - `benchmark/engine-template.json`: may need updating when authored config shape changes; ownership of that update is not stated.
-- Recipe 6 cheats differ: `CheatAvailabilityAtom` plus a separate `cheats` StateSchema record; trace them separately.
+- Cheats (`CheatAvailabilityAtom`): recipe 6 steps 7–12 do not apply ([game.md](../game/game.md#cheats-and-speed-up)); UI gates: [presentation.md](../game/presentation.md#cheat-controls).
 - Studio Space and Atmosphere editors (`@studio/src/space-authoring`, `@studio/src/atmosphere-authoring`) were not traced for recipe 7; they follow the same form rules but their draft/validation owners differ.

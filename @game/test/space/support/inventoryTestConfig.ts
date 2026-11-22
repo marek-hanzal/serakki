@@ -1,4 +1,4 @@
-// long-file: 273 lines; one synthetic Inventory world owns its config and its exact restore checkpoint shape.
+// long-file: 283 lines; one synthetic Inventory world owns its config and its exact restore checkpoint shape.
 import type { z } from "zod";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -17,6 +17,7 @@ export const InventoryTestUids = {
 	room9: 27,
 	atmosphere: 31,
 	enter: 101,
+	discard: 102,
 	receive: 201,
 	upgradeApply: 202,
 } as const;
@@ -61,8 +62,9 @@ const certainFn = <const T>(
 });
 
 /**
- * A Warehouse whose Enter Line opens its own Room Inventory and whose Receive stores the dragged
- * Item there; an Upgrade applied to a Warehouse replaces it. The Room template holds one Token.
+ * A Warehouse whose Enter Line opens its own Room Inventory, whose Discard Line removes it from any
+ * Space and whose Receive stores the dragged Item there; an Upgrade applied to a Warehouse replaces
+ * it. The Room template holds one Token.
  */
 export const inventoryTestConfigFn = () =>
 	createTestConfigFn({
@@ -154,6 +156,18 @@ export const inventoryTestConfigFn = () =>
 							runtimeMs: 0,
 							ui: "default",
 						},
+						{
+							uid: U.discard,
+							title: "Discard",
+							input: [],
+							outcome: certainFn([
+								{
+									type: "remove",
+								},
+							]),
+							runtimeMs: 0,
+							ui: "default",
+						},
 					],
 				},
 			},
@@ -220,10 +234,6 @@ export const inventoryStateFn = (
 	],
 ) =>
 	StateSchema.parse({
-		cheats: {
-			everEnabled: true,
-			speedUpGameplay: false,
-		},
 		timeOfDayMs: 43_200_000,
 		currentSpace: 1,
 		spaces: [

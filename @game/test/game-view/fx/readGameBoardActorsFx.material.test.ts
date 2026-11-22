@@ -1,4 +1,4 @@
-// long-file: 303 lines; one face-priority scenario whose synthetic config and checkpoint enumerate every live material face.
+// long-file: 298 lines; one face-priority scenario whose synthetic config and checkpoint enumerate every live material face.
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -119,10 +119,6 @@ it("selects each live face in priority order from committed facts without changi
 					state: {
 						timeOfDayMs: 72_000_000,
 						currentSpace: 1,
-						cheats: {
-							everEnabled: true,
-							speedUpGameplay: false,
-						},
 						spaces: [
 							{
 								id: 1,
@@ -249,7 +245,7 @@ it("selects each live face in priority order from committed facts without changi
 					},
 				});
 				yield* fixture.commandFx({
-					op: "cheat.setWorldTime",
+					op: "world.setTime",
 					payload: {
 						timeOfDayMs: 43_200_000,
 					},
@@ -270,7 +266,7 @@ it("selects each live face in priority order from committed facts without changi
 					],
 				]);
 				yield* fixture.commandFx({
-					op: "cheat.setWorldTime",
+					op: "world.setTime",
 					payload: {
 						timeOfDayMs: 72_000_000,
 					},
@@ -279,7 +275,7 @@ it("selects each live face in priority order from committed facts without changi
 				const subject = current.state.items.find((item) => item.id === 2);
 				if (subject === undefined) throw new Error("Missing live subject.");
 				yield* fixture.commandFx({
-					op: "cheat.removeItem",
+					op: "item.remove",
 					payload: {
 						origin: {
 							kind: "tool",

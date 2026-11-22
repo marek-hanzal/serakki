@@ -94,7 +94,7 @@ export const useStudioBoardGameplayControlsController = ({
 					requestGameWorkerFx({
 						game,
 						request: {
-							op: "cheat.setWorldTime",
+							op: "world.setTime",
 							payload: {
 								timeOfDayMs: next,
 							},

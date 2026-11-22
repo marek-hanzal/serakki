@@ -94,15 +94,15 @@ Values and effective bounds are signed whole amounts in `[-1,000,000, 1,000,000]
 3. `transition: opt<AtmosphereTransition>`
 
 ### `WorldState`
-1. `flags: u8` — bit `0`: `cheats.everEnabled`, bit `1`: `cheats.speedUpGameplay`, bit `2`: has `previousSpace`, bit `3`: has `currentPlaylistUid`, bit `4`: has `atmosphereBySpace` (bits `5..7` must be `0`)
+1. `flags: u8` — bit `0`: has `previousSpace`, bit `1`: has `currentPlaylistUid`, bit `2`: has `atmosphereBySpace` (bits `3..7` must be `0`)
 2. `timeOfDayMs: varint`
 3. `currentSpace: varint`
-4. `[previousSpace: varint]` if bit `2`
-5. `[currentPlaylistUid: varint]` if bit `3`
+4. `[previousSpace: varint]` if bit `0`
+5. `[currentPlaylistUid: varint]` if bit `1`
 6. `spaces: array<SpaceState>`
 7. `items: array<StateItem>`
 8. `jobs: array<JobState>`
-9. `[atmosphereBySpace: array<SpaceAtmosphere>]` if bit `4`
+9. `[atmosphereBySpace: array<SpaceAtmosphere>]` if bit `2`
 
 ### `Checkpoint`
 1. `sequence: varint`
@@ -149,7 +149,7 @@ Each event starts with `tag: u8`:
 | `8` | `item:disappeared` | `space: varint`, `itemId: varint`, `itemUid: varint`, `location: Location` |
 | `9` | `counter:changed` | `itemId: varint`, `itemUid: varint`, `counterUid: varint`, `previous: CounterState`, `state: CounterState` |
 | `10` | `item:removed` | `snapshot: StateItem` |
-| `11` | `item:spawned` | `itemId: varint`, `itemUid: varint`, `originItemId: varint`, `location: Location` |
+| `11` | `item:spawned` | `itemId: varint`, `itemUid: varint`, `originItemId: varint` (`0` = no originating Item), `location: Location` |
 | `12` | `item:consumed` | `space: varint`, `sourceItemId: varint`, `ownerItemId: varint`, `itemUid: varint`, `sourceLocation: Location` |
 | `13` | `current-space:changed` | `previousSpace: varint`, `currentSpace: varint`, `destroyedSpaceUid: opt<varint>` |
 | `14` | `space:init` | `space: varint`, `spaceUid: varint` |
@@ -181,8 +181,7 @@ Each event starts with `tag: u8`:
 
 1. `config: value` (authored `CoreGameConfig`)
 2. `simpleMode: bool`
-3. `cheats: bool`
-4. `initialKind: u8`:
+3. `initialKind: u8`:
    - `0` (`new`): `random: [varint; 4]`
    - `1` (`restore`): `checkpoint: Checkpoint`
 
@@ -198,32 +197,35 @@ A complete request for an unknown operation in `0..255` returns `UnsupportedOper
 
 | Op | Name | Request payload | Accepted result (`outcome = 0`) |
 | --- | --- | --- | --- |
-| `1` | `session.preferences` | `simpleMode: bool`, `cheats: bool` | *(empty → `null`)* |
-| `3` | `cheat.setSpeedUp` | `enabled: bool` | `everEnabled: bool`, `speedUpGameplay: bool` |
-| `4` | `cheat.setWorldTime` | `timeOfDayMs: varint` | *(empty → `null`)* |
-| `5` | `game.start` | *(empty)* | *(empty → `null`)* |
-| `6` | `cheat.spawnItem` | `itemUid: varint`, `origin: opt<Location>` | `StateItem` |
-| `7` | `interaction.hold` | `itemId: varint`, `itemUid: varint`, `location: Location` | `opt<(itemId: varint, holdId: varint)>` (absent → `null`) |
-| `8` | `interaction.release` | `itemId: varint`, `holdId: varint` | *(empty → `null`)* |
-| `9` | `cheat.removeItem` | `origin: Origin`, `item: ItemRef` | `StateItem` |
-| `10` | `studio.showSpace` | `space: varint` | *(empty → `null`)* |
-| `11` | `studio.relocateItem` | `itemId: varint`, `location: Location` | `itemId: varint`, `itemUid: varint`, `previousLocation: Location`, `location: Location` |
-| `12` | `studio.resetSpace` | `space: varint`, `spaceUid: varint` | *(empty → `null`)* |
-| `13` | `production.start` | `origin: Origin`, `ownerItemId: varint`, `productionUid: varint` | `JobState` |
-| `14` | `item.activate` | `origin: Origin`, `item: ItemRef` | `JobState` |
-| `15` | `production.cancelJob` | `origin: Origin`, `ownerItemId: varint`, `jobId: varint` | `bool` |
-| `16` | `simulation.advance` | `steps: varint` | `simulatedMs: varint` |
-| `17` | `interaction.drop` | `kind: u8` (`0` = semantic: `itemHoldId: opt<varint>`, `source: (itemId: varint, itemUid: varint, location: Location)`, `target: SlotTarget`; `1` = exact: `itemHoldId: opt<varint>`, `source: (itemId: varint, revision: varint, location: Location)`, `target: ExactSlotTarget`) | `DropResult` |
-| `18` | `internal.applyReceive` | `sourceItemId: varint`, `sourceRevision: varint`, `targetItemId: varint`, `targetRevision: varint` | `event: InteractionEventBody`, `sourceBefore: StateItem`, `targetBefore: StateItem`, `sourceAfter: opt<StateItem>`, `targetAfter: opt<StateItem>` |
-| `19` | `ui.item.activate` | `origin: Origin`, `item: ItemRef` | `u8` (`ActivationResult`: `1` = open-detail, `2` = accepted, `3` = stale) |
-| `20` | `ui.production.start` | `origin: Origin`, `ownerItemId: varint`, `ownerItemUid: varint`, `ownerLocation: Location`, `productionUid: varint` | `JobState` |
-| `21` | `ui.production.cancelJob` | `origin: Origin`, `ownerItemId: varint`, `ownerItemUid: varint`, `ownerLocation: Location`, `jobId: varint` | `bool` |
-| `22` | `ui.cheat.removeItem` | `origin: Origin`, `item: ItemRef` | `StateItem` |
-| `23` | `ui.interaction.start` | `interactionId: varint`, `origin: Origin`, `source: ItemRef` | `bool` |
-| `24` | `ui.interaction.cancel` | `interactionId: varint` | *(empty → `null`)* |
-| `25` | `ui.interaction.execute` | `kind: u8` (`0` = active: `interactionId: varint`, `target: SlotTarget`; `1` = semantic: `origin: Origin`, `source: (itemId: varint, itemUid: varint, location: Location)`, `target: SlotTarget`; `2` = exact: `itemHoldId: opt<varint>`, `source: (itemId: varint, revision: varint, location: Location)`, `target: ExactSlotTarget`) | `DropResult` |
+| `1` | `session.preferences` | `simpleMode: bool` | *(empty → `null`)* |
+| `2` | `world.setTime` | `timeOfDayMs: varint` | *(empty → `null`)* |
+| `3` | `game.start` | *(empty)* | *(empty → `null`)* |
+| `4` | `item.spawn` | `itemUid: varint`, `origin: opt<Location>` | `StateItem` |
+| `5` | `interaction.hold` | `itemId: varint`, `itemUid: varint`, `location: Location` | `opt<(itemId: varint, holdId: varint)>` (absent → `null`) |
+| `6` | `interaction.release` | `itemId: varint`, `holdId: varint` | *(empty → `null`)* |
+| `7` | `item.remove` | `origin: Origin`, `item: ItemRef` | `StateItem` |
+| `8` | `studio.showSpace` | `space: varint` | *(empty → `null`)* |
+| `9` | `studio.relocateItem` | `itemId: varint`, `location: Location` | `itemId: varint`, `itemUid: varint`, `previousLocation: Location`, `location: Location` |
+| `10` | `studio.resetSpace` | `space: varint`, `spaceUid: varint` | *(empty → `null`)* |
+| `11` | `production.start` | `origin: Origin`, `ownerItemId: varint`, `productionUid: varint` | `JobState` |
+| `12` | `item.activate` | `origin: Origin`, `item: ItemRef` | `JobState` |
+| `13` | `production.cancelJob` | `origin: Origin`, `ownerItemId: varint`, `jobId: varint` | `bool` |
+| `14` | `simulation.advance` | `steps: varint` | `simulatedMs: varint` |
+| `15` | `interaction.drop` | `kind: u8` (`0` = semantic: `itemHoldId: opt<varint>`, `source: (itemId: varint, itemUid: varint, location: Location)`, `target: SlotTarget`; `1` = exact: `itemHoldId: opt<varint>`, `source: (itemId: varint, revision: varint, location: Location)`, `target: ExactSlotTarget`) | `DropResult` |
+| `16` | `internal.applyReceive` | `sourceItemId: varint`, `sourceRevision: varint`, `targetItemId: varint`, `targetRevision: varint` | `event: InteractionEventBody`, `sourceBefore: StateItem`, `targetBefore: StateItem`, `sourceAfter: opt<StateItem>`, `targetAfter: opt<StateItem>` |
+| `17` | `ui.item.activate` | `origin: Origin`, `item: ItemRef` | `u8` (`ActivationResult`: `1` = open-detail, `2` = accepted, `3` = stale) |
+| `18` | `ui.production.start` | `origin: Origin`, `ownerItemId: varint`, `ownerItemUid: varint`, `ownerLocation: Location`, `productionUid: varint` | `JobState` |
+| `19` | `ui.production.cancelJob` | `origin: Origin`, `ownerItemId: varint`, `ownerItemUid: varint`, `ownerLocation: Location`, `jobId: varint` | `bool` |
+| `20` | `ui.interaction.start` | `interactionId: varint`, `origin: Origin`, `source: ItemRef` | `bool` |
+| `21` | `ui.interaction.cancel` | `interactionId: varint` | *(empty → `null`)* |
+| `22` | `ui.interaction.execute` | `kind: u8` (`0` = active: `interactionId: varint`, `target: SlotTarget`; `1` = semantic: `origin: Origin`, `source: (itemId: varint, itemUid: varint, location: Location)`, `target: SlotTarget`; `2` = exact: `itemHoldId: opt<varint>`, `source: (itemId: varint, revision: varint, location: Location)`, `target: ExactSlotTarget`) | `DropResult` |
 
-(`InteractionEventBody` in op `18` has the exact same fields as Event tag `7`: `space`, `sourceItemId`, `sourceItemUid`, `targetItemId`, `targetItemUid`, `interactionUid`, `flags`, `[targetLocation]`.)
+(`InteractionEventBody` in op `16` has the exact same fields as Event tag `7`: `space`, `sourceItemId`, `sourceItemUid`, `targetItemId`, `targetItemUid`, `interactionUid`, `flags`, `[targetLocation]`.)
+
+- `world.setTime` admits `timeOfDayMs` with the same clock rule as the `time` Outcome.
+- `item.spawn` places one Item with canonical Drop placement around `origin`, or around the centre of the active Space when `origin` is absent, and publishes `item:spawned`.
+- `item.remove` accepts `tool` with an exact `ItemRef`, or `board` with epoch and a semantic `ItemRef`; other origin and reference pairs return `InvalidMessage`. For every origin the Item must be in the active Space, otherwise `ItemOutsideActiveSpaceError`.
+- No operation carries a permission gate; which surfaces send them is host UI policy.
 
 ### Reply (Engine → Host)
 1. `op: varint` (echoed operation code)
@@ -263,7 +265,7 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 ### Query reply layouts
 
 - **`Context`** (op `65`):
-  - `readSequence: varint`, `identityCursor: varint`, `flags: u8` (bit `0`: `hasBoardFacts`, bit `1`: `cheats.enabled`, bit `2`: `cheats.everEnabled`, bit `3`: `cheats.speedUpGameplay`)
+  - `readSequence: varint`, `identityCursor: varint`, `flags: u8` (bit `0`: `hasBoardFacts`; bits `1..7` must be `0`)
   - `timeOfDayMs: varint`, `currentSpace: varint`, `currentSpaceUid: varint`, `currentPlaylistUid: null<varint>`
   - `boardEpoch: varint`, `watchId: null<varint>`, `ownerItemId: null<varint>`
   - `items: varint`, `jobs: varint`, `initializedSpaces: varint`

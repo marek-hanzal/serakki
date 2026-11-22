@@ -92,7 +92,6 @@ export const useCheatsController = ({
 	const guardedModel = useMemo(
 		() => ({
 			blocked: model.blocked || navigationPending || !available,
-			enabled: model.enabled,
 			speedUpGameplay: model.speedUpGameplay,
 			status: model.status,
 			setSpeedUpGameplayFn,

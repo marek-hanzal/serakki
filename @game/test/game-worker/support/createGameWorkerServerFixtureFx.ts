@@ -117,11 +117,9 @@ export const createGameWorkerServerFixtureFx = Effect.fnUntraced(function* ({
 				},
 				preferences: {
 					simpleMode: false,
-					cheats: true,
 				},
 				simulation: {
 					mode: "manual",
-					speedUpMultiplier: 25,
 				},
 				persistence: {
 					kind: "none",
