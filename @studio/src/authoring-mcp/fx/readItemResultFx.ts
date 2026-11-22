@@ -38,7 +38,7 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	);
 });
 
-/** Identity, appearance Material, the complete description and the counts of authored collections. */
+/** Identity, appearance Material, the complete description and the entry counts of non-empty authored collections. */
 const readItemSummaryFn = (item: ItemSchema.Type) => {
 	const counts = {
 		counters: item.counters?.length ?? 0,

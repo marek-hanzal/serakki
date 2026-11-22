@@ -1,4 +1,4 @@
-// long-file: 365 lines; one shared Music/SFX library page composition: its header controls, default help, library content and an optional hosted draft's Save/Discard chrome over one page frame.
+// long-file: 374 lines; one shared Music/SFX library page composition: its header controls, default help, library content and an optional hosted draft's Save/Discard chrome over one page frame.
 import type { z } from "zod";
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
@@ -170,23 +170,29 @@ export const StudioAudioResourceManager = ({
 			</PrimaryButton>
 		);
 
-	const content = (
+	/** A hosted draft locks the rows inside each scroll container, so a locked list still scrolls. */
+	const lockFn = (node: ReactNode) =>
+		draft === undefined ? node : <StudioFormLock saving={draft.pending}>{node}</StudioFormLock>;
+
+	const body = (
 		<div
 			className="flex h-full min-h-0 min-w-0"
 			data-ui={`${dataUiPrefix}Manager`}
 		>
-			{!importEnabled ? null : (
-				<input
-					ref={controller.filesInputRef}
-					className="hidden"
-					type="file"
-					accept="audio/*,.aac,.flac,.m4a,.mp3,.ogg,.opus,.wav,.webm"
-					multiple
-					data-ui={`${dataUiPrefix}ImportInput`}
-					disabled={controller.importDisabled}
-					onChange={controller.onFilesChangeFn}
-				/>
-			)}
+			{!importEnabled
+				? null
+				: lockFn(
+						<input
+							ref={controller.filesInputRef}
+							className="hidden"
+							type="file"
+							accept="audio/*,.aac,.flac,.m4a,.mp3,.ogg,.opus,.wav,.webm"
+							multiple
+							data-ui={`${dataUiPrefix}ImportInput`}
+							disabled={controller.importDisabled}
+							onChange={controller.onFilesChangeFn}
+						/>,
+					)}
 			<Scrollable
 				axis={contentMode === "scroll" ? "vertical" : "none"}
 				className="h-full min-h-0 min-w-0 flex-1 p-3 data-[ui-content-mode=scroll]:pb-[50dvh] data-[ui-content-mode=viewport]:flex data-[ui-content-mode=viewport]:flex-col data-[ui-content-mode=viewport]:overflow-hidden data-[ui-form-layout=true]:p-0"
@@ -198,68 +204,71 @@ export const StudioAudioResourceManager = ({
 					},
 				})}
 			>
-				{heading === null ? null : (
-					<div className="mb-4">{heading ?? <FormSectionDivider title={title} />}</div>
+				{lockFn(
+					<>
+						{heading === null ? null : (
+							<div className="mb-4">
+								{heading ?? <FormSectionDivider title={title} />}
+							</div>
+						)}
+						{draft?.missing ? <StudioDraftUnavailableNotice /> : null}
+						{formError === undefined ? null : (
+							<div className="mb-3">
+								<StudioFormError error={formError} />
+							</div>
+						)}
+						{errorMessage === undefined ? null : (
+							<p
+								className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"
+								data-ui={`${dataUiPrefix}Error`}
+							>
+								{errorMessage}
+							</p>
+						)}
+						{children ??
+							(resources.length === 0 ? (
+								<Status
+									action={importButton}
+									dataUi={`${dataUiPrefix}Empty`}
+									description={
+										controller.totalResourceCount === 0
+											? (emptyDescription ?? libraryEmptyDescription)
+											: "No audio matches the current filters."
+									}
+									icon={Icon}
+									size="large"
+									title={
+										controller.totalResourceCount === 0
+											? emptyTitle
+											: noMatchTitle
+									}
+									variant="flat"
+								/>
+							) : (
+								<StudioAudioResourceList
+									controller={controller}
+									type={controller.type}
+									resources={resources}
+									revealedResource={revealedResource}
+									onResourceDragStartFn={onResourceDragStartFn}
+									onResourceDragEndFn={onResourceDragEndFn}
+									renderResourceActionFn={renderResourceActionFn}
+									selection={selection}
+								/>
+							))}
+					</>,
 				)}
-				{draft?.missing ? <StudioDraftUnavailableNotice /> : null}
-				{formError === undefined ? null : (
-					<div className="mb-3">
-						<StudioFormError error={formError} />
-					</div>
-				)}
-				{errorMessage === undefined ? null : (
-					<p
-						className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"
-						data-ui={`${dataUiPrefix}Error`}
-					>
-						{errorMessage}
-					</p>
-				)}
-				{children ??
-					(resources.length === 0 ? (
-						<Status
-							action={importButton}
-							dataUi={`${dataUiPrefix}Empty`}
-							description={
-								controller.totalResourceCount === 0
-									? (emptyDescription ?? libraryEmptyDescription)
-									: "No audio matches the current filters."
-							}
-							icon={Icon}
-							size="large"
-							title={controller.totalResourceCount === 0 ? emptyTitle : noMatchTitle}
-							variant="flat"
-						/>
-					) : (
-						<StudioAudioResourceList
-							controller={controller}
-							type={controller.type}
-							resources={resources}
-							revealedResource={revealedResource}
-							onResourceDragStartFn={onResourceDragStartFn}
-							onResourceDragEndFn={onResourceDragEndFn}
-							renderResourceActionFn={renderResourceActionFn}
-							selection={selection}
-						/>
-					))}
 			</Scrollable>
 			{sidePanel === undefined ? null : (
 				<Scrollable
 					className="h-full min-h-0 min-w-0 flex-1 border-l border-control-border p-3 pb-[50dvh]"
 					data-ui={`${dataUiPrefix}SidePanel`}
 				>
-					{sidePanel}
+					{lockFn(sidePanel)}
 				</Scrollable>
 			)}
 		</div>
 	);
-
-	const body =
-		draft === undefined ? (
-			content
-		) : (
-			<StudioFormLock saving={draft.pending}>{content}</StudioFormLock>
-		);
 
 	return (
 		<StudioSectionPage

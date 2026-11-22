@@ -219,7 +219,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	});
 	expect(toolJsonFn(config)).toEqual({
 		token: readMcpReceiptTokenFn(changed),
-		space: canonical,
+		space: serializeGameConfigFn(saved.config).spaces.find(({ uid }) => uid === spaceUid),
 		deletionBlockers: [],
 	});
 	const blocked = await client.callTool({

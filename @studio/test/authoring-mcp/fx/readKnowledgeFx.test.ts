@@ -23,6 +23,12 @@ const board = vi.hoisted(() =>
 		"",
 		"Capture.",
 		"",
+		"# Cookbook",
+		"",
+		"## Spawn",
+		"",
+		"Spawn it.",
+		"",
 	].join("\n"),
 );
 
@@ -52,9 +58,9 @@ it("indexes every topic's sections in the overview and reads a topic or one sect
 			"",
 			"## Topics",
 			"",
-			"Read a topic with `knowledge({ topic })` and one of its sections with `knowledge({ topic, section })`.",
+			'Read a topic with `knowledge({ topic })` and one of its sections with `knowledge({ topic, section })`; section is a heading title, or nested headings joined by " > ".',
 			"",
-			"- `board`: Live Board. Sections: Admission; Screenshots.",
+			"- `board`: Live Board. Under `Board`: Admission; Screenshots. Under `Cookbook`: Spawn.",
 			"",
 		].join("\n"),
 	);
@@ -74,6 +80,12 @@ it("indexes every topic's sections in the overview and reads a topic or one sect
 	expect(
 		await readFn({
 			topic: "board",
+			section: "Cookbook > Spawn",
+		}),
+	).toBe("## Spawn\n\nSpawn it.\n");
+	expect(
+		await readFn({
+			topic: "board",
 			section: "Board > Admission > drafts",
 		}),
 	).toBe("### Drafts\n\nSave first.\n\n```md\n## Not a heading\n```\n");
@@ -86,6 +98,6 @@ it("lists the topic's headings for an unknown section", async () => {
 			section: "Screenshots > Drafts",
 		}),
 	).rejects.toThrow(
-		'Topic "board" has no section "Screenshots > Drafts". Sections: # Board; ## Admission; ### Drafts; ## Screenshots.',
+		'Topic "board" has no section "Screenshots > Drafts". Pass a heading title, or nested headings joined by " > ". Headings: # Board; ## Admission; ### Drafts; ## Screenshots; # Cookbook; ## Spawn.',
 	);
 });

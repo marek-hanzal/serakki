@@ -287,7 +287,7 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Item with the token. Without fields or at: summary {token,uid,title,ui,trigger,materialUid,groups?,description?,sections} where sections counts authored counters, conditions, production.lines, interval and interactions. at names one of those collections: alone it returns the index {token,itemUid,at,entries:[{uid,title}]}; with uid only that entry {token,itemUid,at,uid,value}. fields selects top-level authored fields as {token,fields,item}; items_json reads complete Items. An unknown itemUid fails with up to three item_read suggestions; an unknown entry uid fails naming its collection.",
+				"Read one Item with the token. Without fields or at: summary {token,uid,title,ui,trigger,materialUid,groups?,description?,sections} where sections maps each non-empty authored collection (counters, conditions, production.lines, interval, interactions) to its entry count and omits empty ones. at names one of those collections: alone it returns the index {token,itemUid,at,entries:[{uid,title}]}; with uid only that entry {token,itemUid,at,uid,value}. fields selects top-level authored fields as {token,fields,item}; items_json reads complete Items. An unknown itemUid fails with up to three item_read suggestions; an unknown entry uid fails naming its collection.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 		},
 		async (input) =>

@@ -35,12 +35,28 @@ const readHeadingsFn = (lines: readonly string[]): readonly Heading[] => {
 	return headings;
 };
 
-/** The overview ends with every described topic and its `##` section titles. */
+const SectionPathFormat = 'a heading title, or nested headings joined by " > "';
+
+/** `##` titles grouped under their `#` parent; a topic with several `#` groups names each, because a section path may need it. */
+const readSectionIndexFn = (text: string) => {
+	const groups = Map.groupBy(
+		readHeadingsFn(text.split("\n")).filter(({ level }) => level === 2),
+		({ path }) => path.slice(0, -1).join(" > "),
+	);
+	return Array.from(groups, ([parent, headings]) => {
+		const titles = headings.map(({ title }) => title).join("; ");
+		return groups.size === 1 || parent === ""
+			? `Sections: ${titles}.`
+			: `Under \`${parent}\`: ${titles}.`;
+	}).join(" ");
+};
+
+/** The overview ends with every described topic and its section index. */
 const readOverviewIndexFn = () =>
 	[
 		"## Topics",
 		"",
-		"Read a topic with `knowledge({ topic })` and one of its sections with `knowledge({ topic, section })`.",
+		`Read a topic with \`knowledge({ topic })\` and one of its sections with \`knowledge({ topic, section })\`; section is ${SectionPathFormat}.`,
 		"",
 		...KnowledgeCatalog.flatMap((entry) =>
 			isMatching(
@@ -50,12 +66,7 @@ const readOverviewIndexFn = () =>
 				entry,
 			)
 				? [
-						`- \`${entry.topic}\`: ${entry.description} Sections: ${readHeadingsFn(
-							entry.text.split("\n"),
-						)
-							.filter(({ level }) => level === 2)
-							.map(({ title }) => title)
-							.join("; ")}.`,
+						`- \`${entry.topic}\`: ${entry.description} ${readSectionIndexFn(entry.text)}`,
 					]
 				: [],
 		),
@@ -87,7 +98,7 @@ export const readKnowledgeFx = Effect.fn("readKnowledgeFx")(function* ({
 	if (match === undefined)
 		return yield* Effect.fail(
 			new Error(
-				`Topic "${topic}" has no section "${section}". Sections: ${headings.map(({ level, title }) => `${"#".repeat(level)} ${title}`).join("; ")}.`,
+				`Topic "${topic}" has no section "${section}". Pass ${SectionPathFormat}. Headings: ${headings.map(({ level, title }) => `${"#".repeat(level)} ${title}`).join("; ")}.`,
 			),
 		);
 	if (others.length > 0)

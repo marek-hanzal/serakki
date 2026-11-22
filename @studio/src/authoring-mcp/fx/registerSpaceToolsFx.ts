@@ -234,9 +234,11 @@ const readSpaceResultFx = Effect.fn("readSpaceResultFx")(function* (
 				`Region must fit Space ${readSingleLineValueFn(spaceUid)} (${space.width} × ${space.height}).`,
 			),
 		);
+	// Preparation derives topology from the authored geometry; the read returns only the authored Space.
+	const { topology: _topology, ...authored } = space;
 	return readMcpJsonResultFn({
 		token: project.token,
-		space,
+		space: authored,
 		deletionBlockers: readSpaceDeleteBlockersFn(project.config, spaceUid).map(
 			({ path, message }) => ({
 				path,
@@ -285,7 +287,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one complete Space: {token,space,deletionBlockers:[{path,message}]}. map: true adds region {x,y,width,height}, occupied, free, map rows and legend [{symbol,itemUid,title?,x,y}]: map[i] is row y = region.y + i; cells are unpadded and joined by single spaces, so the j-th token of the row split on single spaces is x = region.x + j (. empty playable, # disabled, letters placements, AA after Z). Optional region crops map and legend at original coordinates. Use the token with edit_space or edit_space_cells.",
+				"Read one complete authored Space: {token,space,deletionBlockers:[{path,message}]}. map: true adds region {x,y,width,height}, occupied, free, map rows and legend [{symbol,itemUid,title?,x,y}]: map[i] is row y = region.y + i; cells are unpadded and joined by single spaces, so the j-th token of the row split on single spaces is x = region.x + j (. empty playable, # disabled, letters placements, AA after Z). Optional region crops map and legend at original coordinates. Use the token with edit_space or edit_space_cells.",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceReadInputSchema),
 		},
 		async (input) =>
