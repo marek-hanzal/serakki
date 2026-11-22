@@ -1,18 +1,13 @@
 import { Effect } from "effect";
-import { resolve } from "node:path";
 import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
 
 export const loadTestEngineBindingFx = () =>
 	Effect.flatMap(
-		Effect.sync(
-			() =>
-				process.env.SERAKKI_ENGINE ??
-				resolve(
-					import.meta.dirname,
-					"../../../../.out/engine",
-					process.platform === "win32" ? "native-windows" : "native",
-					"serakki-engine.node",
-				),
-		),
+		Effect.try(() => {
+			const filename = process.env.SERAKKI_ENGINE;
+			if (!filename)
+				throw new Error("Run mise run test to select the current native engine.");
+			return filename;
+		}),
 		loadNativeGameEngineFx,
 	);

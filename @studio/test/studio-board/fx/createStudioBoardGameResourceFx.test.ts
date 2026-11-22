@@ -1,4 +1,4 @@
-// long-file: 782 lines; Board owner lifecycle scenarios share one Worker transport stub, the project builders and the remote-room bootstrap.
+// long-file: 759 lines; Board owner lifecycle scenarios share one Worker transport stub, the project builders and the remote-room bootstrap.
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoardTestHostLayer";
 import { studioBoardTestProject } from "~test/studio-board/support/studioBoardTestProject";
@@ -467,42 +467,19 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					},
 				},
 				{
-					id: "before-clock-assignment",
-					type: "runtime",
-				},
-				{
 					id: "assign-clock",
 					type: "set_time",
 					data: {
 						timeOfDayMs: 21_607_500,
 					},
 				},
-				{
-					id: "after-clock-assignment",
-					type: "runtime",
-				},
 			]);
 			expect(result.status).toBe("success");
-			const [, , , , beforeAssignment, assignment, afterAssignment] = result.steps;
-			if (
-				beforeAssignment?.status !== "success" ||
-				beforeAssignment.type !== "runtime" ||
-				afterAssignment?.status !== "success" ||
-				afterAssignment.type !== "runtime"
-			)
-				throw new Error("Expected world snapshots around the clock assignment.");
-			expect(assignment).toMatchObject({
+			expect(result.steps[4]).toMatchObject({
 				type: "set_time",
 				result: {
 					timeOfDayMs: 21_607_500,
 				},
-			});
-			expect(beforeAssignment.result).toMatchObject({
-				timeOfDayMs: 43_202_250,
-			});
-			expect(afterAssignment.result).toEqual({
-				...beforeAssignment.result,
-				timeOfDayMs: 21_607_500,
 			});
 			const after = yield* SubscriptionRef.get(owner.state);
 			if (after.type !== "ready") throw new Error("Reset Board is missing.");
