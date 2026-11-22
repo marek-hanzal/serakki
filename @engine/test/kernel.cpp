@@ -63,31 +63,39 @@ static void test_small_vec() {
 }
 
 static void test_timing_wheel() {
+    using serakki::slot::SlotVector;
+
     TimingWheel w;
     w.insert(0, 100);
     w.insert(1, 250);
     w.insert(2, 60000);
     w.insert(3, 0);
+    w.insert(4, 99);
+    w.insert(5, 101);
 
-    serakki::slot::SlotVector due;
+    SlotVector due;
+    w.collect_due(99, due);
+    NEON_CHECK(due == SlotVector{3});
     w.collect_due(100, due);
-    NEON_CHECK(due.size() == 2); // slots 0 and 3
+    NEON_CHECK((due == SlotVector{3, 0, 4}));
     w.rekey(0, 300);
     w.erase(3);
+    w.erase(4);
 
     w.collect_due(200, due);
-    NEON_CHECK(due.empty());
+    NEON_CHECK(due == SlotVector{5});
+    w.erase(5);
 
     w.collect_due(300, due);
-    NEON_CHECK(due.size() == 2); // slots 1 (250) and 0 (300)
+    NEON_CHECK((due == SlotVector{1, 0}));
     w.rekey(1, 500);
     w.erase(0);
 
     w.collect_due(60000, due);
-    NEON_CHECK(due.size() == 2); // slots 1 (500) and 2 (60000)
+    NEON_CHECK((due == SlotVector{1, 2}));
     w.reset_horizon(0);
     w.collect_due(500, due);
-    NEON_CHECK(due.size() == 1 && due[0] == 1);
+    NEON_CHECK(due == SlotVector{1});
 }
 
 static void test_skb3_roundtrip() {
