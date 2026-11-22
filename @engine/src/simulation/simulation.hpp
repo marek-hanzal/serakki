@@ -1,6 +1,5 @@
 #pragma once
 
-#include "identity/schema/identity.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "job-handle/schema/job_handle_vector.hpp"
 #include "outcome/outcome_types.hpp"
@@ -39,11 +38,6 @@ class Simulation {
     void advance(World &world, ReceiptArena &receipts, serakki::random::RandomService &random, std::uint64_t steps);
 
   private:
-    struct TimerTurn {
-        serakki::identity::Identity id = 0;
-        serakki::item::handle::ItemHandle handle{};
-    };
-
     void complete_job(
         World &world,
         ReceiptArena &receipts,
@@ -65,8 +59,7 @@ class Simulation {
 
     serakki::slot::SlotVector runnable_cond_;
     serakki::job::handle::JobHandleVector ready_jobs_;
-    serakki::slot::SlotVector due_owner_slots_;
-    std::vector<TimerTurn> timer_turns_;
+    std::vector<serakki::item::handle::ItemHandle> due_timer_owners_;
     std::vector<std::uint32_t> due_intervals_;
     SelectedPlan job_plan_;
 };

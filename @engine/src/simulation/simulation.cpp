@@ -5,6 +5,7 @@
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
+#include "item-handle/schema/item_handle.hpp"
 #include "job-handle/schema/job_handle.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
@@ -34,6 +35,7 @@ class RandomService;
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::item::handle::ItemHandle;
 using serakki::job::handle::JobHandle;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
@@ -158,19 +160,14 @@ void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &ra
 
         // Phase 3: Advance scheduled items present at step start in ascending item_id order.
         world.begin_intervals();
-        world.collect_due_timer_owners(cutoff, due_owner_slots_);
-        timer_turns_.clear();
-        timer_turns_.reserve(due_owner_slots_.size());
-        for (Slot s : due_owner_slots_) {
-            timer_turns_.push_back({world.item_id(s), world.handle_of(s)});
-        }
-        for (const TimerTurn &turn : timer_turns_) {
-            if (turn.id > cutoff || !world.live(turn.handle)) continue;
-            world.credit_timer_owner(turn.handle.slot, due_intervals_);
-            if (world.item_hold(turn.handle.slot) != 0) continue;
+        world.collect_due_timer_owners(cutoff, due_timer_owners_);
+        for (ItemHandle owner : due_timer_owners_) {
+            if (!world.live(owner)) continue;
+            world.credit_timer_owner(owner.slot, due_intervals_);
+            if (world.item_hold(owner.slot) != 0) continue;
             for (std::uint32_t iv_idx : due_intervals_) {
-                if (!world.live(turn.handle)) break;
-                pulse_interval(world, receipts, random, turn.handle.slot, iv_idx);
+                if (!world.live(owner)) break;
+                pulse_interval(world, receipts, random, owner.slot, iv_idx);
             }
         }
 

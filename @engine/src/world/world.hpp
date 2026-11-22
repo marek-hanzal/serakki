@@ -353,7 +353,8 @@ class World {
 
     // --- Schedule (Interval) Operations ---
 
-    void collect_due_timer_owners(serakki::identity::Identity cutoff, serakki::slot::SlotVector &out);
+    void collect_due_timer_owners(serakki::identity::Identity cutoff,
+                                  std::vector<serakki::item::handle::ItemHandle> &owners);
     void credit_timer_owner(serakki::slot::Slot item_slot, std::vector<std::uint32_t> &due_indices);
 
     // --- Finalization on Import ---

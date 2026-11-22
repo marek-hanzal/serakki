@@ -2,6 +2,7 @@
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "item-handle/schema/item_handle.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
@@ -9,16 +10,18 @@
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "slot/schema/slot.hpp"
-#include "slot/schema/slot_vector.hpp"
 
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
 namespace neon {
 
+using serakki::identity::Identity;
+using serakki::item::handle::ItemHandle;
 using serakki::slot::Slot;
 
 std::uint64_t World::item_timer_remaining(Slot s, std::uint32_t receipt_slot) const noexcept {
@@ -66,13 +69,14 @@ void World::finalize_import() {
     }
 }
 
-void World::collect_due_timer_owners(serakki::identity::Identity cutoff, serakki::slot::SlotVector &out) {
-    out.clear();
+void World::collect_due_timer_owners(Identity cutoff, std::vector<ItemHandle> &owners) {
+    owners.clear();
     timer_wheel_.collect_due(hdr_.timer_timeline_ms, scratch_wheel_);
-    for (Slot s : scratch_wheel_) {
-        if (item_id_[s] != 0 && item_id_[s] <= cutoff) out.push_back(s);
+    for (Slot slot : scratch_wheel_) {
+        const Identity id = item_id_[slot];
+        if (id != 0 && id <= cutoff) owners.push_back(handle_of(slot));
     }
-    std::ranges::sort(out, [&](Slot a, Slot b) { return item_id_[a] < item_id_[b]; });
+    std::ranges::sort(owners, {}, [this](ItemHandle handle) { return item_id_[handle.slot]; });
 }
 
 void World::credit_timer_owner(Slot s, std::vector<std::uint32_t> &due_indices) {
