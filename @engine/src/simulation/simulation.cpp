@@ -21,6 +21,7 @@
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-job/schema/jobs.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -126,6 +127,7 @@ void Simulation::pulse_interval(
 
 void Simulation::advance(Runtime &world, serakki::record::Records &records, RandomService &random, std::uint64_t steps) {
     const auto &jobs = world.jobs();
+    const auto &items = world.items();
     for (std::uint64_t step = 0; step < steps; ++step) {
         const Identity prev_space = world.current_space();
         const Identity cutoff = world.begin_step();
@@ -167,11 +169,11 @@ void Simulation::advance(Runtime &world, serakki::record::Records &records, Rand
         world.begin_intervals();
         world.collect_due_timer_owners(cutoff, due_timer_owners_);
         for (ItemHandle owner : due_timer_owners_) {
-            if (!world.live(owner)) continue;
+            if (!items.live(owner)) continue;
             world.credit_timer_owner(owner.slot, due_intervals_);
             if (world.item_hold(owner.slot) != 0) continue;
             for (std::uint32_t iv_idx : due_intervals_) {
-                if (!world.live(owner)) break;
+                if (!items.live(owner)) break;
                 pulse_interval(world, records, random, owner.slot, iv_idx);
             }
         }

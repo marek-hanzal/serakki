@@ -1,4 +1,4 @@
-// long-file: 257 lines; the native test entry builds the shared authored Config and runs every suite against it.
+// long-file: 258 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -23,6 +23,7 @@
 #include "board-location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <array>
 #include <cstdint>
@@ -226,7 +227,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     transaction.commit();
 
     NEON_CHECK(world.spaces().find(inventory_id) == kNoSlot);
-    NEON_CHECK(world.find_item(owner_id) == kNoSlot);
+    NEON_CHECK(world.items().find(owner_id) == kNoSlot);
     NEON_CHECK(world.occupant_at(home, 0, 0) != kNoSlot);
     NEON_CHECK(world.current_space() == world.spaces()[home].id);
     NEON_CHECK(world.time() == cfg.start().time);

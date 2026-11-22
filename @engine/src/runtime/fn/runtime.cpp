@@ -4,10 +4,12 @@
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
+#include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime/schema/live_count.hpp"
 
 #include <span>
 #include <string>
@@ -63,14 +65,18 @@ const space::Spaces &Runtime::spaces() const noexcept {
     return spaces_;
 }
 
+const item::Items &Runtime::items() const noexcept {
+    return items_;
+}
+
 const job::Jobs &Runtime::jobs() const noexcept {
     return jobs_;
 }
 
 void Runtime::finalize_import() {
     /* Activate timers for all imported scheduled items. */
-    for (Slot s = items_.head; s != kNoSlot; s = items_.next[s]) {
-        if (items_.has_schedule[s]) activate_item_timers(s);
+    for (Slot item_slot = items_.first(); item_slot != kNoSlot; item_slot = items_.next(item_slot)) {
+        if (items_.has_schedule[item_slot]) activate_item_timers(item_slot);
     }
 }
 

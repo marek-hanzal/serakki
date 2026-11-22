@@ -1,5 +1,4 @@
 #include "runtime/service/runtime.hpp"
-
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -17,6 +16,7 @@
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <array>
 #include <cstddef>
@@ -119,7 +119,7 @@ Slot Runtime::ensure_inventory_space(Identity owner_id, DefIdx def_idx, serakki:
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(owner_id, uid, def_idx);
     populate_space_initial(s);
-    if (const Slot owner_slot = find_item(owner_id); owner_slot != kNoSlot) {
+    if (const Slot owner_slot = items_.find(owner_id); owner_slot != kNoSlot) {
         (void)revise_item(owner_slot);
     }
     if (records) records->append(ResetRecord{spaces_.rows[s].id, uid, true});

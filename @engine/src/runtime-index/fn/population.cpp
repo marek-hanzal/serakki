@@ -60,7 +60,7 @@ index::PopulationCount Runtime::count_population(
     if (reach == Reach::world) {
         switch (sel.kind) {
         case SelectorKind::any:
-            return items_.count;
+            return items_.count();
         case SelectorKind::item:
             return sel.target.found() ? population_.by_item[sel.target.idx] : 0;
         case SelectorKind::group:

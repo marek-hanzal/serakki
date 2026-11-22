@@ -1,4 +1,4 @@
-// long-file: 571 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
+// long-file: 572 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
 #include "session/presentation.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -17,6 +17,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <algorithm>
 #include <array>
@@ -85,7 +86,7 @@ InteractionInvalidation Presentation::check_invalidation(const Runtime &world) c
     if (!interaction_ || interaction_->invalidated != InteractionInvalidation::none)
         return InteractionInvalidation::none;
     const auto &v = *interaction_;
-    const Slot s = world.find_item(v.source.id);
+    const Slot s = world.items().find(v.source.id);
     if (s == kNoSlot || world.item_uid(s) != v.source.def_uid)
         return InteractionInvalidation::unavailable;
     if (world.item_loc(s) != v.source.location) return InteractionInvalidation::moved;
@@ -109,7 +110,7 @@ Presentation::Delta Presentation::prepare_delta(
     const auto inv = check_invalidation(world);
     if (inv != InteractionInvalidation::none) delta.invalidation = inv;
 
-    if (watch_ && !subject_.removed && world.find_item(subject_.item_id) == kNoSlot) {
+    if (watch_ && !subject_.removed && world.items().find(subject_.item_id) == kNoSlot) {
         const serakki::item::state::ItemState *removed = nullptr;
         for (std::uint32_t idx : published) {
             if (const auto *rm = std::get_if<RemoveRecord>(&records.at(idx))) {
@@ -230,7 +231,7 @@ Presentation::Delta Presentation::prepare_delta(
         if (old_locs.size() < needed_old_ids.size()) {
             for (Identity id : needed_old_ids) {
                 if (!old_locs.find(id)) {
-                    if (const Slot s = world.find_item(id); s != kNoSlot) {
+                    if (const Slot s = world.items().find(id); s != kNoSlot) {
                         old_locs.insert_or_assign(id, world.item_loc(s));
                     }
                 }
@@ -468,7 +469,7 @@ void Presentation::write_projection(
         w.bool_val(false);
 
     auto on_board = [&](Identity id) noexcept {
-        const Slot s = world.find_item(id);
+        const Slot s = world.items().find(id);
         return s != kNoSlot && world.item_loc(s).space == space;
     };
 

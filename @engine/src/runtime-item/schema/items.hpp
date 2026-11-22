@@ -3,6 +3,7 @@
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-handle/schema/generation.hpp"
+#include "item-handle/schema/item_handle.hpp"
 #include "item-runtime/schema/counter_mask.hpp"
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
@@ -16,13 +17,31 @@
 #include <cstdint>
 #include <vector>
 
+namespace serakki::runtime {
+class Runtime;
+}
+
 namespace serakki::runtime::item {
 
 /*
  * Live Item columns. Every column shares the same slot index so reads can
  * touch just the values they need. Identity zero marks a vacant slot.
+ * The order list preserves checkpoint order across slot reuse and rollback.
  */
 struct Items {
+    [[nodiscard]] LiveCount count() const noexcept;
+    [[nodiscard]] serakki::slot::Slot first() const noexcept;
+    [[nodiscard]] serakki::slot::Slot next(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] serakki::slot::Slot find(serakki::identity::Identity item_id) const noexcept;
+    [[nodiscard]] serakki::item::handle::ItemHandle handle_of(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] bool live(serakki::item::handle::ItemHandle handle) const noexcept;
+
+  private:
+    friend class serakki::runtime::Runtime;
+
+    void link_order(serakki::slot::Slot item_slot, serakki::slot::Slot previous_slot, serakki::slot::Slot next_slot);
+    void unlink_order(serakki::slot::Slot item_slot);
+
     std::vector<serakki::identity::Identity> ids;
     std::vector<serakki::item::handle::Generation> generations;
     std::vector<serakki::identity::Identity> revisions;
@@ -32,10 +51,10 @@ struct Items {
     std::vector<serakki::identity::Identity> holds;
     serakki::slot::SlotVector job_slots;
 
-    /* Insertion order and linked traversal globally and within each Space. */
+    /* Insertion order and links in the checkpoint and per-Space lists. */
     std::vector<OrderKey> order_keys;
-    serakki::slot::SlotVector previous;
-    serakki::slot::SlotVector next;
+    serakki::slot::SlotVector previous_in_order;
+    serakki::slot::SlotVector next_in_order;
     serakki::slot::SlotVector previous_in_space;
     serakki::slot::SlotVector next_in_space;
 
@@ -52,7 +71,7 @@ struct Items {
     serakki::slot::SlotVector deferred_free;
     serakki::slot::Slot head = neon::kNoSlot;
     serakki::slot::Slot tail = neon::kNoSlot;
-    LiveCount count = 0;
+    LiveCount live_count = 0;
     neon::FlatMap<serakki::identity::Identity, serakki::slot::Slot> by_id;
 };
 

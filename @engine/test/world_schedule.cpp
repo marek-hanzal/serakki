@@ -15,6 +15,7 @@
 #include "runtime/service/runtime.hpp"
 #include "item-runtime/schema/deadlines.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <cstdint>
 #include <span>
@@ -111,7 +112,7 @@ void test_world_interval_credit_rollback() {
         const auto cutoff = world.begin_step();
         world.begin_intervals();
         world.collect_due_timer_owners(cutoff, owners);
-        NEON_CHECK(owners == std::vector{world.handle_of(owner)});
+        NEON_CHECK(owners == std::vector{world.items().handle_of(owner)});
         try {
             world.credit_timer_owner(owner, due_indices);
         } catch (const Failure &) {
@@ -130,5 +131,5 @@ void test_world_interval_credit_rollback() {
     const auto cutoff = world.begin_step();
     world.begin_intervals();
     world.collect_due_timer_owners(cutoff, owners);
-    NEON_CHECK(owners == std::vector{world.handle_of(owner)});
+    NEON_CHECK(owners == std::vector{world.items().handle_of(owner)});
 }

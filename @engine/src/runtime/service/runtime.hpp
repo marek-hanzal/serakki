@@ -1,4 +1,4 @@
-/* long-file: 376 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 371 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -6,7 +6,6 @@
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "identity/schema/identity.hpp"
-#include "item-handle/schema/item_handle.hpp"
 #include "item-runtime/schema/counter_mask.hpp"
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
@@ -33,7 +32,6 @@
 #include "runtime-undo/schema/replay_marks.hpp"
 #include "runtime-undo/schema/space_snapshot.hpp"
 #include "runtime/schema/header.hpp"
-#include "runtime/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_count.hpp"
 #include "slot/schema/slot_vector.hpp"
@@ -46,6 +44,10 @@
 #include <span>
 #include <utility>
 #include <vector>
+
+namespace serakki::item::handle {
+struct ItemHandle;
+}
 
 namespace neon {
 class Config;
@@ -179,15 +181,10 @@ class Runtime {
     ) const noexcept;
 
     /* Items */
-    [[nodiscard]] LiveCount item_count() const noexcept;
-    [[nodiscard]] serakki::slot::Slot first_item() const noexcept;
-    [[nodiscard]] serakki::slot::Slot next_item(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] const item::Items &items() const noexcept;
     [[nodiscard]] serakki::slot::Slot first_space_item(serakki::slot::Slot space_slot) const noexcept;
     [[nodiscard]] serakki::slot::Slot next_space_item(serakki::slot::Slot item_slot) const noexcept;
 
-    [[nodiscard]] serakki::slot::Slot find_item(serakki::identity::Identity id) const noexcept;
-    [[nodiscard]] bool live(serakki::item::handle::ItemHandle handle) const noexcept;
-    [[nodiscard]] serakki::item::handle::ItemHandle handle_of(serakki::slot::Slot slot) const noexcept;
     [[nodiscard]] serakki::identity::Identity item_id(serakki::slot::Slot item_slot) const noexcept;
     [[nodiscard]] serakki::identity::Identity item_rev(serakki::slot::Slot item_slot) const noexcept;
     [[nodiscard]] neon::DefIdx item_def(serakki::slot::Slot item_slot) const noexcept;
@@ -321,8 +318,6 @@ class Runtime {
         serakki::slot::Slot next
     );
     void detach_item_from_space_lists(serakki::slot::Slot item_slot);
-    void attach_item_to_world_list(serakki::slot::Slot item_slot, serakki::slot::Slot prev, serakki::slot::Slot next);
-    void detach_item_from_world_list(serakki::slot::Slot item_slot);
     void place_item_in_grid(serakki::slot::Slot item_slot);
     void remove_item_from_grid(serakki::slot::Slot item_slot);
     void swap_item_cells(serakki::slot::Slot first, serakki::slot::Slot second);

@@ -20,6 +20,7 @@
 #include "slot/schema/slot.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -86,7 +87,7 @@ void restore(Runtime &runtime, const state::State &state) {
     }
 
     for (const auto &job_state : state.jobs) {
-        const Slot owner_slot = runtime.find_item(job_state.owner);
+        const Slot owner_slot = runtime.items().find(job_state.owner);
         const DefIdx recipe_index = config.find_recipe(runtime.item_def(owner_slot), job_state.recipe);
         runtime.import_job(job_state.id, owner_slot, recipe_index, job_state.duration_ms, job_state.remaining_ms);
     }

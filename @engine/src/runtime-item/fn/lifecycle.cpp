@@ -67,8 +67,8 @@ Slot Runtime::import_item(
         items_.holds.push_back(0);
         items_.job_slots.push_back(kNoSlot);
         items_.order_keys.push_back(0);
-        items_.previous.push_back(kNoSlot);
-        items_.next.push_back(kNoSlot);
+        items_.previous_in_order.push_back(kNoSlot);
+        items_.next_in_order.push_back(kNoSlot);
         items_.previous_in_space.push_back(kNoSlot);
         items_.next_in_space.push_back(kNoSlot);
         items_.counter_masks.push_back(0);
@@ -100,13 +100,13 @@ Slot Runtime::import_item(
     items_.deadlines[item_slot] = std::move(timer_deadlines);
 
     items_.by_id.insert_or_assign(id, item_slot);
-    attach_item_to_world_list(item_slot, items_.tail, kNoSlot);
+    items_.link_order(item_slot, items_.tail, kNoSlot);
     if (space_slot != kNoSlot) {
         attach_item_to_space_lists(item_slot, space_slot, spaces_.rows[space_slot].item_tail, kNoSlot);
         place_item_in_grid(item_slot);
     }
     inc_pop_counts(space_slot, def_idx);
-    ++items_.count;
+    ++items_.live_count;
     return item_slot;
 }
 
@@ -166,8 +166,8 @@ undo::ItemSnapshot Runtime::snapshot_item_for_undo(Slot item_slot) const {
         items_.space_slots[item_slot],
         items_.holds[item_slot],
         items_.order_keys[item_slot],
-        items_.previous[item_slot],
-        items_.next[item_slot],
+        items_.previous_in_order[item_slot],
+        items_.next_in_order[item_slot],
         items_.previous_in_space[item_slot],
         items_.next_in_space[item_slot],
         items_.has_counters[item_slot] != 0,
@@ -182,7 +182,7 @@ void Runtime::destroy_item_leaf(Slot item_slot, bool defer_free) {
     remove_item_from_grid(item_slot);
     dec_pop_counts(items_.space_slots[item_slot], items_.definitions[item_slot]);
     detach_item_from_space_lists(item_slot);
-    detach_item_from_world_list(item_slot);
+    items_.unlink_order(item_slot);
     items_.by_id.erase(items_.ids[item_slot]);
     items_.ids[item_slot] = 0;
     items_.holds[item_slot] = 0;
@@ -193,7 +193,7 @@ void Runtime::destroy_item_leaf(Slot item_slot, bool defer_free) {
     items_.counters[item_slot].clear();
     items_.has_schedule[item_slot] = 0;
     items_.deadlines[item_slot].clear();
-    --items_.count;
+    --items_.live_count;
     if (journal_.transaction_depth > 0) {
         if (defer_free) items_.deferred_free.push_back(item_slot);
     } else {
@@ -223,13 +223,13 @@ void Runtime::restore_item_from_snap(const undo::ItemSnapshot &snapshot) {
     items_.deadlines[item_slot] = snapshot.timer_deadlines;
 
     items_.by_id.insert_or_assign(snapshot.id, item_slot);
-    attach_item_to_world_list(item_slot, snapshot.world_prev, snapshot.world_next);
+    items_.link_order(item_slot, snapshot.world_prev, snapshot.world_next);
     if (snapshot.space_slot != kNoSlot) {
         attach_item_to_space_lists(item_slot, snapshot.space_slot, snapshot.space_prev, snapshot.space_next);
         place_item_in_grid(item_slot);
     }
     inc_pop_counts(snapshot.space_slot, snapshot.definition_index);
-    ++items_.count;
+    ++items_.live_count;
     if (snapshot.has_schedule) activate_item_timers(item_slot);
 }
 

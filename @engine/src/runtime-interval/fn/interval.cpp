@@ -69,7 +69,7 @@ void Runtime::collect_due_timer_owners(Identity cutoff, std::vector<ItemHandle> 
     intervals_.wheel.collect_due(header_.timer_timeline_ms, scratch_wheel_);
     for (Slot slot : scratch_wheel_) {
         const Identity id = items_.ids[slot];
-        if (id != 0 && id <= cutoff) owners.push_back(handle_of(slot));
+        if (id != 0 && id <= cutoff) owners.push_back(items_.handle_of(slot));
     }
     std::ranges::sort(owners, {}, [this](ItemHandle handle) { return items_.ids[handle.slot]; });
 }

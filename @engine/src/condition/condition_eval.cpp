@@ -1,4 +1,4 @@
-// long-file: 400 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
+// long-file: 401 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
@@ -16,6 +16,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <algorithm>
 #include <array>
@@ -227,13 +228,13 @@ ConditionResult ConditionEvaluator::execute(
         } else { // ProbeKind::counter
             if (self_slot == kNoSlot && frame.subject_id != 0) {
                 if (same_snap) {
-                    self_slot = w.find_item(frame.subject_id);
+                    self_slot = w.items().find(frame.subject_id);
                     self_mark = frame.pop_mark;
                 } else {
-                    self_slot = with_mark(frame.pop_mark, [&] { return w.find_item(frame.subject_id); });
+                    self_slot = with_mark(frame.pop_mark, [&] { return w.items().find(frame.subject_id); });
                     self_mark = frame.pop_mark;
                     if (self_slot == kNoSlot) {
-                        self_slot = with_mark(frame.ctx_mark, [&] { return w.find_item(frame.subject_id); });
+                        self_slot = with_mark(frame.ctx_mark, [&] { return w.items().find(frame.subject_id); });
                         self_mark = frame.ctx_mark;
                     }
                 }

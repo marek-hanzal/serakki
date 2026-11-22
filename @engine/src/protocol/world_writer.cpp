@@ -1,4 +1,4 @@
-// long-file: 292 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
+// long-file: 294 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
 #include "protocol/world_writer.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -24,6 +24,7 @@
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <cstddef>
 #include <optional>
@@ -155,9 +156,10 @@ void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
         w.varint(world.config().space(sp.active_def).uid);
     }
 
-    w.varint(world.item_count());
-    for (Slot s = world.first_item(); s != kNoSlot; s = world.next_item(s)) {
-        write_live_item(w, world, s, include_hold);
+    const auto &items = world.items();
+    w.varint(items.count());
+    for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
+        write_live_item(w, world, item_slot, include_hold);
     }
 
     const auto &jobs = world.jobs();

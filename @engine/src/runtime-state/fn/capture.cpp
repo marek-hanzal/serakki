@@ -18,6 +18,7 @@
 #include "uid/schema/uid.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <optional>
 #include <vector>
@@ -42,7 +43,8 @@ State capture(const Runtime &runtime) {
         const auto &space = spaces[space_slot];
         state.spaces.push_back({space.id, space.owner_id, space.creating_def, config.space(space.active_def).uid});
     }
-    for (Slot item_slot = runtime.first_item(); item_slot != kNoSlot; item_slot = runtime.next_item(item_slot)) {
+    const auto &items = runtime.items();
+    for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
         state.items.push_back(runtime.read_item_state(item_slot, true));
     }
     const auto &jobs = runtime.jobs();

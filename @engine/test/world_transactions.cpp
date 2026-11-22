@@ -1,4 +1,4 @@
-// long-file: 416 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 417 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "slot/schema/slot_count.hpp"
@@ -32,6 +32,7 @@
 #include "slot/schema/slot.hpp"
 #include "runtime-retirement/schema/report.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <array>
 #include <cstdint>
@@ -98,23 +99,23 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
         NEON_CHECK(w.occupant_at(sp11, 3, 3) == it1 && w.item_space_slot(it1) == sp11);
         const Identity draft_rev1 = w.item_rev(it1);
         const Slot spawned = w.spawn_item(0, sp10, 3, 0);
-        NEON_CHECK(w.item_count() == 3);
+        NEON_CHECK(w.items().count() == 3);
 
         {
             RewindGuard g(w, m0);
-            NEON_CHECK(w.item_count() == 2);
+            NEON_CHECK(w.items().count() == 2);
             NEON_CHECK(w.item_rev(it0) == orig_rev0 && w.item_rev(it1) == orig_rev1);
             NEON_CHECK(w.counter_state(it0, 0) == orig_c0);
             NEON_CHECK(w.occupant_at(sp10, 0, 0) == it0 && w.occupant_at(sp10, 1, 0) == it1);
             inspect(w);
         }
-        NEON_CHECK(w.item_count() == 3);
+        NEON_CHECK(w.items().count() == 3);
         NEON_CHECK(w.occupant_at(sp11, 3, 3) == it1 && w.occupant_at(sp10, 3, 0) == spawned);
         NEON_CHECK(w.item_rev(it0) == before_swap + 1 && w.item_rev(it1) == draft_rev1);
         NEON_CHECK(w.counter_state(it0, 0) == transferred);
         inspect(w);
     }
-    NEON_CHECK(w.item_count() == 2);
+    NEON_CHECK(w.items().count() == 2);
     NEON_CHECK(w.item_rev(it0) == orig_rev0 && w.item_rev(it1) == orig_rev1);
     NEON_CHECK(w.counter_state(it0, 0) == orig_c0);
     NEON_CHECK(w.occupant_at(sp10, 0, 0) == it0 && w.occupant_at(sp10, 1, 0) == it1);
@@ -194,7 +195,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
         const auto &board = world.spaces()[remote];
         NEON_CHECK(board.active_def == remote_def && board.width == 64 && board.height == 4);
         NEON_CHECK(board.item_count == 1 && board.empty_count == 254);
-        NEON_CHECK(world.find_item(original_id) == original && world.occupant_at(remote, 63, 3) == original);
+        NEON_CHECK(world.items().find(original_id) == original && world.occupant_at(remote, 63, 3) == original);
         NEON_CHECK(board.cell_defs.back() == item_def && board.occupied_rows[3] == (std::uint64_t{1} << 63));
         inspect(world);
     };
@@ -215,7 +216,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
             NEON_CHECK(board.cells[0] == first && board.cells[1] == second);
             NEON_CHECK(board.cell_defs[0] == item_def && board.cell_defs[1] == item_def);
             NEON_CHECK(board.occupied_rows[0] == 3 && board.occupied_rows[3] == 0);
-            NEON_CHECK(world.find_item(original_id) == kNoSlot);
+            NEON_CHECK(world.items().find(original_id) == kNoSlot);
             inspect(world);
         };
         check_reset_board();
@@ -264,13 +265,13 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
 
         for (int i = 0; i < 64; ++i) {
             RewindGuard g1(world, mid);
-            NEON_CHECK(world.find_item(world.item_id(created)) == created);
+            NEON_CHECK(world.items().find(world.item_id(created)) == created);
             {
                 RewindGuard g2(world, m0);
-                NEON_CHECK(world.item_count() == 2);
+                NEON_CHECK(world.items().count() == 2);
                 NEON_CHECK(world.spaces().count() == 2);
             }
-            NEON_CHECK(world.item_count() == 4);
+            NEON_CHECK(world.items().count() == 4);
         }
         const serakki::runtime::undo::Marks wm_after = world.undo_watermarks();
         NEON_CHECK(wm_after.log == wm_before.log);
@@ -306,7 +307,7 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
         NEON_CHECK(wm_nested.counter_adds == wm_before.counter_adds);
         inspect(world);
     }
-    NEON_CHECK(world.item_count() == 2);
+    NEON_CHECK(world.items().count() == 2);
     NEON_CHECK(world.spaces().count() == 2);
     inspect(world);
 }

@@ -1,4 +1,4 @@
-// long-file: 328 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
+// long-file: 329 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
 #include "session/session.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "checkpoint/fn/read_checkpoint.hpp"
@@ -26,6 +26,7 @@
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -79,7 +80,7 @@ void Session::write_context(Skb3Writer &w) const {
     w.opt_varint(runtime_.playlist_uid() ? std::optional<std::uint64_t>{runtime_.playlist_uid()} : std::nullopt);
     w.varint(pres_.epoch());
     pres_.write_detail_context(w);
-    w.varint(static_cast<std::uint64_t>(runtime_.item_count()));
+    w.varint(static_cast<std::uint64_t>(runtime_.items().count()));
     w.varint(static_cast<std::uint64_t>(runtime_.jobs().count()));
     w.varint(static_cast<std::uint64_t>(runtime_.spaces().count()));
 }

@@ -10,6 +10,7 @@
 #include "slot/schema/slot_vector.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -28,8 +29,9 @@ using serakki::slot::SlotVector;
 void validate(const Runtime &world) {
     const auto &config = world.config();
     const auto &spaces = world.spaces();
+    const auto &items = world.items();
     std::uint32_t counted_items = 0;
-    for (Slot item_slot = world.first_item(); item_slot != kNoSlot; item_slot = world.next_item(item_slot)) {
+    for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
         ++counted_items;
         const auto location = world.item_loc(item_slot);
         const Slot space_slot = spaces.find(location.space);
@@ -38,7 +40,7 @@ void validate(const Runtime &world) {
         if (world.occupant_at(space_slot, location.x, location.y) != item_slot)
             throw std::logic_error("Grid occupant index mismatch.");
     }
-    if (counted_items != world.item_count())
+    if (counted_items != items.count())
         throw std::logic_error("Live item count mismatch.");
     std::uint32_t counted_spaces = 0;
     std::unordered_map<Identity, SlotVector> expected_spaces_by_owner;

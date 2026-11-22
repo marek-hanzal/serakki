@@ -17,6 +17,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <array>
 #include <cstdint>
@@ -60,6 +61,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
     try {
         Runtime world(cfg);
+        const auto &items = world.items();
         world.set_time(cfg.start().time);
         const auto home_def = cfg.start().current_space;
         const Slot home = world.ensure_global_space(home_def.idx, nullptr);
@@ -75,15 +77,15 @@ void test_world_savepoint_model(const Config &cfg) {
         for (std::size_t x = 0; x < 2; ++x) {
             const Slot slot = world.occupant_at(home, x, 0);
             check(slot != kNoSlot, "missing initial Item");
-            live[0][x] = {world.handle_of(slot), world.item_id(slot), world.item_rev(slot), CounterVal{5}};
+            live[0][x] = {items.handle_of(slot), world.item_id(slot), world.item_rev(slot), CounterVal{5}};
         }
         // Identity issuance survives both rollback and temporary rewind.
         Identity cursor = world.identity_cursor();
         Item created{};
         Item previous{};
         const auto check_absent = [&](const Item &item) {
-            check(world.find_item(item.id) == kNoSlot, "absent Item identity still resolves");
-            check(!world.live(item.handle), "absent Item handle is live");
+            check(items.find(item.id) == kNoSlot, "absent Item identity still resolves");
+            check(!items.live(item.handle), "absent Item handle is live");
         };
         const auto check_board = [&](const Board &expected) {
             std::uint32_t population = 0;
@@ -94,8 +96,8 @@ void test_world_savepoint_model(const Config &cfg) {
                     const Slot slot = item.handle.slot;
                     check(world.occupant_at(home, x, y) == slot, "Board occupancy differs");
                     if (!item.handle) continue;
-                    check(world.live(item.handle), "expected Item handle is dead");
-                    check(world.item_id(slot) == item.id && world.find_item(item.id) == slot, "Item identity differs");
+                    check(items.live(item.handle), "expected Item handle is dead");
+                    check(world.item_id(slot) == item.id && items.find(item.id) == slot, "Item identity differs");
                     check(world.item_rev(slot) == item.revision, "Item revision differs");
                     check(world.item_loc(slot) == serakki::board::location::Location{{x, y}, home_id}, "Item location differs");
                     check(world.has_counter(slot, counter) == item.counter.has_value(), "Counter presence differs");
@@ -104,7 +106,7 @@ void test_world_savepoint_model(const Config &cfg) {
                     created_visible = created_visible || item.id == created.id;
                 }
             }
-            check(world.item_count() == population, "Item count differs");
+            check(items.count() == population, "Item count differs");
             check(world.identity_cursor() == cursor, "identity cursor differs");
             if (created.handle && !created_visible) check_absent(created);
             if (previous.handle) check_absent(previous);
@@ -114,7 +116,7 @@ void test_world_savepoint_model(const Config &cfg) {
         const auto spawn = [&](std::size_t x) {
             const Slot slot = world.spawn_item(item_def, home, x, 1);
             check(slot != kNoSlot && slot < world.item_slot_count(), "spawn returned an invalid Item slot");
-            return Item{world.handle_of(slot), ++cursor, ++cursor, {}};
+            return Item{items.handle_of(slot), ++cursor, ++cursor, {}};
         };
 
         for (; round < 32; ++round) {

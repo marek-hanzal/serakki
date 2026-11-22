@@ -1,4 +1,4 @@
-// long-file: 288 lines; cohesive Detail view and active Interaction view SKB3 projection.
+// long-file: 289 lines; cohesive Detail view and active Interaction view SKB3 projection.
 #include "projection/projection.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -19,6 +19,7 @@
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -149,7 +150,7 @@ void ProjectionService::write_detail(
     std::uint64_t watch_id,
     const DetailSubject &subject
 ) {
-    const Slot live = subject.removed ? kNoSlot : world.find_item(subject.item_id);
+    const Slot live = subject.removed ? kNoSlot : world.items().find(subject.item_id);
     if (live == kNoSlot && !subject.removed) {
         w.varint(watch_id);
         w.u8(0);
@@ -250,7 +251,7 @@ void ProjectionService::write_interaction(
         w.u8(inter.invalidated == InteractionInvalidation::moved ? 0U : 1U);
         return;
     }
-    const Slot src = world.find_item(inter.source.id);
+    const Slot src = world.items().find(inter.source.id);
     if (src == kNoSlot || world.item_uid(src) != inter.source.def_uid) {
         w.bool_val(false);
         return;

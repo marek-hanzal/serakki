@@ -1,4 +1,4 @@
-// long-file: 513 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
+// long-file: 514 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
 #include "movement/movement.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -20,6 +20,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <array>
 #include <type_traits>
@@ -64,7 +65,7 @@ InteractedActor build_actor_result(
     const Runtime &after
 ) {
     InteractedActor res{id, prev_rev, prev_loc, {}};
-    if (const Slot live = after.find_item(id); live != kNoSlot) {
+    if (const Slot live = after.items().find(id); live != kNoSlot) {
         res.current = CurrentActor{id, after.item_uid(live), after.item_rev(live), after.item_loc(live)};
     }
     return res;
@@ -147,11 +148,11 @@ OutcomeStatus MovementService::run_interaction(
     const auto rmark = records.mark();
     Savepoint sp(world);
     try {
-        if (const Slot live_owner = world.find_item(owner_id); live_owner != kNoSlot) {
+        if (const Slot live_owner = world.items().find(owner_id); live_owner != kNoSlot) {
             (void)world.revise_item(live_owner);
         }
         for (std::size_t i = 0; i < count; ++i) {
-            const Slot live = world.find_item(subj_ids[i]);
+            const Slot live = world.items().find(subj_ids[i]);
             if (live == kNoSlot || world.item_def(live) != subj_defs[i]) {
                 records.truncate(rmark);
                 return std::unexpected(OutcomeRefusal{
@@ -181,7 +182,7 @@ OutcomeStatus MovementService::execute_move(
     std::uint16_t &remaining_moves,
     OutcomeExecutor &executor
 ) {
-    const Slot src = world.find_item(mv.owner_id);
+    const Slot src = world.items().find(mv.owner_id);
     if (src == kNoSlot || world.item_def(src) != mv.owner_def.idx) return {};
     if (world.item_hold(src) != 0) return held_status(mv.owner_id);
     if (remaining_moves == 0) return {};
@@ -247,7 +248,7 @@ ReceiveResult MovementService::execute_receive(
     if (cmd.source == cmd.target)
         throw Failure(WireErrorCode::interaction_same_item, "Interaction requires distinct Items.");
     auto require_part = [&](Identity id) -> Slot {
-        const Slot s = world.find_item(id);
+        const Slot s = world.items().find(id);
         if (s == kNoSlot) {
             throw Failure(
                 WireErrorCode::item_not_found,
@@ -304,9 +305,9 @@ ReceiveResult MovementService::execute_receive(
         {},
     };
     records.fill(prefix, res.interaction);
-    if (const Slot live = world.find_item(cmd.source); live != kNoSlot)
+    if (const Slot live = world.items().find(cmd.source); live != kNoSlot)
         res.source_after = records.store_capture(world.read_item_state(live, true));
-    if (const Slot live = world.find_item(cmd.target); live != kNoSlot)
+    if (const Slot live = world.items().find(cmd.target); live != kNoSlot)
         res.target_after = records.store_capture(world.read_item_state(live, true));
     return res;
 }
@@ -318,7 +319,7 @@ MovementService::DropPlan MovementService::classify_drop(const Runtime &world, c
         return {skb3::DropKind::reject, r, kNoSlot, kNoSlot, {}};
     };
 
-    const Slot src = world.find_item(cmd.source.id);
+    const Slot src = world.items().find(cmd.source.id);
     if (cmd.hold && (src == kNoSlot || world.item_hold(src) != cmd.hold))
         return rej(skb3::DropRejectedReason::stale_source);
 
@@ -356,7 +357,7 @@ MovementService::DropPlan MovementService::classify_drop(const Runtime &world, c
         return {skb3::DropKind::move, {}, src, kNoSlot, {}};
     }
 
-    const Slot tgt = world.find_item(cmd.occupant->id);
+    const Slot tgt = world.items().find(cmd.occupant->id);
     if (tgt == kNoSlot) return rej(skb3::DropRejectedReason::stale_target);
     if constexpr (exact) {
         if (world.item_rev(tgt) != cmd.occupant->rev) return rej(skb3::DropRejectedReason::stale_target);
@@ -391,7 +392,7 @@ DropResult MovementService::run_drop(
 ) {
     // Release matching hold first if caller supplied one.
     if (cmd.hold) {
-        const Slot src = world.find_item(cmd.source.id);
+        const Slot src = world.items().find(cmd.source.id);
         if (src == kNoSlot || world.item_hold(src) != cmd.hold) {
             return DropRejected{
                 skb3::DropRejectedReason::stale_source,

@@ -1,4 +1,4 @@
-// long-file: 645 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
+// long-file: 646 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
 #include "session/session.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/schema/mark.hpp"
@@ -27,6 +27,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -123,7 +124,7 @@ ItemRef read_item_ref(Skb3Reader &r) noexcept {
 }
 
 Slot resolve_item_ref(const Runtime &w, const ItemRef &ref) {
-    const Slot s = w.find_item(ref.item);
+    const Slot s = w.items().find(ref.item);
     if (ref.exact) {
         if (s == kNoSlot)
             throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, ref.item}}, "Item missing.");
@@ -252,10 +253,10 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     }
     case skb3::CommandOp::game_start: {
         require_wire_complete(r);
-        if (runtime_.current_space() != 0 || runtime_.item_count() != 0 || runtime_.spaces().count() != 0) {
+        if (runtime_.current_space() != 0 || runtime_.items().count() != 0 || runtime_.spaces().count() != 0) {
             throw Failure(
                 WireErrorCode::runtime_not_empty,
-                {{FailureField::item_count, static_cast<std::uint64_t>(runtime_.item_count())}},
+                {{FailureField::item_count, static_cast<std::uint64_t>(runtime_.items().count())}},
                 "The Game runtime is already initialized."
             );
         }
@@ -315,7 +316,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         const Uid uid = r.uid();
         const BoardLocation loc = r.read_loc();
         require_wire_complete(r);
-        const Slot s = runtime_.find_item(item);
+        const Slot s = runtime_.items().find(item);
         if (s == kNoSlot || runtime_.item_uid(s) != uid || runtime_.item_loc(s) != loc || runtime_.item_hold(s) != 0)
             return std::optional<HoldResult>{std::nullopt};
         return std::optional<HoldResult>{HoldResult{item, runtime_.hold_item(s)}};
@@ -324,7 +325,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         const Identity id = r.safe_int(true);
         const Identity hold = r.safe_int(true);
         require_wire_complete(r);
-        if (const Slot s = runtime_.find_item(id); s != kNoSlot && runtime_.item_hold(s) == hold) {
+        if (const Slot s = runtime_.items().find(id); s != kNoSlot && runtime_.item_hold(s) == hold) {
             runtime_.release_hold(s);
         }
         return std::monostate{};
@@ -358,7 +359,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         const Identity id = r.safe_int(true);
         const BoardLocation dst = r.read_loc();
         require_wire_complete(r);
-        const Slot s = runtime_.find_item(id);
+        const Slot s = runtime_.items().find(id);
         if (s == kNoSlot)
             throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, id}}, "Item does not exist.");
         if (runtime_.item_hold(s) != 0)
@@ -373,7 +374,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
                     "inventory:self"
                 );
             }
-            const Slot p = runtime_.find_item(o);
+            const Slot p = runtime_.items().find(o);
             if (p == kNoSlot) break;
             anc = runtime_.item_space_slot(p);
         }
@@ -435,7 +436,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
                 );
             }
         }
-        const Slot owner = runtime_.find_item(owner_id);
+        const Slot owner = runtime_.items().find(owner_id);
         if (owner == kNoSlot)
             throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Owner missing.");
         const DefIdx def_idx = runtime_.item_def(owner);
@@ -510,7 +511,7 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         require_wire_complete(r);
         check_ui_origin(origin);
         if (ref.exact) bad_msg("UI activation requires semantic identity.");
-        const Slot owner = runtime_.find_item(ref.item);
+        const Slot owner = runtime_.items().find(ref.item);
         if (owner == kNoSlot || runtime_.item_uid(owner) != ref.def_uid || runtime_.item_loc(owner) != ref.loc)
             return skb3::ActivationResult::stale;
         const auto &idef = cfg_->item(runtime_.item_def(owner));
@@ -589,7 +590,7 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
             );
         }
         retire_ui_ = id;
-        const Slot owner = runtime_.find_item(ref.item);
+        const Slot owner = runtime_.items().find(ref.item);
         if (owner == kNoSlot || runtime_.item_uid(owner) != ref.def_uid || runtime_.item_loc(owner) != ref.loc ||
             runtime_.item_hold(owner) != 0)
             return false;
@@ -604,7 +605,7 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         require_wire_complete(r);
         retire_ui_ = id;
         if (const auto &v = pres_.interaction(); v && v->id == id && v->hold) {
-            if (const Slot s = runtime_.find_item(v->source.id); s != kNoSlot && runtime_.item_hold(s) == v->hold) {
+            if (const Slot s = runtime_.items().find(v->source.id); s != kNoSlot && runtime_.item_hold(s) == v->hold) {
                 runtime_.release_hold(s);
             }
         }

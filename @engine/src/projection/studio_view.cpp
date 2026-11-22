@@ -1,4 +1,4 @@
-// long-file: 274 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
+// long-file: 277 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
 #include "projection/projection.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
@@ -17,6 +17,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -56,6 +57,7 @@ void write_witness(Skb3Writer &w, const ConditionResult &gate) {
 } // namespace
 
 void ProjectionService::write_instances(Skb3Writer &w, const Runtime &world, const InstanceFilter &f) const {
+    const auto &items = world.items();
     std::unordered_set<Uid> def_set(f.definitions.begin(), f.definitions.end());
     std::vector<Slot> matched;
     std::vector<Identity> missing;
@@ -76,7 +78,7 @@ void ProjectionService::write_instances(Skb3Writer &w, const Runtime &world, con
         std::unordered_set<Identity> seen;
         for (Identity id : f.items) {
             if (!seen.insert(id).second) continue;
-            const Slot s = world.find_item(id);
+            const Slot s = items.find(id);
             if (s == kNoSlot) {
                 missing.push_back(id);
             } else if (!f.space || world.item_loc(s).space == *f.space) {
@@ -90,7 +92,7 @@ void ProjectionService::write_instances(Skb3Writer &w, const Runtime &world, con
             for (Slot s = world.first_space_item(sp); s != kNoSlot; s = world.next_space_item(s)) accept(s);
         }
     } else {
-        for (Slot s = world.first_item(); s != kNoSlot; s = world.next_item(s)) accept(s);
+        for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) accept(item_slot);
     }
 
     w.varint(matched.size());
@@ -116,7 +118,7 @@ void ProjectionService::write_instances(Skb3Writer &w, const Runtime &world, con
 }
 
 void ProjectionService::write_production_status(Skb3Writer &w, Runtime &world, Identity owner_id) {
-    const Slot owner = world.find_item(owner_id);
+    const Slot owner = world.items().find(owner_id);
     if (owner == kNoSlot) {
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Production owner is missing.");
     }
@@ -223,7 +225,8 @@ void ProjectionService::write_board_text(Skb3Writer &w, const Runtime &world, Id
 }
 
 void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, Identity selected_item) const {
-    const Slot sel = world.find_item(selected_item);
+    const auto &items = world.items();
+    const Slot sel = items.find(selected_item);
     if (sel == kNoSlot) {
         w.u8(1);
         return;
@@ -244,9 +247,9 @@ void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, 
     w.u8(2);
     write_live_item(w, world, sel, true);
     w.varint(roots.size() - 1);
-    for (Slot it = world.first_item(); it != kNoSlot; it = world.next_item(it)) {
-        if (world.item_id(it) != selected_item && roots.contains(world.item_id(it))) {
-            write_live_item(w, world, it, true);
+    for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
+        if (world.item_id(item_slot) != selected_item && roots.contains(world.item_id(item_slot))) {
+            write_live_item(w, world, item_slot, true);
         }
     }
     const auto &jobs = world.jobs();

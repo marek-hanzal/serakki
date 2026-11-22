@@ -34,16 +34,29 @@ using neon::DefIdx;
 using neon::kNoSlot;
 using serakki::slot::Slot;
 
-LiveCount Runtime::item_count() const noexcept {
-    return items_.count;
+LiveCount item::Items::count() const noexcept {
+    return live_count;
 }
 
-serakki::slot::Slot Runtime::first_item() const noexcept {
-    return items_.head;
+Slot item::Items::first() const noexcept {
+    return head;
 }
 
-serakki::slot::Slot Runtime::next_item(serakki::slot::Slot item_slot) const noexcept {
-    return items_.next[item_slot];
+Slot item::Items::next(Slot item_slot) const noexcept {
+    return next_in_order[item_slot];
+}
+
+Slot item::Items::find(serakki::identity::Identity item_id) const noexcept {
+    const auto *found_slot = by_id.find(item_id);
+    return found_slot ? *found_slot : kNoSlot;
+}
+
+serakki::item::handle::ItemHandle item::Items::handle_of(Slot item_slot) const noexcept {
+    return {item_slot, generations[item_slot]};
+}
+
+bool item::Items::live(serakki::item::handle::ItemHandle handle) const noexcept {
+    return handle.slot < ids.size() && ids[handle.slot] != 0 && generations[handle.slot] == handle.generation;
 }
 
 serakki::slot::Slot Runtime::first_space_item(serakki::slot::Slot space_slot) const noexcept {
@@ -52,21 +65,6 @@ serakki::slot::Slot Runtime::first_space_item(serakki::slot::Slot space_slot) co
 
 serakki::slot::Slot Runtime::next_space_item(serakki::slot::Slot item_slot) const noexcept {
     return items_.next_in_space[item_slot];
-}
-
-serakki::slot::Slot Runtime::find_item(serakki::identity::Identity id) const noexcept {
-    const auto *found_slot = items_.by_id.find(id);
-    return found_slot ? *found_slot : kNoSlot;
-}
-
-bool Runtime::live(serakki::item::handle::ItemHandle handle) const noexcept {
-    return handle.slot < items_.ids.size() &&
-           items_.ids[handle.slot] != 0 &&
-           items_.generations[handle.slot] == handle.generation;
-}
-
-serakki::item::handle::ItemHandle Runtime::handle_of(serakki::slot::Slot slot) const noexcept {
-    return {slot, items_.generations[slot]};
 }
 
 serakki::identity::Identity Runtime::item_id(serakki::slot::Slot item_slot) const noexcept {
