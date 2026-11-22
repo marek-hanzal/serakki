@@ -11,7 +11,7 @@
 #include "movement/movement.hpp"
 #include "outcome/planner.hpp"
 #include "production/production.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -34,6 +34,12 @@ class RandomService;
 }
 
 namespace neon {
+
+using serakki::counter::record::CounterChangeRecord;
+using serakki::item::record::DisappearRecord;
+using serakki::item::record::PlaceRecord;
+using serakki::item::record::SpawnRecord;
+using serakki::space::record::NavigationRecord;
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
@@ -74,7 +80,7 @@ bool contains_owner_in_ancestry(const World &world, Identity owner_id, Slot dest
 
 OutcomeStatus OutcomeExecutor::attempt(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     std::uint32_t program_idx,
     const OutcomeFrame &frame,
     RandomService &random
@@ -91,8 +97,8 @@ OutcomeStatus OutcomeExecutor::attempt(
             const auto &ce = std::get<CounterEff>(ef.body);
             if (const auto res = world.apply_counter_delta(s, ce.counter->idx, *ce.delta)) {
                 if (res->first != res->second) {
-                    receipts.append(
-                        CounterReceiptEv{frame.eval.subject_id, suid, ce.counter->uid, res->first, res->second}
+                    records.append(
+                        CounterChangeRecord{frame.eval.subject_id, suid, ce.counter->uid, res->first, res->second}
                     );
                 }
             }
@@ -113,41 +119,41 @@ OutcomeStatus OutcomeExecutor::attempt(
             const auto &sc = std::get<SelectedCounter>(ef);
             if (const auto res = world.apply_counter_delta(s, sc.counter.idx, sc.delta)) {
                 if (res->first != res->second) {
-                    receipts.append(CounterReceiptEv{sc.owner_id, sc.owner_uid, sc.counter.uid, res->first, res->second});
+                    records.append(CounterChangeRecord{sc.owner_id, sc.owner_uid, sc.counter.uid, res->first, res->second});
                 }
             }
         }
         return {};
     }
 
-    const auto rmark = receipts.mark();
+    const auto rmark = records.mark();
     World::Savepoint sp(world);
     try {
-        auto st = apply(world, receipts, attempt_plan_, random);
+        auto st = apply(world, records, attempt_plan_, random);
         if (st)
             sp.commit();
         else
-            receipts.truncate(rmark);
+            records.truncate(rmark);
         return st;
     } catch (...) {
-        receipts.truncate(rmark);
+        records.truncate(rmark);
         throw;
     }
 }
 
 OutcomeStatus OutcomeExecutor::apply(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     const SelectedPlan &plan,
     RandomService &random
 ) {
     std::uint16_t moves = kMoveAllowance;
-    return apply_with_allowance(world, receipts, plan, random, moves);
+    return apply_with_allowance(world, records, plan, random, moves);
 }
 
 OutcomeStatus OutcomeExecutor::apply_with_allowance(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     const SelectedPlan &plan,
     RandomService &random,
     std::uint16_t &remaining_moves
@@ -156,7 +162,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
     const Slot origin_slot = world.find_space(plan.origin.space);
     if (origin_slot == kNoSlot) return {};
     const Uid home_uid = cfg_.start().current_space.uid;
-    std::optional<ReplaceReceipt> last_replace;
+    std::optional<ReplaceRecord> last_replace;
 
     auto init_space_for = [&](DefRef sp_ref, Identity owner_id) -> std::expected<Slot, OutcomeRefusal> {
         if (!sp_ref.found())
@@ -167,9 +173,9 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
             const Slot existing = world.find_space_addr(owner_id, sp_ref.uid);
             if (existing != kNoSlot) return existing;
             if (world.item_hold(owner_slot) != 0) return std::unexpected(held_err(owner_id));
-            return world.ensure_inventory_space(owner_id, sp_ref.idx, &receipts);
+            return world.ensure_inventory_space(owner_id, sp_ref.idx, &records);
         }
-        return world.ensure_global_space(sp_ref.idx, &receipts);
+        return world.ensure_global_space(sp_ref.idx, &records);
     };
 
     for (const auto &effect : plan.effects) {
@@ -185,8 +191,8 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
                     if (const auto res = world.apply_counter_delta(s, e.counter.idx, e.delta)) {
                         if (res->first != res->second) {
-                            receipts.append(
-                                CounterReceiptEv{e.owner_id, e.owner_uid, e.counter.uid, res->first, res->second}
+                            records.append(
+                                CounterChangeRecord{e.owner_id, e.owner_uid, e.counter.uid, res->first, res->second}
                             );
                         }
                     }
@@ -228,8 +234,8 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
                     const BoardLocation loc = world.item_loc(s);
                     const Uid uid = world.item_uid(s);
-                    receipts.append_item_retirement(world.retire_item_tree(s, home_uid));
-                    receipts.append(DisappearReceipt{e.owner_id, uid, loc, 0, true});
+                    records.append_item_retirement(world.retire_item_tree(s, home_uid));
+                    records.append(DisappearRecord{e.owner_id, uid, loc, 0, true});
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedReplace>) {
                     const Slot s = world.find_item(e.owner_id);
@@ -244,10 +250,10 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     auto report = world.retire_item_tree(s, home_uid);
                     const Slot succ = world.spawn_item(e.next_item.idx, sp_slot, loc.x, loc.y);
                     const Identity succ_id = world.item_id(succ);
-                    receipts.append_item_retirement(std::move(report));
-                    receipts.append(DisappearReceipt{e.owner_id, old_uid, loc, succ_id, true});
-                    receipts.append(SpawnReceipt{succ_id, e.next_item.uid, e.owner_id, loc});
-                    last_replace = ReplaceReceipt{e.owner_id, succ_id, std::move(saved_counters)};
+                    records.append_item_retirement(std::move(report));
+                    records.append(DisappearRecord{e.owner_id, old_uid, loc, succ_id, true});
+                    records.append(SpawnRecord{succ_id, e.next_item.uid, e.owner_id, loc});
+                    last_replace = ReplaceRecord{e.owner_id, succ_id, std::move(saved_counters)};
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedSpaceNav>) {
                     Slot dst_slot = kNoSlot;
@@ -278,7 +284,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         const Identity next = world.space(dst_slot).id;
                         if (prev != next) {
                             world.set_current_space(next);
-                            receipts.append(NavReceipt{prev, next, 0});
+                            records.append(NavigationRecord{prev, next, 0});
                         }
                     }
                     return {};
@@ -303,10 +309,10 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         tgt_slot = world.find_space(e.target_space_id);
                         if (tgt_slot == kNoSlot) return {}; // Origin inventory already destroyed -> skip
                     }
-                    world.reset_space(tgt_slot, e.new_def.idx, receipts, home_uid);
+                    world.reset_space(tgt_slot, e.new_def.idx, records, home_uid);
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedMove>) {
-                    return move_.execute_move(world, receipts, e, plan.pop_mark, random, remaining_moves, *this);
+                    return move_.execute_move(world, records, e, plan.pop_mark, random, remaining_moves, *this);
                 } else if constexpr (std::is_same_v<T, SelectedOrder>) {
                     if (e.is_self) {
                         const Slot s = world.find_item(e.self_id);
@@ -318,7 +324,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                             world, plan.pop_mark, plan.self_mark, plan.ctx_mark, s, e.self_id, plan.origin,
                             {cfg_.item(world.item_def(s)).uid, world.item_def(s)},
                         };
-                        auto st = prod_.start(world, receipts, s, ridx, ef);
+                        auto st = prod_.start(world, records, s, ridx, ef);
                         if (!st) return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});
                         return {};
                     }
@@ -332,7 +338,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                             world, plan.pop_mark, plan.pop_mark, plan.pop_mark, kNoSlot, cand.id, cand.loc,
                             {cfg_.item(cand.def_idx).uid, cand.def_idx},
                         };
-                        auto st = prod_.start(world, receipts, live, ridx, ef);
+                        auto st = prod_.start(world, records, live, ridx, ef);
                         if (st) return {};
                     }
                     return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});
@@ -444,12 +450,12 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         } else {
                             world.relocate_item(self_slot, dst_slot, pt.x, pt.y, true);
                         }
-                        receipts.append(PlaceReceipt{e.self_id, uid, prev_loc, next_loc, e.self_id});
+                        records.append(PlaceRecord{e.self_id, uid, prev_loc, next_loc, e.self_id});
                     } else {
                         for (const Position pt : *cells) {
                             const Slot spawned = world.spawn_item(e.item.idx, dst_slot, pt.x, pt.y);
-                            receipts.append(
-                                SpawnReceipt{world.item_id(spawned), e.item.uid, e.origin_item, {pt, dst_sp_id}}
+                            records.append(
+                                SpawnRecord{world.item_id(spawned), e.item.uid, e.origin_item, {pt, dst_sp_id}}
                             );
                         }
                     }

@@ -14,7 +14,7 @@
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -212,10 +212,10 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     plan.effects.emplace_back(SelectedSpaceReset{home_def, 0, home_def});
     plan.effects.emplace_back(SelectedClock{*Clock::admit_integer(21'600'000)});
 
-    ReceiptArena receipts;
+    CommandRecords records;
     serakki::random::RandomService random({1, 2, 3, 4});
     World::Savepoint transaction(world);
-    NEON_CHECK(executor.apply(world, receipts, plan, random));
+    NEON_CHECK(executor.apply(world, records, plan, random));
     transaction.commit();
 
     NEON_CHECK(world.find_space(inventory_id) == kNoSlot);

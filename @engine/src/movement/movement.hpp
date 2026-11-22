@@ -4,9 +4,9 @@
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
+#include "item-record/schema/interaction_record.hpp"
 #include "outcome/outcome_types.hpp"
 #include "protocol/skb3.hpp"
-#include "world/receipts.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
@@ -31,6 +31,7 @@ namespace neon {
 class OutcomePlanner;
 class OutcomeExecutor;
 class ConditionEvaluator;
+class CommandRecords;
 class Config;
 class World;
 
@@ -42,7 +43,7 @@ struct ReceiveCommand {
 };
 
 struct ReceiveResult {
-    InteractionReceipt event{};
+    serakki::item::record::InteractionRecord interaction{};
     std::uint32_t source_before = 0;
     std::uint32_t target_before = 0;
     std::optional<std::uint32_t> source_after;
@@ -176,7 +177,7 @@ class MovementService {
 
     DropResult execute_drop(
         World &world,
-        ReceiptArena &receipts,
+        CommandRecords &records,
         const DropCommand &cmd,
         serakki::random::RandomService &random,
         OutcomeExecutor &executor
@@ -184,7 +185,7 @@ class MovementService {
 
     ReceiveResult execute_receive(
         World &world,
-        ReceiptArena &receipts,
+        CommandRecords &records,
         const ReceiveCommand &cmd,
         serakki::random::RandomService &random,
         OutcomeExecutor &executor
@@ -192,7 +193,7 @@ class MovementService {
 
     OutcomeStatus execute_move(
         World &world,
-        ReceiptArena &receipts,
+        CommandRecords &records,
         const SelectedMove &mv,
         std::size_t pop_mark,
         serakki::random::RandomService &random,
@@ -225,7 +226,7 @@ class MovementService {
     template <typename Cmd>
     DropResult run_drop(
         World &world,
-        ReceiptArena &receipts,
+        CommandRecords &records,
         const Cmd &cmd,
         serakki::random::RandomService &random,
         OutcomeExecutor &executor
@@ -240,7 +241,7 @@ class MovementService {
 
     OutcomeStatus run_interaction(
         World &world,
-        ReceiptArena &receipts,
+        CommandRecords &records,
         std::size_t pop_mark,
         serakki::slot::Slot source_slot,
         serakki::slot::Slot target_slot,

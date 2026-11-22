@@ -1,4 +1,4 @@
-// long-file: 269 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
+// long-file: 270 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
 #include "check.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -15,7 +15,7 @@
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "simulation/simulation.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -33,6 +33,7 @@
 #include <vector>
 
 using namespace neon;
+using serakki::job::record::JobRecord;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
@@ -204,14 +205,14 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     Simulation simulation(cfg, conditions, planner, executor);
 
     const auto finish_job = [&] {
-        ReceiptArena receipts;
+        CommandRecords records;
         serakki::random::RandomService random({1, 2, 3, 4});
-        simulation.advance(world, receipts, random, 3);
+        simulation.advance(world, records, random, 3);
         NEON_CHECK(world.counter_value(owner, counter) == CounterVal{6});
-        simulation.advance(world, receipts, random, due_step - 4);
+        simulation.advance(world, records, random, due_step - 4);
         NEON_CHECK(world.find_job(job_id) == job && world.job_remaining_ms(job) == kStepMs);
         NEON_CHECK(world.counter_value(owner, counter) == CounterVal{20});
-        simulation.advance(world, receipts, random, 1);
+        simulation.advance(world, records, random, 1);
         NEON_CHECK(world.find_job(job_id) == kNoSlot && world.item_job_slot(owner) == kNoSlot);
         NEON_CHECK(world.counter_value(owner, counter) == CounterVal{17});
     };
@@ -249,15 +250,15 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     NEON_CHECK(world.item_job_slot(replacement) == new_job);
     NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
 
-    ReceiptArena receipts;
+    CommandRecords records;
     serakki::random::RandomService random({1, 2, 3, 4});
-    simulation.advance(world, receipts, random, due_step - 1);
+    simulation.advance(world, records, random, due_step - 1);
     NEON_CHECK(world.job_remaining_ms(new_job) == kStepMs);
-    receipts.clear();
-    simulation.advance(world, receipts, random, 1);
-    NEON_CHECK(receipts.size() > 0);
-    const auto *completion = std::get_if<WorkReceipt>(&receipts.at(0));
-    NEON_CHECK(completion && completion->kind == WorkEventKind::completed && completion->job == new_job_id);
+    records.clear();
+    simulation.advance(world, records, random, 1);
+    NEON_CHECK(records.size() > 0);
+    const auto *completion = std::get_if<JobRecord>(&records.at(0));
+    NEON_CHECK(completion && completion->kind == JobRecord::Kind::completed && completion->job == new_job_id);
     NEON_CHECK(completion->owner == replacement_id);
     NEON_CHECK(world.find_job(new_job_id) == kNoSlot && world.item_job_slot(replacement) == kNoSlot);
     reuse.commit();

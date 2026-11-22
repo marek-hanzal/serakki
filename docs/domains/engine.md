@@ -10,14 +10,15 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | --- | --- |
 | [Config](../../@engine/src/config/config.hpp) | Compiled definitions, dense references, Condition and Outcome programs, and deferred operand faults. |
 | [Checkpoint reader](../../@engine/src/checkpoint/fn/read_checkpoint.hpp) | Decodes and validates saved state from SKB3. |
-| [World restore and inspection](../../@engine/src/admission/admission.hpp) | Rebuilds the live World from validated values and checks its integrity. |
-| [WorldState validator](../../@engine/src/world-state/fn/validate_world_state.hpp) | Shared gameplay checks for checkpoint admission and live World inspection. |
+| [World restore](../../@engine/src/world/fn/restore.hpp) | Rebuilds a fresh World from validated WorldState. |
+| [World index validator](../../@engine/src/world-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
+| [WorldState validator](../../@engine/src/world-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live World validation. |
 | [Movement](../../@engine/src/movement/movement.hpp) | Routing, placement and interaction decisions. |
 | [Production](../../@engine/src/production/production.hpp) | Job admission and payment through [material allocation](../../@engine/src/production/material_allocator.hpp). |
 | [Outcome](../../@engine/src/outcome/planner.hpp) | Selection, followed by [application](../../@engine/src/outcome/executor.hpp) through World writers. |
 | [Simulation](../../@engine/src/simulation/simulation.cpp) | Fixed-step phase order, Job completion and scheduled work. |
 | [Projection](../../@engine/src/projection/projection.hpp) | Board, Detail, Line and Studio views. |
-| [Session](../../@engine/src/session/session.hpp) | Command settlement, [receipt publication](../../@engine/src/session/session.cpp), and [presentation](../../@engine/src/session/presentation.hpp). |
+| [Session](../../@engine/src/session/session.hpp) | Command settlement, publication of selected [command records](../../@engine/src/world/command_records.hpp), and [presentation](../../@engine/src/session/presentation.hpp). |
 
 ```mermaid
 flowchart LR
@@ -26,8 +27,8 @@ flowchart LR
   V --> P
   P --> M[Closed semantic writers]
   M --> W
-  M --> F[Command receipt arena]
-  F --> E[Project committed receipts]
+  M --> F[Command records]
+  F --> E[Select records for publication]
   W --> E
   E --> K[Commit sequence and outer RNG]
 ```
@@ -36,7 +37,7 @@ flowchart LR
 
 - There is one canonical World; no arbitrary mutable State, field-writing callback, backend adapter, fallback engine, runtime handler registry or Effect interpreter.
 - Semantic writers own their invariants and update canonical values and derived indexes together, inside the caller's undo boundary. Every invariant has a named writer and a proof; command settlement never substitutes a whole-world scan.
-- Checkpoint restore admits saved state before hydration. `inspectWorld` checks live state admission and independently inspects the World indexes.
+- The checkpoint reader validates saved state before World restore. Session's `inspect` applies the same validator to live values, then validates the World indexes.
 - An operation reads a pinned observation, then resolves, admits and plans in domain order before applying through semantic writers. Counter prerequisites are admitted before Condition evaluation.
 - Compilation preserves authored order and error precedence. Operands admitted at run time retain their deferred faults.
 - Config admits every Condition's rule tree and catalog references before creating a Session. Evaluation resolves the live origins and subjects against the pinned World.
@@ -59,7 +60,7 @@ flowchart LR
 A new canonical World record (like a Job, hold or schedule) touches, in order:
 
 1. Rows and writers in [World](../../@engine/src/world/world.hpp) and any required [undo entries](../../@engine/src/world/undo_journal.hpp).
-2. [`WorldState`](../../@engine/src/world-state/schema/world_state.hpp), [state validation](../../@engine/src/world-state/fn/validate_world_state.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read_checkpoint.cpp) and [World hydration](../../@engine/src/admission/admission.cpp).
+2. [`WorldState`](../../@engine/src/world-state/schema/world_state.hpp), [state validation](../../@engine/src/world-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read_checkpoint.cpp) and [World restore](../../@engine/src/world/fn/restore.cpp).
 3. Checkpoint serialization in [`world_writer.cpp`](../../@engine/src/protocol/world_writer.cpp).
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).

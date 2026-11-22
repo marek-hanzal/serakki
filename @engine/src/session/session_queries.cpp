@@ -1,6 +1,5 @@
-// long-file: 325 lines; cohesive SKB3 query, control, and world integrity inspection router.
+// long-file: 326 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
 #include "session/session.hpp"
-#include "admission/admission.hpp"
 #include "checkpoint/fn/read_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config.hpp"
@@ -16,6 +15,8 @@
 #include "protocol/skb3_writer.hpp"
 #include "protocol/world_writer.hpp"
 #include "session/presentation.hpp"
+#include "world-index/fn/validate.hpp"
+#include "world-state/fn/validate.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -307,18 +308,19 @@ void Session::handle_control(std::string_view bytes, Skb3Writer &w) try {
     bad_msg("Invalid control value.");
 }
 
-void Session::write_world_inspection(Skb3Writer &w) const {
-    std::optional<Failure> err;
+void Session::inspect(Skb3Writer &writer) const {
+    std::optional<Failure> failure;
     try {
-        inspect_world_invariants(world_);
-    } catch (const Failure &f) {
-        err = f;
+        serakki::world::state::validate(world_);
+        serakki::world::index::validate(world_);
+    } catch (const Failure &error) {
+        failure = error;
     }
-    w.begin(skb3::MessageKind::inspection);
-    w.text("engine");
-    w.bool_val(!err);
-    w.bool_val(err.has_value());
-    if (err) w.write_failure(*err);
+    writer.begin(skb3::MessageKind::inspection);
+    writer.text("engine");
+    writer.bool_val(!failure);
+    writer.bool_val(failure.has_value());
+    if (failure) writer.write_failure(*failure);
 }
 
 } // namespace neon

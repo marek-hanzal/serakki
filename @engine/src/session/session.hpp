@@ -16,7 +16,7 @@
 #include "protocol/skb3.hpp"
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -93,7 +93,7 @@ class Session {
     void write_command_reply(Skb3Writer &w) const;
     void handle_query(std::string_view bytes, Skb3Writer &w);
     void handle_control(std::string_view bytes, Skb3Writer &w);
-    void write_world_inspection(Skb3Writer &w) const;
+    void inspect(Skb3Writer &writer) const;
 
   private:
     // Wire-framing/primitive violation inside command decoding escapes into out-of-band InvalidMessage.
@@ -127,7 +127,7 @@ class Session {
     JobSnapshot start_line(serakki::slot::Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
     void cancel_job(serakki::slot::Slot job_slot);
     void cleanup_interaction(std::uint64_t id);
-    void project_receipts(serakki::identity::Identity original_current);
+    void project_records(serakki::identity::Identity original_current);
 
     void write_checkpoint_body(Skb3Writer &w) const;
     void write_context(Skb3Writer &w) const;
@@ -153,7 +153,7 @@ class Session {
     bool cand_cheats_ = false;
     bool cand_simple_mode_ = false;
 
-    ReceiptArena receipts_;
+    CommandRecords records_;
     std::vector<std::uint32_t> published_;
     std::vector<std::uint64_t> settled_jobs_bits_;
     std::vector<std::size_t> settled_jobs_dirty_;

@@ -1,5 +1,5 @@
 // long-file: 269 lines; the shared WorldState validator checks runtime identities, references and state invariants against the compiled Config.
-#include "world-state/fn/validate_world_state.hpp"
+#include "world-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -83,7 +83,7 @@ struct LocHash {
 
 } // namespace
 
-void validate_world_state(const WorldState &img, const Config &cfg) {
+void validate(const WorldState &img, const Config &cfg) {
     FlatMap<Identity, RoleEntry> roles;
     roles.reserve(img.items.size() * 2 + img.spaces.size() + img.jobs.size() + 8);
 

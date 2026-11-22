@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "slot/schema/slot.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
@@ -34,6 +34,6 @@ void write_atmosphere_transition(
     Skb3Writer &w, const serakki::atmosphere::state::AtmosphereTransitionState &transition
 );
 void write_world_state(Skb3Writer &w, const World &world, bool include_hold = true);
-void write_receipt_event(Skb3Writer &w, const Receipt &r, const ReceiptArena &arena);
+void write_event(Skb3Writer &w, const Record &record, const CommandRecords &records);
 
 } // namespace neon

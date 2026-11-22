@@ -3,6 +3,6 @@ export interface GameEngine {
 	command(input: Uint8Array): Uint8Array;
 	query(input: Uint8Array): Uint8Array;
 	control(input: Uint8Array): Uint8Array;
-	inspectWorld(): Uint8Array;
+	inspect(): Uint8Array;
 	free(): void;
 }

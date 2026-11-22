@@ -14,7 +14,7 @@
 #include "protocol/skb3_reader.hpp"
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -42,6 +42,9 @@ class RandomService;
 }
 
 namespace neon {
+
+using serakki::item::record::DisappearRecord;
+using serakki::item::record::PlaceRecord;
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
@@ -179,8 +182,8 @@ TerminalResult Session::retire_item(Slot item_slot) {
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, id}}, "Item is held.");
     const BoardLocation loc = world_.item_loc(item_slot);
     const Uid uid = world_.item_uid(item_slot);
-    receipts_.append(DisappearReceipt{id, uid, loc, 0, true});
-    const auto root_capture = receipts_.append_item_retirement(
+    records_.append(DisappearRecord{id, uid, loc, 0, true});
+    const auto root_capture = records_.append_item_retirement(
         world_.retire_item_tree(item_slot, cfg_->start().current_space.uid)
     );
     if (!root_capture) throw std::logic_error("Exact retirement lost its terminal capture.");
@@ -205,7 +208,7 @@ JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require
         if (visible_idx != kNoDef && !cond_.evaluate_bound(visible_idx, ef, false).active)
             throw Failure(WireErrorCode::action_line_unavailable, "Action recipe is hidden.");
     }
-    auto started = prod_.start(world_, receipts_, owner_slot, recipe_idx, ef);
+    auto started = prod_.start(world_, records_, owner_slot, recipe_idx, ef);
     if (!started) throw start_refusal_to_failure(started.error());
     const auto &j = world_.job(*started);
     return {j.id, world_.item_id(owner_slot), cfg_->recipe(j.recipe_idx).uid, j.duration_ms,
@@ -213,7 +216,7 @@ JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require
 }
 
 void Session::cancel_job(Slot job_slot) {
-    if (auto res = prod_.cancel(world_, receipts_, job_slot); !res) {
+    if (auto res = prod_.cancel(world_, records_, job_slot); !res) {
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, res.error()}}, "Item is held.");
     }
 }
@@ -270,7 +273,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
                     "Initial Space definition is missing."
                 );
             }
-            (void)world_.ensure_global_space(sp_ref.idx, &receipts_);
+            (void)world_.ensure_global_space(sp_ref.idx, &records_);
         }
         const Slot home = world_.find_space_addr(0, cfg_->start().current_space.uid);
         if (home == kNoSlot)
@@ -396,7 +399,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             (void)world_.revise_item(s);
         else
             world_.relocate_item(s, dst_sp, dst.x, dst.y, true);
-        receipts_.append(PlaceReceipt{id, uid, prev, dst, id});
+        records_.append(PlaceRecord{id, uid, prev, dst, id});
         return RelocationResult{id, uid, prev, dst};
     }
     case skb3::CommandOp::studio_reset_space: {
@@ -409,7 +412,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         const Slot sp_slot = world_.find_space(sp_id);
         if (sp_slot == kNoSlot)
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space, sp_id}}, "Space missing.");
-        world_.reset_space(sp_slot, def_idx, receipts_, cfg_->start().current_space.uid);
+        world_.reset_space(sp_slot, def_idx, records_, cfg_->start().current_space.uid);
         return std::monostate{};
     }
     case skb3::CommandOp::production_start:
@@ -474,7 +477,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         const std::uint64_t steps = r.safe_int(false);
         require_wire_complete(r);
         if (steps > 6000) bad_msg("Simulation advancement exceeds 6000 steps.");
-        sim_.advance(world_, receipts_, candidate_rng, steps);
+        sim_.advance(world_, records_, candidate_rng, steps);
         return AdvanceResult{steps, steps * kStepMs};
     }
     case skb3::CommandOp::interaction_drop: {
@@ -489,7 +492,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             r.fail();
         }
         require_wire_complete(r);
-        return move_.execute_drop(world_, receipts_, cmd, candidate_rng, exec_);
+        return move_.execute_drop(world_, records_, cmd, candidate_rng, exec_);
     }
     case skb3::CommandOp::internal_apply_receive: {
         const ReceiveCommand cmd{
@@ -499,7 +502,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             r.safe_int(true),
         };
         require_wire_complete(r);
-        return move_.execute_receive(world_, receipts_, cmd, candidate_rng, exec_);
+        return move_.execute_receive(world_, records_, cmd, candidate_rng, exec_);
     }
     }
     require_wire_complete(r);
@@ -528,7 +531,7 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         const DefIdx visible_idx = cfg_->recipe(ridx).visible_idx;
         if (visible_idx != kNoDef && !cond_.evaluate_bound(visible_idx, ef, false).active)
             return skb3::ActivationResult::open_detail;
-        auto started = prod_.start(world_, receipts_, owner, ridx, ef);
+        auto started = prod_.start(world_, records_, owner, ridx, ef);
         if (!started) {
             if (started.error().block == StartBlock::held) throw start_refusal_to_failure(started.error());
             return skb3::ActivationResult::open_detail;
@@ -649,7 +652,7 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
             r.fail();
             require_wire_complete(r);
         }
-        return move_.execute_drop(world_, receipts_, cmd, candidate_rng, exec_);
+        return move_.execute_drop(world_, records_, cmd, candidate_rng, exec_);
     }
     default:
         throw Failure(WireErrorCode::unsupported_operation, "Unknown UI command.");

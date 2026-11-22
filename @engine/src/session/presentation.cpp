@@ -1,4 +1,4 @@
-// long-file: 555 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
+// long-file: 568 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
 #include "session/presentation.hpp"
 
 #include "error/failure.hpp"
@@ -8,7 +8,7 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -25,6 +25,19 @@
 #include <string>
 
 namespace neon {
+
+using serakki::counter::record::CounterChangeRecord;
+using serakki::item::record::ConsumeRecord;
+using serakki::item::record::DisappearRecord;
+using serakki::item::record::InteractionRecord;
+using serakki::item::record::MoveRecord;
+using serakki::item::record::PlaceRecord;
+using serakki::item::record::RemoveRecord;
+using serakki::item::record::SpawnRecord;
+using serakki::item::record::SwapRecord;
+using serakki::job::record::JobRecord;
+using serakki::space::record::NavigationRecord;
+using serakki::space::record::ResetRecord;
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
@@ -82,7 +95,7 @@ Presentation::Delta Presentation::prepare_delta(
     Identity before_cur,
     Uid before_def,
     Identity base_cursor,
-    const ReceiptArena &arena,
+    const CommandRecords &records,
     std::span<const std::uint32_t> published,
     std::uint64_t next_seq,
     std::uint64_t steps,
@@ -96,8 +109,8 @@ Presentation::Delta Presentation::prepare_delta(
     if (watch_ && !subject_.removed && world.find_item(subject_.item_id) == kNoSlot) {
         const serakki::item::state::ItemState *removed = nullptr;
         for (std::uint32_t idx : published) {
-            if (const auto *rm = std::get_if<RemoveReceipt>(&arena.at(idx))) {
-                const auto &cap = arena.capture(rm->capture);
+            if (const auto *rm = std::get_if<RemoveRecord>(&records.at(idx))) {
+                const auto &cap = records.capture(rm->capture);
                 if (cap.id == subject_.item_id) removed = &cap;
             }
         }
@@ -116,9 +129,9 @@ Presentation::Delta Presentation::prepare_delta(
 
     bool initialized = false;
     bool rebuilt = false;
-    const NavReceipt *nav = nullptr;
+    const NavigationRecord *nav = nullptr;
 
-    // Single pass over published (skipping CounterReceiptEv!) to detect reset/nav AND collect
+    // Single pass over published (skipping CounterChangeRecord!) to detect reset/nav AND collect
     // the small set of pre-command IDs / moved items in after_cur.
     auto &needed_old_ids = scratch_old_ids_;
     auto &moved_items = scratch_moved_items_;
@@ -127,28 +140,28 @@ Presentation::Delta Presentation::prepare_delta(
     const bool want_hints = !reset_ && (observation_ || watch_);
 
     for (std::uint32_t idx : published) {
-        const auto &r = arena.at(idx);
-        if (std::holds_alternative<CounterReceiptEv>(r)) continue;
-        if (const auto *rs = std::get_if<ResetReceipt>(&r)) {
+        const auto &r = records.at(idx);
+        if (std::holds_alternative<CounterChangeRecord>(r)) continue;
+        if (const auto *rs = std::get_if<ResetRecord>(&r)) {
             if (rs->space == after_cur) {
                 initialized = initialized || rs->initialization;
                 rebuilt = rebuilt || !rs->initialization;
             }
-        } else if (const auto *nv = std::get_if<NavReceipt>(&r)) {
+        } else if (const auto *nv = std::get_if<NavigationRecord>(&r)) {
             if (!nav) nav = nv;
         } else if (want_hints) {
-            if (const auto *ir = std::get_if<InteractionReceipt>(&r)) {
+            if (const auto *ir = std::get_if<InteractionRecord>(&r)) {
                 if (ir->space == after_cur && ir->via_move) {
                     if (ir->source <= base_cursor) needed_old_ids.push_back(ir->source);
                     if (ir->target <= base_cursor) needed_old_ids.push_back(ir->target);
                 }
-            } else if (const auto *pr = std::get_if<PlaceReceipt>(&r)) {
+            } else if (const auto *pr = std::get_if<PlaceRecord>(&r)) {
                 if (pr->location.space == after_cur && pr->origin && pr->origin <= base_cursor)
                     needed_old_ids.push_back(pr->origin);
-            } else if (const auto *sr = std::get_if<SpawnReceipt>(&r)) {
+            } else if (const auto *sr = std::get_if<SpawnRecord>(&r)) {
                 if (sr->location.space == after_cur && sr->origin && sr->origin <= base_cursor)
                     needed_old_ids.push_back(sr->origin);
-            } else if (const auto *mr = std::get_if<MoveReceipt>(&r)) {
+            } else if (const auto *mr = std::get_if<MoveRecord>(&r)) {
                 if (mr->location.space == after_cur) moved_items.push_back(mr->item);
             }
         }
@@ -179,9 +192,9 @@ Presentation::Delta Presentation::prepare_delta(
     }
     if (!want_hints || delta.reset) return delta;
 
-    // Resolve pre-command locations for needed_old_ids in O(arena) WITHOUT rewinding World!
-    // Every committed relocation/swap/removal of an existing item emits a receipt carrying its
-    // exact pre-mutation location; the first such receipt for each ID IS its pre-command location.
+    // Resolve pre-command locations for needed_old_ids by scanning the command records.
+    // Every committed relocation/swap/removal of an existing item leaves a record carrying its
+    // exact pre-mutation location; the first such record for each ID IS its pre-command location.
     auto &old_locs = scratch_old_locs_;
     old_locs.clear();
     if (!needed_old_ids.empty()) {
@@ -194,19 +207,19 @@ Presentation::Delta Presentation::prepare_delta(
         auto record_first = [&](Identity id, BoardLocation loc) {
             if (is_needed(id)) (void)old_locs.try_emplace(id, loc);
         };
-        const std::size_t arena_n = arena.size();
-        for (std::size_t i = 0; i < arena_n && old_locs.size() < needed_old_ids.size(); ++i) {
-            const auto &r = arena.at(i);
-            if (std::holds_alternative<CounterReceiptEv>(r)) continue;
-            if (const auto *mr = std::get_if<MoveReceipt>(&r)) {
+        const std::size_t record_count = records.size();
+        for (std::size_t i = 0; i < record_count && old_locs.size() < needed_old_ids.size(); ++i) {
+            const auto &r = records.at(i);
+            if (std::holds_alternative<CounterChangeRecord>(r)) continue;
+            if (const auto *mr = std::get_if<MoveRecord>(&r)) {
                 record_first(mr->item, mr->previous);
-            } else if (const auto *pr = std::get_if<PlaceReceipt>(&r)) {
+            } else if (const auto *pr = std::get_if<PlaceRecord>(&r)) {
                 record_first(pr->item, pr->previous);
-            } else if (const auto *sw = std::get_if<SwapReceipt>(&r)) {
+            } else if (const auto *sw = std::get_if<SwapRecord>(&r)) {
                 record_first(sw->source, sw->source_loc);
                 record_first(sw->target, sw->target_loc);
-            } else if (const auto *rm = std::get_if<RemoveReceipt>(&r)) {
-                const auto &cap = arena.capture(rm->capture);
+            } else if (const auto *rm = std::get_if<RemoveRecord>(&r)) {
+                const auto &cap = records.capture(rm->capture);
                 record_first(cap.id, cap.location);
             }
         }
@@ -271,26 +284,26 @@ Presentation::Delta Presentation::prepare_delta(
     };
 
     for (std::uint32_t idx : published) {
-        const auto &rec = arena.at(idx);
-        if (std::holds_alternative<CounterReceiptEv>(rec)) continue;
+        const auto &rec = records.at(idx);
+        if (std::holds_alternative<CounterChangeRecord>(rec)) continue;
         std::visit(
             [&](const auto &e) {
                 using T = std::decay_t<decltype(e)>;
-                if constexpr (std::is_same_v<T, WorkReceipt>) {
+                if constexpr (std::is_same_v<T, JobRecord>) {
                     if (e.space != after_cur) return;
-                    if (e.kind == WorkEventKind::started) {
+                    if (e.kind == JobRecord::Kind::started) {
                         if (watch_ && e.owner == watched) push(e.space, ProdStartedFact{e.owner, e.recipe_uid});
                         add_cue(Sound::job_started);
-                    } else if (e.kind == WorkEventKind::completed) {
+                    } else if (e.kind == JobRecord::Kind::completed) {
                         add_cue(Sound::job_completed, 8, 3);
                     } else {
                         add_cue(Sound::job_aborted, 8, 3);
                     }
-                } else if constexpr (std::is_same_v<T, ConsumeReceipt>) {
+                } else if constexpr (std::is_same_v<T, ConsumeRecord>) {
                     if (e.space != after_cur) return;
                     push(e.space, MatConsumedFact{e.source, e.consumer, e.item_uid});
                     add_cue(Sound::item_consumed);
-                } else if constexpr (std::is_same_v<T, InteractionReceipt>) {
+                } else if constexpr (std::is_same_v<T, InteractionRecord>) {
                     if (e.space != after_cur) return;
                     if (e.via_move) {
                         const auto sl = old_loc(e.source);
@@ -303,7 +316,7 @@ Presentation::Delta Presentation::prepare_delta(
                         }
                     }
                     add_cue(Sound::item_interacted, 8, 3);
-                } else if constexpr (std::is_same_v<T, PlaceReceipt> || std::is_same_v<T, SpawnReceipt>) {
+                } else if constexpr (std::is_same_v<T, PlaceRecord> || std::is_same_v<T, SpawnRecord>) {
                     if (e.location.space != after_cur) return;
                     const auto ol = e.origin ? old_loc(e.origin) : std::nullopt;
                     push(
@@ -313,18 +326,18 @@ Presentation::Delta Presentation::prepare_delta(
                             ol ? std::optional{PlaceOriginFact::Origin{e.origin, *ol}} : std::nullopt,
                         }
                     );
-                    if constexpr (std::is_same_v<T, SpawnReceipt>)
+                    if constexpr (std::is_same_v<T, SpawnRecord>)
                         add_cue(Sound::item_spawned);
                     else if (!was_moved(e.item))
                         add_cue(Sound::item_placed);
-                } else if constexpr (std::is_same_v<T, MoveReceipt>) {
+                } else if constexpr (std::is_same_v<T, MoveRecord>) {
                     if (e.location.space == after_cur) add_cue(Sound::item_moved);
-                } else if constexpr (std::is_same_v<T, SwapReceipt>) {
+                } else if constexpr (std::is_same_v<T, SwapRecord>) {
                     if (e.source_loc.space == after_cur) add_cue(Sound::item_swapped);
-                } else if constexpr (std::is_same_v<T, DisappearReceipt>) {
+                } else if constexpr (std::is_same_v<T, DisappearRecord>) {
                     if (e.location.space == after_cur)
                         add_cue(Sound::item_disappeared, AudioFact::kBaseStrengthQuarters, 3);
-                } else if constexpr (std::is_same_v<T, NavReceipt>) {
+                } else if constexpr (std::is_same_v<T, NavigationRecord>) {
                     add_cue(Sound::space_changed, AudioFact::kBaseStrengthQuarters, 1);
                 }
             },

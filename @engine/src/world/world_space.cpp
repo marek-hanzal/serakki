@@ -9,7 +9,7 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -28,6 +28,10 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::item::record::RemoveRecord;
+using serakki::space::record::NavigationRecord;
+using serakki::space::record::ResetRecord;
 
 using serakki::identity::Identity;
 using serakki::uid::Uid;
@@ -206,17 +210,17 @@ void World::populate_space_initial(Slot space_slot) {
     }
 }
 
-Slot World::ensure_global_space(DefIdx def_idx, ReceiptArena *receipts) {
+Slot World::ensure_global_space(DefIdx def_idx, CommandRecords *records) {
     const Uid uid = cfg_.space(def_idx).uid;
     const Slot existing = find_space_addr(0, uid);
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(0, uid, def_idx);
     populate_space_initial(s);
-    if (receipts) receipts->append(ResetReceipt{spaces_[s].id, uid, true});
+    if (records) records->append(ResetRecord{spaces_[s].id, uid, true});
     return s;
 }
 
-Slot World::ensure_inventory_space(Identity owner_id, DefIdx def_idx, ReceiptArena *receipts) {
+Slot World::ensure_inventory_space(Identity owner_id, DefIdx def_idx, CommandRecords *records) {
     const Uid uid = cfg_.space(def_idx).uid;
     const Slot existing = find_space_addr(owner_id, uid);
     if (existing != kNoSlot) return existing;
@@ -225,11 +229,11 @@ Slot World::ensure_inventory_space(Identity owner_id, DefIdx def_idx, ReceiptAre
     if (const Slot owner_slot = find_item(owner_id); owner_slot != kNoSlot) {
         (void)revise_item(owner_slot);
     }
-    if (receipts) receipts->append(ResetReceipt{spaces_[s].id, uid, true});
+    if (records) records->append(ResetRecord{spaces_[s].id, uid, true});
     return s;
 }
 
-void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &receipts, Uid home_uid) {
+void World::reset_space(Slot space_slot, DefIdx new_def_idx, CommandRecords &records, Uid home_uid) {
     // 1. Destroy all items in this space (and recursively their inventories).
     // Roots directly on this board stay first in board order; descendants from owned inventories
     // follow sorted in World row order (`item_order_key_`).
@@ -267,11 +271,11 @@ void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &recei
     }
     for (auto &d : descendants) combined.items.push_back(std::move(d.second));
     if (combined.evacuated_from) {
-        receipts.append(NavReceipt{combined.evacuated_from, combined.evacuated_to, combined.evacuated_def});
+        records.append(NavigationRecord{combined.evacuated_from, combined.evacuated_to, combined.evacuated_def});
     }
     for (auto &ci : combined.items) {
-        const auto cap = receipts.store_capture(std::move(ci));
-        receipts.append(RemoveReceipt{cap});
+        const auto cap = records.store_capture(std::move(ci));
+        records.append(RemoveRecord{cap});
     }
 
     // 2. Clear atmosphere override.
@@ -288,10 +292,10 @@ void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &recei
         rebuild_space_grid(space_slot);
     }
 
-    // 4. Populate fresh initial items and record ResetReceipt.
+    // 4. Populate fresh initial items and record ResetRecord.
     populate_space_initial(space_slot);
     const Uid new_uid = cfg_.space(new_def_idx).uid;
-    receipts.append(ResetReceipt{spaces_[space_slot].id, new_uid, false});
+    records.append(ResetRecord{spaces_[space_slot].id, new_uid, false});
     dirty_ = true;
 }
 

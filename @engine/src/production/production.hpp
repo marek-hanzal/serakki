@@ -14,7 +14,7 @@ namespace neon {
 class ConditionEvaluator;
 class Config;
 class MaterialAllocator;
-class ReceiptArena;
+class CommandRecords;
 class World;
 struct EvalFrame;
 
@@ -37,17 +37,17 @@ class ProductionService {
 
     [[nodiscard]] std::expected<serakki::slot::Slot, StartRefusal> start(
         World &world,
-        ReceiptArena &receipts,
+        CommandRecords &records,
         serakki::slot::Slot owner_slot,
         DefIdx recipe_idx,
         const EvalFrame &gate_frame
     );
 
     [[nodiscard]] std::expected<void, serakki::identity::Identity>
-    cancel(World &world, ReceiptArena &receipts, serakki::slot::Slot job_slot);
+    cancel(World &world, CommandRecords &records, serakki::slot::Slot job_slot);
 
   private:
-    void pay(World &world, ReceiptArena &receipts, serakki::identity::Identity consumer);
+    void pay(World &world, CommandRecords &records, serakki::identity::Identity consumer);
 
     const Config &cfg_;
     ConditionEvaluator &cond_;

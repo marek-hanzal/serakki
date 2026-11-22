@@ -82,7 +82,7 @@ export const runPreparedEngineBenchmarkFx = (
 		});
 		const inspectFx = (expected: CheckpointSchema.Type) =>
 			Effect.gen(function* () {
-				const integrity = binding.decodeFn(engine.inspectWorld());
+				const integrity = binding.decodeFn(engine.inspect());
 				assert.ok(typeof integrity === "object" && integrity !== null);
 				assert.equal(
 					Object.getOwnPropertyDescriptor(integrity, "worldIntegrity")?.value,

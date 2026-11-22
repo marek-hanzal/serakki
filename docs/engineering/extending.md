@@ -55,9 +55,9 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 
 ## 3. New committed event
 
-Trace `ResetRecord` → `EventTag::space_reset` → `space:reset`. See the [binary boundary map](../domains/engine-worker.md#changing-this-island).
+Trace [`ResetRecord`](../../@engine/src/space-record/schema/reset_record.hpp) → `EventTag::space_reset` → `space:reset`. See the [binary boundary map](../domains/engine-worker.md#changing-this-island).
 
-1. Define the struct and add it to `Record` in `@engine/src/world/command_records.hpp`.
+1. Define the struct in `@engine/src/<domain>-record/schema/` and add it to `Record` in `@engine/src/world/command_records.hpp`.
 2. Record the applied operation at its writer, such as `@engine/src/outcome/executor.cpp` for an Outcome.
 3. Select records for publication in `Session::project_records` in `@engine/src/session/session.cpp`.
 4. Document the event in `docs/skb3.md`, assign the event tag in `@engine/src/protocol/skb3.hpp`, and encode it in `@engine/src/protocol/world_writer.cpp`.
@@ -85,7 +85,7 @@ Steps live in [game-worker.md](../domains/game-worker.md#changing-this-island) (
 Use these owners alongside the [persisted World state map](../domains/engine.md#adding-persisted-world-state).
 
 1. `@game/src/game-persistence/schema/StateItemSchema.ts` — when the field is per Item rather than per World.
-2. Inspection only if needed in `Session::write_world_inspection` in `@engine/src/session/session_queries.cpp`.
+2. Add inspection when needed in `Session::inspect` in `@engine/src/session/session_queries.cpp`.
 3. For a visible value, update the [C++ projection owner](../domains/engine.md#ownership) and `@game/src/game-view/schema/GameViewSchema.ts`.
 4. Save fixtures: State literals in Game tests (`grep -rl "currentSpace:" @game/test`, e.g. `@game/test/game-persistence/fx/SerakkiSaveCodec.test.ts`, `@game/test/game-persistence/fx/fromStateFx.test.ts`). No migration ([version.md](version.md)).
 5. Validate: `mise -C @engine run test` + `test-sanitize`, `mise -C @game run test -- test/game-persistence test/engine-worker`, module `check`s.

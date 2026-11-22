@@ -1,6 +1,5 @@
-// long-file: 399 lines; cohesive World transaction, rewind snapshot-bound, schedule rollback, and owned-inventory retirement tests.
+// long-file: 405 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
-#include "admission/admission.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -16,7 +15,9 @@
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "simulation/simulation.hpp"
-#include "world/receipts.hpp"
+#include "world-index/fn/validate.hpp"
+#include "world-state/fn/validate.hpp"
+#include "world/command_records.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
@@ -38,13 +39,18 @@ using serakki::random::RandomService;
 
 void test_world_interval_credit_rollback();
 
+static void inspect(const World &world) {
+    serakki::world::state::validate(world);
+    serakki::world::index::validate(world);
+}
+
 static void test_world_undo_and_rewind_involution(const Config &cfg) {
     World w(cfg);
     w.set_time(cfg.start().time);
     const Slot sp10 = w.ensure_global_space(cfg.find_space(10), nullptr);
     const Slot sp11 = w.ensure_global_space(cfg.find_space(11), nullptr);
     w.set_current_space(w.space(sp10).id);
-    inspect_world_invariants(w);
+    inspect(w);
 
     const Slot it0 = w.occupant_at(sp10, 0, 0);
     const Slot it1 = w.occupant_at(sp10, 1, 0);
@@ -89,19 +95,19 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
             NEON_CHECK(w.item_rev(it0) == orig_rev0 && w.item_rev(it1) == orig_rev1);
             NEON_CHECK(w.counter_state(it0, 0) == orig_c0);
             NEON_CHECK(w.occupant_at(sp10, 0, 0) == it0 && w.occupant_at(sp10, 1, 0) == it1);
-            inspect_world_invariants(w);
+            inspect(w);
         }
         NEON_CHECK(w.item_count() == 3);
         NEON_CHECK(w.occupant_at(sp11, 3, 3) == it1 && w.occupant_at(sp10, 3, 0) == spawned);
         NEON_CHECK(w.item_rev(it0) == before_swap + 1 && w.item_rev(it1) == draft_rev1);
         NEON_CHECK(w.counter_state(it0, 0) == transferred);
-        inspect_world_invariants(w);
+        inspect(w);
     }
     NEON_CHECK(w.item_count() == 2);
     NEON_CHECK(w.item_rev(it0) == orig_rev0 && w.item_rev(it1) == orig_rev1);
     NEON_CHECK(w.counter_state(it0, 0) == orig_c0);
     NEON_CHECK(w.occupant_at(sp10, 0, 0) == it0 && w.occupant_at(sp10, 1, 0) == it1);
-    inspect_world_invariants(w);
+    inspect(w);
 }
 
 static void test_world_savepoint_restores_dirty(const Config &cfg) {
@@ -157,7 +163,7 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
     NEON_CHECK(world.item_rev(a) == rev_a && world.item_rev(b) == rev_b);
     NEON_CHECK(world.occupant_at(home, 0, 0) == a && world.occupant_at(home, 1, 0) == b);
     NEON_CHECK(draft_untouched);
-    inspect_world_invariants(world);
+    inspect(world);
 }
 
 static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
@@ -179,15 +185,15 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
         NEON_CHECK(board.item_count == 1 && board.empty_count == 254);
         NEON_CHECK(world.find_item(original_id) == original && world.occupant_at(remote, 63, 3) == original);
         NEON_CHECK(board.cell_defs.back() == item_def && board.occupied_rows[3] == (std::uint64_t{1} << 63));
-        inspect_world_invariants(world);
+        inspect(world);
     };
 
     Identity reset_cursor = 0;
     {
         World::Savepoint tx(world);
         const std::size_t before = world.undo_mark();
-        ReceiptArena receipts;
-        world.reset_space(remote, home_def.idx, receipts, home_def.uid);
+        CommandRecords records;
+        world.reset_space(remote, home_def.idx, records, home_def.uid);
         const Slot first = world.occupant_at(remote, 0, 0);
         const Slot second = world.occupant_at(remote, 1, 0);
         NEON_CHECK(first != kNoSlot && second != kNoSlot && first != second);
@@ -199,7 +205,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
             NEON_CHECK(board.cell_defs[0] == item_def && board.cell_defs[1] == item_def);
             NEON_CHECK(board.occupied_rows[0] == 3 && board.occupied_rows[3] == 0);
             NEON_CHECK(world.find_item(original_id) == kNoSlot);
-            inspect_world_invariants(world);
+            inspect(world);
         };
         check_reset_board();
         {
@@ -217,7 +223,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
     NEON_CHECK(world.occupant_at(remote, 62, 3) == added && world.space(remote).empty_count == 253);
     NEON_CHECK(world.item_id(added) > reset_cursor && world.item_rev(added) > reset_cursor);
     next.commit();
-    inspect_world_invariants(world);
+    inspect(world);
 }
 
 static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const Config &cfg) {
@@ -230,7 +236,7 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
     const Slot existing = world.occupant_at(home, 0, 0);
     NEON_CHECK(existing != kNoSlot);
     (void)world.ensure_inventory_space(world.item_id(existing), sp11_def, nullptr);
-    inspect_world_invariants(world);
+    inspect(world);
 
     {
         World::Savepoint outer(world);
@@ -265,7 +271,7 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
         NEON_CHECK(wm_after.moves == wm_before.moves);
         NEON_CHECK(wm_after.counter_adds == wm_before.counter_adds);
         NEON_CHECK(world.deferred_free_total() == deferred_before);
-        inspect_world_invariants(world);
+        inspect(world);
 
         // Nested savepoint rollback must truncate all side snapshot buffers back to entry watermarks.
         {
@@ -287,11 +293,11 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
         NEON_CHECK(wm_nested.jobs == wm_before.jobs);
         NEON_CHECK(wm_nested.moves == wm_before.moves);
         NEON_CHECK(wm_nested.counter_adds == wm_before.counter_adds);
-        inspect_world_invariants(world);
+        inspect(world);
     }
     NEON_CHECK(world.item_count() == 2);
     NEON_CHECK(world.space_count() == 2);
-    inspect_world_invariants(world);
+    inspect(world);
 }
 
 static void test_world_multi_step_advance_rollback_restores_schedule(const Config &cfg) {
@@ -314,13 +320,13 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     MovementService move(cfg, cond, planner);
     OutcomeExecutor exec(cfg, planner, prod, move, place);
     Simulation sim(cfg, cond, planner, exec);
-    ReceiptArena receipts;
+    CommandRecords records;
 
     std::int32_t expected_after_15 = 0;
     {
         World::Savepoint tx(world);
         RandomService rng({1, 2, 3, 4});
-        sim.advance(world, receipts, rng, 15);
+        sim.advance(world, records, rng, 15);
         NEON_CHECK(world.time() != start_time);
         const auto c_mid = world.counter_value(it0, 0);
         NEON_CHECK(c_mid && c_mid->units > start_c0->units);
@@ -329,19 +335,19 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     NEON_CHECK(world.time() == start_time);
     NEON_CHECK(world.counter_value(it0, 0) == start_c0);
     NEON_CHECK(world.item_timer_remaining(it0, 0) == start_rem0);
-    inspect_world_invariants(world);
+    inspect(world);
 
     // Re-running the same 15 steps after rollback must fire timers identically.
     {
         World::Savepoint tx(world);
         RandomService rng({1, 2, 3, 4});
-        receipts.clear();
-        sim.advance(world, receipts, rng, 15);
+        records.clear();
+        sim.advance(world, records, rng, 15);
         const auto c_re = world.counter_value(it0, 0);
         NEON_CHECK(c_re && c_re->units == expected_after_15);
         tx.commit();
     }
-    inspect_world_invariants(world);
+    inspect(world);
 }
 
 static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) {
@@ -361,7 +367,7 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
     const Slot nested_inv = world.ensure_inventory_space(world.item_id(child_a), sp11_def, nullptr);
     const Slot grandchild = world.spawn_item(0, nested_inv, 0, 0);
     NEON_CHECK(root_inv_b != kNoSlot && bystander_inv != kNoSlot && grandchild != kNoSlot);
-    inspect_world_invariants(world);
+    inspect(world);
 
     const Identity root_id = world.item_id(root);
     {
@@ -372,19 +378,19 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
         NEON_CHECK(rep.items.size() == 5);
         NEON_CHECK(rep.items[0].id == root_id);
         NEON_CHECK(world.find_space(world.space(bystander_inv).id) == bystander_inv);
-        inspect_world_invariants(world);
+        inspect(world);
         {
             World::RewindGuard g(world, before);
             NEON_CHECK(world.first_owned_space(world.item_id(root)) == root_inv_a);
             NEON_CHECK(world.next_owned_space(root_inv_a) == root_inv_b);
             NEON_CHECK(world.next_owned_space(root_inv_b) == kNoSlot);
-            inspect_world_invariants(world);
+            inspect(world);
         }
-        inspect_world_invariants(world);
+        inspect(world);
     }
     NEON_CHECK(world.first_owned_space(world.item_id(root)) == root_inv_a);
     NEON_CHECK(world.next_owned_space(root_inv_a) == root_inv_b);
-    inspect_world_invariants(world);
+    inspect(world);
 }
 
 void test_world_transactions(const Config &cfg) {

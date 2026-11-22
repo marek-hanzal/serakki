@@ -1,4 +1,4 @@
-// long-file: 502 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
+// long-file: 507 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
 #include "movement/movement.hpp"
 #include "error/failure.hpp"
 #include "outcome/executor.hpp"
@@ -9,7 +9,7 @@
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
 #include "protocol/skb3.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -33,6 +33,11 @@ class RandomService;
 }
 
 namespace neon {
+
+using serakki::item::record::InteractionRecord;
+using serakki::item::record::MoveRecord;
+using serakki::item::record::PlaceRecord;
+using serakki::item::record::SwapRecord;
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
@@ -63,7 +68,7 @@ InteractedActor build_actor_result(
 
 OutcomeStatus MovementService::run_interaction(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     std::size_t pop_mark,
     Slot source_slot,
     Slot target_slot,
@@ -133,7 +138,7 @@ OutcomeStatus MovementService::run_interaction(
     if (auto st = prepare_branch(receiver_first); !st) return st;
     if (auto st = prepare_branch(!receiver_first); !st) return st;
 
-    const auto rmark = receipts.mark();
+    const auto rmark = records.mark();
     World::Savepoint sp(world);
     try {
         if (const Slot live_owner = world.find_item(owner_id); live_owner != kNoSlot) {
@@ -142,20 +147,20 @@ OutcomeStatus MovementService::run_interaction(
         for (std::size_t i = 0; i < count; ++i) {
             const Slot live = world.find_item(subj_ids[i]);
             if (live == kNoSlot || world.item_def(live) != subj_defs[i]) {
-                receipts.truncate(rmark);
+                records.truncate(rmark);
                 return std::unexpected(OutcomeRefusal{
                     InteractionRefusal{contact.header.uid, is_receiver[i], subj_ids[i], {}},
                     "Selected interaction is unavailable.",
                 });
             }
-            if (auto st = executor.apply(world, receipts, plans[i], random); !st) {
-                receipts.truncate(rmark);
+            if (auto st = executor.apply(world, records, plans[i], random); !st) {
+                records.truncate(rmark);
                 return st;
             }
         }
         sp.commit();
     } catch (...) {
-        receipts.truncate(rmark);
+        records.truncate(rmark);
         throw;
     }
     return {};
@@ -163,7 +168,7 @@ OutcomeStatus MovementService::run_interaction(
 
 OutcomeStatus MovementService::execute_move(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     const SelectedMove &mv,
     std::size_t pop_mark,
     RandomService &random,
@@ -184,8 +189,8 @@ OutcomeStatus MovementService::execute_move(
     if (step->contact_slot == kNoSlot) {
         const Slot sp_slot = world.item_space_slot(src);
         world.relocate_item(src, sp_slot, dst.x, dst.y, true);
-        receipts.append(MoveReceipt{mv.owner_id, mv.owner_def.uid, prev, dst});
-        receipts.append(PlaceReceipt{mv.owner_id, mv.owner_def.uid, prev, dst, mv.owner_id});
+        records.append(MoveRecord{mv.owner_id, mv.owner_def.uid, prev, dst});
+        records.append(PlaceRecord{mv.owner_id, mv.owner_def.uid, prev, dst, mv.owner_id});
         return {};
     }
 
@@ -200,18 +205,18 @@ OutcomeStatus MovementService::execute_move(
         );
     }
 
-    const auto rmark = receipts.mark();
-    const std::uint32_t mv_idx = receipts.reserve();
-    const std::uint32_t int_idx = receipts.reserve();
-    auto st = run_interaction(world, receipts, pop_mark, src, tgt, *contact, random, executor);
+    const auto rmark = records.mark();
+    const std::uint32_t mv_idx = records.reserve();
+    const std::uint32_t int_idx = records.reserve();
+    auto st = run_interaction(world, records, pop_mark, src, tgt, *contact, random, executor);
     if (!st) {
-        receipts.truncate(rmark);
+        records.truncate(rmark);
         return st;
     }
-    receipts.fill(mv_idx, MoveReceipt{mv.owner_id, mv.owner_def.uid, prev, dst});
-    receipts.fill(
+    records.fill(mv_idx, MoveRecord{mv.owner_id, mv.owner_def.uid, prev, dst});
+    records.fill(
         int_idx,
-        InteractionReceipt{
+        InteractionRecord{
             prev.space,
             mv.owner_id,
             mv.owner_def.uid,
@@ -228,7 +233,7 @@ OutcomeStatus MovementService::execute_move(
 
 ReceiveResult MovementService::execute_receive(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     const ReceiveCommand &cmd,
     RandomService &random,
     OutcomeExecutor &executor
@@ -270,18 +275,18 @@ ReceiveResult MovementService::execute_receive(
         throw Failure(WireErrorCode::interaction_rule_not_found, "No interaction rule matches.");
 
     ReceiveResult res{};
-    res.source_before = receipts.store_capture(world.read_item_state(src, true));
-    res.target_before = receipts.store_capture(world.read_item_state(tgt, true));
+    res.source_before = records.store_capture(world.read_item_state(src, true));
+    res.target_before = records.store_capture(world.read_item_state(tgt, true));
     const BoardLocation src_loc = world.item_loc(src);
     const Uid src_uid = world.item_uid(src);
     const Uid tgt_uid = world.item_uid(tgt);
 
-    const std::uint32_t prefix = receipts.reserve();
+    const std::uint32_t prefix = records.reserve();
     const std::size_t pop_mark = world.undo_mark();
-    auto st = run_interaction(world, receipts, pop_mark, src, tgt, *contact, random, executor);
+    auto st = run_interaction(world, records, pop_mark, src, tgt, *contact, random, executor);
     if (!st) throw outcome_refusal_to_failure(st.error());
 
-    res.event = InteractionReceipt{
+    res.interaction = InteractionRecord{
         src_loc.space,
         cmd.source,
         src_uid,
@@ -292,11 +297,11 @@ ReceiveResult MovementService::execute_receive(
         false,
         {},
     };
-    receipts.fill(prefix, res.event);
+    records.fill(prefix, res.interaction);
     if (const Slot live = world.find_item(cmd.source); live != kNoSlot)
-        res.source_after = receipts.store_capture(world.read_item_state(live, true));
+        res.source_after = records.store_capture(world.read_item_state(live, true));
     if (const Slot live = world.find_item(cmd.target); live != kNoSlot)
-        res.target_after = receipts.store_capture(world.read_item_state(live, true));
+        res.target_after = records.store_capture(world.read_item_state(live, true));
     return res;
 }
 
@@ -373,7 +378,7 @@ skb3::DropKind MovementService::preview_drop(const World &world, const DropComma
 template <typename Cmd>
 DropResult MovementService::run_drop(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     const Cmd &cmd,
     RandomService &random,
     OutcomeExecutor &executor
@@ -395,7 +400,7 @@ DropResult MovementService::run_drop(
     unheld_cmd.hold = 0;
     const DropPlan plan = classify_drop(world, unheld_cmd);
 
-    const auto drop_rmark = receipts.mark();
+    const auto drop_rmark = records.mark();
     try {
     switch (plan.kind) {
     case skb3::DropKind::ignored:
@@ -408,7 +413,7 @@ DropResult MovementService::run_drop(
         const Uid uid = world.item_uid(src);
         const Slot dst_sp = world.find_space(cmd.target.space);
         world.relocate_item(src, dst_sp, cmd.target.x, cmd.target.y, true);
-        receipts.append(PlaceReceipt{cmd.source.id, uid, prev, cmd.target, cmd.source.id});
+        records.append(PlaceRecord{cmd.source.id, uid, prev, cmd.target, cmd.source.id});
         return DropMoved{{cmd.source.id, world.item_rev(src), prev, cmd.target}};
     }
     case skb3::DropKind::swap: {
@@ -420,7 +425,7 @@ DropResult MovementService::run_drop(
         const Uid tgt_uid = world.item_uid(tgt);
         const Identity tgt_id = world.item_id(tgt);
         world.swap_items(src, tgt);
-        receipts.append(SwapReceipt{cmd.source.id, src_uid, tgt_id, tgt_uid, src_prev, tgt_prev});
+        records.append(SwapRecord{cmd.source.id, src_uid, tgt_id, tgt_uid, src_prev, tgt_prev});
         return DropSwapped{
             {cmd.source.id, world.item_rev(src), src_prev, tgt_prev},
             {tgt_id, world.item_rev(tgt), tgt_prev, src_prev},
@@ -437,17 +442,17 @@ DropResult MovementService::run_drop(
         const Uid src_uid = world.item_uid(src);
         const Uid tgt_uid = world.item_uid(tgt);
 
-        const std::uint32_t prefix = receipts.reserve();
+        const std::uint32_t prefix = records.reserve();
         const std::size_t pop_mark = world.undo_mark();
-        auto st = run_interaction(world, receipts, pop_mark, src, tgt, *plan.contact, random, executor);
+        auto st = run_interaction(world, records, pop_mark, src, tgt, *plan.contact, random, executor);
         if (!st) {
-            receipts.truncate(drop_rmark);
+            records.truncate(drop_rmark);
             return DropRejected{skb3::DropRejectedReason::blocked, cmd.source.id, tgt_id};
         }
 
-        receipts.fill(
+        records.fill(
             prefix,
-            InteractionReceipt{
+            InteractionRecord{
                 src_prev_loc.space,
                 cmd.source.id,
                 src_uid,
@@ -468,7 +473,7 @@ DropResult MovementService::run_drop(
     }
     }
     } catch (const Failure &err) {
-        receipts.truncate(drop_rmark);
+        records.truncate(drop_rmark);
         const Identity tgt_id = cmd.occupant ? cmd.occupant->id : 0;
         if (err.wire_code() == WireErrorCode::interaction_same_item) {
             return DropRejected{skb3::DropRejectedReason::blocked, cmd.source.id, tgt_id};
@@ -491,12 +496,12 @@ DropResult MovementService::run_drop(
 
 DropResult MovementService::execute_drop(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     const DropCommand &cmd,
     RandomService &random,
     OutcomeExecutor &executor
 ) {
-    return std::visit([&](const auto &c) { return run_drop(world, receipts, c, random, executor); }, cmd);
+    return std::visit([&](const auto &c) { return run_drop(world, records, c, random, executor); }, cmd);
 }
 
 } // namespace neon

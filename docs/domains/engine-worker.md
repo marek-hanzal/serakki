@@ -5,7 +5,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 | Concern | Owner |
 | --- | --- |
 | Normative SKB3 wire specification | [`docs/skb3.md`](../skb3.md) |
-| SKB3 operation codes, value tags and compact receipts | [C++ tags](../../@engine/src/protocol/skb3.hpp), [Worker tags](../../@game/src/engine-worker/constant/Skb3.ts), [encodeEngineMessageFn](../../@game/src/engine-worker/fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](../../@game/src/engine-worker/fn/decodeEngineMessageFn.ts) |
+| SKB3 operation codes, value tags and published events | [C++ tags](../../@engine/src/protocol/skb3.hpp), [Worker tags](../../@game/src/engine-worker/constant/Skb3.ts), [encodeEngineMessageFn](../../@game/src/engine-worker/fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](../../@game/src/engine-worker/fn/decodeEngineMessageFn.ts) |
 | Numeric errors and deciding references | [EngineErrorCode](../../@game/src/engine-worker/constant/EngineErrorCode.ts), [SKB3 field IDs](../../@game/src/engine-worker/constant/Skb3.ts), [exact wire shape](../../@game/src/engine-worker/schema/EngineErrorSchema.ts), [public error projection](../../@game/src/engine-worker/fn/readEngineRequestErrorFn.ts) |
 | Drop kind and rejection reason codes | [C++ assignments](../../@engine/src/protocol/skb3.hpp), [shared preview and result lookup](../../@game/src/engine-worker/fn/readNativeDropKindFn.ts), [result reader](../../@game/src/engine-worker/schema/NativeDropItemResultSchema.ts) |
 | Item activation result codes and public names | [C++ assignments](../../@engine/src/protocol/skb3.hpp), [Worker result binding](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts), [Game and Studio protocol](../../@game/src/game-worker/schema/GameWorkerProtocolSchema.ts) |
@@ -24,7 +24,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 
 - Configuration, constructor input, commands, replies, queries, controls, inspection and failures all use SKB3 (`serakki-binary-3`); there is no other format.
 - Readers validate complete consumption, canonical varints, lengths, tags and UTF-8. Malformed bytes fail their single codec and no partial reply escapes.
-- Command, query and control use disjoint numeric `op` codes; a code from another channel is rejected. Query and control use one pinned read fence and never advance RNG or identity or clear command receipts.
+- Command, query and control use disjoint numeric `op` codes; a code from another channel is rejected. Query and control use one pinned read fence and never advance RNG or identity or clear command records.
 - `checkpoint.save` reads the durable checkpoint without transient holds; `studio.inspectState` reads the live World including holds.
 - Errors are unsigned 32-bit codes (family in the upper word); deciding references use `[code, [fieldId, value], ...]` ([`failure.hpp`](../../@engine/src/error/failure.hpp)). Human error text belongs to the presenting consumer.
 - Deciding error references carry numeric field IDs until the public error projection adds names for Game Worker errors.
@@ -33,13 +33,13 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 - Each execution owns an independent Instance, C++ World and buffers. Only a compiled WASM Module may be cached per host scope.
 - WASI imports provide an empty environment, bounded stdout/stderr, process exit and a clock for WASI runtime waits.
 - Native addon and WASM load failures fail the selected host; there is no fallback binding.
-- Queries and ephemeral controls use separate byte methods and never execute commands or clear receipts.
+- Queries and ephemeral controls use separate byte methods and never execute commands or clear command records.
 - Ordinary host work reads scalar context and current C++ projections. Complete checkpoints cross only explicit save, restore or inspection boundaries. No live JavaScript world exists.
 - C++ writes Board rows, Detail, drop previews, assistance candidates and cosmetic hints in their final semantic shape. The Worker only binds static labels and resolves Condition witnesses against the authored catalog.
 - Pacing, save ordering and session lifecycle belong to [Game Worker](game-worker.md#time-and-lifecycle); `createEngineWorkerExecutionFx` implements them for both bindings.
 
 ## Changing this island
 
-- **New operation or receipt:** [`docs/skb3.md`](../skb3.md), C++ [SKB3 tags](../../@engine/src/protocol/skb3.hpp) and their mirror [Skb3.ts](../../@game/src/engine-worker/constant/Skb3.ts), both codecs, then the [Game Worker protocol](game-worker.md).
+- **New operation or event:** [`docs/skb3.md`](../skb3.md), C++ [SKB3 tags](../../@engine/src/protocol/skb3.hpp) and their mirror [Skb3.ts](../../@game/src/engine-worker/constant/Skb3.ts), both codecs, then the [Game Worker protocol](game-worker.md).
 - **New error or refusal code:** the C++ assignment, `EngineErrorCode` or the drop/result lookup, and the public error projection.
 - Not affected: gameplay rules (C++ only), scene rendering and save encoding.

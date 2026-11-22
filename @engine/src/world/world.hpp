@@ -32,7 +32,7 @@
 #include <utility>
 
 namespace neon {
-class ReceiptArena;
+class CommandRecords;
 
 class World {
   public:
@@ -202,13 +202,13 @@ class World {
     serakki::slot::Slot create_space(
         serakki::identity::Identity owner_id, serakki::uid::Uid creating_def, DefIdx active_def
     );
-    serakki::slot::Slot ensure_global_space(DefIdx def_idx, ReceiptArena *receipts);
+    serakki::slot::Slot ensure_global_space(DefIdx def_idx, CommandRecords *records);
     serakki::slot::Slot ensure_inventory_space(
-        serakki::identity::Identity owner_id, DefIdx def_idx, ReceiptArena *receipts
+        serakki::identity::Identity owner_id, DefIdx def_idx, CommandRecords *records
     );
     void populate_space_initial(serakki::slot::Slot space_slot);
     void reset_space(
-        serakki::slot::Slot space_slot, DefIdx new_def_idx, ReceiptArena &receipts, serakki::uid::Uid home_uid
+        serakki::slot::Slot space_slot, DefIdx new_def_idx, CommandRecords &records, serakki::uid::Uid home_uid
     );
     void destroy_space_into(serakki::slot::Slot space_slot, RetireReport &report, serakki::uid::Uid home_uid);
     void install_atmosphere(

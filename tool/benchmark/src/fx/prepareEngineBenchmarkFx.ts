@@ -84,7 +84,7 @@ export const prepareEngineBenchmarkFx = (
 				}
 			}
 			const checkpoint = yield* checkpointFx;
-			const integrity = binding.decodeFn(engine.inspectWorld());
+			const integrity = binding.decodeFn(engine.inspect());
 			assert.ok(typeof integrity === "object" && integrity !== null);
 			assert.equal(Object.getOwnPropertyDescriptor(integrity, "worldIntegrity")?.value, true);
 			assert.deepEqual(yield* checkpointFx, checkpoint, "Setup inspector changed the checkpoint");

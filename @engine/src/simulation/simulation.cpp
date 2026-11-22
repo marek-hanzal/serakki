@@ -11,7 +11,7 @@
 #include "kernel/types.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -33,6 +33,9 @@ class RandomService;
 
 namespace neon {
 
+using serakki::counter::record::CounterChangeRecord;
+using serakki::job::record::JobRecord;
+
 using serakki::identity::Identity;
 using serakki::item::handle::ItemHandle;
 using serakki::job::handle::JobHandle;
@@ -40,7 +43,7 @@ using serakki::uid::Uid;
 using serakki::slot::Slot;
 using serakki::random::RandomService;
 
-void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomService &random, JobHandle handle) {
+void Simulation::complete_job(World &world, CommandRecords &records, RandomService &random, JobHandle handle) {
     const Slot job_slot = handle.slot;
     const auto &job = world.job(job_slot);
     if (!job.alive || job.id != handle.id) return;
@@ -56,13 +59,13 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
     const auto &prog = cfg_.outcome(out_prog);
     if (prog.fast_direct_counters) {
         world.erase_job(job_slot);
-        receipts.append(WorkReceipt{WorkEventKind::completed, orig.space, handle.id, owner_id, def_uid, recipe.uid});
+        records.append(JobRecord{JobRecord::Kind::completed, orig.space, handle.id, owner_id, def_uid, recipe.uid});
         const auto &cb = cfg_.choices(*prog.choices)[0];
         for (const auto &ef : cfg_.effects(*cb.entries)) {
             const auto &ce = std::get<CounterEff>(ef.body);
             if (const auto res = world.apply_counter_delta(owner, ce.counter->idx, *ce.delta)) {
                 if (res->first != res->second) {
-                    receipts.append(CounterReceiptEv{owner_id, def_uid, ce.counter->uid, res->first, res->second});
+                    records.append(CounterChangeRecord{owner_id, def_uid, ce.counter->uid, res->first, res->second});
                 }
             }
         }
@@ -73,32 +76,32 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
     EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner, owner_id, orig, {def_uid, def_idx}};
     OutcomeFrame of{ef, orig, 0};
 
-    const auto rmark = receipts.mark();
+    const auto rmark = records.mark();
     try {
         planner_.prepare_admitted(out_prog, of, random, job_plan_);
 
         World::Savepoint sp(world);
-        const std::uint32_t prefix = receipts.reserve();
+        const std::uint32_t prefix = records.reserve();
         world.erase_job(job_slot);
-        auto st = executor_.apply(world, receipts, job_plan_, random);
+        auto st = executor_.apply(world, records, job_plan_, random);
         if (!st) {
-            receipts.truncate(rmark);
+            records.truncate(rmark);
             return;
         }
-        receipts.fill(
+        records.fill(
             prefix,
-            WorkReceipt{WorkEventKind::completed, orig.space, handle.id, owner_id, def_uid, recipe.uid}
+            JobRecord{JobRecord::Kind::completed, orig.space, handle.id, owner_id, def_uid, recipe.uid}
         );
         sp.commit();
     } catch (...) {
-        receipts.truncate(rmark);
+        records.truncate(rmark);
         throw;
     }
 }
 
 void Simulation::pulse_interval(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     RandomService &random,
     Slot owner_slot,
     std::uint32_t iv_idx
@@ -111,10 +114,10 @@ void Simulation::pulse_interval(
     const std::size_t pop_mark = world.undo_mark();
     EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner_slot, owner_id, orig, {def_uid, def_idx}};
     OutcomeFrame of{ef, orig, 0};
-    (void)executor_.attempt(world, receipts, iv.outcome, of, random);
+    (void)executor_.attempt(world, records, iv.outcome, of, random);
 }
 
-void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &random, std::uint64_t steps) {
+void Simulation::advance(World &world, CommandRecords &records, RandomService &random, std::uint64_t steps) {
     for (std::uint64_t step = 0; step < steps; ++step) {
         const Identity prev_space = world.current_space();
         const Identity cutoff = world.begin_step();
@@ -149,7 +152,7 @@ void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &ra
             std::ranges::sort(ready_jobs_, {}, &JobHandle::id);
         }
         for (const JobHandle handle : ready_jobs_) {
-            complete_job(world, receipts, random, handle);
+            complete_job(world, records, random, handle);
         }
 
         // Phase 3: Advance scheduled items present at step start in ascending item_id order.
@@ -161,7 +164,7 @@ void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &ra
             if (world.item_hold(owner.slot) != 0) continue;
             for (std::uint32_t iv_idx : due_intervals_) {
                 if (!world.live(owner)) break;
-                pulse_interval(world, receipts, random, owner.slot, iv_idx);
+                pulse_interval(world, records, random, owner.slot, iv_idx);
             }
         }
 

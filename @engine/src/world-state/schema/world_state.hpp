@@ -18,7 +18,7 @@ namespace serakki::world::state {
  * readers and live-world validation assemble the same values to check how
  * instances refer to one another and to definitions in Config.
  *
- * During restore, hydrate_world creates the Spaces, places their Items and
+ * On restore, world::restore creates the Spaces, places their Items and
  * reinstates Jobs and Atmosphere overrides. World rebuilds its slot lookups,
  * Board occupancy and scheduling indexes from these values. Checkpoint
  * carries the sequence, identity cursor and random state alongside this data.

@@ -4,7 +4,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "production/material_allocator.hpp"
-#include "world/receipts.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -19,6 +19,9 @@
 #include <utility>
 
 namespace neon {
+
+using serakki::item::record::ConsumeRecord;
+using serakki::job::record::JobRecord;
 
 using serakki::identity::Identity;
 using serakki::uid::Uid;
@@ -63,7 +66,7 @@ Failure start_refusal_to_failure(StartRefusal r) {
 
 std::expected<Slot, StartRefusal> ProductionService::start(
     World &world,
-    ReceiptArena &receipts,
+    CommandRecords &records,
     Slot owner_slot,
     DefIdx recipe_idx,
     const EvalFrame &gate_frame
@@ -105,21 +108,21 @@ std::expected<Slot, StartRefusal> ProductionService::start(
         return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, *shortage});
 
     const serakki::board::location::Location origin = world.item_loc(owner_slot);
-    const std::uint32_t prefix = receipts.reserve();
+    const std::uint32_t prefix = records.reserve();
     const Slot job_slot = world.create_job(owner_slot, recipe_idx);
     const Identity job_id = world.job(job_slot).id;
-    pay(world, receipts, owner_id);
+    pay(world, records, owner_id);
     if (world.find_job(job_id) == kNoSlot)
         throw std::logic_error("Material cleanup destroyed its consumer.");
-    receipts.fill(
+    records.fill(
         prefix,
-        WorkReceipt{WorkEventKind::started, origin.space, job_id, owner_id, cfg_.item(def_idx).uid, recipe.uid}
+        JobRecord{JobRecord::Kind::started, origin.space, job_id, owner_id, cfg_.item(def_idx).uid, recipe.uid}
     );
     return job_slot;
 }
 
 std::expected<void, Identity>
-ProductionService::cancel(World &world, ReceiptArena &receipts, Slot job_slot) {
+ProductionService::cancel(World &world, CommandRecords &records, Slot job_slot) {
     const auto &job = world.job(job_slot);
     const Slot owner_slot = job.owner_slot;
     const Identity owner_id = world.item_id(owner_slot);
@@ -129,19 +132,19 @@ ProductionService::cancel(World &world, ReceiptArena &receipts, Slot job_slot) {
     const Uid recipe_uid = cfg_.recipe(job.recipe_idx).uid;
     const Identity job_id = job.id;
     world.erase_job(job_slot);
-    receipts.append(WorkReceipt{WorkEventKind::cancelled, sp_id, job_id, owner_id, def_uid, recipe_uid});
+    records.append(JobRecord{JobRecord::Kind::cancelled, sp_id, job_id, owner_id, def_uid, recipe_uid});
     return {};
 }
 
-void ProductionService::pay(World &world, ReceiptArena &receipts, Identity consumer) {
+void ProductionService::pay(World &world, CommandRecords &records, Identity consumer) {
     const Uid home_uid = cfg_.start().current_space.uid;
     for (const auto &claim : alloc_.claims()) {
         if (world.item_id(claim.item_slot) != claim.item_id || world.item_hold(claim.item_slot) != 0)
             throw std::logic_error("Admitted material cohort became stale.");
         const serakki::board::location::Location loc = world.item_loc(claim.item_slot);
         const Uid def_uid = world.item_uid(claim.item_slot);
-        receipts.append_item_retirement(world.retire_item_tree(claim.item_slot, home_uid));
-        receipts.append(ConsumeReceipt{loc.space, claim.item_id, consumer, def_uid, loc});
+        records.append_item_retirement(world.retire_item_tree(claim.item_slot, home_uid));
+        records.append(ConsumeRecord{loc.space, claim.item_id, consumer, def_uid, loc});
     }
 }
 

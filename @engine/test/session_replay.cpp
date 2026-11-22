@@ -234,7 +234,7 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     NEON_CHECK(continued.items[0].counters.size() == 1 && continued.items[0].counters[0].second == 18);
 
     Skb3Writer inspection;
-    restored->write_world_inspection(inspection);
+    restored->inspect(inspection);
     Skb3Reader ir(inspection.bytes());
     ir.read_header(skb3::MessageKind::inspection);
     NEON_CHECK(ir.text() == "engine");

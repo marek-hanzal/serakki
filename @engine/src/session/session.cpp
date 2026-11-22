@@ -1,7 +1,6 @@
-// long-file: 461 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
+// long-file: 461 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
-#include "admission/admission.hpp"
 #include "checkpoint/fn/read_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config_types.hpp"
@@ -10,6 +9,7 @@
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "protocol/world_writer.hpp"
+#include "world/fn/restore.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
@@ -26,6 +26,15 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::counter::record::CounterChangeRecord;
+using serakki::item::record::DisappearRecord;
+using serakki::item::record::InteractionRecord;
+using serakki::item::record::PlaceRecord;
+using serakki::item::record::RemoveRecord;
+using serakki::item::record::SpawnRecord;
+using serakki::job::record::JobRecord;
+using serakki::space::record::NavigationRecord;
 
 using serakki::identity::Identity;
 using serakki::uid::Uid;
@@ -58,7 +67,7 @@ void write_interacted_actor(Skb3Writer &w, const InteractedActor &a) {
     }
 }
 
-void write_interaction_body(Skb3Writer &w, const InteractionReceipt &e) {
+void write_interaction_body(Skb3Writer &w, const InteractionRecord &e) {
     w.varint(e.space);
     w.varint(e.source);
     w.varint(e.source_uid);
@@ -147,7 +156,7 @@ Session::Session(
     : Session(
           std::move(cfg), checkpoint.random_words, checkpoint.identity_cursor, checkpoint.sequence, cheats, simple_mode
       ) {
-    hydrate_world(world_, checkpoint.state);
+    serakki::world::restore(world_, checkpoint.state);
 }
 
 void Session::require_wire_complete(const Skb3Reader &r) {
@@ -189,16 +198,16 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
     bad_msg("Invalid Engine input.");
 }
 
-void Session::project_receipts(Identity original_current) {
+void Session::project_records(Identity original_current) {
     published_.clear();
-    const std::size_t count = receipts_.size();
+    const std::size_t count = records_.size();
 
-    if (receipts_.has_work_starts()) {
+    if (records_.has_job_starts()) {
         for (std::size_t w : settled_jobs_dirty_) settled_jobs_bits_[w] = 0;
         settled_jobs_dirty_.clear();
         for (std::size_t i = 0; i < count; ++i) {
-            const auto *wrk = std::get_if<WorkReceipt>(&receipts_.at(i));
-            if (!wrk || wrk->kind == WorkEventKind::started || wrk->job <= cmd_base_cursor_) continue;
+            const auto *wrk = std::get_if<JobRecord>(&records_.at(i));
+            if (!wrk || wrk->kind == JobRecord::Kind::started || wrk->job <= cmd_base_cursor_) continue;
             const std::uint64_t off = wrk->job - cmd_base_cursor_ - 1;
             const auto word = static_cast<std::size_t>(off / 64);
             if (word >= settled_jobs_bits_.size()) settled_jobs_bits_.resize(word + 1, 0);
@@ -224,20 +233,20 @@ void Session::project_receipts(Identity original_current) {
             [&](const auto &v) -> bool {
                 using T = std::decay_t<decltype(v)>;
                 if constexpr (std::is_same_v<T, std::monostate>) {
-                    throw std::logic_error("Unfilled receipt on commit.");
-                } else if constexpr (std::is_same_v<T, CounterReceiptEv>) {
+                    throw std::logic_error("Unfilled record on commit.");
+                } else if constexpr (std::is_same_v<T, CounterChangeRecord>) {
                     return before_member(v.item) || final_member(v.item);
-                } else if constexpr (std::is_same_v<T, RemoveReceipt>) {
-                    return before_member(receipts_.capture(v.capture).id);
-                } else if constexpr (std::is_same_v<T, DisappearReceipt>) {
+                } else if constexpr (std::is_same_v<T, RemoveRecord>) {
+                    return before_member(records_.capture(v.capture).id);
+                } else if constexpr (std::is_same_v<T, DisappearRecord>) {
                     return before_member(v.item) && v.visible && !final_member(v.item) &&
                            (!v.successor || !final_member(v.successor));
-                } else if constexpr (std::is_same_v<T, PlaceReceipt> || std::is_same_v<T, SpawnReceipt>) {
+                } else if constexpr (std::is_same_v<T, PlaceRecord> || std::is_same_v<T, SpawnRecord>) {
                     const Slot s = world_.find_item(v.item);
                     return s != kNoSlot && world_.item_uid(s) == v.item_uid && world_.item_loc(s) == v.location;
-                } else if constexpr (std::is_same_v<T, WorkReceipt>) {
-                    return v.kind != WorkEventKind::started || retained_start(v.job);
-                } else if constexpr (std::is_same_v<T, NavReceipt>) {
+                } else if constexpr (std::is_same_v<T, JobRecord>) {
+                    return v.kind != JobRecord::Kind::started || retained_start(v.job);
+                } else if constexpr (std::is_same_v<T, NavigationRecord>) {
                     if (destroyed_def == 0 && v.previous == original_current)
                         destroyed_def = v.destroyed_def;
                     return false;
@@ -245,7 +254,7 @@ void Session::project_receipts(Identity original_current) {
                     return true;
                 }
             },
-            receipts_.at(i)
+            records_.at(i)
         );
         if (keep) published_.push_back(static_cast<std::uint32_t>(i));
     }
@@ -253,13 +262,13 @@ void Session::project_receipts(Identity original_current) {
     if (original_current != world_.current_space()) {
         if (world_.find_space(original_current) != kNoSlot) destroyed_def = 0;
         published_.push_back(
-            receipts_.append(NavReceipt{original_current, world_.current_space(), destroyed_def})
+            records_.append(NavigationRecord{original_current, world_.current_space(), destroyed_def})
         );
     }
 }
 
 void Session::execute_command(std::string_view bytes) {
-    receipts_.clear();
+    records_.clear();
     published_.clear();
     failure_.reset();
     result_ = std::monostate{};
@@ -313,7 +322,7 @@ void Session::execute_command(std::string_view bytes) {
 
         if (!ui_read_only) {
             if (!adv) world_.settle_history(orig_current);
-            project_receipts(orig_current);
+            project_records(orig_current);
         }
 
         const bool changed =
@@ -326,7 +335,7 @@ void Session::execute_command(std::string_view bytes) {
             orig_current,
             orig_def,
             cmd_base_cursor_,
-            receipts_,
+            records_,
             published_,
             seq_ + (changed ? 1U : 0U),
             adv ? adv->steps : 0,
@@ -355,7 +364,7 @@ void Session::execute_command(std::string_view bytes) {
 
     if (failure_) {
         published_.clear();
-        receipts_.clear();
+        records_.clear();
     }
     if (retire_ui_) cleanup_interaction(*retire_ui_);
 }
@@ -375,7 +384,7 @@ void Session::cleanup_interaction(std::uint64_t id) {
             world_.settle_history(prev);
             if (seq_ == kMaxSafeInt)
                 throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
-            ReceiptArena empty;
+            CommandRecords empty;
             auto delta = pres_.prepare_delta(
                 world_, prev, prev_def, world_.identity_cursor(), empty, {}, seq_ + 1, 0, cfg_->start().current_space.uid
             );
@@ -395,7 +404,7 @@ void Session::write_command_reply(Skb3Writer &w) const {
     w.varint(seq_);
     w.varint(world_.identity_cursor());
     w.varint(published_.size());
-    for (std::uint32_t idx : published_) write_receipt_event(w, receipts_.at(idx), receipts_);
+    for (std::uint32_t idx : published_) write_event(w, records_.at(idx), records_);
     w.u8(failure_ ? 1U : 0U);
     if (failure_) {
         w.write_failure(*failure_);
@@ -415,7 +424,7 @@ void Session::write_command_reply(Skb3Writer &w) const {
                 } else if constexpr (std::is_same_v<T, Slot>) {
                     write_live_item(w, world_, e, true);
                 } else if constexpr (std::is_same_v<T, TerminalResult>) {
-                    write_item_state(w, receipts_.capture(e.capture));
+                    write_item_state(w, records_.capture(e.capture));
                 } else if constexpr (std::is_same_v<T, JobSnapshot>) {
                     write_job(w, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
                 } else if constexpr (std::is_same_v<T, std::optional<HoldResult>>) {
@@ -432,13 +441,13 @@ void Session::write_command_reply(Skb3Writer &w) const {
                 } else if constexpr (std::is_same_v<T, DropResult>) {
                     write_drop_result(w, e);
                 } else if constexpr (std::is_same_v<T, ReceiveResult>) {
-                    write_interaction_body(w, e.event);
-                    write_item_state(w, receipts_.capture(e.source_before));
-                    write_item_state(w, receipts_.capture(e.target_before));
+                    write_interaction_body(w, e.interaction);
+                    write_item_state(w, records_.capture(e.source_before));
+                    write_item_state(w, records_.capture(e.target_before));
                     w.bool_val(e.source_after.has_value());
-                    if (e.source_after) write_item_state(w, receipts_.capture(*e.source_after));
+                    if (e.source_after) write_item_state(w, records_.capture(*e.source_after));
                     w.bool_val(e.target_after.has_value());
-                    if (e.target_after) write_item_state(w, receipts_.capture(*e.target_after));
+                    if (e.target_after) write_item_state(w, records_.capture(*e.target_after));
                 } else if constexpr (std::is_same_v<T, skb3::ActivationResult>) {
                     w.u8(static_cast<std::uint8_t>(e));
                 }

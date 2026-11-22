@@ -67,7 +67,7 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 			});
 	yield* Effect.addFinalizer(() =>
 		Effect.sync(() => {
-			assert.partialDeepStrictEqual(fixture.binding.decodeFn(fixture.engine.inspectWorld()), {
+			assert.partialDeepStrictEqual(fixture.binding.decodeFn(fixture.engine.inspect()), {
 				worldIntegrity: true,
 			});
 		}),

@@ -18,7 +18,7 @@
 namespace neon {
 class Skb3Writer;
 class World;
-class ReceiptArena;
+class CommandRecords;
 
 class Presentation {
   public:
@@ -129,7 +129,7 @@ class Presentation {
         serakki::identity::Identity before_cur,
         serakki::uid::Uid before_def,
         serakki::identity::Identity base_cursor,
-        const ReceiptArena &arena,
+        const CommandRecords &records,
         std::span<const std::uint32_t> published,
         std::uint64_t next_seq,
         std::uint64_t steps,

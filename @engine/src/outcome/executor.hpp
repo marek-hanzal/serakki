@@ -17,7 +17,7 @@ class MovementService;
 class OutcomePlanner;
 class PlacementPlanner;
 class ProductionService;
-class ReceiptArena;
+class CommandRecords;
 class World;
 
 class OutcomeExecutor {
@@ -33,7 +33,7 @@ class OutcomeExecutor {
 
     OutcomeStatus attempt(
         World &world,
-        ReceiptArena &receipts,
+        CommandRecords &records,
         std::uint32_t program_idx,
         const OutcomeFrame &frame,
         serakki::random::RandomService &random
@@ -41,21 +41,21 @@ class OutcomeExecutor {
 
     OutcomeStatus apply(
         World &world,
-        ReceiptArena &receipts,
+        CommandRecords &records,
         const SelectedPlan &plan,
         serakki::random::RandomService &random
     );
 
     OutcomeStatus apply_with_allowance(
         World &world,
-        ReceiptArena &receipts,
+        CommandRecords &records,
         const SelectedPlan &plan,
         serakki::random::RandomService &random,
         std::uint16_t &remaining_moves
     );
 
   private:
-    struct ReplaceReceipt {
+    struct ReplaceRecord {
         serakki::identity::Identity source_id = 0;
         serakki::identity::Identity successor_id = 0;
         std::vector<ItemCounterEntry> source_counters;

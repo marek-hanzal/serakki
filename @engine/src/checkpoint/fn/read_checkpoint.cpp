@@ -17,7 +17,7 @@
 #include "random/service/random_service.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
-#include "world-state/fn/validate_world_state.hpp"
+#include "world-state/fn/validate.hpp"
 #include "world-state/schema/world_state.hpp"
 
 #include <algorithm>
@@ -49,7 +49,6 @@ using serakki::item::state::ItemState;
 using serakki::random::RandomService;
 using serakki::uid::Uid;
 using serakki::world::state::WorldState;
-using serakki::world::state::validate_world_state;
 
 } // namespace
 
@@ -218,7 +217,7 @@ Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config)
         throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
     }
 
-    validate_world_state(world_state, config);
+    serakki::world::state::validate(world_state, config);
     auto check_issued_identity = [&](Identity identity) {
         if (identity == 0 || identity > identity_cursor) {
             throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
