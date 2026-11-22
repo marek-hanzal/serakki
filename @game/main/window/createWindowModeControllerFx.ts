@@ -1,9 +1,10 @@
-// long-file: 291 lines; one window-mode state machine: windowed and fullscreen requests, native transition timeouts, passive OS events and mode publication share one pending-request slot and published mode.
+// long-file: 294 lines; one window-mode state machine: windowed and fullscreen requests, native transition timeouts, passive OS events and mode publication share one pending-request slot and published mode.
 import { screen, type BrowserWindow } from "electron";
 import { Cause, Deferred, Effect, Exit, FiberHandle, Scope, SynchronizedRef } from "effect";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { WindowPreferences } from "./createFilesystemWindowPreferencesFx";
+import type { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
+import type { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
 import { calculateInitialWindowBoundsFn } from "./fn/calculateInitialWindowBoundsFn";
 
 /** Sole per-BrowserWindow authority for requested and Electron-confirmed native modes. */
@@ -25,11 +26,11 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 	({
 		initialMode,
 		window,
-		windowPreferences,
+		preferences,
 	}: {
 		readonly initialMode: WindowModeSchema.Type;
 		readonly window: BrowserWindow;
-		readonly windowPreferences: WindowPreferences;
+		readonly preferences: Pick<createPreferencesFx.Output<PreferencesSchema.Type>, "updateFx">;
 	}) =>
 		Effect.gen(function* () {
 			// Native callbacks re-enter the construction host; the window still owns its transition scope.
@@ -139,7 +140,7 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 								Effect.sync(() => {
 									nativeFullscreenTarget = window.isFullScreen();
 									console.warn(
-										`Serakki saved ${request.mode} mode, but Electron did not reach it in time.`,
+										`Serakki stored ${request.mode} mode, but Electron did not reach it in time.`,
 									);
 								}),
 						}),
@@ -149,7 +150,7 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 								: Effect.sync(() => {
 										nativeFullscreenTarget = window.isFullScreen();
 										console.error(
-											"Serakki saved the window mode, but could not apply it.",
+											"Serakki stored the window mode, but could not apply it.",
 											cause,
 										);
 									}),
@@ -174,9 +175,11 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 									previous,
 								] as const;
 							}
-							// Persist and publish in admission order. Native application runs in
+							// Store and publish in admission order. Native application runs in
 							// the window scope and never holds an IPC caller behind OS confirmation.
-							yield* windowPreferences.writeModeFx(mode);
+							yield* preferences.updateFx({
+								windowMode: mode,
+							});
 							revision += 1;
 							if (passiveRevision !== undefined)
 								nativeFullscreenTarget = window.isFullScreen();
@@ -208,10 +211,7 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 				}).pipe(
 					Effect.catchCause((cause) =>
 						Effect.sync(() => {
-							console.error(
-								"Serakki native window mode could not be persisted.",
-								cause,
-							);
+							console.error("Serakki native window mode could not be stored.", cause);
 						}),
 					),
 				);
@@ -220,7 +220,7 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 				Effect.gen(function* () {
 					if ((yield* readPendingRequestFx) !== undefined) return;
 					if (acknowledgement) {
-						// A timed-out or superseded native transition must not replace the saved
+						// A timed-out or superseded native transition must not replace the stored
 						// intent. The set is bounded by the two possible fullscreen targets.
 						if (window.isFullScreen() !== (currentMode === "fullscreen")) {
 							yield* requestModeFx(currentMode, revision);

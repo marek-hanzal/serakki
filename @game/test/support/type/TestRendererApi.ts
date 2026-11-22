@@ -77,7 +77,6 @@ export namespace TestRendererApi {
 			readonly openDirectoryFn: () => Promise<void>;
 		};
 		readonly window: {
-			readonly readModeFn: () => Promise<WindowModeSchema.Type>;
 			readonly writeModeFn: (mode: WindowModeSchema.Type) => Promise<void>;
 			readonly onModeChangedFn: (
 				listenerFn: (mode: WindowModeSchema.Type) => void,

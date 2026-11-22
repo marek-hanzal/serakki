@@ -20,8 +20,8 @@ vi.mock("~/launcher/fx/prepareLauncherHeroFx", () => ({
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(LauncherStartupHostLayer)));
 afterAll(() => RendererRuntime.dispose());
 
-it("admits browser startup without reading or inventing a native window preference", async () => {
-	const { registry } = prepareDefaultStartupFn(false);
+it("admits browser startup without projecting the stored window mode", async () => {
+	const { registry } = prepareDefaultStartupFn();
 	registry.mount(LauncherStartupAtom);
 	await vi.waitFor(() => {
 		const startup = registry.get(LauncherStartupAtom);

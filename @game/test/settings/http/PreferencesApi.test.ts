@@ -1,10 +1,12 @@
+// long-file: 274 lines; the preferences HTTP transport scenarios over one connection helper: write ordering, read cancellation and the renderer write admission.
 import { createDataApiTestFn } from "~test/server/serverfn/createDataApiTestFn";
 import { createHttpPreferencesFx } from "~/settings/fx/createHttpPreferencesFx";
 import type { PreferencesPatch } from "~/settings/type/PreferencesPatch";
-import type { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import type { BackendConnection } from "~/client/service/BackendConnection";
 import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
-import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
+import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
+import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { expect, it } from "vitest";
 
 const createConnectionFn = (fetchFn: BackendConnection["fetchFn"]): BackendConnection => ({
@@ -237,5 +239,36 @@ it("aborts a departed read, then orders a queued read after the admitted write b
 		cleanup.abort();
 		await Promise.all(responses);
 		app.backend.clients.closeFn();
+	}
+});
+
+it("refuses a renderer windowMode patch and keeps the stored mode", async () => {
+	const scope = Effect.runSync(Scope.make());
+	const owner = await Effect.runPromise(
+		createPreferencesFx({
+			schema: PlayerPreferencesSchema,
+			readFx: Effect.succeed(null),
+			writeFx: () => Effect.void,
+		}).pipe(Scope.provide(scope)),
+	);
+	const app = createDataApiTestFn({
+		preferences: owner,
+	});
+	try {
+		const preferences = await Effect.runPromise(
+			createHttpPreferencesFx(
+				createConnectionFn((input, init) => app.fetch(new Request(input, init))),
+			),
+		);
+		const exit = await Effect.runPromiseExit(
+			preferences.updateFx({
+				windowMode: "fullscreen",
+			}),
+		);
+		expect(Exit.isFailure(exit)).toBe(true);
+		expect((await Effect.runPromise(owner.readFx)).windowMode).toBe("default");
+	} finally {
+		app.backend.clients.closeFn();
+		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}
 });

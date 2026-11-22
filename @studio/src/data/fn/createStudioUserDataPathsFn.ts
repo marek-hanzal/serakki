@@ -5,7 +5,6 @@ import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths"
 export const createStudioUserDataPathsFn = (root: string): StudioUserDataPaths => ({
 	root,
 	diagnostics: join(root, DiagnosticLogFiles.directory),
-	preferences: join(root, "preferences"),
 	catalog: join(root, "projects.json"),
 	projects: join(root, "projects"),
 	runtime: join(root, "runtime.json"),

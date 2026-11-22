@@ -6,7 +6,6 @@ import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { createMainWindowFx } from "~electron/main/createMainWindowFx";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
-import type { WindowPreferences } from "~electron/main/window/createFilesystemWindowPreferencesFx";
 
 type TestWindow = {
 	readonly options: Electron.BrowserWindowConstructorOptions;
@@ -166,9 +165,8 @@ describe("createMainWindowFx", () => {
 			createTestMainWindowFx({
 				trustedRenderer,
 				windowMode: "default",
-				windowPreferences: {
-					readModeFx: Effect.succeed("default"),
-					writeModeFx: () => Effect.void,
+				preferences: {
+					updateFx: () => Effect.void,
 				},
 			}),
 		);
@@ -194,16 +192,13 @@ describe("createMainWindowFx", () => {
 					window.once("closed", trustedWindowRemoved);
 				}),
 		} satisfies createMainWindowFx.Props["trustedRenderer"];
-		const windowPreferences: WindowPreferences = {
-			readModeFx: Effect.succeed("bordered"),
-			writeModeFx: () => Effect.void,
-		};
-
 		const exit = await Effect.runPromiseExit(
 			createTestMainWindowFx({
 				trustedRenderer,
 				windowMode: "bordered",
-				windowPreferences,
+				preferences: {
+					updateFx: () => Effect.void,
+				},
 			}),
 		);
 

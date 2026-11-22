@@ -3,17 +3,17 @@ import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
 
-/** Requests one mode and lets Electron publish the successfully saved preference. */
+/** Requests one mode and lets Electron main publish it once stored. */
 export const setWindowModeAtom = RendererCommandRuntime.fn(
 	(nextMode: WindowModeSchema.Type) =>
 		Effect.gen(function* () {
 			if ((yield* Atom.get(WindowModeAtom)) === nextMode) {
 				return;
 			}
-			// Serializes preference writes through the host; native application is best effort.
-			yield* (yield* WindowModePreferences).writeFx(nextMode);
+			// Serializes requests through the host; native application is best effort.
+			yield* (yield* NativeWindowMode).writeFx(nextMode);
 		}),
 	{
 		concurrent: true,

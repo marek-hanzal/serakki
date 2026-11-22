@@ -1,4 +1,4 @@
 import * as Atom from "effect/reactivity/Atom";
 
-/** Whether Electron has supplied the saved window-mode preference for the live projection. */
+/** Whether the stored or a natively published window mode has reached the live projection. */
 export const WindowModeReadyAtom = Atom.make(false).pipe(Atom.keepAlive);

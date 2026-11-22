@@ -5,7 +5,6 @@ export interface SerakkiUserDataPaths {
 	readonly game: {
 		readonly root: string;
 		readonly games: string;
-		readonly preferences: string;
 		readonly saves: string;
 	};
 }

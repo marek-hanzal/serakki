@@ -20,7 +20,6 @@ import type { TrustedRenderer } from "./security/TrustedRenderer";
 import type { NativeClientAdmission } from "./security/NativeClientAdmission";
 import type { DiagnosticLog } from "~/diagnostics/service/DiagnosticLog";
 import { WindowModeSchema } from "../contract/window/WindowModeSchema";
-import type { WindowPreferences } from "./window/createFilesystemWindowPreferencesFx";
 import type { WindowModeControllerOwnership } from "./window/createWindowModeControllerOwnershipFx";
 import { requestApplicationHardResetFx } from "./requestApplicationHardResetFx";
 import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
@@ -36,7 +35,6 @@ export namespace registerSerakkiElectronIpcFx {
 		readonly saves: FilesystemGameSaveFiles;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly windowModeControllerOwnership: WindowModeControllerOwnership;
-		readonly windowPreferences: WindowPreferences;
 		readonly diagnostics: DiagnosticLog;
 		readonly userDataPaths: SerakkiUserDataPaths;
 	}
@@ -51,7 +49,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 		saves,
 		trustedRenderer,
 		windowModeControllerOwnership,
-		windowPreferences,
 		diagnostics,
 		userDataPaths,
 	}: registerSerakkiElectronIpcFx.Props) =>
@@ -154,9 +151,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						}),
 					),
 				);
-				ipcMain.handle(SerakkiElectronApi.channels.windowModeRead, (event) =>
-					runAuthorizedFn(event, windowPreferences.readModeFx),
-				);
 				ipcMain.handle(SerakkiElectronApi.channels.windowModeWrite, (event, candidate) =>
 					runAuthorizedFn(
 						event,
@@ -216,7 +210,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						SerakkiElectronApi.channels.diagnosticsExport,
 						SerakkiElectronApi.channels.userDataOpenDirectory,
 						SerakkiElectronApi.channels.userDataHardReset,
-						SerakkiElectronApi.channels.windowModeRead,
 						SerakkiElectronApi.channels.simulationPauseRead,
 						SerakkiElectronApi.channels.windowModeWrite,
 					]) {

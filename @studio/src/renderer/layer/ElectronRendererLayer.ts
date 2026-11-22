@@ -13,8 +13,8 @@ import { Clipboard } from "~studio/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~studio/clipboard/fx/createElectronClipboardFx";
 import { ApplicationUserData } from "~/data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
+import { createElectronNativeWindowModeFx } from "~/window-mode/fx/createElectronNativeWindowModeFx";
 import { StudioProjectTransfer } from "~studio/project-authoring/service/StudioProjectTransfer";
 import { createElectronStudioProjectTransferFx } from "~studio/project-authoring/fx/createElectronStudioProjectTransferFx";
 import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";
@@ -57,8 +57,8 @@ const NativeHostLayer = Layer.mergeAll(
 		createElectronApplicationUserDataFx(() => window.serakkiStudio.userData),
 	),
 	Layer.effect(
-		WindowModePreferences,
-		createElectronWindowModePreferencesFx(() => window.serakkiStudio.window),
+		NativeWindowMode,
+		createElectronNativeWindowModeFx(() => window.serakkiStudio.window),
 	),
 	Layer.effect(
 		StudioProjectTransfer,

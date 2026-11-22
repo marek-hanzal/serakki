@@ -2,9 +2,9 @@ import type { BrowserWindow } from "electron";
 import { Clock, Effect } from "effect";
 import { EventEmitter } from "node:events";
 import { vi } from "vitest";
-import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
+import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { createWindowModeControllerFx } from "~electron/main/window/createWindowModeControllerFx";
-import type { WindowPreferences } from "~electron/main/window/createFilesystemWindowPreferencesFx";
+import type { PreferenceError } from "~/settings/error/PreferenceError";
 
 export const createHarness = (
 	initialMode: WindowModeSchema.Type,
@@ -21,7 +21,10 @@ export const createHarness = (
 		readonly deferMaximizeStateUntilEvent?: boolean;
 		readonly fullscreen?: boolean;
 		readonly synchronousFullscreenEvent?: boolean;
-		readonly writeModeFx?: WindowPreferences["writeModeFx"];
+		/** Stands in for the preferences owner admitting the controller's `windowMode` patch. */
+		readonly writeModeFx?: (
+			mode: WindowModeSchema.Type,
+		) => Effect.Effect<void, PreferenceError>;
 	} = {},
 ) => {
 	const windowEvents = new EventEmitter();
@@ -42,15 +45,12 @@ export const createHarness = (
 			windowEvents.emit(next ? "enter-full-screen" : "leave-full-screen");
 	});
 	const writes: WindowModeSchema.Type[] = [];
-	const windowPreferences: WindowPreferences = {
-		readModeFx: Effect.succeed(initialMode),
-		writeModeFx:
-			writeModeFx ??
-			((mode) =>
-				Effect.sync(() => {
-					writes.push(mode);
-				})),
-	};
+	const admitModeFx =
+		writeModeFx ??
+		((mode: WindowModeSchema.Type) =>
+			Effect.sync(() => {
+				writes.push(mode);
+			}));
 	const window = Object.assign(windowEvents, {
 		getBounds: () => ({
 			x: 0,
@@ -73,7 +73,9 @@ export const createHarness = (
 	const createControllerFx = createWindowModeControllerFx({
 		initialMode,
 		window,
-		windowPreferences,
+		preferences: {
+			updateFx: (patch) => admitModeFx(WindowModeSchema.parse(patch.windowMode)),
+		},
 	});
 	const controller = Effect.runSync(
 		clock === undefined

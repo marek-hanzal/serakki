@@ -109,10 +109,10 @@ describe("createWindowModeControllerFx", () => {
 		expect(harness.setFullScreen).toHaveBeenCalledWith(true);
 	});
 
-	it("propagates a preference failure without claiming or applying the unsaved mode", async () => {
+	it("propagates a preference rejection without claiming or applying the unstored mode", async () => {
 		const failure = new PreferenceError({
-			operation: "write preference",
-			cause: new Error("disk full"),
+			operation: "write preferences",
+			cause: new Error("The preferences owner is closed."),
 		});
 		const harness = createHarness("default", {
 			writeModeFx: () => Effect.fail(failure),
@@ -194,7 +194,7 @@ describe("createWindowModeControllerFx", () => {
 		expect(harness.setBounds).toHaveBeenCalledOnce();
 	});
 
-	it("does not let a late timed-out transition overwrite the newer saved choice", async () => {
+	it("does not let a late timed-out transition overwrite the newer stored choice", async () => {
 		vi.spyOn(console, "warn").mockImplementation(() => {});
 		const harness = createHarness("default", {
 			deferFullscreenStateUntilEvent: true,

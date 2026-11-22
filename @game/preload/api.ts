@@ -125,7 +125,6 @@ export const api: SerakkiElectronApi.Api = {
 			ipcRenderer.invoke(SerakkiElectronApi.channels.userDataOpenDirectory),
 	},
 	window: {
-		readModeFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.windowModeRead),
 		writeModeFn: (mode) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.windowModeWrite, mode),
 		onModeChangedFn: (listenerFn) => {

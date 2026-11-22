@@ -6,7 +6,7 @@ import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 
-/** Each desktop process owns preferences.json below its data root; native window state stays separate. */
+/** Each desktop process owns preferences.json below its data root. */
 export const createFilesystemPreferencesFx = Effect.fn("createFilesystemPreferencesFx")(function* <
 	Snapshot extends Readonly<Record<string, unknown>>,
 >({ root, schema }: { readonly root: string; readonly schema: z.ZodType<Snapshot> }) {

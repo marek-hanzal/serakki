@@ -1,4 +1,4 @@
-// long-file: 509 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
+// long-file: 504 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
 import { installProcessDiagnosticsFx } from "~electron/main/diagnostics/installProcessDiagnosticsFx";
 import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { registerWindowReplacementFx } from "~electron/main/window/registerWindowReplacementFx";
@@ -32,7 +32,6 @@ import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
 import { createTrustedRendererFx } from "~electron/main/security/createTrustedRendererFx";
 import { importStudioResourceFilesFx } from "./studio-project/importStudioResourceFilesFx";
 import { registerStudioProjectIpcFx } from "./studio-project/ipc/registerStudioProjectIpcFx";
-import { createFilesystemWindowPreferencesFx } from "~electron/main/window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 
 import { readStudioLocalBackendFx } from "~studio/server/fx/readStudioLocalBackendFx";
@@ -170,9 +169,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		root: userDataPaths.root,
 		schema: PreferencesSchema,
 	}).pipe(Scope.provide(backendScope));
-	const windowPreferences = yield* createFilesystemWindowPreferencesFx({
-		root: userDataPaths.preferences,
-	});
 	const mainContext = yield* Effect.context<
 		FileSystem.FileSystem | Path.Path | ChildProcessSpawner
 	>();
@@ -410,7 +406,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		captureClientFn: nativeClients.captureFn,
 		trustedRenderer,
 		windowModeControllerOwnership,
-		windowPreferences,
 		diagnostics,
 		userDataPaths,
 	});
@@ -420,14 +415,14 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		trustedRenderer,
 		ownership: studioProjectServiceOwnership,
 	});
-	const createWindowFx = windowPreferences.readModeFx.pipe(
-		Effect.flatMap((windowMode) =>
+	const createWindowFx = preferences.readFx.pipe(
+		Effect.flatMap(({ windowMode }) =>
 			createMainWindowFx({
 				title: "Serakki Studio",
 				trustedRenderer,
 				windowMode,
 				windowModeControllerOwnership,
-				windowPreferences,
+				preferences,
 			}),
 		),
 	);

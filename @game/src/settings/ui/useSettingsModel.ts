@@ -6,7 +6,7 @@ import { useRouter, useRouterState } from "@tanstack/react-router";
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
 import {
 	useCallback,
 	useContext,
@@ -66,7 +66,7 @@ export const useSettingsModel = ({
 		select: (state) => state.status === "pending",
 	});
 	const windowModeAvailable = Option.isSome(
-		RendererRuntime.runSync(Effect.serviceOption(WindowModePreferences)),
+		RendererRuntime.runSync(Effect.serviceOption(NativeWindowMode)),
 	);
 	const windowMode = useAtomValue(WindowModeAtom);
 	const sound = useAtomValue(SoundSettingsAtom);

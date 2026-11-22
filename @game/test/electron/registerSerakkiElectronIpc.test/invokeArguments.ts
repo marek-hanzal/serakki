@@ -20,10 +20,6 @@ export const invokeArguments = new Map<string, ReadonlyArray<unknown>>([
 		[],
 	],
 	[
-		SerakkiElectronApi.channels.windowModeRead,
-		[],
-	],
-	[
 		SerakkiElectronApi.channels.windowModeWrite,
 		[
 			"fullscreen",

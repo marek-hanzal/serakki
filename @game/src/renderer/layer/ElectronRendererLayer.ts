@@ -15,8 +15,8 @@ import { ApplicationUserData } from "~/data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
 import { ApplicationHardReset } from "~/data/service/ApplicationHardReset";
 import { createElectronApplicationHardResetFx } from "~/data/fx/createElectronApplicationHardResetFx";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
+import { createElectronNativeWindowModeFx } from "~/window-mode/fx/createElectronNativeWindowModeFx";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
@@ -61,8 +61,8 @@ const NativeHostLayer = Layer.mergeAll(
 		createElectronApplicationHardResetFx(() => window.serakki.userData),
 	),
 	Layer.effect(
-		WindowModePreferences,
-		createElectronWindowModePreferencesFx(() => window.serakki.window),
+		NativeWindowMode,
+		createElectronNativeWindowModeFx(() => window.serakki.window),
 	),
 	Layer.effect(
 		GameDirectorySelection,

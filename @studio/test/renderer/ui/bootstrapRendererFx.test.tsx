@@ -23,7 +23,7 @@ import { Preferences } from "~/settings/service/Preferences";
 import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
 import { createSerakkiRouterFx } from "~/routing/fx/createSerakkiRouterFx";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 const probes = vi.hoisted(() => ({
@@ -103,8 +103,7 @@ const runBootstrapFn = (
 				updateFx: () => Effect.void,
 			}),
 			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-			Effect.provideService(WindowModePreferences, {
-				readFx: Effect.succeed("default" as const),
+			Effect.provideService(NativeWindowMode, {
 				writeFx: () => Effect.die("This browser bootstrap has no native window."),
 				subscribeFx: () => Effect.void,
 			}),

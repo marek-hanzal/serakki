@@ -9,8 +9,9 @@ import type { TrustedRenderer } from "./security/TrustedRenderer";
 import { createWindowModeControllerFx } from "./window/createWindowModeControllerFx";
 import { calculateInitialWindowBoundsFn } from "./window/fn/calculateInitialWindowBoundsFn";
 import type { WindowModeControllerOwnership } from "./window/createWindowModeControllerOwnershipFx";
-import type { WindowPreferences } from "./window/createFilesystemWindowPreferencesFx";
 import type { WindowModeSchema } from "../contract/window/WindowModeSchema";
+import type { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
+import type { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
 
 export namespace createMainWindowFx {
 	export interface Props {
@@ -21,7 +22,7 @@ export namespace createMainWindowFx {
 		>;
 		readonly windowMode: WindowModeSchema.Type;
 		readonly windowModeControllerOwnership: WindowModeControllerOwnership;
-		readonly windowPreferences: WindowPreferences;
+		readonly preferences: Pick<createPreferencesFx.Output<PreferencesSchema.Type>, "updateFx">;
 	}
 }
 
@@ -31,7 +32,7 @@ export const createMainWindowFx = Effect.fn("createMainWindowFx")(
 		trustedRenderer,
 		windowMode,
 		windowModeControllerOwnership,
-		windowPreferences,
+		preferences,
 	}: createMainWindowFx.Props) =>
 		Effect.gen(function* () {
 			const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
@@ -72,7 +73,7 @@ export const createMainWindowFx = Effect.fn("createMainWindowFx")(
 				const windowModeController = yield* createWindowModeControllerFx({
 					initialMode: windowMode,
 					window,
-					windowPreferences,
+					preferences,
 				});
 				yield* windowModeControllerOwnership.attachControllerFx(
 					window,

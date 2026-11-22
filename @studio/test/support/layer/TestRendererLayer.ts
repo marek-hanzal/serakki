@@ -16,8 +16,8 @@ import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { Preferences } from "~/settings/service/Preferences";
 import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
 import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
-import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { createElectronNativeWindowModeFx } from "~/window-mode/fx/createElectronNativeWindowModeFx";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
 import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
 import { ApplicationUserData } from "~/data/service/ApplicationUserData";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
@@ -173,8 +173,8 @@ const rendererServicesLayerFn = (
 				)
 			: Layer.succeed(Preferences, props.preferences),
 		Layer.effect(
-			WindowModePreferences,
-			createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
+			NativeWindowMode,
+			createElectronNativeWindowModeFx(() => readTestRendererApiFn().window),
 		),
 		Layer.effect(
 			ProjectResourceUrls,

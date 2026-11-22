@@ -11,8 +11,8 @@ import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSche
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { retryLauncherStartupAtom } from "~/launcher/atom/retryLauncherStartupAtom";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
-import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { createElectronNativeWindowModeFx } from "~/window-mode/fx/createElectronNativeWindowModeFx";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import {
 	LauncherStartupHostLayer,
@@ -32,8 +32,8 @@ beforeAll(() =>
 			Layer.merge(
 				LauncherStartupHostLayer,
 				Layer.effect(
-					WindowModePreferences,
-					createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
+					NativeWindowMode,
+					createElectronNativeWindowModeFx(() => readTestRendererApiFn().window),
 				),
 			),
 		),
@@ -138,8 +138,8 @@ describe("LauncherStartupAtom", () => {
 		readPreferencesFn.mockResolvedValue({
 			...TestPlayerPreferences,
 			cheats: true,
+			windowMode: "bordered",
 		});
-		const readModeFn = vi.spyOn(readTestRendererApiFn().window, "readModeFn");
 
 		registry.mount(LauncherStartupAtom);
 		await vi.waitFor(() =>
@@ -157,6 +157,5 @@ describe("LauncherStartupAtom", () => {
 		expect(registry.get(CheatAvailabilityAtom)).toBe(false);
 		expect(registry.get(WindowModeAtom)).toBe("fullscreen");
 		expect(readPreferencesFn).toHaveBeenCalledTimes(4);
-		expect(readModeFn).toHaveBeenCalledTimes(2);
 	});
 });

@@ -19,7 +19,6 @@ import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundle
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
-import type { WindowPreferences } from "~electron/main/window/createFilesystemWindowPreferencesFx";
 import type { WindowModeControllerOwnership } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 
 let registered = false;
@@ -31,7 +30,6 @@ export namespace registerSerakkiElectronIpcFx {
 		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly windowModeControllerOwnership: WindowModeControllerOwnership;
-		readonly windowPreferences: WindowPreferences;
 		readonly diagnostics: StudioDiagnosticLog;
 		readonly userDataPaths: StudioUserDataPaths;
 	}
@@ -44,7 +42,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 		captureClientFn,
 		trustedRenderer,
 		windowModeControllerOwnership,
-		windowPreferences,
 		diagnostics,
 		userDataPaths,
 	}: registerSerakkiElectronIpcFx.Props) =>
@@ -136,9 +133,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						}),
 					),
 				);
-				ipcMain.handle(SerakkiElectronApi.channels.windowModeRead, (event) =>
-					runAuthorizedFn(event, windowPreferences.readModeFx),
-				);
 				ipcMain.handle(SerakkiElectronApi.channels.windowModeWrite, (event, candidate) =>
 					runAuthorizedFn(
 						event,
@@ -171,7 +165,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						SerakkiElectronApi.channels.diagnosticsOpenDirectory,
 						SerakkiElectronApi.channels.diagnosticsExport,
 						SerakkiElectronApi.channels.userDataOpenDirectory,
-						SerakkiElectronApi.channels.windowModeRead,
 						SerakkiElectronApi.channels.simulationPauseRead,
 						SerakkiElectronApi.channels.windowModeWrite,
 					]) {

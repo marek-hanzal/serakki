@@ -58,7 +58,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-export const prepareDefaultStartupFn = (nativeWindow = true) => {
+export const prepareDefaultStartupFn = () => {
 	const registry = AtomRegistry.make({
 		defaultIdleTTL: 400,
 		scheduleTask,
@@ -84,13 +84,6 @@ export const prepareDefaultStartupFn = (nativeWindow = true) => {
 			readFn: readPreferencesFn,
 			updateFn: updatePreferencesFn,
 		},
-		...(nativeWindow
-			? {
-					window: {
-						readModeFn: async () => "bordered",
-					},
-				}
-			: {}),
 		diagnostics: {
 			writeApplicationFn: writeLogFn,
 		},

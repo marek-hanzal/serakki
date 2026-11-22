@@ -12,7 +12,6 @@ import { readElectronHarness } from "./electron";
 import { registerSerakkiElectronIpcFx } from "~electron/main/registerSerakkiElectronIpcFx";
 import { createSerakkiUserDataPathsFn } from "~/data/fn/createSerakkiUserDataPathsFn";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
-import { createFilesystemWindowPreferencesFx } from "~electron/main/window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 
 export { invokeArguments } from "./invokeArguments";
@@ -74,19 +73,9 @@ export const createRegisteredIpcHarness = async () => {
 
 	await Effect.runPromise(
 		Effect.gen(function* () {
-			const windowPreferences = yield* createFilesystemWindowPreferencesFx({
-				root: userDataPaths.game.preferences,
-			});
 			const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
 			yield* windowModeControllerOwnership.attachControllerFx(electronHarness.browserWindow, {
-				requestModeFx: (mode) =>
-					windowPreferences
-						.writeModeFx(mode)
-						.pipe(
-							Effect.tap(() =>
-								Effect.sync(() => electronHarness.requestWindowMode(mode)),
-							),
-						),
+				requestModeFx: (mode) => Effect.sync(() => electronHarness.requestWindowMode(mode)),
 			});
 			return yield* registerSerakkiElectronIpcFx({
 				developerMode: false,
@@ -104,7 +93,6 @@ export const createRegisteredIpcHarness = async () => {
 				}),
 				trustedRenderer,
 				windowModeControllerOwnership,
-				windowPreferences,
 				diagnostics: {
 					writeFx: (record) => Effect.sync(() => writeDiagnostic(record)),
 					writeApplicationFx: (record) => Effect.sync(() => writeApplicationLog(record)),

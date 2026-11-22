@@ -17,7 +17,6 @@ export namespace SerakkiElectronApi {
 		diagnosticsExport: "serakki:diagnostics:export",
 		userDataOpenDirectory: "serakki:user-data:open-directory",
 		userDataHardReset: "serakki:user-data:hard-reset",
-		windowModeRead: "serakki:window:mode:read",
 		windowModeWrite: "serakki:window:mode:write",
 		windowModeChanged: "serakki:window:mode:changed",
 		windowVisible: "serakki:lifecycle:window-visible",
@@ -63,7 +62,6 @@ export namespace SerakkiElectronApi {
 			readonly openDirectoryFn: () => Promise<void>;
 		};
 		readonly window: {
-			readonly readModeFn: () => Promise<WindowModeSchema.Type>;
 			readonly writeModeFn: (mode: WindowModeSchema.Type) => Promise<void>;
 			readonly onModeChangedFn: (
 				listenerFn: (mode: WindowModeSchema.Type) => void,

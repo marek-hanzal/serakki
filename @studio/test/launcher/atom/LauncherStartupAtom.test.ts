@@ -38,13 +38,6 @@ afterAll(() => RendererRuntime.dispose());
 
 // The shared launcher runs on Studio's renderer services, which hold no Game player preferences.
 it("starts Studio's launcher and restores its stored sound mix", async () => {
-	vi.stubGlobal("window", {
-		serakkiStudio: {
-			window: {
-				readModeFn: async () => "default",
-			},
-		},
-	});
 	const registry = RendererAtomRegistry;
 	registry.set(LauncherStartupConfigAtom, {
 		heroUrl: "/hero.png",
@@ -64,6 +57,5 @@ it("starts Studio's launcher and restores its stored sound mix", async () => {
 		expect(registry.get(SoundSettingsAtom)).toEqual(sound);
 	} finally {
 		unmountFn();
-		vi.unstubAllGlobals();
 	}
 });

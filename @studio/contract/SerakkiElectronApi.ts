@@ -13,7 +13,6 @@ export namespace SerakkiElectronApi {
 		diagnosticsOpenDirectory: GameElectronApi.channels.diagnosticsOpenDirectory,
 		diagnosticsExport: GameElectronApi.channels.diagnosticsExport,
 		userDataOpenDirectory: GameElectronApi.channels.userDataOpenDirectory,
-		windowModeRead: GameElectronApi.channels.windowModeRead,
 		windowModeWrite: GameElectronApi.channels.windowModeWrite,
 		windowModeChanged: GameElectronApi.channels.windowModeChanged,
 		windowVisible: GameElectronApi.channels.windowVisible,

@@ -22,9 +22,9 @@ import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSave
 
 import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { Preferences } from "~/settings/service/Preferences";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
-import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
+import { createElectronNativeWindowModeFx } from "~/window-mode/fx/createElectronNativeWindowModeFx";
 
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
@@ -131,8 +131,8 @@ const PreferencesLayer = Layer.mergeAll(
 		Layer.provideMerge(Layer.effect(PlayerPreferences, createTestPreferencesFx())),
 	),
 	Layer.effect(
-		WindowModePreferences,
-		createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
+		NativeWindowMode,
+		createElectronNativeWindowModeFx(() => readTestRendererApiFn().window),
 	),
 );
 

@@ -79,10 +79,6 @@ it("authorizes Studio clipboard writes, waits for settlement and propagates reje
 					registerWindowFx: () => Effect.void,
 				},
 				windowModeControllerOwnership: yield* createWindowModeControllerOwnershipFx(),
-				windowPreferences: {
-					readModeFx: Effect.succeed("default"),
-					writeModeFx: () => Effect.void,
-				},
 				diagnostics: {
 					writeFx: () => Effect.void,
 					writeApplicationFx: () => Effect.void,

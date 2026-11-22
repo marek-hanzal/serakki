@@ -39,9 +39,6 @@ beforeEach(() => {
 		preferences: {
 			readFn: async () => TestPlayerPreferences,
 		},
-		window: {
-			readModeFn: async () => "bordered",
-		},
 	});
 });
 

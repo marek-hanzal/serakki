@@ -1,4 +1,4 @@
-// long-file: 412 lines; the core createPreferencesFx persistence scenarios; admission and cause cases live in sibling files.
+// long-file: 413 lines; the core createPreferencesFx persistence scenarios; admission and cause cases live in sibling files.
 import { expect, it } from "@effect/vitest";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { TestClock } from "effect/testing";
@@ -102,6 +102,7 @@ it.effect(
 					cursorSize: 64,
 					tutorialSeen: true,
 					lastPackageId: " exact/\u0000\ud800 ",
+					windowMode: "default",
 				},
 			]);
 			yield* preferences.updateFx({

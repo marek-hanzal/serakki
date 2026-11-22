@@ -1,4 +1,4 @@
-// long-file: 313 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
+// long-file: 308 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
 import { installProcessDiagnosticsFx } from "./diagnostics/installProcessDiagnosticsFx";
 import { registerWindowReplacementFx } from "./window/registerWindowReplacementFx";
 import { SerakkiWindowTitle } from "~/edition/constant/SerakkiWindowTitle";
@@ -36,7 +36,6 @@ import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
 import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
 import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
-import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* (
@@ -212,9 +211,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			}),
 		),
 	);
-	const windowPreferences = yield* createFilesystemWindowPreferencesFx({
-		root: userDataPaths.game.preferences,
-	});
 	const runBackendPromiseFn = yield* FiberSet.makeRuntimePromise<
 		FileSystem.FileSystem | Path.Path
 	>().pipe(Scope.provide(backendScope));
@@ -280,19 +276,18 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		captureClientFn: nativeClients.captureFn,
 		trustedRenderer,
 		windowModeControllerOwnership,
-		windowPreferences,
 		diagnostics,
 		userDataPaths,
 		saves,
 	});
-	const createWindowFx = windowPreferences.readModeFx.pipe(
-		Effect.flatMap((windowMode) =>
+	const createWindowFx = preferences.readFx.pipe(
+		Effect.flatMap(({ windowMode }) =>
 			createMainWindowFx({
 				title: SerakkiWindowTitle,
 				trustedRenderer,
 				windowMode,
 				windowModeControllerOwnership,
-				windowPreferences,
+				preferences,
 			}).pipe(Effect.tap((window) => platform.attachWindowFx(window))),
 		),
 	);

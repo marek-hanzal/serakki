@@ -4,7 +4,7 @@ import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchem
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
@@ -36,17 +36,14 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 		return Effect.fail(new Error("Launcher startup is not configured."));
 	}
 	return Effect.gen(function* () {
-		const windowModeFx = Effect.serviceOption(WindowModePreferences).pipe(
-			Effect.flatMap((preferences) =>
-				Option.isSome(preferences)
-					? preferences.value.readFx.pipe(Effect.tap(applyLauncherWindowModeHydrationFx))
-					: Effect.succeed(undefined),
-			),
-		);
-		const soundFx = Preferences.pipe(
-			Effect.flatMap((preferences) => preferences.readFx),
-			Effect.tap((preferences) => Atom.set(SoundSettingsAtom, preferences.sound)),
-		);
+		const preferencesFx = Effect.gen(function* () {
+			const preferences = yield* (yield* Preferences).readFx;
+			yield* Atom.set(SoundSettingsAtom, preferences.sound);
+			// Only a host with native window control projects the stored mode.
+			if (Option.isSome(yield* Effect.serviceOption(NativeWindowMode))) {
+				yield* applyLauncherWindowModeHydrationFx(preferences.windowMode);
+			}
+		});
 		const lifecycleReadyFx = RendererLifecycle.pipe(Effect.asVoid);
 		const { result } = yield* Effect.all(
 			{
@@ -55,8 +52,7 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 					suspendOnWaiting: true,
 				}),
 				lifecycle: lifecycleReadyFx,
-				sound: soundFx,
-				windowMode: windowModeFx,
+				preferences: preferencesFx,
 			},
 			{
 				concurrency: "unbounded",

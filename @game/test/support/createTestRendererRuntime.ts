@@ -21,8 +21,8 @@ import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwn
 import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { Preferences } from "~/settings/service/Preferences";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
+import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
+import { createElectronNativeWindowModeFx } from "~/window-mode/fx/createElectronNativeWindowModeFx";
 
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
@@ -48,7 +48,7 @@ export interface TestRendererRuntimeProps {
 	readonly directoryCatalog?: GameDirectoryCatalog;
 	readonly rendererLifecycle?: RendererLifecycle;
 	readonly preferences?: PlayerPreferences;
-	readonly windowModePreferences?: WindowModePreferences;
+	readonly nativeWindowMode?: NativeWindowMode;
 
 	/** Null deliberately omits a capability; undefined retains the native test default. */
 
@@ -88,8 +88,8 @@ export const createTestRendererRuntime = ({
 	directoryCatalog,
 	rendererLifecycle,
 	preferences = Effect.runSync(createTestPreferencesFx()),
-	windowModePreferences = Effect.runSync(
-		createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
+	nativeWindowMode = Effect.runSync(
+		createElectronNativeWindowModeFx(() => readTestRendererApiFn().window),
 	),
 }: TestRendererRuntimeProps) => {
 	const atomRegistry = AtomRegistry.make({
@@ -129,7 +129,7 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(PlayerPreferences, preferences),
 			// The same client serves Game's player preferences and their shared core.
 			Layer.succeed(Preferences, preferences),
-			Layer.succeed(WindowModePreferences, windowModePreferences),
+			Layer.succeed(NativeWindowMode, nativeWindowMode),
 			Layer.effect(
 				GameEngineResourceFx,
 				createGameEngineResourceServiceFx({
