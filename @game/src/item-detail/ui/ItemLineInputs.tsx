@@ -190,7 +190,7 @@ export const ItemLineInputs = ({
 									title: translateItemFn(item.uid, "title", item.title),
 									artwork: (
 										<ItemDetailArtwork
-											itemUid={itemUid}
+											materialUid={item.artwork.materialUid}
 											className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-22"
 										/>
 									),

@@ -2,12 +2,12 @@ import { Exit } from "effect";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { isMatching, match } from "ts-pattern";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
-import type { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
+import type { createAtmospherePreviewFx } from "~studio/tile-rendering/fx/createAtmospherePreviewFx";
 import type { useMaterialCatalogPreviewController } from "~studio/material-authoring/ui/useMaterialCatalogPreviewController";
 import { usePreviewMaterial } from "~studio/material-authoring/ui/usePreviewMaterial";
-import { MaterialThumbnailLighting } from "~/tile-rendering/constant/MaterialThumbnailLighting";
 
 export namespace useMaterialThumbnailController {
 	export interface Props {
@@ -19,6 +19,53 @@ export namespace useMaterialThumbnailController {
 		readonly phase: "loading" | "ready" | "failed";
 	}
 }
+
+/** Fixed noon environment and upper-left test light for static Material captures. */
+const MaterialThumbnailLighting = {
+	lighting: {
+		shadowCapacity: 1,
+		phases: [
+			{
+				uid: 1,
+				title: "All day",
+				timeOfDayMs: 0,
+				blend: {
+					durationMs: 0,
+				},
+				frame: {
+					maxBrightness: 1,
+					bloom: 0,
+					saturation: 1,
+					board: {
+						color: "#FFFFFF",
+						intensity: 0.12,
+					},
+					items: {
+						color: "#FFFFFF",
+						intensity: 0.12,
+					},
+				},
+			},
+		],
+	},
+	time: 12 * GameClock.HourMs,
+	lights: [
+		{
+			ownerId: "material-preview-light",
+			x: 1.5 - Math.SQRT1_2 * 0.75,
+			y: 1.5 - Math.SQRT1_2 * 0.75,
+			color: 0xffffff,
+			intensity: 3,
+			radius: 5,
+			falloff: "physical",
+			saturation: 1,
+			itemTint: {
+				color: 0xffffff,
+				intensity: 1,
+			},
+		},
+	],
+} as const satisfies Omit<createAtmospherePreviewFx.Frame, "items">;
 
 /** A card can publish only pixels from its current definition, URLs and renderer lifetime. */
 export const useMaterialThumbnailController = ({

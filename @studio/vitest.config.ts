@@ -51,6 +51,7 @@ export default defineConfig({
 			"effect",
 			"@effect/atom-react",
 			"@tanstack/react-router",
+			"three",
 			"vitest",
 		],
 	},

@@ -13,15 +13,14 @@ Scene internals live under `game-scene`, `tile-rendering`, `tile-presentation`, 
 | Pinned publication time and Board environment | [readGameSceneFrameFn](../../@game/src/game-scene/fn/readGameSceneFrameFn.ts), [BoardLighting](../../@game/src/game-scene/service/BoardLighting.ts) |
 | External directing and read-only lookup | [CameraEvent](../../@game/src/game-scene/constant/CameraEvent.ts), [LocateEvent](../../@game/src/game-scene/constant/LocateEvent.ts) |
 | Space navigation/reset readiness | [createBoardTransitionPresenterFx](../../@game/src/game-scene/fx/createBoardTransitionPresenterFx.ts) |
-| Studio and catalog previews on the same render owners | [createAtmospherePreviewFx](../../@game/src/tile-rendering/fx/createAtmospherePreviewFx.ts), [MaterialThumbnailLighting](../../@game/src/tile-rendering/constant/MaterialThumbnailLighting.ts) |
 
 ## Changing this island
 
-Likely affected: Game Shell mount/teardown, Game View/Worker publication values, Tile Presentation media hydration, Tile Rendering visuals and animation channels, Tile Interaction gestures, Studio previews that borrow the render owners, and focused `test/game-scene` or `test/tile-*` behavior.
+Likely affected: Game Shell mount/teardown, Game View/Worker publication values, Tile Presentation media hydration, Tile Rendering visuals and animation channels, Tile Interaction gestures, Studio previews that borrow the render owners ([createAtmospherePreviewFx](../../@studio/src/tile-rendering/fx/createAtmospherePreviewFx.ts)), and focused `test/game-scene` or `test/tile-*` behavior.
 
 Not affected: Engine Tick, production outcomes, project persistence, Studio authoring and Electron IPC. DTO changes follow the [Game Worker](game-worker.md) contract; an Engine owner changes only if canonical command semantics change.
 
-Upgrading Three.js WebGPU (pinned; public node-material and render-pipeline APIs only, no renderer patch or backend fallback): exercise in real Electron a Board close/reopen, sibling canvases, cold map retirement, drag capture, native mask blending and output composition.
+Upgrading Three.js WebGPU (pinned; public node-material and render-pipeline APIs only, no renderer patch or backend fallback; `three` moves together in `@game`, `@studio` and `@web`, `@types/three` in `@game` and `@studio`): exercise in real Electron a Board close/reopen, sibling canvases, cold map retirement, drag capture, native mask blending and output composition.
 
 ## Cross-owner invariants
 

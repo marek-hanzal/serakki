@@ -1,4 +1,4 @@
-// long-file: 578 lines; one static Atmosphere preview runtime: application, textures, actors, lighting, background and item framing share one Scope, publication semaphore and cursor time.
+// long-file: 572 lines; one static Atmosphere preview runtime: application, textures, actors, lighting, background and item framing share one Scope, publication semaphore and cursor time.
 import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
@@ -179,14 +179,11 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 	reportFailureFn,
 	layout: composition = "board",
 	zoom = 1,
-	transparent = false,
 }: {
 	readonly host: HTMLElement;
 	readonly reportFailureFn: (cause: unknown) => void;
 	readonly layout?: "board" | "item";
 	readonly zoom?: number;
-	/** Thumbnail copies keep only material pixels, without ground or contact shadows. */
-	readonly transparent?: boolean;
 }) {
 	const scope = yield* Scope.make();
 	let closed = false;
@@ -232,7 +229,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		const root = new Group();
 		const artwork = new Group();
 		const ground = new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial());
-		ground.visible = false;
 		root.add(ground, artwork);
 		application.stage.add(root);
 		yield* Effect.addFinalizer(() =>
@@ -258,7 +254,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			surface: layout,
 			geometry,
 		});
-		ground.visible = !transparent;
 		const store = yield* Effect.acquireRelease(
 			createMainActorStoreFx(),
 			(owner) => owner.closeFx,
@@ -301,7 +296,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				readLayoutFn: () => layout,
 				readGeometryFn: () => geometry,
 				readColorFn: () => lighting.readFn().boardOcclusionColor,
-				enabled: !transparent && composition === "board",
+				enabled: composition === "board",
 			}),
 			(owner) => owner.closeFx,
 		);
@@ -311,7 +306,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				readLayoutFn: () => layout,
 				application,
 				textures,
-				enabled: !transparent,
 				readSamplesFn: lighting.readBackgroundFn,
 			}),
 			(owner) => owner.closeFx,

@@ -5,7 +5,7 @@ import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLig
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
+import { createAtmospherePreviewFx } from "~studio/tile-rendering/fx/createAtmospherePreviewFx";
 import { readTileActorVisualFx } from "~studio/tile-presentation/fx/readTileActorVisualFx";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";

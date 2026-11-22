@@ -35,6 +35,7 @@ export default defineConfig({
 			"@tanstack/react-start",
 			"@tanstack/router-core",
 			"zod",
+			"three",
 		],
 	},
 	worker: {

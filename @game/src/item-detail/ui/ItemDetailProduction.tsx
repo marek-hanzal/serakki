@@ -41,8 +41,7 @@ export const ItemDetailProduction = ({
 				}}
 			>
 				<ItemDetailArtwork
-					itemUid={detail.itemUid}
-					material={detail.artworkMaterial}
+					materialUid={detail.materialUid}
 					className="size-10"
 				/>
 				<span className="min-w-0 truncate text-xl font-semibold text-foreground">

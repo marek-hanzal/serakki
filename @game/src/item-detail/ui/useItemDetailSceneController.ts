@@ -1,5 +1,4 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { Effect } from "effect";
 import { useCallback } from "react";
 import { isMatching } from "ts-pattern";
 
@@ -10,8 +9,6 @@ import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
-import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
-import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useItemDetailSceneController {
@@ -20,7 +17,8 @@ export namespace useItemDetailSceneController {
 	}
 	export interface Detail extends Pick<ItemSchema.Type, "description" | "ui"> {
 		readonly projection: GameViewSchema.Detail;
-		readonly artworkMaterial: ArtworkMaterial;
+		/** Projected Material face of the live Item. */
+		readonly materialUid: IdSchema.Type;
 		readonly counters: readonly (GameViewSchema.Detail["counters"][number] & {
 			readonly title: string;
 		})[];
@@ -95,13 +93,7 @@ export const useItemDetailSceneController = ({
 		stale: projection.target.kind === "removed",
 		detail: {
 			projection,
-			artworkMaterial: Effect.runSync(
-				resolveArtworkMaterialFx({
-					materialUid: projection.materialUid,
-					config: game.config,
-					getResourceUrlFn: game.getResourceUrlFn,
-				}),
-			),
+			materialUid: projection.materialUid,
 			itemUid: item.uid,
 			ui: item.ui,
 			title: item.title,

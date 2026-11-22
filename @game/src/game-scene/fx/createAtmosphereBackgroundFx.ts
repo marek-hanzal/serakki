@@ -1,4 +1,4 @@
-// long-file: 678 lines; one background owner: the offscreen appearance bake and the palette, UV poses and captures that use its targets share the optical padding contract, render targets and appearance scopes.
+// long-file: 672 lines; one background owner: the offscreen appearance bake and the palette, UV poses and captures that use its targets share the optical padding contract, render targets and appearance scopes.
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { Effect, Exit, Fiber, Scope } from "effect";
 import { match, P } from "ts-pattern";
@@ -306,20 +306,18 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 	textures,
 	readSamplesFn,
 	readLayoutFn,
-	enabled = true,
 }: {
 	readonly application: SceneApplication;
 	readonly textures: Pick<TextureStore, "acquireMaterialFn">;
 	readonly readLayoutFn: () => SurfaceLayout;
 	readonly readSamplesFn: () => readonly AtmosphereBackgroundSample[];
-	readonly enabled?: boolean;
 }) {
 	const scope = yield* Scope.make();
 	const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
 	let closed = false,
 		generation = 0;
 	let latest = new Set<AtmosphereBackgroundSchema.Type>();
-	if (enabled) application.backgroundScene.background = new Color(0);
+	application.backgroundScene.background = new Color(0);
 	const palette = new Map<
 		AtmosphereBackgroundSchema.Type,
 		{
@@ -354,7 +352,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 			(target) => Effect.sync(() => target.dispose()),
 		);
 	const prepareFn = () => {
-		if (closed || !enabled) return;
+		if (closed) return;
 		const camera = readBackgroundCameraFn({
 			x: application.view.x,
 			y: application.view.y,
@@ -403,7 +401,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 	};
 	const captureFx = (samples: readonly AtmosphereBackgroundSample[]) =>
 		Effect.gen(function* () {
-			if (closed || !enabled) return [];
+			if (closed) return [];
 			const result: AtmosphereBackgroundSample[] = [];
 			for (const [background, entry] of palette) {
 				const poses = readBackgroundPosesFn(samples, background);
@@ -492,10 +490,6 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 			prepareFx: (definitions, resolveMaterialFx, publishFx = undefined) =>
 				Effect.gen(function* () {
 					if (closed) return;
-					if (!enabled) {
-						yield* publishFx?.(Effect.void) ?? Effect.void;
-						return;
-					}
 					// A preview admits its own frame. Standalone preparations take only the latest request.
 					const ownGeneration = publishFx === undefined ? ++generation : undefined;
 					const appearances = new Set(

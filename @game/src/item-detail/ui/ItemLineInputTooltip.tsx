@@ -39,7 +39,7 @@ const GroupInputMembers = ({ groupUid }: { readonly groupUid: IdSchema.Type }) =
 						className="flex min-w-0 items-center gap-2"
 					>
 						<ItemDetailArtwork
-							itemUid={item.uid}
+							materialUid={item.artwork.materialUid}
 							className="size-10 shrink-0"
 						/>
 						<span className="min-w-0 text-xs leading-5 text-foreground">

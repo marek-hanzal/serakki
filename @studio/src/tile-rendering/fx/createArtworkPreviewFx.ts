@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { PointLight } from "~/lighting/type/PointLight";
-import { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
+import { createAtmospherePreviewFx } from "~studio/tile-rendering/fx/createAtmospherePreviewFx";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
 import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";

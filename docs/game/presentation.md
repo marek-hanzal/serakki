@@ -54,6 +54,7 @@ Player-facing presentation and application behavior of the installed Game and St
 - Both interfaces use the available modal size; the description scrolls internally while title and controls stay outside.
 - Counters show committed values and effective bounds. Material thumbnails project current Board availability and offer no storage, delivery or withdrawal action. No interface adds an Item-removal control.
 - A gone Item keeps its artwork and facts but shows no input panel, progress, Lines or action button.
+- Item artwork is the Material's flat Artwork image, never a lit render ([Item Artwork](authoring.md#item-artwork)).
 
 ### Action interface
 

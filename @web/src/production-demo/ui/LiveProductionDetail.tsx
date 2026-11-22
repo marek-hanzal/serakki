@@ -9,7 +9,6 @@ import { siteContent } from "~web/site-home/constant/siteContent";
 import { useMemo } from "react";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
-import { ItemDetailArtworkProvider } from "~/item-detail/ui/ItemDetailArtworkProvider";
 
 /** Mounts the exact production section used by Item Detail, with the same engine commands. */
 const ProductionLines = ({
@@ -72,12 +71,10 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 	else if (session !== undefined && target !== undefined)
 		content = (
 			<GameEngineProvider game={session.game}>
-				<ItemDetailArtworkProvider>
-					<ProductionLines
-						target={target}
-						canSubmitFn={canSubmitFn}
-					/>
-				</ItemDetailArtworkProvider>
+				<ProductionLines
+					target={target}
+					canSubmitFn={canSubmitFn}
+				/>
 			</GameEngineProvider>
 		);
 	return (
