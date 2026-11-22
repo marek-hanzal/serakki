@@ -15,29 +15,36 @@ import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistor
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
-import { useStudioVisualEditController } from "~studio/resource-authoring/ui/useStudioVisualEditController";
+import { useStudioResourceEditController } from "~studio/resource-authoring/ui/useStudioResourceEditController";
 import { Status } from "~/primitive/ui/Status";
 import { StudioVisualTitle } from "~studio/resource-authoring/ui/StudioVisualTitle";
 import { StudioVisualDropZone } from "~studio/resource-authoring/ui/StudioVisualDropZone";
 import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
+import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
+import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 
-export const StudioVisualEdit = ({
-	filter,
-	query,
-	resourceUid,
-	type,
-}: useStudioVisualEditController.Props) => {
+export namespace StudioVisualEdit {
+	export interface Props extends useStudioResourceEditController.Props<"artwork" | "image"> {
+		/** Catalogue search the back links keep. */
+		readonly filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
+		readonly query: string;
+	}
+}
+
+export const StudioVisualEdit = ({ filter, query, resourceUid, type }: StudioVisualEdit.Props) => {
 	const artwork = type === "artwork";
+	const { projectId } = useStudioProject();
+	const currentUrl = useResourceUrl(resourceUid);
 	const replacementCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioResourceFiles)),
 	);
-	const controller = useStudioVisualEditController({
-		filter,
-		query,
+	const controller = useStudioResourceEditController({
 		resourceUid,
 		type,
 	});
-	if (!controller.resourceFound && !controller.retainDraft)
+	if (controller.missing && !controller.retainDraft)
 		return (
 			<StudioSectionPage
 				header={
@@ -45,7 +52,7 @@ export const StudioVisualEdit = ({
 						leading={
 							<StudioHistoryBackButton
 								params={{
-									projectId: controller.projectId,
+									projectId,
 								}}
 								search={{
 									filter,
@@ -106,7 +113,7 @@ export const StudioVisualEdit = ({
 							: "/studio/$projectId/images/$resourceUid/detail/overview"
 					}
 					params={{
-						projectId: controller.projectId,
+						projectId,
 						resourceUid,
 					}}
 					search={{
@@ -116,7 +123,7 @@ export const StudioVisualEdit = ({
 				/>
 			}
 		>
-			<div
+			<section
 				className="grid w-full min-w-0 gap-6"
 				data-ui="StudioVisualEdit"
 				ref={controller.formRef}
@@ -142,9 +149,9 @@ export const StudioVisualEdit = ({
 					}
 				>
 					{replacementCapability === undefined ? (
-						controller.currentUrl !== undefined && (
+						currentUrl !== undefined && (
 							<MediaImage
-								src={controller.currentUrl}
+								src={currentUrl}
 								className="max-h-64 object-contain"
 								alt=""
 							/>
@@ -152,13 +159,13 @@ export const StudioVisualEdit = ({
 					) : (
 						<StudioVisualDropZone
 							dataUi={artwork ? "StudioArtworkImageDropZone" : "StudioImageDropZone"}
-							currentUrl={controller.currentUrl}
-							file={controller.file}
-							onFileFn={controller.setFileFn}
+							currentUrl={currentUrl}
+							file={controller.replacement.file}
+							onFileFn={controller.replacement.setFileFn}
 						/>
 					)}
 				</StudioValueField>
-			</div>
+			</section>
 		</StudioFormSectionPage>
 	);
 };

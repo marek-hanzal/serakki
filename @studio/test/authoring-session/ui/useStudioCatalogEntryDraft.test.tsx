@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// long-file: 339 lines; one catalogue-draft harness (mocked project, form navigation and writes) shared by its save-rebase and own-deletion scenarios.
+// long-file: 334 lines; one catalogue-draft harness (mocked project, form navigation and writes) shared by its save-rebase and own-deletion scenarios.
 import { createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { act } from "react";
@@ -275,17 +275,12 @@ it("keeps its own deletion pending, not missing, until the list navigation settl
 				project.config.materials.find(({ uid }) => uid === original.uid),
 			replaceConfigFn: (project, replacement) => ({
 				...serializeGameConfigFn(project.config),
-				materials: project.config.materials.flatMap((entry) =>
-					entry.uid !== original.uid
-						? [
-								entry,
-							]
-						: replacement === undefined
-							? []
-							: [
-									replacement,
-								],
-				),
+				materials:
+					replacement === undefined
+						? project.config.materials.filter(({ uid }) => uid !== original.uid)
+						: project.config.materials.map((entry) =>
+								entry.uid === original.uid ? replacement : entry,
+							),
 			}),
 			listLocation,
 			detailLocation,

@@ -1,4 +1,4 @@
-// long-file: 527 lines; one real Studio router and runtime harness for the resource catalog, SFX, playlist and Board suites that mount it.
+// long-file: 462 lines; one real Studio router and runtime harness (bridge stubs, route tree, Shell mount and file-selection event) shared by the catalogue shortcut, catalogue control, import, delete, SFX and Board suites that mount it.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -29,8 +29,7 @@ import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/release
 import { Route as ArtworkRoute } from "~studio/@routes/_app/studio/$projectId/artwork";
 import { Route as ImagesRoute } from "~studio/@routes/_app/studio/$projectId/images";
 import { Route as AudioTypeRoute } from "~studio/@routes/_app/studio/$projectId/audio/$audioType";
-import { StudioArtworkManagerRoute } from "~studio/artwork-authoring/ui/StudioArtworkManagerRoute";
-import { StudioImageManagerRoute } from "~studio/image-authoring/ui/StudioImageManagerRoute";
+import { StudioVisualManagerRoute } from "~studio/resource-authoring/ui/StudioVisualManagerRoute";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
@@ -77,10 +76,7 @@ export const createFixtureFn = async ({
 	filterLoaderFn,
 	importGateFn,
 	deleteViewFn,
-	editViewFn,
 	boardViewFn,
-	playlistViewFn,
-	playlistListLoaderFn,
 }: {
 	readonly family: "artwork" | "images" | "music" | "sfx";
 	readonly initialPath?: string;
@@ -88,10 +84,7 @@ export const createFixtureFn = async ({
 	readonly filterLoaderFn?: (view?: string) => Promise<void> | undefined;
 	readonly importGateFn?: () => Promise<void>;
 	readonly deleteViewFn?: () => ReactNode;
-	readonly editViewFn?: () => ReactNode;
 	readonly boardViewFn?: () => ReactNode;
-	readonly playlistViewFn?: () => ReactNode;
-	readonly playlistListLoaderFn?: () => Promise<void>;
 }) => {
 	const project = {
 		projectId: "visual-a",
@@ -265,7 +258,13 @@ export const createFixtureFn = async ({
 	const artworkIndex = createRoute({
 		getParentRoute: () => artwork,
 		path: "/",
-		component: StudioArtworkManagerRoute,
+		component: () => (
+			<StudioVisualManagerRoute
+				type="artwork"
+				projectId={studio.useParams().projectId}
+				search={artwork.useSearch()}
+			/>
+		),
 		loaderDeps: ({ search }) => ({
 			filter: search.filter,
 		}),
@@ -274,7 +273,13 @@ export const createFixtureFn = async ({
 	const imagesIndex = createRoute({
 		getParentRoute: () => images,
 		path: "/",
-		component: StudioImageManagerRoute,
+		component: () => (
+			<StudioVisualManagerRoute
+				type="image"
+				projectId={studio.useParams().projectId}
+				search={images.useSearch()}
+			/>
+		),
 		loaderDeps: ({ search }) => ({
 			filter: search.filter,
 		}),
@@ -315,56 +320,10 @@ export const createFixtureFn = async ({
 		},
 		component: () => deleteViewFn?.(),
 	});
-	const editing = createRoute({
-		getParentRoute: () => (family === "artwork" ? artwork : images),
-		path: "$resourceUid/edit",
-		params: {
-			parse: ({ resourceUid, ...rest }) => ({
-				...rest,
-				resourceUid: IdKeySchema.parse(resourceUid),
-			}),
-			stringify: ({ resourceUid, ...rest }) => ({
-				...rest,
-				resourceUid: String(resourceUid),
-			}),
-		},
-		component: () => editViewFn?.(),
-	});
-	const playlists = createRoute({
-		getParentRoute: () => studio,
-		path: "playlists",
-	});
-	const playlist = createRoute({
-		getParentRoute: () => playlists,
-		path: "$playlistUid",
-		params: {
-			parse: ({ playlistUid }) => ({
-				playlistUid: IdKeySchema.parse(playlistUid),
-			}),
-			stringify: ({ playlistUid }) => ({
-				playlistUid: String(playlistUid),
-			}),
-		},
-	});
-	const playlistDetail = createRoute({
-		getParentRoute: () => playlist,
-		path: "detail",
-		component: () => playlistViewFn?.(),
-	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			rootRouteApp.addChildren([
 				studio.addChildren([
-					playlists.addChildren([
-						createRoute({
-							getParentRoute: () => playlists,
-							path: "/",
-							loader: () => playlistListLoaderFn?.(),
-						}),
-						playlist.addChildren([
-							playlistDetail,
-						]),
-					]),
 					createRoute({
 						getParentRoute: () => studio,
 						path: "board",
@@ -380,11 +339,6 @@ export const createFixtureFn = async ({
 					]),
 					artwork.addChildren([
 						artworkIndex,
-						...(family === "artwork" && editViewFn
-							? [
-									editing,
-								]
-							: []),
 						...(family === "artwork"
 							? [
 									deletion,
@@ -393,11 +347,6 @@ export const createFixtureFn = async ({
 					]),
 					images.addChildren([
 						imagesIndex,
-						...(family === "images" && editViewFn
-							? [
-									editing,
-								]
-							: []),
 						...(family === "images"
 							? [
 									deletion,

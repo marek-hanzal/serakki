@@ -30,7 +30,7 @@ import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/ato
 import { StudioProjectReplacementBoundary } from "~studio/authoring-session/ui/StudioProjectReplacementBoundary";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
-import { StudioArtworkDeleteSection } from "~studio/artwork-authoring/ui/StudioArtworkDeleteSection";
+import { StudioVisualDeleteSection } from "~studio/resource-authoring/ui/StudioVisualDeleteSection";
 import { StudioArtworkDetail } from "~studio/artwork-authoring/ui/StudioArtworkDetail";
 import { StudioArtworkSectionHelp } from "~studio/artwork-authoring/ui/StudioArtworkSectionHelp";
 import { DeleteSection } from "~studio/item-authoring/ui/DeleteSection";
@@ -171,10 +171,9 @@ it.each([
 				resourceUid={Uids.unused}
 				help={StudioArtworkSectionHelp.delete}
 			>
-				<StudioArtworkDeleteSection
-					filter="unused"
-					query=""
+				<StudioVisualDeleteSection
 					resourceUid={Uids.unused}
+					type="artwork"
 				/>
 			</StudioArtworkDetail>
 		) : (

@@ -1,4 +1,4 @@
-// long-file: 262 lines; one playlist Edit surface: draft actions and shortcuts, view tabs, track selection and general fields bind one playlist controller inside one audio library.
+// long-file: 269 lines; one playlist Edit surface: draft actions and shortcuts, view tabs, track selection and general fields bind one playlist controller inside one audio library whose Back returns a saved playlist to its View.
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Save, Star, StarOff, Undo2 } from "lucide-react";
@@ -141,7 +141,14 @@ export const StudioPlaylistForm = createClientOnlyFn(
 						resources={resources}
 						importEnabled={false}
 						emptyDescription="Import songs in Tracks, then return here to select them."
-						backTo="/studio/$projectId/playlists"
+						backTo={
+							controller.isNew
+								? "/studio/$projectId/playlists"
+								: {
+										to: "/studio/$projectId/playlists/$playlistUid/detail",
+										playlistUid: controller.playlistUid,
+									}
+						}
 						extraError={controller.error}
 						notice={controller.missing ? <StudioDraftUnavailableNotice /> : undefined}
 						help={<StudioPageHelp {...PlaylistHelp} />}

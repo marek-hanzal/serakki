@@ -1,18 +1,21 @@
 import { StudioDeleteDialog } from "~studio/authoring-shell/ui/StudioDeleteDialog";
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 import type { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { DangerButton } from "~/primitive/ui/DangerButton";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
-import { useStudioArtworkDeleteController } from "~studio/artwork-authoring/ui/useStudioArtworkDeleteController";
 import { StudioResourceUsageRow } from "~studio/resource-authoring/ui/StudioResourceUsageRow";
+import { useStudioResourceDeleteController } from "~studio/resource-authoring/ui/useStudioResourceDeleteController";
 
-const StudioArtworkDeleteBlockerLink = ({
+const StudioVisualDeleteBlocker = ({
 	blocker,
+	label,
 	project,
 }: {
 	readonly blocker: readGameResourceUsagesFn.Usage;
+	readonly label: "Artwork" | "Image";
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
 	if (blocker.owner === "item") {
@@ -20,7 +23,7 @@ const StudioArtworkDeleteBlockerLink = ({
 		if (owner !== undefined)
 			return (
 				<StudioResourceUsageRow
-					dataUi="StudioArtworkDeleteBlocker"
+					dataUi={`Studio${label}DeleteBlocker`}
 					leading={
 						<StudioItemThumbnail
 							materialUid={owner.artwork.materialUid}
@@ -28,54 +31,54 @@ const StudioArtworkDeleteBlockerLink = ({
 						/>
 					}
 					project={project}
-					title={`${blocker.ownerLabel || blocker.ownerId} · Artwork`}
+					title={`${blocker.ownerLabel || blocker.ownerId} · ${label}`}
 					usage={blocker}
 				/>
 			);
 	}
 	return (
 		<StudioResourceUsageRow
-			dataUi="StudioArtworkDeleteBlocker"
+			dataUi={`Studio${label}DeleteBlocker`}
 			project={project}
-			title={blocker.path[0] === "materials" ? undefined : "Project · Artwork"}
+			title={blocker.path[0] === "materials" ? undefined : `Project · ${label}`}
 			usage={blocker}
 		/>
 	);
 };
 
-interface StudioArtworkDeleteSectionProps extends useStudioArtworkDeleteController.Props {}
-
-/** Explains artwork-delete eligibility and exposes the guarded destructive action. */
-export const StudioArtworkDeleteSection = ({
-	filter,
-	query,
+/** Explains Artwork or Image delete eligibility and exposes the guarded destructive action. */
+export const StudioVisualDeleteSection = ({
 	resourceUid,
-}: StudioArtworkDeleteSectionProps) => {
-	const controller = useStudioArtworkDeleteController({
-		filter,
-		query,
+	type,
+}: useStudioResourceDeleteController.Props & {
+	readonly type: "artwork" | "image";
+}) => {
+	const project = useStudioProject();
+	const controller = useStudioResourceDeleteController({
 		resourceUid,
+		type,
 	});
-	const blocked = controller.blockers.length > 0;
+	const label = type === "artwork" ? "Artwork" : "Image";
+	const blocked = controller.usages.length > 0;
 	const title =
-		controller.project.resources.find((resource) => resource.uid === resourceUid)?.title ??
+		project.resources.find((resource) => resource.uid === resourceUid)?.title ??
 		String(resourceUid);
 	return (
 		<>
 			<StudioDeleteSection
-				entity="artwork"
-				dataUi="StudioArtworkDeleteSection"
-				stateDataUi="StudioArtworkDeleteState"
-				blockersDataUi="StudioArtworkDeleteBlockers"
-				blockedCount={controller.blockers.length}
+				entity={type}
+				dataUi={`Studio${label}DeleteSection`}
+				stateDataUi={`Studio${label}DeleteState`}
+				blockersDataUi={`Studio${label}DeleteBlockers`}
+				blockedCount={controller.usages.length}
 				description={
-					blocked ? undefined : "Nothing in the saved project uses this artwork."
+					blocked ? undefined : `Nothing in the saved project uses this ${type}.`
 				}
 				action={
 					blocked ? undefined : (
 						<DangerButton
-							data-action="delete artwork"
-							data-ui="StudioArtworkDeleteOpen"
+							data-action={`delete ${type}`}
+							data-ui={`Studio${label}DeleteOpen`}
 							onClick={controller.openFn}
 						>
 							Delete
@@ -84,26 +87,27 @@ export const StudioArtworkDeleteSection = ({
 				}
 			>
 				{blocked
-					? controller.blockers.map((blocker) => (
-							<StudioArtworkDeleteBlockerLink
+					? controller.usages.map((blocker) => (
+							<StudioVisualDeleteBlocker
 								blocker={blocker}
 								key={blocker.path.join(".")}
-								project={controller.project}
+								label={label}
+								project={project}
 							/>
 						))
 					: undefined}
 			</StudioDeleteSection>
 			{controller.confirming ? (
 				<StudioDeleteDialog
-					actionName="artwork"
-					confirmDataUi="StudioArtworkDeleteConfirm"
-					dataUi="StudioArtworkDeleteDialog"
+					actionName={type}
+					confirmDataUi={`Studio${label}DeleteConfirm`}
+					dataUi={`Studio${label}DeleteDialog`}
 					error={controller.error}
 					name={title}
 					onCancelFn={controller.cancelFn}
 					onConfirmFn={() => void controller.confirmFn()}
 					pending={controller.deleting}
-					title="Delete artwork?"
+					title={`Delete ${type}?`}
 				/>
 			) : null}
 		</>

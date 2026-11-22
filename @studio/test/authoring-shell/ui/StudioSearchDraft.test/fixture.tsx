@@ -55,8 +55,9 @@ vi.mock("~studio/authoring-shell/ui/useStudioShellNavigation", () => ({
 	}),
 }));
 
-import { StudioImageManagerRoute } from "~studio/image-authoring/ui/StudioImageManagerRoute";
-import { StudioArtworkManagerRoute } from "~studio/artwork-authoring/ui/StudioArtworkManagerRoute";
+import { Route as ArtworkRoute } from "~studio/@routes/_app/studio/$projectId/artwork";
+import { Route as ImagesRoute } from "~studio/@routes/_app/studio/$projectId/images";
+import { StudioVisualManagerRoute } from "~studio/resource-authoring/ui/StudioVisualManagerRoute";
 import { ListRoute } from "~studio/item-authoring/ui/ListRoute";
 
 const cleanups: Array<() => Promise<void>> = [];
@@ -85,20 +86,12 @@ export const createFixtureFn = async (
 	const images = createRoute({
 		getParentRoute: () => projectRoute,
 		path: "images",
-		validateSearch: (
-			search,
-		): {
-			query: string;
-			filter: string;
-		} => ({
-			query: typeof search.query === "string" ? search.query : "",
-			filter: typeof search.filter === "string" ? search.filter : "all",
-		}),
+		validateSearch: ImagesRoute.options.validateSearch,
 	});
 	const artwork = createRoute({
 		getParentRoute: () => projectRoute,
 		path: "artwork",
-		validateSearch: images.options.validateSearch,
+		validateSearch: ArtworkRoute.options.validateSearch,
 	});
 	const items = createRoute({
 		getParentRoute: () => projectRoute,
@@ -115,12 +108,24 @@ export const createFixtureFn = async (
 	const imageIndex = createRoute({
 		getParentRoute: () => images,
 		path: "/",
-		component: StudioImageManagerRoute,
+		component: () => (
+			<StudioVisualManagerRoute
+				type="image"
+				projectId={projectRoute.useParams().projectId}
+				search={images.useSearch()}
+			/>
+		),
 	});
 	const artworkIndex = createRoute({
 		getParentRoute: () => artwork,
 		path: "/",
-		component: StudioArtworkManagerRoute,
+		component: () => (
+			<StudioVisualManagerRoute
+				type="artwork"
+				projectId={projectRoute.useParams().projectId}
+				search={artwork.useSearch()}
+			/>
+		),
 	});
 	const history = createMemoryHistory({
 		initialEntries: [

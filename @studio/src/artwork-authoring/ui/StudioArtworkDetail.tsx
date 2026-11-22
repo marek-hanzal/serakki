@@ -3,7 +3,6 @@ import { PackagePlus } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useStudioArtworkByUid } from "~studio/artwork-authoring/ui/useStudioArtworkByUid";
 import { CreateItemLink } from "~studio/item-authoring/ui/CreateItemLink";
 import { StudioVisualDetail } from "~studio/resource-authoring/ui/StudioVisualDetail";
 import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
@@ -20,7 +19,9 @@ export const StudioArtworkDetail = ({
 	sectionTitle,
 }: PropsWithChildren<Omit<StudioVisualDetail.Props, "type" | "extraActions">>) => {
 	const project = useStudioProject();
-	const resource = useStudioArtworkByUid(resourceUid);
+	const resource = project.resources.find(
+		(entry) => entry.uid === resourceUid && entry.type === "artwork",
+	);
 	const extraActions =
 		resource === undefined ? undefined : (
 			<Tooltip

@@ -3,7 +3,7 @@ import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitl
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { FileQuestion } from "lucide-react";
 
-import { useStudioResourceMetadataEditController } from "~studio/resource-authoring/ui/useStudioResourceMetadataEditController";
+import { useStudioResourceEditController } from "~studio/resource-authoring/ui/useStudioResourceEditController";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
@@ -22,8 +22,8 @@ export const StudioAudioResourceEdit = ({
 	readonly type: "music" | "sfx";
 }) => {
 	const project = useStudioProject();
-	const controller = useStudioResourceMetadataEditController({
-		resource,
+	const controller = useStudioResourceEditController({
+		resourceUid: resource.uid,
 		type,
 	});
 	if (controller.missing && !controller.retainDraft)
@@ -33,9 +33,7 @@ export const StudioAudioResourceEdit = ({
 					<StudioSectionNavigation
 						leading={
 							<StudioHistoryBackButton
-								to={
-									"/studio/$projectId/audio/$audioType"
-								}
+								to={"/studio/$projectId/audio/$audioType"}
 								params={{
 									projectId: project.projectId,
 									audioType: type,
@@ -74,9 +72,7 @@ export const StudioAudioResourceEdit = ({
 			}
 			leading={
 				<StudioHistoryBackButton
-					to={
-						"/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
-					}
+					to={"/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"}
 					params={{
 						projectId: project.projectId,
 						audioType: type,
@@ -89,6 +85,7 @@ export const StudioAudioResourceEdit = ({
 			<section
 				data-ui="StudioAudioResourceEdit"
 				className="grid w-full min-w-0 gap-6"
+				ref={controller.formRef}
 			>
 				<FormSectionDivider title={type === "music" ? "Edit track" : "Edit SFX"} />
 				{controller.missing ? <StudioDraftUnavailableNotice /> : null}

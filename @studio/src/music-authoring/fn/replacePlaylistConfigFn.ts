@@ -23,8 +23,8 @@ export const replacePlaylistConfigFn = ({
 	);
 	const freshUid = config.music?.defaultPlaylistUid;
 	const releasedUid = freshUid === playlistUid ? undefined : freshUid;
-	const defaultPlaylistUid =
-		replacement === undefined ? freshUid : replacement.isDefault ? playlistUid : releasedUid;
+	const savedUid = replacement?.isDefault ? playlistUid : releasedUid;
+	const defaultPlaylistUid = replacement === undefined ? freshUid : savedUid;
 	return {
 		...config,
 		music: {

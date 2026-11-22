@@ -1,4 +1,4 @@
-// long-file: 301 lines; one shared Music/SFX library page: search, preview volume, import controls, help and library content bind one manager controller.
+// long-file: 326 lines; one shared Music/SFX library page: its back target, search, preview volume, import controls, help and library content bind one manager controller.
 import type { z } from "zod";
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
@@ -44,7 +44,14 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 	readonly emptyDescription?: ReactNode;
 	readonly notice?: ReactNode;
 	readonly help?: ReactNode;
-	readonly backTo?: "/studio/$projectId/items/list" | "/studio/$projectId/playlists";
+	/** A saved Playlist's Edit goes back to its View; libraries go back to their list. */
+	readonly backTo?:
+		| "/studio/$projectId/items/list"
+		| "/studio/$projectId/playlists"
+		| {
+				readonly to: "/studio/$projectId/playlists/$playlistUid/detail";
+				readonly playlistUid: number;
+		  };
 	readonly selection?: StudioAudioResourceList.Selection;
 }
 
@@ -225,12 +232,30 @@ export const StudioAudioResourceManager = ({
 			contentMode="viewport"
 			header={
 				<header className="flex min-w-0 items-center gap-2">
-					<StudioHistoryBackButton
-						params={{
-							projectId: project.projectId,
-						}}
-						to={backTo}
-					/>
+					{match(backTo)
+						.with(P.string, (to) => (
+							<StudioHistoryBackButton
+								params={{
+									projectId: project.projectId,
+								}}
+								to={to}
+							/>
+						))
+						.with(
+							{
+								to: "/studio/$projectId/playlists/$playlistUid/detail",
+							},
+							({ to, playlistUid }) => (
+								<StudioHistoryBackButton
+									params={{
+										projectId: project.projectId,
+										playlistUid,
+									}}
+									to={to}
+								/>
+							),
+						)
+						.exhaustive()}
 					{headerTitle === undefined ? null : (
 						<div className="min-w-0 max-w-[25%]">{headerTitle}</div>
 					)}

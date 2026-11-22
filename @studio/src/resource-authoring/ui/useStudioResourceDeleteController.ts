@@ -1,30 +1,31 @@
 import { use, useCallback, useMemo } from "react";
 import { RegistryContext, useAtomRef } from "@effect/atom-react";
-import { type ParsedLocation, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
 import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
+import { readStudioResourceListTargetFn } from "~studio/resource-authoring/fn/readStudioResourceListTargetFn";
 import { deleteStudioResourceFx } from "~studio/resource-authoring/fx/deleteStudioResourceFx";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 export namespace useStudioResourceDeleteController {
 	export interface Props {
-		readonly project: ProjectPayloadSchema.Type;
 		readonly resourceUid: IdSchema.Type;
 		readonly type: Exclude<ResourceTypeSchema.Type, "material">;
-		readonly canDelete: boolean;
-		readonly buildReturnTargetFn: () => ParsedLocation;
 	}
 	export interface Output {
+		/** Saved project uses of the resource UID, including wrongly typed references. */
+		readonly usages: ReadonlyArray<readGameResourceUsagesFn.Usage>;
 		readonly confirming: boolean;
 		readonly deleting: boolean;
 		readonly error: unknown;
@@ -72,17 +73,29 @@ const readDeleteRouteFn = (
 	}
 };
 
-/** Confirms one resource deletion; accepted persistence survives its detail's retired continuation. */
+/**
+ * Confirms one resource deletion; accepted persistence survives its detail's retired continuation.
+ * Any use blocks an Artwork or Image deletion, while an Audio deletion also removes its assignments.
+ */
 export const useStudioResourceDeleteController = ({
-	project,
 	resourceUid,
 	type,
-	canDelete,
-	buildReturnTargetFn,
 }: useStudioResourceDeleteController.Props): useStudioResourceDeleteController.Output => {
+	const project = useStudioProject();
 	const registry = use(RegistryContext);
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
+	const usages = useMemo(
+		() =>
+			readGameResourceUsagesFn(project.config).filter(
+				(usage) => usage.resourceUid === resourceUid,
+			),
+		[
+			project.config,
+			resourceUid,
+		],
+	);
+	const canDelete = type === "music" || type === "sfx" || usages.length === 0;
 	const owner = useMemo(
 		() => ({
 			state: AtomRef.make<{
@@ -98,7 +111,6 @@ export const useStudioResourceDeleteController = ({
 			resourceUid,
 			type,
 			canDelete,
-			buildReturnTargetFn,
 			router,
 			navigation.enabled,
 		],
@@ -175,8 +187,12 @@ export const useStudioResourceDeleteController = ({
 					resourceUid,
 					onDeletedFn: async () => {
 						if (!isCurrentFn()) return;
-						const target = buildReturnTargetFn();
-						await returnFn(target, true);
+						await returnFn(
+							router.buildLocation(
+								readStudioResourceListTargetFn(type, project.projectId),
+							),
+							true,
+						);
 					},
 				}).pipe(Effect.asVoid),
 			);
@@ -202,7 +218,8 @@ export const useStudioResourceDeleteController = ({
 	}, [
 		canDelete,
 		state,
-		buildReturnTargetFn,
+		router,
+		type,
 		project,
 		resourceUid,
 		owner,
@@ -210,6 +227,7 @@ export const useStudioResourceDeleteController = ({
 		returnFn,
 	]);
 	return {
+		usages,
 		confirming: state.confirming,
 		deleting: state.result.waiting,
 		error: RendererRuntime.runSync(readSettledAsyncResultErrorFx(state.result)),

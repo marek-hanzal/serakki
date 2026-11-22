@@ -5,9 +5,7 @@ import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRo
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
-import { useStudioAudioResourceDeleteController } from "~studio/audio-authoring/ui/useStudioAudioResourceDeleteController";
-import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
+import { useStudioResourceDeleteController } from "~studio/resource-authoring/ui/useStudioResourceDeleteController";
 
 import { SfxEventPresentation } from "~studio/sfx-authoring/constant/SfxEventPresentation";
 import { DangerButton } from "~/primitive/ui/DangerButton";
@@ -19,17 +17,13 @@ export const StudioAudioResourceDelete = ({
 	readonly resource: z.infer<typeof ResourceProjectionSchema>;
 	readonly type: "music" | "sfx";
 }) => {
-	const project = useStudioProject();
-	const usages = readGameResourceUsagesFn(project.config).filter(
-		(usage) => usage.resourceUid === resource.uid,
-	);
-	const assigned = usages.length > 0;
-	const controller = useStudioAudioResourceDeleteController({
+	const controller = useStudioResourceDeleteController({
 		resourceUid: resource.uid,
 		type,
 	});
+	const assigned = controller.usages.length > 0;
 	const usageRows = assigned
-		? usages.map((usage) => (
+		? controller.usages.map((usage) => (
 				<StudioReferenceRow
 					key={usage.path.join(".")}
 					title={usage.ownerLabel}
@@ -46,7 +40,7 @@ export const StudioAudioResourceDelete = ({
 				entity={type === "music" ? "track" : "sound effect"}
 				dataUi="StudioAudioResourceDelete"
 				stateDataUi="StudioAudioDeleteState"
-				blockedCount={usages.length}
+				blockedCount={controller.usages.length}
 				title={assigned ? "This audio is still in use" : undefined}
 				description={
 					assigned

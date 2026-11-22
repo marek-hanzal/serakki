@@ -3,10 +3,7 @@ import { useParams } from "@tanstack/react-router";
 import { act } from "react";
 import { vi } from "vitest";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import type { useStudioResourceDeleteController } from "~studio/resource-authoring/ui/useStudioResourceDeleteController";
-import { useStudioArtworkDeleteController } from "~studio/artwork-authoring/ui/useStudioArtworkDeleteController";
-import { useStudioImageDeleteController } from "~studio/image-authoring/ui/useStudioImageDeleteController";
-import { useStudioAudioResourceDeleteController } from "~studio/audio-authoring/ui/useStudioAudioResourceDeleteController";
+import { useStudioResourceDeleteController } from "~studio/resource-authoring/ui/useStudioResourceDeleteController";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
@@ -24,33 +21,10 @@ const useResourceUid = () => {
 	if (!resourceUid) throw Error("Missing resource UID.");
 	return resourceUid;
 };
-const Artwork = () => {
-	current = useStudioArtworkDeleteController({
+const View = ({ type }: { readonly type: Exclude<ResourceTypeSchema.Type, "material"> }) => {
+	current = useStudioResourceDeleteController({
 		resourceUid: useResourceUid(),
-		filter: "unused",
-		query: "needle",
-	});
-	return null;
-};
-const Image = () => {
-	current = useStudioImageDeleteController({
-		resourceUid: useResourceUid(),
-		filter: "unused",
-		query: "needle",
-	});
-	return null;
-};
-const Music = () => {
-	current = useStudioAudioResourceDeleteController({
-		resourceUid: useResourceUid(),
-		type: "music",
-	});
-	return null;
-};
-const Sfx = () => {
-	current = useStudioAudioResourceDeleteController({
-		resourceUid: useResourceUid(),
-		type: "sfx",
+		type,
 	});
 	return null;
 };
@@ -71,16 +45,13 @@ export const mountFn = async (
 	type: Exclude<ResourceTypeSchema.Type, "material"> = "image",
 	projectLoaderFn?: (projectId: string) => Promise<void> | undefined,
 ) => {
-	const View = {
-		artwork: Artwork,
-		image: Image,
-		music: Music,
-		sfx: Sfx,
-	}[type];
+	/** Visual delete visits carry the catalogue search their deletion returns to. */
+	const hrefFn = (path: string) =>
+		type === "artwork" || type === "image" ? `${path}?filter=unused&query=needle` : path;
 	const f = await createFixtureFn({
 		family: type === "image" ? "images" : type,
-		initialPath: pathFn(type),
-		deleteViewFn: () => <View />,
+		initialPath: hrefFn(pathFn(type)),
+		deleteViewFn: () => <View type={type} />,
 		projectLoaderFn,
 	});
 	await act(async () => {
@@ -154,6 +125,7 @@ export const mountFn = async (
 	});
 	return {
 		...f,
+		navigateFn: (path: string) => f.navigateFn(hrefFn(path)),
 		deleteResourcesFn,
 		closeFn: async () => {
 			await f.closeFn();

@@ -168,7 +168,8 @@ export const StudioPlaylistDetail = ({
 						playlistUid={playlistUid}
 						playlist={playlist}
 					/>
-				) : playlist.tracks.length === 0 ? (
+				) : null}
+				{section === "overview" && playlist.tracks.length === 0 ? (
 					<Status
 						dataUi="StudioPlaylistEmpty"
 						icon={ListMusic}
@@ -177,7 +178,7 @@ export const StudioPlaylistDetail = ({
 						description="An empty playlist plays silence."
 						variant="flat"
 					/>
-				) : undefined}
+				) : null}
 			</StudioAudioResourceManager>
 		</div>
 	);

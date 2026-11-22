@@ -2,20 +2,15 @@ import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/_app/studio/$projectId/images/$resourceUid/detail/delete")(
 	{},
 ).lazy(async () => {
-	const { StudioImageDeleteSection } = await import(
-		"~studio/image-authoring/ui/StudioImageDeleteSection"
+	const { StudioVisualDeleteSection } = await import(
+		"~studio/resource-authoring/ui/StudioVisualDeleteSection"
 	);
 	return createLazyRoute("/_app/studio/$projectId/images/$resourceUid/detail/delete")({
-		component: () => {
-			const { resourceUid } = Route.useParams();
-			const search = Route.useSearch();
-			return (
-				<StudioImageDeleteSection
-					filter={search.filter ?? "all"}
-					query={search.query ?? ""}
-					resourceUid={resourceUid}
-				/>
-			);
-		},
+		component: () => (
+			<StudioVisualDeleteSection
+				resourceUid={Route.useParams().resourceUid}
+				type="image"
+			/>
+		),
 	});
 });
