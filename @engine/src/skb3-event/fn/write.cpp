@@ -1,11 +1,11 @@
 #include "skb3-event/fn/write.hpp"
 
 #include "protocol/skb3_writer.hpp"
-#include "protocol/world_writer.hpp"
 #include "record/schema/record.hpp"
 #include "record/service/records.hpp"
 #include "skb3-counter/fn/write.hpp"
 #include "skb3-event/schema/tag.hpp"
+#include "skb3-item-state/fn/write.hpp"
 
 #include <cstdint>
 #include <stdexcept>
@@ -107,7 +107,7 @@ void write(neon::Skb3Writer &writer, const serakki::record::Record &record, cons
                 serakki::skb3::counter::write(writer, entry.state);
             } else if constexpr (std::is_same_v<RecordType, RemoveRecord>) {
                 writer.u8(static_cast<std::uint8_t>(Tag::item_removed));
-                neon::write_item_state(writer, records.capture(entry.capture));
+                serakki::skb3::item::state::write(writer, records.capture(entry.capture));
             } else if constexpr (std::is_same_v<RecordType, SpawnRecord>) {
                 writer.u8(static_cast<std::uint8_t>(Tag::item_spawned));
                 writer.varint(entry.item);

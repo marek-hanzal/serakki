@@ -9,6 +9,13 @@
 #include <optional>
 #include <vector>
 
+/*
+ * Callers construct and destroy ItemState by value. This header supplies
+ * the complete element types for its Counter and Interval vectors.
+ */
+// IWYU pragma: no_forward_declare serakki::item::state::ItemCounterState
+// IWYU pragma: no_forward_declare serakki::item::state::ItemIntervalState
+
 namespace serakki::item::state {
 
 /**

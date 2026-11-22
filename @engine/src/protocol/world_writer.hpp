@@ -10,14 +10,9 @@ namespace serakki::runtime {
 class Runtime;
 }
 
-namespace serakki::item::state {
-struct ItemState;
-}
-
 namespace neon {
 class Skb3Writer;
 
-void write_item_state(Skb3Writer &writer, const serakki::item::state::ItemState &item);
 void write_live_item(Skb3Writer &w, const serakki::runtime::Runtime &world, serakki::slot::Slot item_slot, bool include_hold = true);
 void write_job(Skb3Writer &w, const serakki::runtime::Runtime &world, serakki::slot::Slot job_slot);
 void write_job(

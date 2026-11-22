@@ -1,4 +1,4 @@
-// long-file: 459 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 460 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -14,6 +14,7 @@
 #include "runtime/fn/restore.hpp"
 #include "skb3-event/fn/write.hpp"
 #include "skb3-failure/fn/write.hpp"
+#include "skb3-item-state/fn/write.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -423,7 +424,7 @@ void Session::write_command_reply(Skb3Writer &w) const {
                 } else if constexpr (std::is_same_v<T, Slot>) {
                     write_live_item(w, runtime_, e, true);
                 } else if constexpr (std::is_same_v<T, TerminalResult>) {
-                    write_item_state(w, records_.capture(e.capture));
+                    serakki::skb3::item::state::write(w, records_.capture(e.capture));
                 } else if constexpr (std::is_same_v<T, JobSnapshot>) {
                     write_job(w, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
                 } else if constexpr (std::is_same_v<T, std::optional<HoldResult>>) {
@@ -441,12 +442,12 @@ void Session::write_command_reply(Skb3Writer &w) const {
                     write_drop_result(w, e);
                 } else if constexpr (std::is_same_v<T, ReceiveResult>) {
                     write_interaction_body(w, e.interaction);
-                    write_item_state(w, records_.capture(e.source_before));
-                    write_item_state(w, records_.capture(e.target_before));
+                    serakki::skb3::item::state::write(w, records_.capture(e.source_before));
+                    serakki::skb3::item::state::write(w, records_.capture(e.target_before));
                     w.bool_val(e.source_after.has_value());
-                    if (e.source_after) write_item_state(w, records_.capture(*e.source_after));
+                    if (e.source_after) serakki::skb3::item::state::write(w, records_.capture(*e.source_after));
                     w.bool_val(e.target_after.has_value());
-                    if (e.target_after) write_item_state(w, records_.capture(*e.target_after));
+                    if (e.target_after) serakki::skb3::item::state::write(w, records_.capture(*e.target_after));
                 } else if constexpr (std::is_same_v<T, skb3::ActivationResult>) {
                     w.u8(static_cast<std::uint8_t>(e));
                 }
