@@ -28,6 +28,7 @@
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <variant>
 #include <vector>
 
 using namespace neon;
@@ -224,8 +225,22 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     finish_job();
     retry.commit();
     const Slot new_job = world.create_job(owner, recipe);
-    NEON_CHECK(new_job == job && world.job(new_job).id != job_id && world.find_job(job_id) == kNoSlot);
+    const Identity new_job_id = world.job(new_job).id;
+    NEON_CHECK(new_job == job && new_job_id != job_id && world.find_job(job_id) == kNoSlot);
     NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
+
+    ReceiptArena receipts;
+    serakki::random::RandomService random({1, 2, 3, 4});
+    World::Savepoint reuse(world);
+    simulation.advance(world, receipts, random, due_step - 1);
+    NEON_CHECK(world.job_remaining_ms(new_job) == kStepMs);
+    receipts.clear();
+    simulation.advance(world, receipts, random, 1);
+    NEON_CHECK(receipts.size() > 0);
+    const auto *completion = std::get_if<WorkReceipt>(&receipts.at(0));
+    NEON_CHECK(completion && completion->kind == WorkEventKind::completed && completion->job == new_job_id);
+    NEON_CHECK(world.find_job(new_job_id) == kNoSlot && world.item_job_slot(owner) == kNoSlot);
+    reuse.commit();
 }
 
 void test_world_indexes(const Config &cfg) {

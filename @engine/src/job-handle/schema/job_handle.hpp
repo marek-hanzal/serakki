@@ -9,8 +9,9 @@ namespace serakki::job::handle {
 /**
  * Reference to one run of a Production line within its owning World.
  * Simulation captures the ready Jobs before executing their outcomes.
- * An outcome can retire another Job, so completion resolves the captured
- * identity again and checks that its live slot matches the captured slot.
+ * An earlier completion can retire a later Job. The captured slot remains
+ * addressable during the Tick. Completion checks that it holds a live Job
+ * with the captured identity before reading the owner or applying outcomes.
  */
 struct JobHandle {
     /**

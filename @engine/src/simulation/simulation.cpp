@@ -40,10 +40,11 @@ using serakki::slot::Slot;
 using serakki::random::RandomService;
 
 void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomService &random, JobHandle handle) {
-    const Slot live = world.find_job(handle.id);
-    if (live == kNoSlot || live != handle.slot) return;
-    const auto jr = world.job(live);
-    if (world.job_remaining_ms(live) != 0)
+    const Slot job_slot = handle.slot;
+    const auto &current_job = world.job(job_slot);
+    if (!current_job.alive || current_job.id != handle.id) return;
+    const auto jr = current_job;
+    if (world.job_remaining_ms(job_slot) != 0)
         throw std::logic_error("Completion cohort contains non-ready Job.");
     const Slot owner = jr.owner_slot;
     if (world.item_hold(owner) != 0) return;
@@ -54,7 +55,7 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
     const std::uint32_t out_prog = cfg_.recipe(jr.recipe_idx).outcome;
     const auto &prog = cfg_.outcome(out_prog);
     if (prog.fast_direct_counters) {
-        world.erase_job(live);
+        world.erase_job(job_slot);
         receipts.append(
             WorkReceipt{WorkEventKind::completed, orig.space, jr.id, jr.owner_id, def_uid, jr.recipe_uid}
         );
@@ -82,7 +83,7 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
 
         World::Savepoint sp(world);
         const std::uint32_t prefix = receipts.reserve();
-        world.erase_job(live);
+        world.erase_job(job_slot);
         auto st = executor_.apply(world, receipts, job_plan_, random);
         if (!st) {
             receipts.truncate(rmark);
