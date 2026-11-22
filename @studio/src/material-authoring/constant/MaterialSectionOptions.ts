@@ -37,7 +37,7 @@ export const MaterialSectionOptions = [
 	{
 		label: "Emissive",
 		value: "emissive",
-		shortcut: "e",
+		shortcut: "i",
 	},
 	{
 		label: "Glow",

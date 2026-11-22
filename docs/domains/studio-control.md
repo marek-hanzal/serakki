@@ -18,6 +18,7 @@ Owners live in `@studio/src/studio-control/ui`: `StudioFormLayout` (page forms),
 
 ## Editor surface rules
 
+- Every saved catalogue entry opens on a read-only View with an Edit action (E) to its separate Edit route; Save and Discard return to the View, and deletion is reached from the View. A new entry starts in Edit and its first Save opens the View. An entry whose page is directly an editable form is a violation.
 - Field explanations and examples live in the inline information affordance (ⓘ); page-wide guidance lives in the page help (?). Explanatory copy placed directly in a form, including Rules, is a violation. Ordinary input labels and the short descriptions in selector options stay visible.
 - Reuse the established Studio controls, layout and interaction patterns, including grid controls, Floating UI popups and selects. Standard selector choices have an icon and a short description.
 - Nested values, schemas and sub-objects open in the next column under their owning field: `StudioFormDetailPanel` for a directly bound detail, `StudioCollectionPanel` for collection entries. A nested object such as Atmosphere Fog gets its own detail pane; inline expansion in the parent form is a violation. Reusable inner forms keep their standalone composition outside the column workspace.

@@ -1,405 +1,175 @@
-// long-file: 407 lines; one playlist draft: track and default-playlist intent, conflict-checked save or delete and route-owned unsaved registration share one draft session.
-import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
-import { Cause } from "effect";
-import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import { isMatching, match } from "ts-pattern";
-import { useStudioDraftWrite } from "~studio/authoring-session/ui/useStudioDraftWrite";
-import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
-import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
-import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
-import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
+import { useCallback, useMemo } from "react";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { MusicPlaylistSchema } from "~/game-config/schema/MusicPlaylistSchema";
-import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
-import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
-import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
-import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
+import type { MusicPlaylistSchema } from "~/game-config/schema/MusicPlaylistSchema";
+import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { replacePlaylistConfigFn } from "~studio/music-authoring/fn/replacePlaylistConfigFn";
+import { PlaylistDraftSchema } from "~studio/music-authoring/schema/PlaylistDraftSchema";
+import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 
 export namespace useStudioPlaylistFormController {
-	export interface Draft extends z.infer<typeof MusicPlaylistSchema> {
-		readonly isDefault: boolean;
-	}
 	export interface Props {
 		readonly newUid?: number;
 		readonly playlistUid?: number;
 		readonly playlist?: z.infer<typeof MusicPlaylistSchema>;
+		/** The View's Delete section binds the saved playlist on its View route. */
+		readonly deleting?: boolean;
 	}
-	export interface Output {
-		readonly value: Draft;
-		readonly setValueFn: Dispatch<SetStateAction<useStudioPlaylistFormController.Draft>>;
+	export interface Output extends useStudioCatalogEntryDraft.State {
 		readonly playlistUid: number;
-		readonly isNew: boolean;
-		readonly dirty: boolean;
-		readonly pending: boolean;
-		readonly missing: boolean;
-		readonly canSave: boolean;
-		readonly error?: unknown;
-		readonly confirmation?: useStudioDraftSession.Confirmation;
-		readonly saveFn: () => Promise<boolean>;
-		readonly deleteFn: () => Promise<boolean>;
-		readonly discardFn: () => void;
+		readonly value: PlaylistDraftSchema.Type;
+		readonly titleError?: string;
+		readonly setTitleFn: (title: string) => void;
+		readonly setDefaultFn: (isDefault: boolean) => void;
+		readonly toggleTrackFn: (resourceUid: number) => void;
 	}
 }
 
-/** Pins one playlist draft and its default assignment while preserving peer publications. */
+/** Playlist fields and their exact Music record binding compose the shared routed draft lifetime. */
 export const useStudioPlaylistFormController = ({
 	playlistUid,
 	newUid,
 	playlist,
+	deleting = false,
 }: useStudioPlaylistFormController.Props): useStudioPlaylistFormController.Output => {
 	const project = useStudioProject();
 	const router = useRouter();
-	const initial = useStudioCatalogEntryIdentity({
+	const identity = useStudioCatalogEntryIdentity({
 		uid: playlistUid,
 		newUid,
-		seedFn: () =>
-			playlist ?? {
-				title: "",
-				tracks: [],
-			},
+		seedFn: (uid): PlaylistDraftSchema.Type => ({
+			uid,
+			title: "",
+			tracks: [],
+			isDefault: false,
+		}),
 	});
-	const { canActFn, navigateFn } = useStudioFormNavigation({
-		projectId: project.projectId,
-		identity: `playlist:${initial.uid}:${initial.isNew}`,
-	});
-	const returnToListFn = useCallback(
-		() =>
-			navigateFn(
-				router.buildLocation({
-					to: "/studio/$projectId/playlists",
-					params: {
-						projectId: project.projectId,
-					},
-				}),
-				true,
-			),
+	const readDefinitionFn = useCallback(
+		(current: ProjectPayloadSchema.Type): PlaylistDraftSchema.Type | undefined => {
+			const music = current.config.music;
+			const definition = music?.playlists[identity.uid];
+			return definition === undefined
+				? undefined
+				: {
+						...definition,
+						uid: identity.uid,
+						isDefault: music?.defaultPlaylistUid === identity.uid,
+					};
+		},
 		[
-			navigateFn,
-			router,
-			project.projectId,
+			identity.uid,
 		],
 	);
-	const canonical = Object.entries(project.config.music?.playlists ?? {}).find(
-		([uid]) => Number(uid) === initial.uid,
-	)?.[1];
-	const source = useMemo(
+	const replaceConfigFn = useCallback(
+		(current: ProjectPayloadSchema.Type, replacement: PlaylistDraftSchema.Type | undefined) =>
+			replacePlaylistConfigFn({
+				config: serializeGameConfigFn(current.config),
+				playlistUid: identity.uid,
+				replacement,
+			}),
+		[
+			identity.uid,
+		],
+	);
+	const fallback = useMemo(
+		() =>
+			playlist === undefined
+				? identity.seed
+				: {
+						...playlist,
+						uid: identity.uid,
+						isDefault: false,
+					},
+		[
+			playlist,
+			identity,
+		],
+	);
+	const locations = useMemo(
 		() => ({
-			...(canonical ?? playlist ?? initial.seed),
-			isDefault: project.config.music?.defaultPlaylistUid === initial.uid,
+			list: router.buildLocation({
+				to: "/studio/$projectId/playlists",
+				params: {
+					projectId: project.projectId,
+				},
+			}),
+			detail: router.buildLocation({
+				to: "/studio/$projectId/playlists/$playlistUid/detail",
+				params: {
+					projectId: project.projectId,
+					playlistUid: identity.uid,
+				},
+			}),
 		}),
 		[
-			canonical,
-			playlist,
-			initial.seed,
-			initial.uid,
-			project.config.music?.defaultPlaylistUid,
-		],
-	);
-	const [draft, setDraftFn] = useState<{
-		readonly source: useStudioPlaylistFormController.Draft;
-		readonly value: useStudioPlaylistFormController.Draft;
-	}>();
-	const [error, setErrorFn] = useState<unknown>();
-	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
-	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<{
-		readonly kind: "save" | "delete";
-		readonly value: useStudioPlaylistFormController.Draft;
-	}>();
-	const pending = active !== null;
-	const value = draft?.value ?? active?.value ?? source;
-	const valid = MusicPlaylistSchema.safeParse({
-		title: value.title,
-		tracks: value.tracks,
-	}).success;
-	const dirty = draft !== undefined;
-	const missing = !initial.isNew && canonical === undefined;
-	const session = useStudioDraftSession({
-		identity: JSON.stringify([
+			router,
 			project.projectId,
-			"playlist",
-			initial.uid,
-		]),
-		token: project.revision,
-		dirty,
-		pending,
-		missing,
-	});
-	const isCurrentFn = session.captureFn();
-	const runWriteFn = useStudioDraftWrite({
+			identity.uid,
+		],
+	);
+	const definitionRoute = deleting
+		? "/studio/$projectId/playlists/$playlistUid/detail"
+		: "/studio/$projectId/playlists/$playlistUid/form";
+	const draft = useStudioCatalogEntryDraft({
 		commandName: "playlist",
-		isCurrentFn,
-	});
-	const setValueFn = useCallback<Dispatch<SetStateAction<useStudioPlaylistFormController.Draft>>>(
-		(next) => {
-			if (!canActFn() || readActiveFn() !== null) return;
-			setErrorFn(undefined);
-			setDraftFn((current) => {
-				const baseline = current?.source ?? source;
-				const value = typeof next === "function" ? next(current?.value ?? source) : next;
-				return equalProjectValueFn(value, baseline)
-					? undefined
-					: {
-							source: baseline,
-							value,
-						};
-			});
-		},
-		[
-			canActFn,
-			readActiveFn,
-			source,
-		],
-	);
-	const discardDraftFn = useCallback(() => {
-		session.resetFn();
-		setDraftFn(undefined);
-		setErrorFn(undefined);
-	}, [
-		session.resetFn,
-	]);
-	const runCommandFn = useCallback(
-		async (kind: "save" | "delete", canAdmitFn?: () => boolean) => {
-			if (!isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn())) return false;
-			const parsed = match(kind)
-				.with("save", () =>
-					MusicPlaylistSchema.safeParse({
-						title: value.title,
-						tracks: value.tracks,
-					}),
-				)
-				.otherwise(() => undefined);
-			if (
-				isMatching(
-					{
-						success: false,
-					},
-					parsed,
-				)
-			) {
-				setErrorFn(parsed.error.issues[0]?.message);
-				return false;
-			}
-			const replacement = match(parsed)
-				.with(
-					{
-						success: true,
-					},
-					({ data }) => data,
-				)
-				.otherwise(() => undefined);
-			const action = {
-				kind,
-				value,
-			};
-			if (!claimFn(action)) return false;
-			setErrorFn(undefined);
-
-			try {
-				const attempt = await session.saveWithConfirmationFn({
-					canAdmitFn,
-					source: {
-						token: project.revision,
-						value: project,
-					},
-					readSourceFn: async () => {
-						const fresh = await runWriteFn(
-							readStudioProjectSourceFx(project.projectId),
-						);
-						if (
-							!initial.isNew &&
-							!Object.hasOwn(fresh.config.music?.playlists ?? {}, initial.uid)
-						)
-							throw new ProjectOperationError({
-								reason: "invalid-config",
-								message:
-									"This playlist was deleted while you were editing. Your draft has not been saved.",
-							});
-						return {
-							token: fresh.revision,
-							value: fresh,
-						};
-					},
-					writeFn: ({ token, value: fresh }) => {
-						const playlists = fresh.config.music?.playlists ?? {};
-						const exists = Object.hasOwn(playlists, initial.uid);
-						if (!initial.isNew && !exists)
-							throw new ProjectOperationError({
-								reason: "invalid-config",
-								message:
-									"This playlist was deleted while you were editing. Your draft has not been saved.",
-							});
-						if (initial.isNew && exists)
-							throw new ProjectOperationError({
-								reason: "invalid-config",
-								message: "A playlist with this identity already exists.",
-							});
-						const next = {
-							...playlists,
-						};
-						if (replacement === undefined) delete next[initial.uid];
-						else next[initial.uid] = replacement;
-						const defaultChanged =
-							kind === "save" &&
-							value.isDefault !== (draft?.source.isDefault ?? source.isDefault);
-						const defaultPlaylistUid = match({
-							changed: defaultChanged,
-							selected: value.isDefault,
-							currentUid: fresh.config.music?.defaultPlaylistUid,
-						})
-							.with(
-								{
-									changed: true,
-									selected: true,
-								},
-								() => initial.uid,
-							)
-							.with(
-								{
-									changed: true,
-									selected: false,
-									currentUid: initial.uid,
-								},
-								() => undefined,
-							)
-							.otherwise(({ currentUid }) => currentUid);
-						return runWriteFn(
-							saveProjectConfigFx({
-								projectId: project.projectId,
-								expectedRevision: token,
-								config: {
-									...serializeGameConfigFn(fresh.config),
-									music: {
-										...(defaultPlaylistUid === undefined
-											? {}
-											: {
-													defaultPlaylistUid,
-												}),
-										playlists: next,
-									},
-								},
-							}),
-						);
-					},
-				});
-				if (!attempt.saved || !isCurrentFn()) return false;
-				session.settleFn(session.expectedTokenRef.current);
-				setDraftFn(undefined);
-				if (kind === "delete") await returnToListFn();
-				return true;
-			} catch (cause) {
-				if (
-					cause instanceof ProjectOperationError ||
-					cause instanceof ProjectRepositoryError
-				) {
-					if (isCurrentFn()) setErrorFn(cause);
-				} else if (isCurrentFn()) {
-					setFailureFn(Cause.isCause(cause) ? cause : Cause.die(cause));
-				}
-				return false;
-			} finally {
-				releaseFn(action);
-			}
-		},
-		[
-			isCurrentFn,
-			runWriteFn,
-			value,
-			draft?.source,
-			source.isDefault,
-			claimFn,
-			releaseFn,
-			session.saveWithConfirmationFn,
-			session.settleFn,
-			session.expectedTokenRef,
-			project,
-			initial,
-			returnToListFn,
-		],
-	);
-	const saveDraftFn = useCallback(
-		() => runCommandFn("save"),
-		[
-			runCommandFn,
-		],
-	);
-	const saveFn = useCallback(async () => {
-		if (!canActFn()) return false;
-		const saved = await runCommandFn("save", canActFn);
-		if (saved && isCurrentFn() && initial.isNew)
-			await navigateFn(
-				router.buildLocation({
-					to: "/studio/$projectId/playlists/$playlistUid/detail",
-					params: {
-						projectId: project.projectId,
-						playlistUid: initial.uid,
-					},
-				}),
-				true,
-			);
-		return saved;
-	}, [
-		canActFn,
-		runCommandFn,
-		isCurrentFn,
-		navigateFn,
-		router,
-		project.projectId,
-		initial.isNew,
-		initial.uid,
-	]);
-	const deleteFn = useCallback(async () => {
-		if (initial.isNew || !canActFn()) return false;
-		return runCommandFn("delete", canActFn);
-	}, [
-		initial.isNew,
-		canActFn,
-		runCommandFn,
-	]);
-	useStudioUnsavedChangesRegistration({
-		id: `playlist:${project.projectId}:${initial.uid}`,
-		discardFn: discardDraftFn,
-		isDirtyFn: session.isDirtyFn,
-		isValidFn: () => session.canSave && valid,
+		uid: identity.uid,
+		isNew: identity.isNew,
+		fallback,
+		schema: PlaylistDraftSchema,
+		readDefinitionFn,
+		replaceConfigFn,
+		listLocation: locations.list,
+		detailLocation: locations.detail,
 		route: {
 			paths: [
-				initial.isNew
-					? "/studio/$projectId/playlists/new"
-					: "/studio/$projectId/playlists/$playlistUid/detail",
+				identity.isNew ? "/studio/$projectId/playlists/new" : definitionRoute,
 			],
-			params: initial.isNew
+			params: identity.isNew
 				? {
 						projectId: project.projectId,
 					}
 				: {
 						projectId: project.projectId,
-						playlistUid: initial.uid,
+						playlistUid: identity.uid,
 					},
 		},
-		saveFn: saveDraftFn,
+		returnToDetail: !deleting,
 	});
-	if (failure !== undefined) throw failure;
 	return {
-		value,
-		setValueFn,
-		playlistUid: initial.uid,
-		isNew: initial.isNew,
-		dirty,
-		pending,
-		// Own deletion keeps the last view until the list navigation commits.
-		missing: missing && active?.kind !== "delete",
-		canSave: session.canSave && valid,
-		error,
-		confirmation: session.confirmation,
-		saveFn,
-		deleteFn,
-		discardFn: () => {
-			if (!canActFn()) return;
-			discardDraftFn();
-			if (missing) void returnToListFn();
-		},
+		playlistUid: identity.uid,
+		value: draft.value,
+		titleError: readStudioFormValidationErrorFn(draft.validationIssues, "title"),
+		setTitleFn: (title) =>
+			draft.editFn({
+				title,
+			}),
+		setDefaultFn: (isDefault) =>
+			draft.editFn({
+				isDefault,
+			}),
+		toggleTrackFn: (resourceUid) =>
+			draft.updateFn((current) => ({
+				...current,
+				tracks: current.tracks.includes(resourceUid)
+					? current.tracks.filter((uid) => uid !== resourceUid)
+					: [
+							...current.tracks,
+							resourceUid,
+						],
+			})),
+		isNew: draft.isNew,
+		dirty: draft.dirty,
+		pending: draft.pending,
+		missing: draft.missing,
+		canSave: draft.canSave,
+		error: draft.error,
+		confirmation: draft.confirmation,
+		saveFn: draft.saveFn,
+		deleteFn: draft.deleteFn,
+		discardFn: draft.discardFn,
 	};
 };

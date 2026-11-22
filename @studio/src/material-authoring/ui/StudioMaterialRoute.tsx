@@ -4,42 +4,56 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { useStudioRetainedSource } from "~studio/authoring-session/ui/useStudioRetainedSource";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
+import { StudioMaterialDetail } from "~studio/material-authoring/ui/StudioMaterialDetail";
 import { StudioMaterialForm } from "~studio/material-authoring/ui/StudioMaterialForm";
 
-const route = getRouteApi("/_app/studio/$projectId/materials/$materialUid");
-
-export const StudioMaterialRoute = createClientOnlyFn(() => {
-	const { materialUid } = route.useParams();
-	const project = useStudioProject();
-	const material = project.config.materials.find(({ uid }) => uid === materialUid);
-	const seed = useStudioRetainedSource(
-		JSON.stringify([
+/** The View reads the fresh Material; Edit and the View's own deletion keep the retained source. */
+export const StudioMaterialRoute = createClientOnlyFn(
+	({ mode }: { readonly mode: "detail" | "form" }) => {
+		const route = getRouteApi(
+			mode === "form"
+				? "/_app/studio/$projectId/materials/$materialUid/form"
+				: "/_app/studio/$projectId/materials/$materialUid/detail",
+		);
+		const { materialUid } = route.useParams();
+		const { section = "artwork" } = route.useSearch();
+		const project = useStudioProject();
+		const material = project.config.materials.find(({ uid }) => uid === materialUid);
+		const identity = JSON.stringify([
 			project.projectId,
 			"material",
 			materialUid,
-		]),
-		material,
-	);
-	if (seed === undefined)
-		return (
-			<StudioSectionPage
-				header={
-					<StudioHistoryBackButton
-						to="/studio/$projectId/materials"
-						params={{
-							projectId: project.projectId,
-						}}
-					/>
-				}
-			>
-				<p>Material not found.</p>
-			</StudioSectionPage>
+		]);
+		const retained = useStudioRetainedSource(identity, material);
+		const source = mode === "form" || section === "delete" ? retained : material;
+		if (source === undefined)
+			return (
+				<StudioSectionPage
+					header={
+						<StudioHistoryBackButton
+							to="/studio/$projectId/materials"
+							params={{
+								projectId: project.projectId,
+							}}
+						/>
+					}
+				>
+					<p>Material not found.</p>
+				</StudioSectionPage>
+			);
+		return mode === "form" ? (
+			<StudioMaterialForm
+				key={identity}
+				materialUid={materialUid}
+				material={source}
+				section={section === "delete" ? "artwork" : section}
+			/>
+		) : (
+			<StudioMaterialDetail
+				key={identity}
+				material={source}
+				section={section}
+			/>
 		);
-	return (
-		<StudioMaterialForm
-			key={`${project.projectId}:${materialUid}`}
-			materialUid={materialUid}
-			material={seed}
-		/>
-	);
-});
+	},
+);

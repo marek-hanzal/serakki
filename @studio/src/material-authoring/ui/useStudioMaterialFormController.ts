@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { createCatalogEntryAccessFn } from "~studio/authoring-session/fn/createCatalogEntryAccessFn";
+import type { MaterialSectionOptions } from "~studio/material-authoring/constant/MaterialSectionOptions";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -20,6 +21,8 @@ export namespace useStudioMaterialFormController {
 		readonly newUid?: number;
 		readonly materialUid?: number;
 		readonly material?: MaterialSchema.Type;
+		/** The View section that Save and Discard return to; `delete` binds the View's Delete section. */
+		readonly section?: (typeof MaterialSectionOptions)[number]["value"];
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
 		readonly material: MaterialSchema.Type;
@@ -34,6 +37,7 @@ export const useStudioMaterialFormController = ({
 	materialUid,
 	newUid,
 	material,
+	section = "artwork",
 }: useStudioMaterialFormController.Props): useStudioMaterialFormController.Output => {
 	const project = useStudioProject();
 	const router = useRouter();
@@ -67,14 +71,22 @@ export const useStudioMaterialFormController = ({
 					projectId: project.projectId,
 					materialUid: identity.uid,
 				},
+				search: {
+					section,
+				},
 			}),
 		}),
 		[
 			router,
 			project.projectId,
 			identity.uid,
+			section,
 		],
 	);
+	const definitionRoute =
+		section === "delete"
+			? "/studio/$projectId/materials/$materialUid/detail"
+			: "/studio/$projectId/materials/$materialUid/form";
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "material",
 		uid: identity.uid,
@@ -87,9 +99,7 @@ export const useStudioMaterialFormController = ({
 		detailLocation: locations.detail,
 		route: {
 			paths: [
-				identity.isNew
-					? "/studio/$projectId/materials/new"
-					: "/studio/$projectId/materials/$materialUid/detail",
+				identity.isNew ? "/studio/$projectId/materials/new" : definitionRoute,
 			],
 			params: identity.isNew
 				? {
@@ -100,6 +110,7 @@ export const useStudioMaterialFormController = ({
 						materialUid: identity.uid,
 					},
 		},
+		returnToDetail: section !== "delete",
 	});
 	return {
 		material: draft.value,

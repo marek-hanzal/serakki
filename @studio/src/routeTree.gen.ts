@@ -99,7 +99,9 @@ import { Route as AppStudioProjectIdImagesResourceUidEditRouteImport } from "./@
 import { Route as AppStudioProjectIdItemsItemUidDetailRouteImport } from "./@routes/_app/studio/$projectId/items/$itemUid/detail"
 import { Route as AppStudioProjectIdItemsItemUidFormRouteImport } from "./@routes/_app/studio/$projectId/items/$itemUid/form"
 import { Route as AppStudioProjectIdMaterialsMaterialUidDetailRouteImport } from "./@routes/_app/studio/$projectId/materials/$materialUid/detail"
+import { Route as AppStudioProjectIdMaterialsMaterialUidFormRouteImport } from "./@routes/_app/studio/$projectId/materials/$materialUid/form"
 import { Route as AppStudioProjectIdPlaylistsPlaylistUidDetailRouteImport } from "./@routes/_app/studio/$projectId/playlists/$playlistUid/detail"
+import { Route as AppStudioProjectIdPlaylistsPlaylistUidFormRouteImport } from "./@routes/_app/studio/$projectId/playlists/$playlistUid/form"
 import { Route as AppStudioProjectIdProjectDetailIndexRouteImport } from "./@routes/_app/studio/$projectId/project/detail/index"
 import { Route as AppStudioProjectIdProjectDetailSectionIdRouteImport } from "./@routes/_app/studio/$projectId/project/detail/$sectionId"
 import { Route as AppStudioProjectIdProjectFormIndexRouteImport } from "./@routes/_app/studio/$projectId/project/form/index"
@@ -632,10 +634,22 @@ const AppStudioProjectIdMaterialsMaterialUidDetailRoute =
     path: "/detail",
     getParentRoute: () => AppStudioProjectIdMaterialsMaterialUidRoute,
   } as any)
+const AppStudioProjectIdMaterialsMaterialUidFormRoute =
+  AppStudioProjectIdMaterialsMaterialUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
+    getParentRoute: () => AppStudioProjectIdMaterialsMaterialUidRoute,
+  } as any)
 const AppStudioProjectIdPlaylistsPlaylistUidDetailRoute =
   AppStudioProjectIdPlaylistsPlaylistUidDetailRouteImport.update({
     id: "/detail",
     path: "/detail",
+    getParentRoute: () => AppStudioProjectIdPlaylistsPlaylistUidRoute,
+  } as any)
+const AppStudioProjectIdPlaylistsPlaylistUidFormRoute =
+  AppStudioProjectIdPlaylistsPlaylistUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
     getParentRoute: () => AppStudioProjectIdPlaylistsPlaylistUidRoute,
   } as any)
 const AppStudioProjectIdProjectDetailIndexRoute =
@@ -847,7 +861,9 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/items/$itemUid/detail": typeof AppStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/studio/$projectId/items/$itemUid/form": typeof AppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio/$projectId/materials/$materialUid/detail": typeof AppStudioProjectIdMaterialsMaterialUidDetailRoute
+  "/studio/$projectId/materials/$materialUid/form": typeof AppStudioProjectIdMaterialsMaterialUidFormRoute
   "/studio/$projectId/playlists/$playlistUid/detail": typeof AppStudioProjectIdPlaylistsPlaylistUidDetailRoute
+  "/studio/$projectId/playlists/$playlistUid/form": typeof AppStudioProjectIdPlaylistsPlaylistUidFormRoute
   "/studio/$projectId/project/detail/$sectionId": typeof AppStudioProjectIdProjectDetailSectionIdRoute
   "/studio/$projectId/project/form/$sectionId": typeof AppStudioProjectIdProjectFormSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form": typeof AppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
@@ -939,7 +955,9 @@ export interface FileRoutesByTo {
   "/studio/$projectId/images/$resourceUid/edit": typeof AppStudioProjectIdImagesResourceUidEditRoute
   "/studio/$projectId/items/$itemUid/form": typeof AppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio/$projectId/materials/$materialUid/detail": typeof AppStudioProjectIdMaterialsMaterialUidDetailRoute
+  "/studio/$projectId/materials/$materialUid/form": typeof AppStudioProjectIdMaterialsMaterialUidFormRoute
   "/studio/$projectId/playlists/$playlistUid/detail": typeof AppStudioProjectIdPlaylistsPlaylistUidDetailRoute
+  "/studio/$projectId/playlists/$playlistUid/form": typeof AppStudioProjectIdPlaylistsPlaylistUidFormRoute
   "/studio/$projectId/project/detail/$sectionId": typeof AppStudioProjectIdProjectDetailSectionIdRoute
   "/studio/$projectId/project/form/$sectionId": typeof AppStudioProjectIdProjectFormSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form": typeof AppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
@@ -1053,7 +1071,9 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/items/$itemUid/detail": typeof AppStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/_app/studio/$projectId/items/$itemUid/form": typeof AppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/_app/studio/$projectId/materials/$materialUid/detail": typeof AppStudioProjectIdMaterialsMaterialUidDetailRoute
+  "/_app/studio/$projectId/materials/$materialUid/form": typeof AppStudioProjectIdMaterialsMaterialUidFormRoute
   "/_app/studio/$projectId/playlists/$playlistUid/detail": typeof AppStudioProjectIdPlaylistsPlaylistUidDetailRoute
+  "/_app/studio/$projectId/playlists/$playlistUid/form": typeof AppStudioProjectIdPlaylistsPlaylistUidFormRoute
   "/_app/studio/$projectId/project/detail/$sectionId": typeof AppStudioProjectIdProjectDetailSectionIdRoute
   "/_app/studio/$projectId/project/form/$sectionId": typeof AppStudioProjectIdProjectFormSectionIdRoute
   "/_app/studio/$projectId/spaces/$spaceUid/form": typeof AppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
@@ -1166,7 +1186,9 @@ export interface FileRouteTypes {
     | "/studio/$projectId/items/$itemUid/detail"
     | "/studio/$projectId/items/$itemUid/form"
     | "/studio/$projectId/materials/$materialUid/detail"
+    | "/studio/$projectId/materials/$materialUid/form"
     | "/studio/$projectId/playlists/$playlistUid/detail"
+    | "/studio/$projectId/playlists/$playlistUid/form"
     | "/studio/$projectId/project/detail/$sectionId"
     | "/studio/$projectId/project/form/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form"
@@ -1258,7 +1280,9 @@ export interface FileRouteTypes {
     | "/studio/$projectId/images/$resourceUid/edit"
     | "/studio/$projectId/items/$itemUid/form"
     | "/studio/$projectId/materials/$materialUid/detail"
+    | "/studio/$projectId/materials/$materialUid/form"
     | "/studio/$projectId/playlists/$playlistUid/detail"
+    | "/studio/$projectId/playlists/$playlistUid/form"
     | "/studio/$projectId/project/detail/$sectionId"
     | "/studio/$projectId/project/form/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form"
@@ -1371,7 +1395,9 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/items/$itemUid/detail"
     | "/_app/studio/$projectId/items/$itemUid/form"
     | "/_app/studio/$projectId/materials/$materialUid/detail"
+    | "/_app/studio/$projectId/materials/$materialUid/form"
     | "/_app/studio/$projectId/playlists/$playlistUid/detail"
+    | "/_app/studio/$projectId/playlists/$playlistUid/form"
     | "/_app/studio/$projectId/project/detail/$sectionId"
     | "/_app/studio/$projectId/project/form/$sectionId"
     | "/_app/studio/$projectId/spaces/$spaceUid/form"
@@ -2045,11 +2071,25 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppStudioProjectIdMaterialsMaterialUidDetailRouteImport
       parentRoute: typeof AppStudioProjectIdMaterialsMaterialUidRoute
     }
+    "/_app/studio/$projectId/materials/$materialUid/form": {
+      id: "/_app/studio/$projectId/materials/$materialUid/form"
+      path: "/form"
+      fullPath: "/studio/$projectId/materials/$materialUid/form"
+      preLoaderRoute: typeof AppStudioProjectIdMaterialsMaterialUidFormRouteImport
+      parentRoute: typeof AppStudioProjectIdMaterialsMaterialUidRoute
+    }
     "/_app/studio/$projectId/playlists/$playlistUid/detail": {
       id: "/_app/studio/$projectId/playlists/$playlistUid/detail"
       path: "/detail"
       fullPath: "/studio/$projectId/playlists/$playlistUid/detail"
       preLoaderRoute: typeof AppStudioProjectIdPlaylistsPlaylistUidDetailRouteImport
+      parentRoute: typeof AppStudioProjectIdPlaylistsPlaylistUidRoute
+    }
+    "/_app/studio/$projectId/playlists/$playlistUid/form": {
+      id: "/_app/studio/$projectId/playlists/$playlistUid/form"
+      path: "/form"
+      fullPath: "/studio/$projectId/playlists/$playlistUid/form"
+      preLoaderRoute: typeof AppStudioProjectIdPlaylistsPlaylistUidFormRouteImport
       parentRoute: typeof AppStudioProjectIdPlaylistsPlaylistUidRoute
     }
     "/_app/studio/$projectId/project/detail/": {
@@ -2555,12 +2595,15 @@ const AppStudioProjectIdItemsRouteWithChildren =
 
 interface AppStudioProjectIdMaterialsMaterialUidRouteChildren {
   AppStudioProjectIdMaterialsMaterialUidDetailRoute: typeof AppStudioProjectIdMaterialsMaterialUidDetailRoute
+  AppStudioProjectIdMaterialsMaterialUidFormRoute: typeof AppStudioProjectIdMaterialsMaterialUidFormRoute
 }
 
 const AppStudioProjectIdMaterialsMaterialUidRouteChildren: AppStudioProjectIdMaterialsMaterialUidRouteChildren =
   {
     AppStudioProjectIdMaterialsMaterialUidDetailRoute:
       AppStudioProjectIdMaterialsMaterialUidDetailRoute,
+    AppStudioProjectIdMaterialsMaterialUidFormRoute:
+      AppStudioProjectIdMaterialsMaterialUidFormRoute,
   }
 
 const AppStudioProjectIdMaterialsMaterialUidRouteWithChildren =
@@ -2590,12 +2633,15 @@ const AppStudioProjectIdMaterialsRouteWithChildren =
 
 interface AppStudioProjectIdPlaylistsPlaylistUidRouteChildren {
   AppStudioProjectIdPlaylistsPlaylistUidDetailRoute: typeof AppStudioProjectIdPlaylistsPlaylistUidDetailRoute
+  AppStudioProjectIdPlaylistsPlaylistUidFormRoute: typeof AppStudioProjectIdPlaylistsPlaylistUidFormRoute
 }
 
 const AppStudioProjectIdPlaylistsPlaylistUidRouteChildren: AppStudioProjectIdPlaylistsPlaylistUidRouteChildren =
   {
     AppStudioProjectIdPlaylistsPlaylistUidDetailRoute:
       AppStudioProjectIdPlaylistsPlaylistUidDetailRoute,
+    AppStudioProjectIdPlaylistsPlaylistUidFormRoute:
+      AppStudioProjectIdPlaylistsPlaylistUidFormRoute,
   }
 
 const AppStudioProjectIdPlaylistsPlaylistUidRouteWithChildren =

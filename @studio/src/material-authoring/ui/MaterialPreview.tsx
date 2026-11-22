@@ -1,11 +1,14 @@
-// long-file: 294 lines; one Material preview: local preview lighting state, its controls and the map and result renders share one lifecycle.
+// long-file: 319 lines; one Material preview: local preview lighting state, its controls, the section's map selection and the map and result renders share one lifecycle.
+import type { MaterialEditSection } from "~studio/material-authoring/type/MaterialEditSection";
 import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { ImageOff, Lightbulb, Moon } from "lucide-react";
 import { useMemo, useState, type PropsWithChildren } from "react";
+import { match } from "ts-pattern";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { PointLight } from "~/lighting/type/PointLight";
+import { MaterialSectionOptions } from "~studio/material-authoring/constant/MaterialSectionOptions";
 import { usePreviewMaterial } from "~studio/material-authoring/ui/usePreviewMaterial";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { Select } from "~/primitive/ui/Select";
@@ -56,22 +59,45 @@ const MaterialMapPreview = ({ artworkUid }: { readonly artworkUid: number | unde
 	);
 };
 
-/** Preview lighting stays local across tabs; only the Material draft can be saved. */
+/** Preview lighting stays local across tabs; the section picks the maps beside the result. */
 export const MaterialPreview = ({
 	material,
-	maps,
-	enabled,
-	fullWidth = false,
+	section,
 	children,
 }: PropsWithChildren<{
 	readonly material: MaterialSchema.Type;
-	readonly maps: readonly {
-		readonly label: string;
-		readonly artworkUid: number | undefined;
-	}[];
-	readonly enabled: boolean;
-	readonly fullWidth?: boolean;
+	readonly section: MaterialEditSection;
 }>) => {
+	const enabled = section === "artwork" || material[section] !== undefined;
+	const maps = match(section)
+		.with("artwork", () => [
+			{
+				label: "Base Artwork",
+				artworkUid: material.artworkUid,
+			},
+		])
+		.with("selfLight", () => [
+			{
+				label: "Source canvas",
+				artworkUid: material.artworkUid,
+			},
+		])
+		.with("translucency", () => [
+			{
+				label: "Transmission mask",
+				artworkUid: material.translucency?.artworkUid,
+			},
+			{
+				label: "Thickness map",
+				artworkUid: material.translucency?.thicknessArtworkUid,
+			},
+		])
+		.otherwise((channel) => [
+			{
+				label: `${MaterialSectionOptions.find(({ value }) => value === channel)?.label} map`,
+				artworkUid: material[channel]?.artworkUid,
+			},
+		]);
 	const [mode, setModeFn] = useState<"light" | "self" | "dark">("light");
 	const [direction, setDirectionFn] = useState(225);
 	const [intensity, setIntensityFn] = useState(3);
@@ -155,7 +181,6 @@ export const MaterialPreview = ({
 			validLighting,
 		],
 	);
-	if (fullWidth) return children;
 	const unavailable =
 		error === undefined ? <ImageOff className="size-12" /> : <StudioFormError error={error} />;
 	return (

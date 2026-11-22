@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// long-file: 339 lines; one catalogue-draft harness (mocked project, form navigation and writes) shared by its save-rebase and own-deletion scenarios.
 import { createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { act } from "react";
@@ -22,13 +23,16 @@ const Uids = {
 
 let current: ProjectPayloadSchema.Type;
 const writes: saveProjectConfigFx.Props[] = [];
+const navigation = vi.hoisted(() => ({
+	navigateFn: vi.fn(async (_target: unknown, _replace?: boolean) => undefined),
+}));
 vi.mock("~studio/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => current,
 }));
 vi.mock("~studio/authoring-shell/ui/useStudioFormNavigation", () => ({
 	useStudioFormNavigation: () => ({
 		canActFn: () => true,
-		navigateFn: async () => undefined,
+		navigateFn: navigation.navigateFn,
 	}),
 }));
 vi.mock("~studio/authoring-session/ui/useStudioUnsavedChangesRegistration", () => ({
@@ -215,6 +219,119 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 				}),
 			}),
 		]);
+	} finally {
+		await act(async () => root.unmount());
+		vi.unstubAllGlobals();
+	}
+});
+
+it("keeps its own deletion pending, not missing, until the list navigation settles", async () => {
+	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+	writes.length = 0;
+	const config = prepareGameConfigFn(studioTestConfig);
+	const original = config.materials[0];
+	if (original === undefined) throw new Error("Missing initial Material.");
+	current = {
+		projectId: "catalogue-delete",
+		title: studioTestConfig.meta.title,
+		version: {
+			major: 1,
+			minor: 0,
+		},
+		createdAtMs: 1,
+		updatedAtMs: 1,
+		revision: 1,
+		config,
+		resources: studioTestResources,
+	};
+	const location = createRouter({
+		routeTree: createRootRoute(),
+		history: createMemoryHistory(),
+	}).state.location;
+	const listLocation = {
+		...location,
+		pathname: "/materials",
+	};
+	const detailLocation = {
+		...location,
+		pathname: "/materials/detail",
+	};
+	let releaseFn: (() => void) | undefined;
+	navigation.navigateFn.mockImplementationOnce(
+		() =>
+			new Promise((resolve) => {
+				releaseFn = () => resolve(undefined);
+			}),
+	);
+	let draft: useStudioCatalogEntryDraft.Output<MaterialSchema.Type> | undefined;
+	const Probe = () => {
+		draft = useStudioCatalogEntryDraft({
+			commandName: "material",
+			uid: original.uid,
+			isNew: false,
+			fallback: original,
+			schema: MaterialSchema,
+			readDefinitionFn: (project) =>
+				project.config.materials.find(({ uid }) => uid === original.uid),
+			replaceConfigFn: (project, replacement) => ({
+				...serializeGameConfigFn(project.config),
+				materials: project.config.materials.flatMap((entry) =>
+					entry.uid !== original.uid
+						? [
+								entry,
+							]
+						: replacement === undefined
+							? []
+							: [
+									replacement,
+								],
+				),
+			}),
+			listLocation,
+			detailLocation,
+			route: {
+				paths: [],
+				params: {},
+			},
+			returnToDetail: true,
+		});
+		return null;
+	};
+	const readFn = () => {
+		if (draft === undefined) throw new Error("Missing mounted catalogue draft.");
+		return draft;
+	};
+	const root = createRoot(document.createElement("div"));
+	try {
+		await act(async () => root.render(<Probe />));
+		let deleting: Promise<boolean> | undefined;
+		await act(async () => {
+			deleting = readFn().deleteFn();
+		});
+		expect(writes).toHaveLength(1);
+		expect(writes[0]?.config.materials.some(({ uid }) => uid === original.uid)).toBe(false);
+		expect(navigation.navigateFn).toHaveBeenLastCalledWith(listLocation, true);
+		current = {
+			...current,
+			revision: 2,
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(current.config),
+				materials: current.config.materials.filter(({ uid }) => uid !== original.uid),
+			}),
+		};
+		await act(async () => root.render(<Probe />));
+		// The View stays mounted on its own deletion instead of flashing the unavailable notice.
+		expect(readFn().pending).toBe(true);
+		expect(readFn().missing).toBe(false);
+		const pending = deleting;
+		if (releaseFn === undefined || pending === undefined)
+			throw new Error("Missing held list navigation.");
+		const release = releaseFn;
+		await act(async () => {
+			release();
+			expect(await pending).toBe(true);
+		});
+		expect(readFn().pending).toBe(false);
 	} finally {
 		await act(async () => root.unmount());
 		vi.unstubAllGlobals();
