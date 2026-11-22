@@ -55,12 +55,12 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 
 ## 3. New committed event
 
-Trace [`ResetRecord`](../../@engine/src/space-record/schema/reset_record.hpp) → `EventTag::space_reset` → `space:reset`. See the [binary boundary map](../domains/engine-worker.md#changing-this-island).
+Trace [`ResetRecord`](../../@engine/src/space-record/schema/reset_record.hpp) → [`Tag::space_reset`](../../@engine/src/skb3-event/schema/tag.hpp) → `space:reset`. See the [binary boundary map](../domains/engine-worker.md#changing-this-island).
 
 1. Define the struct in `@engine/src/<domain>-record/schema/` and add it to [`Record`](../../@engine/src/record/schema/record.hpp).
 2. Record the applied operation at its writer, such as `@engine/src/outcome/executor.cpp` for an Outcome.
 3. Select records for publication in `Session::project_records` in `@engine/src/session/session.cpp`.
-4. Document the event in `docs/skb3.md`, assign the event tag in `@engine/src/protocol/skb3.hpp`, and encode it in `@engine/src/protocol/world_writer.cpp`.
+4. Document the event in the [wire specification](../skb3.md#event-committed-command-facts), assign its [tag](../../@engine/src/skb3-event/schema/tag.hpp), and encode it in the [event writer](../../@engine/src/skb3-event/fn/write.cpp).
 5. `@game/src/engine-worker/constant/Skb3.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.
 6. `@game/src/game-event/schema/GameEventEnumSchema.ts` — event name.
 7. For an assignable sound, update `@game/src/sfx-event/schema/SfxEventEnumSchema.ts`, the cue in `@engine/src/session/presentation.cpp`, the label in `@studio/src/sfx-authoring/constant/SfxEventPresentation.ts` and content C2. See the [SFX contract](../game/presentation.md#sfx).

@@ -5,7 +5,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 | Concern | Owner |
 | --- | --- |
 | Normative SKB3 wire specification | [`docs/skb3.md`](../skb3.md) |
-| SKB3 operation codes, value tags and published events | [C++ tags](../../@engine/src/protocol/skb3.hpp), [Worker tags](../../@game/src/engine-worker/constant/Skb3.ts), [encodeEngineMessageFn](../../@game/src/engine-worker/fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](../../@game/src/engine-worker/fn/decodeEngineMessageFn.ts) |
+| SKB3 operation codes, value tags and published events | [C++ operation and value tags](../../@engine/src/protocol/skb3.hpp), [C++ event tags](../../@engine/src/skb3-event/schema/tag.hpp), [C++ event writer](../../@engine/src/skb3-event/fn/write.cpp), [Worker tags](../../@game/src/engine-worker/constant/Skb3.ts), [encodeEngineMessageFn](../../@game/src/engine-worker/fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](../../@game/src/engine-worker/fn/decodeEngineMessageFn.ts) |
 | Numeric errors and deciding references | [EngineErrorCode](../../@game/src/engine-worker/constant/EngineErrorCode.ts), [SKB3 field IDs](../../@game/src/engine-worker/constant/Skb3.ts), [exact wire shape](../../@game/src/engine-worker/schema/EngineErrorSchema.ts), [public error projection](../../@game/src/engine-worker/fn/readEngineRequestErrorFn.ts) |
 | Drop kind and rejection reason codes | [C++ assignments](../../@engine/src/protocol/skb3.hpp), [shared preview and result lookup](../../@game/src/engine-worker/fn/readNativeDropKindFn.ts), [result reader](../../@game/src/engine-worker/schema/NativeDropItemResultSchema.ts) |
 | Item activation result codes and public names | [C++ assignments](../../@engine/src/protocol/skb3.hpp), [Worker result binding](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts), [Game and Studio protocol](../../@game/src/game-worker/schema/GameWorkerProtocolSchema.ts) |
@@ -40,6 +40,6 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 
 ## Changing this island
 
-- **New operation or event:** [`docs/skb3.md`](../skb3.md), C++ [SKB3 tags](../../@engine/src/protocol/skb3.hpp) and their mirror [Skb3.ts](../../@game/src/engine-worker/constant/Skb3.ts), both codecs, then the [Game Worker protocol](game-worker.md).
+- Start a new operation or event at the [wire specification](../skb3.md). C++ assigns [operation codes](../../@engine/src/protocol/skb3.hpp) and [event tags](../../@engine/src/skb3-event/schema/tag.hpp). The [event writer](../../@engine/src/skb3-event/fn/write.cpp) encodes published facts. Update the mirrored [Worker tags](../../@game/src/engine-worker/constant/Skb3.ts), affected codecs and [Game Worker protocol](game-worker.md).
 - **New error or refusal code:** the C++ assignment, `EngineErrorCode` or the drop/result lookup, and the public error projection.
 - Not affected: gameplay rules (C++ only), scene rendering and save encoding.

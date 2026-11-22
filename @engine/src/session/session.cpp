@@ -1,4 +1,4 @@
-// long-file: 455 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 458 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -12,6 +12,7 @@
 #include "protocol/skb3_writer.hpp"
 #include "protocol/world_writer.hpp"
 #include "runtime/fn/restore.hpp"
+#include "skb3-event/fn/write.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -402,7 +403,9 @@ void Session::write_command_reply(Skb3Writer &w) const {
     w.varint(seq_);
     w.varint(runtime_.identity_cursor());
     w.varint(published_.size());
-    for (std::uint32_t idx : published_) write_event(w, records_.at(idx), records_);
+    for (std::uint32_t record_index : published_) {
+        serakki::skb3::event::write(w, records_.at(record_index), records_);
+    }
     w.u8(failure_ ? 1U : 0U);
     if (failure_) {
         w.write_failure(*failure_);

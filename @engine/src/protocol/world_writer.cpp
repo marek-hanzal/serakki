@@ -1,4 +1,3 @@
-// long-file: 300 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
 #include "protocol/world_writer.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -11,9 +10,7 @@
 #include "item-state/schema/item_state.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
-#include "protocol/skb3.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -29,27 +26,11 @@
 #include <cstddef>
 #include <optional>
 #include <span>
-#include <stdexcept>
-#include <type_traits>
-#include <variant>
 #include <vector>
 
 namespace neon {
 
 using serakki::runtime::Runtime;
-
-using serakki::counter::record::CounterChangeRecord;
-using serakki::item::record::ConsumeRecord;
-using serakki::item::record::DisappearRecord;
-using serakki::item::record::InteractionRecord;
-using serakki::item::record::MoveRecord;
-using serakki::item::record::PlaceRecord;
-using serakki::item::record::RemoveRecord;
-using serakki::item::record::SpawnRecord;
-using serakki::item::record::SwapRecord;
-using serakki::job::record::JobRecord;
-using serakki::space::record::NavigationRecord;
-using serakki::space::record::ResetRecord;
 
 using serakki::identity::Identity;
 using serakki::uid::Uid;
@@ -189,112 +170,6 @@ void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
             }
         }
     }
-}
-
-void write_event(Skb3Writer &w, const serakki::record::Record &record, const serakki::record::Records &records) {
-    std::visit(
-        [&](const auto &e) {
-            using T = std::decay_t<decltype(e)>;
-            if constexpr (std::is_same_v<T, std::monostate>) {
-                throw std::logic_error("Unfilled record in event stream.");
-            } else if constexpr (std::is_same_v<T, JobRecord>) {
-                switch (e.kind) {
-                case JobRecord::Kind::started:
-                    w.u8(static_cast<std::uint8_t>(skb3::EventTag::job_started));
-                    break;
-                case JobRecord::Kind::completed:
-                    w.u8(static_cast<std::uint8_t>(skb3::EventTag::job_completed));
-                    break;
-                case JobRecord::Kind::owner_removed:
-                case JobRecord::Kind::cancelled:
-                    w.u8(static_cast<std::uint8_t>(skb3::EventTag::job_aborted));
-                    break;
-                }
-                w.varint(e.space);
-                w.varint(e.job);
-                w.varint(e.owner);
-                w.varint(e.item_uid);
-                w.varint(e.recipe_uid);
-                if (e.kind == JobRecord::Kind::owner_removed || e.kind == JobRecord::Kind::cancelled)
-                    w.u8(e.kind == JobRecord::Kind::cancelled ? 1U : 0U);
-            } else if constexpr (std::is_same_v<T, ResetRecord>) {
-                const auto tag = e.initialization ? skb3::EventTag::space_init : skb3::EventTag::space_reset;
-                w.u8(static_cast<std::uint8_t>(tag));
-                w.varint(e.space);
-                w.varint(e.space_uid);
-            } else if constexpr (std::is_same_v<T, MoveRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_moved));
-                w.varint(e.item);
-                w.varint(e.item_uid);
-                w.write_loc(e.previous);
-                w.write_loc(e.location);
-            } else if constexpr (std::is_same_v<T, PlaceRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_placed));
-                w.varint(e.item);
-                w.varint(e.item_uid);
-                w.write_loc(e.previous);
-                w.write_loc(e.location);
-                w.varint(e.origin);
-            } else if constexpr (std::is_same_v<T, SwapRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_swapped));
-                w.varint(e.source);
-                w.varint(e.source_uid);
-                w.varint(e.target);
-                w.varint(e.target_uid);
-                w.write_loc(e.source_loc);
-                w.write_loc(e.target_loc);
-            } else if constexpr (std::is_same_v<T, InteractionRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_interacted));
-                w.varint(e.space);
-                w.varint(e.source);
-                w.varint(e.source_uid);
-                w.varint(e.target);
-                w.varint(e.target_uid);
-                w.varint(e.rule_uid);
-                const std::uint8_t flags = static_cast<std::uint8_t>(
-                    (e.receive ? 1U : 0U) | (e.via_move ? 2U : 0U) | (e.target_loc.space ? 4U : 0U)
-                );
-                w.u8(flags);
-                if (e.target_loc.space) w.write_loc(e.target_loc);
-            } else if constexpr (std::is_same_v<T, DisappearRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_disappeared));
-                w.varint(e.location.space);
-                w.varint(e.item);
-                w.varint(e.item_uid);
-                w.write_loc(e.location);
-            } else if constexpr (std::is_same_v<T, CounterChangeRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::counter_changed));
-                w.varint(e.item);
-                w.varint(e.item_uid);
-                w.varint(e.counter_uid);
-                w.write_counter(e.previous);
-                w.write_counter(e.state);
-            } else if constexpr (std::is_same_v<T, RemoveRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_removed));
-                write_item_state(w, records.capture(e.capture));
-            } else if constexpr (std::is_same_v<T, SpawnRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_spawned));
-                w.varint(e.item);
-                w.varint(e.item_uid);
-                w.varint(e.origin);
-                w.write_loc(e.location);
-            } else if constexpr (std::is_same_v<T, ConsumeRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_consumed));
-                w.varint(e.space);
-                w.varint(e.source);
-                w.varint(e.consumer);
-                w.varint(e.item_uid);
-                w.write_loc(e.location);
-            } else if constexpr (std::is_same_v<T, NavigationRecord>) {
-                w.u8(static_cast<std::uint8_t>(skb3::EventTag::current_space_changed));
-                w.varint(e.previous);
-                w.varint(e.current);
-                w.bool_val(e.destroyed_def != 0);
-                if (e.destroyed_def != 0) w.varint(e.destroyed_def);
-            }
-        },
-        record
-    );
 }
 
 } // namespace neon
