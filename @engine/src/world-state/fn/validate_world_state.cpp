@@ -172,8 +172,7 @@ void validate_world_state(const WorldState &img, const Config &cfg) {
             }
         }
         const auto &def = cfg.item(cfg.find_item(it.def_uid));
-        if (!def.intervals) malformed(def.intervals.error().message.c_str());
-        const auto &timers = *def.intervals;
+        const auto &timers = def.intervals;
         bool bad_phase = it.schedule && it.schedule->size() != timers.size();
         std::unordered_map<Uid, std::uint64_t> phases;
         if (it.schedule) {
@@ -182,13 +181,9 @@ void validate_world_state(const WorldState &img, const Config &cfg) {
             }
         }
         for (const auto &tm : timers) {
-            if (!tm.uid) malformed(tm.uid.error().message.c_str());
-            if (!tm.period_ms) malformed(tm.period_ms.error().message.c_str());
-            const std::uint64_t period = *tm.period_ms;
-            if (period < kStepMs || period > kMaxSafeInt) malformed("Interval period is outside its domain.");
             if (!it.schedule) continue;
-            const auto found = phases.find(*tm.uid);
-            if (found == phases.end() || found->second == 0 || found->second > period) bad_phase = true;
+            const auto found = phases.find(tm.uid);
+            if (found == phases.end() || found->second == 0 || found->second > tm.period_ms) bad_phase = true;
         }
         if (timers.empty() && it.schedule)
             issues.emplace_back(ScheduleIssue{it.id, ScheduleIssueReason::unexpected});

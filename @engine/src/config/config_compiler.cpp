@@ -1,4 +1,4 @@
-// long-file: 550 lines; cohesive one-pass Config lowering from SKB3 CoreGameConfig into immutable dense tables.
+// long-file: 540 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -152,7 +152,7 @@ void ConfigBuilder::build_interaction_table() {
 Config Config::compile(Skb3Val cfg) {
     if (!cfg.is_object()) bad_cfg("Config must be an object.");
     Config out;
-    ConfigBuilder b{out, {}};
+    ConfigBuilder b{out, {}, {}};
 
     if (const auto cs = cfg.find("counters")) {
         if (!cs->is_array()) bad_cfg("counters must be array.");
@@ -455,53 +455,12 @@ Config Config::compile(Skb3Val cfg) {
                         const auto qty = b.read_u64(m.at("quantity"));
                         r.materials.push_back({b.read_query(m.at("query"), false), qty});
                     }
-                    r.outcome = b.compile_outcome(lv.at("outcome"), false, true);
+                    r.outcome = b.compile_outcome(lv.at("outcome"), ConfigBuilder::OutcomeOwner::production, ii);
                     const auto ridx = static_cast<DefIdx>(out.recipes_.size());
                     out.recipe_by_uid_.insert_or_assign(r.uid, ridx);
                     item.recipes.push_back(ridx);
                     out.recipes_.push_back(std::move(r));
                 }
-            }
-        }
-
-        if (const auto ivs = v.find("interval"); ivs && !ivs->is_null()) {
-            item.intervals = defer_fault([&] {
-                if (!ivs->is_array()) bad_cfg("item.interval must be array.");
-                std::vector<IntervalDef> list;
-                list.reserve(ivs->size());
-                for (const auto iv : *ivs) {
-                    IntervalDef d;
-                    d.uid = defer_fault([&] {
-                        const Uid u = b.read_uid(iv.at("uid"));
-                        b.own_uid(u);
-                        return u;
-                    });
-                    d.period_ms = defer_fault([&] { return b.read_u64(iv.at("intervalMs")); });
-                    d.outcome = b.compile_outcome(iv, true, true);
-                    if (!d.uid || !d.period_ms || *d.period_ms < kStepMs ||
-                        *d.period_ms > kMaxSafeInt || !out.outcome(d.outcome).available) {
-                        item.intervals_faulty = true;
-                    }
-                    if (d.uid) {
-                        d.receipt_slot = static_cast<std::uint32_t>(item.interval_receipts.size());
-                        item.interval_receipts.push_back(static_cast<std::uint32_t>(list.size()));
-                    }
-                    list.push_back(std::move(d));
-                }
-                return list;
-            });
-            if (!item.intervals) item.intervals_faulty = true;
-            if (item.intervals) {
-                std::ranges::sort(item.interval_receipts, [&](std::uint32_t a, std::uint32_t c) {
-                    return *(*item.intervals)[a].uid < *(*item.intervals)[c].uid;
-                });
-                for (std::uint32_t slot = 0; slot < item.interval_receipts.size(); ++slot) {
-                    (*item.intervals)[item.interval_receipts[slot]].receipt_slot = slot;
-                }
-                out.total_interval_slots_ = std::max(
-                    out.total_interval_slots_,
-                    static_cast<std::uint32_t>(item.interval_receipts.size())
-                );
             }
         }
 
@@ -528,15 +487,50 @@ Config Config::compile(Skb3Val cfg) {
                     });
                     if (!d.header) item.interactions_faulty = true;
                     if (const auto dr = iv.find("dragged"); dr && !dr->is_null())
-                        d.dragged = b.compile_outcome(*dr, true, false);
+                        d.dragged = b.compile_outcome(*dr, ConfigBuilder::OutcomeOwner::interaction, ii);
                     if (const auto rc = iv.find("receiver"); rc && !rc->is_null())
-                        d.receiver = b.compile_outcome(*rc, true, false);
+                        d.receiver = b.compile_outcome(*rc, ConfigBuilder::OutcomeOwner::interaction, ii);
                     list.push_back(std::move(d));
                 }
                 return list;
             });
             if (!item.interactions) item.interactions_faulty = true;
         }
+    }
+
+    /*
+     * Intervals require a complete definition catalog. Lower them after all
+     * other UID owners, including Interactions whose faults are deferred.
+     * Rule group UIDs belong to Condition witnesses and share the UID pool.
+     */
+    b.owned_uids.insert(b.rule_group_uids.begin(), b.rule_group_uids.end());
+    /* The undo journal stores the zero-based Interval receipt slot in 16 bits. */
+    constexpr std::uint32_t max_intervals = std::uint32_t{std::numeric_limits<std::uint16_t>::max()} + 1;
+    for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
+        const auto intervals = item_vals[item_index].find("interval");
+        if (!intervals) continue;
+        if (!intervals->is_array() || intervals->size() == 0)
+            bad_cfg("item.interval must be a nonempty array.");
+        if (intervals->size() > max_intervals)
+            bad_cfg("Item has more Interval definitions than the undo journal can address.");
+        auto &item = out.items_[item_index];
+        item.intervals.reserve(intervals->size());
+        item.interval_receipts.reserve(intervals->size());
+        for (const auto interval : *intervals) {
+            const Uid uid = b.read_uid(interval.at("uid"));
+            b.own_uid(uid);
+            const auto period = b.read_u64(interval.at("intervalMs"));
+            if (period < kStepMs) bad_cfg("Interval period is shorter than one simulation step.");
+            const auto outcome = b.compile_outcome(interval, ConfigBuilder::OutcomeOwner::interval, item_index);
+            item.interval_receipts.push_back(static_cast<std::uint32_t>(item.intervals.size()));
+            item.intervals.push_back(IntervalDef{uid, period, outcome});
+        }
+        std::ranges::sort(item.interval_receipts, [&](std::uint32_t left, std::uint32_t right) {
+            return item.intervals[left].uid < item.intervals[right].uid;
+        });
+        for (std::uint32_t slot = 0; slot < item.interval_receipts.size(); ++slot)
+            item.intervals[item.interval_receipts[slot]].receipt_slot = slot;
+        out.total_interval_slots_ = std::max(out.total_interval_slots_, intervals->size());
     }
 
     b.build_interaction_table();

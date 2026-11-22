@@ -101,9 +101,8 @@ void ProjectionService::write_instances(Skb3Writer &w, const World &world, const
             const auto &def = cfg_.item(world.item_def(s));
             w.varint(def.interval_receipts.size());
             for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
-                const auto &iv = (*def.intervals)[def.interval_receipts[rslot]];
-                if (!iv.uid) throw Failure(WireErrorCode::invalid_runtime, iv.uid.error().message);
-                w.varint(*iv.uid);
+                const auto &iv = def.intervals[def.interval_receipts[rslot]];
+                w.varint(iv.uid);
                 w.varint(world.item_timer_remaining(s, rslot));
             }
         }

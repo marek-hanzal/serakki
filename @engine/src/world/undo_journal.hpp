@@ -57,7 +57,6 @@ struct DestroyedItemSnap {
     bool has_counters_field = false;
     ItemCounters counters;
     bool has_schedule = false;
-    bool timer_fault = false;
     ItemDeadlines timer_deadlines;
 };
 

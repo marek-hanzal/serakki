@@ -133,7 +133,7 @@ void World::flush_deferred_wheels() {
     if (!dirty_timer_slots_.empty()) {
         for (Slot s : dirty_timer_slots_) {
             item_timer_dirty_[s] = 0;
-            if (item_id_[s] == 0 || !item_has_schedule_[s] || item_timer_fault_[s]) continue;
+            if (item_id_[s] == 0 || !item_has_schedule_[s]) continue;
             const auto &dls = item_timer_deadlines_[s];
             if (dls.empty()) continue;
             std::uint64_t earliest = dls[0];

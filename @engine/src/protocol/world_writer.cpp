@@ -85,8 +85,8 @@ void write_live_item(Skb3Writer &w, const World &world, Slot s, bool include_hol
         const auto &def = world.config().item(world.item_def(s));
         w.varint(def.interval_receipts.size());
         for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
-            const auto &iv = (*def.intervals)[def.interval_receipts[rslot]];
-            w.varint(*iv.uid);
+            const auto &iv = def.intervals[def.interval_receipts[rslot]];
+            w.varint(iv.uid);
             w.varint(world.item_timer_remaining(s, rslot));
         }
     }

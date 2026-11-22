@@ -46,3 +46,60 @@ it("reports an Item record key that differs from its embedded UID", async () => 
 		}),
 	);
 });
+
+it("reports project-wide Interval UID collisions at both Item definitions", async () => {
+	const interval = {
+		uid: 606,
+		intervalMs: 100,
+		type: "sequence" as const,
+		outcome: [],
+	};
+	const first = 604;
+	const second = 605;
+	const diagnostics = await Effect.runPromise(
+		validatePreparedGameConfigFx(
+			prepareRootSource(
+				createRootSource({
+					items: {
+						[first]: {
+							...createSimpleItem({
+								uid: first,
+							}),
+							interval: [
+								interval,
+							],
+						},
+						[second]: {
+							...createSimpleItem({
+								uid: second,
+							}),
+							interval: [
+								interval,
+							],
+						},
+					},
+				}),
+			),
+		).pipe(Effect.provide(TestEngineImageLayer)),
+	);
+
+	expect(diagnostics.filter(({ severity }) => severity === "error")).toEqual(
+		[
+			first,
+			second,
+		].map((uid) =>
+			expect.objectContaining({
+				code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
+				issueCode: "duplicate-interval-uid",
+				path: [
+					"items",
+					String(uid),
+					"interval",
+					0,
+					"uid",
+				],
+				source: "/game/project.json",
+			}),
+		),
+	);
+});

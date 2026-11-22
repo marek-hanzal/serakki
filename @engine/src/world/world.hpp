@@ -475,7 +475,6 @@ class World {
     std::vector<std::uint8_t> item_has_counters_;
     std::vector<ItemCounters> item_counters_;
     std::vector<std::uint8_t> item_has_schedule_;
-    std::vector<std::uint8_t> item_timer_fault_;
     std::vector<std::uint8_t> item_timer_dirty_;
     std::vector<ItemDeadlines> item_timer_deadlines_;
     serakki::slot::SlotVector free_item_slots_;
@@ -503,7 +502,6 @@ class World {
 
     // Timers
     TimingWheel timer_wheel_;
-    serakki::slot::SlotVector timer_fault_owners_;
 
     // Scratch buffers
     serakki::slot::SlotVector scratch_wheel_;

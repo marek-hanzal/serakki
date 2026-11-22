@@ -9,13 +9,17 @@
 #include <string_view>
 #include <unordered_set>
 #include <cstdint>
+#include <vector>
 
 namespace neon {
 class Skb3Val;
 
 struct ConfigBuilder {
+    enum class OutcomeOwner { production, interval, interaction };
+
     Config &out;
     std::unordered_set<serakki::uid::Uid> owned_uids;
+    std::vector<serakki::uid::Uid> rule_group_uids;
 
     void own_uid(serakki::uid::Uid uid);
 
@@ -47,7 +51,7 @@ struct ConfigBuilder {
 
     std::uint32_t add_fault(DeferredFault f);
     CondProgram compile_condition(DefIdx owner_item, Skb3Val cond_val);
-    std::uint32_t compile_outcome(Skb3Val plan_val, bool with_available, bool allow_move);
+    std::uint32_t compile_outcome(Skb3Val plan_val, OutcomeOwner owner, DefIdx owner_item);
     void build_interaction_table();
 };
 

@@ -120,6 +120,7 @@ export const ItemSchema = z
 		interval: z
 			.array(IntervalSchema)
 			.nonempty()
+			.max(65_536, "An Item supports at most 65,536 Intervals.")
 			.refine(
 				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
 				"Interval UIDs must be unique within this owner.",

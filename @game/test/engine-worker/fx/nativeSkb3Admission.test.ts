@@ -2,12 +2,16 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { loadTestEngineBindingFx } from "~test/engine-worker/support/loadTestEngineBindingFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { createMalformedCommandInputsFn } from "./nativeSkb3Admission.test/fixture";
+import {
+	createIntervalConstructInputsFn,
+	createMalformedCommandInputsFn,
+} from "./nativeSkb3Admission.test/fixture";
 
 /** Reads the durable checkpoint bytes through the engine's save query. */
 const saveFn = (engine: GameEngine, encodeFn: (value: unknown) => Uint8Array) =>
@@ -31,8 +35,22 @@ const commandBytesWithOpFn = (op: number) => {
 		v = Math.floor(v / 128);
 	}
 	opBytes.push(v);
-	return Uint8Array.from([0x53, 0x4b, 0x42, 0x33, Skb3.MessageKind.Command, ...opBytes]);
+	return Uint8Array.from([
+		0x53,
+		0x4b,
+		0x42,
+		0x33,
+		Skb3.MessageKind.Command,
+		...opBytes,
+	]);
 };
+
+const nativeErrorBytesFn = (error: unknown) =>
+	z
+		.object({
+			nativeError: z.instanceof(Uint8Array),
+		})
+		.parse(error).nativeError;
 
 it("refuses malformed SKB3 input and unknown command op codes before dispatch without changing the world", async () => {
 	await Effect.runPromise(
@@ -44,12 +62,7 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 					try {
 						return binding.decodeFn(fn());
 					} catch (error) {
-						const { nativeError } = z
-							.object({
-								nativeError: z.instanceof(Uint8Array),
-							})
-							.parse(error);
-						return binding.decodeFn(nativeError);
+						return binding.decodeFn(nativeErrorBytesFn(error));
 					}
 				};
 				const malformedCommands = createMalformedCommandInputsFn(binding.encodeFn);
@@ -61,14 +74,25 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 				).toEqual(
 					malformedCommands.map(([name]) => [
 						name,
-						{ code: EngineErrorCode.InvalidMessage },
+						{
+							code: EngineErrorCode.InvalidMessage,
+						},
 					]),
 				);
 
 				const ops = [
-					[258, EngineErrorCode.InvalidMessage],
-					[Skb3.Query["publication.context"], EngineErrorCode.UnsupportedOperation],
-					[255, EngineErrorCode.UnsupportedOperation],
+					[
+						258,
+						EngineErrorCode.InvalidMessage,
+					],
+					[
+						Skb3.Query["publication.context"],
+						EngineErrorCode.UnsupportedOperation,
+					],
+					[
+						255,
+						EngineErrorCode.UnsupportedOperation,
+					],
 				] as const;
 				expect(
 					ops.map(([op]) => refusalFn(() => engine.command(commandBytesWithOpFn(op)))),
@@ -79,7 +103,9 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 						events: [],
 						outcome: {
 							kind: "error",
-							error: { code },
+							error: {
+								code,
+							},
 						},
 					})),
 				);
@@ -99,4 +125,21 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 			}),
 		),
 	);
+});
+
+it("rejects invalid Interval definitions in Construct, including an Item absent at start", async () => {
+	const binding = await Effect.runPromise(loadTestEngineBindingFx());
+	const { valid, invalid } = createIntervalConstructInputsFn();
+	binding.createFn(binding.encodeFn(valid)).free();
+	for (const [name, input] of invalid) {
+		let failure: unknown;
+		try {
+			binding.createFn(binding.encodeFn(input)).free();
+		} catch (error) {
+			failure = binding.decodeFn(nativeErrorBytesFn(error));
+		}
+		expect(failure, name).toEqual({
+			code: EngineErrorCode.InvalidMessage,
+		});
+	}
 });

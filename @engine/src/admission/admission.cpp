@@ -272,7 +272,7 @@ void hydrate_world(World &world, const WorldState &img) {
             deadlines.resize(static_cast<std::uint32_t>(def.interval_receipts.size()), 0);
             for (const auto &ph : *it.schedule) {
                 for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
-                    if (*(*def.intervals)[def.interval_receipts[rslot]].uid == ph.uid) {
+                    if (def.intervals[def.interval_receipts[rslot]].uid == ph.uid) {
                         deadlines[rslot] = ph.remaining_ms;
                         break;
                     }

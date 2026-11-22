@@ -110,7 +110,7 @@ void Simulation::pulse_interval(
     std::uint32_t iv_idx
 ) {
     const DefIdx def_idx = world.item_def(owner_slot);
-    const auto &iv = (*cfg_.item(def_idx).intervals)[iv_idx];
+    const auto &iv = cfg_.item(def_idx).intervals[iv_idx];
     const serakki::board::location::Location orig = world.item_loc(owner_slot);
     const Identity owner_id = world.item_id(owner_slot);
     const Uid def_uid = cfg_.item(def_idx).uid;

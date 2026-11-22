@@ -202,8 +202,8 @@ serakki::item::state::ItemState World::read_item_state(Slot item_slot, bool incl
         state.schedule.emplace();
         state.schedule->reserve(definition.interval_receipts.size());
         for (std::uint32_t interval_slot = 0; interval_slot < definition.interval_receipts.size(); ++interval_slot) {
-            const auto &interval = (*definition.intervals)[definition.interval_receipts[interval_slot]];
-            state.schedule->push_back({*interval.uid, item_timer_remaining(item_slot, interval_slot)});
+            const auto &interval = definition.intervals[definition.interval_receipts[interval_slot]];
+            state.schedule->push_back({interval.uid, item_timer_remaining(item_slot, interval_slot)});
         }
     }
     return state;
@@ -245,7 +245,6 @@ Slot World::import_item(
         item_has_counters_.push_back(0);
         item_counters_.emplace_back();
         item_has_schedule_.push_back(0);
-        item_timer_fault_.push_back(0);
         item_timer_dirty_.push_back(0);
         item_timer_deadlines_.emplace_back();
     }
@@ -267,7 +266,6 @@ Slot World::import_item(
     item_has_counters_[s] = has_counters ? 1 : 0;
     item_counters_[s] = std::move(counters);
     item_has_schedule_[s] = has_schedule ? 1 : 0;
-    item_timer_fault_[s] = 0;
     item_timer_dirty_[s] = 0;
     item_timer_deadlines_[s] = std::move(timer_deadlines);
 
@@ -297,7 +295,7 @@ Slot World::spawn_item(DefIdx def_idx, Slot space_slot, std::uint64_t x, std::ui
         if (!def.initial_counters_valid) mark_needs_admission();
     }
 
-    const bool has_sched = def.intervals && !def.intervals->empty();
+    const bool has_sched = !def.intervals.empty();
     ItemDeadlines deadlines;
     if (has_sched) {
         // Items spawned during Phase 2 (before timer_timeline_ms advances) receive +kStepMs offset
@@ -306,11 +304,9 @@ Slot World::spawn_item(DefIdx def_idx, Slot space_slot, std::uint64_t x, std::ui
             hdr_.step_phase == StepPhase::jobs ? (hdr_.timer_timeline_ms + kStepMs) : hdr_.timer_timeline_ms;
         deadlines.resize(static_cast<std::uint32_t>(def.interval_receipts.size()), 0);
         for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
-            const auto &iv = (*def.intervals)[def.interval_receipts[rslot]];
-            const std::uint64_t period = iv.period_ms ? *iv.period_ms : 0;
-            deadlines[rslot] = base_tl + period;
+            const auto &iv = def.intervals[def.interval_receipts[rslot]];
+            deadlines[rslot] = base_tl + iv.period_ms;
         }
-        if (def.intervals_faulty) mark_needs_admission();
     }
 
     const BoardLocation loc{{x, y}, spaces_[space_slot].id};
@@ -346,7 +342,6 @@ DestroyedItemSnap World::snapshot_item_for_undo(Slot s) const {
         item_has_counters_[s] != 0,
         item_counters_[s],
         item_has_schedule_[s] != 0,
-        item_timer_fault_[s] != 0,
         item_timer_deadlines_[s],
     };
 }
@@ -366,7 +361,6 @@ void World::destroy_item_leaf(Slot s, bool defer_free) {
     item_has_counters_[s] = 0;
     item_counters_[s].clear();
     item_has_schedule_[s] = 0;
-    item_timer_fault_[s] = 0;
     item_timer_deadlines_[s].clear();
     --live_item_count_;
     if (tx_depth_ > 0) {
@@ -395,7 +389,6 @@ void World::restore_item_from_snap(const DestroyedItemSnap &snap) {
     }
     item_counter_mask64_[s] = mask;
     item_has_schedule_[s] = snap.has_schedule ? 1 : 0;
-    item_timer_fault_[s] = 0;
     item_timer_deadlines_[s] = snap.timer_deadlines;
 
     item_by_id_.insert_or_assign(snap.id, s);

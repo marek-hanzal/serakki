@@ -1,4 +1,4 @@
-// long-file: 570 lines; cohesive iterative Condition and Outcome program compiler with De Morgan pushdown and 64-bit prerequisite masks.
+// long-file: 599 lines; lowers authored Conditions and Outcomes into Config-owned program, probe, and operand tables.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -31,19 +31,6 @@ namespace {
 struct SyntaxErr final : std::exception {};
 
 [[noreturn]] void syntax_err() { throw SyntaxErr{}; }
-
-template <typename Fn>
-auto outcome_operand(Fn &&fn) -> Compiled<decltype(fn())> {
-    try {
-        return fn();
-    } catch (const Failure &) {
-        return std::unexpected{DeferredFault{"Invalid functional Outcome value.", FaultKind::invalid_data, 0}};
-    } catch (const SyntaxErr &) {
-        return std::unexpected{DeferredFault{"Invalid functional Outcome value.", FaultKind::invalid_data, 0}};
-    } catch (const std::invalid_argument &) {
-        return std::unexpected{DeferredFault{"Invalid functional Outcome value.", FaultKind::invalid_data, 0}};
-    }
-}
 
 } // namespace
 
@@ -105,6 +92,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
 
             if (kind == "group") {
                 const Uid guid = read_uid(node.at("uid"));
+                rule_group_uids.push_back(guid);
                 const Skb3Val ch = node.at("children");
                 if (!ch.is_array()) syntax_err();
                 if (ch.size() == 0) {
@@ -289,27 +277,47 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
     return prog;
 }
 
-std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_available, bool allow_move) {
+std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, OutcomeOwner owner, DefIdx owner_item) {
+    const bool strict = owner == OutcomeOwner::interval;
+    auto outcome_operand = [strict](const auto &read) -> Compiled<decltype(read())> {
+        try {
+            return read();
+        } catch (const Failure &) {
+            if (strict) throw;
+        } catch (const SyntaxErr &) {
+        } catch (const std::invalid_argument &) {
+        }
+        if (strict) throw Failure(WireErrorCode::invalid_message, "Invalid Interval Outcome value.");
+        return std::unexpected{DeferredFault{"Invalid functional Outcome value.", FaultKind::invalid_data, 0}};
+    };
+    auto checked_reference = [strict](DefRef ref) {
+        if (strict && ref.uid != 0 && !ref.found()) syntax_err();
+        return ref;
+    };
     auto read_gate = [&](Skb3Val v, bool present) -> Compiled<DefRef> {
         return outcome_operand([&] {
-            return present ? ref_cond(read_opt_uid(v, "available")) : DefRef{};
+            if (!present) return DefRef{};
+            const Uid uid = read_opt_uid(v, "available");
+            return checked_reference(strict ? DefRef{uid, out.find_condition(owner_item, uid)} : ref_cond(uid));
         });
     };
 
     auto read_dest = [&](Skb3Val v, bool drop) -> DestSpec {
         if (v.is_string() && v.as_string() == "previous") return {DestKind::previous, OwnerRole::self, DefRef{}};
-        const DefRef nav_sp = !drop ? ref_space(read_uid(v.at("spaceUid"))) : DefRef{};
+        const DefRef nav_sp = !drop ? checked_reference(ref_space(read_uid(v.at("spaceUid")))) : DefRef{};
         const auto kind = v.at("type").as_string();
         if (drop && kind == "parent") return {DestKind::parent, OwnerRole::self, DefRef{}};
         if (kind == "space")
-            return {DestKind::global, OwnerRole::self, drop ? ref_space(read_uid(v.at("spaceUid"))) : nav_sp};
+            return {DestKind::global, OwnerRole::self,
+                    drop ? checked_reference(ref_space(read_uid(v.at("spaceUid")))) : nav_sp};
         if (kind == "inventory") {
             if (!drop) return {DestKind::inventory, OwnerRole::self, nav_sp};
             const auto owner_s = v.at("owner").as_string();
             if (owner_s != "self" && owner_s != "interaction-target") syntax_err();
+            if (strict && owner_s == "interaction-target") syntax_err();
             return {DestKind::inventory,
                     owner_s == "self" ? OwnerRole::self : OwnerRole::interaction_target,
-                    outcome_operand([&] { return ref_space(read_uid(v.at("spaceUid"))); })};
+                    outcome_operand([&] { return checked_reference(ref_space(read_uid(v.at("spaceUid")))); })};
         }
         syntax_err();
     };
@@ -325,7 +333,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
         const auto t = *tag;
         if (t == "counter") {
             res.body = CounterEff{
-                outcome_operand([&] { return ref_counter(read_uid(ev.at("counterUid"))); }),
+                outcome_operand([&] { return checked_reference(ref_counter(read_uid(ev.at("counterUid")))); }),
                 outcome_operand([&] {
                     const auto d = CounterVal::admit_integer(ev.at("delta").as_integer());
                     if (!d) syntax_err();
@@ -333,7 +341,9 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
                 }),
             };
         } else if (t == "counter-transfer") {
-            res.body = TransferEff{outcome_operand([&] { return ref_counter(read_uid(ev.at("counterUid"))); })};
+            res.body = TransferEff{outcome_operand([&] {
+                return checked_reference(ref_counter(read_uid(ev.at("counterUid"))));
+            })};
         } else if (t == "time") {
             res.body = ClockEff{outcome_operand([&] {
                 const auto c = Clock::admit_integer(ev.at("timeOfDayMs").as_integer());
@@ -342,54 +352,69 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
             })};
         } else if (t == "atmosphere") {
             res.body = AtmoEff{
-                outcome_operand([&] { return ref_atmo(read_uid(ev.at("atmosphereUid"))); }),
-                outcome_operand([&] { return read_u64(ev.at("durationMs")); }),
+                outcome_operand([&] { return checked_reference(ref_atmo(read_uid(ev.at("atmosphereUid")))); }),
+                outcome_operand([&] {
+                    const auto duration = read_u64(ev.at("durationMs"));
+                    if (strict && duration > Clock::kDayMs) syntax_err();
+                    return duration;
+                }),
             };
         } else if (t == "playlist") {
-            res.body = PlaylistEff{outcome_operand([&] { return ref_playlist(read_uid(ev.at("playlistUid"))); })};
+            res.body = PlaylistEff{outcome_operand([&] {
+                return checked_reference(ref_playlist(read_uid(ev.at("playlistUid"))));
+            })};
         } else if (t == "remove") {
             res.body = RemoveEff{};
         } else if (t == "replace") {
-            res.body = ReplaceEff{outcome_operand([&] { return ref_item(read_uid(ev.at("itemUid"))); })};
+            res.body = ReplaceEff{outcome_operand([&] {
+                return checked_reference(ref_item(read_uid(ev.at("itemUid"))));
+            })};
         } else if (t == "space") {
             res.body = SpaceNavEff{outcome_operand([&] { return read_dest(ev.at("space"), false); })};
         } else if (t == "space-reset") {
             res.body = SpaceResetEff{
-                outcome_operand([&] { return ref_space(read_uid(ev.at("spaceUid"))); }),
-                outcome_operand([&] { return ref_space(read_opt_uid(ev, "targetSpaceUid", true)); }),
+                outcome_operand([&] { return checked_reference(ref_space(read_uid(ev.at("spaceUid")))); }),
+                outcome_operand([&] { return checked_reference(ref_space(read_opt_uid(ev, "targetSpaceUid", true))); }),
             };
         } else if (t == "move") {
-            if (!allow_move) {
+            if (owner == OutcomeOwner::interaction) {
                 res.body = InvalidEff{{"Move is not allowed in interaction branches.", FaultKind::invalid_data, 0}};
             } else {
                 res.body = MoveEff{outcome_operand([&]() -> std::optional<Selector> {
                     const auto tv = ev.find("target");
                     if (!tv || tv->is_null()) return std::nullopt;
-                    return read_selector(*tv);
+                    const auto selector = read_selector(*tv);
+                    (void)checked_reference(selector.target);
+                    return selector;
                 })};
             }
         } else if (t == "order") {
-            res.body = OrderEff{
-                outcome_operand([&] {
-                    const Skb3Val tv = ev.at("target");
-                    OrderTargetSpec spec{};
-                    if (!tv.is_object()) syntax_err();
-                    const auto tt = tv.at("type").as_string();
-                    if (tt == "self") {
-                        spec.is_self = true;
-                        return spec;
-                    }
-                    if (tt != "query") syntax_err();
-                    spec.item = ref_item(read_uid(tv.at("itemUid")));
-                    spec.reach = read_reach(tv.at("distance"), false);
+            auto target = outcome_operand([&] {
+                const Skb3Val tv = ev.at("target");
+                OrderTargetSpec spec{};
+                if (!tv.is_object()) syntax_err();
+                const auto tt = tv.at("type").as_string();
+                if (tt == "self") {
+                    spec.is_self = true;
                     return spec;
-                }),
-                outcome_operand([&] { return read_uid(ev.at("productionUid")); }),
-            };
+                }
+                if (tt != "query") syntax_err();
+                spec.item = checked_reference(ref_item(read_uid(tv.at("itemUid"))));
+                spec.reach = read_reach(tv.at("distance"), false);
+                return spec;
+            });
+            auto recipe = outcome_operand([&] {
+                const Uid uid = read_uid(ev.at("productionUid"));
+                if (strict && out.find_recipe(target->is_self ? owner_item : target->item.idx, uid) == kNoDef)
+                    syntax_err();
+                return uid;
+            });
+            res.body = OrderEff{std::move(target), std::move(recipe)};
         } else if (t == "item") {
             ItemEff ie{};
             const auto subj = outcome_operand([&] { return ev.at("subject").as_string(); });
             if (!subj || (*subj != "item" && *subj != "self")) {
+                if (strict) syntax_err();
                 res.body = InvalidEff{{"Invalid item outcome subject.", FaultKind::invalid_data, 0}};
                 return res;
             }
@@ -412,13 +437,20 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
                 if (!tv || tv->is_null()) return std::nullopt;
                 if (tv->at("type").as_string() != "position") syntax_err();
                 return SpawnTarget{
-                    ref_space(read_uid(tv->at("spaceUid"))),
+                    checked_reference(ref_space(read_uid(tv->at("spaceUid")))),
                     read_u64(tv->at("x")),
                     read_u64(tv->at("y")),
                 };
             });
+            if (strict) {
+                const auto &destination = *ie.dest;
+                if (*ie.target && (destination || ie.is_self || *ie.placement != PlacementKind::drop))
+                    syntax_err();
+                if (ie.is_self && destination && destination->kind == DestKind::inventory)
+                    syntax_err();
+            }
             if (!ie.is_self) {
-                ie.item = outcome_operand([&] { return ref_item(read_uid(ev.at("itemUid"))); });
+                ie.item = outcome_operand([&] { return checked_reference(ref_item(read_uid(ev.at("itemUid")))); });
                 ie.qty = outcome_operand([&] {
                     const Skb3Val qv = ev.at("quantity");
                     if (qv.is_integer()) {
@@ -435,6 +467,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
             }
             res.body = std::move(ie);
         } else {
+            if (strict) syntax_err();
             res.body = InvalidEff{{"Unknown Outcome type.", FaultKind::invalid_data, 0}};
         }
         return res;
@@ -509,7 +542,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
     };
 
     OutcomeProgram prog{};
-    prog.available = read_gate(plan_val, with_available);
+    prog.available = read_gate(plan_val, owner != OutcomeOwner::production);
     prog.form = outcome_operand([&] {
         const auto s = plan_val.at("type").as_string();
         if (s == "sequence") return OutcomeForm::sequence;

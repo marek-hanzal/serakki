@@ -334,8 +334,8 @@ struct RecipeDef {
 };
 
 struct IntervalDef {
-    Compiled<serakki::uid::Uid> uid = 0;
-    Compiled<std::uint64_t> period_ms = 0;
+    serakki::uid::Uid uid = 0;
+    std::uint64_t period_ms = 0;
     std::uint32_t outcome = kNoDef;
     std::uint32_t receipt_slot = kNoDef;
 };
@@ -385,9 +385,8 @@ struct ItemDef {
     bool initial_counters_valid = true;
     std::vector<DefIdx> conditions;
     std::vector<DefIdx> recipes;
-    Compiled<std::vector<IntervalDef>> intervals = std::vector<IntervalDef>{};
+    std::vector<IntervalDef> intervals;
     std::vector<std::uint32_t> interval_receipts;
-    bool intervals_faulty = false;
     Compiled<std::vector<InteractionDef>> interactions = std::vector<InteractionDef>{};
     bool interactions_faulty = false;
 };
