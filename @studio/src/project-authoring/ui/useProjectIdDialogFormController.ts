@@ -19,12 +19,12 @@ import { readTopOverlayFx } from "~/primitive/fx/readTopOverlayFx";
 export namespace useProjectIdDialogFormController {
 	export interface Props {
 		readonly error?: unknown;
+		/** Rename starts from the current Project ID and rejects submitting it unchanged. */
 		readonly initialProjectId: string;
 		readonly mode: "create" | "rename";
 		readonly onCancelFn: () => void;
 		readonly onSubmitFn: (projectId: string) => void;
 		readonly pending: boolean;
-		readonly unchangedProjectId?: string;
 	}
 
 	export interface Output {
@@ -46,9 +46,9 @@ export const useProjectIdDialogFormController = ({
 	onCancelFn,
 	onSubmitFn,
 	pending,
-	unchangedProjectId,
 }: useProjectIdDialogFormController.Props): useProjectIdDialogFormController.Output => {
 	const formRef = useRef<HTMLFormElement>(null);
+	const unchangedProjectId = mode === "rename" ? initialProjectId : undefined;
 	const draftOwner = useMemo(
 		() =>
 			AtomRef.make({
@@ -58,7 +58,6 @@ export const useProjectIdDialogFormController = ({
 		[
 			initialProjectId,
 			mode,
-			unchangedProjectId,
 		],
 	);
 	const readDraftFn = useCallback(

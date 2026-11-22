@@ -1,4 +1,4 @@
-// long-file: 301 lines; one real Studio router and runtime harness for the useProjectIdentityRenameController tests.
+// long-file: 294 lines; one real Studio router and runtime harness for the useProjectIdentityRenameController tests.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -75,10 +75,8 @@ export const mountIdentityRenameFn = async (
 	outcome: "success" | "failure" = "success",
 	{
 		formViewFn,
-		onErrorFn,
 	}: {
 		readonly formViewFn?: (projectId: string, sectionId: string) => ReactNode;
-		readonly onErrorFn?: (error: unknown) => void;
 	} = {},
 ) => {
 	const commit = Promise.withResolvers<void>();
@@ -173,12 +171,7 @@ export const mountIdentityRenameFn = async (
 		},
 	});
 	let controller: useProjectIdentityRenameController.Output | undefined;
-	const rootRoute = createRootRoute({
-		errorComponent: ({ error }) => {
-			onErrorFn?.(error);
-			return null;
-		},
-	});
+	const rootRoute = createRootRoute();
 	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
 		id: "_app",

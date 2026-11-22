@@ -10,7 +10,7 @@ const observed = vi.hoisted(() => {
 	const dialogs: {
 		create:
 			| ComponentProps<
-					typeof import("~studio/project-authoring/ui/ProjectCreateDialog").ProjectCreateDialog
+					typeof import("~studio/project-authoring/ui/ProjectIdDialogForm").ProjectIdDialogForm
 			  >
 			| undefined;
 		deletion:
@@ -32,13 +32,13 @@ const observed = vi.hoisted(() => {
 			>(),
 	};
 });
-vi.mock("~studio/project-authoring/ui/ProjectCreateDialog", async (importOriginalFn) => {
+vi.mock("~studio/project-authoring/ui/ProjectIdDialogForm", async (importOriginalFn) => {
 	const original =
-		await importOriginalFn<typeof import("~studio/project-authoring/ui/ProjectCreateDialog")>();
+		await importOriginalFn<typeof import("~studio/project-authoring/ui/ProjectIdDialogForm")>();
 	return {
-		ProjectCreateDialog: (props: ComponentProps<typeof original.ProjectCreateDialog>) => {
-			observed.create = props;
-			return <original.ProjectCreateDialog {...props} />;
+		ProjectIdDialogForm: (props: ComponentProps<typeof original.ProjectIdDialogForm>) => {
+			if (props.mode === "create") observed.create = props;
+			return <original.ProjectIdDialogForm {...props} />;
 		},
 	};
 });

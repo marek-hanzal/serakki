@@ -111,7 +111,6 @@ export const ProjectGeneralDetail = ({
 					onCancelFn={identityRename.cancelFn}
 					onSubmitFn={(projectId) => void identityRename.renameFn(projectId)}
 					pending={identityRename.pending}
-					unchangedProjectId={project.projectId}
 				/>
 			) : null}
 		</>

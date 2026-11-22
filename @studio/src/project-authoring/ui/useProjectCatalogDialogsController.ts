@@ -1,7 +1,10 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { useCallback, useContext } from "react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { Cause } from "effect";
+import { Cause, Effect } from "effect";
+
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 import { ProjectCatalogCommandAtom } from "~studio/project-authoring/atom/ProjectCatalogCommandAtom";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
@@ -16,6 +19,8 @@ type ValidProject = Extract<
 type DialogTarget =
 	| {
 			readonly type: "create";
+			/** Seeded once per opened dialog so its draft survives re-renders. */
+			readonly initialProjectId: string;
 	  }
 	| {
 			readonly type: "delete";
@@ -50,6 +55,7 @@ export namespace useProjectCatalogDialogsController {
 		readonly openDeleteFn: (candidate: ValidProject) => void;
 		readonly createDialog: {
 			readonly error?: unknown;
+			readonly initialProjectId: string;
 			readonly pending: boolean;
 			readonly onCancelFn: () => void;
 			readonly onCreateFn: (projectId: string) => void;
@@ -133,6 +139,7 @@ export const useProjectCatalogDialogsController = ({
 		openCreateFn: () =>
 			openFn({
 				type: "create",
+				initialProjectId: `project-${RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx))}`,
 			}),
 		openDeleteFn: (candidate) =>
 			openFn({
@@ -143,6 +150,7 @@ export const useProjectCatalogDialogsController = ({
 			open && intent?.type === "create"
 				? {
 						error: dialogError,
+						initialProjectId: intent.initialProjectId,
 						pending,
 						onCancelFn,
 						onCreateFn,

@@ -1,7 +1,7 @@
 import { ArrowLeft, FileJson2, FilePlus2, FolderKanban, RefreshCw } from "lucide-react";
 import { useMatchRoute } from "@tanstack/react-router";
 import { useProjectCatalogActions } from "~studio/project-authoring/ui/useProjectCatalogActions";
-import { ProjectCreateDialog } from "~studio/project-authoring/ui/ProjectCreateDialog";
+import { ProjectIdDialogForm } from "~studio/project-authoring/ui/ProjectIdDialogForm";
 import { ProjectDeleteDialog } from "~studio/project-authoring/ui/ProjectDeleteDialog";
 import { YourProjectsList } from "~studio/project-authoring/ui/YourProjectsList";
 import { MenuStyle } from "~/primitive/constant/MenuStyle";
@@ -29,11 +29,13 @@ export const YourProjects = () => {
 			foregroundOverlay={
 				<div className="pointer-events-auto">
 					{dialogs.createDialog === null ? null : (
-						<ProjectCreateDialog
+						<ProjectIdDialogForm
 							error={dialogs.createDialog.error}
+							initialProjectId={dialogs.createDialog.initialProjectId}
+							mode="create"
 							pending={dialogs.createDialog.pending}
 							onCancelFn={dialogs.createDialog.onCancelFn}
-							onCreateFn={dialogs.createDialog.onCreateFn}
+							onSubmitFn={dialogs.createDialog.onCreateFn}
 						/>
 					)}
 					{dialogs.deleteDialog === null ? null : (

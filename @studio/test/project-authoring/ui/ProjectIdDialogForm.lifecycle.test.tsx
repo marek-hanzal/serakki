@@ -37,7 +37,6 @@ const renderDialog = async () => {
 			root.render(
 				createElement(ProjectIdDialogForm, {
 					initialProjectId: "original",
-					unchangedProjectId: "original",
 					mode: "rename",
 					onCancelFn: cancelFn,
 					onSubmitFn: submitFn,
@@ -103,7 +102,6 @@ it("retains a dialog draft through failure publication but retires it and queued
 	const oldSaveFn = shortcut.saveFn;
 	await dialog.renderFn({
 		initialProjectId: "successor",
-		unchangedProjectId: "successor",
 	});
 	expect(dialog.inputFn().value).toBe("successor");
 	expect(dialog.inputFn().dataset.uiInvalid).toBe("false");

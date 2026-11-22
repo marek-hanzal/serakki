@@ -23,17 +23,17 @@ it("does not let old Create consent borrow a reopened dialog's request identity"
 	await act(async () => old.onCancelFn());
 	await act(async () => createOpenFn(f.container));
 	const current = readCreateFn();
-	await act(async () => old.onCreateFn("stale-project"));
+	await act(async () => old.onSubmitFn("stale-project"));
 	expect(f.createFx).not.toHaveBeenCalled();
 	await act(async () => {
-		current.onCreateFn("fresh-project");
-		current.onCreateFn("duplicate-project");
+		current.onSubmitFn("fresh-project");
+		current.onSubmitFn("duplicate-project");
 	});
 	await vi.waitFor(() => expect(f.createFx).toHaveBeenCalledExactlyOnceWith("fresh-project"));
 	await vi.waitFor(() =>
 		expect(f.container.querySelector('[data-ui="StudioProjectCreateDialog"]')).toBeNull(),
 	);
-	await act(async () => current.onCreateFn("after-receipt"));
+	await act(async () => current.onSubmitFn("after-receipt"));
 	expect(f.createFx).toHaveBeenCalledOnce();
 });
 

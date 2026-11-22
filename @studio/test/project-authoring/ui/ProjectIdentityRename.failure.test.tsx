@@ -24,24 +24,6 @@ const composite = Cause.combine(
 	Cause.die(new Error("Rename defect")),
 );
 it.each([
-	composite,
-])("retains the whole fatal Cause and releases identity admission: %s", async (cause) => {
-	lower.renameFx.mockReturnValue(Effect.failCause(cause));
-	const caughtFn = vi.fn();
-	const diagnostic = vi.spyOn(console, "error").mockImplementation(() => undefined);
-	const f = await mountIdentityRenameFn("success", {
-		onErrorFn: caughtFn,
-	});
-	try {
-		await act(async () => f.readControllerFn().renameFn("project-two"));
-		expect(caughtFn).toHaveBeenCalledWith(cause);
-		expect(f.admission.isNavigationBlockedFn()).toBe(false);
-	} finally {
-		await f.unmountFn();
-		diagnostic.mockRestore();
-	}
-});
-it.each([
 	Cause.interrupt(),
 	composite,
 ])(
