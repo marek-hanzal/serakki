@@ -19,7 +19,7 @@
 #include "world-state/fn/capture.hpp"
 #include "world-state/fn/validate.hpp"
 #include "world-state/schema/world_state.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
@@ -194,7 +194,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
     {
         World::Savepoint tx(world);
         const std::size_t before = world.undo_mark();
-        CommandRecords records;
+        serakki::record::Records records;
         world.reset_space(remote, home_def.idx, records, home_def.uid);
         const Slot first = world.occupant_at(remote, 0, 0);
         const Slot second = world.occupant_at(remote, 1, 0);
@@ -322,7 +322,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     MovementService move(cfg, cond, planner);
     OutcomeExecutor exec(cfg, planner, prod, move, place);
     Simulation sim(cfg, cond, planner, exec);
-    CommandRecords records;
+    serakki::record::Records records;
 
     std::int32_t expected_after_15 = 0;
     {

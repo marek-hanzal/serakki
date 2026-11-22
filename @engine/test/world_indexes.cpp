@@ -15,7 +15,7 @@
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "simulation/simulation.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -205,7 +205,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     Simulation simulation(cfg, conditions, planner, executor);
 
     const auto finish_job = [&] {
-        CommandRecords records;
+        serakki::record::Records records;
         serakki::random::RandomService random({1, 2, 3, 4});
         simulation.advance(world, records, random, 3);
         NEON_CHECK(world.counter_value(owner, counter) == CounterVal{6});
@@ -250,7 +250,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     NEON_CHECK(world.item_job_slot(replacement) == new_job);
     NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
 
-    CommandRecords records;
+    serakki::record::Records records;
     serakki::random::RandomService random({1, 2, 3, 4});
     simulation.advance(world, records, random, due_step - 1);
     NEON_CHECK(world.job_remaining_ms(new_job) == kStepMs);

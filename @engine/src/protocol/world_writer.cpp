@@ -12,7 +12,7 @@
 #include "kernel/types.hpp"
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -175,7 +175,7 @@ void write_world_state(Skb3Writer &w, const World &world, bool include_hold) {
     }
 }
 
-void write_event(Skb3Writer &w, const serakki::record::Record &record, const CommandRecords &records) {
+void write_event(Skb3Writer &w, const serakki::record::Record &record, const serakki::record::Records &records) {
     std::visit(
         [&](const auto &e) {
             using T = std::decay_t<decltype(e)>;

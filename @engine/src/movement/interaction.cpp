@@ -9,7 +9,7 @@
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
 #include "protocol/skb3.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -68,7 +68,7 @@ InteractedActor build_actor_result(
 
 OutcomeStatus MovementService::run_interaction(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     std::size_t pop_mark,
     Slot source_slot,
     Slot target_slot,
@@ -168,7 +168,7 @@ OutcomeStatus MovementService::run_interaction(
 
 OutcomeStatus MovementService::execute_move(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     const SelectedMove &mv,
     std::size_t pop_mark,
     RandomService &random,
@@ -233,7 +233,7 @@ OutcomeStatus MovementService::execute_move(
 
 ReceiveResult MovementService::execute_receive(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     const ReceiveCommand &cmd,
     RandomService &random,
     OutcomeExecutor &executor
@@ -378,7 +378,7 @@ skb3::DropKind MovementService::preview_drop(const World &world, const DropComma
 template <typename Cmd>
 DropResult MovementService::run_drop(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     const Cmd &cmd,
     RandomService &random,
     OutcomeExecutor &executor
@@ -496,7 +496,7 @@ DropResult MovementService::run_drop(
 
 DropResult MovementService::execute_drop(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     const DropCommand &cmd,
     RandomService &random,
     OutcomeExecutor &executor

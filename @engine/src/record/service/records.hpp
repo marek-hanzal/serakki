@@ -12,15 +12,18 @@
 #include <vector>
 
 namespace neon {
-
 struct RetireReport;
+}
+
+namespace serakki::record {
 
 /*
- * Session owns these ordered records and captured Item states for one
- * command. Rollback trims both to the saved Mark. Session selects records
- * from the accepted command for presentation and published SKB3 events.
+ * Ordered records and captured Item states for one command. Session clears
+ * them at the start of each command and selects the accepted records for
+ * presentation and SKB3 events. Rollback trims both collections to the
+ * saved Mark.
  */
-class CommandRecords {
+class Records {
   public:
     struct Mark {
         std::size_t records = 0;
@@ -78,19 +81,19 @@ class CommandRecords {
      * Records retirement of one Item tree. World supplies the root first
      * so the returned capture can serve as the command's terminal state.
      */
-    std::optional<std::uint32_t> append_item_retirement(RetireReport &&report);
+    std::optional<std::uint32_t> append_item_retirement(neon::RetireReport &&report);
 
     [[nodiscard]] std::size_t size() const noexcept { return records_.size(); }
-    [[nodiscard]] const serakki::record::Record &at(std::size_t i) const noexcept { return records_[i]; }
+    [[nodiscard]] const Record &at(std::size_t i) const noexcept { return records_[i]; }
     [[nodiscard]] const serakki::item::state::ItemState &capture(std::uint32_t i) const noexcept {
         return captures_[i];
     }
     [[nodiscard]] bool has_job_starts() const noexcept { return has_job_starts_; }
 
   private:
-    std::vector<serakki::record::Record> records_;
+    std::vector<Record> records_;
     std::vector<serakki::item::state::ItemState> captures_;
     bool has_job_starts_ = false;
 };
 
-} // namespace neon
+}

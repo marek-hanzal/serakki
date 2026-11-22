@@ -17,12 +17,15 @@ namespace serakki::random {
 class RandomService;
 }
 
+namespace serakki::record {
+class Records;
+}
+
 namespace neon {
 class ConditionEvaluator;
 class Config;
 class OutcomeExecutor;
 class OutcomePlanner;
-class CommandRecords;
 class World;
 
 class Simulation {
@@ -35,18 +38,23 @@ class Simulation {
     )
         : cfg_(cfg), cond_(cond), planner_(planner), executor_(executor) {}
 
-    void advance(World &world, CommandRecords &records, serakki::random::RandomService &random, std::uint64_t steps);
+    void advance(
+        World &world,
+        serakki::record::Records &records,
+        serakki::random::RandomService &random,
+        std::uint64_t steps
+    );
 
   private:
     void complete_job(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         serakki::random::RandomService &random,
         serakki::job::handle::JobHandle handle
     );
     void pulse_interval(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         serakki::random::RandomService &random,
         serakki::slot::Slot owner_slot,
         std::uint32_t iv_idx

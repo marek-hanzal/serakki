@@ -11,7 +11,7 @@
 #include "movement/movement.hpp"
 #include "outcome/planner.hpp"
 #include "production/production.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/world.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -80,7 +80,7 @@ bool contains_owner_in_ancestry(const World &world, Identity owner_id, Slot dest
 
 OutcomeStatus OutcomeExecutor::attempt(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     std::uint32_t program_idx,
     const OutcomeFrame &frame,
     RandomService &random
@@ -143,7 +143,7 @@ OutcomeStatus OutcomeExecutor::attempt(
 
 OutcomeStatus OutcomeExecutor::apply(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     const SelectedPlan &plan,
     RandomService &random
 ) {
@@ -153,7 +153,7 @@ OutcomeStatus OutcomeExecutor::apply(
 
 OutcomeStatus OutcomeExecutor::apply_with_allowance(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     const SelectedPlan &plan,
     RandomService &random,
     std::uint16_t &remaining_moves

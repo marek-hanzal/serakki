@@ -375,7 +375,7 @@ void Session::cleanup_interaction(std::uint64_t id) {
             world_.settle_history(prev);
             if (seq_ == kMaxSafeInt)
                 throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
-            CommandRecords empty;
+            serakki::record::Records empty;
             auto delta = pres_.prepare_delta(
                 world_, prev, prev_def, world_.identity_cursor(), empty, {}, seq_ + 1, 0, cfg_->start().current_space.uid
             );

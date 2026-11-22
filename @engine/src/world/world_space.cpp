@@ -9,7 +9,7 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -210,7 +210,7 @@ void World::populate_space_initial(Slot space_slot) {
     }
 }
 
-Slot World::ensure_global_space(DefIdx def_idx, CommandRecords *records) {
+Slot World::ensure_global_space(DefIdx def_idx, serakki::record::Records *records) {
     const Uid uid = cfg_.space(def_idx).uid;
     const Slot existing = find_space_addr(0, uid);
     if (existing != kNoSlot) return existing;
@@ -220,7 +220,7 @@ Slot World::ensure_global_space(DefIdx def_idx, CommandRecords *records) {
     return s;
 }
 
-Slot World::ensure_inventory_space(Identity owner_id, DefIdx def_idx, CommandRecords *records) {
+Slot World::ensure_inventory_space(Identity owner_id, DefIdx def_idx, serakki::record::Records *records) {
     const Uid uid = cfg_.space(def_idx).uid;
     const Slot existing = find_space_addr(owner_id, uid);
     if (existing != kNoSlot) return existing;
@@ -233,7 +233,7 @@ Slot World::ensure_inventory_space(Identity owner_id, DefIdx def_idx, CommandRec
     return s;
 }
 
-void World::reset_space(Slot space_slot, DefIdx new_def_idx, CommandRecords &records, Uid home_uid) {
+void World::reset_space(Slot space_slot, DefIdx new_def_idx, serakki::record::Records &records, Uid home_uid) {
     // 1. Destroy all items in this space (and recursively their inventories).
     // Roots directly on this board stay first in board order; descendants from owned inventories
     // follow sorted in World row order (`item_order_key_`).

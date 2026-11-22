@@ -8,7 +8,7 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -95,7 +95,7 @@ Presentation::Delta Presentation::prepare_delta(
     Identity before_cur,
     Uid before_def,
     Identity base_cursor,
-    const CommandRecords &records,
+    const serakki::record::Records &records,
     std::span<const std::uint32_t> published,
     std::uint64_t next_seq,
     std::uint64_t steps,

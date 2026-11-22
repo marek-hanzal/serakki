@@ -1,4 +1,4 @@
-// long-file: 529 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
+// long-file: 535 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
 #include "board-location/schema/location.hpp"
@@ -31,8 +31,11 @@
 #include <cstddef>
 #include <utility>
 
+namespace serakki::record {
+class Records;
+}
+
 namespace neon {
-class CommandRecords;
 
 class World {
   public:
@@ -199,13 +202,16 @@ class World {
     serakki::slot::Slot create_space(
         serakki::identity::Identity owner_id, serakki::uid::Uid creating_def, DefIdx active_def
     );
-    serakki::slot::Slot ensure_global_space(DefIdx def_idx, CommandRecords *records);
+    serakki::slot::Slot ensure_global_space(DefIdx def_idx, serakki::record::Records *records);
     serakki::slot::Slot ensure_inventory_space(
-        serakki::identity::Identity owner_id, DefIdx def_idx, CommandRecords *records
+        serakki::identity::Identity owner_id, DefIdx def_idx, serakki::record::Records *records
     );
     void populate_space_initial(serakki::slot::Slot space_slot);
     void reset_space(
-        serakki::slot::Slot space_slot, DefIdx new_def_idx, CommandRecords &records, serakki::uid::Uid home_uid
+        serakki::slot::Slot space_slot,
+        DefIdx new_def_idx,
+        serakki::record::Records &records,
+        serakki::uid::Uid home_uid
     );
     void destroy_space_into(serakki::slot::Slot space_slot, RetireReport &report, serakki::uid::Uid home_uid);
     void install_atmosphere(

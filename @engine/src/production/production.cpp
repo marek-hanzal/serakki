@@ -4,7 +4,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "production/material_allocator.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/world.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -66,7 +66,7 @@ Failure start_refusal_to_failure(StartRefusal r) {
 
 std::expected<Slot, StartRefusal> ProductionService::start(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     Slot owner_slot,
     DefIdx recipe_idx,
     const EvalFrame &gate_frame
@@ -122,7 +122,7 @@ std::expected<Slot, StartRefusal> ProductionService::start(
 }
 
 std::expected<void, Identity>
-ProductionService::cancel(World &world, CommandRecords &records, Slot job_slot) {
+ProductionService::cancel(World &world, serakki::record::Records &records, Slot job_slot) {
     const auto &job = world.job(job_slot);
     const Slot owner_slot = job.owner_slot;
     const Identity owner_id = world.item_id(owner_slot);
@@ -136,7 +136,7 @@ ProductionService::cancel(World &world, CommandRecords &records, Slot job_slot) 
     return {};
 }
 
-void ProductionService::pay(World &world, CommandRecords &records, Identity consumer) {
+void ProductionService::pay(World &world, serakki::record::Records &records, Identity consumer) {
     const Uid home_uid = cfg_.start().current_space.uid;
     for (const auto &claim : alloc_.claims()) {
         if (world.item_id(claim.item_slot) != claim.item_id || world.item_hold(claim.item_slot) != 0)

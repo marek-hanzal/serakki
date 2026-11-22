@@ -15,10 +15,13 @@
 #include <vector>
 #include <utility>
 
+namespace serakki::record {
+class Records;
+}
+
 namespace neon {
 class Skb3Writer;
 class World;
-class CommandRecords;
 
 class Presentation {
   public:
@@ -129,7 +132,7 @@ class Presentation {
         serakki::identity::Identity before_cur,
         serakki::uid::Uid before_def,
         serakki::identity::Identity base_cursor,
-        const CommandRecords &records,
+        const serakki::record::Records &records,
         std::span<const std::uint32_t> published,
         std::uint64_t next_seq,
         std::uint64_t steps,

@@ -16,7 +16,7 @@
 #include "protocol/skb3.hpp"
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/world.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -143,7 +143,7 @@ class Session {
     bool simple_mode_ = false;
     bool cand_simple_mode_ = false;
 
-    CommandRecords records_;
+    serakki::record::Records records_;
     std::vector<std::uint32_t> published_;
     std::vector<std::uint64_t> settled_jobs_bits_;
     std::vector<std::size_t> settled_jobs_dirty_;

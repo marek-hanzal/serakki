@@ -14,7 +14,7 @@
 #include "protocol/skb3_reader.hpp"
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"

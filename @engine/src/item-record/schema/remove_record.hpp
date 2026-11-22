@@ -10,7 +10,7 @@ namespace serakki::item::record {
  * occupied cell or show the retired Item's identity and Counters.
  */
 struct RemoveRecord {
-    /* Index of the ItemState captured by the same CommandRecords. */
+    /* Index of the ItemState in the same command's Records. */
     std::uint32_t capture = 0;
 };
 

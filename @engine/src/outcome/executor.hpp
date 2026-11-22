@@ -11,13 +11,16 @@ namespace serakki::random {
 class RandomService;
 }
 
+namespace serakki::record {
+class Records;
+}
+
 namespace neon {
 class Config;
 class MovementService;
 class OutcomePlanner;
 class PlacementPlanner;
 class ProductionService;
-class CommandRecords;
 class World;
 
 class OutcomeExecutor {
@@ -33,7 +36,7 @@ class OutcomeExecutor {
 
     OutcomeStatus attempt(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         std::uint32_t program_idx,
         const OutcomeFrame &frame,
         serakki::random::RandomService &random
@@ -41,14 +44,14 @@ class OutcomeExecutor {
 
     OutcomeStatus apply(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         const SelectedPlan &plan,
         serakki::random::RandomService &random
     );
 
     OutcomeStatus apply_with_allowance(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         const SelectedPlan &plan,
         serakki::random::RandomService &random,
         std::uint16_t &remaining_moves

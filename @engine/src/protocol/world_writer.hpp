@@ -15,8 +15,11 @@ namespace serakki::atmosphere::state {
 struct AtmosphereTransitionState;
 }
 
+namespace serakki::record {
+class Records;
+}
+
 namespace neon {
-class CommandRecords;
 class Skb3Writer;
 class World;
 
@@ -35,6 +38,6 @@ void write_atmosphere_transition(
     Skb3Writer &w, const serakki::atmosphere::state::AtmosphereTransitionState &transition
 );
 void write_world_state(Skb3Writer &w, const World &world, bool include_hold = true);
-void write_event(Skb3Writer &w, const serakki::record::Record &record, const CommandRecords &records);
+void write_event(Skb3Writer &w, const serakki::record::Record &record, const serakki::record::Records &records);
 
 } // namespace neon

@@ -26,12 +26,15 @@ namespace serakki::random {
 class RandomService;
 }
 
+namespace serakki::record {
+class Records;
+}
+
 namespace neon {
 
 class OutcomePlanner;
 class OutcomeExecutor;
 class ConditionEvaluator;
-class CommandRecords;
 class Config;
 class World;
 
@@ -177,7 +180,7 @@ class MovementService {
 
     DropResult execute_drop(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         const DropCommand &cmd,
         serakki::random::RandomService &random,
         OutcomeExecutor &executor
@@ -185,7 +188,7 @@ class MovementService {
 
     ReceiveResult execute_receive(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         const ReceiveCommand &cmd,
         serakki::random::RandomService &random,
         OutcomeExecutor &executor
@@ -193,7 +196,7 @@ class MovementService {
 
     OutcomeStatus execute_move(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         const SelectedMove &mv,
         std::size_t pop_mark,
         serakki::random::RandomService &random,
@@ -226,7 +229,7 @@ class MovementService {
     template <typename Cmd>
     DropResult run_drop(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         const Cmd &cmd,
         serakki::random::RandomService &random,
         OutcomeExecutor &executor
@@ -241,7 +244,7 @@ class MovementService {
 
     OutcomeStatus run_interaction(
         World &world,
-        CommandRecords &records,
+        serakki::record::Records &records,
         std::size_t pop_mark,
         serakki::slot::Slot source_slot,
         serakki::slot::Slot target_slot,

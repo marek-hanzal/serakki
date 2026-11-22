@@ -11,7 +11,7 @@
 #include "kernel/types.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
-#include "world/command_records.hpp"
+#include "record/service/records.hpp"
 #include "world/world.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -43,7 +43,9 @@ using serakki::uid::Uid;
 using serakki::slot::Slot;
 using serakki::random::RandomService;
 
-void Simulation::complete_job(World &world, CommandRecords &records, RandomService &random, JobHandle handle) {
+void Simulation::complete_job(
+    World &world, serakki::record::Records &records, RandomService &random, JobHandle handle
+) {
     const Slot job_slot = handle.slot;
     const auto &job = world.job(job_slot);
     if (!job.alive || job.id != handle.id) return;
@@ -101,7 +103,7 @@ void Simulation::complete_job(World &world, CommandRecords &records, RandomServi
 
 void Simulation::pulse_interval(
     World &world,
-    CommandRecords &records,
+    serakki::record::Records &records,
     RandomService &random,
     Slot owner_slot,
     std::uint32_t iv_idx
@@ -117,7 +119,7 @@ void Simulation::pulse_interval(
     (void)executor_.attempt(world, records, iv.outcome, of, random);
 }
 
-void Simulation::advance(World &world, CommandRecords &records, RandomService &random, std::uint64_t steps) {
+void Simulation::advance(World &world, serakki::record::Records &records, RandomService &random, std::uint64_t steps) {
     for (std::uint64_t step = 0; step < steps; ++step) {
         const Identity prev_space = world.current_space();
         const Identity cutoff = world.begin_step();

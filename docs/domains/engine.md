@@ -19,7 +19,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Outcome](../../@engine/src/outcome/planner.hpp) | Selection, followed by [application](../../@engine/src/outcome/executor.hpp) through World writers. |
 | [Simulation](../../@engine/src/simulation/simulation.cpp) | Fixed-step phase order, Job completion and scheduled work. |
 | [Projection](../../@engine/src/projection/projection.hpp) | Board, Detail, Line and Studio views. |
-| [Session](../../@engine/src/session/session.hpp) | Command settlement, publication of selected [command records](../../@engine/src/world/command_records.hpp), and [presentation](../../@engine/src/session/presentation.hpp). |
+| [Session](../../@engine/src/session/session.hpp) | Command settlement, publication of selected [command records](../../@engine/src/record/service/records.hpp), and [presentation](../../@engine/src/session/presentation.hpp). |
 
 ```mermaid
 flowchart LR
