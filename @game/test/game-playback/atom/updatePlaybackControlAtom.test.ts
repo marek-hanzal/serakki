@@ -3,8 +3,7 @@ import { Cause, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
-import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
+import { updatePlaybackControlAtom } from "~/game-playback/atom/updatePlaybackControlAtom";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameplaySpeedUpMultiplier } from "~/simulation-time/constant/GameplaySpeedUpMultiplier";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -31,7 +30,7 @@ const createProbeFn = async () => {
 		scheduleTask,
 	});
 	registries.push(registry);
-	const atom = updateGameCheatsAtom(game);
+	const atom = updatePlaybackControlAtom(game);
 	const unmountFn = registry.mount(atom);
 	return {
 		game,
@@ -47,13 +46,12 @@ afterEach(async () => {
 	for (const game of games.splice(0)) await Effect.runPromise(game.disposeWithoutSaveFx);
 });
 
-describe("exact-Game Cheat command result", () => {
+describe("exact-Game playback control result", () => {
 	it("keeps an accepted flag request alive when the screen and registry retire", async () => {
 		const { registry, atom, game, unmountFn } = await createProbeFn();
 		const pending = Promise.withResolvers<typeof playback>();
 		const requestFn = vi.spyOn(game, "requestFn").mockReturnValueOnce(pending.promise);
 		try {
-			registry.set(CheatAvailabilityAtom, true);
 			registry.set(atom, {
 				action: "speed-up-gameplay",
 				enabled: true,
@@ -72,48 +70,6 @@ describe("exact-Game Cheat command result", () => {
 		} finally {
 			pending.resolve(playback);
 		}
-	});
-
-	it("refuses new revoked mutations and still admits Studio control commands", async () => {
-		const { registry, atom, game } = await createProbeFn();
-		const admittedFn = vi.spyOn(game, "requestFn");
-		registry.set(CheatAvailabilityAtom, false);
-		registry.set(atom, {
-			action: "speed-up-gameplay",
-			enabled: true,
-		});
-		registry.set(atom, {
-			action: "speed-up-gameplay",
-			enabled: true,
-		});
-		expect(admittedFn).not.toHaveBeenCalled();
-		expect(registry.get(atom)).toEqual({
-			kind: "idle",
-		});
-		registry.set(CheatAvailabilityAtom, true);
-		registry.set(atom, {
-			action: "speed-up-gameplay",
-			enabled: true,
-		});
-		await vi.waitFor(() =>
-			expect(registry.get(atom)).toEqual({
-				kind: "idle",
-			}),
-		);
-		expect(admittedFn).toHaveBeenCalledOnce();
-		expect(admittedFn.mock.calls[0]?.[0]).toEqual({
-			op: "playback.setSpeed",
-			payload: {
-				speedMultiplier: GameplaySpeedUpMultiplier,
-			},
-		});
-		registry.set(CheatAvailabilityAtom, false);
-		const controlFn = vi.fn();
-		registry.set(atom, {
-			action: "control",
-			runFx: Effect.sync(controlFn),
-		});
-		await vi.waitFor(() => expect(controlFn).toHaveBeenCalledOnce());
 	});
 
 	it("retries an identical command after an isolated typed rejection without fail-stop", async () => {

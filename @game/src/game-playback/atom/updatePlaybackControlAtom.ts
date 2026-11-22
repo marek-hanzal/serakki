@@ -7,10 +7,9 @@ import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { GameplaySpeedUpMultiplier } from "~/simulation-time/constant/GameplaySpeedUpMultiplier";
 
-export namespace updateGameCheatsAtom {
+export namespace updatePlaybackControlAtom {
 	export type Command =
 		| {
 				readonly action: "speed-up-gameplay";
@@ -35,15 +34,16 @@ export namespace updateGameCheatsAtom {
 }
 
 /**
- * Owns synchronous admission, execution and settlement for one exact Game's Cheat surface.
+ * Owns synchronous admission, execution and settlement of one exact Game's playback controls:
+ * one control Effect or Speed up change runs at a time. Callers own their availability policy.
  * Leaving the surface retires its result; accepted Worker mutations retain settlement.
  * The registry remains the sole pending/result truth.
  */
-export const updateGameCheatsAtom = Effect.runSync(
+export const updatePlaybackControlAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game: PlayableGame) => {
 		const requestAtom = Atom.make<
 			| {
-					readonly command: updateGameCheatsAtom.Command;
+					readonly command: updatePlaybackControlAtom.Command;
 			  }
 			| undefined
 		>(undefined).pipe(Atom.setIdleTTL(0));
@@ -96,7 +96,7 @@ export const updateGameCheatsAtom = Effect.runSync(
 		}).pipe(Atom.setIdleTTL(0));
 
 		return Atom.writable(
-			(get): updateGameCheatsAtom.State => {
+			(get): updatePlaybackControlAtom.State => {
 				const request = get(requestAtom);
 				if (request === undefined)
 					return {
@@ -122,9 +122,7 @@ export const updateGameCheatsAtom = Effect.runSync(
 					kind: "idle",
 				};
 			},
-			(context, command: updateGameCheatsAtom.Command) => {
-				// Studio control commands do not require player Cheat availability; mutations do.
-				if (command.action !== "control" && !context.get(CheatAvailabilityAtom)) return;
+			(context, command: updatePlaybackControlAtom.Command) => {
 				if (context.get(requestAtom) !== undefined) {
 					const result = context.get(runnerAtom);
 					if (AsyncResult.isInitial(result) || result.waiting) return;

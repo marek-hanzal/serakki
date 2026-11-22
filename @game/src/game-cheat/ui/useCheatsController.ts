@@ -3,8 +3,8 @@ import { useRouter, useRouterState } from "@tanstack/react-router";
 import { use, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
-import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
-import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
+import { updatePlaybackControlAtom } from "~/game-playback/atom/updatePlaybackControlAtom";
+import { usePlaybackControl } from "~/game-playback/ui/usePlaybackControl";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 
 export namespace useCheatsController {
@@ -14,12 +14,15 @@ export namespace useCheatsController {
 	}
 
 	export interface Output {
-		readonly model: useCheatsModel.View;
+		readonly model: usePlaybackControl.View;
 		readonly onBackFn: () => void;
 	}
 }
 
-/** The card retires its callbacks; the exact-Game Atom settles accepted mutations before close. */
+/**
+ * The card retires its callbacks and admits Speed up only under the Cheats preference;
+ * the exact-Game playback Atom settles accepted mutations before close.
+ */
 export const useCheatsController = ({
 	game,
 	onCloseFn,
@@ -29,7 +32,7 @@ export const useCheatsController = ({
 	const navigationPending = useRouterState({
 		select: (state) => state.status === "pending",
 	});
-	const model = useCheatsModel(game);
+	const model = usePlaybackControl(game);
 	const available = useAtomValue(CheatAvailabilityAtom);
 	const owner = useMemo(
 		() => ({
@@ -61,7 +64,7 @@ export const useCheatsController = ({
 		// React's blocked projection may still be stale immediately after a checkbox command.
 		if (
 			canActFn() &&
-			registry.get(updateGameCheatsAtom(game)).kind !== "pending" &&
+			registry.get(updatePlaybackControlAtom(game)).kind !== "pending" &&
 			onCloseFn()
 		)
 			owner.active = false;
@@ -82,10 +85,13 @@ export const useCheatsController = ({
 	]);
 	const setSpeedUpGameplayFn = useCallback(
 		(enabled: boolean) => {
-			if (canActFn()) model.setSpeedUpGameplayFn(enabled);
+			// The Cheats preference admits Speed up synchronously, ahead of a stale React projection.
+			if (canActFn() && registry.get(CheatAvailabilityAtom))
+				model.setSpeedUpGameplayFn(enabled);
 		},
 		[
 			canActFn,
+			registry,
 			model.setSpeedUpGameplayFn,
 		],
 	);

@@ -13,7 +13,7 @@ import { StudioBoardManualModeAtom } from "~studio/studio-board/atom/StudioBoard
 import type { StudioBoardModeSchema } from "~studio/studio-board/schema/StudioBoardModeSchema";
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
 import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
-import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
+import { usePlaybackControl } from "~/game-playback/ui/usePlaybackControl";
 import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -80,7 +80,7 @@ export const useStudioBoardGameplayControlsController = ({
 		game,
 	]);
 	const manual = useAtomValue(StudioBoardManualModeAtom);
-	const cheats = useCheatsModel(game);
+	const playback = usePlaybackControl(game);
 	const spaceUid = useGameSelector(
 		game.subscribeStatusFn,
 		game.getStatusFn,
@@ -90,7 +90,7 @@ export const useStudioBoardGameplayControlsController = ({
 	const changeTimeFn = useCallback(
 		(next: GameTimeSchema.Type) => {
 			if (canActFn())
-				cheats.requestControlFn(
+				playback.requestControlFn(
 					requestGameWorkerFx({
 						game,
 						request: {
@@ -104,18 +104,18 @@ export const useStudioBoardGameplayControlsController = ({
 		},
 		[
 			canActFn,
-			cheats.requestControlFn,
+			playback.requestControlFn,
 			game,
 		],
 	);
 	let selectedMode: StudioBoardModeSchema.Type;
 	if (manual) selectedMode = "manual";
-	else if (cheats.speedUpGameplay) selectedMode = "speed_up";
+	else if (playback.speedUpGameplay) selectedMode = "speed_up";
 	else selectedMode = "default";
 	const changeSpaceFn = useCallback(
 		(uid: number) => {
 			if (!canActFn()) return;
-			cheats.requestControlFn(
+			playback.requestControlFn(
 				requestGameWorkerFx({
 					game,
 					request: {
@@ -131,13 +131,13 @@ export const useStudioBoardGameplayControlsController = ({
 		[
 			canActFn,
 			game,
-			cheats.requestControlFn,
+			playback.requestControlFn,
 		],
 	);
 	return {
-		blocked: !navigation.enabled || cheats.blocked,
-		resetDisabled: !navigation.enabled || cheats.blocked || owner === undefined,
-		tickDisabled: !manual || !navigation.enabled || cheats.blocked || owner === undefined,
+		blocked: !navigation.enabled || playback.blocked,
+		resetDisabled: !navigation.enabled || playback.blocked || owner === undefined,
+		tickDisabled: !manual || !navigation.enabled || playback.blocked || owner === undefined,
 		selectedMode,
 		spaceUid,
 		time,
@@ -145,12 +145,12 @@ export const useStudioBoardGameplayControlsController = ({
 		spaces: game.config.spaces ?? [],
 		resetFn: () => {
 			if (canActFn() && owner !== undefined)
-				cheats.requestControlFn(owner.resetFx(project, game));
+				playback.requestControlFn(owner.resetFx(project, game));
 		},
 		changeSpaceFn,
 		cycleModeFn: () => {
 			if (canActFn() && owner !== undefined)
-				cheats.requestControlFn(
+				playback.requestControlFn(
 					owner.setModeFx(
 						match(selectedMode)
 							.with("default", () => "speed_up" as const)
@@ -164,7 +164,7 @@ export const useStudioBoardGameplayControlsController = ({
 		tickFn: () => {
 			if (!canActFn() || owner === undefined || !registry.get(StudioBoardManualModeAtom))
 				return;
-			cheats.requestControlFn(
+			playback.requestControlFn(
 				owner
 					.runCommandsFx(
 						project,

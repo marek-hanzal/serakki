@@ -24,7 +24,7 @@ const StudioPlayableBoard = () => {
 	);
 	return (
 		<PlayableBoard
-			cheatAlwaysAvailable
+			authoringTools
 			edgePan={false}
 			onBoardRuntimeReadyFn={onBoardRuntimeReadyFn}
 		/>

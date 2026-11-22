@@ -10,15 +10,18 @@ import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 
-/** Shared Board gameplay leaf with its exact cheat presentation: the item Spotlight and drag Delete. */
+/**
+ * Shared Board gameplay leaf with the item Spotlight and drag Delete: player cheats behind the
+ * Cheats preference, or authoring tools whenever `authoringTools` is set.
+ */
 export const PlayableBoard = createClientOnlyFn(
 	({
-		cheatAlwaysAvailable,
+		authoringTools,
 		edgePan,
 		onBoardRuntimeReadyFn,
 		reveal,
 	}: {
-		readonly cheatAlwaysAvailable?: boolean;
+		readonly authoringTools?: boolean;
 		readonly edgePan?: boolean;
 		readonly onBoardRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
 		readonly reveal?: boolean;
@@ -45,9 +48,9 @@ export const PlayableBoard = createClientOnlyFn(
 		}, []);
 		const registry = use(RegistryContext);
 		const canRemoveItemsFn = useCallback(
-			() => cheatAlwaysAvailable === true || registry.get(CheatAvailabilityAtom),
+			() => authoringTools === true || registry.get(CheatAvailabilityAtom),
 			[
-				cheatAlwaysAvailable,
+				authoringTools,
 				registry,
 			],
 		);
@@ -73,7 +76,7 @@ export const PlayableBoard = createClientOnlyFn(
 					/>
 				</div>
 				<CheatItemSpotlight
-					alwaysAvailable={cheatAlwaysAvailable}
+					alwaysAvailable={authoringTools}
 					game={game}
 					onBeforeOpenFn={cancelInteractionFn}
 					readSpawnOriginFn={readSpawnOriginFn}

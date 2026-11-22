@@ -5,13 +5,13 @@ import { useCallback, useMemo } from "react";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
+import { updatePlaybackControlAtom } from "~/game-playback/atom/updatePlaybackControlAtom";
 
-export namespace useCheatsModel {
+export namespace usePlaybackControl {
 	export interface View {
 		readonly blocked: boolean;
 		readonly speedUpGameplay: boolean;
-		readonly status: updateGameCheatsAtom.State;
+		readonly status: updatePlaybackControlAtom.State;
 		readonly setSpeedUpGameplayFn: (enabled: boolean) => void;
 	}
 	export interface Model extends View {
@@ -22,11 +22,11 @@ export namespace useCheatsModel {
 const readSpeedUpFn = (status: GameWorkerProtocolSchema.Session) =>
 	status.playback.speedMultiplier > 1;
 
-/** Owns the one exact-Game Cheat command state shared by the Cheat card and Studio Board controls. */
-export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
+/** Binds one exact Game's serialized playback controls and its temporary Speed up. */
+export const usePlaybackControl = (game: PlayableGame): usePlaybackControl.Model => {
 	// Temporary Worker playback speed of this exact Game; it is never saved.
 	const speedUpGameplay = useGameSelector(game.subscribeStatusFn, game.getStatusFn, readSpeedUpFn);
-	const commandAtom = updateGameCheatsAtom(game);
+	const commandAtom = updatePlaybackControlAtom(game);
 	const [commandState, runCommandFn] = useAtom(commandAtom);
 	const requestControlFn = useCallback(
 		(runFx: Effect.Effect<void, unknown, never>) => {

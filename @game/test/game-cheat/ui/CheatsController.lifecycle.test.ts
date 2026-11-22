@@ -14,8 +14,9 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
-import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
+import { updatePlaybackControlAtom } from "~/game-playback/atom/updatePlaybackControlAtom";
 import { useCheatsController } from "~/game-cheat/ui/useCheatsController";
+import { GameplaySpeedUpMultiplier } from "~/simulation-time/constant/GameplaySpeedUpMultiplier";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -116,7 +117,7 @@ it("retires retained Cheat callbacks on departure even while the exact Game Atom
 	const game = await createGameFn();
 	const writingFn = vi.spyOn(game, "requestFn");
 	const probe = await renderControllerFn(game);
-	const unmountAtomFn = probe.registry.mount(updateGameCheatsAtom(game));
+	const unmountAtomFn = probe.registry.mount(updatePlaybackControlAtom(game));
 	cleanups.push(unmountAtomFn);
 	const oldBackFn = probe.readControllerFn().onBackFn;
 	const oldModel = probe.readControllerFn().model;
@@ -127,7 +128,7 @@ it("retires retained Cheat callbacks on departure even while the exact Game Atom
 	});
 	expect(probe.closeFn).not.toHaveBeenCalled();
 	expect(writingFn).not.toHaveBeenCalled();
-	expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
+	expect(probe.registry.get(updatePlaybackControlAtom(game))).toEqual({
 		kind: "idle",
 	});
 
@@ -140,6 +141,34 @@ it("retires retained Cheat callbacks on departure even while the exact Game Atom
 	expect(writingFn).not.toHaveBeenCalled();
 	await act(async () => probe.readControllerFn().onBackFn());
 	expect(probe.closeFn).toHaveBeenCalledOnce();
+});
+
+it("admits Speed up only while the Cheats preference is on, ahead of the React projection", async () => {
+	const game = await createGameFn();
+	const writingFn = vi.spyOn(game, "requestFn");
+	const probe = await renderControllerFn(game);
+	cleanups.push(probe.registry.mount(updatePlaybackControlAtom(game)));
+	await act(async () => probe.readControllerFn().model.setSpeedUpGameplayFn(true));
+	await vi.waitFor(() =>
+		expect(probe.registry.get(updatePlaybackControlAtom(game))).toEqual({
+			kind: "idle",
+		}),
+	);
+	expect(writingFn).toHaveBeenCalledExactlyOnceWith(
+		{
+			op: "playback.setSpeed",
+			payload: {
+				speedMultiplier: GameplaySpeedUpMultiplier,
+			},
+		},
+		expect.anything(),
+	);
+	const model = probe.readControllerFn().model;
+	await act(async () => {
+		probe.registry.set(CheatAvailabilityAtom, false);
+		model.setSpeedUpGameplayFn(false);
+	});
+	expect(writingFn).toHaveBeenCalledOnce();
 });
 
 it("rechecks a deferred revocation when the Router becomes idle without retiring its visit", async () => {
@@ -173,8 +202,8 @@ it("does not revive old Cheat callbacks when Game A is replaced by B and later r
 	const writingAFn = vi.spyOn(gameA, "requestFn"),
 		writingBFn = vi.spyOn(gameB, "requestFn");
 	const probe = await renderControllerFn(gameA);
-	cleanups.push(probe.registry.mount(updateGameCheatsAtom(gameA)));
-	cleanups.push(probe.registry.mount(updateGameCheatsAtom(gameB)));
+	cleanups.push(probe.registry.mount(updatePlaybackControlAtom(gameA)));
+	cleanups.push(probe.registry.mount(updatePlaybackControlAtom(gameB)));
 	const backAFn = probe.readControllerFn().onBackFn;
 	const modelA = probe.readControllerFn().model;
 	await probe.renderFn(gameB);
