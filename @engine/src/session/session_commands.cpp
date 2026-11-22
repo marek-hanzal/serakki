@@ -216,8 +216,8 @@ JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require
         {cfg_->item(def_idx).uid, def_idx},
     };
     if (require_visible) {
-        const DefRef vis = cfg_->recipe(recipe_idx).visible;
-        if (vis.uid != 0 && !cond_.evaluate(vis, ef, false).active)
+        const DefIdx visible_idx = cfg_->recipe(recipe_idx).visible_idx;
+        if (visible_idx != kNoDef && !cond_.evaluate_bound(visible_idx, ef, false).active)
             throw Failure(WireErrorCode::action_line_unavailable, "Action recipe is hidden.");
     }
     auto started = prod_.start(world_, receipts_, owner_slot, recipe_idx, ef);
@@ -545,8 +545,8 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         EvalFrame ef{
             world_, mark, mark, mark, owner, ref.item, world_.item_loc(owner), {idef.uid, idef.idx}
         };
-        const DefRef vis = cfg_->recipe(ridx).visible;
-        if (vis.uid != 0 && !cond_.evaluate(vis, ef, false).active)
+        const DefIdx visible_idx = cfg_->recipe(ridx).visible_idx;
+        if (visible_idx != kNoDef && !cond_.evaluate_bound(visible_idx, ef, false).active)
             return skb3::ActivationResult::open_detail;
         auto started = prod_.start(world_, receipts_, owner, ridx, ef);
         if (!started) {

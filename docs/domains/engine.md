@@ -39,6 +39,7 @@ flowchart LR
 - An operation reads a pinned observation, then resolves, admits and plans in domain order before applying through semantic writers. Counter prerequisites are admitted before Condition evaluation.
 - Compilation preserves authored order and error precedence. Operands admitted at run time retain their deferred faults.
 - Config admits every Condition's rule tree and catalog references before creating a Session. Evaluation resolves the live origins and subjects against the pinned World.
+- Config binds each supplied Recipe gate to a Condition index on its owning Item definition. Production, Tick, and projections evaluate those indices against the live World.
 - Config admits the initial layouts of all Space definitions. World populates the layout in authored order when a Space is initialized or reset and maintains the Board index throughout the transaction.
 - Config admits all initial Counter definitions, Space Atmosphere references, and the default playlist before World creation.
 - `Config::compile` admits the Interval definitions of every Item, including Items that have no live instance. Interval state in a World carries the remaining phase; an available Condition is evaluated against the live World at each pulse.

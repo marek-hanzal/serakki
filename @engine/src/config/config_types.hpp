@@ -311,9 +311,10 @@ struct RecipeDef {
     serakki::uid::Uid uid = 0;
     DefIdx owner_item = kNoDef;
     std::uint64_t runtime_ms = 0;
-    DefRef available{};
-    DefRef run_while{};
-    DefRef visible{};
+    /* Config binds each optional gate to a Condition of owner_item. */
+    DefIdx available_idx = kNoDef;
+    DefIdx run_while_idx = kNoDef;
+    DefIdx visible_idx = kNoDef;
     std::vector<MaterialReq> materials;
     std::uint32_t outcome = kNoDef;
     bool simple_ui = false;

@@ -1,5 +1,5 @@
 // long-file: 410 lines; one native Detail projection owner; its fixture already lives in readGameDetailViewFx.test/.
-import { Cause, Effect, Exit, Option } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import {
@@ -267,48 +267,6 @@ it("projects independently owned recipes and paid material from one native snaps
 				]);
 				expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
 				expect(yield* fixture.inspectFx).toEqual(before);
-			}),
-		),
-	);
-});
-
-it("keeps hidden Production gate admission in availability then Run while order", async () => {
-	await Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				for (const available of [
-					D.missingAvailable,
-					undefined,
-				]) {
-					const config = createDetailConfigFn(),
-						owner = config.items[1];
-					if (owner?.production === undefined) throw new Error("Missing producer.");
-					owner.production.lines = owner.production.lines
-						.filter((line) => line.uid === D.hidden)
-						.map((line) => ({
-							...line,
-							available,
-							runWhile: D.missingRun,
-						}));
-					const checkpoint = createDetailCheckpointFn();
-					checkpoint.state.jobs = [];
-					const fixture = yield* createDetailExecutionFx(config, checkpoint);
-					const exit = yield* Effect.exit(readDetailFx(fixture.execution));
-					expect(Exit.isFailure(exit)).toBe(true);
-					if (Exit.isFailure(exit)) {
-						const failure = Cause.findErrorOption(exit.cause);
-						expect(Option.isSome(failure)).toBe(true);
-						if (Option.isSome(failure))
-							expect(failure.value).toMatchObject({
-								cause: {
-									cause: {
-										conditionUid: available ?? D.missingRun,
-										reason: "missing-condition",
-									},
-								},
-							});
-					}
-				}
 			}),
 		),
 	);

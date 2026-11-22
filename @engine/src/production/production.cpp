@@ -92,9 +92,9 @@ std::expected<Slot, StartRefusal> ProductionService::start(
     EvalFrame gates = gate_frame;
     gates.author = {cfg_.item(def_idx).uid, def_idx};
     const bool avail =
-        recipe.available.uid == 0 || cond_.evaluate(recipe.available, gates, false).active;
+        recipe.available_idx == kNoDef || cond_.evaluate_bound(recipe.available_idx, gates, false).active;
     const bool run_w =
-        recipe.run_while.uid == 0 || cond_.evaluate(recipe.run_while, gates, false).active;
+        recipe.run_while_idx == kNoDef || cond_.evaluate_bound(recipe.run_while_idx, gates, false).active;
 
     if (world.item_hold(owner_slot) != 0)
         return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});

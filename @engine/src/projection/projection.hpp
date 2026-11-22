@@ -22,7 +22,6 @@ class ConditionEvaluator;
 class Config;
 class Skb3Writer;
 class World;
-struct DefRef;
 struct ItemDef;
 struct RecipeDef;
 
@@ -95,9 +94,6 @@ class ProjectionService {
     )
         : cfg_(cfg), cond_(cond), alloc_(alloc), move_(move) {}
 
-    [[nodiscard]] ConditionResult
-    eval_item_gate(World &world, serakki::slot::Slot owner_slot, DefRef cond_ref, bool explain);
-
     [[nodiscard]] serakki::uid::Uid material_for(World &world, serakki::slot::Slot owner_slot);
     [[nodiscard]] bool shortcut_available(World &world, serakki::slot::Slot owner_slot);
     [[nodiscard]] bool control_enabled(
@@ -135,6 +131,9 @@ class ProjectionService {
     void write_inspect_item(Skb3Writer &w, const World &world, serakki::identity::Identity selected_item) const;
 
   private:
+    [[nodiscard]] ConditionResult
+    eval_recipe_gate(World &world, serakki::slot::Slot owner_slot, DefIdx condition_idx, bool explain);
+
     struct LineViewState {
         serakki::uid::Uid recipe_uid = 0;
         std::uint64_t runtime_ms = 0;

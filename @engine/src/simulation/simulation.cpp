@@ -137,7 +137,7 @@ void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &ra
                 world, barrier_mark, barrier_mark, barrier_mark, owner, jr.owner_id, world.item_loc(owner),
                 {cfg_.item(def_idx).uid, def_idx},
             };
-            if (cond_.evaluate(cfg_.recipe(jr.recipe_idx).run_while, ef, false).active) {
+            if (cond_.evaluate_bound(cfg_.recipe(jr.recipe_idx).run_while_idx, ef, false).active) {
                 runnable_cond_.push_back(js);
             }
         }

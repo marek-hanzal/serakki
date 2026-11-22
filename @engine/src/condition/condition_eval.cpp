@@ -1,4 +1,4 @@
-// long-file: 388 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
+// long-file: 393 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -132,6 +132,11 @@ ConditionResult ConditionEvaluator::evaluate(DefRef cond, const EvalFrame &frame
 ConditionResult ConditionEvaluator::evaluate_uid(Uid uid, const EvalFrame &frame, bool explain) {
     const DefIdx idx = frame.author.found() ? cfg_.find_condition(frame.author.idx, uid) : kNoDef;
     return execute(idx != kNoDef ? &cfg_.condition(idx) : nullptr, uid, frame, explain);
+}
+
+ConditionResult ConditionEvaluator::evaluate_bound(DefIdx condition_idx, const EvalFrame &frame, bool explain) {
+    const auto &program = cfg_.condition(condition_idx);
+    return execute(&program, program.uid, frame, explain);
 }
 
 ConditionResult ConditionEvaluator::execute(

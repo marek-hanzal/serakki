@@ -15,8 +15,6 @@ export const D = {
 	second: 203,
 	energy: 204,
 	phase: 205,
-	missingAvailable: 206,
-	missingRun: 207,
 	day: 210,
 	night: 212,
 } as const;

@@ -133,7 +133,7 @@ void ProjectionService::write_production_status(Skb3Writer &w, World &world, Ide
                 "Paid Job recipe is missing."
             );
         }
-        const auto run = eval_item_gate(world, owner, cfg_.recipe(ridx).run_while, true);
+        const auto run = eval_recipe_gate(world, owner, cfg_.recipe(ridx).run_while_idx, true);
         const std::uint64_t rem = world.job_remaining_ms(active);
         w.varint(jb.id);
         w.varint(jb.recipe_uid);
@@ -148,10 +148,10 @@ void ProjectionService::write_production_status(Skb3Writer &w, World &world, Ide
     w.varint(item.recipes.size());
     for (DefIdx ridx : item.recipes) {
         const auto &line = cfg_.recipe(ridx);
-        const auto avail = eval_item_gate(world, owner, line.available, true);
-        const auto run = eval_item_gate(world, owner, line.run_while, true);
+        const auto avail = eval_recipe_gate(world, owner, line.available_idx, true);
+        const auto run = eval_recipe_gate(world, owner, line.run_while_idx, true);
         const auto inputs = alloc_.inspect(world, owner, line);
-        const auto shown = eval_item_gate(world, owner, line.visible, false);
+        const auto shown = eval_recipe_gate(world, owner, line.visible_idx, false);
         const auto missing = static_cast<std::size_t>(
             std::ranges::count(inputs, false, &MaterialAllocator::Availability::ready)
         );

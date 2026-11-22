@@ -35,6 +35,9 @@ class ConditionEvaluator {
     [[nodiscard]] ConditionResult evaluate(DefRef cond, const EvalFrame &frame, bool explain = false);
     [[nodiscard]] ConditionResult evaluate_uid(serakki::uid::Uid uid, const EvalFrame &frame, bool explain = false);
 
+    /* Construct has bound this Condition index to the Item definition in frame.author. */
+    [[nodiscard]] ConditionResult evaluate_bound(DefIdx condition_idx, const EvalFrame &frame, bool explain = false);
+
   private:
     struct GroupFrame {
         std::uint32_t head = 0;

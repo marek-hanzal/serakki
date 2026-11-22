@@ -71,9 +71,9 @@ ProjectionService::LineViewState ProjectionService::build_detail_line(
     std::optional<std::vector<MaterialAllocator::Availability>> readiness;
 
     if (owner_slot != kNoSlot) {
-        vis = eval_item_gate(world, owner_slot, line.visible, false);
-        avail = eval_item_gate(world, owner_slot, line.available, true);
-        run = eval_item_gate(world, owner_slot, line.run_while, true);
+        vis = eval_recipe_gate(world, owner_slot, line.visible_idx, false);
+        avail = eval_recipe_gate(world, owner_slot, line.available_idx, true);
+        run = eval_recipe_gate(world, owner_slot, line.run_while_idx, true);
         if (vis.active || admit(item.ui) != ItemUi::production) {
             readiness = alloc_.inspect(world, owner_slot, line);
         }

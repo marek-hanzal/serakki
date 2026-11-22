@@ -1,4 +1,4 @@
-// long-file: 549 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 550 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -442,9 +442,16 @@ Config Config::compile(Skb3Val cfg) {
                     b.own_uid(r.uid);
                     r.owner_item = ii;
                     r.runtime_ms = b.read_u64(lv.at("runtimeMs"));
-                    r.available = b.ref_cond(b.read_opt_uid(lv, "available"));
-                    r.run_while = b.ref_cond(b.read_opt_uid(lv, "runWhile"));
-                    r.visible = b.ref_cond(b.read_opt_uid(lv, "visible"));
+                    const auto read_recipe_gate = [&](std::string_view field) {
+                        const Uid uid = b.read_opt_uid(lv, field);
+                        if (uid == 0) return kNoDef;
+                        const DefIdx index = out.find_condition(ii, uid);
+                        if (index == kNoDef) bad_cfg("Recipe gate must reference a Condition of its Item.");
+                        return index;
+                    };
+                    r.available_idx = read_recipe_gate("available");
+                    r.run_while_idx = read_recipe_gate("runWhile");
+                    r.visible_idx = read_recipe_gate("visible");
                     if (const auto uif = lv.find("ui")) {
                         r.simple_ui = (uif->as_string() == "simple");
                     }

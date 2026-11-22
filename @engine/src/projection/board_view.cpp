@@ -34,14 +34,10 @@ const T &admit(const Compiled<T> &v) {
     return *v;
 }
 
-} // namespace
-
-ConditionResult
-ProjectionService::eval_item_gate(World &world, Slot owner_slot, DefRef cond_ref, bool explain) {
-    if (cond_ref.uid == 0) return {true, 0, {}, false};
+EvalFrame item_gate_frame(World &world, const Config &cfg, Slot owner_slot) {
     const DefIdx def_idx = world.item_def(owner_slot);
     const std::size_t mark = world.undo_mark();
-    EvalFrame ef{
+    return {
         world,
         mark,
         mark,
@@ -49,16 +45,24 @@ ProjectionService::eval_item_gate(World &world, Slot owner_slot, DefRef cond_ref
         owner_slot,
         world.item_id(owner_slot),
         world.item_loc(owner_slot),
-        {cfg_.item(def_idx).uid, def_idx},
+        {cfg.item(def_idx).uid, def_idx},
     };
-    return cond_.evaluate(cond_ref, ef, explain);
+}
+
+} // namespace
+
+ConditionResult
+ProjectionService::eval_recipe_gate(World &world, Slot owner_slot, DefIdx condition_idx, bool explain) {
+    if (condition_idx == kNoDef) return {true, 0, {}, false};
+    return cond_.evaluate_bound(condition_idx, item_gate_frame(world, cfg_, owner_slot), explain);
 }
 
 serakki::uid::Uid ProjectionService::material_for(World &world, Slot owner_slot) {
     const auto &item = cfg_.item(world.item_def(owner_slot));
     const auto &aw = admit(item.artwork);
     for (const auto &alt : aw.alternatives) {
-        if (eval_item_gate(world, owner_slot, alt.condition, false).active) return alt.material_uid;
+        if (cond_.evaluate(alt.condition, item_gate_frame(world, cfg_, owner_slot)).active)
+            return alt.material_uid;
     }
     return aw.material_uid;
 }
@@ -67,10 +71,10 @@ bool ProjectionService::shortcut_available(World &world, Slot owner_slot) {
     const auto &item = cfg_.item(world.item_def(owner_slot));
     if (admit(item.trigger) == ItemTrigger::open || item.recipes.size() != 1) return false;
     const auto &line = cfg_.recipe(item.recipes.front());
-    const auto avail = eval_item_gate(world, owner_slot, line.available, false);
-    const auto run = eval_item_gate(world, owner_slot, line.run_while, false);
+    const auto avail = eval_recipe_gate(world, owner_slot, line.available_idx, false);
+    const auto run = eval_recipe_gate(world, owner_slot, line.run_while_idx, false);
     const bool mat_ready = alloc_.ready(world, owner_slot, line);
-    const auto vis = eval_item_gate(world, owner_slot, line.visible, false);
+    const auto vis = eval_recipe_gate(world, owner_slot, line.visible_idx, false);
     return vis.active && avail.active && run.active && world.item_hold(owner_slot) == 0 &&
            world.item_job_slot(owner_slot) == kNoSlot && mat_ready;
 }
@@ -89,7 +93,7 @@ bool ProjectionService::control_enabled(
     }
     const auto &line = cfg_.recipe(recipe_idx);
     if (line.owner_item != item.idx || (job_id && ui != ItemUi::production) ||
-        !eval_item_gate(world, owner_slot, line.visible, false).active) {
+        !eval_recipe_gate(world, owner_slot, line.visible_idx, false).active) {
         return false;
     }
     const Slot jslot = world.item_job_slot(owner_slot);
@@ -99,8 +103,8 @@ bool ProjectionService::control_enabled(
     }
     if (world.item_hold(owner_slot) != 0) return false;
     const bool paid = (jslot != kNoSlot && world.job(jslot).recipe_uid == line.uid);
-    return (paid || eval_item_gate(world, owner_slot, line.available, false).active) &&
-           eval_item_gate(world, owner_slot, line.run_while, false).active;
+    return (paid || eval_recipe_gate(world, owner_slot, line.available_idx, false).active) &&
+           eval_recipe_gate(world, owner_slot, line.run_while_idx, false).active;
 }
 
 BoardView ProjectionService::build_board(World &world, serakki::identity::Identity space_id) {
@@ -131,7 +135,7 @@ BoardView ProjectionService::build_board(World &world, serakki::identity::Identi
                 );
             }
             actor.running =
-                eval_item_gate(world, s, cfg_.recipe(ridx).run_while, false).active && jb.duration_ms > 0;
+                eval_recipe_gate(world, s, cfg_.recipe(ridx).run_while_idx, false).active && jb.duration_ms > 0;
             if (jb.duration_ms > 0) {
                 actor.remaining_ms = world.job_remaining_ms(jslot);
                 actor.duration_ms = jb.duration_ms;

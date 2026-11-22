@@ -91,7 +91,7 @@ Slot World::import_job(
         jobs_.emplace_back();
     }
 
-    const bool conditional = (recipe_idx != kNoDef && cfg_.recipe(recipe_idx).run_while.uid != 0);
+    const bool conditional = (recipe_idx != kNoDef && cfg_.recipe(recipe_idx).run_while_idx != kNoDef);
     auto &j = jobs_[s];
     j = serakki::job::runtime::JobRuntime{};
     j.id = id;

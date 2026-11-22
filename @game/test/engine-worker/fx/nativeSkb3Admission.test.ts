@@ -16,6 +16,7 @@ import {
 	createIntervalConstructInputsFn,
 	createMalformedCommandInputsFn,
 } from "./nativeSkb3Admission.test/fixture";
+import { createRecipeConstructInputsFn } from "./nativeSkb3Admission.test/recipeConstructInputs";
 
 /** Reads the durable checkpoint bytes through the engine's save query. */
 const saveFn = (engine: GameEngine, encodeFn: (value: unknown) => Uint8Array) =>
@@ -236,4 +237,12 @@ it("rejects invalid Condition definitions in Construct even for an Item absent a
 			code: EngineErrorCode.InvalidMessage,
 		});
 	}
+});
+
+it("requires each Recipe gate to reference a Condition of its Item during Construct", async () => {
+	const binding = await Effect.runPromise(loadTestEngineBindingFx());
+	const { valid, invalid } = createRecipeConstructInputsFn();
+	binding.createFn(binding.encodeFn(valid)).free();
+	for (const [name, input] of invalid)
+		expect(constructFailureFn(binding, input), name).toEqual({ code: EngineErrorCode.InvalidMessage });
 });
