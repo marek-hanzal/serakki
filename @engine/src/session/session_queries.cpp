@@ -1,4 +1,4 @@
-// long-file: 329 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
+// long-file: 330 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
 #include "session/session.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "checkpoint/fn/read_checkpoint.hpp"
@@ -14,6 +14,7 @@
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
+#include "skb3-failure/fn/write.hpp"
 #include "protocol/world_writer.hpp"
 #include "session/presentation.hpp"
 #include "runtime-index/fn/validate.hpp"
@@ -323,7 +324,7 @@ void Session::inspect(Skb3Writer &writer) const {
     writer.text("engine");
     writer.bool_val(!failure);
     writer.bool_val(failure.has_value());
-    if (failure) writer.write_failure(*failure);
+    if (failure) serakki::skb3::failure::write(writer, *failure);
 }
 
 } // namespace neon

@@ -17,6 +17,7 @@
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
+#include "skb3-failure/fn/write.hpp"
 
 #include <array>
 #include <cstddef>
@@ -89,7 +90,7 @@ namespace {
         } catch (const Failure &failure) {
             try {
                 session.writer.begin(neon::skb3::MessageKind::failure);
-                session.writer.write_failure(failure);
+                serakki::skb3::failure::write(session.writer, failure);
             } catch (const std::bad_alloc &) {
                 session.error(WireErrorCode::native_resource_failure);
             } catch (...) {

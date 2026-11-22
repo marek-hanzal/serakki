@@ -14,7 +14,6 @@
 #include <string_view>
 
 namespace neon {
-class Failure;
 
 // Compact canonical SKB3 byte writer. Owns reusable uninitialized backing capacity
 // (`make_unique_for_overwrite`); `bytes()` borrows until next write, clear, or release.
@@ -84,8 +83,6 @@ class Skb3Writer {
         if (c.bounds.mask & CounterBounds::kHasMin) zigzag(c.bounds.min_u);
         if (c.bounds.mask & CounterBounds::kHasMax) zigzag(c.bounds.max_u);
     }
-
-    void write_failure(const Failure &f);
 
     // Tagged `value` helpers (used for tests and standalone value serialization).
     void val_null() { u8(static_cast<std::uint8_t>(skb3::ValueTag::null_v)); }

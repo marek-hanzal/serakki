@@ -1,4 +1,4 @@
-// long-file: 272 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
+// long-file: 273 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
 #include <node_api.h>
 
@@ -6,6 +6,7 @@
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
+#include "skb3-failure/fn/write.hpp"
 
 #include <array>
 #include <cstdint>
@@ -93,15 +94,15 @@ napi_value guard_napi(napi_env env, Fn &&fn) noexcept {
         return fn();
     } catch (const PendingJs &) {
         return nullptr;
-    } catch (const Failure &f) {
+    } catch (const Failure &failure) {
         try {
-            Skb3Writer w;
-            w.begin(neon::skb3::MessageKind::failure);
-            w.write_failure(f);
+            Skb3Writer writer;
+            writer.begin(neon::skb3::MessageKind::failure);
+            serakki::skb3::failure::write(writer, failure);
             napi_value err = nullptr;
-            check_napi(env, make_err(env, static_cast<std::uint32_t>(f.wire_code()), false, &err));
+            check_napi(env, make_err(env, static_cast<std::uint32_t>(failure.wire_code()), false, &err));
             const napi_property_descriptor prop{
-                "nativeError", nullptr, nullptr, nullptr, nullptr, copy_out(env, w), napi_default, nullptr
+                "nativeError", nullptr, nullptr, nullptr, nullptr, copy_out(env, writer), napi_default, nullptr
             };
             check_napi(env, napi_define_properties(env, err, 1, &prop));
             check_napi(env, napi_throw(env, err));
