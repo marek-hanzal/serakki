@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794924239428,
+	"revision": 1795372542592,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -143349,6 +143349,240 @@
 					},
 					"translation": "Dojíst oběd",
 					"value": "Finish Lunch"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3501856466,
+						"type": "space"
+					},
+					"translation": "Serakki Mini",
+					"value": "Serakki Mini"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1315212477,
+						"type": "space"
+					},
+					"translation": "Domovina",
+					"value": "Homeland"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 4273077495,
+						"type": "space"
+					},
+					"translation": "Tessiny Galerie barev — Příchod",
+					"value": "Tess's Colour Galleries — Arrival"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1016134750,
+						"type": "space"
+					},
+					"translation": "Tessiny Galerie barev — Pigmenty",
+					"value": "Tess's Colour Galleries — Pigments"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 4138822046,
+						"type": "space"
+					},
+					"translation": "Tessiny Galerie barev — Pigmentová dílna",
+					"value": "Tess's Colour Galleries — Pigment Workshop"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 874472783,
+						"type": "space"
+					},
+					"translation": "Strašidelný hrad — Předsíň",
+					"value": "Haunted Castle — Vestibule"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 953296108,
+						"type": "space"
+					},
+					"translation": "Strašidelný hrad — Královský dětský pokoj",
+					"value": "Haunted Castle — Royal Nursery"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1100794817,
+						"type": "space"
+					},
+					"translation": "Malá západní observatoř — Čočkařská dílna",
+					"value": "The Little Western Observatory — Lens Workshop"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2377492428,
+						"type": "space"
+					},
+					"translation": "Malá západní observatoř — Zrcadlový archiv",
+					"value": "The Little Western Observatory — Mirror Archive"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1955478569,
+						"type": "space"
+					},
+					"translation": "Cisterna na nádvoří — Přítok",
+					"value": "The Courtyard Cistern — Inlet"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2858959748,
+						"type": "space"
+					},
+					"translation": "Cisterna na nádvoří — Jímka",
+					"value": "The Courtyard Cistern — Jar Sump"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1286116583,
+						"type": "space"
+					},
+					"translation": "Kořenová předsíň svatyně",
+					"value": "Shrine Root Antechamber"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3932695014,
+						"type": "space"
+					},
+					"translation": "Rituální zahrada svatyně",
+					"value": "Shrine Ritual Garden"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3645808978,
+						"type": "space"
+					},
+					"translation": "Komnata srdce svatyně",
+					"value": "Shrine Heart Chamber"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 910632514,
+						"type": "space"
+					},
+					"translation": "Zapomenutá knihovna — Čítárna",
+					"value": "Forgotten Library — Reading Hall"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2642481200,
+						"type": "space"
+					},
+					"translation": "Zapomenutá knihovna — Knihvazačská pracovna",
+					"value": "Forgotten Library — Binding Workroom"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3498945059,
+						"type": "space"
+					},
+					"translation": "Opuštěný důl — Ústí dolu",
+					"value": "Abandoned Mine — Pithead"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 65003769,
+						"type": "space"
+					},
+					"translation": "Opuštěný důl — Galerie zkamenělin",
+					"value": "Abandoned Mine — Fossil Gallery"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1296437831,
+						"type": "space"
+					},
+					"translation": "Podsvětí — Dýňová čekárna",
+					"value": "Underworld — Pumpkin Waiting Room"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 478884312,
+						"type": "space"
+					},
+					"translation": "Podsvětí — Suvenýrový salónek",
+					"value": "Underworld — Souvenir Lounge"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3264593097,
+						"type": "space"
+					},
+					"translation": "Inventář v batohu",
+					"value": "Backpack Inventory"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 74101769,
+						"type": "space"
+					},
+					"translation": "Konec — Místo u ohně",
+					"value": "Ending — A Place by the Fire"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1421137949,
+						"type": "space"
+					},
+					"translation": "Opuštěný důl — Průzkumná síň",
+					"value": "Abandoned Mine — Survey Chamber"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1296773896,
+						"type": "space"
+					},
+					"translation": "Opuštěný důl — Začouzená průzkumná síň",
+					"value": "Abandoned Mine — Sooty Survey Chamber"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 538907575,
+						"type": "space"
+					},
+					"translation": "Zapomenutá knihovna — Hodinový archiv",
+					"value": "Forgotten Library — Clock Archive"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2863470860,
+						"type": "space"
+					},
+					"translation": "Trpasličí dílna",
+					"value": "The Dwarf Workshop"
 				}
 			],
 			"zh-Hans": [
@@ -158803,6 +159037,240 @@
 					},
 					"translation": "吃完午餐",
 					"value": "Finish Lunch"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3501856466,
+						"type": "space"
+					},
+					"translation": "Serakki Mini",
+					"value": "Serakki Mini"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1315212477,
+						"type": "space"
+					},
+					"translation": "家园",
+					"value": "Homeland"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 4273077495,
+						"type": "space"
+					},
+					"translation": "Tess 的色彩画廊 — 抵达",
+					"value": "Tess's Colour Galleries — Arrival"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1016134750,
+						"type": "space"
+					},
+					"translation": "Tess 的色彩画廊 — 颜料",
+					"value": "Tess's Colour Galleries — Pigments"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 4138822046,
+						"type": "space"
+					},
+					"translation": "Tess 的色彩画廊 — 颜料工坊",
+					"value": "Tess's Colour Galleries — Pigment Workshop"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 874472783,
+						"type": "space"
+					},
+					"translation": "闹鬼城堡 — 前厅",
+					"value": "Haunted Castle — Vestibule"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 953296108,
+						"type": "space"
+					},
+					"translation": "闹鬼城堡 — 王室育婴室",
+					"value": "Haunted Castle — Royal Nursery"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1100794817,
+						"type": "space"
+					},
+					"translation": "西侧小观星台 — 透镜工坊",
+					"value": "The Little Western Observatory — Lens Workshop"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2377492428,
+						"type": "space"
+					},
+					"translation": "西侧小观星台 — 镜像档案室",
+					"value": "The Little Western Observatory — Mirror Archive"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1955478569,
+						"type": "space"
+					},
+					"translation": "庭院蓄水池 — 进水口",
+					"value": "The Courtyard Cistern — Inlet"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2858959748,
+						"type": "space"
+					},
+					"translation": "庭院蓄水池 — 罐子集水坑",
+					"value": "The Courtyard Cistern — Jar Sump"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1286116583,
+						"type": "space"
+					},
+					"translation": "神殿树根前室",
+					"value": "Shrine Root Antechamber"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3932695014,
+						"type": "space"
+					},
+					"translation": "神殿仪式花园",
+					"value": "Shrine Ritual Garden"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3645808978,
+						"type": "space"
+					},
+					"translation": "神殿之心厅",
+					"value": "Shrine Heart Chamber"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 910632514,
+						"type": "space"
+					},
+					"translation": "遗忘图书馆 — 阅览厅",
+					"value": "Forgotten Library — Reading Hall"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2642481200,
+						"type": "space"
+					},
+					"translation": "遗忘图书馆 — 装订工作室",
+					"value": "Forgotten Library — Binding Workroom"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3498945059,
+						"type": "space"
+					},
+					"translation": "废弃矿洞 — 坑口",
+					"value": "Abandoned Mine — Pithead"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 65003769,
+						"type": "space"
+					},
+					"translation": "废弃矿洞 — 化石长廊",
+					"value": "Abandoned Mine — Fossil Gallery"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1296437831,
+						"type": "space"
+					},
+					"translation": "地下世界 — 南瓜等候室",
+					"value": "Underworld — Pumpkin Waiting Room"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 478884312,
+						"type": "space"
+					},
+					"translation": "地下世界 — 纪念品休息室",
+					"value": "Underworld — Souvenir Lounge"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3264593097,
+						"type": "space"
+					},
+					"translation": "背包物品栏",
+					"value": "Backpack Inventory"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 74101769,
+						"type": "space"
+					},
+					"translation": "尾声 — 篝火旁的一席之地",
+					"value": "Ending — A Place by the Fire"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1421137949,
+						"type": "space"
+					},
+					"translation": "废弃矿洞 — 勘察厅",
+					"value": "Abandoned Mine — Survey Chamber"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1296773896,
+						"type": "space"
+					},
+					"translation": "废弃矿洞 — 熏黑的勘察厅",
+					"value": "Abandoned Mine — Sooty Survey Chamber"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 538907575,
+						"type": "space"
+					},
+					"translation": "遗忘图书馆 — 时钟档案室",
+					"value": "Forgotten Library — Clock Archive"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2863470860,
+						"type": "space"
+					},
+					"translation": "矮人作坊",
+					"value": "The Dwarf Workshop"
 				}
 			]
 		}

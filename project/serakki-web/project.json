@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794249065374,
+	"revision": 1795372542611,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -7815,6 +7815,78 @@
 					},
 					"value": "Rest for a moment to regain focus and ease fatigue.",
 					"translation": "Na chvíli si odpočiň. Obnovíš soustředění a snížíš únavu."
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3239123560,
+						"type": "space"
+					},
+					"translation": "home-01",
+					"value": "home-01"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3974203216,
+						"type": "space"
+					},
+					"translation": "line",
+					"value": "line"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1539956411,
+						"type": "space"
+					},
+					"translation": "home-02",
+					"value": "home-02"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1412190405,
+						"type": "space"
+					},
+					"translation": "Dílna Strašidelného hostince",
+					"value": "Ghost Inn Workshop"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3410334124,
+						"type": "space"
+					},
+					"translation": "Les u Strašidelného hostince",
+					"value": "Ghost Inn Woodland"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2196801341,
+						"type": "space"
+					},
+					"translation": "Pokoje Strašidelného hostince",
+					"value": "Ghost Inn Guestrooms"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3894663295,
+						"type": "space"
+					},
+					"translation": "gameplay",
+					"value": "gameplay"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3781241073,
+						"type": "space"
+					},
+					"translation": "Jméno, které obletělo svět",
+					"value": "The name that travelled the world"
 				}
 			],
 			"zh-Hans": [
@@ -7880,6 +7952,78 @@
 					},
 					"value": "Rest for a moment to regain focus and ease fatigue.",
 					"translation": "休息片刻，恢复专注并减轻疲劳。"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3239123560,
+						"type": "space"
+					},
+					"translation": "home-01",
+					"value": "home-01"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3974203216,
+						"type": "space"
+					},
+					"translation": "line",
+					"value": "line"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1539956411,
+						"type": "space"
+					},
+					"translation": "home-02",
+					"value": "home-02"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 1412190405,
+						"type": "space"
+					},
+					"translation": "幽灵旅店工坊",
+					"value": "Ghost Inn Workshop"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3410334124,
+						"type": "space"
+					},
+					"translation": "幽灵旅店林地",
+					"value": "Ghost Inn Woodland"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 2196801341,
+						"type": "space"
+					},
+					"translation": "幽灵旅店客房",
+					"value": "Ghost Inn Guestrooms"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3894663295,
+						"type": "space"
+					},
+					"translation": "gameplay",
+					"value": "gameplay"
+				},
+				{
+					"target": {
+						"field": "title",
+						"spaceUid": 3781241073,
+						"type": "space"
+					},
+					"translation": "传遍世界的名字",
+					"value": "The name that travelled the world"
 				}
 			]
 		},
