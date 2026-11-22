@@ -1,4 +1,4 @@
-// long-file: 678 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
+// long-file: 679 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
 #include "session/session.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -223,7 +223,8 @@ JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require
     auto started = prod_.start(world_, receipts_, owner_slot, recipe_idx, ef);
     if (!started) throw start_refusal_to_failure(started.error());
     const auto &j = world_.job(*started);
-    return {j.id, j.owner_id, cfg_->recipe(j.recipe_idx).uid, j.duration_ms, world_.job_remaining_ms(*started)};
+    return {j.id, world_.item_id(owner_slot), cfg_->recipe(j.recipe_idx).uid, j.duration_ms,
+            world_.job_remaining_ms(*started)};
 }
 
 void Session::cancel_job(Slot job_slot) {
@@ -486,7 +487,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         require_wire_complete(r);
         check_non_ui_origin(origin);
         const Slot js = world_.find_job(job_id);
-        if (js == kNoSlot || world_.job(js).owner_id != owner_id) return false;
+        if (js == kNoSlot || world_.item_id(world_.job(js).owner_slot) != owner_id) return false;
         cancel_job(js);
         return true;
     }
@@ -573,7 +574,7 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         Slot job_slot = kNoSlot;
         if (is_cancel) {
             job_slot = world_.find_job(job_id);
-            if (job_slot == kNoSlot || world_.job(job_slot).owner_id != owner_id) return false;
+            if (job_slot == kNoSlot || world_.item_id(world_.job(job_slot).owner_slot) != owner_id) return false;
         }
         const ItemRef ref{owner_id, 0, owner_uid, owner_loc, false};
         const Slot owner = resolve_item_ref(world_, ref);

@@ -1,3 +1,4 @@
+// long-file: 261 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
 #include "check.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -180,7 +181,9 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     world.set_current_space(world.space(home).id);
     const Slot owner = world.occupant_at(home, 0, 0);
     NEON_CHECK(owner != kNoSlot);
-    const DefIdx recipe = cfg.find_recipe(world.item_def(owner), 301);
+    const Identity owner_id = world.item_id(owner);
+    const DefIdx owner_def = world.item_def(owner);
+    const DefIdx recipe = cfg.find_recipe(owner_def, 301);
     NEON_CHECK(recipe != kNoDef);
     const auto runtime_ms = cfg.recipe(recipe).runtime_ms;
     const auto due_step = runtime_ms / kStepMs;
@@ -225,7 +228,14 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     World::Savepoint retry(world);
     finish_job();
     retry.commit();
-    const Slot new_job = world.create_job(owner, recipe);
+    const Slot retiring_job = world.create_job(owner, recipe);
+    const Identity retiring_job_id = world.job(retiring_job).id;
+    (void)world.retire_item_tree(owner, cfg.start().current_space.uid);
+    NEON_CHECK(world.find_job(retiring_job_id) == kNoSlot);
+    const Slot replacement = world.spawn_item(owner_def, home, 0, 0);
+    const Identity replacement_id = world.item_id(replacement);
+    NEON_CHECK(replacement == owner && replacement_id != owner_id && world.item_job_slot(replacement) == kNoSlot);
+    const Slot new_job = world.create_job(replacement, recipe);
     const Identity new_job_id = world.job(new_job).id;
     NEON_CHECK(new_job == job && new_job_id != job_id && world.find_job(job_id) == kNoSlot);
     NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
@@ -240,7 +250,8 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     NEON_CHECK(receipts.size() > 0);
     const auto *completion = std::get_if<WorkReceipt>(&receipts.at(0));
     NEON_CHECK(completion && completion->kind == WorkEventKind::completed && completion->job == new_job_id);
-    NEON_CHECK(world.find_job(new_job_id) == kNoSlot && world.item_job_slot(owner) == kNoSlot);
+    NEON_CHECK(completion->owner == replacement_id);
+    NEON_CHECK(world.find_job(new_job_id) == kNoSlot && world.item_job_slot(replacement) == kNoSlot);
     reuse.commit();
 }
 

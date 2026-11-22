@@ -42,31 +42,27 @@ using serakki::random::RandomService;
 
 void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomService &random, JobHandle handle) {
     const Slot job_slot = handle.slot;
-    const auto &current_job = world.job(job_slot);
-    if (!current_job.alive || current_job.id != handle.id) return;
-    const auto jr = current_job;
-    const Slot owner = jr.owner_slot;
+    const auto &job = world.job(job_slot);
+    if (!job.alive || job.id != handle.id) return;
+    const Slot owner = job.owner_slot;
     if (world.item_hold(owner) != 0) return;
+    const Identity owner_id = world.item_id(owner);
     const DefIdx def_idx = world.item_def(owner);
 
     const serakki::board::location::Location orig = world.item_loc(owner);
     const Uid def_uid = cfg_.item(def_idx).uid;
-    const auto &recipe = cfg_.recipe(jr.recipe_idx);
+    const auto &recipe = cfg_.recipe(job.recipe_idx);
     const std::uint32_t out_prog = recipe.outcome;
     const auto &prog = cfg_.outcome(out_prog);
     if (prog.fast_direct_counters) {
         world.erase_job(job_slot);
-        receipts.append(
-            WorkReceipt{WorkEventKind::completed, orig.space, jr.id, jr.owner_id, def_uid, recipe.uid}
-        );
+        receipts.append(WorkReceipt{WorkEventKind::completed, orig.space, handle.id, owner_id, def_uid, recipe.uid});
         const auto &cb = cfg_.choices(*prog.choices)[0];
         for (const auto &ef : cfg_.effects(*cb.entries)) {
             const auto &ce = std::get<CounterEff>(ef.body);
             if (const auto res = world.apply_counter_delta(owner, ce.counter->idx, *ce.delta)) {
                 if (res->first != res->second) {
-                    receipts.append(
-                        CounterReceiptEv{jr.owner_id, def_uid, ce.counter->uid, res->first, res->second}
-                    );
+                    receipts.append(CounterReceiptEv{owner_id, def_uid, ce.counter->uid, res->first, res->second});
                 }
             }
         }
@@ -74,7 +70,7 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
     }
 
     const std::size_t pop_mark = world.undo_mark();
-    EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner, jr.owner_id, orig, {def_uid, def_idx}};
+    EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner, owner_id, orig, {def_uid, def_idx}};
     OutcomeFrame of{ef, orig, 0};
 
     const auto rmark = receipts.mark();
@@ -91,7 +87,7 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
         }
         receipts.fill(
             prefix,
-            WorkReceipt{WorkEventKind::completed, orig.space, jr.id, jr.owner_id, def_uid, recipe.uid}
+            WorkReceipt{WorkEventKind::completed, orig.space, handle.id, owner_id, def_uid, recipe.uid}
         );
         sp.commit();
     } catch (...) {
@@ -133,7 +129,7 @@ void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &ra
             const Slot owner = jr.owner_slot;
             const DefIdx def_idx = world.item_def(owner);
             EvalFrame ef{
-                world, barrier_mark, barrier_mark, barrier_mark, owner, jr.owner_id, world.item_loc(owner),
+                world, barrier_mark, barrier_mark, barrier_mark, owner, world.item_id(owner), world.item_loc(owner),
                 {cfg_.item(def_idx).uid, def_idx},
             };
             if (cond_.evaluate_bound(cfg_.recipe(jr.recipe_idx).run_while_idx, ef, false).active) {

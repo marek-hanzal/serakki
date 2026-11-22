@@ -246,7 +246,7 @@ void ProjectionService::write_inspect_item(Skb3Writer &w, const World &world, Id
     }
     std::vector<Slot> matched_jobs;
     for (Slot jb = world.first_job(); jb != kNoSlot; jb = world.next_job(jb)) {
-        if (roots.contains(world.job(jb).owner_id)) matched_jobs.push_back(jb);
+        if (roots.contains(world.item_id(world.job(jb).owner_slot))) matched_jobs.push_back(jb);
     }
     w.varint(matched_jobs.size());
     for (Slot jb : matched_jobs) write_job(w, world, jb);

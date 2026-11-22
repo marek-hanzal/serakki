@@ -123,15 +123,16 @@ std::expected<Slot, StartRefusal> ProductionService::start(
 
 std::expected<void, Identity>
 ProductionService::cancel(World &world, ReceiptArena &receipts, Slot job_slot) {
-    const auto jr = world.job(job_slot);
-    const Slot owner_slot = world.find_item(jr.owner_id);
-    if (owner_slot == kNoSlot) throw std::logic_error("Paid Job lost its live owner.");
-    if (world.item_hold(owner_slot) != 0) return std::unexpected(jr.owner_id);
+    const auto &job = world.job(job_slot);
+    const Slot owner_slot = job.owner_slot;
+    const Identity owner_id = world.item_id(owner_slot);
+    if (world.item_hold(owner_slot) != 0) return std::unexpected(owner_id);
     const Identity sp_id = world.item_loc(owner_slot).space;
     const Uid def_uid = world.item_uid(owner_slot);
-    const Uid recipe_uid = cfg_.recipe(jr.recipe_idx).uid;
+    const Uid recipe_uid = cfg_.recipe(job.recipe_idx).uid;
+    const Identity job_id = job.id;
     world.erase_job(job_slot);
-    receipts.append(WorkReceipt{WorkEventKind::cancelled, sp_id, jr.id, jr.owner_id, def_uid, recipe_uid});
+    receipts.append(WorkReceipt{WorkEventKind::cancelled, sp_id, job_id, owner_id, def_uid, recipe_uid});
     return {};
 }
 

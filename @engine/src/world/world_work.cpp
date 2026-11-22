@@ -76,7 +76,6 @@ void World::unlink_cond_job_list(Slot j) {
 
 Slot World::import_job(
     Identity id,
-    Identity owner_id,
     Slot owner_slot,
     DefIdx recipe_idx,
     std::uint64_t duration_ms,
@@ -95,7 +94,6 @@ Slot World::import_job(
     auto &j = jobs_[s];
     j = serakki::job::runtime::JobRuntime{};
     j.id = id;
-    j.owner_id = owner_id;
     j.owner_slot = owner_slot;
     j.recipe_idx = recipe_idx;
     j.duration_ms = duration_ms;
@@ -118,7 +116,7 @@ Slot World::import_job(
 Slot World::create_job(Slot owner_slot, DefIdx recipe_idx) {
     const auto &r = cfg_.recipe(recipe_idx);
     const Identity id = next_identity();
-    const Slot s = import_job(id, item_id_[owner_slot], owner_slot, recipe_idx, r.runtime_ms, r.runtime_ms);
+    const Slot s = import_job(id, owner_slot, recipe_idx, r.runtime_ms, r.runtime_ms);
     UndoEntry e{};
     e.op = UndoOp::create_job;
     e.slot = s;

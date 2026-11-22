@@ -533,7 +533,6 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
         auto &j = jobs_[s];
         j.id = snap.id;
         j.owner_slot = snap.owner_slot;
-        j.owner_id = snap.owner_slot != kNoSlot ? item_id_[snap.owner_slot] : 0;
         j.recipe_idx = snap.recipe_idx;
         j.duration_ms = snap.duration_ms;
         j.remaining_ms = snap.remaining_ms;

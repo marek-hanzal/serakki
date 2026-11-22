@@ -26,15 +26,10 @@ struct JobRuntime {
     identity::Identity id = 0;
 
     /**
-     * Identity of the Item doing the work. Receipts and checkpoints carry
-     * it so readers can identify the owner independently of reusable slots.
-     */
-    identity::Identity owner_id = 0;
-
-    /**
-     * Slot of the live owner, bound at Job start and checkpoint restore.
-     * Simulation uses it to read the Item directly. The journal preserves
-     * the link and World retires the Job before releasing the owner's slot.
+     * Slot of the Item doing the work, bound at Job start and checkpoint
+     * restore. Read the owner's identity from that Item. World retires the
+     * Job before releasing the Item's slot and restores the Item before
+     * binding its Job again during rollback.
      */
     serakki::slot::Slot owner_slot = neon::kNoSlot;
 
