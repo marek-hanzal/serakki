@@ -48,7 +48,16 @@ it.effect("defers a self-ordering zero-duration Job to one completion per Tick c
 	}),
 );
 
-it.effect("completes a mixed Tick cohort in ascending Job ID order", () =>
+it.effect.each([
+	{
+		order: "already sorted",
+		gatedFirst: true,
+	},
+	{
+		order: "inverted",
+		gatedFirst: false,
+	},
+])("completes the $order mixed Tick cohort in ascending Job ID order", ({ gatedFirst }) =>
 	Effect.gen(function* () {
 		const config = configFn();
 		config.items[U.water].interval = undefined;
@@ -59,8 +68,8 @@ it.effect("completes a mixed Tick cohort in ascending Job ID order", () =>
 		gated.runWhile = U.coinCost;
 
 		const { engine, near, far, startFn } = yield* setupFx(config);
-		startFn(far.id, timed.uid);
-		startFn(near.id, gated.uid);
+		startFn(far.id, gatedFirst ? gated.uid : timed.uid);
+		startFn(near.id, gatedFirst ? timed.uid : gated.uid);
 		const paid = engine.readCheckpointFn().state.jobs;
 		const [first, second] = paid;
 		if (first === undefined || second === undefined)

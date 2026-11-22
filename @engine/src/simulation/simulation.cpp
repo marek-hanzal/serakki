@@ -149,7 +149,7 @@ void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &ra
         world.advance_job_timeline();
         world.collect_due_unconditional_jobs(cutoff, ready_jobs_);
 
-        if (ready_jobs_.size() > 1) {
+        if (!std::ranges::is_sorted(ready_jobs_, {}, &JobHandle::id)) {
             std::ranges::sort(ready_jobs_, {}, &JobHandle::id);
         }
         for (const JobHandle handle : ready_jobs_) {
