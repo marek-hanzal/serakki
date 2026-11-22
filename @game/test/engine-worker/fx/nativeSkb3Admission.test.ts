@@ -1,4 +1,3 @@
-// long-file: 267 lines; tests Construct and command admission through one native SKB3 boundary.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -19,6 +18,7 @@ import {
 } from "./nativeSkb3Admission.test/fixture";
 import { createInteractionConstructInputsFn } from "./nativeSkb3Admission.test/interactionConstructInputs";
 import { createItemPresentationConstructInputsFn } from "./nativeSkb3Admission.test/itemPresentationConstructInputs";
+import { createMaterialConstructInputsFn } from "./nativeSkb3Admission.test/materialConstructInputs";
 import { createRecipeConstructInputsFn } from "./nativeSkb3Admission.test/recipeConstructInputs";
 
 /** Reads the durable checkpoint bytes through the engine's save query. */
@@ -204,31 +204,12 @@ it("rejects invalid authored defaults in Construct, including unused Items and S
 	}
 });
 
-it("rejects zero material quantity in Construct even for an Item absent at start", async () => {
+it("rejects invalid material selectors and quantity during Construct for an Item absent at start", async () => {
 	const binding = await Effect.runPromise(loadTestEngineBindingFx());
-	const config = createSessionConfigFn();
-	config.spaces[0]!.board = [];
-	const line = config.items[1]!.production!.lines[0]!;
-	line.input = [
-		{
-			type: "materials",
-			quantity: 1,
-			query: {
-				distance: "any",
-				selector: { type: "item", itemUid: 2 },
-			},
-		},
-	];
-	const constructFn = () => ({
-		config: readCoreGameConfigFn(prepareGameConfigFn(config)),
-		preferences: { simpleMode: false, cheats: false },
-		initial: { kind: "new", random: [1, 2, 3, 4] },
-	});
-	binding.createFn(binding.encodeFn(constructFn())).free();
-	line.input[0]!.quantity = 0;
-	expect(constructFailureFn(binding, constructFn())).toEqual({
-		code: EngineErrorCode.InvalidMessage,
-	});
+	const { valid, invalid } = createMaterialConstructInputsFn();
+	binding.createFn(binding.encodeFn(valid)).free();
+	for (const [name, input] of invalid)
+		expect(constructFailureFn(binding, input), name).toEqual({ code: EngineErrorCode.InvalidMessage });
 });
 
 it("rejects invalid Condition definitions in Construct even for an Item absent at start", async () => {

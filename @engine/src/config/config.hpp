@@ -99,21 +99,32 @@ class Config {
         return std::span<const EffectInstr>(effects_).subspan(s.begin, s.count);
     }
 
+    /* A named selector supplies an admitted index into its definition catalog. */
+    [[nodiscard]] bool matches_bound(DefIdx item_idx, SelectorKind kind, DefIdx selector_idx) const noexcept {
+        switch (kind) {
+        case SelectorKind::any:
+            return true;
+        case SelectorKind::item:
+            return selector_idx == item_idx;
+        case SelectorKind::group: {
+            const auto &item = items_[item_idx];
+            if (selector_idx < 64)
+                return (item.group_mask64 & (std::uint64_t{1} << selector_idx)) != 0;
+            return std::ranges::binary_search(item.sorted_group_idxs, selector_idx);
+        }
+        }
+        return false;
+    }
+
     [[nodiscard]] bool matches(DefIdx item_idx, const Selector &sel) const noexcept {
         switch (sel.kind) {
         case SelectorKind::any:
             return true;
         case SelectorKind::item:
-            return sel.target.found() && sel.target.idx == item_idx;
+            return sel.target.found() && matches_bound(item_idx, SelectorKind::item, sel.target.idx);
         case SelectorKind::group: {
-            const auto &it = items_[item_idx];
-            if (sel.target.found()) {
-                if (sel.target.idx < 64) {
-                    return (it.group_mask64 & (std::uint64_t{1} << sel.target.idx)) != 0;
-                }
-                return std::ranges::binary_search(it.sorted_group_idxs, sel.target.idx);
-            }
-            for (const auto &g : it.groups) {
+            if (sel.target.found()) return matches_bound(item_idx, SelectorKind::group, sel.target.idx);
+            for (const auto &g : items_[item_idx].groups) {
                 if (g.uid == sel.target.uid) return true;
             }
             return false;

@@ -447,9 +447,17 @@ Config Config::compile(Skb3Val cfg) {
                     for (const auto m : inp) {
                         if (m.at("type").as_string() != "materials")
                             bad_cfg("Unsupported production input type.");
-                        const auto qty = b.read_u64(m.at("quantity"));
-                        if (qty == 0) bad_cfg("Material quantity must be positive.");
-                        r.materials.push_back({b.read_query(m.at("query"), false), qty});
+                        const auto quantity = b.read_u64(m.at("quantity"));
+                        if (quantity == 0) bad_cfg("Material quantity must be positive.");
+                        const auto query = b.read_query(m.at("query"), false);
+                        if (query.selector.kind != SelectorKind::any && !query.selector.target.found())
+                            bad_cfg("Material selector definition is missing.");
+                        r.materials.push_back({
+                            .quantity = quantity,
+                            .selector_idx = query.selector.target.idx,
+                            .selector_kind = query.selector.kind,
+                            .reach = query.reach,
+                        });
                     }
                     r.outcome = b.compile_outcome(lv.at("outcome"), ConfigBuilder::OutcomeOwner::production, ii);
                     const auto ridx = static_cast<DefIdx>(out.recipes_.size());

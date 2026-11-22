@@ -17,6 +17,7 @@
 ## Cross-owner invariants
 
 - A recipe UID belongs to its exact Item definition. Jobs have independent runtime IDs and keep their captured duration and remaining work.
+- Config binds named material selectors to Item or Group indices. Material allocation matches those indices against live Board Items.
 - Start atomically destroys the complete disjoint Board material cohort and its Inventories, then creates paid work. Failure leaves no payment, partial destruction or retained intent.
 - Completion, blocked retry and cancellation neither recharge nor refund.
 - Live Run while gates continuation; Available gates new starts.

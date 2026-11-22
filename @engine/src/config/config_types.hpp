@@ -303,8 +303,11 @@ struct OutcomeProgram {
 // --- Recipes, Intervals, Interactions, Items, Spaces, Atmospheres ---
 
 struct MaterialReq {
-    QuerySpec query{};
     std::uint64_t quantity = 0;
+    /* Config binds named selectors to an Item or Group index. */
+    DefIdx selector_idx = kNoDef;
+    SelectorKind selector_kind = SelectorKind::any;
+    Reach reach = Reach::board;
 };
 
 struct RecipeDef {

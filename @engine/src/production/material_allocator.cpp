@@ -63,23 +63,23 @@ MaterialAllocator::count_single(const World &world, Slot owner_slot, const Mater
 
     auto eligible = [&](Slot s) noexcept {
         return s != owner_slot && world.item_hold(s) == 0 &&
-               cfg_.matches(world.item_def(s), req.query.selector);
+               cfg_.matches_bound(world.item_def(s), req.selector_kind, req.selector_idx);
     };
 
-    const Reach r = req.query.reach;
+    const Reach reach = req.reach;
     std::uint64_t count = 0;
 
-    if (r == Reach::board || r == Reach::away) {
+    if (reach == Reach::board || reach == Reach::away) {
         for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
             if (!eligible(s)) continue;
-            if (r != Reach::board && !within_reach(r, chebyshev(origin, world.item_loc(s)))) continue;
+            if (reach != Reach::board && !within_reach(reach, chebyshev(origin, world.item_loc(s)))) continue;
             if (++count == req.quantity) return count;
         }
         return count;
     }
 
-    if (r == Reach::self) return 0;
-    const int radius = (r == Reach::adjacent) ? 1 : 2;
+    if (reach == Reach::self) return 0;
+    const int radius = (reach == Reach::adjacent) ? 1 : 2;
     const int cx = static_cast<int>(origin.x);
     const int cy = static_cast<int>(origin.y);
     const int y0 = std::max(0, cy - radius);
@@ -94,7 +94,7 @@ MaterialAllocator::count_single(const World &world, Slot owner_slot, const Mater
         for (int x = x0; x <= x1; ++x) {
             if ((row_bits & (std::uint64_t{1} << x)) == 0) continue;
             const auto d = static_cast<std::uint8_t>(std::max(std::abs(x - cx), dy));
-            if (!within_reach(r, d)) continue;
+            if (!within_reach(reach, d)) continue;
             const Slot occ = cells[x];
             if (occ != kNoSlot && eligible(occ) && ++count == req.quantity) return count;
         }
@@ -174,12 +174,12 @@ MaterialAllocator::match(const World &world, Slot owner_slot, const RecipeDef &r
     // Check max radius needed across all inputs so local recipes avoid scanning the whole board!
     int max_radius = 0;
     for (const auto &m : recipe.materials) {
-        if (m.query.reach == Reach::board || m.query.reach == Reach::away) {
+        if (m.reach == Reach::board || m.reach == Reach::away) {
             max_radius = 64;
             break;
         }
-        if (m.query.reach == Reach::adjacent) max_radius = std::max(max_radius, 1);
-        else if (m.query.reach == Reach::adjacent_or_two || m.query.reach == Reach::two)
+        if (m.reach == Reach::adjacent) max_radius = std::max(max_radius, 1);
+        else if (m.reach == Reach::adjacent_or_two || m.reach == Reach::two)
             max_radius = std::max(max_radius, 2);
     }
 
@@ -230,8 +230,8 @@ MaterialAllocator::match(const World &world, Slot owner_slot, const RecipeDef &r
         r.begin = candidates_.size();
         r.quantity = m.quantity;
         for (std::uint32_t si = 0; si < stock_.size(); ++si) {
-            if (within_reach(m.query.reach, stock_[si].dist) &&
-                cfg_.matches(stock_[si].def_idx, m.query.selector)) {
+            if (within_reach(m.reach, stock_[si].dist) &&
+                cfg_.matches_bound(stock_[si].def_idx, m.selector_kind, m.selector_idx)) {
                 candidates_.push_back(si);
             }
         }
