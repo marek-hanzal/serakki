@@ -1,7 +1,7 @@
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Map as MapIcon } from "lucide-react";
 import type { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { DangerButton } from "~/primitive/ui/DangerButton";
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
 import { DeleteDialog } from "~studio/item-authoring/ui/DeleteDialog";
@@ -23,7 +23,7 @@ const DeleteBlockerLink = ({
 			: undefined;
 	if (owner !== undefined)
 		return (
-			<StudioReferenceRow
+			<StudioListRow
 				title={`${owner.title || owner.uid} · Delete`}
 				detail={blocker.message}
 				leading={
@@ -50,7 +50,7 @@ const DeleteBlockerLink = ({
 			: undefined;
 	if (space !== undefined)
 		return (
-			<StudioReferenceRow
+			<StudioListRow
 				title={space.title}
 				detail={blocker.message}
 				leading={<MapIcon className="size-5 text-accent" />}
@@ -68,7 +68,7 @@ const DeleteBlockerLink = ({
 	const sectionId = readProjectSectionForPathFn(blocker.path);
 	const section = ProjectSections.find((candidate) => candidate.id === sectionId);
 	return (
-		<StudioReferenceRow
+		<StudioListRow
 			title={`Project · ${section?.label ?? "Settings"}`}
 			detail={blocker.message}
 			link={{

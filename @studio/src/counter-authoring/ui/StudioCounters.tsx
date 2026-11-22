@@ -3,7 +3,7 @@ import { Gauge } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioCatalogPage } from "~studio/authoring-shell/ui/StudioCatalogPage";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { useStudioCatalogSearch } from "~studio/authoring-shell/ui/useStudioCatalogSearch";
 
 /** The primary Counter catalogue owns identities; Items choose their initial equipment separately. */
@@ -37,7 +37,7 @@ export const StudioCounters = createClientOnlyFn(() => {
 		>
 			<div className="ak-list grid">
 				{search.matches.map((counter) => (
-					<StudioReferenceRow
+					<StudioListRow
 						key={counter.uid}
 						title={counter.title}
 						leading={<Gauge className="size-6 shrink-0 text-accent" />}

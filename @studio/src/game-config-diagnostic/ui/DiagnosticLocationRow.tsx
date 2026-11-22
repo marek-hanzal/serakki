@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { readDiagnosticLocationFn } from "~studio/game-config-diagnostic/fn/readDiagnosticLocationFn";
 
 /** One diagnostic at its current owner, linked to the form section that edits it. */
@@ -22,7 +22,7 @@ export const DiagnosticLocationRow = ({
 		}),
 	)
 		.with(undefined, () => (
-			<StudioReferenceRow
+			<StudioListRow
 				dataUi={dataUi}
 				title="Project"
 				detail={diagnostic.message}
@@ -33,7 +33,7 @@ export const DiagnosticLocationRow = ({
 				kind: "board",
 			},
 			(target) => (
-				<StudioReferenceRow
+				<StudioListRow
 					dataUi={dataUi}
 					title="Project · Board"
 					detail={`Space ${target.space}`}
@@ -57,7 +57,7 @@ export const DiagnosticLocationRow = ({
 				kind: "space",
 			},
 			({ space, sectionId }) => (
-				<StudioReferenceRow
+				<StudioListRow
 					dataUi={dataUi}
 					title={space.title}
 					detail={diagnostic.message}
@@ -79,7 +79,7 @@ export const DiagnosticLocationRow = ({
 				kind: "item",
 			},
 			({ item, sectionId, sectionLabel, location, search }) => (
-				<StudioReferenceRow
+				<StudioListRow
 					dataUi={dataUi}
 					title={`${item.title || item.uid} · ${sectionLabel}`}
 					detail={location}

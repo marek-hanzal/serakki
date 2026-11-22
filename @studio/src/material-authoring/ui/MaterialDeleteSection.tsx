@@ -7,7 +7,7 @@ import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDr
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioMaterialFormController } from "~studio/material-authoring/ui/useStudioMaterialFormController";
 
@@ -55,7 +55,7 @@ export const MaterialDeleteSection = ({ material }: { readonly material: Materia
 									({ path, ownerUid, title }) => {
 										const item = project.config.itemById.get(ownerUid);
 										return (
-											<StudioReferenceRow
+											<StudioListRow
 												key={path.join(":")}
 												title={title}
 												detail="Artwork"
@@ -94,7 +94,7 @@ export const MaterialDeleteSection = ({ material }: { readonly material: Materia
 												? atmosphere?.lighting.phases[index]
 												: undefined;
 										return (
-											<StudioReferenceRow
+											<StudioListRow
 												key={path.join(":")}
 												title={atmosphere?.title ?? ownerUid}
 												detail={

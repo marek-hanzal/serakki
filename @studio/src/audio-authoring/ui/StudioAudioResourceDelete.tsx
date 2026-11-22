@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { StudioDeleteDialog } from "~studio/authoring-shell/ui/StudioDeleteDialog";
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
@@ -24,7 +24,7 @@ export const StudioAudioResourceDelete = ({
 	const assigned = controller.usages.length > 0;
 	const usageRows = assigned
 		? controller.usages.map((usage) => (
-				<StudioReferenceRow
+				<StudioListRow
 					key={usage.path.join(".")}
 					title={usage.ownerLabel}
 					detail={

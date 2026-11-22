@@ -8,14 +8,14 @@ const rowClassName =
 	"ak-list-row flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left";
 
 /** Lays out one navigable or informational Studio list row: an owner or catalogue entry and its exact use or summary. */
-export const StudioReferenceRow = <
+export const StudioListRow = <
 	TRouter extends AnyRouter = RegisteredRouter,
 	const TFrom extends string = string,
 	const TTo extends string | undefined = undefined,
 	const TMaskFrom extends string = TFrom,
 	const TMaskTo extends string = "",
 >({
-	dataUi = "StudioReferenceRow",
+	dataUi = "StudioListRow",
 	detail,
 	leading,
 	link,

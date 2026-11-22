@@ -6,7 +6,7 @@ import { Tags } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioCatalogPage } from "~studio/authoring-shell/ui/StudioCatalogPage";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { useStudioCatalogSearch } from "~studio/authoring-shell/ui/useStudioCatalogSearch";
 
 const readGroupUidFn = (group: z.infer<typeof GroupSchema>) => group.uid;
@@ -47,7 +47,7 @@ export const StudioGroups = createClientOnlyFn(() => {
 					estimatedRowHeight={80}
 					gapRem={0}
 					renderItemFn={(group) => (
-						<StudioReferenceRow
+						<StudioListRow
 							title={group.title}
 							leading={<Tags className="size-6 shrink-0 text-accent" />}
 							link={{

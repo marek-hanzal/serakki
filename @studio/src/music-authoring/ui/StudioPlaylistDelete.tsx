@@ -7,7 +7,7 @@ import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDr
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
 import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
@@ -28,7 +28,7 @@ const PlaylistReferenceLink = ({
 			: undefined;
 	if (item === undefined)
 		return (
-			<StudioReferenceRow
+			<StudioListRow
 				dataUi="StudioPlaylistDeleteBlocker"
 				title="Project"
 				detail={message}
@@ -47,7 +47,7 @@ const PlaylistReferenceLink = ({
 	const outcomeRoll = suffix[suffix.indexOf("roll") + 1];
 	const outcomeIndex = suffix[suffix.lastIndexOf("outcome") + 1];
 	return (
-		<StudioReferenceRow
+		<StudioListRow
 			dataUi="StudioPlaylistDeleteBlocker"
 			title={`${item.title} · ${readSectionsFn("form").find(({ id }) => id === sectionId)?.label ?? "Item"}`}
 			detail={`${production?.title ?? "Outcome"}${typeof outcomeIndex === "number" ? ` · Outcome ${outcomeIndex + 1}` : ""}`}

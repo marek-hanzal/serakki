@@ -6,7 +6,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { StudioCatalogPage } from "~studio/authoring-shell/ui/StudioCatalogPage";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { useStudioCatalogSearch } from "~studio/authoring-shell/ui/useStudioCatalogSearch";
 
@@ -72,7 +72,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 				data-ui="StudioPlaylistList"
 			>
 				{search.matches.map((playlist) => (
-					<StudioReferenceRow
+					<StudioListRow
 						key={playlist.uid}
 						title={playlist.title}
 						detail={`${playlist.tracks.length} Tracks${project.config.music?.defaultPlaylistUid === playlist.uid ? " · Default on start" : ""}`}

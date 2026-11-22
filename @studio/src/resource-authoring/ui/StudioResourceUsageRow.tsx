@@ -5,7 +5,7 @@ import { match } from "ts-pattern";
 import type { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 
 /** Owns the common row behavior and destinations for one saved resource usage. */
 export const StudioResourceUsageRow = ({
@@ -39,7 +39,7 @@ export const StudioResourceUsageRow = ({
 	};
 	if (material !== undefined)
 		return (
-			<StudioReferenceRow
+			<StudioListRow
 				{...row}
 				link={{
 					"data-action": `open material ${material.uid}`,
@@ -53,7 +53,7 @@ export const StudioResourceUsageRow = ({
 		);
 	if (usage.owner === "item")
 		return (
-			<StudioReferenceRow
+			<StudioListRow
 				{...row}
 				link={{
 					"data-action": `open item ${usage.ownerUid}`,
@@ -69,7 +69,7 @@ export const StudioResourceUsageRow = ({
 
 	const role = usage.path[1];
 	return (
-		<StudioReferenceRow
+		<StudioListRow
 			{...row}
 			link={{
 				"data-action": `edit project resource ${usage.roleLabel.toLowerCase()}`,

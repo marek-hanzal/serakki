@@ -8,7 +8,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { StudioCatalogPage } from "~studio/authoring-shell/ui/StudioCatalogPage";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioCatalogSearch } from "~studio/authoring-shell/ui/useStudioCatalogSearch";
@@ -95,7 +95,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 				data-ui="AtmosphereList"
 			>
 				{atmospheres.map((atmosphere) => (
-					<StudioReferenceRow
+					<StudioListRow
 						key={atmosphere.uid}
 						title={atmosphere.title}
 						detail={
