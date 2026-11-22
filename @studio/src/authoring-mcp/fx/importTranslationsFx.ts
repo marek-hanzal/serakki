@@ -38,18 +38,13 @@ export const importTranslationsFx = Effect.fn("importTranslationsFx")(function* 
 		project,
 		repository,
 	});
-	return [
-		mode === "patch" ? "Patched translations." : "Imported translations.",
-		`Project ID: ${project.projectId}`,
-		`Language: ${input.document.language}`,
+	return {
+		language: input.document.language,
 		...(mode === "patch"
-			? [
-					`Patched: ${input.document.entries.length}`,
-				]
-			: []),
-		`Translations: ${imported.translations[input.document.language]?.length ?? 0}`,
-		mode === "patch"
-			? "Only supplied slots were replaced. Omitted translations and other languages were preserved."
-			: "The imported language was replaced. Other languages were preserved.",
-	].join("\n");
+			? {
+					patched: input.document.entries.length,
+				}
+			: {}),
+		translations: imported.translations[input.document.language]?.length ?? 0,
+	};
 });

@@ -6,6 +6,7 @@ import {
 	jobTestResources,
 } from "~test/production-job/support/jobTestConfig";
 import { createMcpHarness, jsonToolInputFn } from "../support/createMcpHarness";
+import { type ToolResult, toolJsonFn } from "../support/toolText";
 import { ItemSectionMutationReceiptSchema } from "~studio/authoring-mcp/schema/ItemSectionMutationReceiptSchema";
 import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -71,8 +72,8 @@ export const textFn = (result: { content: unknown }) => {
 		.join("\n");
 };
 export const documentFn = (result: { content: unknown }): unknown => JSON.parse(textFn(result));
-export const receiptFn = (result: { structuredContent?: unknown }) =>
-	ItemSectionMutationReceiptSchema.parse(result.structuredContent);
+export const receiptFn = (result: ToolResult) =>
+	ItemSectionMutationReceiptSchema.parse(toolJsonFn(result));
 
 export const setupFn = async () => {
 	if (ruleSet.type !== "group") throw new Error("Expected the Condition group fixture.");

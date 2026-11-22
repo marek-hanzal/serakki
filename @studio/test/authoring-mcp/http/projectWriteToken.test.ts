@@ -15,7 +15,7 @@ import {
 	type McpHarness,
 	readMcpReceiptTokenFn,
 } from "./support/createMcpHarness";
-import { toolJsonFn } from "./support/toolText";
+import { toolErrorFn, toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -73,7 +73,9 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 				name: "item_read",
 				arguments: {
 					itemUid: U.water,
-					format: "json",
+					fields: [
+						"title",
+					],
 				},
 			}),
 		);
@@ -95,11 +97,8 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 	const original = await readFn();
 	ownership.setProjectContextFn(b.projectId);
 	const beforeB = await readFn();
-	expect(await editFn(original.token, "Wrong project")).toMatchObject({
-		isError: true,
-		structuredContent: {
-			code: "STALE_PROJECT_SNAPSHOT",
-		},
+	expect(toolErrorFn(await editFn(original.token, "Wrong project"))).toMatchObject({
+		code: "STALE_PROJECT_SNAPSHOT",
 	});
 	expect(await readFn()).toEqual(beforeB);
 
@@ -116,22 +115,32 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 		arguments: {},
 	});
 	const refreshedToken = readMcpReceiptTokenFn(refresh);
-	expect(refresh.structuredContent).toEqual({
-		projectId: a.projectId,
+	expect(toolJsonFn(refresh)).toEqual({
 		token: refreshedToken,
+		projectId: a.projectId,
 	});
 	const refreshed = await Effect.runPromise(repository.readProjectFx(a.projectId));
 	expect(refreshed?.revision).toBe(a.revision);
 	expect(refreshed?.config.itemById.get(U.water)?.title).toBe("External title");
-	expect(await editFn(original.token, "Overwrite refresh")).toMatchObject({
-		isError: true,
-		structuredContent: {
-			code: "STALE_PROJECT_SNAPSHOT",
-		},
+	expect(toolErrorFn(await editFn(original.token, "Overwrite refresh"))).toMatchObject({
+		code: "STALE_PROJECT_SNAPSHOT",
 	});
 	expect(notifyFn).not.toHaveBeenCalled();
 
-	const first = readMcpReceiptTokenFn(await editFn(refreshedToken, "First edit"));
+	// A write receipt is exactly one compact JSON text block carrying the accepted token.
+	const firstReceipt = await editFn(refreshedToken, "First edit");
+	const first = readMcpReceiptTokenFn(firstReceipt);
+	expect(firstReceipt.content).toEqual([
+		{
+			type: "text",
+			text: JSON.stringify({
+				itemUids: [
+					U.water,
+				],
+				token: first,
+			}),
+		},
+	]);
 	const second = readMcpReceiptTokenFn(await editFn(first, "Second edit"));
 	expect(
 		new Set([
@@ -142,8 +151,11 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 			second,
 		]).size,
 	).toBe(5);
-	expect(await readFn()).toMatchObject({
+	expect(await readFn()).toEqual({
 		token: second,
+		fields: [
+			"title",
+		],
 		item: {
 			title: "Second edit",
 		},

@@ -1,4 +1,4 @@
-// long-file: 439 lines; one Space mutation tool: the create, edit, cell-edit and delete changes share one project read, UID allocation, reference validation and config commit.
+// long-file: 417 lines; one Space mutation tool: the create, edit, cell-edit and delete changes share one project read, UID allocation, reference validation and config commit.
 import type { z } from "zod";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
@@ -411,29 +411,7 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 
 		notifyProjectChangedFn,
 	});
-	const text = [
-		match(change.type)
-			.with("delete", () => "Deleted space.")
-			.with("create", () => "Created space.")
-			.with("edit", "cells", () => "Edited space.")
-			.exhaustive(),
-		`UID: ${uid}`,
-		...(candidate === undefined
-			? []
-			: [
-					`Board: ${candidate.width} × ${candidate.height}; usable: ${candidate.width * candidate.height - candidate.mask.length}; items: ${candidate.board.length}`,
-				]),
-	].join("\n");
-	if (change.type !== "create") return text;
 	return {
-		content: [
-			{
-				type: "text" as const,
-				text,
-			},
-		],
-		structuredContent: {
-			spaceUid: uid,
-		},
+		spaceUid: uid,
 	};
 });

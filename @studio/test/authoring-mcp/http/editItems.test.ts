@@ -11,6 +11,7 @@ import {
 	jsonToolInputFn,
 	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -104,7 +105,7 @@ it("transfers a Line between Items against the final candidate with one commit, 
 		production,
 	});
 	expect(after?.config.itemById.get(U.tool)).toEqual(before.config.itemById.get(U.tool));
-	expect(response.structuredContent).toMatchObject({
+	expect(toolJsonFn(response)).toMatchObject({
 		token: await readMcpProjectTokenFn(client),
 	});
 });

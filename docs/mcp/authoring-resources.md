@@ -5,9 +5,9 @@
 Hint: artwork_collection artwork_preview artwork_atlas artwork_import rename_artwork transparent alpha generate artwork albedo saturation mini-PBR maps
 
 - Find Artwork UIDs with `artwork_collection` (filters: usage, Material channel, fuzzy search; `filter: "unused"` lists unused Artwork).
-- Look before choosing: `artwork_preview` shows one image; `artwork_atlas` shows up to nine in input order, labelled by UID. The collection's `structuredContent.preview` call opens an atlas of the current page.
-- Both return a PNG image block.
-- Import a host-provided square image with `artwork_import({ file, token })`; it returns `structuredContent.artworkId`. Only square images are accepted.
+- Look before choosing: `artwork_preview` shows one image; `artwork_atlas` shows up to nine in input order, its `cells` listing the UIDs row by row. The collection's `preview` call opens an atlas of the current page.
+- Both return their JSON facts, then one PNG image block.
+- Import a host-provided square image with `artwork_import({ file, token })`; its receipt is `{ artworkId, token }`. Only square images are accepted.
 - Give it a meaningful name with `rename_artwork({ artworkId, title, token })`.
 - Imported Artwork is not visible on an Item until a Material uses it (below) and the Item's `artwork.materialUid` selects that Material.
 - Other imports (Image, Music, SFX) and replacing image bytes are manual Studio operations.
@@ -49,7 +49,7 @@ Hint: create_materials material_read edit_material normal roughness metallic spe
 Hint: delete_resources refresh_project resourceUids token Artwork Image Music SFX external files stale cache Refresh disk drafts Board
 
 - `delete_resources({ resourceUids, token })` deletes 1–4096 Artwork, Image, Music or SFX resources atomically; one blocked or missing UID rejects the whole batch.
-- Artwork and Image references block deletion: the error's `structuredContent.paths` lists up to 20 exact referencing paths. Clear them, then retry with a fresh token.
+- Artwork and Image references block deletion with `error.code` `RESOURCE_IN_USE`: `error.paths` lists up to 20 exact referencing paths (`omittedPaths` counts the rest). Clear them, then retry with a fresh token.
 - Music and SFX deletion automatically removes playlist memberships and SFX events.
 - To prune, list `artwork_collection({ filter: "unused" })` (follow every page) and pass those UIDs to `delete_resources`.
 - Resource deletion never removes a Material. To remove one, clear its uses, then replace the `materials` section through `edit_project`.

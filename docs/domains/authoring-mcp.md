@@ -13,8 +13,15 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 - MCP owns no project state. Every read and write goes through the backend [`ProjectRepository`](../../@studio/src/project-authoring/service/ProjectRepository.ts) shared with UI and live CLI.
 - The authoring token is the repository's [`ProjectSnapshotRead.authoringToken`](../../@studio/src/project-authoring/type/ProjectSnapshotRead.ts); its replacement rules belong to [studio-project](studio-project.md#repository-and-publication).
 - Token checks for writes happen inside the repository write permit, never in tool code; a tool only forwards the client's token.
-- Reads take no token and always read the current publication. Authoring reads (`project`, `project_json`, the collections, Item/Space/Atmosphere detail and JSON reads, `item_section_read`, `item_delete_impact`, `material_read`, `export_translations`) return its token in `structuredContent.token` for a later write; image reads, `validate_project` and Board steps return none. Follow-up calls a read builds (pages, details, previews) carry no token.
+- Reads take no token and always read the current publication. Every read of a project snapshot (`project`, `project_json`, the collections, Item/Space/Atmosphere/Material reads, `items_json`, `item_section_read`, `item_delete_impact`, `validate_project`, `export_translations`) carries its `token` inside the result JSON for a later write; image reads, Board steps, knowledge and `schema` carry none. Follow-up calls a read builds (`next` pages, the Artwork atlas `preview`, error `suggestions`) carry no token.
+- The shared write wrapper `writeProjectFx` in [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) owns the receipt: a tool's write returns only its receipt fields and the wrapper adds the accepted commit `token`.
 - Input rejection (protocol, JSON or schema) precedes repository admission, so it never mutates and never changes the token.
+
+### Result shape
+
+- No result carries `structuredContent` and no tool registers an `outputSchema`. [`readMcpJsonResultFn`](../../@studio/src/authoring-mcp/fn/readMcpJsonResultFn.ts) owns the one result shape and why: compact JSON in a single text block, followed only by PNG image blocks whose image is the payload (Artwork preview and atlas, Board screenshots).
+- [`readToolFailureResultFn`](../../@studio/src/authoring-mcp/fn/readToolFailureResultFn.ts) maps every tool failure caught by the per-request runner to `isError` and `{error:{code,message,…}}`; a Board batch reports its own failed receipt instead. Direct-argument schema rejections stay the SDK's plain text, because the SDK formats them before any tool callback runs.
+- Knowledge reads return the handbook Markdown and `schema` the JSON Schema document as plain text, without an envelope.
 
 ### Cancellation
 
@@ -53,7 +60,7 @@ HTTP listener → createMcpHttpHandlerFx.fetchFn (/api/mcp, 503 while not starte
 - Server instructions (in [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts)) are a short bootstrap; clients may prepend them to every tool description.
 - Tool descriptions and schema `.describe()` texts own purpose, admission, failure codes, defaults and schema IDs.
 - Workflows and shared rules live in [`docs/mcp/*`](../mcp/overview.md), bundled through [`KnowledgeCatalog`](../../@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts); every advertised topic must fit the knowledge read budget, enforced by its product scenario.
-- Output schemas stay out of `tools/list`; receipt and result schemas are discoverable by registry ID through `schema`.
+- Receipt and Board result schemas are discoverable by registry ID through `schema`.
 - A behavior change that a client must notice updates one of these surfaces, never this map.
 
 ## Impact

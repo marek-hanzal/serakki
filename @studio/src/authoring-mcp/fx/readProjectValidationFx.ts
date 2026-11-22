@@ -1,5 +1,4 @@
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
-import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameSourceProvenanceFn } from "~studio/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
@@ -10,12 +9,12 @@ import { validateGameResourcesFn } from "~studio/game-config-validation/fn/valid
 
 /** Reads accepted-project diagnostics without copying its immutable Config snapshot. */
 export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(function* (
-	project: ProjectPayloadSchema.Type,
+	project: ProjectPayloadSchema.Type & {
+		readonly token: string;
+	},
 	{
-		format,
 		includeWarnings,
 	}: {
-		readonly format: "text" | "json";
 		readonly includeWarnings: boolean;
 	},
 ) {
@@ -52,32 +51,12 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 	const errorDiagnostics = diagnostics.filter(({ severity }) => severity === "error");
 	const errors = errorDiagnostics.length;
 	const warnings = diagnostics.length - errors;
-	const visibleDiagnostics = includeWarnings ? diagnostics : errorDiagnostics;
-	const report = {
+	return readMcpJsonResultFn({
+		token: project.token,
 		projectId: project.projectId,
 		revision: project.revision,
 		errors,
 		warnings,
-		diagnostics: visibleDiagnostics,
-	};
-	if (format === "json") return JSON.stringify(report);
-	const lines = [
-		"Project validation",
-		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
-		`Revision: ${project.revision}`,
-		`Errors: ${errors}`,
-		`Warnings: ${warnings}${includeWarnings ? "" : " (suppressed)"}`,
-	];
-	for (const diagnostic of visibleDiagnostics) {
-		lines.push(
-			`- [${diagnostic.severity}] ${diagnostic.code}`,
-			`  Path: ${formatDiagnosticPathFn(diagnostic.path)}`,
-			`  Message: ${readSingleLineValueFn(diagnostic.message)}`,
-		);
-		if (diagnostic.source !== undefined)
-			lines.push(`  Source: ${readSingleLineValueFn(diagnostic.source)}`);
-	}
-	if (visibleDiagnostics.length === 0)
-		lines.push(includeWarnings ? "No diagnostics." : "No errors.");
-	return lines.join("\n");
+		diagnostics: includeWarnings ? diagnostics : errorDiagnostics,
+	});
 });

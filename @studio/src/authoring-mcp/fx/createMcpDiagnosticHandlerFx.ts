@@ -1,4 +1,4 @@
-// long-file: 274 lines; one MCP wire diagnostic observer: bounded request/response capture, argument redaction and outcome summary shape the same per-call record.
+// long-file: 270 lines; one MCP wire diagnostic observer: bounded request/response capture, argument redaction and outcome summary shape the same per-call record.
 import type { McpHttpHandler, McpHandlerRequestOptions } from "@modelcontextprotocol/server";
 import { Clock, Effect } from "effect";
 
@@ -104,10 +104,6 @@ const readResponseDiagnosticDetailFn = (
 		if (typeof error?.message === "string")
 			details.push(`Protocol error ${String(error.code)}: ${error.message}`);
 		const result = objectFn(message?.result);
-		if (result !== undefined)
-			details.push(
-				`Structured result: ${result.structuredContent === undefined ? "absent" : "present"}`,
-			);
 		if (!Array.isArray(result?.content)) continue;
 		for (const entry of result.content) {
 			const content = objectFn(entry);

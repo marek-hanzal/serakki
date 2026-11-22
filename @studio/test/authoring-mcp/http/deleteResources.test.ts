@@ -10,6 +10,7 @@ import {
 	createMcpHarness,
 	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
+import { toolErrorFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -50,13 +51,9 @@ it("rejects a used resource without deleting earlier unused entries or changing 
 			token,
 		},
 	});
-	expect(result.isError).toBe(true);
-	expect(result.content[0]).toMatchObject({
-		type: "text",
-		text: expect.stringContaining('["materials",0,"artworkUid"]'),
-	});
-	expect(result.structuredContent).toEqual({
+	expect(toolErrorFn(result)).toEqual({
 		code: "RESOURCE_IN_USE",
+		message: expect.any(String),
 		paths: Array.from(
 			{
 				length: 20,

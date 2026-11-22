@@ -15,6 +15,7 @@ import {
 	createMcpHarness,
 	jsonToolInputFn,
 } from "./support/createMcpHarness";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -44,7 +45,7 @@ describe("Studio MCP Materials", () => {
 				materialUid: base.uid,
 			},
 		});
-		const input = EditMaterialInputSchema.parse(read.structuredContent);
+		const input = EditMaterialInputSchema.parse(toolJsonFn(read));
 		expect(input.material).toEqual(base);
 		const material = {
 			...input.material,
@@ -64,8 +65,9 @@ describe("Studio MCP Materials", () => {
 		});
 		const token = readMcpReceiptTokenFn(result);
 		expect(token).not.toBe(input.token);
-		expect(result.structuredContent).toMatchObject({
+		expect(toolJsonFn(result)).toEqual({
 			materialUid: material.uid,
+			token,
 		});
 		const after = await Effect.runPromise(repository.readProjectFx(project.projectId));
 		expect(after?.config.materials).toEqual([
@@ -121,7 +123,7 @@ describe("Studio MCP Materials", () => {
 				materialUids: z.array(IdSchema).length(2),
 				token: z.string(),
 			})
-			.parse(created.structuredContent);
+			.parse(toolJsonFn(created));
 		expect(new Set(receipt.materialUids).size).toBe(2);
 		const after = await Effect.runPromise(repository.readProjectFx(projectId));
 		expect(after?.revision).not.toBe(before.revision);
@@ -187,16 +189,13 @@ describe("Studio MCP Materials", () => {
 			name: "item_read",
 			arguments: {
 				itemUid: U.water,
-				format: "json",
 				fields: [
 					"uid",
 					"artwork",
 				],
 			},
 		});
-		const block = projected.content[0];
-		if (block?.type !== "text") throw new Error("Missing projected Item JSON.");
-		expect(JSON.parse(block.text)).toEqual({
+		expect(toolJsonFn(projected)).toEqual({
 			token: readMcpReceiptTokenFn(assigned),
 			fields: [
 				"uid",

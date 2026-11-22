@@ -4,7 +4,7 @@
 
 Hint: project_json edit_project audio_collection music sfx start initialSpaceUids defaultSpaceSize playlist sfx events fallback dimensions revision
 
-- `project_json` returns non-Item config (meta, resource roles, Materials, Groups, Counters, Music, SFX, Spaces, start, cursors) plus the token. Items, translations and unset optional audio are absent.
+- `project_json` returns `{ token, projectId, version, config }` with the non-Item config (meta, resource roles, Materials, Groups, Counters, Music, SFX, Spaces, start, cursors). Items, translations and unset optional audio are absent.
 - `project_json({ section: "meta" })` reads one section under `config`; an unset optional section returns empty `config`.
 - `edit_project` replaces each supplied top-level section whole; there is no nested merge. Copy the section, change it, send it all back.
 - `null` clears optional `music` / `sfx`. `meta.id` is immutable.
@@ -24,7 +24,7 @@ Hint: project_json edit_project audio_collection music sfx start initialSpaceUid
 
 Hint: validate_project project build preflight blockers warnings diagnostics unreachable dangling orphan unused
 
-1. Run `validate_project({ format: "json" })`. It applies Studio Build rules to the accepted project.
+1. Run `validate_project({})`. It applies Studio Build rules to the accepted project and returns `{ token, projectId, revision, errors, warnings, diagnostics }`.
 2. Report `projectId`, `revision`, error and warning counts, and each error's `code` and exact `path` array.
 3. Errors block Build; warnings are advisory. Add `includeWarnings: true` only for a targeted warning review (large output).
    Item warnings: `item:unreachable` means no starting Space Board, Outcome or runnable recipe ever brings the Item into play; `item:dangling` means nothing places, produces or selects it and it owns no Line, Interval or interaction. Fix a finding with a placement or producer, or delete the Item. Conditions are ignored, so a missing warning does not prove an Item can appear.
@@ -37,7 +37,7 @@ Hint: refresh_project external files disk drafts revision
 - `refresh_project({})` reloads source and resources from disk, discards **all unsaved Studio drafts** and resets the Board, even at an unchanged revision. Closing and reopening the project is not equivalent.
 - Keep `meta.id` unchanged. Refresh does not merge concurrent edits.
 - On timeout or cancellation the outcome is uncertain: inspect state before retrying.
-- Use the returned token next, and reread any identity the external edit could have changed.
+- Use the returned `token` next, and reread any identity the external edit could have changed.
 
 ## Cursor overrides
 

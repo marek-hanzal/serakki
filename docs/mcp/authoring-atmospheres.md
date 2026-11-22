@@ -5,7 +5,8 @@ Hint: atmosphere_collection atmosphere_read create_atmosphere edit_atmosphere de
 ## Workflow
 
 - Every Space requires an existing `atmosphereUid`. Reuse one from `atmosphere_collection` before creating another; omitting `lighting` on create gives the outdoor day/night preset.
-- To change a timeline, read `atmosphere_read({ format: "json" })`, edit that copy and send the whole `lighting`; a supplied `lighting` replaces everything.
+- To change a timeline, read `atmosphere_read({ atmosphereUid })`, edit the returned `atmosphere.lighting` and send it whole; a supplied `lighting` replaces everything.
+- The read also returns `referencedPhaseUids` (phases Rules reference, which cannot be removed) and `deletionBlockers` with the owning `spaceUid` or `itemUid`.
 
 ## Lighting timeline
 

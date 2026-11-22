@@ -1,14 +1,11 @@
-// long-file: 431 lines; one Space MCP tool surface: collection, read with its Board text map, create, edit, cell edits and delete share the Space input schemas and one project snapshot read.
+// long-file: 371 lines; one Space MCP tool surface: collection, read with its cell map, create, edit, cell edits and delete share the Space input schemas and one project snapshot read.
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
-import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
-import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
-import { readCollectionPageCallsFn } from "~studio/authoring-mcp/fn/readCollectionPageCallsFn";
-import { readCollectionPageResultFn } from "~studio/authoring-mcp/fn/readCollectionPageResultFn";
+import { readCollectionPageFn } from "~studio/authoring-mcp/fn/readCollectionPageFn";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -51,28 +48,30 @@ const SpaceReadRegionSchema = z.strictObject({
 
 const SpaceReadInputSchema = z
 	.object({
-		format: z.enum([
-			"text",
-			"json",
-		]),
 		spaceUid: IdSchema,
+		map: z
+			.boolean()
+			.default(false)
+			.describe(
+				"Add the cell map: region, occupied and free counts, map rows and their placement legend.",
+			),
 		region: SpaceReadRegionSchema.optional().describe(
-			"Text only. Select a rectangle inside the Space using zero-based x/y and positive width/height.",
+			"With map: true, crop the map and legend to a rectangle inside the Space using zero-based x/y and positive width/height.",
 		),
 	})
 	.strict()
-	.refine(({ format, region }) => format === "text" || region === undefined, {
+	.refine(({ map, region }) => map || region === undefined, {
 		path: [
 			"region",
 		],
-		message: "region requires format: text.",
+		message: "region requires map: true.",
 	})
 	.meta({
 		$id: "urn:serakki:schema:mcp:space-read-input",
 		title: "Space read input",
-		description: "Read a Space by its immutable UID, optionally cropping the text map.",
+		description: "Read a Space by its immutable UID, optionally with its cropped cell map.",
 		"x-serakki-canonical-validation": [
-			"region requires format: text and must fit the selected Space",
+			"region requires map: true and must fit the selected Space",
 		],
 	});
 const DeleteSpaceInputSchema = z
@@ -107,47 +106,23 @@ const readCollectionResultFn = (
 	},
 	input: SpaceCollectionInputSchema.Type,
 ) => {
-	const spaces = project.config.spaces ?? [];
-	const matches = createFuzzySearchFn({
-		candidates: spaces.map((space) => ({
-			terms: [
-				space.uid,
-				space.title,
-			],
-			value: space,
-		})),
-	})(input.query ?? "");
-	const entries = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
-	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
+	const { entries, page } = readCollectionPageFn(
 		"space_collection",
 		input,
-		Math.ceil(matches.length / input.limit),
+		createFuzzySearchFn({
+			candidates: (project.config.spaces ?? []).map((space) => ({
+				terms: [
+					space.uid,
+					space.title,
+				],
+				value: space,
+			})),
+		})(input.query ?? ""),
 	);
-	const rows = entries.map((space) => ({
-		space,
-		read: {
-			name: "space_read",
-			arguments: {
-				spaceUid: space.uid,
-				format: "text",
-			},
-		},
-	}));
-	const text = [
-		`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`,
-		`Token: ${project.token}`,
-		`Spaces: ${spaces.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
-		...rows.map(
-			({ space, read }) =>
-				`- ${readSingleLineValueFn(space.title)} [${readSingleLineValueFn(space.uid)}] | ${space.width} × ${space.height} | usable: ${space.width * space.height - space.mask.length} | items: ${space.board.length}\n  Read: ${formatMcpToolCallFn(read)}`,
-		),
-		...pageLines,
-	].join("\n");
-	return readCollectionPageResultFn(
-		text,
-		project.token,
-		navigation,
-		entries.map(({ uid, title, width, height, mask, board }) => ({
+	return readMcpJsonResultFn({
+		token: project.token,
+		...page,
+		spaces: entries.map(({ uid, title, width, height, mask, board }) => ({
 			uid,
 			title,
 			width,
@@ -155,8 +130,7 @@ const readCollectionResultFn = (
 			usableCells: width * height - mask.length,
 			placements: board.length,
 		})),
-		rows.map(({ read }) => read),
-	);
+	});
 };
 
 const readPlacementSymbolFn = (index: number): string => {
@@ -166,24 +140,23 @@ const readPlacementSymbolFn = (index: number): string => {
 	return symbol;
 };
 
-const readBoardTextFn = (
+/** Rows of one region as unpadded cells joined by single spaces, one token per column; each placement keeps the symbol of its board index across crops. */
+const readSpaceMapFn = (
 	space: z.infer<typeof SpaceSchema>,
 	project: ProjectPayloadSchema.Type,
 	region: z.infer<typeof SpaceReadRegionSchema> | undefined,
-): string[] => {
-	const { x, y, width, height } = region ?? {
+) => {
+	const window = region ?? {
 		x: 0,
 		y: 0,
 		width: space.width,
 		height: space.height,
 	};
-	const endX = x + width;
-	const endY = y + height;
+	const { x, y, width, height } = window;
 	const containsFn = (cell: PositionSchema.Type) =>
-		cell.x >= x && cell.x < endX && cell.y >= y && cell.y < endY;
+		cell.x >= x && cell.x < x + width && cell.y >= y && cell.y < y + height;
 	const disabled =
 		region === undefined ? space.mask.length : space.mask.filter(containsFn).length;
-	const total = width * height - disabled;
 	// Spaces and runtime placements occupy one cell per item; artwork scale is visual only.
 	const placements = space.board.flatMap((cell, index) =>
 		containsFn(cell)
@@ -195,73 +168,61 @@ const readBoardTextFn = (
 				]
 			: [],
 	);
-	const text = [
-		...(region === undefined
-			? []
-			: [
-					`Region: X ${x}–${endX - 1}, Y ${y}–${endY - 1}`,
-				]),
-		`Occupied: ${placements.length} / ${total}`,
-		`Free: ${total - placements.length}`,
-	];
 	const cells = new Map(
 		placements.map((cell) => [
 			`${cell.x},${cell.y}`,
 			cell.symbol,
 		]),
 	);
-	const columnWidth = Math.max(String(endX - 1).length, placements.at(-1)?.symbol.length ?? 1);
-	const rowWidth = String(endY - 1).length;
-	text.push(
-		"Coordinates: zero-based; X increases left to right; Y increases top to bottom.",
-		"```text",
-		`${"x".padStart(rowWidth)}  ${Array.from(
+	return {
+		region: window,
+		occupied: placements.length,
+		free: width * height - disabled - placements.length,
+		map: Array.from(
 			{
-				length: width,
+				length: height,
 			},
-			(_, offsetX) => String(x + offsetX).padStart(columnWidth),
-		).join(" ")}`,
-		"y",
-	);
-	for (let rowY = y; rowY < endY; rowY++) {
-		const row = Array.from(
-			{
-				length: width,
-			},
-			(_, offsetX) => {
-				const columnX = x + offsetX;
-				return (
-					isSpaceCellFn({
-						geometry: space,
-						position: {
-							x: columnX,
-							y: rowY,
-						},
-					})
-						? (cells.get(`${columnX},${rowY}`) ?? ".")
-						: "#"
-				).padStart(columnWidth);
-			},
-		);
-		text.push(`${String(rowY).padStart(rowWidth)}  ${row.join(" ")}`);
-	}
-	text.push("```");
-	text.push("Legend: . = empty playable cell; # = disabled cell");
-	for (const cell of placements) {
-		const item = project.config.itemById.get(cell.itemUid);
-		text.push(
-			`- ${cell.symbol} = ${readSingleLineValueFn(item?.title ?? "Missing item")} [${readSingleLineValueFn(`item:${cell.itemUid}`)}] @ (${cell.x},${cell.y})`,
-		);
-	}
-	return text;
+			(_, offsetY) =>
+				Array.from(
+					{
+						length: width,
+					},
+					(_, offsetX) => {
+						const position = {
+							x: x + offsetX,
+							y: y + offsetY,
+						};
+						return isSpaceCellFn({
+							geometry: space,
+							position,
+						})
+							? (cells.get(`${position.x},${position.y}`) ?? ".")
+							: "#";
+					},
+				).join(" "),
+		),
+		legend: placements.map((cell) => {
+			const title = project.config.itemById.get(cell.itemUid)?.title;
+			return {
+				symbol: cell.symbol,
+				itemUid: cell.itemUid,
+				...(title === undefined
+					? {}
+					: {
+							title,
+						}),
+				x: cell.x,
+				y: cell.y,
+			};
+		}),
+	};
 };
 
-const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
+const readSpaceResultFx = Effect.fn("readSpaceResultFx")(function* (
 	project: ProjectPayloadSchema.Type & {
 		readonly token: string;
 	},
-	spaceUid: number,
-	region: z.infer<typeof SpaceReadRegionSchema> | undefined,
+	{ spaceUid, map, region }: z.output<typeof SpaceReadInputSchema>,
 ) {
 	const space = yield* readSpaceFx(project, spaceUid);
 	if (
@@ -273,23 +234,17 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 				`Region must fit Space ${readSingleLineValueFn(spaceUid)} (${space.width} × ${space.height}).`,
 			),
 		);
-	const blockers = readSpaceDeleteBlockersFn(project.config, spaceUid);
-	const atmosphereTitle =
-		project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ??
-		"Missing atmosphere";
-	return [
-		`Space: ${readSingleLineValueFn(space.title)} [${readSingleLineValueFn(space.uid)}]`,
-		`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`,
-		`Token: ${project.token}`,
-		`Board: ${space.width} × ${space.height}; items: ${space.board.length}`,
-		`Atmosphere: ${readSingleLineValueFn(atmosphereTitle)} [${readSingleLineValueFn(space.atmosphereUid)}]`,
-		...readBoardTextFn(space, project, region),
-		`Deletion blockers: ${blockers.length}`,
-		...blockers.map(
-			({ path, message }) =>
-				`- ${formatDiagnosticPathFn(path)}: ${readSingleLineValueFn(message)}`,
+	return readMcpJsonResultFn({
+		token: project.token,
+		space,
+		deletionBlockers: readSpaceDeleteBlockersFn(project.config, spaceUid).map(
+			({ path, message }) => ({
+				path,
+				message,
+			}),
 		),
-	].join("\n");
+		...(map ? readSpaceMapFn(space, project, region) : {}),
+	});
 });
 
 /** One discoverable space surface; reads share a snapshot and writes use the Studio repository. */
@@ -315,7 +270,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find Space UIDs, titles, dimensions, playable-cell counts, placement counts and a project token. Pass structuredContent.reads entries or previous/continue directly to callTool. Cells/blockers: space_read (format text); complete JSON: space_read (format json).",
+				"Find Spaces: {token,total,page,totalPages,next?,spaces:[{uid,title,width,height,usableCells,placements}]}. Pass next directly to callTool for the following page. Complete Space, cells and deletion blockers: space_read.",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceCollectionInputSchema),
 		},
 		async (input) =>
@@ -330,28 +285,13 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Space and the project token. Text shows the map, Atmosphere and deletion blockers; optional region {x,y,width,height} crops the map and legend at original coordinates. JSON returns complete {token,space}. Use the token with edit_space_cells for local Board changes.",
+				"Read one complete Space: {token,space,deletionBlockers:[{path,message}]}. map: true adds region {x,y,width,height}, occupied, free, map rows and legend [{symbol,itemUid,title?,x,y}]: map[i] is row y = region.y + i; cells are unpadded and joined by single spaces, so the j-th token of the row split on single spaces is x = region.x + j (. empty playable, # disabled, letters placements, AA after Z). Optional region crops map and legend at original coordinates. Use the token with edit_space or edit_space_cells.",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceReadInputSchema),
 		},
-		async ({ spaceUid, format, region }) =>
+		async (input) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project) => {
-						const textFx =
-							format === "text"
-								? readDetailTextFx(project, spaceUid, region)
-								: readSpaceFx(project, spaceUid).pipe(
-										Effect.map((space) =>
-											JSON.stringify({
-												token: project.token,
-												space,
-											}),
-										),
-									);
-						return textFx.pipe(
-							Effect.map((text) => readAuthoringTextResultFn(text, project.token)),
-						);
-					}),
+					Effect.flatMap((project) => readSpaceResultFx(project, input)),
 				),
 			),
 	);
@@ -359,7 +299,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"create_space",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description: `Create a Space with generated UID using the current token. Supply atmosphereUid from atmosphere_collection or a create_atmosphere receipt. Omitted dimensions use project authoring defaults; omitted board is empty. The success receipt includes spaceUid and token in structuredContent. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateSpaceInputSchema))}.`,
+			description: `Create a Space with generated UID using the current token. Supply atmosphereUid from atmosphere_collection or a create_atmosphere receipt. Omitted dimensions use project authoring defaults; omitted board is empty. Receipt {spaceUid,token}. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateSpaceInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -378,7 +318,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"edit_space",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Patch a Space using the token from space_read (format json); collections replace their complete field, omitted fields stay unchanged. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
+			description: `Patch a Space using the token from space_read; collections replace their complete field, omitted fields stay unchanged. Shrinking rejects stranded cells. Receipt {spaceUid,token}. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -417,7 +357,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete an unreferenced Space using the token from space_read (format text). Start assignments, Space outcomes and Inventory destinations block deletion; no cascade or reassignment.",
+				"Delete an unreferenced Space using the token from space_read, whose deletionBlockers lists what blocks it. Start assignments, Space outcomes and Inventory destinations block deletion; no cascade or reassignment. Receipt {spaceUid,token}.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteSpaceInputSchema),
 		},
 		async (input) =>

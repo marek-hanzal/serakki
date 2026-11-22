@@ -16,7 +16,7 @@
 ## Find and fetch only what you need
 
 - `knowledge_search({ queries: ["inventory transport", "previous space"], limit: 6 })` takes independent English queries; not every word must match.
-- Pass an entry of `structuredContent.reads` straight to `callTool`; it reads the complete matched section.
+- Each hit's `Read:` line is a ready `knowledge` call for the complete matched section; `Full topic:` names the whole guide's resource.
 - Combine several returned ranges into one `excerpts` array. Line numbers belong to the running build; rediscover after a Studio update.
 
 ## Connection diagnosis
@@ -27,14 +27,33 @@ Hint: STUDIO_STORAGE_UNAVAILABLE MCP_INITIALIZATION_FAILED connection Local MCP 
 - HTTP 503 `STUDIO_STORAGE_UNAVAILABLE` / `MCP_INITIALIZATION_FAILED`: ask the user to check diagnostics and restart Studio.
 - No open project still permits knowledge and schema reads. A stopped Studio answers nothing.
 
+## Results and tokens
+
+Hint: result JSON text token receipt error code isError suggestions next page
+
+- Every result except knowledge Markdown is one compact JSON document in a single text block; Artwork previews and Board screenshots add PNG image blocks after it. There is no `structuredContent`.
+- Reads of the open project carry `token`; every successful write returns a receipt with the next `token`. Chain it directly.
+- A failure sets `isError` and its JSON is `{ error: { code, message, … } }`; a failed Board batch returns its receipt instead (`board`). An unknown Item UID or schema id adds `suggestions`: up to three exact read calls.
+- Collections return `{ token, total, page, totalPages, next? }` plus their entries; pass `next` straight to `callTool` for the following page.
+- Arguments of direct-argument tools that fail their input schema are rejected by the MCP SDK as plain text before the tool runs.
+- The examples decode results with this helper:
+
+```js
+function jsonDocument(response) {
+  const text = response.content[0].text;
+  if (response.isError) throw new Error(text); // JSON error, or plain SDK text
+  return JSON.parse(text);
+}
+```
+
 ## Working rules
 
 - Work only on the project open in Studio. Copy existing UIDs from reads; never guess them.
 - Inspect shapes with `schema({ id })`; `pointer` selects one fragment of a large schema and `resolveDepth` expands its `$ref`s. Schemas, not examples, decide validity.
-- Every saved write needs the `token` from the read or receipt you prepared it from. Success returns the next token in `structuredContent.token`; chain it directly. Studio autosaves accepted writes.
+- Every saved write needs the `token` from the read or receipt you prepared it from. Studio autosaves accepted writes.
 - On `STALE_PROJECT_SNAPSHOT`, reread and prepare the change again. Never retry the same payload blindly. A token is invalidated by any other write, a Refresh (even at the same revision) or a project switch. A receipt is not a lock.
 - Request limits: 1 MiB body, 10,000 argument members, 100,000 elements and depth 64 inside `input`. Split large changes; an oversized request returns HTTP 413 and a rejected call never writes.
-- Invalid input returns `INVALID_JSON` or `INVALID_TOOL_INPUT` with `issues[{ path, message }]` (at most 20, plus `omittedIssues`); fix the listed paths and resend with the same token.
+- Invalid `input` JSON fails with `error.code` `INVALID_JSON` or `INVALID_TOOL_INPUT` and `issues[{ path, message }]` (at most 20, plus `omittedIssues`); fix the listed paths and resend with the same token.
 - Writes replace each supplied value completely. Read first, keep unchanged peers, then write.
 - Large create/edit payloads are a JSON string in `input`; Board and simple guarded tools take direct arguments.
 - Every saved authoring write resets an open Board's runtime.

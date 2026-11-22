@@ -1,5 +1,6 @@
-// long-file: 499 lines; one pinned handbook corpus: section parsing, exact excerpt reads and fuzzy search share the parsed Document/Section model, line ranges and byte limits.
+// long-file: 433 lines; one pinned handbook corpus: section parsing, exact excerpt reads and fuzzy search share the parsed Document/Section model, line ranges and byte limits.
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
+import type { McpToolCall } from "~studio/authoring-mcp/type/McpToolCall";
 import { isMatching, P } from "ts-pattern";
 import type { KnowledgeTopicSchema } from "~studio/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Buffer } from "node:buffer";
@@ -30,18 +31,14 @@ interface Section {
 	readonly body: string;
 	readonly hints: readonly string[];
 }
-interface Document extends Pick<createKnowledgeFx.ReadResult, "reads" | "matches"> {
+interface Document {
 	readonly text: string;
 	readonly lines: readonly string[];
 	readonly sections: readonly Section[];
 }
 
 /** Headings inside fenced examples are content, never discovery boundaries. */
-const readDocumentFn = (
-	topic: KnowledgeTopicSchema.Type,
-	text: string,
-	navigation: Pick<Document, "reads" | "matches">,
-): Document => {
+const readDocumentFn = (topic: KnowledgeTopicSchema.Type, text: string): Document => {
 	const lines = text.replaceAll(/\r\n?/g, "\n").split("\n");
 	if (lines.at(-1) === "") lines.pop();
 	const headings: Array<{
@@ -128,7 +125,6 @@ const readDocumentFn = (
 	});
 	return {
 		text: text.replaceAll(/\r\n?/g, "\n"),
-		...navigation,
 		lines,
 		sections,
 	};
@@ -147,8 +143,6 @@ const readContentFn = (
 		const document = documents.get(input.topic ?? "overview");
 		return {
 			text: document?.text ?? "",
-			reads: document?.reads ?? [],
-			matches: document?.matches ?? [],
 		};
 	}
 	const grouped = new Map<
@@ -209,8 +203,6 @@ const readContentFn = (
 	}
 	return {
 		text: blocks.join("\n\n"),
-		reads: [],
-		matches: [],
 	};
 };
 
@@ -236,7 +228,7 @@ const readSearchResultFn = (
 	ranked: readonly (readonly Section[])[],
 	queries: readonly string[],
 	limit: number,
-): createKnowledgeFx.SearchResult => {
+): createKnowledgeFx.ReadResult => {
 	const matched = new Map<Section, number[]>();
 	for (const [queryIndex, sections] of ranked.entries())
 		for (const section of sections) {
@@ -257,11 +249,7 @@ const readSearchResultFn = (
 	const queryText = queries
 		.map((query, index) => `${index + 1}. ${JSON.stringify(query)}`)
 		.join("\n");
-	const hits: Array<{
-		text: string;
-		read: createKnowledgeFx.SearchResult["reads"][number];
-		match: createKnowledgeFx.SearchResult["matches"][number];
-	}> = [];
+	const hits: string[] = [];
 	for (const section of selected) {
 		const { topic, startLine, endLine } = section;
 		const read = {
@@ -275,41 +263,23 @@ const readSearchResultFn = (
 					},
 				],
 			},
-		} satisfies createKnowledgeFx.SearchResult["reads"][number];
-		const match = {
-			topic,
-			topicUri: readTopicUriFn(topic),
-			headingPath: section.path,
-			startLine,
-			endLine,
-			matchedQueries: matched.get(section) ?? [],
-			preview: readPreviewFn(section.body),
-		};
-		const text = `## ${topic} — ${section.path.join(" > ")}\nRead: ${read.name}(${JSON.stringify(read.arguments)})\nFull topic: ${match.topicUri}\nLines: ${startLine}–${endLine} (1-based, inclusive)\nMatched queries: ${match.matchedQueries.join(", ")}\nPreview: ${match.preview}`;
+		} satisfies McpToolCall;
+		const text = `## ${topic} — ${section.path.join(" > ")}\nRead: ${formatMcpToolCallFn(read)}\nFull topic: ${readTopicUriFn(topic)}\nLines: ${startLine}–${endLine} (1-based, inclusive)\nMatched queries: ${(matched.get(section) ?? []).join(", ")}\nPreview: ${readPreviewFn(section.body)}`;
 		// Reserve the bounded summary before admitting one more whole result.
 		if (
-			Buffer.byteLength(
-				`${queryText}\n\n${hits.map((hit) => hit.text).join("\n\n")}\n\n${text}`,
-				"utf8",
-			) >
+			Buffer.byteLength(`${queryText}\n\n${hits.join("\n\n")}\n\n${text}`, "utf8") >
 			searchByteLimit - 512
 		)
 			break;
-		hits.push({
-			text,
-			read,
-			match,
-		});
+		hits.push(text);
 	}
 	return {
 		text: [
 			`Knowledge search: ${matched.size} matching sections; showing ${hits.length}. ${matched.size - hits.length} omitted by result/8 KiB limits.`,
 			queryText,
-			...hits.map((hit) => hit.text),
+			...hits,
 			"Use the Read call for the matched section. For a complete guide, read its Full topic resource or use knowledge({ topic }). Line ranges belong to this running handbook build.",
 		].join("\n\n"),
-		reads: hits.map((hit) => hit.read),
-		matches: hits.map((hit) => hit.match),
 	};
 };
 
@@ -342,16 +312,7 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(() =>
 				children.length === 0
 					? source.text
 					: `${source.text.trimEnd()}\n\n## Topics\n\n${children.map(({ read, description }) => `- ${formatMcpToolCallFn(read)} — ${description}`).join("\n")}\n`;
-			documents.set(
-				source.topic,
-				readDocumentFn(source.topic, text, {
-					reads: children.map(({ read }) => read),
-					matches: children.map(({ topic, description }) => ({
-						topic,
-						description,
-					})),
-				}),
-			);
+			documents.set(source.topic, readDocumentFn(source.topic, text));
 		}
 		const candidates = [
 			...documents.values(),
@@ -463,37 +424,10 @@ export namespace createKnowledgeFx {
 			readonly uri: string;
 		}[];
 		readonly readFx: (input: KnowledgeInputSchema.Type) => Effect.Effect<ReadResult, Error>;
-		readonly searchFx: (input: KnowledgeSearchInputSchema.Type) => Effect.Effect<SearchResult>;
+		readonly searchFx: (input: KnowledgeSearchInputSchema.Type) => Effect.Effect<ReadResult>;
 	}
+	/** One complete Markdown document: a topic, excerpts or search hits with their Read calls. */
 	export interface ReadResult {
 		readonly text: string;
-		readonly matches: readonly {
-			readonly topic: KnowledgeTopicSchema.Type;
-			readonly description: string;
-		}[];
-		readonly reads: readonly {
-			readonly name: "knowledge";
-			readonly arguments: {
-				readonly topic: KnowledgeTopicSchema.Type;
-			};
-		}[];
-	}
-	export interface SearchResult {
-		readonly text: string;
-		readonly matches: readonly {
-			readonly topic: KnowledgeTopicSchema.Type;
-			readonly topicUri: string;
-			readonly headingPath: readonly string[];
-			readonly startLine: number;
-			readonly endLine: number;
-			readonly matchedQueries: readonly number[];
-			readonly preview: string;
-		}[];
-		readonly reads: ReadonlyArray<{
-			readonly name: "knowledge";
-			readonly arguments: {
-				readonly excerpts: NonNullable<KnowledgeInputSchema.Type["excerpts"]>;
-			};
-		}>;
 	}
 }

@@ -1,5 +1,4 @@
-// long-file: 294 lines; one bounded schema read: pointer selection and the $ref-expanding JSON tokenizer share the schema keyword sets, expansion scope and 64 KiB budget.
-import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
+// long-file: 293 lines; one bounded schema read: pointer selection and the $ref-expanding JSON tokenizer share the schema keyword sets, expansion scope and 64 KiB budget.
 import { McpReadSuggestionError } from "~studio/authoring-mcp/error/McpReadSuggestionError";
 import { Buffer } from "node:buffer";
 import { Effect, Result } from "effect";
@@ -241,16 +240,16 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 					);
 				if (!Object.hasOwn(schemas, id)) {
 					const message = `Schema ${JSON.stringify(id)} is not registered.`;
-					const reads = suggestSchemaIdsFn(schemas, id).map((id) => ({
-						name: "schema",
-						arguments: {
-							id,
-						},
-					}));
-					if (reads.length === 0) throw new Error(message);
+					const suggestions = suggestSchemaIdsFn(schemas, id);
+					if (suggestions.length === 0) throw new Error(message);
 					throw new McpReadSuggestionError({
-						message: `${message}\nDid you mean:\n${reads.map((read) => `- ${formatMcpToolCallFn(read)}`).join("\n")}`,
-						reads,
+						message,
+						suggestions: suggestions.map((id) => ({
+							name: "schema",
+							arguments: {
+								id,
+							},
+						})),
 					});
 				}
 				const selection = readJsonPointerFn(schemas[id], pointer);

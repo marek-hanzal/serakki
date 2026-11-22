@@ -36,7 +36,3 @@ export const ItemSectionReadInputSchema = z
 			"view: index requires a collection section without uid",
 		],
 	});
-export type ItemSectionReadInputSchema = typeof ItemSectionReadInputSchema;
-export namespace ItemSectionReadInputSchema {
-	export type Type = z.output<ItemSectionReadInputSchema>;
-}

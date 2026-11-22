@@ -41,6 +41,16 @@ const SchemaReadInputSchema = z
 		description: "The exact registered schema identity to read.",
 	});
 
+/** Handbook Markdown and schema JSON are complete documents; neither carries an envelope or token. */
+const readTextResultFn = (text: string) => ({
+	content: [
+		{
+			type: "text" as const,
+			text,
+		},
+	],
+});
+
 /** Handbook and schema reads; both serve the listener's corpus without an open project. */
 export const registerKnowledgeToolsFx = Effect.fn("registerKnowledgeToolsFx")(function* ({
 	server,
@@ -86,26 +96,12 @@ export const registerKnowledgeToolsFx = Effect.fn("registerKnowledgeToolsFx")(fu
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read the overview, gameplay topic index, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Indexes return complete-topic calls in text and structuredContent.reads. knowledge_search returns exact section excerpt calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
+				"Read the overview, gameplay topic index, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Returns plain Markdown; indexes list complete-topic calls. knowledge_search returns exact section excerpt calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
 			inputSchema: yield* createCatalogInputSchemaFx(KnowledgeInputSchema),
 		},
 		async (input) =>
 			runToolFn(
-				knowledge.readFx(input).pipe(
-					Effect.map(({ text, ...navigation }) =>
-						navigation.reads.length === 0
-							? text
-							: {
-									content: [
-										{
-											type: "text" as const,
-											text,
-										},
-									],
-									structuredContent: navigation,
-								},
-					),
-				),
+				knowledge.readFx(input).pipe(Effect.map(({ text }) => readTextResultFn(text))),
 			),
 	);
 	server.registerTool(
@@ -113,22 +109,12 @@ export const registerKnowledgeToolsFx = Effect.fn("registerKnowledgeToolsFx")(fu
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find handbook sections by goal using 1–6 independent English queries. Use Read or structuredContent.reads for the exact section, and the Full topic resource URI or matches[].topicUri for the complete guide. Up to 12 results and 8 KiB of text, with omissions reported. No open project needed.",
+				"Find handbook sections by goal using 1–6 independent English queries. Returns plain Markdown: each hit's Read call opens the exact section and its Full topic resource URI the complete guide. Up to 12 results and 8 KiB of text, with omissions reported. No open project needed.",
 			inputSchema: yield* createCatalogInputSchemaFx(KnowledgeSearchInputSchema),
 		},
 		async (input) =>
 			runToolFn(
-				knowledge.searchFx(input).pipe(
-					Effect.map(({ text, ...navigation }) => ({
-						content: [
-							{
-								type: "text" as const,
-								text,
-							},
-						],
-						structuredContent: navigation,
-					})),
-				),
+				knowledge.searchFx(input).pipe(Effect.map(({ text }) => readTextResultFn(text))),
 			),
 	);
 	server.registerTool(
@@ -136,10 +122,14 @@ export const registerKnowledgeToolsFx = Effect.fn("registerKnowledgeToolsFx")(fu
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read a registered JSON Schema document by exact id. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion; fragments omit parent constraints. Remaining refs retain identity. Invalid paths or source/output above 64 KiB fail; narrow pointer/depth. No open project needed.",
+				"Read a registered JSON Schema document by exact id as compact JSON. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion; fragments omit parent constraints. Remaining refs retain identity. Invalid paths or source/output above 64 KiB fail; narrow pointer/depth. An unknown id suggests up to three schema calls. No open project needed.",
 			inputSchema: yield* createCatalogInputSchemaFx(SchemaReadInputSchema),
 		},
 		async ({ id, resolveDepth, pointer }) =>
-			runToolFn(readSchemaDetailTextFx(schemas, id, resolveDepth, pointer)),
+			runToolFn(
+				readSchemaDetailTextFx(schemas, id, resolveDepth, pointer).pipe(
+					Effect.map(readTextResultFn),
+				),
+			),
 	);
 }, Effect.uninterruptible);

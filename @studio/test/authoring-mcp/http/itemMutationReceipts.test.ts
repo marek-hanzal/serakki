@@ -7,11 +7,8 @@ import {
 	createJobTestConfig,
 	jobTestResources,
 } from "~test/production-job/support/jobTestConfig";
-import {
-	cleanupMcpHarnesses,
-	createMcpHarness,
-	jsonToolInputFn,
-} from "./support/createMcpHarness";
+import { cleanupMcpHarnesses, createMcpHarness, jsonToolInputFn } from "./support/createMcpHarness";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -30,8 +27,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 			name,
 			arguments: serialized ? jsonToolInputFn(input) : input,
 		});
-		expect(response.isError, name).not.toBe(true);
-		const receipt = ItemMutationReceiptSchema.parse(response.structuredContent);
+		const receipt = ItemMutationReceiptSchema.parse(toolJsonFn(response));
 		expect(receipt.token, name).not.toBe(input.token);
 		return receipt;
 	};

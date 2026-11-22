@@ -1,5 +1,5 @@
 import { EngineImage } from "~/engine-worker/service/EngineImage";
-import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
@@ -33,15 +33,6 @@ const ProjectConfigInputSchema = z
 
 const ValidateProjectInputSchema = z
 	.object({
-		format: z
-			.enum([
-				"text",
-				"json",
-			])
-			.default("text")
-			.describe(
-				"Readable text or a JSON report with canonical diagnostics and exact path segments.",
-			),
 		includeWarnings: z
 			.boolean()
 			.default(false)
@@ -69,9 +60,9 @@ const readProjectConfigResultFn = (
 		translations: _translations,
 		...config
 	} = project.config;
-	const text = JSON.stringify({
-		projectId: project.projectId,
+	return readMcpJsonResultFn({
 		token: project.token,
+		projectId: project.projectId,
 		version: formatVersionFn(project.version),
 		config:
 			section === undefined
@@ -80,7 +71,6 @@ const readProjectConfigResultFn = (
 						[section]: config[section],
 					},
 	});
-	return readAuthoringTextResultFn(text, project.token);
 };
 
 /** Non-item project configuration: section reads, token-guarded section replacement and validation. */
@@ -102,7 +92,7 @@ export const registerProjectConfigToolsFx = Effect.fn("registerProjectConfigTool
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read non-item project config and token as JSON, excluding translation dictionaries. Pass section to read one editable section under config. Omit section for the full non-item config. Use export_translations for translated content, material_read for one Material, or item_read and space_read (format json) for focused documents.",
+				"Read non-item project config and token as JSON, excluding translation dictionaries. Pass section to read one editable section under config. Omit section for the full non-item config. Use export_translations for translated content, material_read for one Material, or item_read and space_read for focused documents.",
 			inputSchema: yield* createCatalogInputSchemaFx(ProjectConfigInputSchema),
 		},
 		async ({ section }) =>
@@ -116,7 +106,7 @@ export const registerProjectConfigToolsFx = Effect.fn("registerProjectConfigTool
 		"edit_project",
 		{
 			annotations: StudioToolAnnotations.replace,
-			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read the section with project_json and preserve unchanged values within it. Required token; immutable meta.id. Input schema: ${JSON.stringify(editProjectInputSchemaId)}.`,
+			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read the section with project_json and preserve unchanged values within it. Required token; immutable meta.id. Receipt {token}. Input schema: ${JSON.stringify(editProjectInputSchemaId)}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -140,7 +130,7 @@ export const registerProjectConfigToolsFx = Effect.fn("registerProjectConfigTool
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Validate accepted gameplay semantics and resource references. Returns project/revision, error and warning counts, and exact paths for all errors. format:json returns canonical diagnostics. Set includeWarnings:true for advisory details.",
+				"Validate accepted gameplay semantics and resource references. Returns {token,projectId,revision,errors,warnings,diagnostics}: error and warning counts and the canonical diagnostics with exact path segments for all errors. Set includeWarnings:true for advisory details.",
 			inputSchema: yield* createCatalogInputSchemaFx(ValidateProjectInputSchema),
 		},
 		async (input) =>

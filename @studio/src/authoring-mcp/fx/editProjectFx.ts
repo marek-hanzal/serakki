@@ -41,9 +41,5 @@ export const editProjectFx = Effect.fn("editProjectFx")(function* ({
 		project,
 		repository,
 	});
-	return [
-		"Edited project configuration.",
-		`Project ID: ${project.projectId}`,
-		`Replaced: ${Object.keys(input.patch).sort().join(", ")}`,
-	].join("\n");
+	return {};
 });

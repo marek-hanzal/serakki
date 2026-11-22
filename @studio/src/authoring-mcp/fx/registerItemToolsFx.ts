@@ -1,19 +1,14 @@
-// long-file: 543 lines; one Item tool family: discovery, single and batch reads with their text projections, creation, patches and impact-guarded deletion.
+// long-file: 380 lines; one Item tool family: discovery, single and batch reads, creation, patches and impact-guarded deletion share the Item lookup and the read and write owners.
 import { Effect, Order } from "effect";
 import { z } from "zod";
-import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLineSeparatorsFn";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
-import { readInteractionOutcomeEntriesFn } from "~studio/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readOutcomeRollsFn } from "~studio/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~studio/outcome/fn/readOutcomeSetsFn";
 import { McpReadSuggestionError } from "~studio/authoring-mcp/error/McpReadSuggestionError";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
-import { createItemMutationResultFn } from "~studio/authoring-mcp/fn/createItemMutationResultFn";
-import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
-import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
+import { createItemMutationReceiptFn } from "~studio/authoring-mcp/fn/createItemMutationReceiptFn";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { readItemCollectionResultFn } from "~studio/authoring-mcp/fn/readItemCollectionResultFn";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { createItemFx } from "~studio/authoring-mcp/fx/createItemFx";
@@ -25,13 +20,10 @@ import { resolveSchemaIdFx } from "~studio/authoring-mcp/fx/resolveSchemaIdFx";
 import { CreateItemInputSchema } from "~studio/authoring-mcp/schema/CreateItemInputSchema";
 import { EditItemsInputSchema } from "~studio/authoring-mcp/schema/EditItemsInputSchema";
 import { ItemCollectionInputSchema } from "~studio/authoring-mcp/schema/ItemCollectionInputSchema";
-import type { ItemCollectionSectionSchema } from "~studio/authoring-mcp/schema/ItemCollectionSectionSchema";
 // Register the output-only receipt for schema discovery; no tool input imports it.
 import "~studio/authoring-mcp/schema/ItemMutationReceiptSchema";
-import type { ItemSectionReadInputSchema } from "~studio/authoring-mcp/schema/ItemSectionReadInputSchema";
 import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputSchema";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
-import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { patchItemsFx } from "~studio/item-authoring/fx/patchItemsFx";
 import { searchFn } from "~studio/item-authoring/fn/searchFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -44,24 +36,14 @@ const ItemReadInputSchema = z
 			.min(1)
 			.optional()
 			.describe(
-				"JSON only: select exact top-level authored fields. Omitted fields returns the complete Item. The JSON fields array explicitly marks a projection; A projection is not a complete Item; preserve selected nested values when preparing patches.",
+				"Select exact top-level authored fields; the result {token,fields,item} is a projection, not a complete Item, so preserve selected nested values when preparing patches. Omit for the Item summary.",
 			),
-		format: z.enum([
-			"text",
-			"json",
-		]),
 	})
 	.strict()
-	.refine(({ fields, format }) => fields === undefined || format === "json", {
-		path: [
-			"fields",
-		],
-		message: "fields requires format: json.",
-	})
 	.meta({
 		$id: "urn:serakki:schema:mcp:item-read-input",
 		title: "Item read tool input",
-		description: "Read an Item overview or its complete canonical configuration.",
+		description: "Read an Item summary or selected top-level authored fields.",
 	});
 
 const ItemsJsonInputSchema = z
@@ -117,168 +99,58 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 		readonly token: string;
 	},
 	itemUid: number,
-	format: "text" | "json",
 ) {
 	const item = project.config.itemById.get(itemUid);
 	if (item !== undefined) return item;
 	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
 		Order.String(left.title, right.title),
 	);
-	const suggestions = searchFn(items, String(itemUid))
-		.slice(0, 3)
-		.map(({ title, uid }) => ({
-			uid,
-			title,
-			read: {
+	const suggestions = searchFn(items, String(itemUid)).slice(0, 3);
+	const message = `Item ${readSingleLineValueFn(itemUid)} does not exist in the open project.`;
+	if (suggestions.length === 0) return yield* Effect.fail(new Error(message));
+	return yield* Effect.fail(
+		new McpReadSuggestionError({
+			message: `${message} Did you mean ${suggestions.map(({ title }) => JSON.stringify(title)).join(", ")}?`,
+			suggestions: suggestions.map(({ uid }) => ({
 				name: "item_read",
 				arguments: {
 					itemUid: uid,
-					format,
 				},
-			},
-		}));
-	const message = `Item ${readSingleLineValueFn(itemUid)} does not exist in the open project.`;
-	if (suggestions.length === 0) return yield* Effect.fail(new Error(message));
-	const hint = suggestions.map(
-		({ title, read }) =>
-			`- ${escapeJsonLineSeparatorsFn(JSON.stringify(title))} — ${formatMcpToolCallFn(read)}`,
-	);
-	return yield* Effect.fail(
-		new McpReadSuggestionError({
-			message: `${message}\nDid you mean:\n${hint.join("\n")}`,
-			reads: suggestions.map(({ read }) => read),
-			matches: suggestions.map(({ uid, title }) => ({
-				uid,
-				title,
 			})),
 		}),
 	);
 });
 
-const readItemSectionsFn = (item: ItemSchema.Type) => {
-	const sections: Array<{
-		label: string;
-		summary: string | number;
-		read:
-			| {
-					name: "item_section_read";
-					arguments: ItemSectionReadInputSchema.Type;
-			  }
-			| {
-					name: "item_read";
-					arguments: z.output<typeof ItemReadInputSchema>;
-			  };
-	}> = [];
-	const addCollectionFn = (
-		label: string,
-		section: ItemCollectionSectionSchema.Type,
-		summary: string | number | undefined,
-	) => {
-		if (summary === undefined) return;
-		sections.push({
-			label,
-			summary,
-			read: {
-				name: "item_section_read",
-				arguments: {
-					itemUid: item.uid,
-					section,
-					view: "index",
-				},
-			},
-		});
+/** Identity, appearance Material, the complete description and the counts of authored collections. */
+const readItemSummaryFn = (item: ItemSchema.Type) => {
+	const counts = {
+		counters: item.counters?.length ?? 0,
+		conditions: item.conditions.length,
+		"production.lines": item.production?.lines.length ?? 0,
+		interval: item.interval?.length ?? 0,
+		interactions: item.interactions?.length ?? 0,
 	};
-	const formatCountFn = (count: number, noun: string) =>
-		`${count} ${noun}${count === 1 ? "" : "s"}`;
-	const formatLineCountFn = (count: number | undefined) =>
-		count === undefined ? undefined : formatCountFn(count, "Line");
-
-	addCollectionFn("Initial Counters", "counters", item.counters?.length || undefined);
-	addCollectionFn("Conditions", "conditions", item.conditions.length || undefined);
-	addCollectionFn(
-		"Production",
-		"production.lines",
-		formatLineCountFn(item.production?.lines.length),
-	);
-	addCollectionFn(
-		"Intervals",
-		"interval",
-		item.interval === undefined ? undefined : formatCountFn(item.interval.length, "Interval"),
-	);
-
-	if (item.interactions !== undefined) {
-		sections.push({
-			label: "Apply/Receive",
-			summary: `${formatCountFn(item.interactions.length, "rule")}, ${formatCountFn(
-				readInteractionOutcomeEntriesFn(item).reduce(
-					(count, { outcome }) =>
-						count +
-						readOutcomeSetsFn(outcome).flatMap((set) =>
-							readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
-						).length,
-					0,
-				),
-				"direct Outcome",
-			)}`,
-			read: {
-				name: "item_read",
-				arguments: {
-					itemUid: item.uid,
-					format: "json",
-				},
-			},
-		});
-	}
-	return sections;
+	return {
+		uid: item.uid,
+		title: item.title,
+		ui: item.ui,
+		trigger: item.trigger,
+		materialUid: item.artwork.materialUid,
+		...(item.groups === undefined
+			? {}
+			: {
+					groups: item.groups,
+				}),
+		...(item.description === undefined
+			? {}
+			: {
+					description: item.description,
+				}),
+		sections: Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0)),
+	};
 };
 
-const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
-	(
-		project: ProjectPayloadSchema.Type & {
-			readonly token: string;
-		},
-		itemUid: number,
-	) =>
-		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid, "text");
-			const sections = readItemSectionsFn(item);
-			const text = [
-				`Item: ${readSingleLineValueFn(item.title)}`,
-				`Token: ${project.token}`,
-				`UID: ${readSingleLineValueFn(item.uid)}`,
-				`UI: ${item.ui}`,
-				`Groups: ${(item.groups ?? []).map((group) => escapeJsonLineSeparatorsFn(JSON.stringify(group))).join(", ") || "none"}`,
-				...(sections.length === 0
-					? [
-							"Authored sections: none",
-						]
-					: [
-							"Authored sections:",
-							...sections.map(
-								({ label, summary, read }) =>
-									`- ${label}: ${summary} — ${read.name}(${escapeJsonLineSeparatorsFn(JSON.stringify(read.arguments))})`,
-							),
-						]),
-				...(item.description === undefined
-					? []
-					: [
-							"Description:",
-							...item.description
-								.split(/\r\n|[\r\n\v\f\u001c-\u001e\u0085\u2028\u2029]/u)
-								.map((line) => `  ${line}`),
-						]),
-			].join("\n");
-			return readAuthoringTextResultFn(text, project.token, {
-				reads: sections.map(({ read }) => read),
-				matches: sections.map(({ label, summary }) => ({
-					label,
-					summary,
-				})),
-			});
-		}),
-);
-
-const readItemJsonFx = Effect.fn("readItemJsonFx")(
+const readItemResultFx = Effect.fn("readItemResultFx")(
 	(
 		project: ProjectPayloadSchema.Type & {
 			readonly token: string;
@@ -287,25 +159,24 @@ const readItemJsonFx = Effect.fn("readItemJsonFx")(
 		fields?: readonly (keyof ItemSchema.Type)[],
 	) =>
 		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid, "json");
-			return readAuthoringTextResultFn(
-				JSON.stringify({
+			const item = yield* readItemFx(project, itemUid);
+			if (fields === undefined)
+				return readMcpJsonResultFn({
 					token: project.token,
-					fields,
-					item:
-						fields === undefined
-							? item
-							: Object.fromEntries(
-									fields
-										.filter((field) => Object.hasOwn(item, field))
-										.map((field) => [
-											field,
-											item[field],
-										]),
-								),
-				}),
-				project.token,
-			);
+					...readItemSummaryFn(item),
+				});
+			return readMcpJsonResultFn({
+				token: project.token,
+				fields,
+				item: Object.fromEntries(
+					fields
+						.filter((field) => Object.hasOwn(item, field))
+						.map((field) => [
+							field,
+							item[field],
+						]),
+				),
+			});
 		}),
 );
 
@@ -318,7 +189,7 @@ const readItemsJsonFn = (
 	const uniqueItemUids = [
 		...new Set(itemUids),
 	];
-	const text = JSON.stringify({
+	return readMcpJsonResultFn({
 		token: project.token,
 		items: uniqueItemUids.flatMap((itemUid) => {
 			const item = project.config.itemById.get(itemUid);
@@ -330,11 +201,7 @@ const readItemsJsonFn = (
 		}),
 		missingItemUids: uniqueItemUids.filter((itemUid) => !project.config.itemById.has(itemUid)),
 	});
-	return readAuthoringTextResultFn(text, project.token);
 };
-
-const formatListFn = (values: ReadonlyArray<string>) =>
-	values.length === 0 ? "none" : values.join(", ");
 
 const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(function* (
 	project: ProjectPayloadSchema.Type & {
@@ -346,41 +213,23 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 		project,
 		itemUid,
 	);
-	const lines = [
-		"Item delete impact",
-		`UID: ${readSingleLineValueFn(item.uid)}`,
-		`Token: ${project.token}`,
-		`References: ${blockers.length}`,
-		`Safe delete: ${blockers.length === 0 ? "yes" : "no"}`,
-	];
-	if (blockers.length > 0) {
-		lines.push("Reference paths:");
-		for (const blocker of blockers) {
-			const label = blocker.forceDeletable ? "force cleanup" : "blocks force delete";
-			const path = formatDiagnosticPathFn(blocker.path);
-			lines.push(`- [${label}] ${path}: ${readSingleLineValueFn(blocker.message)}`);
-		}
-	}
-	if (impact === null) {
-		lines.push(
-			`Force delete unavailable: ${readSingleLineValueFn(forceDeleteError ?? "Resolve references before deleting.")}`,
-		);
-	} else {
-		lines.push(
-			"Force cleanup:",
-			`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${readSingleLineValueFn(ownerItemUid)}/${readSingleLineValueFn(lineUid)}`))}`,
-			`- Interaction rules removed: ${formatListFn(impact.removedInteractionRules.map(({ ownerItemUid, ruleNumber }) => `${readSingleLineValueFn(ownerItemUid)}#${ruleNumber}`))}`,
-			`- Interaction Outputs removed: ${formatListFn(impact.removedInteractionBranches.map(({ ownerItemUid, ruleNumber, branch }) => `${readSingleLineValueFn(ownerItemUid)}#${ruleNumber}/${branch === "dragged" ? "dragged" : "target"}`))}`,
-			`- Interval Outputs cleared: ${formatListFn(impact.clearedIntervalOutputs.map(readSingleLineValueFn))}`,
-			...impact.removedSpaceEntries.map(
-				(space) =>
-					`- Space ${readSingleLineValueFn(space.title)} (${readSingleLineValueFn(space.spaceUid)}): ${space.count} placements removed`,
-			),
-		);
-	}
-	return readAuthoringTextResultFn(lines.join("\n"), project.token, {
+	const preview = {
+		token: project.token,
+		itemUid: item.uid,
 		references: blockers,
-	});
+	};
+	if (blockers.length === 0) return readMcpJsonResultFn(preview);
+	return readMcpJsonResultFn(
+		impact === null
+			? {
+					...preview,
+					forceDeleteError: forceDeleteError ?? "Resolve references before deleting.",
+				}
+			: {
+					...preview,
+					forceCleanup: impact,
+				},
+	);
 });
 
 /** Item discovery, reads, creation, patches and impact-guarded deletion on the open project. */
@@ -441,16 +290,8 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 								notifyProjectChangedFn,
 								project.projectId,
 							);
-							return createItemMutationResultFn({
+							return createItemMutationReceiptFn({
 								itemUids: decoded.items.map(({ itemUid }) => itemUid),
-								text: [
-									`Edited ${decoded.items.length} items.`,
-
-									...decoded.items.map(
-										({ itemUid, patch }, index) =>
-											`${index + 1}. ${itemUid}: ${Object.keys(patch).sort().join(", ")}`,
-									),
-								].join("\n"),
 							});
 						}),
 					);
@@ -462,7 +303,7 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Discover paged Item identities and exact text item_read calls in structuredContent. response:full adds previews, selection facts and complete JSON read calls. Use structuredContent.reads for details, or previous/continue for adjacent result pages. Studio fuzzy search uses complete descriptions.",
+				"Discover paged Item identities: {token,total,page,totalPages,next?,items:[{uid,title}]}. Pass next directly to callTool for the following page. Studio fuzzy search uses complete descriptions. Read details with item_read or items_json.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemCollectionInputSchema),
 		},
 		async (input) =>
@@ -477,17 +318,13 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Item and token. Text lists authored sections, Line counts and calls for collection indexes. Pass entries from structuredContent.reads directly to callTool. JSON returns the complete Item configuration unless fields explicitly selects top-level fields. Use fields for appearance and item_section_read for individual Lines. An unknown UID fails and can suggest up to three exact item_read calls.",
+				'Read one Item with the token. Without fields: summary {token,uid,title,ui,trigger,materialUid,groups?,description?,sections} where sections counts authored counters, conditions, production.lines, interval and interactions. fields selects top-level authored fields as {token,fields,item}; items_json reads complete Items. Read individual counters, conditions, production.lines and interval definitions with item_section_read; read interactions with item_read({itemUid,fields:["interactions"]}). An unknown UID fails with up to three item_read suggestions.',
 			inputSchema: yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 		},
-		async ({ itemUid, format, fields }) =>
+		async ({ itemUid, fields }) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						format === "json"
-							? readItemJsonFx(project, itemUid, fields)
-							: readItemDetailResultFx(project, itemUid),
-					),
+					Effect.flatMap((project) => readItemResultFx(project, itemUid, fields)),
 				),
 			),
 	);
@@ -509,7 +346,7 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Preview safe-deletion blockers and force cleanup. Read exact reference paths and forceDeletable flags in structuredContent.references. Read immediately before delete_item and copy its token.",
+				"Preview safe deletion: {token,itemUid,references:[{path,forceDeletable,message}]} plus forceCleanup (what force removes) or forceDeleteError when references exist. Empty references means safe. Read immediately before delete_item and copy its token.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemDeleteImpactInputSchema),
 		},
 		async ({ itemUid }) =>

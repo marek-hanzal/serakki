@@ -2,26 +2,26 @@
 
 ## Compact discovery and focused reads
 
-Hint: item_collection response compact full item_read fields artwork item_section_read production lines
+Hint: item_collection item_read summary sections fields artwork items_json item_section_read production lines
 
-- `item_collection` finds Item UIDs (fuzzy search over titles and complete descriptions). `response: "full"` adds previews, appearance and JSON read calls.
-- Read only what you change: `item_read({ itemUid, format: "json", fields: ["uid", "artwork"] })` returns just those top-level fields plus the token.
+- `item_collection` finds Item `{ uid, title }` pairs (fuzzy search over titles and complete descriptions).
+- `item_read({ itemUid })` returns a summary `{ token, uid, title, ui, trigger, materialUid, groups?, description?, sections }` with the complete description; `sections` counts the authored counters, conditions, production.lines, interval and interactions. Read one counter, condition, Line or Interval with `item_section_read`; read interactions with `item_read({ itemUid, fields: ["interactions"] })`.
+- Read only what you change: `item_read({ itemUid, fields: ["uid", "artwork"] })` returns `{ token, fields, item }` with just those top-level fields.
 - For a few recipes: `item_section_read({ itemUid, section: "production.lines", view: "index" })`, then read each chosen `uid`.
-- Omit `fields` for the complete Item; `items_json` reads several complete Items with one token.
+- `items_json({ itemUids })` reads complete Items (up to 50) with one token.
 
 ## Chaining committed Item writes
 
-Hint: structuredContent receipt token create_item edit_items delete_item generated UID
+Hint: receipt token create_item edit_items delete_item generated UID itemUids lineUids
 
-`create_item`, `edit_items` and `delete_item` return `structuredContent: { status: "success", token, itemUids, lineUids? }`.
+`create_item`, `edit_items` and `delete_item` return the receipt `{ itemUids, lineUids?, token }` (`jsonDocument`: `overview` → Results and tokens).
 
 ```js
-const response = await edit_items({ input: JSON.stringify({
+const receipt = jsonDocument(await edit_items({ input: JSON.stringify({
   token: currentToken, items: [{ itemUid, patch: { title: 'New title' } }]
-}) });
-if (response.isError) throw new Error('Item edit failed');
+}) }));
 await edit_items({ input: JSON.stringify({
-  token: response.structuredContent.token,
+  token: receipt.token,
   items: [{ itemUid: otherItemUid, patch: { description: 'Related change' } }]
 }) });
 ```
@@ -56,13 +56,13 @@ await create_item({ input: JSON.stringify({
 
 Hint: new item create_item artwork_import rename_artwork create_materials materialUid edit_space_cells place Board spawn verify
 
-1. Artwork: reuse one from `artwork_collection`, or `artwork_import({ file, token })` a square transparent image → `structuredContent.artworkId`; then `rename_artwork({ artworkId, title, token })`. Generation rules: `authoring-resources`.
-2. Material: `create_materials({ input: JSON.stringify({ token, materials: [{ title, artworkUid: artworkId }] }) })` → `structuredContent.materialUids[0]`.
-3. Item: `create_item` with `artwork: { materialUid, scale: 1 }` plus its behavior → `structuredContent.itemUids[0]`. Without `artwork` it silently uses the project's first Material.
-4. Place: find the Space with `space_collection`, pick an empty enabled cell from `space_read({ spaceUid, format: "text" })`, then `edit_space_cells` with `{ type: "place", x, y, itemUid }`. New Space first: `authoring-spaces`.
+1. Artwork: reuse one from `artwork_collection`, or `artwork_import({ file, token })` a square transparent image → receipt `artworkId`; then `rename_artwork({ artworkId, title, token })`. Generation rules: `authoring-resources`.
+2. Material: `create_materials({ input: JSON.stringify({ token, materials: [{ title, artworkUid: artworkId }] }) })` → receipt `materialUids[0]`.
+3. Item: `create_item` with `artwork: { materialUid, scale: 1 }` plus its behavior → receipt `itemUids[0]`. Without `artwork` it silently uses the project's first Material.
+4. Place: find the Space with `space_collection`, pick an empty enabled cell from `space_read({ spaceUid, map: true })`, then `edit_space_cells` with `{ type: "place", x, y, itemUid }`. New Space first: `authoring-spaces`.
 5. Verify: `board_command` `reset` then `instances` with `{ itemUid }` proves the placement; add `screenshot` to check the artwork and `start_line` / `tick` for its recipe (`board`).
 
-Chain each receipt's `structuredContent.token` into the next step.
+Chain each receipt's `token` into the next step.
 
 ## Change one Item description without replacing its behavior
 
@@ -75,7 +75,7 @@ await edit_items({ input: JSON.stringify({
 }) });
 ```
 
-The token and `itemUid` can come from `item_collection` or text `item_read`; no full JSON read is needed for a scalar field.
+The token and `itemUid` can come from `item_collection` or the `item_read` summary; no complete Item read is needed for a scalar field.
 
 **Pitfall:** to edit `interactions`, read the current array, change only the intended rule and send the whole array. Never rebuild unrelated behavior from memory.
 
@@ -84,8 +84,8 @@ The token and `itemUid` can come from `item_collection` or text `item_read`; no 
 Hint: item_delete_impact delete_item force blockers cleanup interval timer token
 
 1. Call `item_delete_impact({ itemUid })` immediately before deleting; copy its token.
-2. `structuredContent.references[]` lists each reference's exact `path`, `forceDeletable` and `message`. Empty means safe.
+2. `references[]` lists each reference's exact `path`, `forceDeletable` and `message`. Empty means safe. Otherwise `forceCleanup` lists what `force: true` would remove, or `forceDeleteError` says why force cannot run.
 3. Safe `delete_item({ itemUid, token })` rejects any reference.
-4. `force: true` also removes cleanable references (recipes, interaction plans, selector rules, Space placements). Fix `[blocks force delete]` references first, then preview again.
+4. `force: true` also removes cleanable references (recipes, interaction plans, selector rules, Space placements). Fix references with `forceDeletable: false` first, then preview again.
 
 **Pitfall:** Rules on other Items that query the deleted Item (including Pattern cells) block even force deletion; edit those Conditions first. Force deletion that would leave an Action Item without its single recipe rejects; change its `ui`/`trigger` first.

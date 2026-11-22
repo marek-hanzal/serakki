@@ -1,15 +1,11 @@
-// long-file: 501 lines; one MCP server factory: listener-lifetime capabilities and the per-request server, which owns open-project targeting (its read/write capabilities, project and refresh_project) and wires the tool families.
+// long-file: 388 lines; one MCP server factory: listener-lifetime capabilities and the per-request server, which owns open-project targeting (its read/write capabilities, project and refresh_project) and wires the tool families.
 import { EngineImage } from "~/engine-worker/service/EngineImage";
-import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import { formatMcpErrorFn } from "~studio/authoring-mcp/fn/formatMcpErrorFn";
-import { McpReadSuggestionError } from "~studio/authoring-mcp/error/McpReadSuggestionError";
-import { match, P } from "ts-pattern";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
+import { readToolFailureResultFn } from "~studio/authoring-mcp/fn/readToolFailureResultFn";
 import type { StudioMcpProjectExecution } from "~studio/authoring-mcp/type/StudioMcpProjectExecution";
 import type { StudioMcpRunPromiseFn } from "~studio/authoring-mcp/type/StudioMcpRunPromiseFn";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
@@ -32,7 +28,6 @@ import { registerTranslationToolsFx } from "~studio/authoring-mcp/fx/registerTra
 import { registerSpaceToolsFx } from "~studio/authoring-mcp/fx/registerSpaceToolsFx";
 import { registerAtmosphereToolsFx } from "~studio/authoring-mcp/fx/registerAtmosphereToolsFx";
 import { registerItemSectionToolsFx } from "~studio/authoring-mcp/fx/registerItemSectionToolsFx";
-import { McpJsonInputError } from "~studio/authoring-mcp/error/McpJsonInputError";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
 import { McpInputLimits } from "~studio/authoring-mcp/constant/McpInputLimits";
 
@@ -47,71 +42,6 @@ const RefreshProjectInputSchema = z.object({}).strict().meta({
 	title: "Refresh project input",
 	description: "Refresh the current Studio project from disk.",
 });
-
-const readToolFailureResultFn = (cause: unknown): CallToolResult => {
-	const details = match(cause)
-		.with(P.instanceOf(McpReadSuggestionError), ({ message, reads, matches }) => ({
-			text: `Studio operation failed: ${message}`,
-			structuredContent: {
-				reads,
-				...(matches === undefined
-					? {}
-					: {
-							matches,
-						}),
-			},
-		}))
-		.with(P.instanceOf(McpJsonInputError), ({ message, details }) => ({
-			text: message,
-			structuredContent: details,
-		}))
-		.with(
-			P.instanceOf(ProjectRepositoryError).and({
-				reason: "snapshot-conflict",
-			}),
-			({ message }) => ({
-				text: message,
-				structuredContent: {
-					code: "STALE_PROJECT_SNAPSHOT",
-				},
-			}),
-		)
-		.otherwise((cause) => ({
-			text: `Studio operation failed: ${formatMcpErrorFn(cause)}`,
-			structuredContent: undefined,
-		}));
-	return {
-		isError: true,
-		content: [
-			{
-				type: "text",
-				text: details.text,
-			},
-		],
-		...(details.structuredContent === undefined
-			? {}
-			: {
-					structuredContent: details.structuredContent,
-				}),
-	};
-};
-
-const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, token: string) => {
-	return [
-		`Title: ${readSingleLineValueFn(project.title)}`,
-		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
-		`Source root: ${readSingleLineValueFn(root)}`,
-		`Token: ${token}`,
-		`Game ID: ${readSingleLineValueFn(project.config.meta.id)}`,
-		`Game version: ${formatVersionFn(project.version)}`,
-		`Default Space size: ${project.config.meta.defaultSpaceSize.width} × ${project.config.meta.defaultSpaceSize.height}`,
-		`Hero image: ${readSingleLineValueFn(project.config.resources.hero)}`,
-		`Items: ${project.config.itemById.size}`,
-		`Resources: ${project.resources.length}`,
-		`Spaces: ${project.config.spaces?.length ?? 0} (space_collection)`,
-		`Atmospheres: ${project.config.atmospheres.length} (atmosphere_collection)`,
-	].join("\n");
-};
 
 /** Creates the per-request server acquisition consumed by the MCP HTTP handler. */
 export const createServerFx = Effect.fn("createServerFx")(
@@ -219,25 +149,11 @@ export const createServerFx = Effect.fn("createServerFx")(
 						// Only callers that pass the SDK request signal are cancellable; without it,
 						// writes and invalidations settle on the listener runtime after disconnect.
 						const runToolFn = async (
-							effect: Effect.Effect<
-								string | CallToolResult,
-								unknown,
-								ProjectRepository
-							>,
+							effect: Effect.Effect<CallToolResult, unknown, ProjectRepository>,
 							signal?: AbortSignal,
 						) => {
 							try {
-								const result = await runPromiseFn(effect, signal);
-								return typeof result === "string"
-									? {
-											content: [
-												{
-													type: "text" as const,
-													text: result,
-												},
-											],
-										}
-									: result;
+								return await runPromiseFn(effect, signal);
 							} catch (cause) {
 								if (signal?.aborted) throw cause;
 								return readToolFailureResultFn(cause);
@@ -256,7 +172,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									},
 								},
 								instructions:
-									"Find Studio workflows with knowledge_search. Use Read for a section and the Full topic resource for the guide. Read JSON schemas with schema by the ID a tool names; pointer and resolveDepth narrow or expand it. Project tools target the open Studio project. Copy structuredContent.token from the preceding authoring read or successful write. Large writes accept serialized JSON in input.",
+									"Find Studio workflows with knowledge_search. Use Read for a section and the Full topic resource for the guide. Read JSON schemas with schema by the ID a tool names; pointer and resolveDepth narrow or expand it. Project tools target the open Studio project. Every result except knowledge Markdown is one compact JSON text; a failure is {error:{code,message}}. Copy token from the preceding authoring read or write receipt into the next write. Large writes accept serialized JSON in input.",
 							},
 						);
 						const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>
@@ -286,29 +202,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 									writeFx: (project) => writeFx(project, repository),
 								})
 								.pipe(
-									Effect.map(({ value, token }) => {
-										const result =
-											typeof value === "string"
-												? {
-														content: [
-															{
-																type: "text" as const,
-																text: value,
-															},
-														],
-													}
-												: value;
-										return {
-											...result,
-											structuredContent: {
-												status: "success",
-												...(typeof result.structuredContent === "object"
-													? result.structuredContent
-													: undefined),
-												token,
-											},
-										};
-									}),
+									Effect.map(({ value, token }) =>
+										readMcpJsonResultFn({
+											...value,
+											token,
+										}),
+									),
 								);
 						yield* restoreFx(
 							registerBoardToolsFx({
@@ -403,7 +302,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							{
 								annotations: StudioToolAnnotations.readOnly,
 								description:
-									"Read the open project identity, canonical local source root, token, version, Board dimensions and collection sizes from one accepted native snapshot. Copy structuredContent.token directly into an authoring write. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
+									"Read {token,projectId,title,root,gameId,version,defaultSpaceSize,hero} and collection sizes from one accepted native snapshot. Copy token directly into an authoring write. root is the canonical local authoring directory, independent of the application/worktree running Studio. Does not switch projects.",
 								inputSchema: yield* createCatalogInputSchemaFx(ProjectInputSchema),
 							},
 							async () =>
@@ -419,22 +318,21 @@ export const createServerFx = Effect.fn("createServerFx")(
 													`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
 												),
 											);
-										return {
-											content: [
-												{
-													type: "text" as const,
-													text: readProjectTextFn(
-														snapshot.project,
-														snapshot.root,
-														snapshot.authoringToken,
-													),
-												},
-											],
-											structuredContent: {
-												projectId: snapshot.project.projectId,
-												token: snapshot.authoringToken,
-											},
-										};
+										const { project } = snapshot;
+										return readMcpJsonResultFn({
+											token: snapshot.authoringToken,
+											projectId: project.projectId,
+											title: project.title,
+											root: snapshot.root,
+											gameId: project.config.meta.id,
+											version: formatVersionFn(project.version),
+											defaultSpaceSize: project.config.meta.defaultSpaceSize,
+											hero: project.config.resources.hero,
+											items: project.config.itemById.size,
+											resources: project.resources.length,
+											spaces: project.config.spaces?.length ?? 0,
+											atmospheres: project.config.atmospheres.length,
+										});
 									}),
 								),
 						);
@@ -443,7 +341,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							{
 								annotations: StudioToolAnnotations.replace,
 								description:
-									"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Success returns structuredContent.projectId and structuredContent.token for the refreshed publication.",
+									"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Success returns {token,projectId} of the refreshed publication.",
 								inputSchema:
 									yield* createCatalogInputSchemaFx(RefreshProjectInputSchema),
 							},
@@ -459,21 +357,10 @@ export const createServerFx = Effect.fn("createServerFx")(
 												),
 											);
 										const result = yield* refreshProjectFx(projectId);
-										return readAuthoringTextResultFn(
-											[
-												"Refreshed project from disk.",
-												`Project ID: ${readSingleLineValueFn(result.projectId)}`,
-												`Revision: ${result.revision}`,
-												`Items: ${result.itemCount}`,
-												`Resources: ${result.resourceCount}`,
-												`Token: ${result.token}`,
-												"Unsaved drafts discarded; Board runtime reset.",
-											].join("\n"),
-											result.token,
-											{
-												projectId: result.projectId,
-											},
-										);
+										return readMcpJsonResultFn({
+											token: result.token,
+											projectId: result.projectId,
+										});
 									}),
 									context.mcpReq.signal,
 								),

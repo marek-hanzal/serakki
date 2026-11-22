@@ -4,10 +4,11 @@ import { afterEach, expect, it } from "vitest";
 
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { cleanupMcpHarnesses, createMcpHarness } from "./support/createMcpHarness";
+import { toolDocumentFn, toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
-it("pairs Board screenshots with command IDs and returns their PNG bytes", async () => {
+it("pairs Board screenshot image blocks with command IDs and returns their PNG bytes", async () => {
 	const firstPng = await createTestImage({
 		width: 64,
 		height: 32,
@@ -75,7 +76,13 @@ it("pairs Board screenshots with command IDs and returns their PNG bytes", async
 			commands,
 		},
 	});
-	expect(result.isError).not.toBe(true);
+	expect(toolJsonFn(result)).toMatchObject({
+		status: "success",
+		images: [
+			"before",
+			"after",
+		],
+	});
 	const images = result.content.filter((part) => part.type === "image");
 	expect(images.map((part) => part.type === "image" && Buffer.from(part.data, "base64"))).toEqual(
 		[
@@ -83,15 +90,9 @@ it("pairs Board screenshots with command IDs and returns their PNG bytes", async
 			secondPng,
 		],
 	);
-	const labels = result.content
-		.filter((part) => part.type === "text")
-		.slice(1)
-		.map((part) => part.type === "text" && part.text);
-	expect(labels[0]).toContain('command ID "before"');
-	expect(labels[1]).toContain('command ID "after"');
 });
 
-it("keeps the committed command log when publishing a captured image fails", async () => {
+it("keeps committed step results when publishing a captured image fails", async () => {
 	const { client } = await createMcpHarness({
 		boardCommandFx: (_projectId, commands) =>
 			Effect.succeed({
@@ -129,7 +130,7 @@ it("keeps the committed command log when publishing a captured image fails", asy
 		},
 	});
 	expect(result.isError).toBe(true);
-	expect(result.structuredContent).toMatchObject({
+	expect(toolDocumentFn(result)).toEqual({
 		status: "failed",
 		executionStatus: "success",
 		steps: [
@@ -137,6 +138,9 @@ it("keeps the committed command log when publishing a captured image fails", asy
 				id: "image-2",
 				type: "screenshot",
 				status: "success",
+				result: {
+					mimeType: "image/png",
+				},
 			},
 		],
 		screenshotPublicationErrors: [
@@ -145,9 +149,5 @@ it("keeps the committed command log when publishing a captured image fails", asy
 				error: expect.any(String),
 			},
 		],
-	});
-	expect(result.content[0]).toMatchObject({
-		type: "text",
-		text: expect.stringContaining('ID: "move-1"'),
 	});
 });

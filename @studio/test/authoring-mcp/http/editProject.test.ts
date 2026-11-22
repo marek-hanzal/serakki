@@ -6,11 +6,8 @@ import {
 	StudioTestUids as U,
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
-import {
-	cleanupMcpHarnesses,
-	createMcpHarness,
-	jsonToolInputFn,
-} from "./support/createMcpHarness";
+import { cleanupMcpHarnesses, createMcpHarness, jsonToolInputFn } from "./support/createMcpHarness";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -37,8 +34,6 @@ describe("Studio MCP project configuration", () => {
 				section: "meta",
 			},
 		});
-		const content = read.content[0];
-		if (content?.type !== "text") throw new Error("Missing project_json text.");
 		const config = z
 			.object({
 				token: z.string(),
@@ -53,7 +48,7 @@ describe("Studio MCP project configuration", () => {
 					.passthrough(),
 			})
 			.passthrough()
-			.parse(JSON.parse(content.text));
+			.parse(toolJsonFn(read));
 		expect(config.config).toEqual({
 			meta: {
 				...studioTestPayload.config.meta,
@@ -102,7 +97,9 @@ describe("Studio MCP project configuration", () => {
 				},
 			}),
 		});
-		expect(edited.isError).not.toBe(true);
+		expect(toolJsonFn(edited)).toEqual({
+			token: expect.any(String),
+		});
 		const project = await Effect.runPromise(repository.readProjectFx("project-json"));
 		if (project === null) throw new Error("Expected the edited project.");
 		expect(project?.config.meta).toEqual({

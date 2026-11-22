@@ -12,7 +12,7 @@ Hint: export_translations missing patch_translations import_translations delete_
 
 Hint: missing batch patch_translations limit loop
 
-1. `export_translations({ language: "cs", missing: true, format: "json" })` → up to 20 missing or stale-source entries.
+1. `export_translations({ language: "cs", missing: true })` → `{ token, total, missing, returned, document }` with up to 20 missing or stale-source entries.
 2. Fill `translation` only; keep every other field unchanged. Preserve Markdown.
 3. `patch_translations({ input: JSON.stringify({ token, document }) })`.
 4. Export missing again (no cursor) until `missing` is 0.
@@ -23,5 +23,5 @@ Hint: missing batch patch_translations limit loop
 
 Hint: import_translations delete_translations complete language replace
 
-- Use a full export → `import_translations` only to replace a whole language or drop translations of deleted source fields.
+- Use a full export → `import_translations` only to replace a whole language or drop translations of deleted source fields. A full export is `{ token, document }`, exactly the import input.
 - Any changed English source rejects the import; re-export and reconcile.

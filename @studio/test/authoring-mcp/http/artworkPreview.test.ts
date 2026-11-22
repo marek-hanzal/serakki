@@ -13,6 +13,7 @@ import {
 	createMcpHarness,
 	registerMcpCleanup,
 } from "./support/createMcpHarness";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -92,35 +93,21 @@ it("returns Artwork preview and atlas PNG bytes for the collection page", async 
 			artworkId: largeArtworkId,
 		},
 	});
-	expect(result.isError).not.toBe(true);
+	expect(toolJsonFn(result)).toEqual({
+		artworkId: largeArtworkId,
+		bytes: expect.any(Number),
+	});
 	const image = result.content.find((entry) => entry.type === "image");
 	if (image?.type !== "image") throw new Error("Expected MCP image bytes.");
 	await readTestImage(Buffer.from(image.data, "base64"), "png");
-	const readCollectionResult = (collection: Awaited<ReturnType<typeof client.callTool>>) => {
-		const block = collection.content[0];
-		if (collection.isError || block?.type !== "text") throw new Error("Missing Artwork page.");
-		return {
-			text: block.text,
-			structuredContent: collection.structuredContent,
-		};
-	};
-	const readCollection = (args: Record<string, unknown>) =>
-		client
-			.callTool({
+	const readCollection = async (args: Record<string, unknown>) =>
+		toolJsonFn<unknown>(
+			await client.callTool({
 				name: "artwork_collection",
 				arguments: args,
-			})
-			.then(readCollectionResult);
-	const readPreview = ({
-		text,
-		structuredContent,
-	}: Awaited<ReturnType<typeof readCollection>>) => {
-		const calls = [
-			...text.matchAll(/^Preview: artwork_atlas\((.+)\)$/gmu),
-		];
-		expect(calls).toHaveLength(1);
-		const encoded = calls[0]?.[1];
-		if (encoded === undefined) throw new Error("Missing Artwork atlas call.");
+			}),
+		);
+	const readPreview = (collection: unknown) => {
 		if (
 			!isMatching(
 				{
@@ -129,20 +116,28 @@ it("returns Artwork preview and atlas PNG bytes for the collection page", async 
 						arguments: P.record(P.string, P.unknown),
 					},
 				},
-				structuredContent,
+				collection,
 			)
 		)
-			throw new Error("Missing structured Artwork atlas call.");
-		const { preview } = structuredContent;
-		expect(JSON.parse(encoded)).toEqual(preview.arguments);
-		return preview;
+			throw new Error("Missing Artwork atlas call.");
+		return collection.preview;
 	};
-	const readPageIds = (text: string) =>
-		[
-			...text.matchAll(/^  UID: (.+)$/gmu),
-		].map(([, uid]) => IdSchema.parse(Number(uid)));
+	const readPageIds = (collection: unknown) => {
+		if (
+			!isMatching(
+				{
+					artwork: P.array({
+						uid: P.number,
+					}),
+				},
+				collection,
+			)
+		)
+			throw new Error("Missing Artwork page.");
+		return collection.artwork.map(({ uid }) => IdSchema.parse(uid));
+	};
 	const collection = await readCollection({});
-	const pageIds = readPageIds(collection.text);
+	const pageIds = readPageIds(collection);
 	const preview = readPreview(collection);
 	expect(pageIds).toHaveLength(2);
 	expect(pageIds).toEqual(
@@ -157,7 +152,11 @@ it("returns Artwork preview and atlas PNG bytes for the collection page", async 
 		})),
 	});
 	const atlasResult = await client.callTool(preview);
-	expect(atlasResult.isError).not.toBe(true);
+	expect(toolJsonFn(atlasResult)).toMatchObject({
+		columns: 2,
+		rows: 1,
+		cells: pageIds,
+	});
 	const atlasImage = atlasResult.content.find((entry) => entry.type === "image");
 	if (atlasImage?.type !== "image") throw new Error("Expected MCP atlas bytes.");
 	const atlasBytes = Buffer.from(atlasImage.data, "base64");
@@ -188,7 +187,7 @@ it("returns Artwork preview and atlas PNG bytes for the collection page", async 
 	expect(readPreview(secondPage).arguments).toEqual({
 		artworks: [
 			{
-				artworkId: readPageIds(secondPage.text)[0],
+				artworkId: readPageIds(secondPage)[0],
 			},
 		],
 	});
@@ -196,8 +195,7 @@ it("returns Artwork preview and atlas PNG bytes for the collection page", async 
 		page: 3,
 		limit: 1,
 	});
-	expect(emptyPage.text).not.toMatch(/^Preview:/m);
-	expect(emptyPage.structuredContent ?? {}).not.toHaveProperty("preview");
+	expect(emptyPage).not.toHaveProperty("preview");
 	const generalImage = await client.callTool({
 		name: "artwork_preview",
 		arguments: {

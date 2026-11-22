@@ -1,7 +1,5 @@
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
-import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
-import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLineSeparatorsFn";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { Effect } from "effect";
 import { z } from "zod";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
@@ -33,12 +31,6 @@ const ExportTranslationsInputSchema = z
 			.max(20)
 			.optional()
 			.describe("Missing-mode batch size; defaults to 20. Only valid with missing: true."),
-		format: z
-			.enum([
-				"json",
-				"text",
-			])
-			.default("json"),
 	})
 	.refine((input) => input.missing || input.limit === undefined, {
 		message:
@@ -84,10 +76,10 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Export current English sources with valid translations. Default JSON text is the complete Studio file format; copy structuredContent.token for import. With missing: true, JSON text returns {token,total,missing,returned,document} containing the first missing/stale slots (limit defaults to 20, max 20). Translate that batch and use patch_translations, then export missing again until missing is zero. Never send a missing batch to import_translations. Full Markdown is preserved.",
+				"Export current English sources with valid translations. Default {token,document} holds the complete Studio translation document and is the exact import_translations input. With missing: true, {token,total,missing,returned,document} contains the first missing/stale slots (limit defaults to 20, max 20). Translate that batch and use patch_translations, then export missing again until missing is zero. Never send a missing batch to import_translations. Full Markdown is preserved.",
 			inputSchema: yield* createCatalogInputSchemaFx(ExportTranslationsInputSchema),
 		},
-		async ({ language, format, missing, limit }) =>
+		async ({ language, missing, limit }) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.map((project) => {
@@ -101,45 +93,20 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 									entries: untranslated.slice(0, limit ?? 20),
 								}
 							: exported;
-						if (format === "json") {
-							const text = JSON.stringify(
-								missing
-									? {
-											token: project.token,
-											total: exported.entries.length,
-											missing: untranslated.length,
-											returned: document.entries.length,
-											document,
-										}
-									: document,
-							);
-							return readAuthoringTextResultFn(text, project.token);
-						}
-						const text = [
-							`Project ID: ${readSingleLineValueFn(document.projectId)}`,
-							`Token: ${project.token}`,
-							`Language: ${document.language}`,
-							`Fields: ${document.entries.length}`,
-							`Total: ${exported.entries.length}; missing: ${untranslated.length}`,
-							...(missing
-								? [
-										"Partial batch: use patch_translations, never import_translations.",
-									]
-								: []),
-							...document.entries.map((entry) =>
-								[
-									readSingleLineValueFn(entry.ref),
-									`Target: ${escapeJsonLineSeparatorsFn(JSON.stringify(entry.target))}`,
-									entry.target.field === "title"
-										? `English: ${readSingleLineValueFn(entry.value)}`
-										: `English:\n${entry.value}`,
-									entry.target.field === "title"
-										? `Translation: ${readSingleLineValueFn(entry.translation)}`
-										: `Translation:\n${entry.translation}`,
-								].join("\n"),
-							),
-						].join("\n\n");
-						return readAuthoringTextResultFn(text, project.token);
+						return readMcpJsonResultFn(
+							missing
+								? {
+										token: project.token,
+										total: exported.entries.length,
+										missing: untranslated.length,
+										returned: document.entries.length,
+										document,
+									}
+								: {
+										token: project.token,
+										document,
+									},
+						);
 					}),
 				),
 			),
@@ -148,7 +115,7 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 		"import_translations",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Import a complete exported translation JSON document using the token from export_translations. Replaces the entire document language; omitted entries remove that translation, blank translations use English, and other languages stay unchanged. Export/import removes dead source references. Do not import chunks as full documents. Input schema: ${JSON.stringify(importSchemaId)}.`,
+			description: `Import a complete exported translation document as {token,document}, exactly as export_translations returned it. Replaces the entire document language; omitted entries remove that translation, blank translations use English, and other languages stay unchanged. Export/import removes dead source references. Do not import chunks as full documents. Receipt {language,translations,token}. Input schema: ${JSON.stringify(importSchemaId)}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -171,7 +138,7 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 		"patch_translations",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Merge 1–20 translated entries using the token returned by export_translations (missing: true). Input is {token,document}, retaining the batch projectId, language, targets, refs and exact English values. Only supplied slots are replaced; omitted translations and other languages stay unchanged. Blank, duplicate, removed or stale-source entries reject the entire batch. Repeat missing export after each successful patch. Input schema: ${JSON.stringify(patchSchemaId)}.`,
+			description: `Merge 1–20 translated entries using the token returned by export_translations (missing: true). Input is {token,document}, retaining the batch projectId, language, targets, refs and exact English values. Only supplied slots are replaced; omitted translations and other languages stay unchanged. Blank, duplicate, removed or stale-source entries reject the entire batch. Repeat missing export after each successful patch. Receipt {language,patched,translations,token}. Input schema: ${JSON.stringify(patchSchemaId)}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -196,7 +163,7 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete one complete translated language from the open project using the token from project_json. Other languages and the canonical English source remain unchanged. Only cs and zh-Hans can be removed; a missing language rejects without a write.",
+				"Delete one complete translated language from the open project using the token from project_json. Other languages and the canonical English source remain unchanged. Only cs and zh-Hans can be removed; a missing language rejects without a write. Receipt {token}.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteTranslationsInputSchema),
 		},
 		async ({ language, token }) =>
@@ -220,12 +187,7 @@ export const registerTranslationToolsFx = Effect.fn("registerTranslationToolsFx"
 							project,
 							repository,
 						});
-						return [
-							"Deleted translations.",
-							`Project ID: ${project.projectId}`,
-							`Language: ${language}`,
-							"Other languages and the English source were preserved.",
-						].join("\n");
+						return {};
 					}),
 				),
 			),

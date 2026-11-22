@@ -1,4 +1,4 @@
-// long-file: 356 lines; one Item section batch edit: shared edit model, per-section collection edits and change receipts.
+// long-file: 351 lines; one Item section batch edit: shared edit model, per-section collection edits and change receipts.
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -9,7 +9,7 @@ import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectR
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { EditItemSectionsInputSchema } from "~studio/authoring-mcp/schema/EditItemSectionsInputSchema";
 import type { ItemSectionMutationReceiptSchema } from "~studio/authoring-mcp/schema/ItemSectionMutationReceiptSchema";
-import { createItemMutationResultFn } from "~studio/authoring-mcp/fn/createItemMutationResultFn";
+import { createItemMutationReceiptFn } from "~studio/authoring-mcp/fn/createItemMutationReceiptFn";
 import { notifyProjectChangedFx } from "~studio/authoring-mcp/fx/notifyProjectChangedFx";
 
 type Edit<Value> =
@@ -340,17 +340,12 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 		}),
 	);
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-	const result = createItemMutationResultFn({
-		itemUids: [
-			itemUid,
-		],
-		text: `Edited Item ${itemUid}.\n${changes.map((change) => `${change.operation}: ${change.section}${change.uids.length === 0 ? "" : ` / ${change.uids.join(", ")}`}`).join("\n")}`,
-	});
 	return {
-		...result,
-		structuredContent: {
-			...result.structuredContent,
-			changes,
-		},
+		...createItemMutationReceiptFn({
+			itemUids: [
+				itemUid,
+			],
+		}),
+		changes,
 	};
 });

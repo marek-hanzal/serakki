@@ -3,6 +3,7 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { commitProjectConfigFx } from "~studio/authoring-mcp/fx/commitProjectConfigFx";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { parseToolInputJsonFx } from "~studio/authoring-mcp/fx/parseToolInputJsonFx";
@@ -67,19 +68,10 @@ export const registerMaterialToolsFx = Effect.fn("registerMaterialToolsFx")(func
 						project,
 						materialUid,
 					);
-					const result = {
+					return readMcpJsonResultFn({
 						token: project.token,
 						material,
-					};
-					return {
-						content: [
-							{
-								type: "text",
-								text: JSON.stringify(result),
-							},
-						],
-						structuredContent: result,
-					};
+					});
 				}),
 			),
 	);
@@ -87,7 +79,7 @@ export const registerMaterialToolsFx = Effect.fn("registerMaterialToolsFx")(func
 		"create_materials",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description: `Create 1–20 Materials atomically from imported Artwork UIDs. Omit uid/baked; Studio generates them. Preserves existing Materials and Items. Receipt materialUids follows request order; copy its token for assignment or edit_material. Input schema: ${JSON.stringify(createMaterialsInputSchemaId)}.`,
+			description: `Create 1–20 Materials atomically from imported Artwork UIDs. Omit uid/baked; Studio generates them. Preserves existing Materials and Items. Receipt {materialUids,token}: UIDs follow request order; copy its token for assignment or edit_material. Input schema: ${JSON.stringify(createMaterialsInputSchemaId)}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -125,15 +117,7 @@ export const registerMaterialToolsFx = Effect.fn("registerMaterialToolsFx")(func
 									notifyProjectChangedFn,
 								});
 								return {
-									content: [
-										{
-											type: "text" as const,
-											text: `Created ${created.length} Materials. UIDs in structuredContent.materialUids follow request order.`,
-										},
-									],
-									structuredContent: {
-										materialUids: created.map(({ uid }) => uid),
-									},
+									materialUids: created.map(({ uid }) => uid),
 								};
 							}),
 						),
@@ -145,7 +129,7 @@ export const registerMaterialToolsFx = Effect.fn("registerMaterialToolsFx")(func
 		"edit_material",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Replace one existing Material using {token,material} from material_read. Omitted optional channels are disabled. Input schema: ${JSON.stringify(editMaterialInputSchemaId)}.`,
+			description: `Replace one existing Material using {token,material} from material_read. Omitted optional channels are disabled. Receipt {materialUid,token}. Input schema: ${JSON.stringify(editMaterialInputSchemaId)}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -167,15 +151,7 @@ export const registerMaterialToolsFx = Effect.fn("registerMaterialToolsFx")(func
 									repository,
 								});
 								return {
-									content: [
-										{
-											type: "text",
-											text: `Edited Material ${readSingleLineValueFn(material.uid)}.`,
-										},
-									],
-									structuredContent: {
-										materialUid: material.uid,
-									},
+									materialUid: material.uid,
 								};
 							}),
 						),

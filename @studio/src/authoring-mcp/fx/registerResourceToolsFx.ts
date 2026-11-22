@@ -1,4 +1,4 @@
-// long-file: 367 lines; one project-resource tool family: audio and Artwork discovery, Artwork import, rename and rendering, and token-guarded batch deletion.
+// long-file: 313 lines; one project-resource tool family: audio and Artwork discovery, Artwork import, rename and rendering, and token-guarded batch deletion.
 import { Effect } from "effect";
 import { z } from "zod";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
@@ -8,6 +8,7 @@ import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { readArtworkCollectionResultFn } from "~studio/authoring-mcp/fn/readArtworkCollectionResultFn";
 import { readAudioCollectionResultFn } from "~studio/authoring-mcp/fn/readAudioCollectionResultFn";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { notifyProjectChangedFx } from "~studio/authoring-mcp/fx/notifyProjectChangedFx";
 import type { readArtworkAtlasFx } from "~studio/authoring-mcp/fx/readArtworkAtlasFx";
@@ -18,7 +19,6 @@ import { ArtworkCollectionInputSchema } from "~studio/authoring-mcp/schema/Artwo
 import { ArtworkImportInputSchema } from "~studio/authoring-mcp/schema/ArtworkImportInputSchema";
 import { AudioCollectionInputSchema } from "~studio/authoring-mcp/schema/AudioCollectionInputSchema";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
-import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { ProjectDataResourcesSchema } from "~studio/project-authoring/schema/ProjectDataResourcesSchema";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
@@ -88,37 +88,6 @@ const RenameArtworkInputSchema = z
 		description: "An Artwork title change guarded by the current project token.",
 	});
 
-const rejectResourceInUseFx = (cause: unknown) => {
-	if (!(cause instanceof ProjectRepositoryError) || cause.resourceUsagePaths === undefined)
-		return Effect.fail(cause);
-	const paths = cause.resourceUsagePaths.slice(0, 20);
-	const preview = paths.slice(0, 3);
-	const hidden = cause.resourceUsagePaths.length - preview.length;
-	const text = [
-		`Studio operation failed: ${cause.message}`,
-		...preview.map((path) => `- ${formatDiagnosticPathFn(path)}`),
-		...(hidden > 0
-			? [
-					`${hidden} more reference path(s).`,
-				]
-			: []),
-	].join("\n");
-	return Effect.succeed({
-		isError: true,
-		structuredContent: {
-			code: "RESOURCE_IN_USE",
-			paths,
-			omittedPaths: cause.resourceUsagePaths.length - paths.length,
-		},
-		content: [
-			{
-				type: "text" as const,
-				text,
-			},
-		],
-	});
-};
-
 /** Artwork and audio discovery, Artwork import, rendering and rename, and batch resource deletion. */
 export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(function* ({
 	server,
@@ -150,7 +119,7 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx. Pass structuredContent.previous or structuredContent.continue directly to callTool.",
+				"Find audio resources with fuzzy search and pagination: {token,total,page,totalPages,next?,resources:[{uid,title}]}. Required type: music or sfx. Pass next directly to callTool for the following page.",
 			inputSchema: yield* createCatalogInputSchemaFx(AudioCollectionInputSchema),
 		},
 		async (input) =>
@@ -165,7 +134,7 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				'Delete 1–4096 resources and visual sidecars in one authoring publication. Discover unused Artwork with artwork_collection({filter: "unused"}). Any missing or referenced resource rejects the whole batch. RESOURCE_IN_USE returns exact paths. Cleans audio assignments; requires current token.',
+				'Delete 1–4096 resources and visual sidecars in one authoring publication. Discover unused Artwork with artwork_collection({filter: "unused"}). Any missing or referenced resource rejects the whole batch; RESOURCE_IN_USE lists up to 20 exact paths with omittedPaths. Cleans audio assignments; requires current token. Receipt {token}.',
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteResourcesInputSchema),
 		},
 		async ({ resourceUids, token }) =>
@@ -178,19 +147,9 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 							resourceUids,
 						});
 						yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-						return {
-							content: [
-								{
-									type: "text" as const,
-									text: `Deleted ${resourceUids.length} resources.`,
-								},
-							],
-							structuredContent: {
-								resourceUids,
-							},
-						};
+						return {};
 					}),
-				).pipe(Effect.catch(rejectResourceInUseFx)),
+				),
 			),
 	);
 	server.registerTool(
@@ -198,7 +157,7 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Discover paged Artwork identities/types using Studio usage, Material channel (albedo, normal, roughness, metallic, specular, translucency, thickness, emissive, glow) and fuzzy-search filters. Use Preview or structuredContent.preview for an atlas, and structuredContent.previous/continue to change pages with the same filters.",
+				"Discover paged Artwork using Studio usage, Material channel (albedo, normal, roughness, metallic, specular, translucency, thickness, emissive, glow) and fuzzy-search filters: {token,total,page,totalPages,next?,artwork:[{uid,title}],preview?}. Pass preview to callTool for an atlas of the page and next for the following page with the same filters.",
 			inputSchema: yield* createCatalogInputSchemaFx(ArtworkCollectionInputSchema),
 		},
 		async (input) =>
@@ -213,7 +172,7 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Rename Artwork metadata with the current token; preserves UID/image/references. Empty title, missing or non-Artwork ID reject.",
+				"Rename Artwork metadata with the current token; preserves UID/image/references. Empty title, missing or non-Artwork ID reject. Receipt {token}.",
 			inputSchema: yield* createCatalogInputSchemaFx(RenameArtworkInputSchema),
 		},
 		async ({ artworkId, title, token }) =>
@@ -234,11 +193,7 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 							expectedRevision: project.revision,
 						});
 						yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-						return [
-							"Renamed Artwork.",
-							`Artwork UID: ${artworkId}`,
-							`Title: ${JSON.stringify(title)}`,
-						].join("\n");
+						return {};
 					}),
 				),
 			),
@@ -251,7 +206,7 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 				openWorldHint: true,
 			},
 			description:
-				"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project token. Downloads the temporary HTTPS URL; Studio import creates a fresh UID and converts to lossless AVIF. Success returns structuredContent.artworkId and structuredContent.token for preview or rename. Does not assign it to an Item.",
+				"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project token. Downloads the temporary HTTPS URL; Studio import creates a fresh UID and converts to lossless AVIF. Receipt {artworkId,token} for preview or rename. Does not assign it to an Item.",
 			inputSchema: yield* createCatalogInputSchemaFx(ArtworkImportInputSchema),
 			_meta: {
 				"openai/fileParams": [
@@ -294,15 +249,7 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 								project.projectId,
 							);
 							return {
-								content: [
-									{
-										type: "text" as const,
-										text: `Imported Artwork ${JSON.stringify(imported.resource.title)}. Artwork UID: ${imported.resource.uid}. Source file ID: ${input.file.file_id}.`,
-									},
-								],
-								structuredContent: {
-									artworkId: imported.resource.uid,
-								},
+								artworkId: imported.resource.uid,
 							};
 						}),
 					);
@@ -314,26 +261,24 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"View Artwork as PNG (max 512 × 512) for the current project. Discover IDs with artwork_collection.",
+				"View Artwork as one PNG image block (max 512 × 512) after {artworkId,bytes}. Discover IDs with artwork_collection.",
 			inputSchema: yield* createCatalogInputSchemaFx(ArtworkPreviewInputSchema),
 		},
 		async ({ artworkId }) =>
 			runToolFn(
 				readArtworkProjectIdFx().pipe(
 					Effect.flatMap((projectId) => readPreviewFx(projectId, artworkId)),
-					Effect.map((preview) => ({
-						content: [
+					Effect.map((preview) =>
+						readMcpJsonResultFn(
 							{
-								type: "text" as const,
-								text: `Artwork ${readSingleLineValueFn(artworkId)} (image/png, ${preview.bytes.byteLength} bytes).`,
+								artworkId,
+								bytes: preview.bytes.byteLength,
 							},
-							{
-								type: "image" as const,
-								data: preview.bytes.toString("base64"),
-								mimeType: "image/png",
-							},
-						],
-					})),
+							[
+								preview.bytes.toString("base64"),
+							],
+						),
+					),
 				),
 			),
 	);
@@ -341,26 +286,27 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 		"artwork_atlas",
 		{
 			annotations: StudioToolAnnotations.readOnly,
-			description: "View 1–9 Artwork images in input order as a PNG grid.",
+			description:
+				"View 1–9 Artwork images as one PNG grid after {columns,rows,bytes,cells}; cells lists the Artwork UIDs in row-major input order.",
 			inputSchema: yield* createCatalogInputSchemaFx(ArtworkAtlasInputSchema),
 		},
 		async ({ artworks }) =>
 			runToolFn(
 				readArtworkProjectIdFx().pipe(
 					Effect.flatMap((projectId) => readAtlasFx(projectId, artworks)),
-					Effect.map((atlas) => ({
-						content: [
+					Effect.map((atlas) =>
+						readMcpJsonResultFn(
 							{
-								type: "text" as const,
-								text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${readSingleLineValueFn(artwork.artworkId)}`).join("\n")}`,
+								columns: atlas.columns,
+								rows: atlas.rows,
+								bytes: atlas.bytes.byteLength,
+								cells: artworks.map(({ artworkId }) => artworkId),
 							},
-							{
-								type: "image" as const,
-								data: atlas.bytes.toString("base64"),
-								mimeType: "image/png",
-							},
-						],
-					})),
+							[
+								atlas.bytes.toString("base64"),
+							],
+						),
+					),
 				),
 			),
 	);

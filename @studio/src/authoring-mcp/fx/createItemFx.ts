@@ -1,7 +1,7 @@
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
 import { readItemLineEntriesFn } from "~/production/fn/readItemLineEntriesFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { createItemMutationResultFn } from "~studio/authoring-mcp/fn/createItemMutationResultFn";
+import { createItemMutationReceiptFn } from "~studio/authoring-mcp/fn/createItemMutationReceiptFn";
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
 import { Effect } from "effect";
 
@@ -43,7 +43,7 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 		projectId: project.projectId,
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-	return createItemMutationResultFn({
+	return createItemMutationReceiptFn({
 		itemUids: [
 			item.uid,
 		],
@@ -51,9 +51,5 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 			item,
 			itemUid: item.uid,
 		}).map(({ line }) => line.uid),
-		text: [
-			"Created item.",
-			`UID: ${item.uid}`,
-		].join("\n"),
 	});
 });

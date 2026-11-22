@@ -12,6 +12,7 @@ import {
 	jsonToolInputFn,
 	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -53,8 +54,7 @@ describe("Studio MCP item creation", () => {
 			({ title }) => title === "Committed",
 		);
 		expect(item?.artwork.materialUid).toEqual(6001);
-		expect(created.structuredContent).toEqual({
-			status: "success",
+		expect(toolJsonFn(created)).toEqual({
 			token: await readMcpProjectTokenFn(client),
 			itemUids: [
 				item!.uid,

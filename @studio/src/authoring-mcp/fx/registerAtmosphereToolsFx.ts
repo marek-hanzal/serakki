@@ -1,25 +1,20 @@
-// long-file: 375 lines; one Atmosphere tool family: discovery, the read with its timeline and blocker projection, and token-guarded create, edit and delete share the input schemas, lookup and write helper.
+// long-file: 315 lines; one Atmosphere tool family: discovery, the read with its referenced-phase and blocker projection, and token-guarded create, edit and delete share the input schemas, lookup and write helper.
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { z } from "zod";
-import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
-import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { readDiagnosticLocationFn } from "~studio/game-config-diagnostic/fn/readDiagnosticLocationFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readAtmosphereDeleteBlockersFn } from "~studio/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn";
 import { createAtmosphereDraftFx } from "~studio/atmosphere-authoring/fx/createAtmosphereDraftFx";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
-import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
-import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import { readCollectionPageCallsFn } from "~studio/authoring-mcp/fn/readCollectionPageCallsFn";
-import { readCollectionPageResultFn } from "~studio/authoring-mcp/fn/readCollectionPageResultFn";
+import { readCollectionPageFn } from "~studio/authoring-mcp/fn/readCollectionPageFn";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { commitProjectConfigFx } from "~studio/authoring-mcp/fx/commitProjectConfigFx";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { parseToolInputJsonFx } from "~studio/authoring-mcp/fx/parseToolInputJsonFx";
@@ -42,10 +37,6 @@ const AtmosphereCollectionInputSchema = z
 const AtmosphereReadInputSchema = z
 	.object({
 		atmosphereUid: IdSchema,
-		format: z.enum([
-			"text",
-			"json",
-		]),
 	})
 	.strict()
 	.meta({
@@ -123,68 +114,44 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 			project,
 			repository,
 		});
-		return `Atmosphere UID: ${uid}`;
+		return {
+			atmosphereUid: uid,
+		};
 	});
 	server.registerTool(
 		"atmosphere_collection",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Find reusable Atmosphere UIDs, names, lighting modes and the current project token. Pass structuredContent.reads entries or previous/continue directly to callTool. Spaces reference complete definitions through atmosphereUid.",
+				"Find reusable Atmospheres: {token,total,page,totalPages,next?,atmospheres:[{uid,title,timelinePhases}]}. Pass next directly to callTool for the following page. Spaces reference complete definitions through atmosphereUid.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.map((project) => {
-						const matches = createFuzzySearchFn({
-							candidates: project.config.atmospheres.map((entry) => ({
-								terms: [
-									entry.uid,
-									entry.title,
-								],
-								value: entry,
-							})),
-						})(input.query ?? "");
-						const entries = matches.slice(
-							(input.page - 1) * input.limit,
-							input.page * input.limit,
-						);
-						const { calls: navigation, pageLines } = readCollectionPageCallsFn(
+						const { entries, page } = readCollectionPageFn(
 							"atmosphere_collection",
 							input,
-							Math.ceil(matches.length / input.limit),
+							createFuzzySearchFn({
+								candidates: project.config.atmospheres.map((entry) => ({
+									terms: [
+										entry.uid,
+										entry.title,
+									],
+									value: entry,
+								})),
+							})(input.query ?? ""),
 						);
-						const rows = entries.map((entry) => ({
-							entry,
-							read: {
-								name: "atmosphere_read",
-								arguments: {
-									atmosphereUid: entry.uid,
-									format: "json",
-								},
-							},
-						}));
-						const text = [
-							`Token: ${project.token}`,
-							`Atmospheres: ${project.config.atmospheres.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
-							...rows.map(
-								({ entry, read }) =>
-									`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}] · ${entry.lighting.phases.length} timeline phases\n  Read: ${formatMcpToolCallFn(read)}`,
-							),
-							...pageLines,
-						].join("\n");
-						return readCollectionPageResultFn(
-							text,
-							project.token,
-							navigation,
-							entries.map(({ uid, title, lighting }) => ({
+						return readMcpJsonResultFn({
+							token: project.token,
+							...page,
+							atmospheres: entries.map(({ uid, title, lighting }) => ({
 								uid,
 								title,
 								timelinePhases: lighting.phases.length,
 							})),
-							rows.map(({ read }) => read),
-						);
+						});
 					}),
 				),
 			),
@@ -194,22 +161,14 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Atmosphere and the project token. Text lists timeline phases, the phases whose references block their removal, and deletion blockers with their owner UID; json returns {token,atmosphere}.",
+				"Read one complete Atmosphere: {token,atmosphere,referencedPhaseUids,deletionBlockers:[{path,message,spaceUid?,itemUid?}]}. referencedPhaseUids are the phases whose references block their removal; deletionBlockers name the owning Space or Item.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
-		async ({ atmosphereUid, format }) =>
+		async ({ atmosphereUid }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
 					const atmosphere = yield* readAtmosphereFx(project, atmosphereUid);
-					if (format === "json")
-						return readAuthoringTextResultFn(
-							JSON.stringify({
-								token: project.token,
-								atmosphere,
-							}),
-							project.token,
-						);
 					const blockers =
 						readAtmosphereDeleteBlockersFn(
 							project.config,
@@ -217,29 +176,19 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 								atmosphereUid,
 							]),
 						).get(atmosphereUid) ?? [];
-					const referencedPhaseUids = [
-						...readAtmosphereDeleteBlockersFn(
-							project.config,
-							new Set(atmosphere.lighting.phases.map(({ uid }) => uid)),
-						).keys(),
-					];
-					const text = [
-						`Atmosphere: ${readSingleLineValueFn(atmosphere.title)} [${readSingleLineValueFn(atmosphere.uid)}]`,
-						`Token: ${project.token}`,
-						`Timeline phases: ${atmosphere.lighting.phases.length}`,
-						...atmosphere.lighting.phases.map(
-							({ uid, title, timeOfDayMs, blend, frame }) =>
-								`- ${readSingleLineValueFn(title)} [${readSingleLineValueFn(uid)}] · ${formatGameTimeFn(timeOfDayMs)} · blend ${formatGameTimeFn(blend.durationMs)} · Board AO ${frame.boardOcclusionColor ?? "#FFFFFF"}`,
-						),
-						`Referenced phases: ${referencedPhaseUids.length === 0 ? "none" : referencedPhaseUids.join(", ")}`,
-						`Background period: ${atmosphere.lighting.backgroundPeriodMs ?? 0} game ms per repeat (0 stops drift and 86400000 repeats once per game day)`,
-						...readAtmosphereBackgroundsFn(atmosphere.lighting).map(
-							({ background, path }) =>
-								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${readSingleLineValueFn(background?.materialUid ?? "none")}; mode ${background?.mode ?? "normal"}; image width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,
-						),
-						`Deletion blockers: ${blockers.length}`,
-						...blockers.map(({ path, message }) => {
-							const owner = match(
+					return readMcpJsonResultFn({
+						token: project.token,
+						atmosphere,
+						referencedPhaseUids: [
+							...readAtmosphereDeleteBlockersFn(
+								project.config,
+								new Set(atmosphere.lighting.phases.map(({ uid }) => uid)),
+							).keys(),
+						],
+						deletionBlockers: blockers.map(({ path, message }) => ({
+							path,
+							message,
+							...match(
 								readDiagnosticLocationFn({
 									config: project.config,
 									path,
@@ -249,19 +198,21 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 									{
 										kind: "space",
 									},
-									({ space }) => `Space [${readSingleLineValueFn(space.uid)}] `,
+									({ space }) => ({
+										spaceUid: space.uid,
+									}),
 								)
 								.with(
 									{
 										kind: "item",
 									},
-									({ item }) => `Item [${readSingleLineValueFn(item.uid)}] `,
+									({ item }) => ({
+										itemUid: item.uid,
+									}),
 								)
-								.otherwise(() => "");
-							return `- ${owner}${formatDiagnosticPathFn(path)}: ${readSingleLineValueFn(message)}`;
-						}),
-					].join("\n");
-					return readAuthoringTextResultFn(text, project.token);
+								.otherwise(() => ({})),
+						})),
+					});
 				}),
 			),
 	);
@@ -269,7 +220,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"create_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description: `Create a reusable Atmosphere with a generated immutable UID using the token from atmosphere_collection. Optional lighting supplies a complete timeline; omission explicitly constructs the outdoor timeline preset. The success receipt includes atmosphereUid and token in structuredContent. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateAtmosphereInputSchema))}.`,
+			description: `Create a reusable Atmosphere with a generated immutable UID using the token from atmosphere_collection. Optional lighting supplies a complete timeline; omission explicitly constructs the outdoor timeline preset. Receipt {atmosphereUid,token}. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateAtmosphereInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -283,7 +234,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 									lighting,
 								});
 								const uid = draft.uid;
-								const text = yield* writeFx(
+								return yield* writeFx(
 									project,
 									repository,
 									[
@@ -296,17 +247,6 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 									],
 									uid,
 								);
-								return {
-									content: [
-										{
-											type: "text" as const,
-											text,
-										},
-									],
-									structuredContent: {
-										atmosphereUid: uid,
-									},
-								};
 							}),
 						),
 					),
@@ -317,7 +257,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"edit_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved. Keep existing phase UIDs when renaming or retiming them. Atmosphere Rules block removing referenced phases. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
+			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved. Keep existing phase UIDs when renaming or retiming them. Atmosphere Rules block removing referenced phases. Receipt {atmosphereUid,token}. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -352,7 +292,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete an unreferenced Atmosphere using the current project token. Space assignments, Atmosphere Outcomes and Atmosphere Rules block deletion.",
+				"Delete an unreferenced Atmosphere using the current project token. Space assignments, Atmosphere Outcomes and Atmosphere Rules block deletion. Receipt {atmosphereUid,token}.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteAtmosphereInputSchema),
 		},
 		async ({ token, atmosphereUid }) =>

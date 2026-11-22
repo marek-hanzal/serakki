@@ -5,7 +5,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 /** Confirms committed Item authoring; identities name request targets, not force-delete cascades. */
 export const ItemMutationReceiptSchema = z
 	.strictObject({
-		status: z.literal("success"),
 		token: OpaqueIdSchema.describe(
 			"Token for the exact accepted commit. Copy it into the next authoring write.",
 		),

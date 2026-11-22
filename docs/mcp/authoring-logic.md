@@ -1,24 +1,13 @@
 # Item logic and atomic bindings
 
-## Reading JSON for the examples
-
-`item_section_read` and every `_json` / `format: "json"` read return one JSON document in a text block. The examples decode it with this helper:
-
-```js
-function jsonDocument(response) {
-  if (response.isError) throw new Error('MCP read failed');
-  const text = response.content.find(block => block.type === 'text');
-  if (!text) throw new Error('Missing JSON document');
-  return JSON.parse(text.text);
-}
-```
+The examples decode results with `jsonDocument` (`overview` → Results and tokens).
 
 ## Focused Item sections and atomic bindings
 
 Hint: item_section_read edit_item_sections Counter RuleSet Condition Production Interval Action atomic batch ordering clear preserve
 
 - Sections: `counters`, `conditions`, `production`, `production.lines`, `interval`.
-- `item_section_read({ itemUid, section, view: "index" })` lists `{ uid, title }`; add `uid` to read one complete definition. Each read carries the token.
+- `item_section_read({ itemUid, section, view: "index" })` returns `{ itemUid, section, view, token, value }` with `value` listing `{ uid, title }`; read one complete definition with `{ itemUid, section, uid }`. Each read carries the token.
 - `edit_item_sections({ input: JSON.stringify({ itemUid, token, operations }) })` applies 1–20 operations to one Item in one commit:
 
 | Operation | Payload |
@@ -33,7 +22,7 @@ Hint: item_section_read edit_item_sections Counter RuleSet Condition Production 
 - Only the final state validates, so one batch can create a Condition and bind it, or remove a gate and its now-unused Condition.
 - Deleting the last Interval removes the `interval` field.
 - To add Production to an Item that has none, or to change `ui`/`trigger`, use `edit_items`.
-- Success: `structuredContent: { status, token, itemUids, changes: [{ operation, section, uids }] }`.
+- Success receipt: `{ itemUids, changes: [{ operation, section, uids }], token }`.
 
 ## Change one Counter's initial value
 
@@ -44,11 +33,10 @@ Hint: Counter initial bounds counters catalogue counterUid
 
 ```js
 const current = jsonDocument(await item_section_read({ itemUid, section: 'counters', uid: counterUid }));
-const response = await edit_item_sections({ input: JSON.stringify({
+jsonDocument(await edit_item_sections({ input: JSON.stringify({
   itemUid, token: current.token,
   operations: [{ operation: 'replace', section: 'counters', value: { ...current.value, initial: 3 } }]
-}) });
-if (response.isError) throw new Error('Counter edit failed');
+}) }));
 ```
 
 ## Create a Condition and bind it in one commit

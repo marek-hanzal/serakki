@@ -13,16 +13,17 @@ export interface StudioMcpConfigTools {
 		unknown,
 		ProjectRepository
 	>;
+	/** `writeFx` returns the receipt fields; the result is that receipt plus the accepted commit token as JSON. */
 	readonly writeProjectFx: (
 		token: string,
 		writeFx: (
 			project: ProjectPayloadSchema.Type,
 			repository: ProjectRepository.Service,
-		) => Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,
+		) => Effect.Effect<object, unknown, ProjectRepository>,
 	) => Effect.Effect<CallToolResult, unknown, ProjectRepository>;
 	readonly repository: ProjectRepository.Service;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly runToolFn: (
-		effect: Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,
+		effect: Effect.Effect<CallToolResult, unknown, ProjectRepository>,
 	) => Promise<CallToolResult>;
 }

@@ -7,6 +7,7 @@ import {
 	createMcpHarness,
 	createMcpProjectFn,
 } from "./support/createMcpHarness";
+import { toolDocumentFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -41,13 +42,16 @@ it.each([
 		});
 		expect(boardCommandFx).toHaveBeenCalledTimes(dispatched ? 1 : 0);
 		expect(response.isError).toBe(true);
-		expect(response.structuredContent).toMatchObject({
+		expect(toolDocumentFn(response)).toEqual({
 			status: "failed",
 			executionStatus: dispatched ? "unknown" : "not_started",
 			failure: {
 				code: dispatched ? "transport" : "admission",
+				executionStatus: dispatched ? "unknown" : "not_started",
 				cancellation: "not_requested",
+				message: expect.any(String),
 			},
+			steps: [],
 		});
 	},
 );

@@ -1,6 +1,7 @@
-// long-file: 414 lines; one edit_item_sections owner: accepted batches and rejected batches without publication share one seeded Item fixture.
+// long-file: 413 lines; one edit_item_sections owner: accepted batches and rejected batches without publication share one seeded Item fixture.
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanupMcpHarnesses, readMcpProjectTokenFn } from "./support/createMcpHarness";
+import { toolErrorFn } from "./support/toolText";
 import {
 	ItemSectionTestUids as U,
 	setupFn,
@@ -364,9 +365,9 @@ it("rejects invalid final references, capability violations, bounds, identity an
 			},
 			...operations,
 		]);
-		expect(response.isError, textFn(response)).toBe(true);
-		expect(response.structuredContent ?? {}).not.toHaveProperty("token");
-		expect(textFn(response)).toContain(String(U.forge));
+		const error = toolErrorFn(response);
+		expect(JSON.parse(textFn(response))).not.toHaveProperty("token");
+		expect(error.message).toContain(String(U.forge));
 		expect(await readFn()).toEqual(before);
 	}
 	const invalidCounter = await callFn([
@@ -379,24 +380,22 @@ it("rejects invalid final references, capability violations, bounds, identity an
 			},
 		},
 	]);
-	expect(textFn(invalidCounter)).toContain(`counters ${U.energy}`);
-	expect(textFn(invalidCounter)).toContain("initial");
-	expect(invalidCounter).toMatchObject({
-		isError: true,
-		structuredContent: {
-			code: "INVALID_TOOL_INPUT",
-			issues: [
-				expect.objectContaining({
-					path: [
-						"operations",
-						0,
-						"value",
-						"initial",
-					],
-				}),
-			],
-			omittedIssues: 0,
-		},
+	const invalidCounterError = toolErrorFn(invalidCounter);
+	expect(invalidCounterError.message).toContain(`counters ${U.energy}`);
+	expect(invalidCounterError.message).toContain("initial");
+	expect(invalidCounterError).toMatchObject({
+		code: "INVALID_TOOL_INPUT",
+		issues: [
+			expect.objectContaining({
+				path: [
+					"operations",
+					0,
+					"value",
+					"initial",
+				],
+			}),
+		],
+		omittedIssues: 0,
 	});
 	expect(await readMcpProjectTokenFn(client)).toBe(beforeToken);
 	const missing = await client.callTool({

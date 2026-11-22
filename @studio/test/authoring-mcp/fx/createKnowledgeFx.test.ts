@@ -1,4 +1,4 @@
-// long-file: 317 lines; createKnowledgeFx read and search scenarios on one mocked knowledge catalog; the bulk is literal topic fixtures and byte-budget cases.
+// long-file: 312 lines; createKnowledgeFx read and search scenarios on one mocked knowledge catalog; the bulk is literal topic fixtures and byte-budget cases.
 import { KnowledgeTopicSchema } from "~studio/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -294,7 +294,7 @@ describe("pinned knowledge discovery and reads", () => {
 					: source,
 			),
 		);
-		const { text, reads } = await Effect.runPromise(
+		const { text } = await Effect.runPromise(
 			knowledge.searchFx(
 				searchInputFn(
 					[
@@ -308,10 +308,5 @@ describe("pinned knowledge discovery and reads", () => {
 		expect(text).toMatch(/[1-9]\d* omitted by result\/8 KiB limits/);
 		expect(text.match(/## gameplay/g)?.length).toBeLessThan(12);
 		expect(text).toContain('Read: knowledge({"excerpts":');
-		expect(reads.map(({ arguments: args }) => args)).toEqual(
-			[
-				...text.matchAll(/^Read: knowledge\((.+)\)$/gm),
-			].map(([, args]) => JSON.parse(args)),
-		);
 	});
 });

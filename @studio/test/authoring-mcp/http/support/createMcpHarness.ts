@@ -15,6 +15,7 @@ import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-autho
 import type { ProjectCreationSchema } from "~studio/project-authoring/schema/ProjectCreationSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
+import { type ToolResult, toolJsonFn } from "./toolText";
 
 const cleanups: Array<() => Promise<void> | void> = [];
 
@@ -138,13 +139,10 @@ export const connectMcpClient = async (port: number) => {
 	return client;
 };
 
-export const readMcpReceiptTokenFn = (result: {
-	readonly isError?: boolean;
-	readonly structuredContent?: unknown;
-}): string => {
-	const receipt = result.structuredContent;
+/** The token of a successful authoring read or write receipt. */
+export const readMcpReceiptTokenFn = (result: ToolResult): string => {
+	const receipt = toolJsonFn<unknown>(result);
 	if (
-		result.isError ||
 		!isMatching(
 			{
 				token: P.string,
@@ -152,7 +150,7 @@ export const readMcpReceiptTokenFn = (result: {
 			receipt,
 		)
 	)
-		throw new Error(`Missing accepted MCP write token: ${JSON.stringify(result)}`);
+		throw new Error(`Missing accepted MCP token: ${JSON.stringify(receipt)}`);
 	return receipt.token;
 };
 

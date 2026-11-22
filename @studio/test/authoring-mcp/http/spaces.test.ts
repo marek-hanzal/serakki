@@ -1,4 +1,4 @@
-// long-file: 500 lines; one MCP Space authoring owner: the accepted Atmosphere and Space chain and the rejected cell and edit batches share one project fixture.
+// long-file: 513 lines; one MCP Space authoring owner: the accepted Atmosphere and Space chain and the rejected cell and edit batches share one project fixture.
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
@@ -15,6 +15,7 @@ import {
 	readMcpProjectTokenFn,
 	readMcpReceiptTokenFn,
 } from "./support/createMcpHarness";
+import { toolErrorFn, toolJsonFn, toolTextFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -39,14 +40,6 @@ const openProjectFn = async (config: typeof studioTestPayload.config) => {
 		notifyFn,
 		token,
 	};
-};
-
-const textFn = (result: { content: unknown }) => {
-	if (!Array.isArray(result.content) || result.content[0]?.type !== "text")
-		throw new Error("Expected MCP text content.");
-	const text = result.content[0].text;
-	if (typeof text !== "string") throw new Error("Expected MCP text.");
-	return text;
 };
 
 it("authors a reusable atmosphere and masked Space through HTTP without replacing peers or start assignments", async () => {
@@ -75,11 +68,10 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 			title: "MCP outdoors",
 		}),
 	});
-	const atmosphereReceipt = atmosphereCreated.structuredContent;
+	const atmosphereReceipt = toolJsonFn<unknown>(atmosphereCreated);
 	if (
 		!isMatching(
 			{
-				status: "success",
 				atmosphereUid: P.number,
 			},
 			atmosphereReceipt,
@@ -106,11 +98,10 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		name: "create_space",
 		arguments: jsonToolInputFn(input),
 	});
-	const spaceReceipt = created.structuredContent;
+	const spaceReceipt = toolJsonFn<unknown>(created);
 	if (
 		!isMatching(
 			{
-				status: "success",
 				spaceUid: P.number,
 			},
 			spaceReceipt,
@@ -137,7 +128,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 			},
 		}),
 	});
-	expect(edited.isError, textFn(edited)).not.toBe(true);
+	toolTextFn(edited);
 	const described = (await readFn()).config.spaces.find(({ uid }) => uid === spaceUid);
 	expect(described?.description).toBe("Shady trees.");
 	const cleared = await client.callTool({
@@ -150,7 +141,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 			},
 		}),
 	});
-	expect(cleared.isError, textFn(cleared)).not.toBe(true);
+	toolTextFn(cleared);
 	const changed = await client.callTool({
 		name: "edit_space_cells",
 		arguments: jsonToolInputFn({
@@ -188,7 +179,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 			],
 		}),
 	});
-	expect(changed.isError, textFn(changed)).not.toBe(true);
+	toolTextFn(changed);
 	const saved = await readFn();
 	const canonical = saved.config.spaces.find(({ uid }) => uid === spaceUid);
 	expect(canonical === undefined || Object.hasOwn(canonical, "description")).toBe(false);
@@ -223,13 +214,13 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	const config = await client.callTool({
 		name: "space_read",
 		arguments: {
-			format: "json",
 			spaceUid,
 		},
 	});
-	expect(JSON.parse(textFn(config))).toEqual({
+	expect(toolJsonFn(config)).toEqual({
 		token: readMcpReceiptTokenFn(changed),
 		space: canonical,
+		deletionBlockers: [],
 	});
 	const blocked = await client.callTool({
 		name: "delete_atmosphere",
@@ -247,7 +238,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 			spaceUid,
 		},
 	});
-	expect(deleted.isError, textFn(deleted)).not.toBe(true);
+	toolTextFn(deleted);
 	const atmosphereDeleted = await client.callTool({
 		name: "delete_atmosphere",
 		arguments: {
@@ -255,7 +246,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 			atmosphereUid,
 		},
 	});
-	expect(atmosphereDeleted.isError, textFn(atmosphereDeleted)).not.toBe(true);
+	toolTextFn(atmosphereDeleted);
 	expect((await readFn()).config).toEqual(project.config);
 	expect(notifyFn).toHaveBeenCalledTimes(7);
 });
@@ -282,9 +273,9 @@ it("rejects invalid ordered cell batches and Space edits outside the complete ca
 			input: '{"changes":',
 		},
 	});
-	expect(malformed.isError).toBe(true);
-	expect(malformed.structuredContent).toEqual({
+	expect(toolErrorFn(malformed)).toEqual({
 		code: "INVALID_JSON",
+		message: expect.any(String),
 		issues: [],
 		omittedIssues: 0,
 	});
@@ -312,14 +303,14 @@ it("rejects invalid ordered cell batches and Space edits outside the complete ca
 			],
 		}),
 	});
-	expect(invalidInput.isError).toBe(true);
-	expect(textFn(invalidInput)).toContain('["changes",0,"unexpected/key"]');
-	expect(invalidInput.structuredContent).toMatchObject({
+	const invalidError = toolErrorFn(invalidInput);
+	expect(invalidError.message).toContain('["changes",0,"unexpected/key"]');
+	expect(invalidError).toMatchObject({
 		code: "INVALID_TOOL_INPUT",
 		omittedIssues: 4,
 	});
-	expect(invalidInput.structuredContent).toHaveProperty("issues.length", 20);
-	expect(invalidInput.structuredContent).toHaveProperty(
+	expect(invalidError).toHaveProperty("issues.length", 20);
+	expect(invalidError).toHaveProperty(
 		"issues",
 		expect.arrayContaining([
 			{
@@ -399,7 +390,7 @@ it("rejects invalid ordered cell batches and Space edits outside the complete ca
 			name: "space_read",
 			arguments: {
 				spaceUid,
-				format: "text",
+				map: true,
 				region: {
 					x: 1,
 					y: 0,
@@ -408,14 +399,24 @@ it("rejects invalid ordered cell batches and Space edits outside the complete ca
 				},
 			},
 		});
-	const regional = await readRegionFn();
-	expect(regional.isError, textFn(regional)).not.toBe(true);
-	const regionText = textFn(regional);
-	expect(regionText).toContain("Occupied: 0 / 3\nFree: 3");
-	expect(regionText).toContain("x  1 2\ny\n0  . #\n1  . .");
-	expect(regionText).not.toContain(`[item:${U.water}]`);
-	const regionToken = /^Token: (.+)$/m.exec(regionText)?.[1];
-	expect(regionToken).toBe(token);
+	const regional = toolJsonFn<Record<string, unknown>>(await readRegionFn());
+	expect(regional).toMatchObject({
+		token,
+		region: {
+			x: 1,
+			y: 0,
+			width: 2,
+			height: 2,
+		},
+		occupied: 0,
+		free: 3,
+		map: [
+			". #",
+			". .",
+		],
+		legend: [],
+	});
+	const regionToken = regional.token;
 	const moved = await client.callTool({
 		name: "edit_space_cells",
 		arguments: jsonToolInputFn({
@@ -436,7 +437,7 @@ it("rejects invalid ordered cell batches and Space edits outside the complete ca
 			],
 		}),
 	});
-	expect(moved.isError, textFn(moved)).not.toBe(true);
+	toolTextFn(moved);
 	const afterMove = await readFn();
 	expect(afterMove.config.spaces?.[0]?.board).toEqual([
 		{
@@ -445,11 +446,23 @@ it("rejects invalid ordered cell batches and Space edits outside the complete ca
 			itemUid: U.water,
 		},
 	]);
-	const updatedRegion = await readRegionFn();
-	expect(updatedRegion.isError, textFn(updatedRegion)).not.toBe(true);
-	expect(textFn(updatedRegion)).toContain(
-		`- A = ${JSON.stringify(itemTitle)} [item:${U.water}] @ (1,1)`,
-	);
+	expect(toolJsonFn(await readRegionFn())).toMatchObject({
+		occupied: 1,
+		free: 2,
+		map: [
+			". #",
+			"A .",
+		],
+		legend: [
+			{
+				symbol: "A",
+				itemUid: U.water,
+				title: itemTitle,
+				x: 1,
+				y: 1,
+			},
+		],
+	});
 
 	// Omitted dimensions and retained cells are validated in the complete Space candidate.
 	const water = {
@@ -490,7 +503,7 @@ it("rejects invalid ordered cell batches and Space edits outside the complete ca
 		],
 	};
 	const resized = await editSpaceFn(patch);
-	expect(resized.isError, textFn(resized)).not.toBe(true);
+	toolTextFn(resized);
 	expect(serializeGameConfigFn((await readFn()).config).spaces[0]).toEqual({
 		...serializeGameConfigFn(afterMove.config).spaces[0],
 		...patch,

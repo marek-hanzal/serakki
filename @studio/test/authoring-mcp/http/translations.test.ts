@@ -12,6 +12,7 @@ import {
 	jsonToolInputFn,
 	readMcpReceiptTokenFn,
 } from "./support/createMcpHarness";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -73,13 +74,9 @@ it("drains missing translations in counted batches and drops the map with its la
 				language: "cs",
 				missing: true,
 				limit: 1,
-				format: "json",
 			},
 		});
-		expect(result.isError).not.toBe(true);
-		const content = result.content[0];
-		if (content?.type !== "text") throw new Error("Missing translation batch.");
-		return BatchSchema.parse(JSON.parse(content.text));
+		return BatchSchema.parse(toolJsonFn(result));
 	};
 	const first = await readBatchFn();
 	expect(first).toMatchObject({
@@ -105,18 +102,21 @@ it("drains missing translations in counted batches and drops the map with its la
 			},
 		}),
 	});
-	expect(patched.isError).not.toBe(true);
+	expect(toolJsonFn(patched)).toEqual({
+		language: "cs",
+		patched: 1,
+		translations: 2,
+		token: readMcpReceiptTokenFn(patched),
+	});
 	const overview = await client.callTool({
 		name: "project_json",
 		arguments: {},
 	});
-	const overviewContent = overview.content[0];
-	if (overviewContent?.type !== "text") throw new Error("Missing project configuration.");
 	const overviewDocument = z
 		.object({
 			config: z.record(z.string(), z.unknown()),
 		})
-		.parse(JSON.parse(overviewContent.text));
+		.parse(toolJsonFn(overview));
 	expect(Object.hasOwn(overviewDocument.config, "translations")).toBe(false);
 	const second = await readBatchFn();
 	expect(second).toMatchObject({

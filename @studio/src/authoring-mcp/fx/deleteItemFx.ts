@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { createItemMutationResultFn } from "~studio/authoring-mcp/fn/createItemMutationResultFn";
+import { createItemMutationReceiptFn } from "~studio/authoring-mcp/fn/createItemMutationReceiptFn";
 import { Effect } from "effect";
 
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
@@ -20,7 +20,7 @@ export const deleteItemFx = Effect.fn("deleteItemFx")(function* ({
 	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepository.Service;
 }) {
-	const { blockers, item } = yield* readItemDeleteImpactFx(project, itemUid);
+	const { item } = yield* readItemDeleteImpactFx(project, itemUid);
 	yield* repository.deleteItemFx({
 		expectedRevision: project.revision,
 		force,
@@ -28,15 +28,9 @@ export const deleteItemFx = Effect.fn("deleteItemFx")(function* ({
 		projectId: project.projectId,
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-	return createItemMutationResultFn({
+	return createItemMutationReceiptFn({
 		itemUids: [
 			item.uid,
 		],
-		text: [
-			"Deleted item.",
-			`UID: ${item.uid}`,
-			`Mode: ${force ? "force" : "safe"}`,
-			`References removed: ${force ? blockers.length : 0}`,
-		].join("\n"),
 	});
 });

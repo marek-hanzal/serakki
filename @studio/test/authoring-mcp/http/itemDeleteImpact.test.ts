@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
-import { toolTextFn } from "./support/toolText";
+import { toolErrorFn, toolJsonFn } from "./support/toolText";
 import {
 	JobTestUids as U,
 	createJobTestConfig,
@@ -49,9 +49,12 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 		"itemUid",
 	];
 	const message = "Selector references this item.";
-	expect(result.isError).not.toBe(true);
-	expect(result.structuredContent).toEqual({
+	const forceDeleteError = expect.stringContaining(
+		"Action requires exactly one Production recipe.",
+	);
+	expect(toolJsonFn(result)).toEqual({
 		token,
+		itemUid: U.water,
 		references: [
 			{
 				path,
@@ -59,17 +62,8 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 				message,
 			},
 		],
+		forceDeleteError,
 	});
-	expect(result.content).toEqual([
-		{
-			type: "text",
-			text: expect.stringContaining(
-				`- [force cleanup] ${JSON.stringify(path)}: ${message}\n`,
-			),
-		},
-	]);
-
-	expect(toolTextFn(result)).toContain("Action requires exactly one Production recipe.");
 	const rejectedDelete = await client.callTool({
 		name: "delete_item",
 		arguments: {
@@ -78,11 +72,7 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 			token,
 		},
 	});
-	expect(rejectedDelete.isError).toBe(true);
-	expect(rejectedDelete.content).toContainEqual({
-		type: "text",
-		text: expect.stringContaining("Action requires exactly one Production recipe."),
-	});
+	expect(toolErrorFn(rejectedDelete).message).toEqual(forceDeleteError);
 	const retained = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(retained?.revision).toBe(project.revision);
 	expect(retained?.config.itemById.has(U.water)).toBe(true);
@@ -94,9 +84,9 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 			itemUid: ownerUid,
 		},
 	});
-	expect(unreferenced.isError).not.toBe(true);
-	expect(unreferenced.structuredContent).toEqual({
+	expect(toolJsonFn(unreferenced)).toEqual({
 		token,
+		itemUid: ownerUid,
 		references: [],
 	});
 });

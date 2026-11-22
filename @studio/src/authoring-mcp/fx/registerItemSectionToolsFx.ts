@@ -1,4 +1,4 @@
-import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
+import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
@@ -77,7 +77,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Item section or an exact local definition as compact JSON {itemUid,token,section,uid?,value}. Use view:index without uid to list only {uid,title} in authored order for a collection. Pass structuredContent.reads entries to callTool to open exact definitions. Sections: counters, conditions, production, production.lines, interval. An absent optional section is null or an empty index. Use edit_item_sections for focused edits.",
+				"Read one Item section or an exact local definition as compact JSON {itemUid,token,section,uid?,value}. Use view:index without uid to list only {uid,title} in authored order for a collection; read one definition by adding its uid. Sections: counters, conditions, production, production.lines, interval. An absent optional section is null or an empty index. Use edit_item_sections for focused edits.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemSectionReadInputSchema),
 		},
 		async (input) =>
@@ -132,25 +132,10 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 									})),
 							)
 							.otherwise(() => []);
-						const text = JSON.stringify({
+						return readMcpJsonResultFn({
 							...input,
 							token: project.token,
 							value: index,
-						});
-						return readAuthoringTextResultFn(text, project.token, {
-							matches: index,
-							...(index.length === 0
-								? {}
-								: {
-										reads: index.map(({ uid }) => ({
-											name: "item_section_read",
-											arguments: {
-												itemUid: input.itemUid,
-												section: input.section,
-												uid,
-											},
-										})),
-									}),
 						});
 					}
 					if (input.uid !== undefined) {
@@ -161,23 +146,17 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 						const definition = value.find((entry) => entry.uid === input.uid);
 						if (definition === undefined)
 							return yield* failFx("Definition does not exist in this Item section.");
-						return readAuthoringTextResultFn(
-							JSON.stringify({
-								...input,
-								token: project.token,
-								value: definition,
-							}),
-							project.token,
-						);
-					}
-					return readAuthoringTextResultFn(
-						JSON.stringify({
+						return readMcpJsonResultFn({
 							...input,
 							token: project.token,
-							value: value ?? null,
-						}),
-						project.token,
-					);
+							value: definition,
+						});
+					}
+					return readMcpJsonResultFn({
+						...input,
+						token: project.token,
+						value: value ?? null,
+					});
 				}),
 			),
 	);
@@ -185,7 +164,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		"edit_item_sections",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit 1–20 related sections/definitions on one exact Item using the token returned by item_section_read or a write receipt. Create/replace a complete definition, delete, order, or clear a capability. Availability belongs to a Production or weighted candidate value; omit it in a replacement to clear it. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
+			description: `Edit 1–20 related sections/definitions on one exact Item using the token returned by item_section_read or a write receipt. Create/replace a complete definition, delete, order, or clear a capability. Availability belongs to a Production or weighted candidate value; omit it in a replacement to clear it. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, JSON receipt {itemUids,changes,token}. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
