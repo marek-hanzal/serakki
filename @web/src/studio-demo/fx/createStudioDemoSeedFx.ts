@@ -28,7 +28,6 @@ const parseVersionFn = (version: VersionSchema.Type): VersionPartsSchema.Type =>
 export const createStudioDemoSeedFx = Effect.fn("createStudioDemoSeedFx")(function* () {
 	const pack = yield* readGamePackFx({
 		url: siteContent.packUrl,
-		expectedHash: siteContent.packHash,
 		expectedProjectId: siteContent.projectId,
 	});
 	const { config } = pack;

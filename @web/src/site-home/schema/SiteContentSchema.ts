@@ -28,5 +28,4 @@ export const SiteContentSchema = z.strictObject({
 		item: itemPreviewSchema,
 	}),
 	packUrl: z.url(),
-	packHash: z.string().regex(/^[a-f0-9]{64}$/),
 });

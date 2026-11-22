@@ -29,12 +29,10 @@ const readItemPreviewFn = (
 export const readSiteContentFn = ({
 	pack,
 	packUrl,
-	packHash,
 	bindings,
 }: {
 	readonly pack: z.infer<typeof GamePackSchema>;
 	readonly packUrl: string;
-	readonly packHash: string;
 	readonly bindings: typeof site;
 }) => {
 	const binding = bindings.production;
@@ -44,7 +42,6 @@ export const readSiteContentFn = ({
 	return {
 		projectId: pack.projectId,
 		packUrl,
-		packHash,
 		images: Object.fromEntries(
 			Object.entries(bindings.images).map(([role, uid]) => [
 				role,

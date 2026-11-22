@@ -22,7 +22,6 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 		Effect.gen(function* () {
 			const pack = yield* readGamePackFx({
 				url: siteContent.packUrl,
-				expectedHash: siteContent.packHash,
 				expectedProjectId: siteContent.projectId,
 			});
 			const resourcesByUid = new Map(

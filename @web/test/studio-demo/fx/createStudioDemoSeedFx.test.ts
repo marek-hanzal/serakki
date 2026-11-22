@@ -14,7 +14,6 @@ vi.mock("~web/game-pack/fx/readGamePackFx", () => ({
 vi.mock("~web/site-home/constant/siteContent", () => ({
 	siteContent: {
 		packUrl: "https://example.test/demo/pack.json",
-		packHash: "a".repeat(64),
 		projectId: "studio-test",
 	},
 }));

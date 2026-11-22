@@ -34,7 +34,6 @@ const siteContent = SiteContentSchema.parse(
 	readSiteContentFn({
 		pack,
 		packUrl,
-		packHash,
 		bindings: site,
 	}),
 );
@@ -49,11 +48,19 @@ export default defineConfig(({ command }) => {
 	const output = isDev ? fileURLToPath(new URL("./.out/dev", import.meta.url)) : buildOutput;
 	const clientOutput = `${output}/client`;
 	const publicAssets = [
-		{ dir: generatedPublicRoot },
-		{ dir: fileURLToPath(packRoot), baseURL: packBasePath },
+		{
+			dir: generatedPublicRoot,
+		},
+		{
+			dir: fileURLToPath(packRoot),
+			baseURL: packBasePath,
+		},
 	];
 	if (isDev) {
-		publicAssets.unshift({ dir: `${buildClientOutput}/pagefind`, baseURL: "/pagefind" });
+		publicAssets.unshift({
+			dir: `${buildClientOutput}/pagefind`,
+			baseURL: "/pagefind",
+		});
 	}
 
 	return {

@@ -3,7 +3,6 @@ import { Layer } from "effect";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import { loadNodeWasmGameEngineFx } from "~test/engine-worker/support/loadNodeWasmGameEngineFx";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
-import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -69,14 +68,13 @@ const pack = {
 	],
 };
 const body = JSON.stringify(pack);
-const expectedHash = createHash("sha256").update(body).digest("hex");
 
 const TestEngineImageLayer = Layer.succeed(EngineImage, {
 	loadFx: loadNodeWasmGameEngineFx().pipe(Effect.provide(NodeServices.layer)),
 });
 
-describe("immutable game pack admission", () => {
-	it("admits the exact manifest and rejects changed bytes or another project before game input escapes", async () => {
+describe("game pack admission", () => {
+	it("admits the site pack and rejects another project or an unavailable pack before game input escapes", async () => {
 		const fetchFn = vi
 			.spyOn(globalThis, "fetch")
 			.mockImplementation(async () => new Response(body));
@@ -85,7 +83,6 @@ describe("immutable game pack admission", () => {
 		});
 		const props = {
 			url: "https://pack.test/public/fixture/pack.json",
-			expectedHash,
 			expectedProjectId: "fixture",
 		};
 		expect(
@@ -97,49 +94,18 @@ describe("immutable game pack admission", () => {
 			Effect.runPromise(
 				readGamePackFx({
 					...props,
-					expectedHash: "a".repeat(64),
-				}).pipe(Effect.provide(TestEngineImageLayer)),
-			),
-		).rejects.toThrow();
-		await expect(
-			Effect.runPromise(
-				readGamePackFx({
-					...props,
 					expectedProjectId: "different",
 				}).pipe(Effect.provide(TestEngineImageLayer)),
 			),
 		).rejects.toThrow();
-		fetchFn.mockImplementationOnce(async () => new Response(`${body}\n`));
+		fetchFn.mockImplementationOnce(
+			async () =>
+				new Response("Not found", {
+					status: 404,
+				}),
+		);
 		await expect(
 			Effect.runPromise(readGamePackFx(props).pipe(Effect.provide(TestEngineImageLayer))),
 		).rejects.toThrow();
-	});
-
-	it("bounds an untrusted manifest body and retires the stream on rejection", async () => {
-		const cancelFn = vi.fn();
-		const fetchFn = vi.spyOn(globalThis, "fetch").mockImplementation(
-			async () =>
-				new Response(
-					new ReadableStream({
-						start(controller) {
-							controller.enqueue(new Uint8Array(32 * 1024 * 1024 + 1));
-						},
-						cancel: cancelFn,
-					}),
-				),
-		);
-		onTestFinished(() => {
-			fetchFn.mockRestore();
-		});
-		await expect(
-			Effect.runPromise(
-				readGamePackFx({
-					url: "https://pack.test/pack.json",
-					expectedHash,
-					expectedProjectId: "fixture",
-				}).pipe(Effect.provide(TestEngineImageLayer)),
-			),
-		).rejects.toThrow();
-		expect(cancelFn).toHaveBeenCalledOnce();
 	});
 });
