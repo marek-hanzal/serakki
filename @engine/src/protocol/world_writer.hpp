@@ -1,8 +1,8 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
+#include "record/schema/record.hpp"
 #include "slot/schema/slot.hpp"
-#include "world/command_records.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
@@ -16,6 +16,7 @@ struct AtmosphereTransitionState;
 }
 
 namespace neon {
+class CommandRecords;
 class Skb3Writer;
 class World;
 
@@ -34,6 +35,6 @@ void write_atmosphere_transition(
     Skb3Writer &w, const serakki::atmosphere::state::AtmosphereTransitionState &transition
 );
 void write_world_state(Skb3Writer &w, const World &world, bool include_hold = true);
-void write_event(Skb3Writer &w, const Record &record, const CommandRecords &records);
+void write_event(Skb3Writer &w, const serakki::record::Record &record, const CommandRecords &records);
 
 } // namespace neon

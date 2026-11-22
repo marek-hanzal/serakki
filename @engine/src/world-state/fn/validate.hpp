@@ -2,7 +2,6 @@
 
 namespace neon {
 class Config;
-class World;
 }
 
 namespace serakki::world::state {
@@ -14,11 +13,5 @@ struct WorldState;
  * before the state is used to restore a World.
  */
 void validate(const WorldState &state, const neon::Config &config);
-
-/*
- * Captures live gameplay state, including interaction holds, and applies
- * the shared state validation against the World's Config.
- */
-void validate(const neon::World &world);
 
 }

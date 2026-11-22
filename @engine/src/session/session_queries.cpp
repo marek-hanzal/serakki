@@ -1,4 +1,4 @@
-// long-file: 326 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
+// long-file: 328 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
 #include "session/session.hpp"
 #include "checkpoint/fn/read_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
@@ -16,7 +16,9 @@
 #include "protocol/world_writer.hpp"
 #include "session/presentation.hpp"
 #include "world-index/fn/validate.hpp"
+#include "world-state/fn/capture.hpp"
 #include "world-state/fn/validate.hpp"
+#include "world-state/schema/world_state.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -311,7 +313,7 @@ void Session::handle_control(std::string_view bytes, Skb3Writer &w) try {
 void Session::inspect(Skb3Writer &writer) const {
     std::optional<Failure> failure;
     try {
-        serakki::world::state::validate(world_);
+        serakki::world::state::validate(serakki::world::state::capture(world_), world_.config());
         serakki::world::index::validate(world_);
     } catch (const Failure &error) {
         failure = error;

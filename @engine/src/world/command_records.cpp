@@ -2,9 +2,6 @@
 
 #include "item-state/schema/item_state.hpp"
 #include "world/world_types.hpp"
-#include "item-record/schema/remove_record.hpp"
-#include "job-record/schema/job_record.hpp"
-#include "space-record/schema/navigation_record.hpp"
 
 #include <cstdint>
 #include <optional>

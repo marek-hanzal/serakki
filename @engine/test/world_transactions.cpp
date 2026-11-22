@@ -1,4 +1,4 @@
-// long-file: 405 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 407 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -16,7 +16,9 @@
 #include "production/production.hpp"
 #include "simulation/simulation.hpp"
 #include "world-index/fn/validate.hpp"
+#include "world-state/fn/capture.hpp"
 #include "world-state/fn/validate.hpp"
+#include "world-state/schema/world_state.hpp"
 #include "world/command_records.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world.hpp"
@@ -40,7 +42,7 @@ using serakki::random::RandomService;
 void test_world_interval_credit_rollback();
 
 static void inspect(const World &world) {
-    serakki::world::state::validate(world);
+    serakki::world::state::validate(serakki::world::state::capture(world), world.config());
     serakki::world::index::validate(world);
 }
 

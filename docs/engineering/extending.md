@@ -57,7 +57,7 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 
 Trace [`ResetRecord`](../../@engine/src/space-record/schema/reset_record.hpp) → `EventTag::space_reset` → `space:reset`. See the [binary boundary map](../domains/engine-worker.md#changing-this-island).
 
-1. Define the struct in `@engine/src/<domain>-record/schema/` and add it to `Record` in `@engine/src/world/command_records.hpp`.
+1. Define the struct in `@engine/src/<domain>-record/schema/` and add it to [`Record`](../../@engine/src/record/schema/record.hpp).
 2. Record the applied operation at its writer, such as `@engine/src/outcome/executor.cpp` for an Outcome.
 3. Select records for publication in `Session::project_records` in `@engine/src/session/session.cpp`.
 4. Document the event in `docs/skb3.md`, assign the event tag in `@engine/src/protocol/skb3.hpp`, and encode it in `@engine/src/protocol/world_writer.cpp`.

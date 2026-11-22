@@ -1,4 +1,4 @@
-#include "world-state/fn/validate.hpp"
+#include "world-state/fn/capture.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -26,7 +26,7 @@ using serakki::atmosphere::state::AtmosphereTransitionState;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
-void validate(const neon::World &world) {
+WorldState capture(const neon::World &world) {
     WorldState world_state{};
     world_state.time = world.time();
     world_state.cheats_ever_enabled = world.cheats_ever_enabled();
@@ -62,7 +62,7 @@ void validate(const neon::World &world) {
             world_state.atmospheres->push_back({space.id, config.atmosphere(space.atmo.target_idx).uid, transition});
         }
     }
-    validate(world_state, config);
+    return world_state;
 }
 
 }

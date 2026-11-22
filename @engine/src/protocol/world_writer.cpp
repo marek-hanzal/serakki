@@ -1,4 +1,4 @@
-// long-file: 284 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
+// long-file: 285 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
 #include "protocol/world_writer.hpp"
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -12,6 +12,7 @@
 #include "kernel/types.hpp"
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_writer.hpp"
+#include "world/command_records.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -175,7 +176,7 @@ void write_world_state(Skb3Writer &w, const World &world, bool include_hold) {
     }
 }
 
-void write_event(Skb3Writer &w, const Record &record, const CommandRecords &records) {
+void write_event(Skb3Writer &w, const serakki::record::Record &record, const CommandRecords &records) {
     std::visit(
         [&](const auto &e) {
             using T = std::decay_t<decltype(e)>;
