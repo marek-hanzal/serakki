@@ -118,7 +118,7 @@ describe("native diagnostic privacy", () => {
 			}
 			await Effect.runPromise(
 				writeFatalApplicationLogFx({
-					directoryPath: directory,
+					openLogFx: createDiagnosticLogFx(directory, pathRoots),
 					pathRoots,
 					error,
 				}),
@@ -196,15 +196,18 @@ describe("native diagnostic privacy", () => {
 						height: 1080,
 						scaleFactor: 1,
 					},
-					saves: {
-						snapshotFx: () =>
-							Effect.succeed([
-								{
-									slot: "current",
-									savedAt: 1,
-									bytes: saveBytes,
-								},
-							]),
+					lastGame: {
+						readFx: log.readLastGameFx,
+						saves: {
+							snapshotFx: () =>
+								Effect.succeed([
+									{
+										slot: "current",
+										savedAt: 1,
+										bytes: saveBytes,
+									},
+								]),
+						},
 					},
 					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The headless dialog only receives an opaque parent identity.
 					window: {} as BrowserWindow,

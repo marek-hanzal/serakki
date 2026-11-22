@@ -50,7 +50,16 @@ const electronHarness = vi.hoisted(() => {
 				getPreferredSystemLanguages: () => preferredSystemLanguages.value,
 				getPath: () => userDataPath.value,
 				once: (event: string, listener: () => void) => {
-					appListeners.set(event, listener);
+					const previous = appListeners.get(event);
+					appListeners.set(
+						event,
+						previous === undefined
+							? listener
+							: () => {
+									previous();
+									listener();
+								},
+					);
 				},
 			},
 			BrowserWindow: {

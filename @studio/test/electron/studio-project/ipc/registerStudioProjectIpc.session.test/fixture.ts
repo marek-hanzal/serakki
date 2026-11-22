@@ -8,7 +8,7 @@ import { Effect } from "effect";
 import { vi } from "vitest";
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
-import { createDiagnosticLogFx } from "~studio-electron/main/diagnostics/createDiagnosticLogFx";
+import { createStudioDiagnosticLogFx } from "~studio-electron/main/diagnostics/createStudioDiagnosticLogFx";
 import { registerStudioProjectIpcFx } from "~studio-electron/main/studio-project/ipc/registerStudioProjectIpcFx";
 import { registerBackendClientIpcFx } from "~electron/main/registerBackendClientIpcFx";
 import { createTrustedRendererFx } from "~electron/main/security/createTrustedRendererFx";
@@ -34,7 +34,7 @@ export const createNativeProjectSessionFn = async ({
 		mkdir(selectedRoot),
 		mkdir(source),
 	]);
-	const diagnostics = Effect.runSync(createDiagnosticLogFx(join(root, "diagnostics")));
+	const diagnostics = Effect.runSync(createStudioDiagnosticLogFx(join(root, "diagnostics")));
 	const trustedRenderer = await Effect.runPromise(
 		createTrustedRendererFx({
 			rendererUrl: "http://127.0.0.1:32310/",

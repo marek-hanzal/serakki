@@ -2,8 +2,7 @@ import { join } from "node:path";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
 import { toNodeHandler } from "srvx/node";
-import type { ServerRequest } from "srvx";
-import { readGameLocalBackendFx } from "~/server/fx/readGameLocalBackendFx";
+import type { ServerRequest, ServerRequestContext } from "srvx";
 import { createServer, type RequestListener } from "node:http";
 import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
@@ -12,7 +11,6 @@ import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { ElectronMainError } from "./ElectronMainError";
 
-const defaultPort = 32311;
 const uiCookieName = "serakki_local_ui";
 
 export interface LocalStartServer {
@@ -24,7 +22,15 @@ export interface LocalStartServer {
 export namespace startLocalStartServerFx {
 	export interface Props {
 		readonly argv: readonly string[];
+		/** The application's own listener port when `--port` is absent. */
+		readonly defaultPort: number;
 		readonly root: string;
+		/** Reads the backend the application's router-register types as the request context. */
+		readonly readLocalBackendFx: Effect.Effect<
+			NonNullable<ServerRequestContext["serverHost"]>["local"]
+		>;
+		/** Paths served without the launch cookie and from any origin; each such route owns its own admission. */
+		readonly isPublicPathFn?: (pathname: string) => boolean;
 		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 	}
 }
@@ -32,7 +38,10 @@ export namespace startLocalStartServerFx {
 /** The packaged standard Fetch entry shares Electron main's Node runtime and HTTP lifecycle. */
 export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(function* ({
 	argv,
+	defaultPort,
 	root,
+	readLocalBackendFx,
+	isPublicPathFn,
 	pathRoots,
 }: startLocalStartServerFx.Props) {
 	const portFlag = argv.indexOf("--port");
@@ -71,7 +80,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				request.context = {
 					...request.context,
 					serverHost: {
-						local: Effect.runSync(readGameLocalBackendFx),
+						local: Effect.runSync(readLocalBackendFx),
 					},
 				};
 				const response: unknown = await moduleFetchFn(request);
@@ -83,20 +92,26 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 			// biome-ignore lint/nursery/noUnsafeTypeAssertion: concrete Node HTTP1 adapter boundary, never an HTTP2 listener
 			const middleware = nodeHandlerFn as RequestListener;
 			const server = createServer((request, response) => {
-				if (!URL.canParse(request.url ?? "/", origin)) {
+				const url = URL.parse(request.url ?? "/", origin);
+				if (url === null) {
 					response.writeHead(400).end();
 					return;
 				}
 
+				const publicPath = isPublicPathFn?.(url.pathname) === true;
 				const localUi = request.headers.cookie
 					?.split(";")
 					.some((cookie) => cookie.trim() === `${uiCookieName}=${uiToken}`);
 
-				if (request.headers.origin !== undefined && request.headers.origin !== origin) {
+				if (
+					!publicPath &&
+					request.headers.origin !== undefined &&
+					request.headers.origin !== origin
+				) {
 					response.writeHead(404).end();
 					return;
 				}
-				if (!localUi) {
+				if (!publicPath && !localUi) {
 					response.writeHead(404).end();
 					return;
 				}

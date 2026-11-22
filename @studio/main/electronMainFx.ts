@@ -1,4 +1,4 @@
-// long-file: 504 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
+// long-file: 508 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
 import { installProcessDiagnosticsFx } from "~electron/main/diagnostics/installProcessDiagnosticsFx";
 import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { registerWindowReplacementFx } from "~electron/main/window/registerWindowReplacementFx";
@@ -21,14 +21,15 @@ import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectR
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import { createMainWindowFx } from "~electron/main/createMainWindowFx";
-import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
+import { createStudioDiagnosticLogFx } from "./diagnostics/createStudioDiagnosticLogFx";
 import { readDiagnosticPathRootsFx } from "~electron/main/diagnostics/readDiagnosticPathRootsFx";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import { openStudioLaunchFx } from "./openStudioLaunchFx";
-import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
+import { readStudioLaunchFx } from "./readStudioLaunchFx";
 import { registerBackendClientIpcFx } from "~electron/main/registerBackendClientIpcFx";
 import { registerGameEngineIpcFx } from "~electron/main/registerGameEngineIpcFx";
-import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
+import { registerDesktopApplicationIpcFx } from "~electron/main/registerDesktopApplicationIpcFx";
+import { registerClipboardIpcFx } from "./registerClipboardIpcFx";
 import { createTrustedRendererFx } from "~electron/main/security/createTrustedRendererFx";
 import { importStudioResourceFilesFx } from "./studio-project/importStudioResourceFilesFx";
 import { registerStudioProjectIpcFx } from "./studio-project/ipc/registerStudioProjectIpcFx";
@@ -41,13 +42,13 @@ import { replaceStudioCliArtworkFx } from "~studio/resource-authoring/fx/replace
 import { admitApplicationInstanceFx } from "~electron/main/admitApplicationInstanceFx";
 import { registerMemoryWatchdogFx } from "~electron/main/registerMemoryWatchdogFx";
 import { registerPersistenceQuitFx } from "~electron/main/registerPersistenceQuitFx";
-import { startLocalStartServerFx } from "./startLocalStartServerFx";
+import { startStudioLocalServerFx } from "./startStudioLocalServerFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	backendScope: Scope.Closeable,
 	userDataPaths: StudioUserDataPaths,
 	onDataPathsFn: (paths: StudioUserDataPaths) => void,
-	launchArguments: readApplicationLaunchFx.Output = {},
+	launchArguments: readStudioLaunchFx.Output = {},
 ) {
 	const developerMode = process.argv.includes("--dev");
 	const parallelPreview = process.argv.includes("--serakki-parallel-preview");
@@ -90,7 +91,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	yield* Effect.sync(() => onDataPathsFn(userDataPaths));
 
 	const pathRoots = yield* readDiagnosticPathRootsFx(userDataPaths.root);
-	const diagnostics = yield* createDiagnosticLogFx(userDataPaths.diagnostics, pathRoots).pipe(
+	const diagnostics = yield* createStudioDiagnosticLogFx(
+		userDataPaths.diagnostics,
+		pathRoots,
+	).pipe(
 		Effect.catch((cause) =>
 			Effect.sync(() => {
 				console.error(
@@ -209,7 +213,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			window.webContents.focus();
 		},
 	});
-	const localServer = yield* startLocalStartServerFx({
+	const localServer = yield* startStudioLocalServerFx({
 		argv: process.argv,
 		root: app.isPackaged
 			? join(process.resourcesPath, "start")
@@ -379,7 +383,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		nativeTheme.themeSource = "dark";
 	});
 
-	const resolveStudioUrlFx = (studio: readApplicationLaunchFx.Studio) =>
+	const resolveStudioUrlFx = (studio: readStudioLaunchFx.Studio) =>
 		studioProjectServiceOwnership.type === "ready"
 			? openStudioLaunchFx(
 					studioProjectServiceOwnership.repository,
@@ -400,15 +404,15 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		releaseClientFn,
 	});
 	yield* registerGameEngineIpcFx(trustedRenderer).pipe(Scope.provide(backendScope));
-	yield* registerSerakkiElectronIpcFx({
+	yield* registerDesktopApplicationIpcFx({
 		developerMode,
-
 		captureClientFn: nativeClients.captureFn,
 		trustedRenderer,
 		windowModeControllerOwnership,
 		diagnostics,
-		userDataPaths,
+		userDataRoot: userDataPaths.root,
 	});
+	yield* registerClipboardIpcFx(trustedRenderer);
 	yield* registerStudioProjectIpcFx({
 		captureClientFn: nativeClients.captureFn,
 		diagnostics,
@@ -433,7 +437,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		void ElectronMainRuntime.runPromise(
 			launchGate.withPermits(1)(
 				Effect.gen(function* () {
-					const next = yield* readApplicationLaunchFx(argv, directory);
+					const next = yield* readStudioLaunchFx(argv, directory);
 					yield* writeApplicationSafelyFx({
 						level: "info",
 						message: "Studio launch requested",

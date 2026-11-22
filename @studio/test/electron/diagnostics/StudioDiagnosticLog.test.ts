@@ -18,7 +18,7 @@ vi.mock("electron", () => ({
 	},
 }));
 
-import { createDiagnosticLogFx } from "~studio-electron/main/diagnostics/createDiagnosticLogFx";
+import { createStudioDiagnosticLogFx } from "~studio-electron/main/diagnostics/createStudioDiagnosticLogFx";
 
 const temporaryDirectories: string[] = [];
 
@@ -37,7 +37,7 @@ describe("Studio diagnostic log", () => {
 		const directory = mkdtempSync(join(tmpdir(), "serakki-mcp-diagnostics-"));
 		temporaryDirectories.push(directory);
 		const diagnostics = Effect.runSync(
-			createDiagnosticLogFx(directory, [
+			createStudioDiagnosticLogFx(directory, [
 				{
 					path: "/Users/Synthetic Author/Project",
 					placeholder: "<data-root>",

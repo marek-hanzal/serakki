@@ -1,14 +1,14 @@
 import { Effect } from "effect";
 import { encodeRouteIdFn } from "~/routing/fn/encodeRouteIdFn";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
-import type { readApplicationLaunchFx } from "./readApplicationLaunchFx";
+import type { readStudioLaunchFx } from "./readStudioLaunchFx";
 
 /** Resolve and validate one launch against the accepted project, without editing authored Start. */
 export const openStudioLaunchFx = Effect.fn("openStudioLaunchFx")(
 	(
 		repository: Pick<OwnedStudioProjectRepository, "openProjectFx">,
 		origin: string,
-		studio: readApplicationLaunchFx.Studio,
+		studio: readStudioLaunchFx.Studio,
 	) =>
 		Effect.gen(function* () {
 			const project = yield* repository.openProjectFx({

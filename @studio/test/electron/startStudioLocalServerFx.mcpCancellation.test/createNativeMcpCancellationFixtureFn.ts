@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect } from "effect";
 
-import { startLocalStartServerFx } from "~studio-electron/main/startLocalStartServerFx";
+import { startStudioLocalServerFx } from "~studio-electron/main/startStudioLocalServerFx";
 import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { handleMcpRequestFn } from "~studio/authoring-mcp/handler/handleMcpRequestFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
@@ -56,7 +56,7 @@ export const createNativeMcpCancellationFixtureFn = async (
 		'export default { fetch: (request) => globalThis[Symbol.for("serakki.test.native-mcp-cancellation-fetch")](request) };',
 	);
 	const listener = await Effect.runPromise(
-		startLocalStartServerFx({
+		startStudioLocalServerFx({
 			root,
 			argv: [
 				"--port",

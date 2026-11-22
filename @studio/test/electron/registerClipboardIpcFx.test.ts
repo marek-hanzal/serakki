@@ -3,9 +3,7 @@ import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
-import { registerSerakkiElectronIpcFx } from "~studio-electron/main/registerSerakkiElectronIpcFx";
-import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
-import { createStudioUserDataPathsFn } from "~studio/data/fn/createStudioUserDataPathsFn";
+import { registerClipboardIpcFx } from "~studio-electron/main/registerClipboardIpcFx";
 
 const electron = vi.hoisted(() => {
 	const handlers = new Map<string, (event: IpcMainInvokeEvent, value: unknown) => unknown>();
@@ -20,13 +18,9 @@ const electron = vi.hoisted(() => {
 					willQuit = listenerFn;
 				},
 			},
-			BrowserWindow: {
-				getAllWindows: () => [],
-			},
 			clipboard: {
 				writeText: writeClipboardText,
 			},
-			dialog: {},
 			ipcMain: {
 				handle: (
 					channel: string,
@@ -34,12 +28,6 @@ const electron = vi.hoisted(() => {
 				) => handlers.set(channel, listenerFn),
 				removeHandler: (channel: string) => handlers.delete(channel),
 			},
-			powerMonitor: {
-				on: vi.fn(),
-				removeListener: vi.fn(),
-			},
-			screen: {},
-			shell: {},
 		},
 		resetFn: () => {
 			willQuit?.();
@@ -57,38 +45,20 @@ it("authorizes Studio clipboard writes, waits for settlement and propagates reje
 	// biome-ignore lint/nursery/noUnsafeTypeAssertion: The synthetic trust guard uses event identity; it does not inspect native Electron fields.
 	const trustedEvent = {} as IpcMainInvokeEvent;
 	await Effect.runPromise(
-		Effect.gen(function* () {
-			yield* registerSerakkiElectronIpcFx({
-				developerMode: false,
-				captureClientFn: () => ({
-					withActiveFx: (operation) => operation,
-				}),
-				trustedRenderer: {
-					rendererUrl: "http://127.0.0.1:32310/",
-					isTrustedUrlFn: () => true,
-					isTrustedIpcSenderFn: (event) => event === trustedEvent,
-					assertTrustedIpcSenderFx: (event) =>
-						event === trustedEvent
-							? Effect.void
-							: Effect.fail(
-									new ElectronMainError({
-										operation: "authorize Studio test renderer",
-										cause: "untrusted",
-									}),
-								),
-					registerWindowFx: () => Effect.void,
-				},
-				windowModeControllerOwnership: yield* createWindowModeControllerOwnershipFx(),
-				diagnostics: {
-					writeFx: () => Effect.void,
-					writeApplicationFx: () => Effect.void,
-					writeMcpFx: () => Effect.void,
-					snapshotFx: Effect.succeed([]),
-					openDirectoryFx: Effect.void,
-					closeFx: Effect.void,
-				},
-				userDataPaths: createStudioUserDataPathsFn("/unused-studio-test-data"),
-			});
+		registerClipboardIpcFx({
+			rendererUrl: "http://127.0.0.1:32310/",
+			isTrustedUrlFn: () => true,
+			isTrustedIpcSenderFn: (event) => event === trustedEvent,
+			assertTrustedIpcSenderFx: (event) =>
+				event === trustedEvent
+					? Effect.void
+					: Effect.fail(
+							new ElectronMainError({
+								operation: "authorize Studio test renderer",
+								cause: "untrusted",
+							}),
+						),
+			registerWindowFx: () => Effect.void,
 		}),
 	);
 	const invokeFn = electron.handlers.get(SerakkiElectronApi.channels.clipboardWriteText);

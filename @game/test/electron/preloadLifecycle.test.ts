@@ -83,6 +83,26 @@ describe("Electron preload lifecycle", () => {
 		expect(await api.lifecycle.waitUntilVisibleFn()).toBe(visibleAtMs);
 	});
 
+	it("raises system-pause listeners only for a native simulation pause", async () => {
+		const api = await loadPreload();
+		const systemPauseFn = vi.fn();
+		api.lifecycle.onSystemPauseFn(systemPauseFn);
+		const handler = electron.handlers.get(
+			SerakkiElectronContract.channels.simulationPauseChanged,
+		);
+		if (handler === undefined)
+			throw new Error("Expected simulation-pause listener registration.");
+		handler(undefined, {
+			revision: 1,
+			paused: true,
+		});
+		handler(undefined, {
+			revision: 2,
+			paused: false,
+		});
+		expect(systemPauseFn).toHaveBeenCalledOnce();
+	});
+
 	it("shares one pending native close request", async () => {
 		const api = await loadPreload();
 		const first = api.lifecycle.requestCloseFn();

@@ -1,4 +1,4 @@
-// long-file: 308 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
+// long-file: 320 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
 import { installProcessDiagnosticsFx } from "./diagnostics/installProcessDiagnosticsFx";
 import { registerWindowReplacementFx } from "./window/registerWindowReplacementFx";
 import { SerakkiWindowTitle } from "~/edition/constant/SerakkiWindowTitle";
@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
 import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
+import { readGameLocalBackendFx } from "~/server/fx/readGameLocalBackendFx";
 import type { GameLocalBackend } from "~/server/service/GameLocalBackend";
 import { GameLocalBackendBrand } from "~/server/constant/GameLocalBackendBrand";
 import { SerakkiBuild } from "~/edition/constant/SerakkiBuild";
@@ -33,6 +34,7 @@ import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
 import { registerGameEngineIpcFx } from "./registerGameEngineIpcFx";
 import { registerMemoryWatchdogFx } from "./registerMemoryWatchdogFx";
 import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
+import { registerDesktopApplicationIpcFx } from "./registerDesktopApplicationIpcFx";
 import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
 import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
@@ -217,9 +219,11 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const clients = yield* createBackendClientsFx();
 	const localServer = yield* startLocalStartServerFx({
 		argv: process.argv,
+		defaultPort: 32311,
 		root: app.isPackaged
 			? join(process.resourcesPath, "start")
 			: resolve(app.getAppPath(), ".out/desktop/start"),
+		readLocalBackendFx: readGameLocalBackendFx,
 		pathRoots,
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
@@ -270,15 +274,23 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		releaseClientFn,
 	});
 	yield* registerGameEngineIpcFx(trustedRenderer).pipe(Scope.provide(backendScope));
-	yield* registerSerakkiElectronIpcFx({
+	yield* registerDesktopApplicationIpcFx({
 		developerMode,
-		platformOverlay: platform.overlay,
 		captureClientFn: nativeClients.captureFn,
 		trustedRenderer,
 		windowModeControllerOwnership,
 		diagnostics,
+		lastGame: {
+			readFx: diagnostics.readLastGameFx,
+			saves,
+		},
+		userDataRoot: userDataPaths.root,
+	});
+	yield* registerSerakkiElectronIpcFx({
+		platformOverlay: platform.overlay,
+		captureClientFn: nativeClients.captureFn,
+		trustedRenderer,
 		userDataPaths,
-		saves,
 	});
 	const createWindowFx = preferences.readFx.pipe(
 		Effect.flatMap(({ windowMode }) =>

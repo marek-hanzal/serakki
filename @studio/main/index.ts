@@ -2,19 +2,18 @@ import { app, dialog } from "electron";
 import { join } from "node:path";
 import { userInfo } from "node:os";
 import { mkdirSync } from "node:fs";
-import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
+import { readStudioLaunchFx } from "./readStudioLaunchFx";
 import { electronMainFx } from "./electronMainFx";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import { Effect, Exit, Scope } from "effect";
-import { writeFatalApplicationLogFx } from "./diagnostics/writeFatalApplicationLogFx";
+import { writeFatalApplicationLogFx } from "~electron/main/diagnostics/writeFatalApplicationLogFx";
+import { createStudioDiagnosticLogFx } from "./diagnostics/createStudioDiagnosticLogFx";
 import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
 import { createStudioUserDataPathsFn } from "~studio/data/fn/createStudioUserDataPathsFn";
 import { readDiagnosticPathRootsFx } from "~electron/main/diagnostics/readDiagnosticPathRootsFx";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 
-const launchArguments = Effect.runSync(
-	readApplicationLaunchFx(process.argv.slice(1), process.cwd()),
-);
+const launchArguments = Effect.runSync(readStudioLaunchFx(process.argv.slice(1), process.cwd()));
 const selectedDataPaths = createStudioUserDataPathsFn(
 	launchArguments.data ?? join(userInfo().homedir, ".serakki-studio"),
 );
@@ -64,7 +63,7 @@ void ElectronMainRuntime.runPromise(
 		);
 		await ElectronMainRuntime.runPromise(
 			writeFatalApplicationLogFx({
-				directoryPath: userDataPaths.diagnostics,
+				openLogFx: createStudioDiagnosticLogFx(userDataPaths.diagnostics, pathRoots),
 				error,
 				pathRoots,
 			}),

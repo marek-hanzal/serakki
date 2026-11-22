@@ -1,4 +1,4 @@
-// long-file: 360 lines; exportDiagnosticsBundleFx scenarios sharing one mocked dialog, fflate and fs boundary: interruption and cleanup settlement, bundle contents, and the no-play and cancel paths.
+// long-file: 370 lines; exportDiagnosticsBundleFx scenarios sharing one mocked dialog, fflate and fs boundary: interruption and cleanup settlement, bundle contents, and the no-play and cancel paths.
 import { Clock, Effect, Fiber } from "effect";
 import { unzipSync, zip, type FlateCallback } from "fflate";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -46,7 +46,6 @@ const emptyExportProps = {
 		withActiveFx: (operation) => operation,
 	},
 	diagnostics: {
-		readLastGameFx: Effect.succeed(null),
 		snapshotFx: Effect.succeed([]),
 	},
 	display: {
@@ -54,8 +53,11 @@ const emptyExportProps = {
 		height: 1,
 		scaleFactor: 1,
 	},
-	saves: {
-		snapshotFx: () => Effect.succeed([]),
+	lastGame: {
+		readFx: Effect.succeed(null),
+		saves: {
+			snapshotFx: () => Effect.succeed([]),
+		},
 	},
 	// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity.
 	window: {} as BrowserWindow,
@@ -155,7 +157,6 @@ describe("exportDiagnosticsBundleFx", () => {
 					withActiveFx: (operation) => operation,
 				},
 				diagnostics: {
-					readLastGameFx: Effect.succeed(null),
 					snapshotFx: Effect.succeed([]),
 				},
 				display: {
@@ -163,8 +164,11 @@ describe("exportDiagnosticsBundleFx", () => {
 					height: 1,
 					scaleFactor: 1,
 				},
-				saves: {
-					snapshotFx: () => Effect.succeed([]),
+				lastGame: {
+					readFx: Effect.succeed(null),
+					saves: {
+						snapshotFx: () => Effect.succeed([]),
+					},
 				},
 				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity.
 				window: {} as BrowserWindow,
@@ -212,19 +216,13 @@ describe("exportDiagnosticsBundleFx", () => {
 			snapshotFx: snapshotSave,
 		} satisfies FilesystemGameSaveFiles;
 		const diagnostics = {
-			readLastGameFx: Effect.succeed({
-				packageId: "played-game",
-				contentHash: "a".repeat(64),
-				version: "1.0.0",
-				serakki: "0.5.1",
-			}),
 			snapshotFx: Effect.succeed([
 				{
 					name: "support.md",
 					bytes: new TextEncoder().encode("support-ready log"),
 				},
 			]),
-		} satisfies Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">;
+		} satisfies Pick<DiagnosticLog, "snapshotFx">;
 
 		const clock = Effect.runSync(Clock.Clock);
 		const exportedAtMs = 1_000;
@@ -240,7 +238,15 @@ describe("exportDiagnosticsBundleFx", () => {
 						height: 1080,
 						scaleFactor: 2,
 					},
-					saves,
+					lastGame: {
+						readFx: Effect.succeed({
+							packageId: "played-game",
+							contentHash: "a".repeat(64),
+							version: "1.0.0",
+							serakki: "0.5.1",
+						}),
+						saves,
+					},
 					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
 					window: {} as BrowserWindow,
 				}).pipe(
@@ -306,17 +312,19 @@ describe("exportDiagnosticsBundleFx", () => {
 					withActiveFx: (operation) => operation,
 				},
 				diagnostics: {
-					readLastGameFx: Effect.succeed(null),
 					snapshotFx: Effect.succeed([]),
-				} satisfies Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">,
+				},
 				display: {
 					width: 1,
 					height: 1,
 					scaleFactor: 1,
 				},
-				saves: {
-					snapshotFx: snapshotSave,
-				} satisfies Pick<FilesystemGameSaveFiles, "snapshotFx">,
+				lastGame: {
+					readFx: Effect.succeed(null),
+					saves: {
+						snapshotFx: snapshotSave,
+					},
+				},
 				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
 				window: {} as BrowserWindow,
 			}),
@@ -338,16 +346,18 @@ describe("exportDiagnosticsBundleFx", () => {
 						withActiveFx: (operation) => operation,
 					},
 					diagnostics: {
-						readLastGameFx: Effect.suspend(readLastGameFx),
 						snapshotFx: Effect.suspend(snapshotFx),
-					} satisfies Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">,
+					},
 					display: {
 						width: 1,
 						height: 1,
 						scaleFactor: 1,
 					},
-					saves: {
-						snapshotFx,
+					lastGame: {
+						readFx: Effect.suspend(readLastGameFx),
+						saves: {
+							snapshotFx,
+						},
 					},
 					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The canceled mocked dialog never uses its parent; a real BrowserWindow is unavailable in this headless test.
 					window: {} as BrowserWindow,

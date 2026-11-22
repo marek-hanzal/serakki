@@ -2,12 +2,15 @@ import { Effect } from "effect";
 
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
-
-import { createDiagnosticLogFx } from "./createDiagnosticLogFx";
+import type { DiagnosticLog } from "~/diagnostics/service/DiagnosticLog";
 
 export namespace writeFatalApplicationLogFx {
 	export interface Props {
-		readonly directoryPath: string;
+		/** Reopens the application's own log over its diagnostics directory. */
+		readonly openLogFx: Effect.Effect<
+			Pick<DiagnosticLog, "writeApplicationFx" | "closeFx">,
+			unknown
+		>;
 		readonly error: unknown;
 		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 	}
@@ -15,9 +18,9 @@ export namespace writeFatalApplicationLogFx {
 
 /** Reopens the common root when the main Effect fails outside its owned log lifetime. */
 export const writeFatalApplicationLogFx = Effect.fn("writeFatalApplicationLogFx")(
-	({ directoryPath, error, pathRoots }: writeFatalApplicationLogFx.Props) =>
+	({ openLogFx, error, pathRoots }: writeFatalApplicationLogFx.Props) =>
 		Effect.gen(function* () {
-			const diagnostics = yield* createDiagnosticLogFx(directoryPath, pathRoots);
+			const diagnostics = yield* openLogFx;
 			yield* diagnostics
 				.writeApplicationFx({
 					level: "fatal",

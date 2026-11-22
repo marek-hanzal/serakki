@@ -6,6 +6,7 @@ import { electronMainFx } from "./electronMainFx";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import { Effect, Exit, Scope } from "effect";
 import { writeFatalApplicationLogFx } from "./diagnostics/writeFatalApplicationLogFx";
+import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
 import type { SerakkiUserDataPaths } from "~/data/type/SerakkiUserDataPaths";
 import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
@@ -59,7 +60,7 @@ void ElectronMainRuntime.runPromise(
 		);
 		await ElectronMainRuntime.runPromise(
 			writeFatalApplicationLogFx({
-				directoryPath: userDataPaths.diagnostics,
+				openLogFx: createDiagnosticLogFx(userDataPaths.diagnostics, pathRoots),
 				error,
 				pathRoots,
 			}),

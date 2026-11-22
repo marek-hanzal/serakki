@@ -8,7 +8,7 @@ export namespace readApplicationLaunchFx {
 		readonly controlPort?: number;
 	}
 }
-/** Parse the player's process options before Chromium initializes. */
+/** Parse the data-root and control-port options every desktop app shares, before Chromium initializes. */
 export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 	(argv: readonly string[], directory: string) =>
 		Effect.try((): readApplicationLaunchFx.Output => {
@@ -44,9 +44,12 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 			const { data, control: rawControl } = singles;
 			const controlPort = rawControl === undefined ? undefined : Number(rawControl);
 			if (
-				// biome-ignore lint/plugin/review-long-condition: An optional port is admitted only when present; integer and bounds checks form one CLI value validation.
+				// biome-ignore lint/plugin/review-long-condition: An optional control port must pass decimal spelling, integer and range checks together.
 				controlPort !== undefined &&
-				(!Number.isInteger(controlPort) || controlPort < 1 || controlPort > 65535)
+				(!/^\d+$/u.test(rawControl ?? "") ||
+					!Number.isInteger(controlPort) ||
+					controlPort < 1 ||
+					controlPort > 65535)
 			)
 				throw new Error("--control must be an integer between 1 and 65535.");
 			return {

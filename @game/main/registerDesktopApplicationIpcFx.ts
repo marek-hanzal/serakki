@@ -1,8 +1,6 @@
-import { Effect } from "effect";
 import {
 	app,
 	BrowserWindow,
-	clipboard,
 	ipcMain,
 	powerMonitor,
 	screen,
@@ -10,43 +8,47 @@ import {
 	type IpcMainInvokeEvent,
 	type WebContents,
 } from "electron";
-import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
-import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
+import { Effect } from "effect";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
-import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { createSystemSimulationPauseFx } from "~electron/main/createSystemSimulationPauseFx";
+import { ElectronMainRuntime } from "./ElectronMainRuntime";
+import type { TrustedRenderer } from "./security/TrustedRenderer";
+import type { NativeClientAdmission } from "./security/NativeClientAdmission";
+import type { DiagnosticLog } from "~/diagnostics/service/DiagnosticLog";
+import { WindowModeSchema } from "../contract/window/WindowModeSchema";
+import type { WindowModeControllerOwnership } from "./window/createWindowModeControllerOwnershipFx";
 import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
-import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
-import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
-import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
-import type { WindowModeControllerOwnership } from "~electron/main/window/createWindowModeControllerOwnershipFx";
+import { createSystemSimulationPauseFx } from "./createSystemSimulationPauseFx";
 
 let registered = false;
-const maxClipboardTextLength = 65_536;
 
-export namespace registerSerakkiElectronIpcFx {
+export namespace registerDesktopApplicationIpcFx {
 	export interface Props {
 		readonly developerMode: boolean;
 		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly windowModeControllerOwnership: WindowModeControllerOwnership;
-		readonly diagnostics: StudioDiagnosticLog;
-		readonly userDataPaths: StudioUserDataPaths;
+		readonly diagnostics: Pick<DiagnosticLog, "openDirectoryFx" | "snapshotFx">;
+		readonly lastGame?: exportDiagnosticsBundleFx.LastGame;
+		readonly userDataRoot: string;
 	}
 }
 
-/** Registers the narrow Serakki Electron capabilities exposed through preload. */
-export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIpcFx")(
+/**
+ * Registers the trusted-renderer capabilities every Serakki desktop application speaks on these
+ * channels: developer mode, system simulation pause, diagnostics, the data directory and window mode.
+ */
+export const registerDesktopApplicationIpcFx = Effect.fn("registerDesktopApplicationIpcFx")(
 	({
 		developerMode,
 		captureClientFn,
 		trustedRenderer,
 		windowModeControllerOwnership,
 		diagnostics,
-		userDataPaths,
-	}: registerSerakkiElectronIpcFx.Props) =>
+		lastGame,
+		userDataRoot,
+	}: registerDesktopApplicationIpcFx.Props) =>
 		Effect.gen(function* () {
-			if (registered) throw new Error("Serakki IPC is already registered.");
+			if (registered) throw new Error("Desktop application IPC is already registered.");
 			registered = true;
 			const simulationPause = yield* createSystemSimulationPauseFx(powerMonitor, (state) => {
 				for (const window of BrowserWindow.getAllWindows()) {
@@ -76,23 +78,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				ipcMain.handle(SerakkiElectronApi.channels.simulationPauseRead, (event) =>
 					runAuthorizedFn(event, Effect.sync(simulationPause.readFn)),
 				);
-				ipcMain.handle(SerakkiElectronApi.channels.clipboardWriteText, (event, candidate) =>
-					runAuthorizedFn(
-						event,
-						Effect.tryPromise({
-							try: async () => {
-								if (
-									typeof candidate !== "string" ||
-									candidate.length > maxClipboardTextLength
-								) {
-									throw new Error("Clipboard text is invalid or too large.");
-								}
-								await clipboard.writeText(candidate);
-							},
-							catch: (cause) => cause,
-						}),
-					),
-				);
 				ipcMain.handle(SerakkiElectronApi.channels.diagnosticsOpenDirectory, (event) =>
 					runAuthorizedFn(event, diagnostics.openDirectoryFx),
 				);
@@ -116,6 +101,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 									height: display.size.height,
 									scaleFactor: display.scaleFactor,
 								},
+								lastGame,
 								window,
 							});
 						}),
@@ -126,7 +112,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						event,
 						Effect.tryPromise({
 							try: async () => {
-								const error = await shell.openPath(userDataPaths.root);
+								const error = await shell.openPath(userDataRoot);
 								if (error !== "") throw new Error(error);
 							},
 							catch: (cause) => cause,
@@ -161,7 +147,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				const cleanupFn = () => {
 					for (const channel of [
 						SerakkiElectronApi.channels.developerModeRead,
-						SerakkiElectronApi.channels.clipboardWriteText,
 						SerakkiElectronApi.channels.diagnosticsOpenDirectory,
 						SerakkiElectronApi.channels.diagnosticsExport,
 						SerakkiElectronApi.channels.userDataOpenDirectory,

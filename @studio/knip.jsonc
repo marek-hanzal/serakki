@@ -6,6 +6,10 @@
 		"*.{js,cjs,mjs,ts,mts,cts}"
 	],
 	"includeEntryExports": true,
+	// Game's exportDiagnosticsBundleFx imports fflate; Studio main keeps it external and packages it.
+	"ignoreDependencies": [
+		"fflate"
+	],
 	"dependency-cruiser": true,
 	"treatConfigHintsAsErrors": true,
 	"treatTagHintsAsErrors": true

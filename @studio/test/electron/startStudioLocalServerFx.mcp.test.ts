@@ -10,7 +10,7 @@ import {
 	connectMcpClient,
 	registerMcpCleanup,
 } from "~test/authoring-mcp/http/support/createMcpHarness";
-import { createNativeMcpCancellationFixtureFn } from "./startLocalStartServerFx.mcpCancellation.test/createNativeMcpCancellationFixtureFn";
+import { createNativeMcpCancellationFixtureFn } from "./startStudioLocalServerFx.mcpCancellation.test/createNativeMcpCancellationFixtureFn";
 
 const mcpBackend = vi.hoisted(() => ({
 	fetchFn: vi.fn<(request: Request) => Response | Promise<Response>>(),

@@ -32,6 +32,8 @@ ipcRenderer.on(SerakkiElectronApi.channels.windowVisible, () => {
 
 ipcRenderer.on(SerakkiElectronApi.channels.simulationPauseChanged, (_event, state) => {
 	for (const listenerFn of Array.from(simulationPauseListeners)) listenerFn(state);
+	// A native simulation pause is also a system pause; the Steam overlay raises the other one.
+	if (state.paused) for (const listenerFn of Array.from(systemPauseListeners)) listenerFn();
 });
 
 ipcRenderer.on(SerakkiElectronApi.channels.systemPaused, () => {

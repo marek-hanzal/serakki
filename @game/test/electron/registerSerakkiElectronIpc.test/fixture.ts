@@ -8,7 +8,9 @@ import { Effect } from "effect";
 import { vi } from "vitest";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
+import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 import { readElectronHarness } from "./electron";
+import { registerDesktopApplicationIpcFx } from "~electron/main/registerDesktopApplicationIpcFx";
 import { registerSerakkiElectronIpcFx } from "~electron/main/registerSerakkiElectronIpcFx";
 import { createSerakkiUserDataPathsFn } from "~/data/fn/createSerakkiUserDataPathsFn";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
@@ -67,8 +69,6 @@ export const createRegisteredIpcHarness = async () => {
 		assertTrustedIpcSenderFx,
 		registerWindowFx: () => Effect.void,
 	};
-	const writeDiagnostic = vi.fn();
-	const writeApplicationLog = vi.fn();
 	const openDiagnosticDirectory = vi.fn();
 
 	await Effect.runPromise(
@@ -77,30 +77,35 @@ export const createRegisteredIpcHarness = async () => {
 			yield* windowModeControllerOwnership.attachControllerFx(electronHarness.browserWindow, {
 				requestModeFx: (mode) => Effect.sync(() => electronHarness.requestWindowMode(mode)),
 			});
-			return yield* registerSerakkiElectronIpcFx({
+			const captureClientFn = (): NativeClientAdmission => ({
+				withActiveFx: (operation) => operation,
+			});
+			yield* registerDesktopApplicationIpcFx({
 				developerMode: false,
+				captureClientFn,
+				trustedRenderer,
+				windowModeControllerOwnership,
+				diagnostics: {
+					snapshotFx: Effect.succeed([]),
+					openDirectoryFx: Effect.sync(openDiagnosticDirectory),
+				},
+				lastGame: {
+					readFx: Effect.succeed(null),
+					saves: yield* createFilesystemGameSaveFilesFx({
+						root: userDataPaths.game.saves,
+					}),
+				},
+				userDataRoot: userDataPaths.root,
+			});
+			return yield* registerSerakkiElectronIpcFx({
 				platformOverlay: {
 					readFx: Effect.succeed({
 						type: "absent",
 					}),
 					openFx: () => Effect.void,
 				},
-				captureClientFn: () => ({
-					withActiveFx: (operation) => operation,
-				}),
-				saves: yield* createFilesystemGameSaveFilesFx({
-					root: userDataPaths.game.saves,
-				}),
+				captureClientFn,
 				trustedRenderer,
-				windowModeControllerOwnership,
-				diagnostics: {
-					writeFx: (record) => Effect.sync(() => writeDiagnostic(record)),
-					writeApplicationFx: (record) => Effect.sync(() => writeApplicationLog(record)),
-					readLastGameFx: Effect.succeed(null),
-					snapshotFx: Effect.succeed([]),
-					openDirectoryFx: Effect.sync(openDiagnosticDirectory),
-					closeFx: Effect.void,
-				},
 				userDataPaths,
 			});
 		}).pipe(Effect.provide(NodeServices.layer)),
@@ -136,7 +141,5 @@ export const createRegisteredIpcHarness = async () => {
 		trustedEvent: createInvokeEvent("serakki://app/game/serakki"),
 		untrustedEvent: createInvokeEvent("https://example.com/"),
 		userDataPaths,
-		writeDiagnostic,
-		writeApplicationLog,
 	};
 };

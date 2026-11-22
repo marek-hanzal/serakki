@@ -26,13 +26,10 @@ describe("registerSerakkiElectronIpcFx authorization", () => {
 				harness.trustedEvent,
 			),
 		).toEqual(frozen);
-		expect(
-			browserWindow.webContents.send.mock.calls.filter(
-				([channel]) => channel === SerakkiElectronApi.channels.systemPaused,
-			),
-		).toEqual([
+		expect(browserWindow.webContents.send.mock.calls).toEqual([
 			[
-				SerakkiElectronApi.channels.systemPaused,
+				SerakkiElectronApi.channels.simulationPauseChanged,
+				frozen,
 			],
 		]);
 		expect(frozen).toEqual({
