@@ -11,6 +11,7 @@
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
 #include "protocol/skb3_writer.hpp"
+#include "skb3-counter/fn/write.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -50,7 +51,7 @@ void write_item_state(Skb3Writer &writer, const serakki::item::state::ItemState 
         writer.varint(item.counters->size());
         for (const auto &counter : *item.counters) {
             writer.varint(counter.uid);
-            writer.write_counter(counter.state);
+            serakki::skb3::counter::write(writer, counter.state);
         }
     }
     if (item.schedule) {
@@ -77,11 +78,11 @@ void write_live_item(Skb3Writer &w, const Runtime &world, Slot s, bool include_h
     w.varint(world.item_uid(s));
     w.write_loc(items.location(s));
     if (has_c) {
-        const auto cs = items.counters(s);
-        w.varint(cs.size());
-        for (const auto &c : cs) {
-            w.varint(c.uid);
-            w.write_counter(c.state);
+        const auto counters = items.counters(s);
+        w.varint(counters.size());
+        for (const auto &counter : counters) {
+            w.varint(counter.uid);
+            serakki::skb3::counter::write(w, counter.state);
         }
     }
     if (has_sc) {

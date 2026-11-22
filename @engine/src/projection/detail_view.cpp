@@ -1,4 +1,4 @@
-// long-file: 289 lines; cohesive Detail view and active Interaction view SKB3 projection.
+// long-file: 290 lines; cohesive Detail view and active Interaction view SKB3 projection.
 #include "projection/projection.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -10,6 +10,7 @@
 #include "movement/movement.hpp"
 #include "production/material_allocator.hpp"
 #include "protocol/skb3_writer.hpp"
+#include "skb3-counter/fn/write.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -203,17 +204,17 @@ void ProjectionService::write_detail(
     w.varint(live != kNoSlot ? material_for(world, live) : item.artwork.material_uid);
 
     if (live != kNoSlot) {
-        const auto cs = world.items().counters(live);
-        w.varint(cs.size());
-        for (const auto &c : cs) {
-            w.varint(c.uid);
-            w.write_counter(c.state);
+        const auto counters = world.items().counters(live);
+        w.varint(counters.size());
+        for (const auto &counter : counters) {
+            w.varint(counter.uid);
+            serakki::skb3::counter::write(w, counter.state);
         }
     } else if (ret->counters) {
         w.varint(ret->counters->size());
-        for (const auto &c : *ret->counters) {
-            w.varint(c.uid);
-            w.write_counter(c.state);
+        for (const auto &counter : *ret->counters) {
+            w.varint(counter.uid);
+            serakki::skb3::counter::write(w, counter.state);
         }
     } else {
         w.varint(0);

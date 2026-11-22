@@ -1,8 +1,6 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
-#include "counter-state/schema/counter_state.hpp"
-#include "kernel/counter.hpp"
 #include "protocol/skb3.hpp"
 
 #include <concepts>
@@ -75,13 +73,6 @@ class Skb3Writer {
         varint(location.space);
         varint(location.x);
         varint(location.y);
-    }
-
-    void write_counter(serakki::counter::state::CounterState c) {
-        u8(c.bounds.mask);
-        zigzag(c.value.units);
-        if (c.bounds.mask & CounterBounds::kHasMin) zigzag(c.bounds.min_u);
-        if (c.bounds.mask & CounterBounds::kHasMax) zigzag(c.bounds.max_u);
     }
 
     // Tagged `value` helpers (used for tests and standalone value serialization).
