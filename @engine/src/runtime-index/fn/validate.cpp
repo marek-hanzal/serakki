@@ -1,4 +1,5 @@
 #include "runtime-index/fn/validate.hpp"
+#include "board/fn/occupant.hpp"
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
@@ -37,7 +38,7 @@ void validate(const Runtime &world) {
         const Slot space_slot = spaces.find(location.space);
         if (space_slot == kNoSlot || items.space_slot(item_slot) != space_slot)
             throw std::logic_error("Item space slot mismatch.");
-        if (world.occupant_at(space_slot, location.x, location.y) != item_slot)
+        if (serakki::board::occupant(spaces[space_slot], location.x, location.y) != item_slot)
             throw std::logic_error("Grid occupant index mismatch.");
     }
     if (counted_items != items.count())

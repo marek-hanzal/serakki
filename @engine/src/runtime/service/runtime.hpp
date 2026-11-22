@@ -1,4 +1,4 @@
-/* long-file: 350 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 339 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -154,18 +154,7 @@ class Runtime {
     );
     void advance_atmospheres(serakki::identity::Identity step_cutoff);
 
-    /* Board occupancy and population indexes */
-    [[nodiscard]] serakki::slot::Slot occupant_at(
-        serakki::slot::Slot space_slot,
-        serakki::location::Coordinate x,
-        serakki::location::Coordinate y
-    ) const noexcept;
-    [[nodiscard]] bool cell_matches(
-        serakki::slot::Slot space_slot,
-        serakki::location::Coordinate x,
-        serakki::location::Coordinate y,
-        const neon::Selector &selector
-    ) const noexcept;
+    /* Population indexes */
     [[nodiscard]] index::PopulationCount count_population_in_space(
         serakki::slot::Slot space_slot,
         const neon::Selector &selector,

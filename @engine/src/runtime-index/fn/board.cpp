@@ -1,10 +1,8 @@
 #include "runtime/service/runtime.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
-#include "location/schema/coordinate.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
@@ -18,24 +16,9 @@
 
 namespace serakki::runtime {
 
-using neon::DefIdx;
-using neon::Selector;
 using neon::kNoDef;
 using neon::kNoSlot;
 using serakki::slot::Slot;
-
-Slot Runtime::occupant_at(Slot space_slot, serakki::location::Coordinate x, serakki::location::Coordinate y) const noexcept {
-    const auto &sp = spaces_.rows[space_slot];
-    if (x >= sp.width || y >= sp.height) return kNoSlot;
-    return sp.cells[static_cast<std::size_t>(y) * sp.width + x];
-}
-
-bool Runtime::cell_matches(Slot space_slot, serakki::location::Coordinate x, serakki::location::Coordinate y, const Selector &sel) const noexcept {
-    const auto &sp = spaces_.rows[space_slot];
-    if (x >= sp.width || y >= sp.height) return false;
-    const DefIdx def = sp.cell_defs[static_cast<std::size_t>(y) * sp.width + x];
-    return def != kNoDef && config_.matches(def, sel);
-}
 
 void Runtime::place_item_in_grid(Slot s) {
     const Slot sp_slot = items_.space_slots[s];

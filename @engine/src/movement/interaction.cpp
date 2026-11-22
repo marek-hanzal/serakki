@@ -1,5 +1,6 @@
-// long-file: 515 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
+// long-file: 517 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
 #include "movement/movement.hpp"
+#include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime-undo/schema/mark.hpp"
@@ -350,10 +351,11 @@ MovementService::DropPlan MovementService::classify_drop(const Runtime &world, c
                 "Space instance is missing."
             );
         }
-        const Slot occ = world.occupant_at(sp_slot, cmd.target.x, cmd.target.y);
+        const auto &board = world.spaces()[sp_slot];
+        const Slot occ = serakki::board::occupant(board, cmd.target.x, cmd.target.y);
         if (occ != kNoSlot && world.items().id(occ) != cmd.source.id)
             return rej(skb3::DropRejectedReason::occupied);
-        if (!cfg_.space(world.spaces()[sp_slot].active_def).contains(cmd.target.x, cmd.target.y))
+        if (!cfg_.space(board.active_def).contains(cmd.target.x, cmd.target.y))
             return rej(skb3::DropRejectedReason::invalid_target);
         return {skb3::DropKind::move, {}, src, kNoSlot, {}};
     }

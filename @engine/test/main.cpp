@@ -1,5 +1,6 @@
-// long-file: 258 lines; the native test entry builds the shared authored Config and runs every suite against it.
+// long-file: 261 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "check.hpp"
+#include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "condition/condition.hpp"
@@ -34,6 +35,8 @@
 #include <vector>
 
 using namespace neon;
+
+using serakki::board::occupant;
 
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::Savepoint;
@@ -199,7 +202,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
 
     const DefRef home_def = cfg.start().current_space;
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
-    const Slot owner = world.occupant_at(home, 0, 0);
+    const Slot owner = occupant(world.spaces()[home], 0, 0);
     NEON_CHECK(owner != kNoSlot);
     const serakki::identity::Identity owner_id = world.items().id(owner);
     const Slot inventory = world.ensure_inventory_space(owner_id, cfg.find_space(11), nullptr);
@@ -228,7 +231,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
 
     NEON_CHECK(world.spaces().find(inventory_id) == kNoSlot);
     NEON_CHECK(world.items().find(owner_id) == kNoSlot);
-    NEON_CHECK(world.occupant_at(home, 0, 0) != kNoSlot);
+    NEON_CHECK(occupant(world.spaces()[home], 0, 0) != kNoSlot);
     NEON_CHECK(world.current_space() == world.spaces()[home].id);
     NEON_CHECK(world.time() == cfg.start().time);
 }

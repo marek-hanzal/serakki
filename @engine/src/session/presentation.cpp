@@ -1,5 +1,6 @@
-// long-file: 572 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
+// long-file: 574 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
 #include "session/presentation.hpp"
+#include "board/fn/occupant.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
 #include "error/failure.hpp"
@@ -120,8 +121,9 @@ Presentation::Delta Presentation::prepare_delta(
         }
         if (removed) {
             const auto &location = removed->location;
-            const Slot sp = world.spaces().find(location.space);
-            const Slot succ = sp != kNoSlot ? world.occupant_at(sp, location.x, location.y) : kNoSlot;
+            const auto &spaces = world.spaces();
+            const Slot sp = spaces.find(location.space);
+            const Slot succ = sp != kNoSlot ? serakki::board::occupant(spaces[sp], location.x, location.y) : kNoSlot;
             delta.subject = succ != kNoSlot
                                 ? DetailSubject{world.items().id(succ), {}, 0}
                                 : DetailSubject{removed->id, *removed, next_seq};

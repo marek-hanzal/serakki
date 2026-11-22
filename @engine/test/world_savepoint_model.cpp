@@ -1,4 +1,6 @@
+// long-file: 254 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "check.hpp"
+#include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
@@ -29,6 +31,8 @@
 #include <utility>
 
 using namespace neon;
+
+using serakki::board::occupant;
 
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::RewindGuard;
@@ -77,7 +81,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
         Board live{};
         for (std::size_t x = 0; x < 2; ++x) {
-            const Slot slot = world.occupant_at(home, x, 0);
+            const Slot slot = occupant(world.spaces()[home], x, 0);
             check(slot != kNoSlot, "missing initial Item");
             live[0][x] = {items.handle_of(slot), items.id(slot), items.revision(slot), CounterVal{5}};
         }
@@ -96,7 +100,7 @@ void test_world_savepoint_model(const Config &cfg) {
                 for (std::size_t x = 0; x < expected[y].size(); ++x) {
                     const auto &item = expected[y][x];
                     const Slot slot = item.handle.slot;
-                    check(world.occupant_at(home, x, y) == slot, "Board occupancy differs");
+                    check(occupant(world.spaces()[home], x, y) == slot, "Board occupancy differs");
                     if (!item.handle) continue;
                     check(items.live(item.handle), "expected Item handle is dead");
                     check(items.id(slot) == item.id && items.find(item.id) == slot, "Item identity differs");

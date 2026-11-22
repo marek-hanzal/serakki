@@ -1,5 +1,6 @@
-// long-file: 406 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
+// long-file: 407 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
+#include "board/fn/matches.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "runtime-undo/schema/mark.hpp"
@@ -86,8 +87,8 @@ bool eval_pattern(
         const std::int64_t x = static_cast<std::int64_t>(origin.x) + cell.dx;
         const std::int64_t y = static_cast<std::int64_t>(origin.y) + cell.dy;
         const bool hit = (sp_slot != kNoSlot && x >= 0 && y >= 0) &&
-                         w.cell_matches(
-                             sp_slot,
+                         serakki::board::matches(
+                             w.spaces()[sp_slot], w.config(),
                              static_cast<std::uint64_t>(x),
                              static_cast<std::uint64_t>(y),
                              cell.expect_empty ? Selector{} : cell.selector

@@ -1,5 +1,6 @@
-// long-file: 648 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
+// long-file: 650 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
 #include "session/session.hpp"
+#include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "condition/condition.hpp"
@@ -383,8 +384,9 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         if (dst_sp == kNoSlot) {
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space, dst.space}}, "Space missing.");
         }
-        const auto &sdef = cfg_->space(runtime_.spaces()[dst_sp].active_def);
-        const Slot occ = runtime_.occupant_at(dst_sp, dst.x, dst.y);
+        const auto &board = runtime_.spaces()[dst_sp];
+        const auto &sdef = cfg_->space(board.active_def);
+        const Slot occ = serakki::board::occupant(board, dst.x, dst.y);
         if (!sdef.contains(dst.x, dst.y) || (occ != kNoSlot && occ != s)) {
             throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
         }

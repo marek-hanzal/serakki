@@ -1,5 +1,6 @@
-// long-file: 418 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 421 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
+#include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "slot/schema/slot_count.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -43,6 +44,8 @@
 
 using namespace neon;
 
+using serakki::board::occupant;
+
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::RewindGuard;
 using serakki::runtime::undo::Savepoint;
@@ -65,8 +68,8 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
     w.set_current_space(w.spaces()[sp10].id);
     inspect(w);
 
-    const Slot it0 = w.occupant_at(sp10, 0, 0);
-    const Slot it1 = w.occupant_at(sp10, 1, 0);
+    const Slot it0 = occupant(w.spaces()[sp10], 0, 0);
+    const Slot it1 = occupant(w.spaces()[sp10], 1, 0);
     NEON_CHECK(it0 != kNoSlot && it1 != kNoSlot);
     const Identity orig_rev0 = w.items().revision(it0);
     const Identity orig_rev1 = w.items().revision(it1);
@@ -91,13 +94,13 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
             NEON_CHECK(w.counter_state(it0, 0) == d->second && w.items().revision(it0) == delta_rev);
         }
         w.relocate_item(it0, sp10, 2, 2, true);
-        NEON_CHECK(w.occupant_at(sp10, 2, 2) == it0 && w.occupant_at(sp10, 0, 0) == kNoSlot);
+        NEON_CHECK(occupant(w.spaces()[sp10], 2, 2) == it0 && occupant(w.spaces()[sp10], 0, 0) == kNoSlot);
         const Identity before_swap = w.identity_cursor();
         w.swap_items(it0, it1);
-        NEON_CHECK(w.occupant_at(sp10, 2, 2) == it1 && w.occupant_at(sp10, 1, 0) == it0);
+        NEON_CHECK(occupant(w.spaces()[sp10], 2, 2) == it1 && occupant(w.spaces()[sp10], 1, 0) == it0);
         NEON_CHECK(w.items().revision(it0) == before_swap + 1 && w.items().revision(it1) == before_swap + 2);
         w.relocate_item(it1, sp11, 3, 3, true);
-        NEON_CHECK(w.occupant_at(sp11, 3, 3) == it1 && w.items().space_slot(it1) == sp11);
+        NEON_CHECK(occupant(w.spaces()[sp11], 3, 3) == it1 && w.items().space_slot(it1) == sp11);
         const Identity draft_rev1 = w.items().revision(it1);
         const Slot spawned = w.spawn_item(0, sp10, 3, 0);
         NEON_CHECK(w.items().count() == 3);
@@ -107,11 +110,11 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
             NEON_CHECK(w.items().count() == 2);
             NEON_CHECK(w.items().revision(it0) == orig_rev0 && w.items().revision(it1) == orig_rev1);
             NEON_CHECK(w.counter_state(it0, 0) == orig_c0);
-            NEON_CHECK(w.occupant_at(sp10, 0, 0) == it0 && w.occupant_at(sp10, 1, 0) == it1);
+            NEON_CHECK(occupant(w.spaces()[sp10], 0, 0) == it0 && occupant(w.spaces()[sp10], 1, 0) == it1);
             inspect(w);
         }
         NEON_CHECK(w.items().count() == 3);
-        NEON_CHECK(w.occupant_at(sp11, 3, 3) == it1 && w.occupant_at(sp10, 3, 0) == spawned);
+        NEON_CHECK(occupant(w.spaces()[sp11], 3, 3) == it1 && occupant(w.spaces()[sp10], 3, 0) == spawned);
         NEON_CHECK(w.items().revision(it0) == before_swap + 1 && w.items().revision(it1) == draft_rev1);
         NEON_CHECK(w.counter_state(it0, 0) == transferred);
         inspect(w);
@@ -119,7 +122,7 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
     NEON_CHECK(w.items().count() == 2);
     NEON_CHECK(w.items().revision(it0) == orig_rev0 && w.items().revision(it1) == orig_rev1);
     NEON_CHECK(w.counter_state(it0, 0) == orig_c0);
-    NEON_CHECK(w.occupant_at(sp10, 0, 0) == it0 && w.occupant_at(sp10, 1, 0) == it1);
+    NEON_CHECK(occupant(w.spaces()[sp10], 0, 0) == it0 && occupant(w.spaces()[sp10], 1, 0) == it1);
     inspect(w);
 }
 
@@ -153,8 +156,8 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
     world.set_current_space(world.spaces()[home].id);
     world.clear_dirty();
 
-    const Slot a = world.occupant_at(home, 0, 0);
-    const Slot b = world.occupant_at(home, 1, 0);
+    const Slot a = occupant(world.spaces()[home], 0, 0);
+    const Slot b = occupant(world.spaces()[home], 1, 0);
     NEON_CHECK(a != kNoSlot && b != kNoSlot);
     const Identity rev_a = world.items().revision(a);
     const Identity rev_b = world.items().revision(b);
@@ -174,7 +177,7 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
     }
     NEON_CHECK(world.identity_cursor() == kMaxSafeInt);
     NEON_CHECK(world.items().revision(a) == rev_a && world.items().revision(b) == rev_b);
-    NEON_CHECK(world.occupant_at(home, 0, 0) == a && world.occupant_at(home, 1, 0) == b);
+    NEON_CHECK(occupant(world.spaces()[home], 0, 0) == a && occupant(world.spaces()[home], 1, 0) == b);
     NEON_CHECK(draft_untouched);
     inspect(world);
 }
@@ -196,7 +199,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
         const auto &board = world.spaces()[remote];
         NEON_CHECK(board.active_def == remote_def && board.width == 64 && board.height == 4);
         NEON_CHECK(board.item_count == 1 && board.empty_count == 254);
-        NEON_CHECK(world.items().find(original_id) == original && world.occupant_at(remote, 63, 3) == original);
+        NEON_CHECK(world.items().find(original_id) == original && occupant(world.spaces()[remote], 63, 3) == original);
         NEON_CHECK(board.cell_defs.back() == item_def && board.occupied_rows[3] == (std::uint64_t{1} << 63));
         inspect(world);
     };
@@ -207,8 +210,8 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
         const serakki::runtime::undo::Mark before = world.undo_mark();
         serakki::record::Records records;
         world.reset_space(remote, home_def.idx, records, home_def.uid);
-        const Slot first = world.occupant_at(remote, 0, 0);
-        const Slot second = world.occupant_at(remote, 1, 0);
+        const Slot first = occupant(world.spaces()[remote], 0, 0);
+        const Slot second = occupant(world.spaces()[remote], 1, 0);
         NEON_CHECK(first != kNoSlot && second != kNoSlot && first != second);
         const auto check_reset_board = [&] {
             const auto &board = world.spaces()[remote];
@@ -233,7 +236,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
 
     Savepoint next(world);
     const Slot added = world.spawn_item(item_def, remote, 62, 3);
-    NEON_CHECK(world.occupant_at(remote, 62, 3) == added && world.spaces()[remote].empty_count == 253);
+    NEON_CHECK(occupant(world.spaces()[remote], 62, 3) == added && world.spaces()[remote].empty_count == 253);
     NEON_CHECK(world.items().id(added) > reset_cursor && world.items().revision(added) > reset_cursor);
     next.commit();
     inspect(world);
@@ -246,7 +249,7 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
     const DefIdx sp11_def = cfg.find_space(11);
     const Slot home = world.ensure_global_space(sp10_def, nullptr);
     world.set_current_space(world.spaces()[home].id);
-    const Slot existing = world.occupant_at(home, 0, 0);
+    const Slot existing = occupant(world.spaces()[home], 0, 0);
     NEON_CHECK(existing != kNoSlot);
     (void)world.ensure_inventory_space(world.items().id(existing), sp11_def, nullptr);
     inspect(world);
@@ -318,8 +321,8 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     world.set_time(cfg.start().time);
     const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
     world.set_current_space(world.spaces()[home].id);
-    const Slot it0 = world.occupant_at(home, 0, 0);
-    const Slot it1 = world.occupant_at(home, 1, 0);
+    const Slot it0 = occupant(world.spaces()[home], 0, 0);
+    const Slot it1 = occupant(world.spaces()[home], 1, 0);
     NEON_CHECK(it0 != kNoSlot && it1 != kNoSlot);
     const Clock start_time = world.time();
     const auto start_c0 = serakki::counter::value(world.items(), it0, 0);
@@ -371,8 +374,8 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
     const Slot home = world.ensure_global_space(sp10_def, nullptr);
     world.set_current_space(world.spaces()[home].id);
 
-    const Slot root = world.occupant_at(home, 0, 0);
-    const Slot bystander = world.occupant_at(home, 1, 0);
+    const Slot root = occupant(world.spaces()[home], 0, 0);
+    const Slot bystander = occupant(world.spaces()[home], 1, 0);
     const Slot root_inv_a = world.ensure_inventory_space(world.items().id(root), sp11_def, nullptr);
     const Slot root_inv_b = world.ensure_inventory_space(world.items().id(root), sp10_def, nullptr);
     const Slot bystander_inv = world.ensure_inventory_space(world.items().id(bystander), sp11_def, nullptr);
