@@ -12,7 +12,7 @@ import { afterEach, vi } from "vitest";
 import { StudioShellNavigationContext } from "~studio/authoring-shell/ui/StudioShellNavigationContext";
 import { StudioAddChoice } from "~studio/studio-control/ui/StudioAddChoice";
 import type { useStudioAddChoiceController } from "~studio/studio-control/ui/useStudioAddChoiceController";
-import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
 
 // The mock factory reads this state lazily; Vitest cannot export a `vi.hoisted` binding.
 export const observed: {
@@ -41,10 +41,10 @@ afterEach(async () => {
 });
 
 export const mountFn = async (
-	initial: readonly ActionMenuOption[],
+	initial: readonly StudioAddChoiceOption[],
 	awayLoaderFn = async () => {},
 ) => {
-	let publishFn: (options: readonly ActionMenuOption[]) => void = () => {
+	let publishFn: (options: readonly StudioAddChoiceOption[]) => void = () => {
 		throw new Error("Not mounted.");
 	};
 	const Form = () => {
@@ -108,10 +108,10 @@ export const mountFn = async (
 		router,
 		trigger,
 		openFn,
-		publishFn: (options: readonly ActionMenuOption[]) => publishFn(options),
+		publishFn: (options: readonly StudioAddChoiceOption[]) => publishFn(options),
 	};
 };
-export const optionFn = (id: string, onSelectFn = vi.fn()): ActionMenuOption => ({
+export const optionFn = (id: string, onSelectFn = vi.fn()): StudioAddChoiceOption => ({
 	id,
 	label: id,
 	description: id,

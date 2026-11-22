@@ -17,7 +17,7 @@ import { StudioFormPanelScopeContext } from "~studio/studio-control/ui/StudioFor
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
 import type { useStudioCollectionSelectorController } from "~studio/studio-control/ui/useStudioCollectionSelectorController";
-import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
 import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 import { useFuseSearch } from "~/primitive/ui/useFuseSearch";
 
@@ -36,7 +36,7 @@ export namespace useStudioCollectionPanelController {
 		readonly initialOpenToList?: boolean;
 		readonly onAddFn?: () => void | boolean | Promise<boolean>;
 		readonly options: readonly StudioSearchOption[];
-		readonly appendOptions: readonly ActionMenuOption[] | undefined;
+		readonly appendOptions: readonly StudioAddChoiceOption[] | undefined;
 		readonly focusRequest?: useStudioCollectionSelectorController.FocusRequest;
 		readonly onSelectFn: (index: number) => void;
 	}
@@ -50,7 +50,7 @@ export namespace useStudioCollectionPanelController {
 		readonly childVisible: boolean;
 		readonly completeExitFn: () => void;
 		readonly creating: boolean;
-		readonly choiceOptions: readonly ActionMenuOption[];
+		readonly choiceOptions: readonly StudioAddChoiceOption[];
 		readonly target: HTMLDivElement | null;
 		readonly childTarget: HTMLDivElement | null;
 		readonly childRef: RefObject<HTMLElement | null>;
@@ -64,7 +64,7 @@ export namespace useStudioCollectionPanelController {
 		readonly duplicateFn: (index: number) => void;
 		readonly removeFn: (index: number) => void;
 		readonly moveFn: (index: number, direction: -1 | 1) => void;
-		readonly chooseFn: (option: ActionMenuOption) => void;
+		readonly chooseFn: (option: StudioAddChoiceOption) => void;
 		readonly onChoiceKeyDownFn: (event: KeyboardEvent<HTMLElement>) => void;
 	}
 }
@@ -321,7 +321,10 @@ export const useStudioCollectionPanelController = ({
 					option,
 				];
 	});
-	const chooseFn = useCallback((option: ActionMenuOption) => chooseRef.current?.(option.id), []);
+	const chooseFn = useCallback(
+		(option: StudioAddChoiceOption) => chooseRef.current?.(option.id),
+		[],
+	);
 	const onChoiceKeyDownFn = (event: KeyboardEvent<HTMLElement>) => {
 		if (
 			!creating ||

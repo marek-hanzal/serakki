@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
-import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
 
 export namespace useStudioCollectionSelectorController {
 	export interface FocusRequest {
@@ -19,7 +19,7 @@ export namespace useStudioCollectionSelectorController {
 		readonly initialSelectedIndex?: number;
 		readonly selectedIndex?: number;
 		readonly onAddFn?: () => void | boolean | Promise<boolean>;
-		readonly addOptions?: readonly ActionMenuOption[];
+		readonly addOptions?: readonly StudioAddChoiceOption[];
 		readonly onDuplicateFn?: (activeIndex: number) => void | boolean | Promise<boolean>;
 		readonly onRemoveFn?: (activeIndex: number) => void;
 		/** The caller may also remove an explicitly configured empty collection. */
@@ -40,7 +40,7 @@ export namespace useStudioCollectionSelectorController {
 		readonly removeIndexFn: (index: number) => void;
 		readonly navigationRef: RefObject<HTMLElement | null>;
 		readonly searchOptions: readonly StudioSearchOption[];
-		readonly appendOptions: readonly ActionMenuOption[] | undefined;
+		readonly appendOptions: readonly StudioAddChoiceOption[] | undefined;
 		readonly selectIndexFn: (index: number) => void;
 		readonly addFn: () => boolean | Promise<boolean>;
 		readonly duplicateFn: () => boolean | Promise<boolean>;
@@ -220,7 +220,7 @@ export const useStudioCollectionSelectorController = ({
 		};
 		return result instanceof Promise ? result.then(acceptFn) : acceptFn(result);
 	};
-	const appendOptionFn = (option: ActionMenuOption): ActionMenuOption => ({
+	const appendOptionFn = (option: StudioAddChoiceOption): StudioAddChoiceOption => ({
 		...option,
 		onSelectFn: () => insertFn(count, option.onSelectFn()),
 	});

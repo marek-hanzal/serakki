@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { readTopOverlayFx } from "~/primitive/fx/readTopOverlayFx";
-import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
 import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 interface Opening {
@@ -12,7 +12,7 @@ interface Opening {
 
 export namespace useStudioAddChoiceController {
 	export interface Props {
-		readonly options: readonly ActionMenuOption[];
+		readonly options: readonly StudioAddChoiceOption[];
 	}
 
 	export interface Output {
@@ -21,8 +21,8 @@ export namespace useStudioAddChoiceController {
 		readonly openFn: () => void;
 		readonly dialog:
 			| {
-					readonly chooseFn: (option: ActionMenuOption) => void;
-					readonly options: readonly ActionMenuOption[];
+					readonly chooseFn: (option: StudioAddChoiceOption) => void;
+					readonly options: readonly StudioAddChoiceOption[];
 					readonly closeFn: () => void;
 					readonly restoreFocusFn: () => void;
 			  }
@@ -65,9 +65,11 @@ export const useStudioAddChoiceController = ({
 		claim.releaseFn,
 	]);
 
-	const committedChooseRef = useRef<((option: ActionMenuOption) => void) | undefined>(undefined);
+	const committedChooseRef = useRef<((option: StudioAddChoiceOption) => void) | undefined>(
+		undefined,
+	);
 	const chooseFn = useCallback(
-		(option: ActionMenuOption) => {
+		(option: StudioAddChoiceOption) => {
 			if (
 				// biome-ignore lint/plugin/review-long-condition: Choosing requires the exact committed callback and option plus live owner, route and overlay admission.
 				committedChooseRef.current !== chooseFn ||

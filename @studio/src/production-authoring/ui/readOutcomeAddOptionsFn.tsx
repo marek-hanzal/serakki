@@ -18,7 +18,7 @@ import {
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
-import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
 
 /** Outcome kinds an author may add in this line context, each with its starting draft. */
 export const readOutcomeAddOptionsFn = (
@@ -26,7 +26,7 @@ export const readOutcomeAddOptionsFn = (
 	onSelectFn: (outcome: z.infer<typeof OutcomeSchema>) => void,
 	allowSelf: boolean,
 	allowMove: boolean,
-): readonly ActionMenuOption[] => {
+): readonly StudioAddChoiceOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
 	return [
 		{

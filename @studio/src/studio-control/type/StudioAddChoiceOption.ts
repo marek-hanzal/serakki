@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-export interface ActionMenuOption {
+/** One choice offered by an add menu: it appends that kind of entry when selected. */
+export interface StudioAddChoiceOption {
 	readonly id: string;
 	readonly label: string;
 	readonly description: string;

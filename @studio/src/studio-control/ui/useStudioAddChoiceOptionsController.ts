@@ -1,12 +1,12 @@
 import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from "react";
 import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
-import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
 
 export namespace useStudioAddChoiceOptionsController {
 	export interface Props {
-		readonly options: readonly ActionMenuOption[];
-		readonly onChooseFn: (option: ActionMenuOption) => void;
+		readonly options: readonly StudioAddChoiceOption[];
+		readonly onChooseFn: (option: StudioAddChoiceOption) => void;
 		readonly focusShortcuts?: boolean;
 	}
 	export interface Output {

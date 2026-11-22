@@ -8,7 +8,7 @@ import { useStudioAddChoiceController } from "~studio/studio-control/ui/useStudi
 import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 import { readTopOverlayFx } from "~/primitive/fx/readTopOverlayFx";
-import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
@@ -26,7 +26,7 @@ const StudioAddChoiceDialog = ({
 	onCloseFn,
 	restoreFocusFn,
 }: StudioAddChoiceProps & {
-	readonly onChooseFn: (option: ActionMenuOption) => void;
+	readonly onChooseFn: (option: StudioAddChoiceOption) => void;
 	readonly onCloseFn: () => void;
 	readonly restoreFocusFn: () => void;
 }) => {
@@ -34,7 +34,7 @@ const StudioAddChoiceDialog = ({
 		onCloseFn,
 		restoreFocusFn,
 	});
-	const chooseFn = (option: ActionMenuOption) => {
+	const chooseFn = (option: StudioAddChoiceOption) => {
 		const overlay = focus.overlayRef.current;
 		if (overlay !== null && Effect.runSync(readTopOverlayFx(overlay.ownerDocument)) === overlay)
 			onChooseFn(option);

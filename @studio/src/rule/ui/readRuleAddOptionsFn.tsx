@@ -5,7 +5,7 @@ import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { RuleTypeOptions } from "~studio/rule/constant/RuleTypeOptions";
 import type { readRuleQueryModeFn } from "~studio/rule/fn/readRuleQueryModeFn";
-import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
 
 const createRuleFn = (type: (typeof RuleTypeOptions)[number]["value"]): RuleSchema.Type => {
 	const common = {
@@ -85,7 +85,7 @@ export const readRuleAddOptionsFn = (
 		rule: RuleSchema.Type,
 		queryMode?: readRuleQueryModeFn.QueryMode,
 	) => void | boolean | Promise<boolean>,
-): readonly ActionMenuOption[] =>
+): readonly StudioAddChoiceOption[] =>
 	RuleTypeOptions.map(({ value, label, description, icon: Icon }) => ({
 		id: value,
 		label,
