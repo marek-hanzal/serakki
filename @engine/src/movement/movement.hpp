@@ -5,7 +5,6 @@
 #include "board-location/schema/location.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "identity/schema/identity.hpp"
-#include "item-record/schema/interaction_record.hpp"
 #include "outcome/outcome_types.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
@@ -36,21 +35,6 @@ class OutcomePlanner;
 class OutcomeExecutor;
 class ConditionEvaluator;
 class Config;
-
-struct ReceiveCommand {
-    serakki::identity::Identity source = 0;
-    serakki::identity::Identity source_rev = 0;
-    serakki::identity::Identity target = 0;
-    serakki::identity::Identity target_rev = 0;
-};
-
-struct ReceiveResult {
-    serakki::item::record::InteractionRecord interaction{};
-    std::uint32_t source_before = 0;
-    std::uint32_t target_before = 0;
-    std::optional<std::uint32_t> source_after;
-    std::optional<std::uint32_t> target_after;
-};
 
 struct SemanticDropSource {
     serakki::identity::Identity id = 0;
@@ -146,18 +130,12 @@ struct DropRejected {
 using DropResult = std::variant<DropMoved, DropSwapped, DropInteracted, DropIgnored, DropRejected>;
 
 /*
- * Executes Board moves, drops and direct contacts using the same Apply/Receive rules.
+ * Settles Board moves and drops, including the contacts they trigger.
  */
 class MovementService {
   public:
     MovementService(const Config &cfg, ConditionEvaluator &cond, OutcomePlanner &planner)
         : cfg_(cfg), cond_(cond), planner_(planner) {}
-
-    /*
-     * Resolves an Apply or Receive match to its owning Item's compiled rule.
-     * Config supplies the precedence for this source and target pair.
-     */
-    [[nodiscard]] const InteractionDef *select_contact(DefIdx dragged, DefIdx target) const noexcept;
 
     [[nodiscard]] serakki::skb3::drop::Kind preview_drop(const serakki::runtime::Runtime &world, const DropCommand &cmd) const;
 
@@ -165,14 +143,6 @@ class MovementService {
         serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         const DropCommand &cmd,
-        serakki::random::RandomService &random,
-        OutcomeExecutor &executor
-    );
-
-    ReceiveResult execute_receive(
-        serakki::runtime::Runtime &world,
-        serakki::record::Records &records,
-        const ReceiveCommand &cmd,
         serakki::random::RandomService &random,
         OutcomeExecutor &executor
     );
@@ -208,17 +178,6 @@ class MovementService {
         serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         const Cmd &cmd,
-        serakki::random::RandomService &random,
-        OutcomeExecutor &executor
-    );
-
-    OutcomeStatus run_interaction(
-        serakki::runtime::Runtime &world,
-        serakki::record::Records &records,
-        serakki::runtime::undo::Mark pop_mark,
-        serakki::slot::Slot source_slot,
-        serakki::slot::Slot target_slot,
-        const InteractionDef &contact,
         serakki::random::RandomService &random,
         OutcomeExecutor &executor
     );

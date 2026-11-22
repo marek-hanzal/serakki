@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-struct ReceiveCommand;
+namespace serakki::receive {
+struct Command;
 }
 
 namespace serakki::skb3 {
@@ -12,8 +12,8 @@ namespace serakki::skb3::receive {
 
 /*
  * Reads the exact source and target of internal.applyReceive. Their live
- * identities and revisions are checked together by Movement at settlement.
+ * identities and revisions are checked together by receive::execute.
  */
-neon::ReceiveCommand read(Reader &reader) noexcept;
+serakki::receive::Command read(Reader &reader) noexcept;
 
 }

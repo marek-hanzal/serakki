@@ -1,4 +1,4 @@
-// long-file: 590 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 595 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "skb3-command/schema/operation.hpp"
@@ -18,6 +18,9 @@
 #include "placement/fn/plan.hpp"
 #include "production/production.hpp"
 #include "projection/projection.hpp"
+#include "receive/fn/execute.hpp"
+#include "receive/schema/command.hpp"
+#include "receive/schema/result.hpp"
 #include "item-reference/schema/reference.hpp"
 #include "skb3-drop/fn/read.hpp"
 #include "skb3-item-reference/fn/read.hpp"
@@ -437,9 +440,11 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return move_.execute_drop(runtime_, records_, cmd, candidate_rng, exec_);
     }
     case Operation::internal_apply_receive: {
-        const auto cmd = serakki::skb3::receive::read(r);
+        const auto command = serakki::skb3::receive::read(r);
         require_wire_complete(r);
-        return move_.execute_receive(runtime_, records_, cmd, candidate_rng, exec_);
+        return serakki::receive::execute(
+            runtime_, records_, command, candidate_rng, cond_, planner_, exec_
+        );
     }
     }
     require_wire_complete(r);

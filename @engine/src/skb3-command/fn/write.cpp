@@ -23,6 +23,10 @@
 #include <variant>
 
 namespace serakki {
+namespace receive {
+struct Result;
+}  // namespace receive
+
 namespace command {
 namespace result {
 struct AdvanceResult;
@@ -81,7 +85,7 @@ void write(Writer &writer, const Reply &reply) {
                     location::write(writer, e.location);
                 } else if constexpr (std::is_same_v<T, neon::DropResult>) {
                     serakki::skb3::drop::write(writer, e);
-                } else if constexpr (std::is_same_v<T, neon::ReceiveResult>) {
+                } else if constexpr (std::is_same_v<T, serakki::receive::Result>) {
                     serakki::skb3::receive::write(writer, e, reply.records);
                 } else if constexpr (std::is_same_v<T, serakki::skb3::activation::Result>) {
                     writer::u8(writer, static_cast<std::uint8_t>(e));

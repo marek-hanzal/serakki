@@ -1,0 +1,160 @@
+#include "contact/fn/apply.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "contact/schema/branch.hpp"
+#include "error/failure.hpp"
+#include "identity/schema/identity.hpp"
+#include "kernel/types.hpp"
+#include "outcome/executor.hpp"
+#include "outcome/fn/held.hpp"
+#include "outcome/outcome_types.hpp"
+#include "outcome/planner.hpp"
+#include "record/service/records.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-undo/schema/mark.hpp"
+#include "runtime-undo/service/savepoint.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <array>
+#include <cstddef>
+#include <expected>
+#include <optional>
+#include <string>
+
+namespace serakki::contact {
+
+using neon::ConditionEvaluator;
+using neon::ContactOn;
+using neon::DefIdx;
+using neon::EvalFrame;
+using neon::Failure;
+using neon::InteractionDef;
+using neon::InteractionRefusal;
+using neon::kNoSlot;
+using neon::OutcomeExecutor;
+using neon::OutcomeFrame;
+using neon::OutcomePlanner;
+using neon::OutcomeRefusal;
+using neon::OutcomeStatus;
+using neon::WireErrorCode;
+using BoardLocation = serakki::board::location::Location;
+using serakki::identity::Identity;
+using serakki::random::RandomService;
+using serakki::record::Records;
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::Mark;
+using serakki::runtime::undo::Savepoint;
+using serakki::slot::Slot;
+
+OutcomeStatus apply(
+    Runtime &runtime,
+    Records &records,
+    Mark population_mark,
+    Slot source_slot,
+    Slot target_slot,
+    const InteractionDef &rule,
+    RandomService &random,
+    ConditionEvaluator &conditions,
+    OutcomePlanner &planner,
+    OutcomeExecutor &executor
+) {
+    const auto &items = runtime.items();
+    const Identity source_id = items.id(source_slot);
+    const Identity target_id = items.id(target_slot);
+    if (items.hold(source_slot) != 0) return std::unexpected(serakki::outcome::held(source_id));
+    if (items.hold(target_slot) != 0) return std::unexpected(serakki::outcome::held(target_id));
+
+    const auto &config = runtime.config();
+    const Mark context_mark = runtime.undo_mark();
+    const Slot rule_owner = rule.header.on == ContactOn::apply ? source_slot : target_slot;
+    const DefIdx owner_def = items.definition_index(rule_owner);
+    const Identity owner_id = items.id(rule_owner);
+    const DefIdx source_def = items.definition_index(source_slot);
+    const DefIdx target_def = items.definition_index(target_slot);
+    const BoardLocation source_location = items.location(source_slot);
+    const BoardLocation target_location = items.location(target_slot);
+
+    std::array<Branch, 2> branches;
+    std::size_t branch_count = 0;
+
+    /*
+     * Both sides see the same snapshot, with each side's actual Self as
+     * subject. The rule owner supplies the authored programs and Conditions.
+     */
+    auto prepare_branch = [&](bool receiver) -> OutcomeStatus {
+        const auto program_index = receiver ? rule.receiver : rule.dragged;
+        if (!program_index) return {};
+        const Slot subject_slot = receiver ? target_slot : source_slot;
+        const Identity subject_id = receiver ? target_id : source_id;
+        const DefIdx subject_def = receiver ? target_def : source_def;
+        const BoardLocation origin = receiver ? target_location : source_location;
+
+        EvalFrame eval{
+            runtime,
+            population_mark,
+            context_mark,
+            context_mark,
+            subject_slot,
+            subject_id,
+            origin,
+            {config.item(owner_def).uid, owner_def},
+        };
+        const auto &program = config.outcome(*program_index);
+        if (!program.available) throw Failure(WireErrorCode::invalid_runtime, program.available.error().message);
+        if (program.available->uid != 0) {
+            const auto gate = conditions.evaluate(*program.available, eval, true);
+            if (!gate.active) {
+                return std::unexpected(OutcomeRefusal{
+                    InteractionRefusal{rule.header.uid, receiver, 0, gate},
+                    "Selected interaction is unavailable.",
+                });
+            }
+        }
+        OutcomeFrame frame{eval, target_location, target_id};
+        Branch &branch = branches[branch_count];
+        planner.prepare_admitted(*program_index, frame, random, branch.plan);
+        branch.subject_id = subject_id;
+        branch.subject_def = subject_def;
+        branch.receiver = receiver;
+        ++branch_count;
+        return {};
+    };
+
+    const bool receiver_first = rule.header.on == ContactOn::receive;
+    if (auto status = prepare_branch(receiver_first); !status) return status;
+    if (auto status = prepare_branch(!receiver_first); !status) return status;
+
+    const auto record_mark = records.mark();
+    Savepoint savepoint(runtime);
+    try {
+        if (const Slot live_owner = items.find(owner_id); live_owner != kNoSlot) {
+            (void)runtime.revise_item(live_owner);
+        }
+        for (std::size_t branch_index = 0; branch_index < branch_count; ++branch_index) {
+            const Branch &branch = branches[branch_index];
+            const Slot live_subject = items.find(branch.subject_id);
+            if (live_subject == kNoSlot || items.definition_index(live_subject) != branch.subject_def) {
+                records.truncate(record_mark);
+                return std::unexpected(OutcomeRefusal{
+                    InteractionRefusal{rule.header.uid, branch.receiver, branch.subject_id, {}},
+                    "Selected interaction is unavailable.",
+                });
+            }
+            if (auto status = executor.apply(runtime, records, branch.plan, random); !status) {
+                records.truncate(record_mark);
+                return status;
+            }
+        }
+        savepoint.commit();
+    } catch (...) {
+        records.truncate(record_mark);
+        throw;
+    }
+    return {};
+}
+
+}

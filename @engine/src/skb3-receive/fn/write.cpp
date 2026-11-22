@@ -1,6 +1,6 @@
 #include "skb3-receive/fn/write.hpp"
 
-#include "movement/movement.hpp"
+#include "receive/schema/result.hpp"
 #include "record/service/records.hpp"
 #include "skb3-interaction/fn/write.hpp"
 #include "skb3-item-state/fn/write.hpp"
@@ -10,7 +10,7 @@
 
 namespace serakki::skb3::receive {
 
-void write(Writer &writer, const neon::ReceiveResult &result, const serakki::record::Records &records) {
+void write(Writer &writer, const serakki::receive::Result &result, const serakki::record::Records &records) {
     interaction::write(writer, result.interaction);
     item::state::write(writer, records.capture(result.source_before));
     item::state::write(writer, records.capture(result.target_before));

@@ -1,5 +1,6 @@
 #include "skb3-interaction-view/fn/write.hpp"
 
+#include "contact/fn/select.hpp"
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "kernel/types.hpp"
@@ -62,11 +63,12 @@ void write(
     writer::boolean(writer, simple_mode);
     std::vector<Identity> candidates;
     if (simple_mode) {
+        const auto &config = world.config();
         const DefIdx src_def = world.items().definition_index(src);
         if (const Slot sp_slot = world.spaces().find(inter.source.location.space); sp_slot != kNoSlot) {
             for (Slot s = world.first_space_item(sp_slot); s != kNoSlot; s = world.next_space_item(s)) {
                 if (s != src && world.items().hold(s) == 0 &&
-                    movement.select_contact(src_def, world.items().definition_index(s))) {
+                    serakki::contact::select(config, src_def, world.items().definition_index(s))) {
                     candidates.push_back(world.items().id(s));
                 }
             }

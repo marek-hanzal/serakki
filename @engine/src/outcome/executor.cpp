@@ -1,4 +1,4 @@
-// long-file: 492 lines; applies Outcomes in plan order and carries state across Replace and Move steps.
+// long-file: 490 lines; applies Outcomes in plan order and carries state across Replace and Move steps.
 #include "outcome/executor.hpp"
 
 #include "counter-runtime/schema/counter_runtime.hpp"
@@ -11,6 +11,7 @@
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
+#include "outcome/fn/held.hpp"
 #include "outcome/planner.hpp"
 #include "placement/fn/plan.hpp"
 #include "production/production.hpp"
@@ -56,12 +57,9 @@ using serakki::grid::Position;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
 using serakki::random::RandomService;
+using serakki::outcome::held;
 
 namespace {
-
-OutcomeRefusal held_err(Identity id) {
-    return {HeldRefusal{id}, "The Item is held by an interaction."};
-}
 
 OutcomeRefusal space_err(Identity sp, Uid uid, const char *msg) {
     return {SpaceRefusal{sp, uid}, msg};
@@ -100,7 +98,7 @@ OutcomeStatus OutcomeExecutor::attempt(
         frame.eval.self_mark == world.undo_mark() && frame.eval.subject_id != 0 &&
         world.items().id(frame.eval.self_slot) == frame.eval.subject_id) {
         const Slot s = frame.eval.self_slot;
-        if (world.items().hold(s) != 0) return std::unexpected(held_err(frame.eval.subject_id));
+        if (world.items().hold(s) != 0) return std::unexpected(held(frame.eval.subject_id));
         const Uid suid = cfg_.item(world.items().definition_index(s)).uid;
         const auto &cb = cfg_.choices(*prog.choices)[0];
         for (const auto &ef : cfg_.effects(*cb.entries)) {
@@ -124,7 +122,7 @@ OutcomeStatus OutcomeExecutor::attempt(
         if (world.spaces().find(attempt_plan_.origin.space) == kNoSlot) return {};
         const Slot s = world.items().find(attempt_plan_.origin_item);
         if (s == kNoSlot || world.items().definition_index(s) != attempt_plan_.owner_def.idx) return {};
-        if (world.items().hold(s) != 0) return std::unexpected(held_err(attempt_plan_.origin_item));
+        if (world.items().hold(s) != 0) return std::unexpected(held(attempt_plan_.origin_item));
         for (const auto &ef : attempt_plan_.effects) {
             const auto &sc = std::get<SelectedCounter>(ef);
             if (const auto res = world.apply_counter_delta(s, sc.counter.idx, sc.delta)) {
@@ -183,7 +181,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
             if (owner_slot == kNoSlot) return kNoSlot;
             const Slot existing = spaces.find(owner_id, sp_ref.uid);
             if (existing != kNoSlot) return existing;
-            if (world.items().hold(owner_slot) != 0) return std::unexpected(held_err(owner_id));
+            if (world.items().hold(owner_slot) != 0) return std::unexpected(held(owner_id));
             return world.ensure_inventory_space(owner_id, sp_ref.idx, &records);
         }
         return world.ensure_global_space(sp_ref.idx, &records);
@@ -199,7 +197,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                 if constexpr (std::is_same_v<T, SelectedCounter>) {
                     const Slot s = world.items().find(e.owner_id);
                     if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
-                    if (world.items().hold(s) != 0) return std::unexpected(held_err(e.owner_id));
+                    if (world.items().hold(s) != 0) return std::unexpected(held(e.owner_id));
                     if (const auto res = world.apply_counter_delta(s, e.counter.idx, e.delta)) {
                         if (res->first != res->second) {
                             records.append(
@@ -212,7 +210,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (!last_replace || last_replace->source_id != e.owner_id) return {};
                     const Slot succ = world.items().find(last_replace->successor_id);
                     if (succ == kNoSlot) return {};
-                    if (world.items().hold(succ) != 0) return std::unexpected(held_err(last_replace->successor_id));
+                    if (world.items().hold(succ) != 0) return std::unexpected(held(last_replace->successor_id));
                     const serakki::counter::runtime::CounterRuntime *found = nullptr;
                     for (const auto &c : last_replace->source_counters) {
                         if (c.definition_index == e.counter.idx) {
@@ -242,7 +240,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                 } else if constexpr (std::is_same_v<T, SelectedRemove>) {
                     const Slot s = world.items().find(e.owner_id);
                     if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
-                    if (world.items().hold(s) != 0) return std::unexpected(held_err(e.owner_id));
+                    if (world.items().hold(s) != 0) return std::unexpected(held(e.owner_id));
                     const BoardLocation loc = world.items().location(s);
                     const Uid uid = world.item_uid(s);
                     records.append_item_retirement(world.retire_item_tree(s, home_uid));
@@ -251,7 +249,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                 } else if constexpr (std::is_same_v<T, SelectedReplace>) {
                     const Slot s = world.items().find(e.owner_id);
                     if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
-                    if (world.items().hold(s) != 0) return std::unexpected(held_err(e.owner_id));
+                    if (world.items().hold(s) != 0) return std::unexpected(held(e.owner_id));
                     const BoardLocation loc = world.items().location(s);
                     const Slot sp_slot = world.items().space_slot(s);
                     const Uid old_uid = world.item_uid(s);
@@ -359,7 +357,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         self_slot = world.items().find(e.self_id);
                         if (self_slot == kNoSlot || world.items().definition_index(self_slot) != plan.owner_def.idx)
                             return {};
-                        if (world.items().hold(self_slot) != 0) return std::unexpected(held_err(e.self_id));
+                        if (world.items().hold(self_slot) != 0) return std::unexpected(held(e.self_id));
                     } else if (e.dest && e.dest->kind == DestKind::inventory && e.dest->owner_is_self &&
                                world.items().find(e.dest->owner_id) == kNoSlot) {
                         return {};

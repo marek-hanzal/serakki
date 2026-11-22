@@ -4,8 +4,8 @@ namespace serakki::skb3 {
 struct Writer;
 }
 
-namespace neon {
-struct ReceiveResult;
+namespace serakki::receive {
+struct Result;
 }
 
 namespace serakki::record {
@@ -21,6 +21,6 @@ namespace serakki::skb3::receive {
  * each survivor afterwards. Each after snapshot has its own presence flag,
  * so the host can tell which participant was removed.
  */
-void write(Writer &writer, const neon::ReceiveResult &result, const serakki::record::Records &records);
+void write(Writer &writer, const serakki::receive::Result &result, const serakki::record::Records &records);
 
 }

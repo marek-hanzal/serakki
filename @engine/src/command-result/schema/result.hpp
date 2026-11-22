@@ -7,6 +7,7 @@
 #include "command-result/schema/relocation.hpp"
 #include "command-result/schema/terminal.hpp"
 #include "movement/movement.hpp"
+#include "receive/schema/result.hpp"
 #include "slot/schema/slot.hpp"
 
 #include <optional>
@@ -28,7 +29,7 @@ using CommandResult = std::variant<
     std::optional<HoldResult>,
     RelocationResult,
     neon::DropResult,
-    neon::ReceiveResult,
+    serakki::receive::Result,
     serakki::skb3::activation::Result,
     AdvanceResult>;
 
