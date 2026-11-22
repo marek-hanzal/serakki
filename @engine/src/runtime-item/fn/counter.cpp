@@ -30,25 +30,6 @@ using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
-bool Runtime::has_counter(Slot item_slot, DefIdx counter_idx) const noexcept {
-    if (counter_idx == kNoDef) return false;
-    if (counter_idx < 64) return (items_.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) != 0;
-    for (const auto &counter : items_.counter_entries[item_slot]) {
-        if (counter.definition_index == counter_idx) return true;
-    }
-    return false;
-}
-
-std::optional<CounterVal> Runtime::counter_value(Slot item_slot, DefIdx counter_idx) const noexcept {
-    if (counter_idx == kNoDef) return {};
-    if (counter_idx < 64 && (items_.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)
-        return {};
-    for (const auto &counter : items_.counter_entries[item_slot]) {
-        if (counter.definition_index == counter_idx) return counter.state.value;
-    }
-    return {};
-}
-
 std::optional<CounterState> Runtime::counter_state(Slot item_slot, DefIdx counter_idx) const noexcept {
     if (counter_idx == kNoDef) return {};
     if (counter_idx < 64 && (items_.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)

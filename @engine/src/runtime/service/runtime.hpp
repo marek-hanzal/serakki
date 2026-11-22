@@ -1,4 +1,4 @@
-/* long-file: 355 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 350 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -9,7 +9,6 @@
 #include "item-state/schema/item_state.hpp"
 #include "job-handle/schema/job_handle_vector.hpp"
 #include "kernel/clock.hpp"
-#include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
 #include "runtime-index/schema/population.hpp"
@@ -54,6 +53,7 @@ class Config;
 struct DefRef;
 enum class Reach : std::uint8_t;
 struct Selector;
+struct CounterVal;
 }
 
 namespace serakki::record {
@@ -186,11 +186,6 @@ class Runtime {
     [[nodiscard]] serakki::slot::Slot next_space_item(serakki::slot::Slot item_slot) const noexcept;
 
     [[nodiscard]] serakki::uid::Uid item_uid(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] bool has_counter(serakki::slot::Slot item_slot, neon::DefIdx counter_idx) const noexcept;
-    [[nodiscard]] std::optional<neon::CounterVal> counter_value(
-        serakki::slot::Slot item_slot,
-        neon::DefIdx counter_idx
-    ) const noexcept;
     [[nodiscard]] std::optional<serakki::counter::state::CounterState>
     counter_state(serakki::slot::Slot item_slot, neon::DefIdx counter_idx) const noexcept;
     [[nodiscard]] serakki::time::Milliseconds item_timer_remaining(

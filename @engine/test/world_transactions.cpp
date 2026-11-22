@@ -1,4 +1,4 @@
-// long-file: 417 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 418 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "slot/schema/slot_count.hpp"
@@ -9,6 +9,7 @@
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
@@ -321,7 +322,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     const Slot it1 = world.occupant_at(home, 1, 0);
     NEON_CHECK(it0 != kNoSlot && it1 != kNoSlot);
     const Clock start_time = world.time();
-    const auto start_c0 = world.counter_value(it0, 0);
+    const auto start_c0 = serakki::counter::value(world.items(), it0, 0);
     const std::uint64_t start_rem0 = world.item_timer_remaining(it0, 0);
 
     ConditionEvaluator cond(cfg);
@@ -340,12 +341,12 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
         RandomService rng({1, 2, 3, 4});
         sim.advance(world, records, rng, 15);
         NEON_CHECK(world.time() != start_time);
-        const auto c_mid = world.counter_value(it0, 0);
+        const auto c_mid = serakki::counter::value(world.items(), it0, 0);
         NEON_CHECK(c_mid && c_mid->units > start_c0->units);
         expected_after_15 = c_mid->units;
     }
     NEON_CHECK(world.time() == start_time);
-    NEON_CHECK(world.counter_value(it0, 0) == start_c0);
+    NEON_CHECK(serakki::counter::value(world.items(), it0, 0) == start_c0);
     NEON_CHECK(world.item_timer_remaining(it0, 0) == start_rem0);
     inspect(world);
 
@@ -355,7 +356,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
         RandomService rng({1, 2, 3, 4});
         records.clear();
         sim.advance(world, records, rng, 15);
-        const auto c_re = world.counter_value(it0, 0);
+        const auto c_re = serakki::counter::value(world.items(), it0, 0);
         NEON_CHECK(c_re && c_re->units == expected_after_15);
         tx.commit();
     }

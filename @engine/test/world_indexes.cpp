@@ -1,4 +1,4 @@
-// long-file: 294 lines; World index checks cover Board, checkpoint order and schedules across rollback and slot reuse.
+// long-file: 295 lines; World index checks cover Board, checkpoint order and schedules across rollback and slot reuse.
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -6,6 +6,7 @@
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter/fn/value.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
@@ -232,20 +233,20 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         serakki::record::Records records;
         serakki::random::RandomService random({1, 2, 3, 4});
         simulation.advance(world, records, random, 3);
-        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{6});
+        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == CounterVal{6});
         simulation.advance(world, records, random, due_step - 4);
         NEON_CHECK(world.jobs().find(job_id) == job && world.job_remaining_ms(job) == kStepMs);
-        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{20});
+        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == CounterVal{20});
         simulation.advance(world, records, random, 1);
         NEON_CHECK(world.jobs().find(job_id) == kNoSlot && world.items().job_slot(owner) == kNoSlot);
-        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{17});
+        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == CounterVal{17});
     };
 
     {
         Savepoint rejected(world);
         finish_job();
     }
-    NEON_CHECK(world.time() == start_time && world.counter_value(owner, counter) == CounterVal{5});
+    NEON_CHECK(world.time() == start_time && serakki::counter::value(world.items(), owner, counter) == CounterVal{5});
     NEON_CHECK(world.jobs().find(job_id) == job && world.items().job_slot(owner) == job);
     NEON_CHECK(world.jobs()[job].recipe_idx == recipe);
     NEON_CHECK(world.job_remaining_ms(job) == runtime_ms && world.item_timer_remaining(owner, 0) == start_timer);

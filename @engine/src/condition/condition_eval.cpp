@@ -1,10 +1,12 @@
-// long-file: 401 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
+// long-file: 406 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter/fn/has.hpp"
+#include "counter/fn/value.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
@@ -153,6 +155,7 @@ ConditionResult ConditionEvaluator::execute(
     bool explain
 ) {
     Runtime &w = frame.world;
+    const auto &items = w.items();
     const auto &spaces = w.spaces();
     const bool same_snap = (frame.pop_mark == frame.ctx_mark && frame.ctx_mark == frame.self_mark);
 
@@ -248,12 +251,12 @@ ConditionResult ConditionEvaluator::execute(
     if (prog->prereqs.count > 0) {
         auto check_prereqs = [&]() -> std::uint32_t {
             if (!explain && prog->prereq_all_under64) {
-                if ((w.items().counter_mask(self_slot) & prog->prereq_mask64) == prog->prereq_mask64)
+                if ((items.counter_mask(self_slot) & prog->prereq_mask64) == prog->prereq_mask64)
                     return kNoDef;
             }
             std::uint32_t missing_instr = kNoDef;
             for (const auto &pr : cfg_.cond_prereqs(prog->prereqs)) {
-                if (w.has_counter(self_slot, pr.counter.idx)) continue;
+                if (serakki::counter::has(items, self_slot, pr.counter.idx)) continue;
                 if (missing_instr == kNoDef) missing_instr = pr.instr;
                 if (!explain || instr_at(pr.instr).has_hint) {
                     missing_instr = pr.instr;
@@ -278,13 +281,15 @@ ConditionResult ConditionEvaluator::execute(
         switch (ins.op) {
         case CondOp::has_counter: {
             const auto &hc = std::get<HasCounterOp>(op);
-            return same_snap ? w.has_counter(self_slot, hc.counter.idx)
-                             : with_mark(self_mark, [&] { return w.has_counter(self_slot, hc.counter.idx); });
+            return same_snap
+                ? serakki::counter::has(items, self_slot, hc.counter.idx)
+                : with_mark(self_mark, [&] { return serakki::counter::has(items, self_slot, hc.counter.idx); });
         }
         case CondOp::counter_range: {
             const auto &cr = std::get<CounterRangeOp>(op);
-            const auto val = same_snap ? w.counter_value(self_slot, cr.counter.idx)
-                                       : with_mark(self_mark, [&] { return w.counter_value(self_slot, cr.counter.idx); });
+            const auto val = same_snap
+                ? serakki::counter::value(items, self_slot, cr.counter.idx)
+                : with_mark(self_mark, [&] { return serakki::counter::value(items, self_slot, cr.counter.idx); });
             const std::int32_t u = val->units;
             if (cr.min_v && (cr.min_inc ? u < cr.min_v->units : u <= cr.min_v->units)) return false;
             if (cr.max_v && (cr.max_inc ? u > cr.max_v->units : u >= cr.max_v->units)) return false;

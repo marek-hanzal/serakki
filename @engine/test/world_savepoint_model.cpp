@@ -4,6 +4,8 @@
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter/fn/has.hpp"
+#include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "kernel/clock.hpp"
@@ -101,8 +103,9 @@ void test_world_savepoint_model(const Config &cfg) {
                     check(items.revision(slot) == item.revision, "Item revision differs");
                     check(items.location(slot) == serakki::board::location::Location{{x, y}, home_id},
                           "Item location differs");
-                    check(world.has_counter(slot, counter) == item.counter.has_value(), "Counter presence differs");
-                    check(world.counter_value(slot, counter) == item.counter, "Counter value differs");
+                    check(serakki::counter::has(items, slot, counter) == item.counter.has_value(),
+                          "Counter presence differs");
+                    check(serakki::counter::value(items, slot, counter) == item.counter, "Counter value differs");
                     ++population;
                     created_visible = created_visible || item.id == created.id;
                 }
