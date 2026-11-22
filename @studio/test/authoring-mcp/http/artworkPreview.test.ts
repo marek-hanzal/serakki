@@ -1,4 +1,3 @@
-// long-file: 295 lines; one Artwork preview publication scenario across MCP and browser URLs.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,17 +11,15 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 import {
 	cleanupMcpHarnesses,
 	createMcpHarness,
-	createMcpProjectFn,
 	registerMcpCleanup,
-	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
-it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", async () => {
+it("returns Artwork preview and atlas PNG bytes for the collection page", async () => {
 	const largeArtworkId = 6001;
 	const smallArtworkId = 6002;
-	const { client, ownership, project, repository } = await createMcpHarness({
+	const { client, project, repository } = await createMcpHarness({
 		project: {
 			config: studioTestConfig,
 			resources: [],
@@ -97,17 +94,8 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	});
 	expect(result.isError).not.toBe(true);
 	const image = result.content.find((entry) => entry.type === "image");
-	const text = result.content.find((entry) => entry.type === "text");
-	if (image?.type !== "image" || text?.type !== "text")
-		throw new Error("Expected both MCP image bytes and a preview URL.");
-	const bytes = Buffer.from(image.data, "base64");
-	await readTestImage(bytes, "png");
-	const url = text.text.match(/Download: (https?:\/\/\S+)/u)?.[1];
-	if (url === undefined) throw new Error("Expected a browser-download URL.");
-	const downloaded = await fetch(url);
-	expect(downloaded.status).toBe(200);
-	expect(downloaded.headers.get("cache-control")).toContain("no-store");
-	expect(Buffer.from(await downloaded.arrayBuffer())).toEqual(bytes);
+	if (image?.type !== "image") throw new Error("Expected MCP image bytes.");
+	await readTestImage(Buffer.from(image.data, "base64"), "png");
 	const readCollectionResult = (collection: Awaited<ReturnType<typeof client.callTool>>) => {
 		const block = collection.content[0];
 		if (collection.isError || block?.type !== "text") throw new Error("Missing Artwork page.");
@@ -153,7 +141,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		[
 			...text.matchAll(/^  UID: (.+)$/gmu),
 		].map(([, uid]) => IdSchema.parse(Number(uid)));
-	const token = await readMcpProjectTokenFn(client);
 	const collection = await readCollection({});
 	const pageIds = readPageIds(collection.text);
 	const preview = readPreview(collection);
@@ -165,11 +152,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		]),
 	);
 	expect(preview.arguments).toEqual({
-		token,
-		collection: {
-			filter: "all",
-			limit: 25,
-		},
 		artworks: pageIds.map((artworkId) => ({
 			artworkId,
 		})),
@@ -177,9 +159,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	const atlasResult = await client.callTool(preview);
 	expect(atlasResult.isError).not.toBe(true);
 	const atlasImage = atlasResult.content.find((entry) => entry.type === "image");
-	const atlasText = atlasResult.content.find((entry) => entry.type === "text");
-	if (atlasImage?.type !== "image" || atlasText?.type !== "text")
-		throw new Error("Expected MCP atlas bytes and a download URL.");
+	if (atlasImage?.type !== "image") throw new Error("Expected MCP atlas bytes.");
 	const atlasBytes = Buffer.from(atlasImage.data, "base64");
 	const atlas = await readTestImage(atlasBytes, "png");
 	expect([
@@ -199,19 +179,13 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		expect(Math.sign(red - green)).toBe(artworkId === largeArtworkId ? 1 : -1);
 		expect(atlas.bytes[offset + 3]).toBe(artworkId === largeArtworkId ? 128 : 255);
 	}
-	const filters = {
+	const secondPage = await readCollection({
 		query: "AVIF",
 		filter: "unused",
 		limit: 1,
-	};
-	const secondPage = await readCollection({
-		...filters,
 		page: 2,
 	});
-	const secondPreview = readPreview(secondPage);
-	expect(secondPreview.arguments).toEqual({
-		token,
-		collection: filters,
+	expect(readPreview(secondPage).arguments).toEqual({
 		artworks: [
 			{
 				artworkId: readPageIds(secondPage.text)[0],
@@ -224,12 +198,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	});
 	expect(emptyPage.text).not.toMatch(/^Preview:/m);
 	expect(emptyPage.structuredContent ?? {}).not.toHaveProperty("preview");
-	const atlasUrl = atlasText.text.match(/Download: (https?:\/\/\S+)/u)?.[1];
-	if (atlasUrl === undefined) throw new Error("Expected an atlas download URL.");
-	expect(atlasUrl).not.toContain(encodeURIComponent(token));
-	const atlasDownload = await fetch(atlasUrl);
-	expect(atlasDownload.status).toBe(200);
-	expect(Buffer.from(await atlasDownload.arrayBuffer())).toEqual(atlasBytes);
 	const generalImage = await client.callTool({
 		name: "artwork_preview",
 		arguments: {
@@ -237,59 +205,4 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		},
 	});
 	expect(generalImage.isError).toBe(true);
-	const otherProject = await createMcpProjectFn(repository, {
-		config: {
-			...studioTestConfig,
-			meta: {
-				...studioTestConfig.meta,
-				id: "other-project",
-			},
-		},
-		resources: [],
-	});
-	await Effect.runPromise(
-		repository.upsertResourceFilesFx({
-			projectId: otherProject.projectId,
-			resources: [
-				{
-					uid: largeArtworkId,
-					type: "artwork",
-					title: "Other Artwork",
-					path: smallSource,
-					size: smallBytes.byteLength,
-				},
-				{
-					uid: smallArtworkId,
-					type: "artwork",
-					title: "Other Small Artwork",
-					path: source,
-					size: sourceBytes.byteLength,
-				},
-			],
-		}),
-	);
-	ownership.setProjectContextFn(otherProject.projectId);
-	const switchedPreview = await fetch(url);
-	expect(switchedPreview.status).toBe(200);
-	expect(Buffer.from(await switchedPreview.arrayBuffer())).not.toEqual(bytes);
-	const switchedAtlas = await fetch(atlasUrl);
-	expect(switchedAtlas.status).toBe(404);
-	const stale = await client.callTool(secondPreview);
-	expect(stale.isError).toBe(true);
-	expect(stale.content.map(({ type }) => type)).toEqual([
-		"text",
-	]);
-	expect(stale.structuredContent).toEqual({
-		code: "STALE_PROJECT_SNAPSHOT",
-		restart: {
-			name: "artwork_collection",
-			arguments: {
-				...filters,
-				page: 1,
-			},
-		},
-	});
-	ownership.clearProjectContextFn(otherProject.projectId);
-	expect((await fetch(url)).status).toBe(404);
-	expect((await fetch(atlasUrl)).status).toBe(404);
 }, 30_000);

@@ -1,9 +1,7 @@
-import { CollectionPageTokenSchema } from "~studio/authoring-mcp/schema/CollectionPageTokenSchema";
 import { z } from "zod";
 
 export const ItemCollectionInputSchema = z
 	.object({
-		token: CollectionPageTokenSchema,
 		response: z
 			.enum([
 				"compact",

@@ -14,11 +14,9 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 	{
 		format,
 		includeWarnings,
-		publishReport,
 	}: {
 		readonly format: "text" | "json";
 		readonly includeWarnings: boolean;
-		readonly publishReport: boolean;
 	},
 ) {
 	const config = project.config;
@@ -62,13 +60,7 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 		warnings,
 		diagnostics: visibleDiagnostics,
 	};
-	if (format === "json") {
-		const text = JSON.stringify(report);
-		return {
-			text,
-			reportJson: publishReport ? text : undefined,
-		};
-	}
+	if (format === "json") return JSON.stringify(report);
 	const lines = [
 		"Project validation",
 		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
@@ -87,8 +79,5 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 	}
 	if (visibleDiagnostics.length === 0)
 		lines.push(includeWarnings ? "No diagnostics." : "No errors.");
-	return {
-		text: lines.join("\n"),
-		reportJson: publishReport ? JSON.stringify(report) : undefined,
-	};
+	return lines.join("\n");
 });

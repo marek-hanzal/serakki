@@ -1,17 +1,13 @@
-// long-file: 501 lines; one project-resource tool family: audio and Artwork discovery, Artwork import, rename and pinned rendering, and token-guarded batch deletion.
-import { Effect, Result } from "effect";
-import { isMatching } from "ts-pattern";
+// long-file: 367 lines; one project-resource tool family: audio and Artwork discovery, Artwork import, rename and rendering, and token-guarded batch deletion.
+import { Effect } from "effect";
 import { z } from "zod";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
-import { formatMcpErrorFn } from "~studio/authoring-mcp/fn/formatMcpErrorFn";
 import { readArtworkCollectionResultFn } from "~studio/authoring-mcp/fn/readArtworkCollectionResultFn";
-import { readArtworkDownloadPinFn } from "~studio/authoring-mcp/fn/readArtworkDownloadPinFn";
 import { readAudioCollectionResultFn } from "~studio/authoring-mcp/fn/readAudioCollectionResultFn";
-import { readStaleProjectReadResultFn } from "~studio/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { notifyProjectChangedFx } from "~studio/authoring-mcp/fx/notifyProjectChangedFx";
 import type { readArtworkAtlasFx } from "~studio/authoring-mcp/fx/readArtworkAtlasFx";
@@ -21,9 +17,7 @@ import { ArtworkAtlasInputSchema } from "~studio/authoring-mcp/schema/ArtworkAtl
 import { ArtworkCollectionInputSchema } from "~studio/authoring-mcp/schema/ArtworkCollectionInputSchema";
 import { ArtworkImportInputSchema } from "~studio/authoring-mcp/schema/ArtworkImportInputSchema";
 import { AudioCollectionInputSchema } from "~studio/authoring-mcp/schema/AudioCollectionInputSchema";
-import { ProjectDetailTokenSchema } from "~studio/authoring-mcp/schema/ProjectDetailTokenSchema";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
-import type { StudioMcpRepositoryRunPromiseFn } from "~studio/authoring-mcp/type/StudioMcpRepositoryRunPromiseFn";
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { ProjectDataResourcesSchema } from "~studio/project-authoring/schema/ProjectDataResourcesSchema";
@@ -48,14 +42,11 @@ export namespace registerResourceToolsFx {
 			artworks: ArtworkAtlasInputSchema.Type["artworks"],
 		) => Effect.Effect<readArtworkAtlasFx.Result, unknown, never>;
 		readonly writeDownloadDiagnosticFx?: (body: string) => Effect.Effect<void, unknown, never>;
-		readonly requestOrigin: string | undefined;
-		readonly runPromiseFn: StudioMcpRepositoryRunPromiseFn;
 	}
 }
 
 const ArtworkPreviewInputSchema = z
 	.object({
-		token: ProjectDetailTokenSchema,
 		artworkId: IdSchema.describe("The exact Artwork UID returned by artwork_collection."),
 	})
 	.strict()
@@ -128,7 +119,7 @@ const rejectResourceInUseFx = (cause: unknown) => {
 	});
 };
 
-/** Artwork and audio discovery, Artwork import, pinned rendering and rename, and batch resource deletion. */
+/** Artwork and audio discovery, Artwork import, rendering and rename, and batch resource deletion. */
 export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(function* ({
 	server,
 	readProjectFx,
@@ -140,8 +131,6 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 	readPreviewFx,
 	readAtlasFx,
 	writeDownloadDiagnosticFx,
-	requestOrigin,
-	runPromiseFn,
 }: registerResourceToolsFx.Props) {
 	const readArtworkProjectIdFx = () =>
 		Effect.gen(function* () {
@@ -155,53 +144,6 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 					),
 				);
 			return projectId;
-		});
-	const prepareArtworkForToolFx = <Value, Failure>(
-		token: string | undefined,
-		readFx: (projectId: string) => Effect.Effect<Value, Failure>,
-		restartArguments: Partial<
-			Pick<ArtworkCollectionInputSchema.Type, "query" | "filter" | "limit" | "page">
-		> = {},
-	) =>
-		Effect.gen(function* () {
-			if (token === undefined) {
-				const value = yield* readFx(yield* readArtworkProjectIdFx());
-				return () => ({
-					kind: "image" as const,
-					value,
-				});
-			}
-			const restart = {
-				name: "artwork_collection",
-				arguments: restartArguments,
-			};
-			const before = yield* readProjectFx();
-			const stale = readStaleProjectReadResultFn(token, before.token, restart);
-			if (stale !== undefined)
-				return () => ({
-					kind: "stale" as const,
-					result: stale,
-				});
-			const rendered = yield* Effect.result(readFx(before.projectId));
-			const after = yield* repository.readProjectSnapshotFx(before.projectId);
-			const publicationToken = after?.authoringToken;
-			// The route can change while the snapshot read or callback runner settles.
-			return () => {
-				const changed = readStaleProjectReadResultFn(
-					token,
-					readProjectContextFn() === before.projectId ? publicationToken : undefined,
-					restart,
-				);
-				if (changed !== undefined)
-					return {
-						kind: "stale" as const,
-						result: changed,
-					};
-				return {
-					kind: "image" as const,
-					value: Result.getOrThrowWith(rendered, (failure) => failure),
-				};
-			};
 		});
 	server.registerTool(
 		"audio_collection",
@@ -372,130 +314,54 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"View Artwork as PNG (max 512 × 512) and a public URL for the current project/listener. Discover IDs with artwork_collection.",
+				"View Artwork as PNG (max 512 × 512) for the current project. Discover IDs with artwork_collection.",
 			inputSchema: yield* createCatalogInputSchemaFx(ArtworkPreviewInputSchema),
 		},
-		async ({ artworkId, token }) => {
-			try {
-				const admitArtworkFn = await runPromiseFn(
-					prepareArtworkForToolFx(
-						token,
-						(projectId) => readPreviewFx(projectId, artworkId),
-						{
-							query: String(artworkId),
-						},
-					),
-				);
-				const result = admitArtworkFn();
-				if (
-					isMatching(
-						{
-							kind: "stale",
-						},
-						result,
-					)
-				)
-					return result.result;
-				const preview = result.value;
-				const url =
-					requestOrigin === undefined
-						? undefined
-						: new URL(
-								`/api/artworks/${encodeURIComponent(artworkId)}/preview`,
-								requestOrigin,
-							);
-				if (token !== undefined)
-					url?.searchParams.set("pin", readArtworkDownloadPinFn(token));
-				return {
-					content: [
-						{
-							type: "text" as const,
-							text: `Artwork ${readSingleLineValueFn(artworkId)} (image/png, ${preview.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url.href}`}`,
-						},
-						{
-							type: "image" as const,
-							data: preview.bytes.toString("base64"),
-							mimeType: "image/png",
-						},
-					],
-				};
-			} catch (cause) {
-				return {
-					isError: true,
-					content: [
-						{
-							type: "text" as const,
-							text: `Studio operation failed: ${formatMcpErrorFn(cause)}`,
-						},
-					],
-				};
-			}
-		},
+		async ({ artworkId }) =>
+			runToolFn(
+				readArtworkProjectIdFx().pipe(
+					Effect.flatMap((projectId) => readPreviewFx(projectId, artworkId)),
+					Effect.map((preview) => ({
+						content: [
+							{
+								type: "text" as const,
+								text: `Artwork ${readSingleLineValueFn(artworkId)} (image/png, ${preview.bytes.byteLength} bytes).`,
+							},
+							{
+								type: "image" as const,
+								data: preview.bytes.toString("base64"),
+								mimeType: "image/png",
+							},
+						],
+					})),
+				),
+			),
 	);
 	server.registerTool(
 		"artwork_atlas",
 		{
 			annotations: StudioToolAnnotations.readOnly,
-			description:
-				"View 1–9 Artwork images in input order as a PNG grid and public URL. On STALE_PROJECT_SNAPSHOT, pass structuredContent.restart to callTool.",
+			description: "View 1–9 Artwork images in input order as a PNG grid.",
 			inputSchema: yield* createCatalogInputSchemaFx(ArtworkAtlasInputSchema),
 		},
-		async ({ artworks, token, collection }) => {
-			try {
-				const admitArtworkFn = await runPromiseFn(
-					prepareArtworkForToolFx(
-						token,
-						(projectId) => readAtlasFx(projectId, artworks),
-						collection === undefined
-							? undefined
-							: {
-									...collection,
-									page: 1,
-								},
-					),
-				);
-				const result = admitArtworkFn();
-				if (
-					isMatching(
-						{
-							kind: "stale",
-						},
-						result,
-					)
-				)
-					return result.result;
-				const atlas = result.value;
-				const url =
-					requestOrigin === undefined
-						? undefined
-						: new URL("/api/artworks/atlas", requestOrigin);
-				url?.searchParams.set("artworks", JSON.stringify(artworks));
-				if (token !== undefined)
-					url?.searchParams.set("pin", readArtworkDownloadPinFn(token));
-				return {
-					content: [
-						{
-							type: "text" as const,
-							text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${readSingleLineValueFn(artwork.artworkId)}`).join("\n")}${url === undefined ? "" : `\nDownload: ${url.href}`}`,
-						},
-						{
-							type: "image" as const,
-							data: atlas.bytes.toString("base64"),
-							mimeType: "image/png",
-						},
-					],
-				};
-			} catch (cause) {
-				return {
-					isError: true,
-					content: [
-						{
-							type: "text" as const,
-							text: `Studio operation failed: ${formatMcpErrorFn(cause)}`,
-						},
-					],
-				};
-			}
-		},
+		async ({ artworks }) =>
+			runToolFn(
+				readArtworkProjectIdFx().pipe(
+					Effect.flatMap((projectId) => readAtlasFx(projectId, artworks)),
+					Effect.map((atlas) => ({
+						content: [
+							{
+								type: "text" as const,
+								text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${readSingleLineValueFn(artwork.artworkId)}`).join("\n")}`,
+							},
+							{
+								type: "image" as const,
+								data: atlas.bytes.toString("base64"),
+								mimeType: "image/png",
+							},
+						],
+					})),
+				),
+			),
 	);
 }, Effect.uninterruptible);

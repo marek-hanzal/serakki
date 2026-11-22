@@ -1,11 +1,6 @@
-// long-file: 465 lines; one Space MCP tool surface: collection, read with its Board text map, create, edit, cell edits and delete share the Space input schemas and one project snapshot read.
+// long-file: 431 lines; one Space MCP tool surface: collection, read with its Board text map, create, edit, cell edits and delete share the Space input schemas and one project snapshot read.
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import type { CallToolResult } from "@modelcontextprotocol/server";
-import { readStaleProjectReadResultFn } from "~studio/authoring-mcp/fn/readStaleProjectReadResultFn";
-import { ProjectDetailTokenSchema } from "~studio/authoring-mcp/schema/ProjectDetailTokenSchema";
-import { readStaleCollectionPageResultFn } from "~studio/authoring-mcp/fn/readStaleCollectionPageResultFn";
-import { CollectionPageTokenSchema } from "~studio/authoring-mcp/schema/CollectionPageTokenSchema";
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -35,7 +30,6 @@ import { SizeSchema } from "~/item-location/schema/SizeSchema";
 
 const SpaceCollectionInputSchema = z
 	.object({
-		token: CollectionPageTokenSchema,
 		page: z.number().int().min(1).default(1),
 		limit: z.number().int().min(1).max(100).default(25),
 		query: z.string().optional().describe("Optional fuzzy search across space UID and title."),
@@ -57,13 +51,6 @@ const SpaceReadRegionSchema = z.strictObject({
 
 const SpaceReadInputSchema = z
 	.object({
-		token: ProjectDetailTokenSchema,
-		collection: SpaceCollectionInputSchema.pick({
-			query: true,
-			limit: true,
-		})
-			.optional()
-			.describe("Original collection filters and limit for a stale Read restart."),
 		format: z.enum([
 			"text",
 			"json",
@@ -120,8 +107,6 @@ const readCollectionResultFn = (
 	},
 	input: SpaceCollectionInputSchema.Type,
 ) => {
-	const stale = readStaleCollectionPageResultFn("space_collection", input, project.token);
-	if (stale !== undefined) return stale;
 	const spaces = project.config.spaces ?? [];
 	const matches = createFuzzySearchFn({
 		candidates: spaces.map((space) => ({
@@ -136,7 +121,6 @@ const readCollectionResultFn = (
 	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 		"space_collection",
 		input,
-		project.token,
 		Math.ceil(matches.length / input.limit),
 	);
 	const rows = entries.map((space) => ({
@@ -144,11 +128,6 @@ const readCollectionResultFn = (
 		read: {
 			name: "space_read",
 			arguments: {
-				token: project.token,
-				collection: {
-					query: input.query?.trim(),
-					limit: input.limit,
-				},
 				spaceUid: space.uid,
 				format: "text",
 			},
@@ -354,23 +333,10 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 				"Read one Space and the project token. Text shows the map, Atmosphere and deletion blockers; optional region {x,y,width,height} crops the map and legend at original coordinates. JSON returns complete {token,space}. Use the token with edit_space_cells for local Board changes.",
 			inputSchema: yield* createCatalogInputSchemaFx(SpaceReadInputSchema),
 		},
-		async ({ spaceUid, format, region, token, collection }) =>
+		async ({ spaceUid, format, region }) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project): Effect.Effect<string | CallToolResult, Error> => {
-						const stale = readStaleProjectReadResultFn(token, project.token, {
-							name: "space_collection",
-							arguments:
-								collection === undefined
-									? {
-											query: spaceUid,
-										}
-									: {
-											...collection,
-											page: 1,
-										},
-						});
-						if (stale !== undefined) return Effect.succeed(stale);
+					Effect.flatMap((project) => {
 						const textFx =
 							format === "text"
 								? readDetailTextFx(project, spaceUid, region)

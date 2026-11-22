@@ -1,11 +1,9 @@
-import { CollectionPageTokenSchema } from "~studio/authoring-mcp/schema/CollectionPageTokenSchema";
 import { z } from "zod";
 
 import { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 
 export const ArtworkCollectionInputSchema = z
 	.object({
-		token: CollectionPageTokenSchema,
 		filter: ArtworkCollectionFilterSchema.default("all").describe(
 			"Studio usage filter: all, unused, or an exact Material map channel. Albedo selects base Artwork; thickness selects the Translucency thickness map. Assignments count even at zero strength or on Materials not used by Items.",
 		),

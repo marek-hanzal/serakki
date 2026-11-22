@@ -1,4 +1,4 @@
-// long-file: 551 lines; one MCP server factory: listener-lifetime capabilities and the per-request server, which owns open-project targeting (its read/write capabilities, project and refresh_project) and wires the tool families.
+// long-file: 501 lines; one MCP server factory: listener-lifetime capabilities and the per-request server, which owns open-project targeting (its read/write capabilities, project and refresh_project) and wires the tool families.
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
 import { formatMcpErrorFn } from "~studio/authoring-mcp/fn/formatMcpErrorFn";
@@ -28,7 +28,6 @@ import { registerItemToolsFx } from "~studio/authoring-mcp/fx/registerItemToolsF
 import { registerResourceToolsFx } from "~studio/authoring-mcp/fx/registerResourceToolsFx";
 import { registerProjectConfigToolsFx } from "~studio/authoring-mcp/fx/registerProjectConfigToolsFx";
 import { registerMaterialToolsFx } from "~studio/authoring-mcp/fx/registerMaterialToolsFx";
-import { createMcpEvidenceFx } from "~studio/authoring-mcp/fx/createMcpEvidenceFx";
 import { registerTranslationToolsFx } from "~studio/authoring-mcp/fx/registerTranslationToolsFx";
 import { registerSpaceToolsFx } from "~studio/authoring-mcp/fx/registerSpaceToolsFx";
 import { registerAtmosphereToolsFx } from "~studio/authoring-mcp/fx/registerAtmosphereToolsFx";
@@ -119,12 +118,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 	({
 		notifyProjectChangedFn,
 		readProjectContextFn,
-		readProjectContextEpochFn,
-		registerBuildEvidenceFx,
 		readPreviewFx,
 		readAtlasFx,
-		storeBoardScreenshotFn,
-		readPreviewOriginFn,
 		repository,
 		boardCommandFx,
 		refreshProjectFx,
@@ -133,12 +128,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 	}: StudioMcpProjectExecution & {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
-		readonly readProjectContextEpochFn: () => number;
-		readonly registerBuildEvidenceFx: createMcpEvidenceFx.Output["registerFx"];
 		readonly readPreviewFx: registerResourceToolsFx.Props["readPreviewFx"];
 		readonly readAtlasFx: registerResourceToolsFx.Props["readAtlasFx"];
-		readonly storeBoardScreenshotFn: registerBoardToolsFx.Props["storeBoardScreenshotFn"];
-		readonly readPreviewOriginFn: (requestInfo: Request | undefined) => string | undefined;
 		readonly repository: OwnedStudioProjectRepository;
 		readonly writeDownloadDiagnosticFx?: registerResourceToolsFx.Props["writeDownloadDiagnosticFx"];
 
@@ -219,333 +210,292 @@ export const createServerFx = Effect.fn("createServerFx")(
 				},
 				catch: (cause) => cause,
 			});
-			const schemaResources = Object.keys(schemas).map((id) => ({
-				id,
-				uri: id.startsWith("urn:serakki:schema:")
-					? id
-					: `serakki://schema/${encodeURIComponent(id.toWellFormed())}`,
-			}));
-			const validationReports = yield* createMcpEvidenceFx(
-				"validation-report",
-				readProjectContextFn,
-				readProjectContextEpochFn,
-			);
-			const boardEvidence = yield* createMcpEvidenceFx(
-				"board-evidence",
-				readProjectContextFn,
-				readProjectContextEpochFn,
-			);
-			const recipeEdits = yield* createMcpEvidenceFx(
-				"recipe-edit",
-				readProjectContextFn,
-				readProjectContextEpochFn,
-			);
 			const knowledge = yield* createKnowledgeFx();
 			// Schema Effects stay inside synchronous registration segments; restore only at
 			// tool-family boundaries. Tool execution is independent.
-			const createRequestServerFx = Effect.fn("createRequestServerFx")(
-				(requestInfo: Request | undefined) =>
-					Effect.uninterruptibleMask((restoreFx) =>
-						Effect.gen(function* () {
-							const requestOrigin = readPreviewOriginFn(requestInfo);
-							// Only callers that pass the SDK request signal are cancellable; without it,
-							// writes and invalidations settle on the listener runtime after disconnect.
-							const runToolFn = async (
-								effect: Effect.Effect<
-									string | CallToolResult,
-									unknown,
-									ProjectRepository
-								>,
-								signal?: AbortSignal,
-							) => {
-								try {
-									const result = await runPromiseFn(effect, signal);
-									return typeof result === "string"
-										? {
-												content: [
-													{
-														type: "text" as const,
-														text: result,
-													},
-												],
-											}
-										: result;
-								} catch (cause) {
-									if (signal?.aborted) throw cause;
-									return readToolFailureResultFn(cause);
-								}
-							};
-							const server = new McpServer(
-								{
-									name: "serakki-studio",
-									version: SerakkiAppVersion,
-								},
-								{
-									maxToolInputElements: McpInputLimits.toolElements,
-									capabilities: {
-										resources: {
-											listChanged: false,
-										},
-									},
-									instructions:
-										"Find Studio workflows with knowledge_search. Use Read for a section and the Full topic resource for the guide. Read complete JSON schemas through MCP resources using the schema ID named by the tool. Use schema for text, pointers or reference expansion. Project tools target the open Studio project. Copy structuredContent.token from the preceding authoring read or successful write. Large writes accept serialized JSON in input.",
-								},
-							);
-							const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>
-								Effect.gen(function* () {
-									const projectId =
-										yield* readCurrentProjectIdFx(readProjectContextFn);
-									const snapshot =
-										yield* repository.readProjectSnapshotFx(projectId);
-									if (snapshot === null)
-										return yield* Effect.fail(
-											new Error(
-												`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
-											),
-										);
-									return {
-										...snapshot.project,
-										token: snapshot.authoringToken,
-									};
-								});
-							const writeProjectFx: StudioMcpConfigTools["writeProjectFx"] = (
-								token,
-								writeFx,
-							) =>
-								repository
-									.writeProjectSnapshotFx({
-										token,
-										readProjectIdFn: readProjectContextFn,
-										writeFx: (project) => writeFx(project, repository),
-									})
-									.pipe(
-										Effect.map(({ value, token }) => {
-											const result =
-												typeof value === "string"
-													? {
-															content: [
-																{
-																	type: "text" as const,
-																	text: value,
-																},
-															],
-														}
-													: value;
-											return {
-												...result,
-												structuredContent: {
-													status: "success",
-													...(typeof result.structuredContent === "object"
-														? result.structuredContent
-														: undefined),
-													token,
-												},
-											};
-										}),
-									);
-							yield* restoreFx(
-								registerBoardToolsFx({
-									server,
-									readProjectFx,
-									boardCommandFx,
-									readProjectContextEpochFn,
-									publishBoardEvidenceFx: boardEvidence.publishFx,
-									storeBoardScreenshotFn,
-									requestOrigin,
-									runPromiseFn,
-								}),
-							);
-							yield* restoreFx(
-								registerKnowledgeToolsFx({
-									server,
-									knowledge,
-									schemas,
-									schemaResources,
-									runPromiseFn,
-									runToolFn,
-								}),
-							);
-							yield* restoreFx(
-								registerItemToolsFx({
-									server,
-									readProjectFx,
-									writeProjectFx,
-									notifyProjectChangedFn,
-									runToolFn,
-								}),
-							);
-							yield* restoreFx(
-								registerResourceToolsFx({
-									server,
-									readProjectFx,
-									writeProjectFx,
-									notifyProjectChangedFn,
-									runToolFn,
-									repository,
-									readProjectContextFn,
-									readPreviewFx,
-									readAtlasFx,
-									writeDownloadDiagnosticFx,
-									requestOrigin,
-									runPromiseFn,
-								}),
-							);
-							yield* restoreFx(
-								registerProjectConfigToolsFx({
-									server,
-									readProjectFx,
-									writeProjectFx,
-									notifyProjectChangedFn,
-									runToolFn,
-									publishValidationReportFx: validationReports.publishFx,
-									readValidationReportEpochFn: readProjectContextEpochFn,
-								}).pipe(Effect.provideService(EngineImage, image)),
-							);
-							yield* restoreFx(
-								registerMaterialToolsFx({
-									server,
-									readProjectFx,
-									writeProjectFx,
-									notifyProjectChangedFn,
-									runToolFn,
-								}),
-							);
-							yield* validationReports.registerFx(server);
-							yield* boardEvidence.registerFx(server);
-							yield* registerBuildEvidenceFx(server);
-							yield* restoreFx(
-								registerTranslationToolsFx({
-									notifyProjectChangedFn,
-									readProjectFx,
-									writeProjectFx,
-									repository,
-									runToolFn,
-									server,
-								}),
-							);
-							yield* restoreFx(
-								registerSpaceToolsFx({
-									notifyProjectChangedFn,
-									readProjectFx,
-									writeProjectFx,
-									repository,
-									runToolFn,
-									server,
-								}),
-							);
-							yield* restoreFx(
-								registerAtmosphereToolsFx({
-									notifyProjectChangedFn,
-									readProjectFx,
-									writeProjectFx,
-									repository,
-									runToolFn,
-									server,
-								}),
-							);
-							server.registerTool(
-								"project",
-								{
-									annotations: StudioToolAnnotations.readOnly,
-									description:
-										"Read the open project identity, canonical local source root, token, version, Board dimensions and collection sizes from one accepted native snapshot. Copy structuredContent.token directly into an authoring write. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(ProjectInputSchema),
-								},
-								async () =>
-									runToolFn(
-										Effect.gen(function* () {
-											const projectId =
-												yield* readCurrentProjectIdFx(readProjectContextFn);
-											const snapshot =
-												yield* repository.readProjectSnapshotFx(projectId);
-											if (snapshot === null)
-												return yield* Effect.fail(
-													new Error(
-														`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
-													),
-												);
-											return {
-												content: [
-													{
-														type: "text" as const,
-														text: readProjectTextFn(
-															snapshot.project,
-															snapshot.root,
-															snapshot.authoringToken,
-														),
-													},
-												],
-												structuredContent: {
-													projectId: snapshot.project.projectId,
-													token: snapshot.authoringToken,
-												},
-											};
-										}),
-									),
-							);
-							server.registerTool(
-								"refresh_project",
-								{
-									annotations: StudioToolAnnotations.replace,
-									description:
-										"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Success returns structuredContent.projectId and structuredContent.token for the refreshed publication.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(
-											RefreshProjectInputSchema,
-										),
-								},
-								async (_input, context) =>
-									runToolFn(
-										Effect.gen(function* () {
-											const projectId =
-												yield* readCurrentProjectIdFx(readProjectContextFn);
-											if (refreshProjectFx === undefined)
-												return yield* Effect.fail(
-													new Error(
-														"Studio Refresh is unavailable in this host.",
-													),
-												);
-											const result = yield* refreshProjectFx(projectId);
-											return readAuthoringTextResultFn(
-												[
-													"Refreshed project from disk.",
-													`Project ID: ${readSingleLineValueFn(result.projectId)}`,
-													`Revision: ${result.revision}`,
-													`Items: ${result.itemCount}`,
-													`Resources: ${result.resourceCount}`,
-													`Token: ${result.token}`,
-													"Unsaved drafts discarded; Board runtime reset.",
-												].join("\n"),
-												result.token,
+			const createRequestServerFx = Effect.fn("createRequestServerFx")(() =>
+				Effect.uninterruptibleMask((restoreFx) =>
+					Effect.gen(function* () {
+						// Only callers that pass the SDK request signal are cancellable; without it,
+						// writes and invalidations settle on the listener runtime after disconnect.
+						const runToolFn = async (
+							effect: Effect.Effect<
+								string | CallToolResult,
+								unknown,
+								ProjectRepository
+							>,
+							signal?: AbortSignal,
+						) => {
+							try {
+								const result = await runPromiseFn(effect, signal);
+								return typeof result === "string"
+									? {
+											content: [
 												{
-													projectId: result.projectId,
+													type: "text" as const,
+													text: result,
 												},
+											],
+										}
+									: result;
+							} catch (cause) {
+								if (signal?.aborted) throw cause;
+								return readToolFailureResultFn(cause);
+							}
+						};
+						const server = new McpServer(
+							{
+								name: "serakki-studio",
+								version: SerakkiAppVersion,
+							},
+							{
+								maxToolInputElements: McpInputLimits.toolElements,
+								capabilities: {
+									resources: {
+										listChanged: false,
+									},
+								},
+								instructions:
+									"Find Studio workflows with knowledge_search. Use Read for a section and the Full topic resource for the guide. Read JSON schemas with schema by the ID a tool names; pointer and resolveDepth narrow or expand it. Project tools target the open Studio project. Copy structuredContent.token from the preceding authoring read or successful write. Large writes accept serialized JSON in input.",
+							},
+						);
+						const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>
+							Effect.gen(function* () {
+								const projectId =
+									yield* readCurrentProjectIdFx(readProjectContextFn);
+								const snapshot = yield* repository.readProjectSnapshotFx(projectId);
+								if (snapshot === null)
+									return yield* Effect.fail(
+										new Error(
+											`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
+										),
+									);
+								return {
+									...snapshot.project,
+									token: snapshot.authoringToken,
+								};
+							});
+						const writeProjectFx: StudioMcpConfigTools["writeProjectFx"] = (
+							token,
+							writeFx,
+						) =>
+							repository
+								.writeProjectSnapshotFx({
+									token,
+									readProjectIdFn: readProjectContextFn,
+									writeFx: (project) => writeFx(project, repository),
+								})
+								.pipe(
+									Effect.map(({ value, token }) => {
+										const result =
+											typeof value === "string"
+												? {
+														content: [
+															{
+																type: "text" as const,
+																text: value,
+															},
+														],
+													}
+												: value;
+										return {
+											...result,
+											structuredContent: {
+												status: "success",
+												...(typeof result.structuredContent === "object"
+													? result.structuredContent
+													: undefined),
+												token,
+											},
+										};
+									}),
+								);
+						yield* restoreFx(
+							registerBoardToolsFx({
+								server,
+								readProjectFx,
+								boardCommandFx,
+								runPromiseFn,
+							}),
+						);
+						yield* restoreFx(
+							registerKnowledgeToolsFx({
+								server,
+								knowledge,
+								schemas,
+								runPromiseFn,
+								runToolFn,
+							}),
+						);
+						yield* restoreFx(
+							registerItemToolsFx({
+								server,
+								readProjectFx,
+								writeProjectFx,
+								notifyProjectChangedFn,
+								runToolFn,
+							}),
+						);
+						yield* restoreFx(
+							registerResourceToolsFx({
+								server,
+								readProjectFx,
+								writeProjectFx,
+								notifyProjectChangedFn,
+								runToolFn,
+								repository,
+								readProjectContextFn,
+								readPreviewFx,
+								readAtlasFx,
+								writeDownloadDiagnosticFx,
+							}),
+						);
+						yield* restoreFx(
+							registerProjectConfigToolsFx({
+								server,
+								readProjectFx,
+								writeProjectFx,
+								notifyProjectChangedFn,
+								runToolFn,
+							}).pipe(Effect.provideService(EngineImage, image)),
+						);
+						yield* restoreFx(
+							registerMaterialToolsFx({
+								server,
+								readProjectFx,
+								writeProjectFx,
+								notifyProjectChangedFn,
+								runToolFn,
+							}),
+						);
+						yield* restoreFx(
+							registerTranslationToolsFx({
+								notifyProjectChangedFn,
+								readProjectFx,
+								writeProjectFx,
+								repository,
+								runToolFn,
+								server,
+							}),
+						);
+						yield* restoreFx(
+							registerSpaceToolsFx({
+								notifyProjectChangedFn,
+								readProjectFx,
+								writeProjectFx,
+								repository,
+								runToolFn,
+								server,
+							}),
+						);
+						yield* restoreFx(
+							registerAtmosphereToolsFx({
+								notifyProjectChangedFn,
+								readProjectFx,
+								writeProjectFx,
+								repository,
+								runToolFn,
+								server,
+							}),
+						);
+						server.registerTool(
+							"project",
+							{
+								annotations: StudioToolAnnotations.readOnly,
+								description:
+									"Read the open project identity, canonical local source root, token, version, Board dimensions and collection sizes from one accepted native snapshot. Copy structuredContent.token directly into an authoring write. The root identifies the authoring directory, independently of the application/worktree running Studio. Does not switch projects.",
+								inputSchema: yield* createCatalogInputSchemaFx(ProjectInputSchema),
+							},
+							async () =>
+								runToolFn(
+									Effect.gen(function* () {
+										const projectId =
+											yield* readCurrentProjectIdFx(readProjectContextFn);
+										const snapshot =
+											yield* repository.readProjectSnapshotFx(projectId);
+										if (snapshot === null)
+											return yield* Effect.fail(
+												new Error(
+													`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
+												),
 											);
-										}),
-										context.mcpReq.signal,
-									),
-							);
-							yield* restoreFx(
-								registerItemSectionToolsFx({
-									server,
-									recipeEdits,
-									readProjectContextEpochFn,
-									readProjectFx,
-									writeProjectFx,
-									repository,
-									runToolFn,
-									notifyProjectChangedFn,
-								}),
-							);
-							return server;
-						}),
-					),
+										return {
+											content: [
+												{
+													type: "text" as const,
+													text: readProjectTextFn(
+														snapshot.project,
+														snapshot.root,
+														snapshot.authoringToken,
+													),
+												},
+											],
+											structuredContent: {
+												projectId: snapshot.project.projectId,
+												token: snapshot.authoringToken,
+											},
+										};
+									}),
+								),
+						);
+						server.registerTool(
+							"refresh_project",
+							{
+								annotations: StudioToolAnnotations.replace,
+								description:
+									"Reload external file edits through Studio Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Success returns structuredContent.projectId and structuredContent.token for the refreshed publication.",
+								inputSchema:
+									yield* createCatalogInputSchemaFx(RefreshProjectInputSchema),
+							},
+							async (_input, context) =>
+								runToolFn(
+									Effect.gen(function* () {
+										const projectId =
+											yield* readCurrentProjectIdFx(readProjectContextFn);
+										if (refreshProjectFx === undefined)
+											return yield* Effect.fail(
+												new Error(
+													"Studio Refresh is unavailable in this host.",
+												),
+											);
+										const result = yield* refreshProjectFx(projectId);
+										return readAuthoringTextResultFn(
+											[
+												"Refreshed project from disk.",
+												`Project ID: ${readSingleLineValueFn(result.projectId)}`,
+												`Revision: ${result.revision}`,
+												`Items: ${result.itemCount}`,
+												`Resources: ${result.resourceCount}`,
+												`Token: ${result.token}`,
+												"Unsaved drafts discarded; Board runtime reset.",
+											].join("\n"),
+											result.token,
+											{
+												projectId: result.projectId,
+											},
+										);
+									}),
+									context.mcpReq.signal,
+								),
+						);
+						yield* restoreFx(
+							registerItemSectionToolsFx({
+								server,
+								readProjectFx,
+								writeProjectFx,
+								repository,
+								runToolFn,
+								notifyProjectChangedFn,
+							}),
+						);
+						return server;
+					}),
+				),
 			);
 			// The SDK's Promise factory shares the listener-owned runtime with tool callbacks.
 			return {
 				create: ({ requestInfo }: { readonly requestInfo?: Request }) =>
-					runPromiseFn(createRequestServerFx(requestInfo), requestInfo?.signal),
+					runPromiseFn(createRequestServerFx(), requestInfo?.signal),
 			} as const;
 		}),
 );

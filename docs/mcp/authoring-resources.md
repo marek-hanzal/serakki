@@ -6,7 +6,7 @@ Hint: artwork_collection artwork_preview artwork_atlas artwork_import rename_art
 
 - Find Artwork UIDs with `artwork_collection` (filters: usage, Material channel, fuzzy search; `filter: "unused"` lists unused Artwork).
 - Look before choosing: `artwork_preview` shows one image; `artwork_atlas` shows up to nine in input order, labelled by UID. The collection's `structuredContent.preview` call opens an atlas of the current page.
-- Both return a PNG block and a plain URL for clients that cannot display images.
+- Both return a PNG image block.
 - Import a host-provided square image with `artwork_import({ file, token })`; it returns `structuredContent.artworkId`. Only square images are accepted.
 - Give it a meaningful name with `rename_artwork({ artworkId, title, token })`.
 - Imported Artwork is not visible on an Item until a Material uses it (below) and the Item's `artwork.materialUid` selects that Material.

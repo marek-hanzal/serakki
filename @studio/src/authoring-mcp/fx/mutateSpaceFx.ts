@@ -1,4 +1,4 @@
-// long-file: 461 lines; one Space mutation tool: the create, edit, cell-edit and delete changes share one project read, UID allocation, reference validation and config commit.
+// long-file: 439 lines; one Space mutation tool: the create, edit, cell-edit and delete changes share one project read, UID allocation, reference validation and config commit.
 import type { z } from "zod";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
@@ -13,12 +13,12 @@ import { SpaceSchema } from "~/space/schema/SpaceSchema";
 
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { readSpaceDeleteBlockersFn } from "~studio/space-authoring/fn/readSpaceDeleteBlockersFn";
+import { readSpaceAuthoringIssuesFn } from "~studio/space-authoring/fn/readSpaceAuthoringIssuesFn";
+import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import type { CreateSpaceInputSchema } from "~studio/authoring-mcp/schema/CreateSpaceInputSchema";
 import type { EditSpaceInputSchema } from "~studio/authoring-mcp/schema/EditSpaceInputSchema";
 import type { EditSpaceCellsInputSchema } from "~studio/authoring-mcp/schema/EditSpaceCellsInputSchema";
 import { commitProjectConfigFx } from "~studio/authoring-mcp/fx/commitProjectConfigFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
 
 export namespace mutateSpaceFx {
 	export type Change =
@@ -297,7 +297,8 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 				// A null patch description removes the key before canonical validation.
 				const { description: patched, ...patch } = input.patch;
 				const { description: _previous, ...kept } = previous;
-				const description = patched === null ? undefined : (patched ?? previous.description);
+				const description =
+					patched === null ? undefined : (patched ?? previous.description);
 				return Effect.succeed({
 					...kept,
 					...patch,
@@ -358,23 +359,19 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		)
 		.exhaustive();
 	if (next !== undefined) {
-		const parsed = SpaceSchema.safeParse(next);
-		if (!parsed.success)
-			return yield* Effect.fail(
+		const rejectFx = (issues: readonly StudioFormValidationIssue[]) =>
+			Effect.fail(
 				new Error(
-					`Invalid space ${uid}: ${parsed.error.issues.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`).join("; ")}`,
+					`Invalid space ${uid}: ${issues.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`).join("; ")}`,
 				),
 			);
+		const parsed = SpaceSchema.safeParse(next);
+		if (!parsed.success) return yield* rejectFx(parsed.error.issues);
+		// Like a Studio Space Save, the written Space admits none of its own reference errors,
+		// stricter than the repository gate, which rejects only errors the write introduces.
+		const issues = readSpaceAuthoringIssuesFn(parsed.data, project.config);
+		if (issues.length > 0) return yield* rejectFx(issues);
 		next = parsed.data;
-		// The repository permits unfinished projects. Validate this space's item references only.
-		for (const cell of next.board) {
-			if (!project.config.itemById.has(cell.itemUid))
-				return yield* Effect.fail(
-					new Error(
-						`Space ${uid}, cell (${cell.x}, ${cell.y}): item ${cell.itemUid} does not exist. Use item_collection to find an existing item UID.`,
-					),
-				);
-		}
 	}
 	const candidate = next;
 	const config = {
@@ -407,25 +404,6 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 			)
 			.exhaustive(),
 	};
-	if (candidate !== undefined) {
-		const spaceIndex = config.spaces.findIndex((space) => space.uid === uid);
-		const prepared = prepareGameConfigFn(config);
-		const provenance = {
-			itemSourceById: new Map<number, string>(),
-		};
-		const issues = validateConfigReferencesFn({
-			config: prepared,
-			provenance,
-		}).filter((issue) => issue.path?.[0] === "spaces" && issue.path[1] === spaceIndex);
-		if (issues.length > 0)
-			return yield* Effect.fail(
-				new Error(
-					issues
-						.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`)
-						.join("; "),
-				),
-			);
-	}
 	yield* commitProjectConfigFx({
 		config,
 		project,

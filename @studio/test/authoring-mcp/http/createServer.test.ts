@@ -95,37 +95,18 @@ it("opens the selected handbook excerpt and its complete topic resource without 
 	]);
 });
 
-it("publishes exact registered schema documents as resources without an open project", async () => {
+it("serves registered schema documents by exact ID without an open project", async () => {
 	const { port } = await createMcpHarness();
 	const client = await connectMcpClient(port);
-	const { resources } = await client.listResources();
-	for (const [id, uri] of [
-		[
-			"urn:serakki:schema:mcp:edit-items-input",
-			"urn:serakki:schema:mcp:edit-items-input",
-		],
-		[
-			"ItemPatchSchema",
-			"serakki://schema/ItemPatchSchema",
-		],
-	]) {
-		const mimeType = "application/schema+json";
-		expect(resources).toContainEqual(
-			expect.objectContaining({
-				name: id,
-				uri,
-				mimeType,
-			}),
-		);
-		const tool = await client.callTool({
+	const readSchemaTextFn = async (id: string) => {
+		const result = await client.callTool({
 			name: "schema",
 			arguments: {
 				id,
-				format: "json",
 			},
 		});
-		expect(tool.isError).not.toBe(true);
-		const content = tool.content[0];
+		expect(result.isError).not.toBe(true);
+		const content = result.content[0];
 		if (
 			!isMatching(
 				{
@@ -136,17 +117,28 @@ it("publishes exact registered schema documents as resources without an open pro
 			)
 		)
 			throw new Error(`Missing registered schema ${id}.`);
-		const resource = await client.readResource({
-			uri,
-		});
-		expect(resource.contents).toEqual([
-			{
-				uri,
-				mimeType,
-				text: content.text,
+		return content.text;
+	};
+	// A registry-name $ref inside a URN-identified tool input resolves through the same tool.
+	expect(
+		JSON.parse(await readSchemaTextFn("urn:serakki:schema:mcp:edit-items-input")),
+	).toMatchObject({
+		$id: "urn:serakki:schema:mcp:edit-items-input",
+		properties: {
+			items: {
+				items: {
+					properties: {
+						patch: {
+							$ref: "ItemPatchSchema",
+						},
+					},
+				},
 			},
-		]);
-	}
+		},
+	});
+	expect(JSON.parse(await readSchemaTextFn("ItemPatchSchema"))).toMatchObject({
+		type: "object",
+	});
 });
 
 it("serves the active project and clears only the matching context", async () => {

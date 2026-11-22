@@ -1,6 +1,5 @@
 import { ProjectBuildIdSchema } from "~studio/project-authoring/schema/ProjectBuildIdSchema";
 import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
-import { StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
 import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -24,18 +23,12 @@ export const projectBuildFn = createServerFn({
 			context.localRequest,
 			Effect.gen(function* () {
 				const backend = yield* ProjectBackend;
-				const mcp = yield* StudioMcpBackend;
 				return yield* executeStudioProjectRepositoryFx(
 					"build-project",
 					backend.ownership,
 					backend.diagnostics,
 					Effect.succeed(data),
-					(repo, props) => {
-						const buildFx = repo.buildProjectFx(props);
-						return props.reuseCurrent === true
-							? buildFx
-							: mcp.ownership.captureBuildFx(props.projectId, buildFx);
-					},
+					(repo, props) => repo.buildProjectFx(props),
 				);
 			}),
 			{

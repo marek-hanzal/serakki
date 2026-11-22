@@ -1,10 +1,9 @@
-// long-file: 401 lines; one bounded schema read: pointer selection, $ref-expanding JSON tokenizer and text overview share the schema keyword sets, expansion scope and 64 KiB budget.
+// long-file: 294 lines; one bounded schema read: pointer selection and the $ref-expanding JSON tokenizer share the schema keyword sets, expansion scope and 64 KiB budget.
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import { McpReadSuggestionError } from "~studio/authoring-mcp/error/McpReadSuggestionError";
 import { Buffer } from "node:buffer";
 import { Effect, Result } from "effect";
 import { readJsonPointerFn } from "~studio/authoring-mcp/fn/readJsonPointerFn";
-import { match } from "ts-pattern";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
 // Reference expansion and UTF-8 output share one bounded schema response.
@@ -35,10 +34,6 @@ const schemaChildren = new Set([
 	"then",
 	"else",
 	"contentSchema",
-]);
-const schemaOverviewLeadingKeywords = new Set([
-	"type",
-	"$ref",
 ]);
 const isObjectFn = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -97,89 +92,6 @@ interface SchemaScope {
 interface JsonToken {
 	readonly text: string;
 	readonly quoted?: boolean;
-}
-
-/** Only schema-position children are formatted as schemas; all other keywords retain literal JSON. */
-function* schemaOverviewLinesFn(
-	value: unknown,
-	context: "schema" | "map" | "literal",
-	label: string,
-	level = 0,
-	parentRequired?: readonly unknown[],
-): Generator<string> {
-	const indent = "  ".repeat(level);
-	if (context === "literal") {
-		yield `${indent}${label}: ${JSON.stringify(value)}`;
-		return;
-	}
-	if (Array.isArray(value)) {
-		yield `${indent}${label}:${value.length === 0 ? " []" : ""}`;
-		for (const [index, child] of value.entries())
-			yield* schemaOverviewLinesFn(child, "schema", `[${index}]`, level + 1);
-		return;
-	}
-	if (!isObjectFn(value)) {
-		const summary = match(value)
-			.with(true, () => "true (accepts any value)")
-			.with(false, () => "false (rejects every value)")
-			.otherwise(() => JSON.stringify(value));
-		yield `${indent}${label}: ${summary}`;
-		return;
-	}
-	if (context === "map") {
-		yield `${indent}${label}: ${Object.keys(value).length === 0 ? "{}" : ""}`.trimEnd();
-		for (const [key, child] of Object.entries(value)) {
-			let required = "";
-			if (parentRequired !== undefined)
-				required = parentRequired.includes(key) ? " (required)" : " (optional locally)";
-			yield* schemaOverviewLinesFn(
-				child,
-				"schema",
-				`${JSON.stringify(key)}${required}`,
-				level + 1,
-			);
-		}
-		return;
-	}
-	const inline: string[] = [];
-	const nested: Array<
-		readonly [
-			string,
-			unknown,
-			"schema" | "map",
-		]
-	> = [];
-	const entries = Object.entries(value).sort(
-		([left], [right]) =>
-			Number(!schemaOverviewLeadingKeywords.has(left)) -
-			Number(!schemaOverviewLeadingKeywords.has(right)),
-	);
-	for (const [key, child] of entries) {
-		if (schemaMaps.has(key) && isObjectFn(child))
-			nested.push([
-				key,
-				child,
-				"map",
-			]);
-		else if (schemaChildren.has(key) && (isObjectFn(child) || Array.isArray(child)))
-			nested.push([
-				key,
-				child,
-				"schema",
-			]);
-		else if (key === "type" && typeof child === "string") inline.push(child);
-		else inline.push(`${key}=${JSON.stringify(child)}`);
-	}
-	yield `${indent}${label}: ${inline.join("; ") || "schema"}`;
-	const localRequired = Array.isArray(value.required) ? value.required : [];
-	for (const [key, child, childContext] of nested)
-		yield* schemaOverviewLinesFn(
-			child,
-			childContext,
-			key,
-			level + 1,
-			key === "properties" ? localRequired : undefined,
-		);
 }
 
 /** Appends an expanded $ref target without copying the existing allOf siblings. */
@@ -316,13 +228,7 @@ function* schemaTextFn(
 
 /** Reads from the HTTP factory catalog without generating schemas or changing their constraints. */
 export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
-	(
-		schemas: Readonly<Record<string, unknown>>,
-		id: string,
-		resolveDepth = 0,
-		pointer = "",
-		format: "json" | "text" = "json",
-	) =>
+	(schemas: Readonly<Record<string, unknown>>, id: string, resolveDepth = 0, pointer = "") =>
 		Effect.try({
 			try: () => {
 				if (
@@ -339,7 +245,6 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 						name: "schema",
 						arguments: {
 							id,
-							format,
 						},
 					}));
 					if (reads.length === 0) throw new Error(message);
@@ -382,19 +287,7 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 						);
 					chunks.push(text);
 				}
-				const json = chunks.join("");
-				if (format === "json") return json;
-				// Reuse the bounded resolved document so both formats share selection and reference semantics.
-				const overview = [
-					`Schema ${JSON.stringify(id)}${pointer === "" ? "" : ` at ${JSON.stringify(pointer)}`}`,
-					"Field labels use the local required list; other constraints can add requirements.",
-					...schemaOverviewLinesFn(JSON.parse(json), context, "root"),
-				].join("\n");
-				if (Buffer.byteLength(overview, "utf8") > schemaDetailByteLimit)
-					throw new Error(
-						"Schema overview exceeds 64 KiB. Select a smaller fragment or use a lower resolveDepth.",
-					);
-				return overview;
+				return chunks.join("");
 			},
 			catch: (cause) => cause,
 		}),

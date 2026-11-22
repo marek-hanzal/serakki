@@ -1,5 +1,4 @@
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import { readStaleCollectionPageResultFn } from "~studio/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -35,8 +34,6 @@ export const readItemCollectionResultFn = (
 	},
 	input: ItemCollectionInputSchema.Type,
 ): CallToolResult => {
-	const stale = readStaleCollectionPageResultFn("item_collection", input, project.token);
-	if (stale !== undefined) return stale;
 	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
 		Order.String(left.title, right.title),
 	);
@@ -46,7 +43,6 @@ export const readItemCollectionResultFn = (
 	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 		"item_collection",
 		input,
-		project.token,
 		totalPages,
 	);
 	const { previous, continue: next } = navigation;
@@ -57,11 +53,6 @@ export const readItemCollectionResultFn = (
 		read: {
 			name: "item_read",
 			arguments: {
-				token: project.token,
-				collection: {
-					query: input.query?.trim(),
-					limit: input.limit,
-				},
 				itemUid: item.uid,
 				format: input.response === "full" ? "json" : "text",
 			},

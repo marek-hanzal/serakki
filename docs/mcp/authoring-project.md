@@ -28,7 +28,6 @@ Hint: validate_project project build preflight blockers warnings diagnostics unr
 2. Report `projectId`, `revision`, error and warning counts, and each error's `code` and exact `path` array.
 3. Errors block Build; warnings are advisory. Add `includeWarnings: true` only for a targeted warning review (large output).
    Item warnings: `item:unreachable` means no starting Space Board, Outcome or runnable recipe ever brings the Item into play; `item:dangling` means nothing places, produces or selects it and it owns no Line, Interval or interaction. Fix a finding with a placement or producer, or delete the Item. Conditions are ignored, so a missing warning does not prove an Item can appear.
-4. For a handoff, add `publishReport: true` and share `structuredContent.reportUri` (valid while the project stays open in a running Studio).
 
 ## External-file Refresh
 

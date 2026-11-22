@@ -1,10 +1,6 @@
-// long-file: 497 lines; one edit_item_sections owner: accepted batches, rejected batches without publication and recipe evidence share one seeded Item fixture.
+// long-file: 414 lines; one edit_item_sections owner: accepted batches and rejected batches without publication share one seeded Item fixture.
 import { afterEach, expect, it, vi } from "vitest";
-import {
-	cleanupMcpHarnesses,
-	jsonToolInputFn,
-	readMcpProjectTokenFn,
-} from "./support/createMcpHarness";
+import { cleanupMcpHarnesses, readMcpProjectTokenFn } from "./support/createMcpHarness";
 import {
 	ItemSectionTestUids as U,
 	setupFn,
@@ -415,83 +411,4 @@ it("rejects invalid final references, capability violations, bounds, identity an
 	expect(textFn(missing)).toContain(`${U.forge}, conditions ${U.ready}`);
 	expect(writeSpy).not.toHaveBeenCalled();
 	expect(notifyFn).not.toHaveBeenCalled();
-});
-
-it("keeps the accepted recipe evidence and publishes none for stale or rejected writes", async () => {
-	const { before, beforeToken, client, readFn } = await setupFn();
-	const production = before.config.itemById.get(U.forge)?.production?.lines[0];
-	if (production === undefined) throw new Error("Missing Production.");
-	const replacement = {
-		operation: "replace",
-		section: "production.lines",
-		value: {
-			...production,
-			runtimeMs: production.runtimeMs + 100,
-		},
-	};
-	const input = {
-		itemUid: U.forge,
-		token: beforeToken,
-		operations: [
-			replacement,
-		],
-		publishEvidence: true,
-	};
-	const write = await client.callTool({
-		name: "edit_item_sections",
-		arguments: jsonToolInputFn(input),
-	});
-	expect(write.isError, textFn(write)).not.toBe(true);
-	const { evidenceUri, token } = receiptFn(write);
-	if (evidenceUri === undefined) throw new Error("Missing recipe evidence.");
-	const accepted = await readFn();
-	const committed = accepted.config.itemById.get(U.forge)?.production?.lines[0];
-	const [resource] = (
-		await client.readResource({
-			uri: evidenceUri,
-		})
-	).contents;
-	if (resource === undefined || !("text" in resource))
-		throw new Error("Missing JSON recipe evidence.");
-	expect(JSON.parse(resource.text)).toMatchObject({
-		projectId: before.projectId,
-		itemUid: U.forge,
-		recipeUid: production.uid,
-		previousRevision: before.revision,
-		revision: accepted.revision,
-		before: production,
-		after: committed,
-	});
-	const stale = await client.callTool({
-		name: "edit_item_sections",
-		arguments: jsonToolInputFn(input),
-	});
-	expect(stale.isError).toBe(true);
-	expect(stale.structuredContent).toEqual({
-		code: "STALE_PROJECT_SNAPSHOT",
-	});
-	const invalid = await client.callTool({
-		name: "edit_item_sections",
-		arguments: jsonToolInputFn({
-			...input,
-			token,
-			operations: [
-				{
-					...replacement,
-					value: {
-						...replacement.value,
-						available: 999991,
-					},
-				},
-			],
-		}),
-	});
-	expect(invalid.isError).toBe(true);
-	expect(
-		(await client.listResources()).resources
-			.filter(({ uri }) => uri.startsWith("serakki://recipe-edit/"))
-			.map(({ uri }) => uri),
-	).toEqual([
-		evidenceUri,
-	]);
 });

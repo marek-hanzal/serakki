@@ -3,15 +3,11 @@ import { createTestImage } from "~test/image-processing/testImage";
 import { afterEach, expect, it } from "vitest";
 
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
-import {
-	cleanupMcpHarnesses,
-	createMcpHarness,
-	createMcpProjectFn,
-} from "./support/createMcpHarness";
+import { cleanupMcpHarnesses, createMcpHarness } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
-it("pairs Board screenshots with command IDs and serves their PNG bytes only for the open project", async () => {
+it("pairs Board screenshots with command IDs and returns their PNG bytes", async () => {
 	const firstPng = await createTestImage({
 		width: 64,
 		height: 32,
@@ -34,7 +30,7 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 			64,
 		],
 	});
-	const { client, ownership, project, repository } = await createMcpHarness({
+	const { client } = await createMcpHarness({
 		boardCommandFx: (_projectId, commands) =>
 			Effect.succeed({
 				status: "success",
@@ -87,36 +83,12 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 			secondPng,
 		],
 	);
-	const links = result.content
+	const labels = result.content
 		.filter((part) => part.type === "text")
 		.slice(1)
 		.map((part) => part.type === "text" && part.text);
-	expect(links[0]).toContain('command ID "before"');
-	expect(links[1]).toContain('command ID "after"');
-	const urls = links.map((link) => {
-		const url =
-			typeof link === "string" ? link.match(/Download: (https?:\/\/\S+)/u)?.[1] : undefined;
-		if (url === undefined) throw new Error("Expected a public screenshot URL.");
-		return url;
-	});
-	expect(urls[0]).not.toBe(urls[1]);
-	for (const url of urls) expect((await fetch(url)).status).toBe(200);
-	const otherProject = await createMcpProjectFn(repository, {
-		config: {
-			...studioTestConfig,
-			meta: {
-				...studioTestConfig.meta,
-				id: "another-project",
-			},
-		},
-		resources: [],
-	});
-	ownership.setProjectContextFn(otherProject.projectId);
-	expect((await fetch(urls[0]!)).status).toBe(404);
-	ownership.clearProjectContextFn(otherProject.projectId);
-	expect((await fetch(urls[1]!)).status).toBe(404);
-	ownership.setProjectContextFn(project.projectId);
-	expect((await fetch(urls[0]!)).status).toBe(404);
+	expect(labels[0]).toContain('command ID "before"');
+	expect(labels[1]).toContain('command ID "after"');
 });
 
 it("keeps the committed command log when publishing a captured image fails", async () => {

@@ -1,5 +1,4 @@
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import { readStaleProjectReadResultFn } from "~studio/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
@@ -8,7 +7,6 @@ import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioTool
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { resolveSchemaIdFx } from "~studio/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~studio/authoring-mcp/fx/parseToolInputJsonFx";
-import type { createMcpEvidenceFx } from "~studio/authoring-mcp/fx/createMcpEvidenceFx";
 import { editItemSectionsFx } from "~studio/authoring-mcp/fx/editItemSectionsFx";
 import { createMcpInputValidationErrorFn } from "~studio/authoring-mcp/fn/createMcpInputValidationErrorFn";
 import { readItemSectionFn } from "~studio/authoring-mcp/fn/readItemSectionFn";
@@ -73,13 +71,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 	writeProjectFx,
 	runToolFn,
 	notifyProjectChangedFn,
-	recipeEdits,
-	readProjectContextEpochFn,
-}: StudioMcpConfigTools & {
-	readonly recipeEdits: createMcpEvidenceFx.Output;
-	readonly readProjectContextEpochFn: () => number;
-}) {
-	yield* recipeEdits.registerFx(server);
+}: StudioMcpConfigTools) {
 	server.registerTool(
 		"item_section_read",
 		{
@@ -92,13 +84,6 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
-					const stale = readStaleProjectReadResultFn(input.token, project.token, {
-						name: "item_collection",
-						arguments: {
-							query: String(input.itemUid),
-						},
-					});
-					if (stale !== undefined) return stale;
 					const item = project.config.itemById.get(input.itemUid);
 					const failFx = (message: string) =>
 						Effect.fail(
@@ -160,7 +145,6 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 										reads: index.map(({ uid }) => ({
 											name: "item_section_read",
 											arguments: {
-												token: project.token,
 												itemUid: input.itemUid,
 												section: input.section,
 												uid,
@@ -201,21 +185,18 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		"edit_item_sections",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit 1–20 related sections/definitions on one exact Item using the token returned by item_section_read or a write receipt. Create/replace a complete definition, delete, order, or clear a capability. Availability belongs to a Production or weighted candidate value; omit it in a replacement to clear it. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Set publishEvidence:true for one production.lines replacement to capture the committed before/after recipe as structuredContent.evidenceUri. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
+			description: `Edit 1–20 related sections/definitions on one exact Item using the token returned by item_section_read or a write receipt. Create/replace a complete definition, delete, order, or clear a capability. Availability belongs to a Production or weighted candidate value; omit it in a replacement to clear it. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const decoded = yield* decodeFx(input);
-					const epoch = readProjectContextEpochFn();
 					return yield* writeProjectFx(decoded.token, (project) =>
 						editItemSectionsFx({
 							input: decoded,
 							project,
 							notifyProjectChangedFn,
-							publishEvidenceFx: recipeEdits.publishFx,
-							epoch,
 						}),
 					);
 				}),

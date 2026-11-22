@@ -11,16 +11,12 @@ import { isMatching } from "ts-pattern";
 import { startLocalStartServerFx } from "~electron/main/startLocalStartServerFx";
 import type { LocalServerAdmission } from "~studio/server/service/LocalServerAdmission";
 
-/** CLI, MCP, health and media routes own their admission instead of the launch cookie. */
+/** CLI, MCP and health routes own their admission instead of the launch cookie. */
 const isPublicPathFn = (pathname: string) =>
 	pathname === "/api/health" ||
 	pathname === "/api/studio/cli-import" ||
 	pathname === "/api/studio/board" ||
-	pathname === "/api/mcp" ||
-	pathname === "/api/mcp/status" ||
-	/^\/api\/artworks\/[^/]+\/preview$/u.test(pathname) ||
-	pathname === "/api/artworks/atlas" ||
-	/^\/api\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u.test(pathname);
+	pathname === "/api/mcp";
 
 export namespace startStudioLocalServerFx {
 	export interface Props {

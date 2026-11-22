@@ -25,8 +25,6 @@ import { Route as AppLauncherProjectsRouteImport } from "./@routes/_app/_launche
 import { Route as AppLauncherSettingsRouteImport } from "./@routes/_app/_launcher/settings"
 import { Route as AppStudioIndexRouteImport } from "./@routes/_app/studio/index"
 import { Route as AppStudioProjectIdRouteImport } from "./@routes/_app/studio/$projectId"
-import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
-import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
 import { Route as ApiMediaStudioRouteImport } from "./@routes/api/media/studio"
 import { Route as ApiStudioBoardRouteImport } from "./@routes/api/studio/board"
 import { Route as ApiStudioCliImportRouteImport } from "./@routes/api/studio/cli-import"
@@ -49,8 +47,6 @@ import { Route as AppStudioProjectIdMaterialsRouteImport } from "./@routes/_app/
 import { Route as AppStudioProjectIdPlaylistsRouteImport } from "./@routes/_app/studio/$projectId/playlists"
 import { Route as AppStudioProjectIdProjectRouteImport } from "./@routes/_app/studio/$projectId/project"
 import { Route as AppStudioProjectIdSpacesRouteImport } from "./@routes/_app/studio/$projectId/spaces"
-import { Route as ApiArtworksIdPreviewRouteImport } from "./@routes/api/artworks/$id/preview"
-import { Route as ApiBoardScreenshotsImageRouteImport } from "./@routes/api/board/screenshots/$image"
 import { Route as ApiStudioResourcesImportRouteImport } from "./@routes/api/studio/resources/import"
 import { Route as ApiStudioResourcesReplaceRouteImport } from "./@routes/api/studio/resources/replace"
 import { Route as AppStudioProjectIdArtworkIndexRouteImport } from "./@routes/_app/studio/$projectId/artwork/index"
@@ -201,16 +197,6 @@ const AppStudioProjectIdRoute = AppStudioProjectIdRouteImport.update({
   path: "/$projectId",
   getParentRoute: () => AppStudioRoute,
 } as any)
-const ApiArtworksAtlasRoute = ApiArtworksAtlasRouteImport.update({
-  id: "/api/artworks/atlas",
-  path: "/api/artworks/atlas",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiMcpStatusRoute = ApiMcpStatusRouteImport.update({
-  id: "/status",
-  path: "/status",
-  getParentRoute: () => ApiMcpRoute,
-} as any)
 const ApiMediaStudioRoute = ApiMediaStudioRouteImport.update({
   id: "/api/media/studio",
   path: "/api/media/studio",
@@ -334,17 +320,6 @@ const AppStudioProjectIdSpacesRoute =
     id: "/spaces",
     path: "/spaces",
     getParentRoute: () => AppStudioProjectIdRoute,
-  } as any)
-const ApiArtworksIdPreviewRoute = ApiArtworksIdPreviewRouteImport.update({
-  id: "/api/artworks/$id/preview",
-  path: "/api/artworks/$id/preview",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiBoardScreenshotsImageRoute =
-  ApiBoardScreenshotsImageRouteImport.update({
-    id: "/api/board/screenshots/$image",
-    path: "/api/board/screenshots/$image",
-    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiStudioResourcesImportRoute =
   ApiStudioResourcesImportRouteImport.update({
@@ -781,14 +756,12 @@ export interface FileRoutesByFullPath {
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
   "/api/health": typeof ApiHealthRoute
-  "/api/mcp": typeof ApiMcpRouteWithChildren
+  "/api/mcp": typeof ApiMcpRoute
   "/about": typeof AppLauncherAboutRoute
   "/main-menu": typeof AppLauncherMainMenuRoute
   "/projects": typeof AppLauncherProjectsRoute
   "/settings": typeof AppLauncherSettingsRouteWithChildren
   "/studio/$projectId": typeof AppStudioProjectIdRouteWithChildren
-  "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
-  "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/studio": typeof ApiMediaStudioRoute
   "/api/studio/board": typeof ApiStudioBoardRoute
   "/api/studio/cli-import": typeof ApiStudioCliImportRoute
@@ -810,8 +783,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/playlists": typeof AppStudioProjectIdPlaylistsRouteWithChildren
   "/studio/$projectId/project": typeof AppStudioProjectIdProjectRouteWithChildren
   "/studio/$projectId/spaces": typeof AppStudioProjectIdSpacesRouteWithChildren
-  "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
-  "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
   "/api/studio/resources/replace": typeof ApiStudioResourcesReplaceRoute
   "/settings/": typeof AppLauncherSettingsIndexRoute
@@ -893,12 +864,10 @@ export interface FileRoutesByTo {
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
   "/api/health": typeof ApiHealthRoute
-  "/api/mcp": typeof ApiMcpRouteWithChildren
+  "/api/mcp": typeof ApiMcpRoute
   "/about": typeof AppLauncherAboutRoute
   "/main-menu": typeof AppLauncherMainMenuRoute
   "/projects": typeof AppLauncherProjectsRoute
-  "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
-  "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/studio": typeof ApiMediaStudioRoute
   "/api/studio/board": typeof ApiStudioBoardRoute
   "/api/studio/cli-import": typeof ApiStudioCliImportRoute
@@ -910,8 +879,6 @@ export interface FileRoutesByTo {
   "/studio/$projectId/build": typeof AppStudioProjectIdBuildRoute
   "/studio/$projectId/export": typeof AppStudioProjectIdExportRoute
   "/studio/$projectId/items": typeof AppStudioProjectIdItemsRouteWithChildren
-  "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
-  "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
   "/api/studio/resources/replace": typeof ApiStudioResourcesReplaceRoute
   "/settings": typeof AppLauncherSettingsIndexRoute
@@ -990,15 +957,13 @@ export interface FileRoutesById {
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
   "/api/health": typeof ApiHealthRoute
-  "/api/mcp": typeof ApiMcpRouteWithChildren
+  "/api/mcp": typeof ApiMcpRoute
   "/_app/": typeof AppIndexRoute
   "/_app/_launcher/about": typeof AppLauncherAboutRoute
   "/_app/_launcher/main-menu": typeof AppLauncherMainMenuRoute
   "/_app/_launcher/projects": typeof AppLauncherProjectsRoute
   "/_app/_launcher/settings": typeof AppLauncherSettingsRouteWithChildren
   "/_app/studio/$projectId": typeof AppStudioProjectIdRouteWithChildren
-  "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
-  "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/studio": typeof ApiMediaStudioRoute
   "/api/studio/board": typeof ApiStudioBoardRoute
   "/api/studio/cli-import": typeof ApiStudioCliImportRoute
@@ -1020,8 +985,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/playlists": typeof AppStudioProjectIdPlaylistsRouteWithChildren
   "/_app/studio/$projectId/project": typeof AppStudioProjectIdProjectRouteWithChildren
   "/_app/studio/$projectId/spaces": typeof AppStudioProjectIdSpacesRouteWithChildren
-  "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
-  "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
   "/api/studio/resources/replace": typeof ApiStudioResourcesReplaceRoute
   "/_app/_launcher/settings/": typeof AppLauncherSettingsIndexRoute
@@ -1112,8 +1075,6 @@ export interface FileRouteTypes {
     | "/projects"
     | "/settings"
     | "/studio/$projectId"
-    | "/api/artworks/atlas"
-    | "/api/mcp/status"
     | "/api/media/studio"
     | "/api/studio/board"
     | "/api/studio/cli-import"
@@ -1135,8 +1096,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/playlists"
     | "/studio/$projectId/project"
     | "/studio/$projectId/spaces"
-    | "/api/artworks/$id/preview"
-    | "/api/board/screenshots/$image"
     | "/api/studio/resources/import"
     | "/api/studio/resources/replace"
     | "/settings/"
@@ -1222,8 +1181,6 @@ export interface FileRouteTypes {
     | "/about"
     | "/main-menu"
     | "/projects"
-    | "/api/artworks/atlas"
-    | "/api/mcp/status"
     | "/api/media/studio"
     | "/api/studio/board"
     | "/api/studio/cli-import"
@@ -1235,8 +1192,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/build"
     | "/studio/$projectId/export"
     | "/studio/$projectId/items"
-    | "/api/artworks/$id/preview"
-    | "/api/board/screenshots/$image"
     | "/api/studio/resources/import"
     | "/api/studio/resources/replace"
     | "/settings"
@@ -1321,8 +1276,6 @@ export interface FileRouteTypes {
     | "/_app/_launcher/projects"
     | "/_app/_launcher/settings"
     | "/_app/studio/$projectId"
-    | "/api/artworks/atlas"
-    | "/api/mcp/status"
     | "/api/media/studio"
     | "/api/studio/board"
     | "/api/studio/cli-import"
@@ -1344,8 +1297,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/playlists"
     | "/_app/studio/$projectId/project"
     | "/_app/studio/$projectId/spaces"
-    | "/api/artworks/$id/preview"
-    | "/api/board/screenshots/$image"
     | "/api/studio/resources/import"
     | "/api/studio/resources/replace"
     | "/_app/_launcher/settings/"
@@ -1428,13 +1379,10 @@ export interface RootRouteChildren {
   ApiSplatRoute: typeof ApiSplatRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiHealthRoute: typeof ApiHealthRoute
-  ApiMcpRoute: typeof ApiMcpRouteWithChildren
-  ApiArtworksAtlasRoute: typeof ApiArtworksAtlasRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   ApiMediaStudioRoute: typeof ApiMediaStudioRoute
   ApiStudioBoardRoute: typeof ApiStudioBoardRoute
   ApiStudioCliImportRoute: typeof ApiStudioCliImportRoute
-  ApiArtworksIdPreviewRoute: typeof ApiArtworksIdPreviewRoute
-  ApiBoardScreenshotsImageRoute: typeof ApiBoardScreenshotsImageRoute
   ApiStudioResourcesImportRoute: typeof ApiStudioResourcesImportRoute
   ApiStudioResourcesReplaceRoute: typeof ApiStudioResourcesReplaceRoute
 }
@@ -1552,20 +1500,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId"
       preLoaderRoute: typeof AppStudioProjectIdRouteImport
       parentRoute: typeof AppStudioRoute
-    }
-    "/api/artworks/atlas": {
-      id: "/api/artworks/atlas"
-      path: "/api/artworks/atlas"
-      fullPath: "/api/artworks/atlas"
-      preLoaderRoute: typeof ApiArtworksAtlasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/api/mcp/status": {
-      id: "/api/mcp/status"
-      path: "/status"
-      fullPath: "/api/mcp/status"
-      preLoaderRoute: typeof ApiMcpStatusRouteImport
-      parentRoute: typeof ApiMcpRoute
     }
     "/api/media/studio": {
       id: "/api/media/studio"
@@ -1720,20 +1654,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/spaces"
       preLoaderRoute: typeof AppStudioProjectIdSpacesRouteImport
       parentRoute: typeof AppStudioProjectIdRoute
-    }
-    "/api/artworks/$id/preview": {
-      id: "/api/artworks/$id/preview"
-      path: "/api/artworks/$id/preview"
-      fullPath: "/api/artworks/$id/preview"
-      preLoaderRoute: typeof ApiArtworksIdPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/api/board/screenshots/$image": {
-      id: "/api/board/screenshots/$image"
-      path: "/api/board/screenshots/$image"
-      fullPath: "/api/board/screenshots/$image"
-      preLoaderRoute: typeof ApiBoardScreenshotsImageRouteImport
-      parentRoute: typeof rootRouteImport
     }
     "/api/studio/resources/import": {
       id: "/api/studio/resources/import"
@@ -2870,17 +2790,6 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
-interface ApiMcpRouteChildren {
-  ApiMcpStatusRoute: typeof ApiMcpStatusRoute
-}
-
-const ApiMcpRouteChildren: ApiMcpRouteChildren = {
-  ApiMcpStatusRoute: ApiMcpStatusRoute,
-}
-
-const ApiMcpRouteWithChildren =
-  ApiMcpRoute._addFileChildren(ApiMcpRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AppShellRoute: AppShellRoute,
@@ -2888,13 +2797,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSplatRoute: ApiSplatRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiHealthRoute: ApiHealthRoute,
-  ApiMcpRoute: ApiMcpRouteWithChildren,
-  ApiArtworksAtlasRoute: ApiArtworksAtlasRoute,
+  ApiMcpRoute: ApiMcpRoute,
   ApiMediaStudioRoute: ApiMediaStudioRoute,
   ApiStudioBoardRoute: ApiStudioBoardRoute,
   ApiStudioCliImportRoute: ApiStudioCliImportRoute,
-  ApiArtworksIdPreviewRoute: ApiArtworksIdPreviewRoute,
-  ApiBoardScreenshotsImageRoute: ApiBoardScreenshotsImageRoute,
   ApiStudioResourcesImportRoute: ApiStudioResourcesImportRoute,
   ApiStudioResourcesReplaceRoute: ApiStudioResourcesReplaceRoute,
 }

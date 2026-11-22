@@ -67,12 +67,6 @@ export const EditItemSectionsInputSchema = z
 			"The token from a current project read or successful authoring receipt.",
 		),
 		operations: z.array(operation).min(1).max(20),
-		publishEvidence: z
-			.boolean()
-			.optional()
-			.describe(
-				"Capture the accepted before/after values of one replacement in production.lines.",
-			),
 	})
 	.meta({
 		id: "urn:serakki:schema:mcp:edit-item-sections-input",

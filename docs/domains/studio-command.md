@@ -4,7 +4,7 @@ This domain owns execution against the currently open project and its ephemeral 
 
 | Owner | Contract |
 | --- | --- |
-| [BoardCommandSchema](../../@studio/src/studio-command/schema/BoardCommandSchema.ts) | The shared command batch; [BoardCommandInputSchema](../../@studio/src/authoring-mcp/schema/BoardCommandInputSchema.ts) adds only MCP response/evidence presentation |
+| [BoardCommandSchema](../../@studio/src/studio-command/schema/BoardCommandSchema.ts) | The shared command batch; [BoardCommandInputSchema](../../@studio/src/authoring-mcp/schema/BoardCommandInputSchema.ts) adds only MCP response presentation |
 | [createStudioCommandBridgeFx](../../@studio/src/studio-command/fx/createStudioCommandBridgeFx.ts) | Binds host requests to the exact connected project owner; the backend event connection carries commands/cancellation and HTTP carries correlated results |
 | [createClientStudioCommandBridgeFx](../../@studio/src/studio-command/fx/createClientStudioCommandBridgeFx.ts) | Draft/navigation admission, canonical reread and request cancellation |
 | [runBoardCommandBatchFx](../../@studio/src/studio-command/fx/runBoardCommandBatchFx.ts) | Serializes actions and their typed receipts; Studio Board keeps its game/resource lifecycle |

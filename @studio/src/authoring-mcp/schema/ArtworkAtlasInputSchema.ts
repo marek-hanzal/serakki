@@ -1,5 +1,3 @@
-import { ProjectDetailTokenSchema } from "~studio/authoring-mcp/schema/ProjectDetailTokenSchema";
-import { ArtworkCollectionInputSchema } from "~studio/authoring-mcp/schema/ArtworkCollectionInputSchema";
 import { z } from "zod";
 
 import { ArtworkAtlasMaxCells } from "~studio/authoring-mcp/constant/ArtworkAtlasMaxCells";
@@ -7,14 +5,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const ArtworkAtlasInputSchema = z
 	.object({
-		token: ProjectDetailTokenSchema,
-		collection: ArtworkCollectionInputSchema.pick({
-			query: true,
-			filter: true,
-			limit: true,
-		})
-			.optional()
-			.describe("Original Artwork collection filters and limit for a stale Preview restart."),
 		artworks: z
 			.array(
 				z

@@ -33,14 +33,8 @@ it("honors request cancellation admitted during tool registration", async () => 
 				repository,
 				notifyProjectChangedFn: () => undefined,
 				readProjectContextFn: () => undefined,
-				readProjectContextEpochFn: () => 0,
-				registerBuildEvidenceFx: () => Effect.void,
 				readPreviewFx: () => Effect.die("Unexpected artwork read."),
 				readAtlasFx: () => Effect.die("Unexpected artwork read."),
-				storeBoardScreenshotFn: () => {
-					throw new Error("Unexpected screenshot publication.");
-				},
-				readPreviewOriginFn: () => undefined,
 				boardCommandFx: () => Effect.die("Unexpected Board command."),
 				// The listener runner has installed its abort listener before acquisition runs.
 				runPromiseFn: (effect, options) =>

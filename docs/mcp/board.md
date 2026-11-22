@@ -14,7 +14,7 @@ Hint: board_command open Board draft Save Discard Cancel admission Manual mode
 
 Hint: commands steps result itemId jobId spawn_item tick reset instances
 
-- One batch runs up to 64 commands in order; each has a unique `id`. Read results from `structuredContent.steps[]` (narrow by `type`; failed/skipped steps carry `error`). Shapes: `schema({ format: "json", id: "BoardCommandStepSchema" })`.
+- One batch runs up to 64 commands in order; each has a unique `id`. Read results from `structuredContent.steps[]` (narrow by `type`; failed/skipped steps carry `error`). Shapes: `schema({ id: "BoardCommandStepSchema" })`.
 - A command cannot use a result from the same batch. Split the batch, then copy `spawn_item.result.itemId` or `start_line.result.jobId` into the next one.
 - Live IDs (`itemId`, `jobId`, runtime Space IDs) are positive integers. A Space definition UID is not a runtime Space ID; get those from a `runtime` step's `spaces[].id` (`activeDef` is the definition, `ownerId` 0 for global or the owning `itemId`).
 - `reset` rebuilds the authored start state (optionally `data: { spaceUid }` to start elsewhere). `reset_space` rebuilds one instance: `data: { spaceUid, space }`.
@@ -82,7 +82,6 @@ Hint: failure partial executionStatus unknown cancellation retry cleanup
 - Cancellation `requested` is not `confirmed`.
 - `screenshotPublicationErrors` are separate from execution success.
 - Clean up a fixture with `remove_item`, or finish a disposable test with `reset` then `mode: "default"`.
-- `publishEvidence: true` shares the batch's commands and results at `structuredContent.evidenceUri` (no PNG bytes).
 
 # Cookbook: typed live proof
 

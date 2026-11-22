@@ -21,16 +21,16 @@
 
 ## Connection diagnosis
 
-Hint: STUDIO_STORAGE_UNAVAILABLE MCP_INITIALIZATION_FAILED connection Local MCP HTTP 503 status
+Hint: STUDIO_STORAGE_UNAVAILABLE MCP_INITIALIZATION_FAILED connection Local MCP HTTP 503
 
-- Local MCP runs whenever Studio runs. `GET /api/mcp/status` answers even when it failed to start and reports `projectOpen`.
+- Local MCP runs whenever Studio runs.
 - HTTP 503 `STUDIO_STORAGE_UNAVAILABLE` / `MCP_INITIALIZATION_FAILED`: ask the user to check diagnostics and restart Studio.
 - No open project still permits knowledge and schema reads. A stopped Studio answers nothing.
 
 ## Working rules
 
 - Work only on the project open in Studio. Copy existing UIDs from reads; never guess them.
-- Inspect shapes with `schema({ format: "text", id, resolveDepth: 0 })`; use `format: "json"` for exact admission. Schemas, not examples, decide validity.
+- Inspect shapes with `schema({ id })`; `pointer` selects one fragment of a large schema and `resolveDepth` expands its `$ref`s. Schemas, not examples, decide validity.
 - Every saved write needs the `token` from the read or receipt you prepared it from. Success returns the next token in `structuredContent.token`; chain it directly. Studio autosaves accepted writes.
 - On `STALE_PROJECT_SNAPSHOT`, reread and prepare the change again. Never retry the same payload blindly. A token is invalidated by any other write, a Refresh (even at the same revision) or a project switch. A receipt is not a lock.
 - Request limits: 1 MiB body, 10,000 argument members, 100,000 elements and depth 64 inside `input`. Split large changes; an oversized request returns HTTP 413 and a rejected call never writes.

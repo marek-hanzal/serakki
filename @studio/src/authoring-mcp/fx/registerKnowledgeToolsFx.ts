@@ -12,10 +12,6 @@ import type { StudioMcpRepositoryRunPromiseFn } from "~studio/authoring-mcp/type
 
 const SchemaReadInputSchema = z
 	.object({
-		format: z.enum([
-			"text",
-			"json",
-		]),
 		pointer: z
 			.string()
 			.optional()
@@ -50,16 +46,11 @@ export const registerKnowledgeToolsFx = Effect.fn("registerKnowledgeToolsFx")(fu
 	server,
 	knowledge,
 	schemas,
-	schemaResources,
 	runPromiseFn,
 	runToolFn,
 }: Pick<StudioMcpConfigTools, "server" | "runToolFn"> & {
 	readonly knowledge: createKnowledgeFx.Result;
 	readonly schemas: Readonly<Record<string, unknown>>;
-	readonly schemaResources: readonly {
-		readonly id: string;
-		readonly uri: string;
-	}[];
 	readonly runPromiseFn: StudioMcpRepositoryRunPromiseFn;
 }) {
 	for (const { topic, description, uri } of knowledge.topics) {
@@ -140,40 +131,15 @@ export const registerKnowledgeToolsFx = Effect.fn("registerKnowledgeToolsFx")(fu
 				),
 			),
 	);
-	for (const { id, uri } of schemaResources) {
-		const mimeType = "application/schema+json";
-		server.registerResource(
-			id,
-			uri,
-			{
-				mimeType,
-			},
-			async (_, context) => {
-				const text = await runPromiseFn(
-					readSchemaDetailTextFx(schemas, id),
-					context.mcpReq.signal,
-				);
-				return {
-					contents: [
-						{
-							uri,
-							mimeType,
-							text,
-						},
-					],
-				};
-			},
-		);
-	}
 	server.registerTool(
 		"schema",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Inspect a registered schema by exact id. Complete JSON documents are also MCP resources named by their schema IDs. Required format: text or json. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion; fragments omit parent constraints and text required/optional labels are local. Remaining refs retain identity. Invalid paths or source/output above 64 KiB fail; narrow pointer/depth. No open project needed.",
+				"Read a registered JSON Schema document by exact id. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion; fragments omit parent constraints. Remaining refs retain identity. Invalid paths or source/output above 64 KiB fail; narrow pointer/depth. No open project needed.",
 			inputSchema: yield* createCatalogInputSchemaFx(SchemaReadInputSchema),
 		},
-		async ({ id, resolveDepth, pointer, format }) =>
-			runToolFn(readSchemaDetailTextFx(schemas, id, resolveDepth, pointer, format)),
+		async ({ id, resolveDepth, pointer }) =>
+			runToolFn(readSchemaDetailTextFx(schemas, id, resolveDepth, pointer)),
 	);
 }, Effect.uninterruptible);

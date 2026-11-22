@@ -4,7 +4,7 @@ Maintainer map of the project-scoped MCP server on the Studio application listen
 
 ## Entry owners
 
-All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandlerFx`](../../@studio/src/authoring-mcp/fx/createMcpHttpHandlerFx.ts) (Fetch routes on the existing listener), [`createArtworkImageRouteFx`](../../@studio/src/authoring-mcp/fx/createArtworkImageRouteFx.ts) (Artwork preview and atlas URLs with optional publication pins), [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) (listener-owned callback runner, schema catalog, evidence stores and knowledge corpus; the per-request server with its instructions, `project` and `refresh_project`, wiring the tool families), the `register*ToolsFx` tool families, [`createStudioMcpOwnershipFx`](../../@studio/src/authoring-mcp/fx/createStudioMcpOwnershipFx.ts) (startup with Studio storage, project context and epoch, and the callback Scope that close settles) and [`StudioToolAnnotations`](../../@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts) (the only behavior annotation vocabulary).
+All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandlerFx`](../../@studio/src/authoring-mcp/fx/createMcpHttpHandlerFx.ts) (the `/api/mcp` Fetch route on the existing listener), [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) (listener-owned callback runner, schema catalog and knowledge corpus; the per-request server with its instructions, `project` and `refresh_project`, wiring the tool families), the `register*ToolsFx` tool families, [`createStudioMcpOwnershipFx`](../../@studio/src/authoring-mcp/fx/createStudioMcpOwnershipFx.ts) (startup with Studio storage, project context, and the callback Scope that close settles) and [`StudioToolAnnotations`](../../@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts) (the only behavior annotation vocabulary).
 
 ## Cross-owner invariants
 
@@ -13,7 +13,7 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 - MCP owns no project state. Every read and write goes through the backend [`ProjectRepository`](../../@studio/src/project-authoring/service/ProjectRepository.ts) shared with UI and live CLI.
 - The authoring token is the repository's [`ProjectSnapshotRead.authoringToken`](../../@studio/src/project-authoring/type/ProjectSnapshotRead.ts); its replacement rules belong to [studio-project](studio-project.md#repository-and-publication).
 - Token checks for writes happen inside the repository write permit, never in tool code; a tool only forwards the client's token.
-- Every read that builds a follow-up call pins it to the token of the publication it read; stale pinned calls return a restart call instead of reading newer content.
+- Reads take no token and always read the current publication. Authoring reads (`project`, `project_json`, the collections, Item/Space/Atmosphere detail and JSON reads, `item_section_read`, `item_delete_impact`, `material_read`, `export_translations`) return its token in `structuredContent.token` for a later write; image reads, `validate_project` and Board steps return none. Follow-up calls a read builds (pages, details, previews) carry no token.
 - Input rejection (protocol, JSON or schema) precedes repository admission, so it never mutates and never changes the token.
 
 ### Cancellation
@@ -24,18 +24,10 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 
 ### Listener-owned lifetimes
 
-- The listener owns the callback runtime, evidence stores and knowledge corpus. A new `McpServer` per request owns nothing durable.
-- Project context carries an epoch. Leaving the project bumps it; evidence published under an older epoch is refused.
-- Closing the listener rejects new tool and media requests; accepted work keeps its existing settlement owner.
-- MCP starts with Studio storage; `/api/mcp/status` stays served even when it failed to initialize. Pinned Artwork preview URLs check their publication before and after rendering.
-- The listener has no authentication; download URL origins honour the last `X-Forwarded-Host`/`X-Forwarded-Proto` per request.
-
-### Evidence publication
-
-- [`createMcpEvidenceFx`](../../@studio/src/authoring-mcp/fx/createMcpEvidenceFx.ts) is the single evidence store for `validation-report`, `board-evidence`, `recipe-edit` and `build-evidence`.
-- Evidence is captured once and immutable; later edits never change it. URIs bind listener, epoch and captured content.
-- Unavailable capture (size, project switch) is reported beside the normal result; it never fails the committed operation it describes.
-- Build evidence is published only for explicit desktop Builds that succeed while MCP is ready and the same project stays open.
+- The listener owns the callback runtime and knowledge corpus. A new `McpServer` per request owns nothing durable.
+- Closing the listener rejects new tool requests; accepted work keeps its existing settlement owner.
+- MCP starts with Studio storage; when storage or initialization failed, `/api/mcp` answers HTTP 503 with its code.
+- The listener has no authentication. Images (Artwork previews and atlases, Board screenshots) exist only as inline `image` content of their tool result; the listener serves no image URLs.
 
 ### Writes and notification
 
@@ -46,14 +38,13 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 ## Flow
 
 ```text
-HTTP listener → createMcpHttpHandlerFx.fetchFn (status/media routes)
+HTTP listener → createMcpHttpHandlerFx.fetchFn (/api/mcp, 503 while not started)
   → createMcpDiagnosticHandlerFx (wire record; skips a declared body above its capture cap)
   → SDK entry (body bound: declared length refused before any read, 413)
     → createServerFx.create(request)   // per-request McpServer, listener runtime
       → tool callback → admission (McpInputLimits, parseToolInputJsonFx, Zod)
       → ProjectRepository read/write under its permit (token check)
       → Board/Refresh: StudioMcpProjectExecution → studio-command bridge → renderer
-      → evidence: createMcpEvidenceFx (listener store)
       → notifyProjectChangedFx → renderer invalidation
 ```
 
@@ -62,11 +53,11 @@ HTTP listener → createMcpHttpHandlerFx.fetchFn (status/media routes)
 - Server instructions (in [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts)) are a short bootstrap; clients may prepend them to every tool description.
 - Tool descriptions and schema `.describe()` texts own purpose, admission, failure codes, defaults and schema IDs.
 - Workflows and shared rules live in [`docs/mcp/*`](../mcp/overview.md), bundled through [`KnowledgeCatalog`](../../@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts); every advertised topic must fit the knowledge read budget, enforced by its product scenario.
-- Output schemas stay out of `tools/list`; receipt and result schemas are discoverable by registry ID through `schema` and MCP resources.
+- Output schemas stay out of `tools/list`; receipt and result schemas are discoverable by registry ID through `schema`.
 - A behavior change that a client must notice updates one of these surfaces, never this map.
 
 ## Impact
 
-Likely affected: MCP tool admission and presentation, token/stale recovery, evidence resources, Local MCP startup, Board/Refresh bridging, handbook bundling.
+Likely affected: MCP tool admission and presentation, write-token recovery, Local MCP startup, Board/Refresh bridging, handbook bundling.
 
 Explicit non-impact: repository persistence and autosave, engine rules and Tick, Game runtime, CLI standalone commands (they do not start MCP).

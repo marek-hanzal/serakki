@@ -1,7 +1,6 @@
-// long-file: 424 lines; one Item section batch edit: shared edit model, per-section collection edits and change receipts.
+// long-file: 356 lines; one Item section batch edit: shared edit model, per-section collection edits and change receipts.
 import { Effect } from "effect";
-import { isMatching, match } from "ts-pattern";
-import type { createMcpEvidenceFx } from "~studio/authoring-mcp/fx/createMcpEvidenceFx";
+import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemPatchSchema } from "~studio/item-authoring/schema/ItemPatchSchema";
 import { patchItemsFx } from "~studio/item-authoring/fx/patchItemsFx";
@@ -261,16 +260,12 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 	input,
 	project,
 	notifyProjectChangedFn,
-	publishEvidenceFx,
-	epoch,
 }: {
 	readonly input: EditItemSectionsInputSchema.Type;
 	readonly project: ProjectPayloadSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly publishEvidenceFx: createMcpEvidenceFx.Output["publishFx"];
-	readonly epoch: number;
 }) {
-	const { itemUid, operations, publishEvidence } = input;
+	const { itemUid, operations } = input;
 	const current = project.config.itemById.get(itemUid);
 	const failFx = (message: string) =>
 		Effect.fail(
@@ -280,21 +275,6 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 			}),
 		);
 	if (current === undefined) return yield* failFx("Item does not exist.");
-	const [operation] = operations;
-	const recipeUid =
-		publishEvidence === true &&
-		operations.length === 1 &&
-		isMatching(
-			{
-				operation: "replace",
-				section: "production.lines",
-			},
-			operation,
-		)
-			? operation.value.uid
-			: undefined;
-	if (publishEvidence === true && recipeUid === undefined)
-		return yield* failFx("publishEvidence requires exactly one production.lines replacement.");
 	let item = current;
 	const patch: ItemPatchSchema.Type = {};
 	const changes = operations.map(readChangeFn);
@@ -319,7 +299,7 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 				});
 			});
 	}
-	const commit = yield* patchItemsFx({
+	yield* patchItemsFx({
 		project,
 		revision: project.revision,
 		items: [
@@ -366,59 +346,11 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 		],
 		text: `Edited Item ${itemUid}.\n${changes.map((change) => `${change.operation}: ${change.section}${change.uids.length === 0 ? "" : ` / ${change.uids.join(", ")}`}`).join("\n")}`,
 	});
-	const structuredContent = {
-		...result.structuredContent,
-		changes,
-	};
-	if (recipeUid === undefined)
-		return {
-			...result,
-			structuredContent,
-		};
-
-	const before = current.production?.lines.find(({ uid }) => uid === recipeUid);
-	const after = commit.config.itemById
-		.get(itemUid)
-		?.production?.lines.find(({ uid }) => uid === recipeUid);
-	const evidence =
-		before === undefined || after === undefined
-			? {
-					unavailable: "The exact recipe could not be resolved in the accepted edit.",
-				}
-			: yield* publishEvidenceFx({
-					epoch,
-					projectId: commit.projectId,
-					segment: `r-${commit.revision}`,
-					name: `Recipe edit ${recipeUid} (revision ${commit.revision})`,
-					text: JSON.stringify({
-						projectId: commit.projectId,
-						itemUid,
-						recipeUid,
-						previousRevision: commit.previousRevision,
-						revision: commit.revision,
-						before,
-						after,
-						readCurrent: {
-							name: "item_section_read",
-							arguments: {
-								itemUid,
-								section: "production.lines",
-								uid: recipeUid,
-							},
-						},
-					}),
-				});
 	return {
 		...result,
 		structuredContent: {
-			...structuredContent,
-			...("uri" in evidence
-				? {
-						evidenceUri: evidence.uri,
-					}
-				: {
-						evidenceUnavailable: evidence.unavailable,
-					}),
+			...result.structuredContent,
+			changes,
 		},
 	};
 });

@@ -1,5 +1,4 @@
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import { readStaleCollectionPageResultFn } from "~studio/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -18,8 +17,6 @@ export const readArtworkCollectionResultFn = (
 	},
 	input: ArtworkCollectionInputSchema.Type,
 ): CallToolResult => {
-	const stale = readStaleCollectionPageResultFn("artwork_collection", input, project.token);
-	if (stale !== undefined) return stale;
 	const artwork = project.resources.filter(({ type }) => type === "artwork");
 	const matches = createArtworkSearchFn({
 		config: project.config,
@@ -31,7 +28,6 @@ export const readArtworkCollectionResultFn = (
 	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 		"artwork_collection",
 		input,
-		project.token,
 		totalPages,
 	);
 	const { previous, continue: next } = navigation;
@@ -44,12 +40,6 @@ export const readArtworkCollectionResultFn = (
 	const preview = {
 		name: "artwork_atlas",
 		arguments: {
-			token: project.token,
-			collection: {
-				query: input.query,
-				filter: input.filter,
-				limit: input.limit,
-			},
 			artworks: pageArtwork.slice(0, ArtworkAtlasMaxCells).map(({ uid }) => ({
 				artworkId: uid,
 			})),

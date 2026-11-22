@@ -76,16 +76,7 @@ export const createLocalTestApiFn = (local: StudioLocalBackend) => {
 			if (url.pathname === "/api/events")
 				return handleBackendEventsFn(request, Effect.runSync(readStudioLocalBackendFx));
 			if (url.pathname === "/api/media/studio") return handleStudioMediaFn(request, local);
-			if (
-				[
-					"/api/mcp",
-					"/api/mcp/status",
-					"/api/artworks/atlas",
-				].includes(url.pathname) ||
-				url.pathname.startsWith("/.well-known/") ||
-				url.pathname.startsWith("/api/artworks/") ||
-				url.pathname.startsWith("/api/board/screenshots/")
-			)
+			if (url.pathname === "/api/mcp" || url.pathname.startsWith("/.well-known/"))
 				return await handleMcpRequestFn(request);
 			if (url.pathname === "/api/studio/resources/import")
 				return handleResourceImportFn({

@@ -1,5 +1,4 @@
-// long-file: 569 lines; one Item tool family: discovery, single and batch reads with their text projections, creation, patches and impact-guarded deletion.
-import type { CallToolResult } from "@modelcontextprotocol/server";
+// long-file: 543 lines; one Item tool family: discovery, single and batch reads with their text projections, creation, patches and impact-guarded deletion.
 import { Effect, Order } from "effect";
 import { z } from "zod";
 import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLineSeparatorsFn";
@@ -16,7 +15,6 @@ import { createItemMutationResultFn } from "~studio/authoring-mcp/fn/createItemM
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readItemCollectionResultFn } from "~studio/authoring-mcp/fn/readItemCollectionResultFn";
-import { readStaleProjectReadResultFn } from "~studio/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { createItemFx } from "~studio/authoring-mcp/fx/createItemFx";
 import { deleteItemFx } from "~studio/authoring-mcp/fx/deleteItemFx";
@@ -32,7 +30,6 @@ import type { ItemCollectionSectionSchema } from "~studio/authoring-mcp/schema/I
 import "~studio/authoring-mcp/schema/ItemMutationReceiptSchema";
 import type { ItemSectionReadInputSchema } from "~studio/authoring-mcp/schema/ItemSectionReadInputSchema";
 import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputSchema";
-import { ProjectDetailTokenSchema } from "~studio/authoring-mcp/schema/ProjectDetailTokenSchema";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { patchItemsFx } from "~studio/item-authoring/fx/patchItemsFx";
@@ -41,13 +38,6 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 
 const ItemReadInputSchema = z
 	.object({
-		token: ProjectDetailTokenSchema,
-		collection: ItemCollectionInputSchema.pick({
-			query: true,
-			limit: true,
-		})
-			.optional()
-			.describe("Original collection filters and limit for a stale Read restart."),
 		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
 		fields: z
 			.array(ItemSchema.keyof())
@@ -144,7 +134,6 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 				arguments: {
 					itemUid: uid,
 					format,
-					token: project.token,
 				},
 			},
 		}));
@@ -166,7 +155,7 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	);
 });
 
-const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
+const readItemSectionsFn = (item: ItemSchema.Type) => {
 	const sections: Array<{
 		label: string;
 		summary: string | number;
@@ -193,7 +182,6 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 				name: "item_section_read",
 				arguments: {
 					itemUid: item.uid,
-					token,
 					section,
 					view: "index",
 				},
@@ -236,7 +224,6 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 				name: "item_read",
 				arguments: {
 					itemUid: item.uid,
-					token,
 					format: "json",
 				},
 			},
@@ -254,7 +241,7 @@ const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 	) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid, "text");
-			const sections = readItemSectionsFn(item, project.token);
+			const sections = readItemSectionsFn(item);
 			const text = [
 				`Item: ${readSingleLineValueFn(item.title)}`,
 				`Token: ${project.token}`,
@@ -493,27 +480,14 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 				"Read one Item and token. Text lists authored sections, Line counts and calls for collection indexes. Pass entries from structuredContent.reads directly to callTool. JSON returns the complete Item configuration unless fields explicitly selects top-level fields. Use fields for appearance and item_section_read for individual Lines. An unknown UID fails and can suggest up to three exact item_read calls.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 		},
-		async ({ itemUid, format, token, collection, fields }) =>
+		async ({ itemUid, format, fields }) =>
 			runToolFn(
 				readProjectFx().pipe(
-					Effect.flatMap((project): Effect.Effect<string | CallToolResult, Error> => {
-						const stale = readStaleProjectReadResultFn(token, project.token, {
-							name: "item_collection",
-							arguments:
-								collection === undefined
-									? {
-											query: itemUid,
-										}
-									: {
-											...collection,
-											page: 1,
-										},
-						});
-						if (stale !== undefined) return Effect.succeed(stale);
-						return format === "json"
+					Effect.flatMap((project) =>
+						format === "json"
 							? readItemJsonFx(project, itemUid, fields)
-							: readItemDetailResultFx(project, itemUid);
-					}),
+							: readItemDetailResultFx(project, itemUid),
+					),
 				),
 			),
 	);

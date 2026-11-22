@@ -20,13 +20,6 @@ describe("createStudioMcpOwnershipFx", () => {
 	it("serves MCP as soon as Studio storage is ready, without claiming other listener paths", async () => {
 		const { port } = await createMcpHarness();
 		await connectMcpClient(port);
-		expect(await (await fetch(`http://127.0.0.1:${port}/api/mcp/status`)).json()).toMatchObject(
-			{
-				local: {
-					code: "MCP_READY",
-				},
-			},
-		);
 		expect((await fetch(`http://127.0.0.1:${port}/other`)).status).toBe(404);
 	});
 
@@ -49,16 +42,9 @@ describe("createStudioMcpOwnershipFx", () => {
 		expect(await response.json()).toMatchObject({
 			code: "STUDIO_STORAGE_UNAVAILABLE",
 		});
-		expect(
-			await (await fetch(`http://127.0.0.1:${host.port}/api/mcp/status`)).json(),
-		).toMatchObject({
-			local: {
-				code: "STUDIO_STORAGE_UNAVAILABLE",
-			},
-		});
 	});
 
-	it("reports an initialization failure on the route and the status endpoint", async () => {
+	it("reports an initialization failure on the route", async () => {
 		vi.spyOn(serverFactory, "createServerFx").mockImplementationOnce(() =>
 			Effect.fail(new Error("Initialization failed.")),
 		);
@@ -85,13 +71,6 @@ describe("createStudioMcpOwnershipFx", () => {
 		expect(await response.json()).toMatchObject({
 			code: "MCP_INITIALIZATION_FAILED",
 		});
-		expect(await (await fetch(`http://127.0.0.1:${port}/api/mcp/status`)).json()).toMatchObject(
-			{
-				local: {
-					code: "MCP_INITIALIZATION_FAILED",
-				},
-			},
-		);
 	});
 
 	it("interrupts an in-flight tool before close settles", async () => {

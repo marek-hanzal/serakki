@@ -11,25 +11,7 @@ export const formatBoardCommandResponseFn = (
 	mode: "full" | "text" | undefined,
 ): CallToolResult => {
 	if (mode !== "text") return response;
-	const { structuredContent, ...textResponse } = response;
-	const evidence = match(structuredContent)
-		.with(
-			{
-				evidenceUri: P.string,
-			},
-			({ evidenceUri }) => [
-				`Evidence: ${evidenceUri}`,
-			],
-		)
-		.with(
-			{
-				evidenceUnavailable: P.string,
-			},
-			({ evidenceUnavailable }) => [
-				`Evidence unavailable: ${evidenceUnavailable}`,
-			],
-		)
-		.otherwise(() => []);
+	const { structuredContent: _structuredContent, ...textResponse } = response;
 	const details = result.steps.flatMap((step) =>
 		match(step)
 			.with(
@@ -82,10 +64,7 @@ export const formatBoardCommandResponseFn = (
 		...textResponse,
 		content: [
 			...response.content,
-			...[
-				...details,
-				...evidence,
-			].map((text) => ({
+			...details.map((text) => ({
 				type: "text" as const,
 				text,
 			})),

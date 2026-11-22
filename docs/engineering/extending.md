@@ -125,14 +125,13 @@ No Game schema change, so no C2. Rules: [studio-control.md](../domains/studio-co
 
 Owners and invariants: [authoring-mcp.md](../domains/authoring-mcp.md).
 
-1. Input schema: inline in the family file or `@studio/src/authoring-mcp/schema/<Name>InputSchema.ts`, strict, with `$id: "urn:serakki:schema:mcp:…"`, `title`, `description`; reuse `ProjectDetailTokenSchema` / `CollectionPageTokenSchema` for pinned reads and writes.
+1. Input schema: inline in the family file or `@studio/src/authoring-mcp/schema/<Name>InputSchema.ts`, strict, with `$id: "urn:serakki:schema:mcp:…"`, `title`, `description`; a write takes the current `token` (`OpaqueIdSchema`), a read takes none.
 2. Large or serialized input: limits in `@studio/src/authoring-mcp/constant/McpInputLimits.ts`, parsing through `@studio/src/authoring-mcp/fx/parseToolInputJsonFx.ts`.
-3. Operation: `@studio/src/authoring-mcp/fx/<verb><Noun>Fx.ts`; writes go through `commitProjectConfigFx.ts` then `notifyProjectChangedFx.ts`; stale tokens through `readStaleProjectReadResultFn.ts` / `readStaleCollectionPageResultFn.ts`.
+3. Operation: `@studio/src/authoring-mcp/fx/<verb><Noun>Fx.ts`; writes go through `commitProjectConfigFx.ts` then `notifyProjectChangedFx.ts`; reads return the current token through `readAuthoringTextResultFn.ts`.
 4. Registration: `server.registerTool(name, { description, inputSchema, annotations: StudioToolAnnotations.* }, …)` in the matching `@studio/src/authoring-mcp/fx/register*ToolsFx.ts`; a new family is wired into `@studio/src/authoring-mcp/fx/createServerFx.ts`. Annotation vocabulary: `@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts` (no new values without need).
-5. Evidence resources, only if published: `@studio/src/authoring-mcp/fx/createMcpEvidenceFx.ts`.
-6. Knowledge: tool name in the `Hint:` line and workflow of the owning `docs/mcp/*.md` topic; a new topic also needs `@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts` and must fit the knowledge read budget.
-7. Product scenario: `@studio/test/authoring-mcp/http/<tool>.test.ts`, using `@studio/test/authoring-mcp/http/support/`.
-8. Validate: `mise -C @studio run test -- test/authoring-mcp`, `mise -C @studio run check`.
+5. Knowledge: tool name in the `Hint:` line and workflow of the owning `docs/mcp/*.md` topic; a new topic also needs `@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts` and must fit the knowledge read budget.
+6. Product scenario: `@studio/test/authoring-mcp/http/<tool>.test.ts`, using `@studio/test/authoring-mcp/http/support/`.
+7. Validate: `mise -C @studio run test -- test/authoring-mcp`, `mise -C @studio run check`.
 
 ## 9. New per-step behavior
 

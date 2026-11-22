@@ -1,4 +1,4 @@
-// long-file: 413 lines; one Atmosphere tool family: discovery, the read with its timeline and blocker projection, and token-guarded create, edit and delete share the input schemas, lookup and write helper.
+// long-file: 375 lines; one Atmosphere tool family: discovery, the read with its timeline and blocker projection, and token-guarded create, edit and delete share the input schemas, lookup and write helper.
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { z } from "zod";
@@ -20,22 +20,17 @@ import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallF
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readCollectionPageCallsFn } from "~studio/authoring-mcp/fn/readCollectionPageCallsFn";
 import { readCollectionPageResultFn } from "~studio/authoring-mcp/fn/readCollectionPageResultFn";
-import { readStaleCollectionPageResultFn } from "~studio/authoring-mcp/fn/readStaleCollectionPageResultFn";
-import { readStaleProjectReadResultFn } from "~studio/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { commitProjectConfigFx } from "~studio/authoring-mcp/fx/commitProjectConfigFx";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { parseToolInputJsonFx } from "~studio/authoring-mcp/fx/parseToolInputJsonFx";
 import { resolveSchemaIdFx } from "~studio/authoring-mcp/fx/resolveSchemaIdFx";
-import { CollectionPageTokenSchema } from "~studio/authoring-mcp/schema/CollectionPageTokenSchema";
 import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputSchema";
-import { ProjectDetailTokenSchema } from "~studio/authoring-mcp/schema/ProjectDetailTokenSchema";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 
 const AtmosphereCollectionInputSchema = z
 	.object({
-		token: CollectionPageTokenSchema,
 		query: z.string().optional(),
 		page: z.number().int().min(1).default(1),
 		limit: z.number().int().min(1).max(100).default(25),
@@ -46,13 +41,6 @@ const AtmosphereCollectionInputSchema = z
 	});
 const AtmosphereReadInputSchema = z
 	.object({
-		token: ProjectDetailTokenSchema,
-		collection: AtmosphereCollectionInputSchema.pick({
-			query: true,
-			limit: true,
-		})
-			.optional()
-			.describe("Original collection filters and limit for a stale Read restart."),
 		atmosphereUid: IdSchema,
 		format: z.enum([
 			"text",
@@ -149,12 +137,6 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.map((project) => {
-						const stale = readStaleCollectionPageResultFn(
-							"atmosphere_collection",
-							input,
-							project.token,
-						);
-						if (stale !== undefined) return stale;
 						const matches = createFuzzySearchFn({
 							candidates: project.config.atmospheres.map((entry) => ({
 								terms: [
@@ -171,7 +153,6 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 							"atmosphere_collection",
 							input,
-							project.token,
 							Math.ceil(matches.length / input.limit),
 						);
 						const rows = entries.map((entry) => ({
@@ -179,11 +160,6 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							read: {
 								name: "atmosphere_read",
 								arguments: {
-									token: project.token,
-									collection: {
-										query: input.query?.trim(),
-										limit: input.limit,
-									},
 									atmosphereUid: entry.uid,
 									format: "json",
 								},
@@ -221,23 +197,10 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 				"Read one Atmosphere and the project token. Text lists timeline phases, the phases whose references block their removal, and deletion blockers with their owner UID; json returns {token,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
-		async ({ atmosphereUid, format, token, collection }) =>
+		async ({ atmosphereUid, format }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const project = yield* readProjectFx();
-					const stale = readStaleProjectReadResultFn(token, project.token, {
-						name: "atmosphere_collection",
-						arguments:
-							collection === undefined
-								? {
-										query: atmosphereUid,
-									}
-								: {
-										...collection,
-										page: 1,
-									},
-					});
-					if (stale !== undefined) return stale;
 					const atmosphere = yield* readAtmosphereFx(project, atmosphereUid);
 					if (format === "json")
 						return readAuthoringTextResultFn(

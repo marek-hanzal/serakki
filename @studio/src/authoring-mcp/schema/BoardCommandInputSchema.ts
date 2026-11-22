@@ -9,7 +9,6 @@ export const BoardCommandInputSchema = BoardCommandSchema.safeExtend({
 			"text",
 		])
 		.optional(),
-	publishEvidence: z.boolean().optional(),
 }).meta({
 	$id: "urn:serakki:schema:mcp:board-command-input",
 	title: "Studio Board command batch",

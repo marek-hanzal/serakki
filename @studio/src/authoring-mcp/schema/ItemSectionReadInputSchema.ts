@@ -1,4 +1,3 @@
-import { ProjectDetailTokenSchema } from "~studio/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSectionSchema } from "./ItemSectionSchema";
@@ -17,7 +16,6 @@ export const ItemSectionReadInputSchema = z
 			.describe(
 				"List only uid and title in authored order. Requires a collection section and no uid.",
 			),
-		token: ProjectDetailTokenSchema,
 	})
 	.refine(
 		({ view, uid, section }) =>
@@ -33,7 +31,7 @@ export const ItemSectionReadInputSchema = z
 	.meta({
 		id: "urn:serakki:schema:mcp:item-section-read-input",
 		description:
-			"Read one authored section, an index of its collection, or an exact local definition with the current project token.",
+			"Read one authored section, an index of its collection, or an exact local definition.",
 		"x-serakki-canonical-validation": [
 			"view: index requires a collection section without uid",
 		],

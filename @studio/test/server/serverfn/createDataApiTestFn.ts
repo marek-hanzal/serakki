@@ -14,7 +14,6 @@ const ownership: createStudioMcpOwnershipFx.Output = {
 		new Response(null, {
 			status: 404,
 		}),
-	captureBuildFx: (_projectId, buildFx) => buildFx,
 	readProjectContextFn: () => undefined,
 	setProjectContextFn: () => {},
 	clearProjectContextFn: () => {},

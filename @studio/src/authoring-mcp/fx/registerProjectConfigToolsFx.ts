@@ -13,7 +13,6 @@ import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputS
 import { editProjectFx } from "~studio/authoring-mcp/fx/editProjectFx";
 import { parseToolInputJsonFx } from "~studio/authoring-mcp/fx/parseToolInputJsonFx";
 import { readProjectValidationFx } from "~studio/authoring-mcp/fx/readProjectValidationFx";
-import type { createMcpEvidenceFx } from "~studio/authoring-mcp/fx/createMcpEvidenceFx";
 import { resolveSchemaIdFx } from "~studio/authoring-mcp/fx/resolveSchemaIdFx";
 
 const ProjectConfigInputSchema = z
@@ -49,10 +48,6 @@ const ValidateProjectInputSchema = z
 			.describe(
 				"Include advisory warning details: unused resources and unreachable or dangling Items. Error details and both counts are always returned; true can produce a large response.",
 			),
-		publishReport: z
-			.boolean()
-			.default(false)
-			.describe("Retain this result as a shareable MCP resource."),
 	})
 	.strict()
 	.meta({
@@ -92,8 +87,6 @@ const readProjectConfigResultFn = (
 // Schema preparation must not split the synchronous registration segment.
 export const registerProjectConfigToolsFx = Effect.fn("registerProjectConfigToolsFx")(function* ({
 	notifyProjectChangedFn,
-	publishValidationReportFx,
-	readValidationReportEpochFn,
 	readProjectFx,
 	writeProjectFx,
 	runToolFn,
@@ -101,10 +94,7 @@ export const registerProjectConfigToolsFx = Effect.fn("registerProjectConfigTool
 }: Pick<
 	StudioMcpConfigTools,
 	"server" | "readProjectFx" | "writeProjectFx" | "notifyProjectChangedFn" | "runToolFn"
-> & {
-	readonly publishValidationReportFx: createMcpEvidenceFx.Output["publishFx"];
-	readonly readValidationReportEpochFn: () => number;
-}) {
+>) {
 	const image = yield* EngineImage;
 	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
 	server.registerTool(
@@ -150,43 +140,15 @@ export const registerProjectConfigToolsFx = Effect.fn("registerProjectConfigTool
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Validate accepted gameplay semantics and resource references. Returns project/revision, error and warning counts, and exact paths for all errors. format:json returns canonical diagnostics. Set includeWarnings:true for advisory details. Set publishReport:true for a shareable MCP resource pinned to this result.",
+				"Validate accepted gameplay semantics and resource references. Returns project/revision, error and warning counts, and exact paths for all errors. format:json returns canonical diagnostics. Set includeWarnings:true for advisory details.",
 			inputSchema: yield* createCatalogInputSchemaFx(ValidateProjectInputSchema),
 		},
 		async (input) =>
 			runToolFn(
-				Effect.gen(function* () {
-					const epoch = readValidationReportEpochFn();
-					const project = yield* readProjectFx();
-					const { text, reportJson } = yield* readProjectValidationFx(
-						project,
-						input,
-					).pipe(Effect.provideService(EngineImage, image));
-					if (reportJson === undefined) return text;
-					const publication = yield* publishValidationReportFx({
-						epoch,
-						projectId: project.projectId,
-						segment: `r-${project.revision}`,
-						name: `Validation report for revision ${project.revision}`,
-						text: reportJson,
-					});
-					return {
-						content: [
-							{
-								type: "text" as const,
-								text,
-							},
-						],
-						structuredContent:
-							"uri" in publication
-								? {
-										reportUri: publication.uri,
-									}
-								: {
-										reportUnavailable: publication.unavailable,
-									},
-					};
-				}),
+				readProjectFx().pipe(
+					Effect.flatMap((project) => readProjectValidationFx(project, input)),
+					Effect.provideService(EngineImage, image),
+				),
 			),
 	);
 }, Effect.uninterruptible);

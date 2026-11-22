@@ -4,15 +4,12 @@ import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallF
 export const readCollectionPageCallsFn = <
 	Input extends {
 		readonly page: number;
-		readonly token?: string | undefined;
 	},
 >(
 	name: string,
 	input: Input,
-	token: string,
 	totalPages: number,
 ) => {
-	const { token: _requestedToken, ...scope } = input;
 	const previousPage = Math.min(input.page - 1, totalPages);
 	const calls = {
 		...(previousPage > 0
@@ -20,8 +17,7 @@ export const readCollectionPageCallsFn = <
 					previous: {
 						name,
 						arguments: {
-							...scope,
-							token,
+							...input,
 							page: previousPage,
 						},
 					},
@@ -32,8 +28,7 @@ export const readCollectionPageCallsFn = <
 					continue: {
 						name,
 						arguments: {
-							...scope,
-							token,
+							...input,
 							page: input.page + 1,
 						},
 					},

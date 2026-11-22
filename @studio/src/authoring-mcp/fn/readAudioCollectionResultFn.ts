@@ -1,5 +1,4 @@
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import { readStaleCollectionPageResultFn } from "~studio/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
@@ -15,8 +14,6 @@ export const readAudioCollectionResultFn = (
 	},
 	input: AudioCollectionInputSchema.Type,
 ): CallToolResult => {
-	const stale = readStaleCollectionPageResultFn("audio_collection", input, project.token);
-	if (stale !== undefined) return stale;
 	const { type } = input;
 	const resources = project.resources.filter((resource) => resource.type === type);
 	const matches = createFuzzySearchFn({
@@ -33,7 +30,6 @@ export const readAudioCollectionResultFn = (
 	const { calls: navigation, pageLines } = readCollectionPageCallsFn(
 		"audio_collection",
 		input,
-		project.token,
 		totalPages,
 	);
 	const { previous, continue: next } = navigation;
