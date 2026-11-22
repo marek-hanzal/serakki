@@ -1,4 +1,4 @@
-// long-file: 540 lines; one mocked owner graph for createMainRuntimeFx: every scene owner records its acquisition and close order through shared state.
+// long-file: 539 lines; one mocked owner graph for createMainRuntimeFx: every scene owner records its acquisition and close order through shared state.
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
@@ -368,7 +368,6 @@ export const sceneSource = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	cursors: {},
 	meta: {
 		id: "scene",
 		title: "Scene",

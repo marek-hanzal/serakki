@@ -30,7 +30,6 @@ export const useGameCursor = (game: GameEngine) => {
 					yield* Effect.acquireRelease(
 						createGameCursorFx({
 							host,
-							game,
 						}),
 						(cursor) => cursor.closeFx,
 						{

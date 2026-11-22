@@ -1,4 +1,4 @@
-// long-file: 331 lines; one directory build owner and its publication outcomes.
+// long-file: 314 lines; one directory build owner and its publication outcomes.
 import {
 	studioTestConfig,
 	StudioTestUids,
@@ -120,23 +120,6 @@ describe("directory game build", () => {
 						translation: "Voda",
 					},
 				]);
-				expect(admitted.config.cursors).toEqual({
-					action: {
-						artwork: BuildTestUids.waterArtwork,
-						hotspotX: 33,
-						hotspotY: 24,
-					},
-					wait: {
-						artwork: BuildTestUids.waterArtwork,
-						hotspotX: 50,
-						hotspotY: 50,
-					},
-					default: {
-						artwork: BuildTestUids.waterArtwork,
-						hotspotX: 12,
-						hotspotY: 34,
-					},
-				});
 				expect(
 					admitted.config.music?.playlists[BuildTestUids.startPlaylist]?.tracks,
 				).toEqual([

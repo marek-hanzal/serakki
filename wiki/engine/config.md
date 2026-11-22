@@ -15,7 +15,7 @@ A world combines **[Items](../glossary.md#item)**, **[Spaces](../glossary.md#spa
 | [**Order**](../studio/orders.md) | Assign one [Production](../glossary.md#production) request to a selected Item. |
 | [**Rules and Conditions**](../studio/rules.md) | Check surroundings, arrangements, values, light, time, and the current [Space](../glossary.md#space). |
 | [**Counters**](../studio/counters.md) | Give each Item health, durability, charge, or fatigue. |
-| [**Artwork / Images / Cursors**](../studio/media.md) | Import reusable pictures and customize the pointer. |
+| [**Artwork / Images**](../studio/media.md) | Import reusable pictures. |
 | [**Materials**](../studio/materials.md) | Give surfaces depth, reflections, emission, and glow; switch an Item’s appearance with Conditions. |
 | [**Atmospheres**](../studio/atmospheres.md) | Set environment light, shadows, and the day/night cycle. |
 | [**Audio — Tracks / Playlists / SFX**](../studio/sound.md) | Build playlists and assign event sounds. |

@@ -105,8 +105,8 @@ The session and canvas remain mounted; the native window mode stays independent.
 ## Media and capture
 
 `artwork/`, `image/`, `music/` and `sfx/` contain ordinary portable resource
-bodies. The project uses `cursors: {}` so current application-owned cursors are
-used without a copied pointer implementation. Wordmark PNG masters remain under
+bodies. Board cursors are application-owned, so captures always show the current
+ones. Wordmark PNG masters remain under
 [`.pr/brand`](../../.pr/brand/README.md); imported logo Images here are derivatives.
 The library includes both official wordmarks as portable AVIF derivatives and the
 canonical **Silverwood Sugar Circuit B** Music source already used by Mini. Full

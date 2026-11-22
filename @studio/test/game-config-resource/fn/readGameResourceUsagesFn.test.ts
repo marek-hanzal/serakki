@@ -1,4 +1,4 @@
-// long-file: 480 lines; readGameResourceUsagesFn reference facts: each scenario pins one usage family at its exact paths; the bulk is literal config fixtures.
+// long-file: 448 lines; readGameResourceUsagesFn reference facts: each scenario pins one usage family at its exact paths; the bulk is literal config fixtures.
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -237,18 +237,6 @@ it("retains every authored resource identity and field path without inventing op
 			},
 			createTestMaterial(8002, 9002),
 		],
-		cursors: {
-			action: {
-				artwork: 17001,
-				hotspotX: 50,
-				hotspotY: 50,
-			},
-			default: {
-				artwork: 17002,
-				hotspotX: 8,
-				hotspotY: 4,
-			},
-		},
 		resources: {
 			hero: U.hero,
 			icon: 16001,
@@ -316,26 +304,6 @@ it("retains every authored resource identity and field path without inventing op
 	// These are the exact reference facts used for deletion safety and diagnostics.
 	expect(references).toEqual(
 		expect.arrayContaining([
-			[
-				17001,
-				"artwork",
-				"project",
-				[
-					"cursors",
-					"action",
-					"artwork",
-				],
-			],
-			[
-				17002,
-				"artwork",
-				"project",
-				[
-					"cursors",
-					"default",
-					"artwork",
-				],
-			],
 			[
 				U.hero,
 				"image",
@@ -433,7 +401,7 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]),
 	);
-	expect(references).toHaveLength(20);
+	expect(references).toHaveLength(18);
 	for (const [channel, resourceUid] of Object.entries({
 		normal: 9003,
 		roughness: 9004,

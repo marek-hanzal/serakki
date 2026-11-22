@@ -71,7 +71,6 @@ export const createJobTestConfig = (runtimeMs = 1_000) =>
 				title: "Default",
 			},
 		],
-		cursors: {},
 		resources: {
 			hero: U.hero,
 		},

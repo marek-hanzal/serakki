@@ -18,7 +18,6 @@ export const createSessionConfigFn = (runtimeMs = 200) =>
 		},
 		groups: [],
 		counters: [],
-		cursors: {},
 		resources: {
 			hero: 60,
 		},

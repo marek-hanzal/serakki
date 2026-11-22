@@ -45,7 +45,6 @@ const config = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	cursors: {},
 	resources: {
 		hero: 502,
 	},

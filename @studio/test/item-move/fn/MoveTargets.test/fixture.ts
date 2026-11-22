@@ -34,7 +34,6 @@ export const configFn = (items: Record<number, unknown>, extra: Record<string, u
 				title: "Default",
 			},
 		],
-		cursors: {},
 		resources: {
 			hero: 903,
 		},

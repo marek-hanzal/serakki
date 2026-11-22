@@ -30,7 +30,6 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	cursors: {},
 	resources: {
 		hero: U.hero,
 	},

@@ -28,7 +28,6 @@ const pack = {
 				title: "Default",
 			},
 		],
-		cursors: {},
 		meta: {
 			id: "fixture",
 			title: "Fixture",

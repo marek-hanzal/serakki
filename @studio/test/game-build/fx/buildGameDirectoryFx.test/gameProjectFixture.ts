@@ -41,23 +41,6 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 				title: "Default",
 			},
 		],
-		cursors: {
-			action: {
-				artwork: BuildTestUids.waterArtwork,
-				hotspotX: 33,
-				hotspotY: 24,
-			},
-			wait: {
-				artwork: BuildTestUids.waterArtwork,
-				hotspotX: 50,
-				hotspotY: 50,
-			},
-			default: {
-				artwork: BuildTestUids.waterArtwork,
-				hotspotX: 12,
-				hotspotY: 34,
-			},
-		},
 		translations: {
 			cs: [
 				{

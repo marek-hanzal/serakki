@@ -76,7 +76,6 @@ export const createTestConfigFn = ({
 		counters,
 		materials: Array.from(materialUids, (uid) => createTestMaterial(uid, uid)),
 		atmospheres,
-		cursors: {},
 		resources: {
 			hero: TestConfigUids.hero,
 		},

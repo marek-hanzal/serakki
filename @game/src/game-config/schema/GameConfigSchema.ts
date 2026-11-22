@@ -12,8 +12,6 @@ import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RolesSchema } from "~/game-config/schema/RolesSchema";
 import { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { SfxSchema } from "~/game-config/schema/SfxSchema";
-import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
-import { CursorSchema } from "~/game-config/schema/CursorSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 
 /**
@@ -59,9 +57,6 @@ export const GameConfigSchema = z
 		resources: RolesSchema.describe(
 			"Resource roles for the Hero Image and optional preview icon Artwork. Resource inventories live in project.json.resources and pack.json.resources.",
 		),
-		cursors: z
-			.partialRecord(CursorSlotEnumSchema, CursorSchema)
-			.describe("Cursor overrides. Unassigned slots use the application's built-in artwork."),
 		materials: z
 			.array(MaterialSchema)
 			.refine(

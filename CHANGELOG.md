@@ -11,7 +11,7 @@
 - **Switch the soundtrack during play.** Set actions to crossfade between named playlists. Your selection survives saving and loading.
 - **Play and create in more languages.** Choose English, Czech or Simplified Chinese, and import translations for your own games in Studio.
 - **Find saves and drop targets more easily.** Load shows dated cards for manual saves, autosaves and checkpoints. Simple mode dims unrelated items while you drag.
-- **Customize Board cursors.** Set their size in Settings, or choose custom artwork and hotspots in Studio.
+- **Resize Board cursors.** Set their size in Settings.
 
 ## 0.6.0
 

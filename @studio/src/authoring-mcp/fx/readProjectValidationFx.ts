@@ -23,7 +23,6 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 	const provenance = prepareGameSourceProvenanceFn({
 		meta: source,
 		resources: source,
-		cursors: source,
 		spaces: source,
 		start: source,
 		items: Object.fromEntries(

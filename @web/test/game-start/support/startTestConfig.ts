@@ -27,7 +27,6 @@ export const startTestConfig = GameConfigSchema.parse({
 			},
 		},
 	],
-	cursors: {},
 	resources: {
 		hero: U.hero,
 	},

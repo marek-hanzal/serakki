@@ -159,7 +159,6 @@ export const createRootSource = ({
 				title: "Default",
 			},
 		],
-		cursors: {},
 		$schema: "schema.json",
 		resources: {
 			hero: SourceTestUids.hero,

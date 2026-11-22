@@ -1,10 +1,10 @@
-# Artwork, images, and cursors
+# Artwork and images
 
 **Import pictures once, then reuse them throughout the world.** Replacing a library entry updates its uses while preserving the reference.
 
 | Library | Use it for |
 | --- | --- |
-| **[Artwork](../glossary.md#artwork)** | Square base pictures, surface maps, emission/[Glow](../glossary.md#glow) maps, [Production](../glossary.md#production) icons, and cursors. |
+| **[Artwork](../glossary.md#artwork)** | Square base pictures, surface maps, emission/[Glow](../glossary.md#glow) maps, and [Production](../glossary.md#production) icons. |
 | **[Images](../glossary.md#image)** | Wide or tall welcome pictures, About pictures, and pictures in authored text. |
 
 ## Add and reuse a picture
@@ -46,14 +46,5 @@ Copy the entry’s **[UID](../glossary.md#uid)** from [Artwork](../glossary.md#a
 ```
 
 Replace the placeholder with the copied code. Artwork renders square; Images keep their shape. Save and inspect **View** for missing references. A broken picture reference does not automatically block [Build](../glossary.md#build).
-
-## Give the world custom cursors
-
-1. Open **[Cursors](../glossary.md#cursor)** and select a slot, such as the ordinary pointer or an action cursor.
-2. In **Edit**, select square [Artwork](../glossary.md#artwork).
-3. Click the preview to place the **hotspot**: the exact point used for clicking, usually an arrow tip.
-4. Save, then try it on the [Board](../glossary.md#board).
-
-Clear the Artwork or use the slot’s Delete section to restore the built-in cursor. This keeps the Artwork in the library. Player cursor-size preferences apply to custom cursors too.
 
 [Make the picture glow or reflect light.](materials.md)

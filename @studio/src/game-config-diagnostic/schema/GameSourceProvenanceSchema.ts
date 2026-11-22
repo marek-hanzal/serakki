@@ -14,7 +14,6 @@ export const GameSourceProvenanceSchema = z
 		music: z.string().min(1).optional(),
 		sfx: z.string().min(1).optional(),
 		resources: z.string().min(1).optional(),
-		cursors: z.string().min(1).optional(),
 		materials: z.string().min(1).optional(),
 		atmospheres: z.string().min(1).optional(),
 		spaces: z.string().min(1).optional(),

@@ -26,12 +26,3 @@
 
 - Prefer MCP tools to editing project files. If external edits are unavoidable, stop all other writers and finish them first, then `refresh_project({})`. Closing and reopening the project is not equivalent, and Refresh does not merge concurrent edits.
 - On timeout or cancellation the outcome is uncertain: inspect state before retrying. Reread any identity the external edit could have changed.
-
-## Cursor overrides
-
-- `cursors` is a required map; replace it whole through `edit_project`, e.g. `patch: { cursors: { default: { artwork: "<Artwork UID>", hotspotX: 8, hotspotY: 4 } } }`.
-- Hotspots are percentages (0–100) from the square image's left/top edge.
-- Slots: `default`, `grab`, `action`, `back`, `wait`, `pan`, `drag`, `drag-apply-receive`, `drag-swap`, `blocked`, `edge-left`, `edge-right`, `edge-up`, `edge-down`. Unknown keys reject.
-- `cursors: {}` restores all built-in cursors. Include every override you want to keep.
-- Use a centred hotspot (50/50) for `pan`. The game rotates `wait` artwork around its hotspot.
-- Cursor artwork is ordinary square Artwork; clear the assignment before deleting it.

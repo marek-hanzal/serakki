@@ -109,7 +109,8 @@ read one project.json + declared typed media
 
 ### Artwork and Images
 
-- Artwork is square; it serves Materials, cursors, Production Line icons and the project icon. Images have any aspect ratio and serve the Hero and Markdown.
+- Artwork is square; it serves Materials, Production Line icons and the project icon. Images have any aspect ratio and serve the Hero and Markdown.
+- Board cursors and cursor size are not authored ([presentation.md](presentation.md#board-cursor)).
 - Both store AVIF. PNG and WebP inputs become lossless AVIF at original dimensions; `.avif` inputs keep their bytes. Only square Artwork dimensions are checked.
 - Each original has a required `<uid>.pack.avif` sibling, initially identical. Studio **Optimize** may replace the pack ([studio-project](../domains/studio-project.md#media-and-build)); Build ships the pack, never the original.
 
@@ -125,11 +126,9 @@ read one project.json + declared typed media
 - `config.sfx.events` maps [`SfxEventEnumSchema`](../../@game/src/sfx-event/schema/SfxEventEnumSchema.ts) IDs to at most one SFX resource each; an unassigned event is silent. Presentation interactions play directly without manufacturing a gameplay event.
 - Deleting an SFX resource clears its event assignments.
 
-### Roles and cursors
+### Roles
 
-- [`RolesSchema`](../../@game/src/game-config/schema/RolesSchema.ts) assigns the Hero Image and project icon; [`CursorSchema`](../../@game/src/game-config/schema/CursorSchema.ts) overrides one [cursor slot](../../@game/src/game-config/schema/CursorSlotEnumSchema.ts); `{}` selects built-ins, which ship outside packs.
-- Role and cursor references participate in typed validation, Usage and guarded deletion, and survive Build. Clearing an override never deletes the Artwork resource.
-- Cursor size is a player preference, never authored or saved. [presentation.md](presentation.md#board-cursor) owns when each slot appears.
+- [`RolesSchema`](../../@game/src/game-config/schema/RolesSchema.ts) assigns the Hero Image and project icon. Role references participate in typed validation, Usage and guarded deletion, and survive Build.
 
 ## Serapack translations
 
@@ -209,7 +208,7 @@ read one project.json + declared typed media
 
 ## Materials
 
-- [`MaterialSchema`](../../@game/src/artwork-material/schema/MaterialSchema.ts): every image reference, including data maps, must identify Artwork. Item `artwork.materialUid` selects a Material, never a resource; Production icons, cursors, Markdown and roles reference resources directly.
+- [`MaterialSchema`](../../@game/src/artwork-material/schema/MaterialSchema.ts): every image reference, including data maps, must identify Artwork. Item `artwork.materialUid` selects a Material, never a resource; Production icons, Markdown and roles reference resources directly.
 - A referenced Material cannot be deleted; Material references and maps participate in Usage and guarded deletion, including unused Materials.
 - Emission, bloom and Glow are visual: they never create Engine light or change hit geometry or cast-shadow silhouettes.
 

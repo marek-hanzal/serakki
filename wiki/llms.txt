@@ -34,7 +34,7 @@
 - [Inventories and travel](studio/inventories.md)
 - [Replace and Remove](studio/item-lifecycle.md)
 - [Materials and surfaces](studio/materials.md)
-- [Artwork, images, and cursors](studio/media.md)
+- [Artwork and images](studio/media.md)
 - [Movement and placement](studio/movement.md)
 - [Order](studio/orders.md)
 - [Outcome order and rollback](studio/outcome-flow.md)

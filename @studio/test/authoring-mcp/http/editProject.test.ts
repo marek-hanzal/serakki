@@ -80,13 +80,6 @@ describe("Studio MCP project configuration", () => {
 							title: "Default",
 						},
 					],
-					cursors: {
-						default: {
-							artwork: U.waterArtwork,
-							hotspotX: 8,
-							hotspotY: 4,
-						},
-					},
 					meta: {
 						title: "Renamed game",
 						defaultSpaceSize: {
@@ -113,14 +106,6 @@ describe("Studio MCP project configuration", () => {
 		});
 		expect(project?.config.start).toEqual(studioTestPayload.config.start);
 		expect(project.config.materials).toMatchObject(materials);
-
-		expect(project.config.cursors).toEqual({
-			default: {
-				artwork: U.waterArtwork,
-				hotspotX: 8,
-				hotspotY: 4,
-			},
-		});
 		expect(project?.config.itemById).toEqual(
 			new Map(
 				Object.entries(studioTestPayload.config.items).map(([uid, item]) => [

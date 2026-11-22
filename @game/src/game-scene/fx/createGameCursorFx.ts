@@ -1,16 +1,13 @@
-// long-file: 379 lines; one cursor overlay: slot priority readers, layered artwork, pointer and gesture listeners, image loading and finalizers share one anchor element, gesture slots and scope.
+// long-file: 367 lines; one cursor overlay: slot priority readers, layered artwork, pointer and gesture listeners, image loading and finalizers share one anchor element, gesture slots and scope.
 import { Effect, Exit, Scope } from "effect";
 import { match } from "ts-pattern";
 
 import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
-import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import { ItemDropPendingEvent } from "~/tile-interaction/constant/ItemDropPendingEvent";
-import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { CursorSize } from "~/settings/constant/CursorSize";
 import { CursorSizeAtom } from "~/settings/atom/CursorSizeAtom";
@@ -18,22 +15,21 @@ import { CursorSizeAtom } from "~/settings/atom/CursorSizeAtom";
 export namespace createGameCursorFx {
 	export interface Props {
 		readonly host: HTMLElement;
-		readonly game: Pick<GameEngine, "config" | "getResourceUrlFn">;
 	}
 }
 
 const readCursorSlotFn = (
 	panning: boolean,
-	drag: CursorSlotEnumSchema.Type | null,
-	control: CursorSlotEnumSchema.Type | null,
-	edge: CursorSlotEnumSchema.Type | null,
-	hover: CursorSlotEnumSchema.Type | null,
-): CursorSlotEnumSchema.Type => {
+	drag: BuiltinGameCursors.Slot | null,
+	control: BuiltinGameCursors.Slot | null,
+	edge: BuiltinGameCursors.Slot | null,
+	hover: BuiltinGameCursors.Slot | null,
+): BuiltinGameCursors.Slot => {
 	if (panning) return "pan";
 	return drag ?? control ?? edge ?? hover ?? "default";
 };
 
-const readDragSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
+const readDragSlotFn = (detail: unknown): BuiltinGameCursors.Slot | null | undefined =>
 	match(detail)
 		.with("drag", "move", "ignored", () => "drag" as const)
 		.with("interaction", () => "drag-apply-receive" as const)
@@ -42,7 +38,7 @@ const readDragSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | und
 		.with(null, () => null)
 		.otherwise(() => undefined);
 
-const readEdgeSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
+const readEdgeSlotFn = (detail: unknown): BuiltinGameCursors.Slot | null | undefined =>
 	match(detail)
 		.with("left", () => "edge-left" as const)
 		.with("right", () => "edge-right" as const)
@@ -51,7 +47,7 @@ const readEdgeSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | und
 		.with(null, () => null)
 		.otherwise(() => undefined);
 
-const readHoverSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
+const readHoverSlotFn = (detail: unknown): BuiltinGameCursors.Slot | null | undefined =>
 	match(detail)
 		.with("grab", "action", "wait", (slot) => slot)
 		.with(null, () => null)
@@ -60,7 +56,6 @@ const readHoverSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | un
 /** One screen-space anchor keeps every cursor hotspot under the pointer, including during crossfade. */
 export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 	host,
-	game,
 }: createGameCursorFx.Props) {
 	const scope = yield* Scope.make();
 	const closeFx = Scope.close(scope, Exit.void).pipe(Effect.uninterruptible);
@@ -78,7 +73,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		anchor.style.width = `${inset * 2}px`;
 		anchor.style.height = `${inset * 2}px`;
 		anchor.hidden = true;
-		// This base-size layer scales around the click point, preserving every authored hotspot.
+		// This base-size layer scales around the click point, preserving every hotspot.
 		const artwork = document.createElement("div");
 		artwork.dataset.ui = "GameCursorArtwork";
 		artwork.className = "pointer-events-none absolute size-48";
@@ -92,10 +87,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		anchor.append(artwork);
 		const unsubscribeSizeFn = registry.subscribe(CursorSizeAtom, applySizeFn);
 		yield* Effect.addFinalizer(() => Effect.sync(unsubscribeSizeFn));
-		const cursors = CursorSlotEnumSchema.options.map((slot) => {
-			const builtin = BuiltinGameCursors[slot];
-			const cursor = game.config.cursors[slot];
-			const hotspot = cursor ?? builtin;
+		const cursors = BuiltinGameCursors.map(({ slot, url, hotspotX, hotspotY }) => {
 			const image = document.createElement("img");
 			const placement = slot === "wait" ? document.createElement("div") : image;
 			image.dataset.ui = "GameCursorImage";
@@ -103,11 +95,11 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			image.className =
 				"pointer-events-none absolute left-0 top-0 size-12 select-none object-contain transition-opacity duration-75 ease-linear";
 			image.style.opacity = "0";
-			placement.style.transform = `translate3d(${artworkInset - (size * hotspot.hotspotX) / 100}px, ${artworkInset - (size * hotspot.hotspotY) / 100}px, 0)`;
+			placement.style.transform = `translate3d(${artworkInset - (size * hotspotX) / 100}px, ${artworkInset - (size * hotspotY) / 100}px, 0)`;
 			if (placement !== image) {
 				placement.className =
 					"pointer-events-none absolute left-0 top-0 size-12 drop-shadow-cursor";
-				image.style.transformOrigin = `${hotspot.hotspotX}% ${hotspot.hotspotY}%`;
+				image.style.transformOrigin = `${hotspotX}% ${hotspotY}%`;
 				placement.append(image);
 			} else image.classList.add("drop-shadow-cursor");
 			image.draggable = false;
@@ -115,7 +107,7 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			return {
 				slot,
 				image,
-				source: cursor === undefined ? builtin.url : game.getResourceUrlFn(cursor.artwork),
+				url,
 			};
 		});
 		let closed = false;
@@ -123,18 +115,18 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		let pendingDropCanvas: HTMLCanvasElement | null = null;
 		let drag: {
 			readonly canvas: HTMLCanvasElement;
-			readonly slot: CursorSlotEnumSchema.Type;
+			readonly slot: BuiltinGameCursors.Slot;
 		} | null = null;
 		let edge: {
 			readonly canvas: HTMLCanvasElement;
-			readonly slot: CursorSlotEnumSchema.Type;
+			readonly slot: BuiltinGameCursors.Slot;
 		} | null = null;
 		let hover: {
 			readonly canvas: HTMLCanvasElement;
-			readonly slot: CursorSlotEnumSchema.Type;
+			readonly slot: BuiltinGameCursors.Slot;
 		} | null = null;
 		let pointer: Pick<PointerEvent, "pointerType" | "clientX" | "clientY"> | null = null;
-		const readControlCursorFn = (): CursorSlotEnumSchema.Type | null => {
+		const readControlCursorFn = (): BuiltinGameCursors.Slot | null => {
 			if (pointer === null) return null;
 			const target = document.elementFromPoint(pointer.clientX, pointer.clientY);
 			if (target === null || !host.contains(target)) return "default";
@@ -337,32 +329,28 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		document.addEventListener("visibilitychange", visibilityFn);
 		yield* Effect.forEach(
 			cursors,
-			({ image, source }) =>
-				useMediaUrlFx(source, (url) =>
-					Effect.callback<void, Error>((resumeFn) => {
-						const cleanupFn = () => {
-							image.removeEventListener("load", loadedFn);
-							image.removeEventListener("error", failedFn);
-						};
-						const loadedFn = () => {
-							cleanupFn();
-							paintFn();
-							resumeFn(Effect.void);
-						};
-						const failedFn = () => {
-							cleanupFn();
-							resumeFn(
-								Effect.fail(
-									new Error("The game cursor Artwork could not be loaded."),
-								),
-							);
-						};
-						image.addEventListener("load", loadedFn);
-						image.addEventListener("error", failedFn);
-						image.src = url;
-						return Effect.sync(cleanupFn);
-					}),
-				),
+			({ image, url }) =>
+				Effect.callback<void, Error>((resumeFn) => {
+					const cleanupFn = () => {
+						image.removeEventListener("load", loadedFn);
+						image.removeEventListener("error", failedFn);
+					};
+					const loadedFn = () => {
+						cleanupFn();
+						paintFn();
+						resumeFn(Effect.void);
+					};
+					const failedFn = () => {
+						cleanupFn();
+						resumeFn(
+							Effect.fail(new Error("A built-in game cursor image could not be loaded.")),
+						);
+					};
+					image.addEventListener("load", loadedFn);
+					image.addEventListener("error", failedFn);
+					image.src = url;
+					return Effect.sync(cleanupFn);
+				}),
 			{
 				concurrency: "unbounded",
 				discard: true,

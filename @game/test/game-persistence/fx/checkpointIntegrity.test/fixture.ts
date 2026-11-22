@@ -58,7 +58,6 @@ export const config = prepareGameConfigFn(
 				},
 			},
 		],
-		cursors: {},
 		resources: {
 			hero: U.hero,
 		},

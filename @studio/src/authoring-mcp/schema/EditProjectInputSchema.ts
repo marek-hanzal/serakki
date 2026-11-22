@@ -25,11 +25,6 @@ export const EditProjectInputSchema = z
 				resources: RolesSchema.optional().describe(
 					"Complete replacement of the resource roles for the Hero Image and optional project icon Artwork. These fields assign UIDs from the project’s media inventory.",
 				),
-				cursors: GameConfigSchema.shape.cursors
-					.optional()
-					.describe(
-						"Complete cursor override replacement using Artwork UIDs and image-relative hotspot percentages; an empty object restores application defaults.",
-					),
 				music: GameConfigSchema.shape.music
 					.nullable()
 					.describe(

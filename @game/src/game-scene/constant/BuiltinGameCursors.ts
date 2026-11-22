@@ -12,84 +12,104 @@ import leftUrl from "~/game-scene/asset/edge-left-cursor.png?url";
 import rightUrl from "~/game-scene/asset/edge-right-cursor.png?url";
 import upUrl from "~/game-scene/asset/edge-up-cursor.png?url";
 import downUrl from "~/game-scene/asset/edge-down-cursor.png?url";
-import type { CursorSchema } from "~/game-config/schema/CursorSchema";
-import type { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 
-/** Application-owned artworks and click points shared by playback and Studio previews. */
-export const BuiltinGameCursors = {
-	default: {
+/**
+ * Application-owned artwork and click point of every Board cursor slot, in paint order.
+ * The first entry is the fallback while a selected slot's image has not loaded.
+ * Hotspots are percentages of the square image from its top-left corner, independent of resolution.
+ */
+export const BuiltinGameCursors = [
+	{
+		slot: "default",
 		url: defaultUrl,
 		hotspotX: 8,
 		hotspotY: 4,
 	},
-	grab: {
+	{
+		slot: "grab",
 		url: grabUrl,
 		hotspotX: 50,
 		hotspotY: 56,
 	},
-	action: {
+	{
+		slot: "action",
 		url: actionUrl,
 		hotspotX: 44.5,
 		hotspotY: 5,
 	},
-	back: {
+	{
+		slot: "back",
 		url: backUrl,
 		hotspotX: 2,
 		hotspotY: 36,
 	},
-	wait: {
+	{
+		slot: "wait",
 		url: waitUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-	pan: {
+	{
+		slot: "pan",
 		url: panUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-	drag: {
+	{
+		slot: "drag",
 		url: dragUrl,
 		hotspotX: 33,
 		hotspotY: 24,
 	},
-	"drag-apply-receive": {
+	{
+		slot: "drag-apply-receive",
 		url: interactionUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-	"drag-swap": {
+	{
+		slot: "drag-swap",
 		url: swapUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-	blocked: {
+	{
+		slot: "blocked",
 		url: blockedUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-	"edge-left": {
+	{
+		slot: "edge-left",
 		url: leftUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-	"edge-right": {
+	{
+		slot: "edge-right",
 		url: rightUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-	"edge-up": {
+	{
+		slot: "edge-up",
 		url: upUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-	"edge-down": {
+	{
+		slot: "edge-down",
 		url: downUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},
-} as const satisfies Record<
-	CursorSlotEnumSchema.Type,
-	Pick<CursorSchema.Type, "hotspotX" | "hotspotY"> & {
-		readonly url: string;
-	}
->;
+] as const satisfies ReadonlyArray<{
+	readonly slot: string;
+	readonly url: string;
+	readonly hotspotX: number;
+	readonly hotspotY: number;
+}>;
+
+export namespace BuiltinGameCursors {
+	export type Slot = (typeof BuiltinGameCursors)[number]["slot"];
+}

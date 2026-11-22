@@ -39,7 +39,6 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 	const config = GameConfigSchema.parse({
 		groups: [],
 		counters: [],
-		cursors: {},
 		materials: [],
 		atmospheres: [
 			{

@@ -19,7 +19,6 @@ const SourceFields = [
 	"music",
 	"sfx",
 	"resources",
-	"cursors",
 	"materials",
 	"atmospheres",
 	"spaces",

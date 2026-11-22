@@ -127,8 +127,8 @@
 				"pages": [
 					{
 						"slug": "studio/media",
-						"title": "Artwork, images, and cursors",
-						"description": "Import artwork, images and cursors once and reuse them across your world; replacing a library entry updates every use."
+						"title": "Artwork and images",
+						"description": "Import artwork and images once and reuse them across your world; replacing a library entry updates every use."
 					},
 					{
 						"slug": "studio/materials",

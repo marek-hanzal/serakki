@@ -1,7 +1,5 @@
-// long-file: 309 lines; the one resource-usage walker: every authored reference family that names a resource, read in one pass for Usage, deletion guards and Build packing.
+// long-file: 291 lines; the one resource-usage walker: every authored reference family that names a resource, read in one pass for Usage, deletion guards and Build packing.
 import { readMaterialTextureChannelsFn } from "~/artwork-material/fn/readMaterialTextureChannelsFn";
-import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
-import { CursorSlotLabels } from "~studio/game-config/constant/CursorSlotLabels";
 import { match, P } from "ts-pattern";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -84,22 +82,6 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 			],
 			"Introduction",
 		);
-	}
-	for (const slot of CursorSlotEnumSchema.options) {
-		const cursor = config.cursors[slot];
-		if (cursor === undefined) continue;
-		usages.push({
-			resourceUid: cursor.artwork,
-			resourceType: "artwork",
-			owner: "project",
-			ownerLabel: "Project",
-			roleLabel: CursorSlotLabels[slot],
-			path: [
-				"cursors",
-				slot,
-				"artwork",
-			],
-		});
 	}
 	if (config.resources.icon !== undefined)
 		usages.push({

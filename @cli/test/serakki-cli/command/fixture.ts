@@ -27,7 +27,6 @@ const createCliTestConfig = () =>
 	GameConfigSchema.parse({
 		groups: [],
 		counters: [],
-		cursors: {},
 		meta: {
 			id: "cli-fixture",
 			title: "CLI fixture",

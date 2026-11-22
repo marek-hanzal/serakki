@@ -45,7 +45,6 @@ export const syntheticGameConfig = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	cursors: {},
 	resources: {
 		hero: SyntheticConfigUids.hero,
 	},

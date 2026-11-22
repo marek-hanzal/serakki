@@ -43,16 +43,6 @@
 					"description": "Resource roles for the Hero Image and optional preview icon Artwork. Resource inventories live in project.json.resources and pack.json.resources.",
 					"$ref": "urn:serakki:schema:project#/$defs/resource.RolesSchema"
 				},
-				"cursors": {
-					"type": "object",
-					"propertyNames": {
-						"$ref": "urn:serakki:schema:project#/$defs/game.CursorSlotEnumSchema"
-					},
-					"additionalProperties": {
-						"$ref": "urn:serakki:schema:project#/$defs/game.CursorSchema"
-					},
-					"description": "Cursor overrides. Unassigned slots use the application's built-in artwork."
-				},
 				"materials": {
 					"type": "array",
 					"items": {
@@ -114,7 +104,6 @@
 				"counters",
 				"meta",
 				"resources",
-				"cursors",
 				"materials",
 				"atmospheres",
 				"spaces",
@@ -332,54 +321,6 @@
 			],
 			"additionalProperties": false,
 			"description": "Resource roles assign the Hero Image and optional preview icon Artwork. The media inventories are stored separately."
-		},
-		"game.CursorSlotEnumSchema": {
-			"type": "string",
-			"enum": [
-				"default",
-				"grab",
-				"action",
-				"back",
-				"wait",
-				"pan",
-				"drag",
-				"drag-apply-receive",
-				"drag-swap",
-				"blocked",
-				"edge-left",
-				"edge-right",
-				"edge-up",
-				"edge-down"
-			],
-			"description": "Default pointer, Item hover/action, Board pan, drop preview or edge navigation."
-		},
-		"game.CursorSchema": {
-			"type": "object",
-			"properties": {
-				"artwork": {
-					"description": "The square Artwork resource UID used by this cursor.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"hotspotX": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 100,
-					"description": "Click point X as a percentage from the left edge."
-				},
-				"hotspotY": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 100,
-					"description": "Click point Y as a percentage from the top edge."
-				}
-			},
-			"required": [
-				"artwork",
-				"hotspotX",
-				"hotspotY"
-			],
-			"additionalProperties": false,
-			"description": "A custom cursor Artwork and its image-relative click point."
 		},
 		"MaterialSchema": {
 			"type": "object",

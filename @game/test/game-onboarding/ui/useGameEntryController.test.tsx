@@ -1,4 +1,4 @@
-// long-file: 366 lines; useGameEntryController scenarios sharing one mocked runtime and preferences, a held view transition, the entry config and one lease-rendering harness tied to the per-test root.
+// long-file: 365 lines; useGameEntryController scenarios sharing one mocked runtime and preferences, a held view transition, the entry config and one lease-rendering harness tied to the per-test root.
 // @vitest-environment jsdom
 import { Effect, Exit, Scope } from "effect";
 import { createRouteLeaseFx } from "~/routing/fx/createRouteLeaseFx";
@@ -127,7 +127,6 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 				title: "Default",
 			},
 		],
-		cursors: {},
 		items: {},
 		start: {
 			timeOfDayMs: 43_200_000,

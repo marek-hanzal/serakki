@@ -16,7 +16,7 @@ In Studio, open **Item → Behavior → Apply**. [Guide](studio/interactions.md)
 
 ## Artwork
 
-A square picture resource used by Materials and cursors. Items select a Material that supplies their Artwork.
+A square picture resource used by Materials and Production icons. Items select a Material that supplies their Artwork.
 
 In Studio, open **Visuals → Artwork** to import pictures, or an Item's **Visuals → Artwork** to choose its appearance. [Guide](studio/media.md).
 
@@ -91,12 +91,6 @@ In Studio, open **Set up rules** or **View rules** in the field using it. [Guide
 A project-wide named identity such as Health or remaining Units. Each live Item independently owns its present Counter values and effective limits. Item Initial Counters supply starting equipment; explicit Transfer Counter Outcomes may carry values and limits through Replace.
 
 In Studio, open **Counters** for identities and **Item → Initial Counters** for starting equipment. Rule and Outcome pickers select the catalogue. [Guide](studio/counters.md).
-
-## Cursor
-
-The pointer picture for an interaction state, such as grabbing or waiting. Its hotspot is the exact point used for clicking.
-
-In Studio, open **Visuals → Cursors**. [Guide](studio/media.md#give-the-world-custom-cursors).
 
 ## Direct outcomes
 

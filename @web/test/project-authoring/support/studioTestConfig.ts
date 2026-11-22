@@ -26,7 +26,6 @@ export const studioTestConfig = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	cursors: {},
 	resources: {
 		hero: StudioTestUids.hero,
 	},
