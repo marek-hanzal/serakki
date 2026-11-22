@@ -1,4 +1,4 @@
-// long-file: 528 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
+// long-file: 527 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
 #include "board-location/schema/location.hpp"
@@ -427,7 +427,6 @@ class World {
 
     void activate_item_timers(serakki::slot::Slot item_slot);
     void deactivate_item_timers(serakki::slot::Slot item_slot);
-    void update_item_timer_wheel(serakki::slot::Slot item_slot);
 
     void retire_item_into(serakki::slot::Slot item_slot, RetireReport &report, serakki::uid::Uid home_uid);
     void destroy_item_leaf(serakki::slot::Slot item_slot, bool defer_free = true);

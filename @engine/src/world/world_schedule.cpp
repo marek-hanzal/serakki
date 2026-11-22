@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -51,17 +52,6 @@ void World::deactivate_item_timers(Slot s) {
     timer_wheel_.erase(s);
 }
 
-void World::update_item_timer_wheel(Slot s) {
-    if (!item_has_schedule_[s]) return;
-    const auto &dls = item_timer_deadlines_[s];
-    if (dls.empty()) return;
-    std::uint64_t earliest = dls[0];
-    for (std::size_t i = 1; i < dls.size(); ++i) {
-        if (dls[i] < earliest) earliest = dls[i];
-    }
-    timer_wheel_.rekey(s, earliest);
-}
-
 void World::finalize_import() {
     // Activate timers for all imported scheduled items.
     for (Slot s = item_world_head_; s != kNoSlot; s = item_world_next_[s]) {
@@ -82,15 +72,22 @@ void World::collect_due_timer_owners(Identity cutoff, std::vector<ItemHandle> &o
 void World::credit_timer_owner(Slot s, std::vector<std::uint32_t> &due_indices) {
     due_indices.clear();
     const auto &timers = cfg_.item(item_def_[s]).intervals;
-    const std::uint64_t prev_tl = hdr_.timer_timeline_ms - kStepMs;
+    const std::uint64_t timeline = hdr_.timer_timeline_ms;
+    const std::uint64_t prev_tl = timeline - kStepMs;
     auto &dls = item_timer_deadlines_[s];
+    std::uint64_t earliest = std::numeric_limits<std::uint64_t>::max();
     for (std::uint32_t i = 0; i < timers.size(); ++i) {
         const auto &iv = timers[i];
         const std::uint64_t dl = dls[iv.receipt_slot];
         const std::uint64_t pre_rem = dl > prev_tl ? (dl - prev_tl) : 0;
         if (pre_rem == 0 || pre_rem > iv.period_ms)
             throw Failure(WireErrorCode::invalid_runtime, "Interval phase is invalid.");
-        if (dl <= hdr_.timer_timeline_ms) due_indices.push_back(i);
+        std::uint64_t next_deadline = dl;
+        if (dl <= timeline) {
+            due_indices.push_back(i);
+            next_deadline += iv.period_ms;
+        }
+        earliest = std::min(earliest, next_deadline);
     }
     for (std::uint32_t i : due_indices) {
         const auto &iv = timers[i];
@@ -112,7 +109,7 @@ void World::credit_timer_owner(Slot s, std::vector<std::uint32_t> &due_indices) 
         undo_log_.push_back(e);
     }
     hdr_.timer_frontier = item_id_[s];
-    update_item_timer_wheel(s);
+    timer_wheel_.rekey(s, earliest);
     dirty_ = true;
 }
 
