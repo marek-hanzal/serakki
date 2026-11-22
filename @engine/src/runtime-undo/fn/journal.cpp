@@ -413,12 +413,12 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
         j.alive = true;
         jobs_.by_id.insert_or_assign(j.id, s);
         if (j.owner_slot != kNoSlot) items_.job_slots[j.owner_slot] = s;
-        link_job_list(s, snapshot.prev, snapshot.next);
+        jobs_.link_order(s, snapshot.prev, snapshot.next);
         if (j.conditional)
-            link_cond_job_list(s);
+            jobs_.link_conditional(s);
         else
             jobs_.wheel.insert(s, j.deadline_ms);
-        ++jobs_.count;
+        ++jobs_.live_count;
         if constexpr (!kRollback) {
             entry.op = undo::Operation::create_job;
             entry.slot = s;

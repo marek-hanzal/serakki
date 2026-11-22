@@ -20,6 +20,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "runtime-job/schema/jobs.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -51,7 +52,7 @@ void Simulation::complete_job(
     Runtime &world, serakki::record::Records &records, RandomService &random, JobHandle handle
 ) {
     const Slot job_slot = handle.slot;
-    const auto &job = world.job(job_slot);
+    const auto &job = world.jobs()[job_slot];
     if (!job.alive || job.id != handle.id) return;
     const Slot owner = job.owner_slot;
     if (world.item_hold(owner) != 0) return;
@@ -124,6 +125,7 @@ void Simulation::pulse_interval(
 }
 
 void Simulation::advance(Runtime &world, serakki::record::Records &records, RandomService &random, std::uint64_t steps) {
+    const auto &jobs = world.jobs();
     for (std::uint64_t step = 0; step < steps; ++step) {
         const Identity prev_space = world.current_space();
         const Identity cutoff = world.begin_step();
@@ -132,8 +134,8 @@ void Simulation::advance(Runtime &world, serakki::record::Records &records, Rand
         runnable_cond_.clear();
         ready_jobs_.clear();
         const serakki::runtime::undo::Mark barrier_mark = world.undo_mark();
-        for (Slot js = world.first_cond_job(); js != kNoSlot; js = world.job(js).cond_next) {
-            const auto &jr = world.job(js);
+        for (Slot js = jobs.first_conditional(); js != kNoSlot; js = jobs.next_conditional(js)) {
+            const auto &jr = jobs[js];
             if (jr.id > cutoff) continue;
             const Slot owner = jr.owner_slot;
             const DefIdx def_idx = world.item_def(owner);
@@ -147,7 +149,7 @@ void Simulation::advance(Runtime &world, serakki::record::Records &records, Rand
         }
         for (Slot js : runnable_cond_) {
             if (world.credit_conditional_job(js)) {
-                ready_jobs_.push_back({world.job(js).id, js});
+                ready_jobs_.push_back({jobs[js].id, js});
             }
         }
 

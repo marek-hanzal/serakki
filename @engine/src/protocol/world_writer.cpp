@@ -1,4 +1,4 @@
-// long-file: 290 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
+// long-file: 292 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
 #include "protocol/world_writer.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -23,6 +23,7 @@
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-job/schema/jobs.hpp"
 
 #include <cstddef>
 #include <optional>
@@ -120,7 +121,7 @@ void write_job(Skb3Writer &w, Identity id, Identity owner, Uid recipe, std::uint
 }
 
 void write_job(Skb3Writer &w, const Runtime &world, Slot job_slot) {
-    const auto &j = world.job(job_slot);
+    const auto &j = world.jobs()[job_slot];
     const Uid recipe_uid = world.config().recipe(j.recipe_idx).uid;
     write_job(w, j.id, world.item_id(j.owner_slot), recipe_uid, j.duration_ms, world.job_remaining_ms(job_slot));
 }
@@ -159,8 +160,9 @@ void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
         write_live_item(w, world, s, include_hold);
     }
 
-    w.varint(world.job_count());
-    for (Slot s = world.first_job(); s != kNoSlot; s = world.next_job(s)) {
+    const auto &jobs = world.jobs();
+    w.varint(jobs.count());
+    for (Slot s = jobs.first(); s != kNoSlot; s = jobs.next(s)) {
         write_job(w, world, s);
     }
 

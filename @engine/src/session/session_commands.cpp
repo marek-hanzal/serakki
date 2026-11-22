@@ -1,4 +1,4 @@
-// long-file: 644 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
+// long-file: 645 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
 #include "session/session.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/schema/mark.hpp"
@@ -26,6 +26,7 @@
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-job/schema/jobs.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -214,7 +215,7 @@ JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require
     }
     auto started = prod_.start(runtime_, records_, owner_slot, recipe_idx, ef);
     if (!started) throw start_refusal_to_failure(started.error());
-    const auto &j = runtime_.job(*started);
+    const auto &j = runtime_.jobs()[*started];
     return {j.id, runtime_.item_id(owner_slot), cfg_->recipe(j.recipe_idx).uid, j.duration_ms,
             runtime_.job_remaining_ms(*started)};
 }
@@ -460,8 +461,8 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         const Identity job_id = r.safe_int(true);
         require_wire_complete(r);
         check_non_ui_origin(origin);
-        const Slot js = runtime_.find_job(job_id);
-        if (js == kNoSlot || runtime_.item_id(runtime_.job(js).owner_slot) != owner_id) return false;
+        const Slot js = runtime_.jobs().find(job_id);
+        if (js == kNoSlot || runtime_.item_id(runtime_.jobs()[js].owner_slot) != owner_id) return false;
         cancel_job(js);
         return true;
     }
@@ -548,16 +549,16 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         if (origin == OriginKind::tool) bad_msg("UI production command requires UI origin.");
         Slot job_slot = kNoSlot;
         if (is_cancel) {
-            job_slot = runtime_.find_job(job_id);
-            if (job_slot == kNoSlot || runtime_.item_id(runtime_.job(job_slot).owner_slot) != owner_id) return false;
+            job_slot = runtime_.jobs().find(job_id);
+            if (job_slot == kNoSlot || runtime_.item_id(runtime_.jobs()[job_slot].owner_slot) != owner_id) return false;
         }
         const ItemRef ref{owner_id, 0, owner_uid, owner_loc, false};
         const Slot owner = resolve_item_ref(runtime_, ref);
         const DefIdx ridx =
-            is_cancel ? runtime_.job(job_slot).recipe_idx : cfg_->find_recipe(runtime_.item_def(owner), recipe_uid);
+            is_cancel ? runtime_.jobs()[job_slot].recipe_idx : cfg_->find_recipe(runtime_.item_def(owner), recipe_uid);
         if (ridx == kNoDef ||
             !proj_.control_enabled(
-                runtime_, owner, ridx, job_slot != kNoSlot ? std::optional{runtime_.job(job_slot).id} : std::nullopt
+                runtime_, owner, ridx, job_slot != kNoSlot ? std::optional{runtime_.jobs()[job_slot].id} : std::nullopt
             )) {
             const Uid unavailable_uid = is_cancel ? cfg_->recipe(ridx).uid : recipe_uid;
             throw Failure(

@@ -1,4 +1,4 @@
-// long-file: 272 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
+// long-file: 274 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
 #include "projection/projection.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
@@ -16,6 +16,7 @@
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-job/schema/jobs.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -127,7 +128,7 @@ void ProjectionService::write_production_status(Skb3Writer &w, Runtime &world, I
     w.write_loc(world.item_loc(owner));
     w.varint(active != kNoSlot ? 1U : 0U);
     if (active != kNoSlot) {
-        const auto &jb = world.job(active);
+        const auto &jb = world.jobs()[active];
         const auto &recipe = cfg_.recipe(jb.recipe_idx);
         const auto run = eval_recipe_gate(world, owner, recipe.run_while_idx, true);
         const std::uint64_t rem = world.job_remaining_ms(active);
@@ -248,9 +249,10 @@ void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, 
             write_live_item(w, world, it, true);
         }
     }
+    const auto &jobs = world.jobs();
     std::vector<Slot> matched_jobs;
-    for (Slot jb = world.first_job(); jb != kNoSlot; jb = world.next_job(jb)) {
-        if (roots.contains(world.item_id(world.job(jb).owner_slot))) matched_jobs.push_back(jb);
+    for (Slot jb = jobs.first(); jb != kNoSlot; jb = jobs.next(jb)) {
+        if (roots.contains(world.item_id(jobs[jb].owner_slot))) matched_jobs.push_back(jb);
     }
     w.varint(matched_jobs.size());
     for (Slot jb : matched_jobs) write_job(w, world, jb);

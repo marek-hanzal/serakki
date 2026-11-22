@@ -1,4 +1,4 @@
-/* long-file: 390 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 376 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -46,10 +46,6 @@
 #include <span>
 #include <utility>
 #include <vector>
-
-namespace serakki::job::runtime {
-struct JobRuntime;
-}
 
 namespace neon {
 class Config;
@@ -265,14 +261,8 @@ class Runtime {
     );
 
     /* Jobs */
-    [[nodiscard]] LiveCount job_count() const noexcept;
-    [[nodiscard]] serakki::slot::Slot first_job() const noexcept;
-    [[nodiscard]] serakki::slot::Slot next_job(serakki::slot::Slot job_slot) const noexcept;
-    [[nodiscard]] serakki::slot::Slot first_cond_job() const noexcept;
-    [[nodiscard]] serakki::slot::Slot next_cond_job(serakki::slot::Slot job_slot) const noexcept;
-    [[nodiscard]] const serakki::job::runtime::JobRuntime &job(serakki::slot::Slot slot) const noexcept;
+    [[nodiscard]] const job::Jobs &jobs() const noexcept;
     [[nodiscard]] serakki::time::Milliseconds job_remaining_ms(serakki::slot::Slot job_slot) const noexcept;
-    [[nodiscard]] serakki::slot::Slot find_job(serakki::identity::Identity id) const noexcept;
 
     serakki::slot::Slot import_job(
         serakki::identity::Identity id,
@@ -346,10 +336,6 @@ class Runtime {
     void unlink_transition_list(serakki::slot::Slot space_slot);
     void clear_atmosphere(serakki::slot::Slot space_slot);
 
-    void link_job_list(serakki::slot::Slot job_slot, serakki::slot::Slot prev, serakki::slot::Slot next);
-    void unlink_job_list(serakki::slot::Slot job_slot);
-    void link_cond_job_list(serakki::slot::Slot job_slot);
-    void unlink_cond_job_list(serakki::slot::Slot job_slot);
     /*
      * Capture a live Job and its neighbors so undo can restore its place
      * in Runtime traversal order.

@@ -1,4 +1,4 @@
-// long-file: 277 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
+// long-file: 278 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -26,6 +26,7 @@
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-job/schema/jobs.hpp"
 
 #include <array>
 #include <cstddef>
@@ -197,7 +198,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const auto due_step = runtime_ms / kStepMs;
     NEON_CHECK(due_step > TimingWheel::kWheelSize && runtime_ms % kStepMs == 0);
     const Slot job = world.create_job(owner, recipe);
-    const auto job_id = world.job(job).id;
+    const auto job_id = world.jobs()[job].id;
     const DefIdx counter = cfg.find_counter(101);
     const auto start_time = world.time();
     const auto start_timer = world.item_timer_remaining(owner, 0);
@@ -217,10 +218,10 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         simulation.advance(world, records, random, 3);
         NEON_CHECK(world.counter_value(owner, counter) == CounterVal{6});
         simulation.advance(world, records, random, due_step - 4);
-        NEON_CHECK(world.find_job(job_id) == job && world.job_remaining_ms(job) == kStepMs);
+        NEON_CHECK(world.jobs().find(job_id) == job && world.job_remaining_ms(job) == kStepMs);
         NEON_CHECK(world.counter_value(owner, counter) == CounterVal{20});
         simulation.advance(world, records, random, 1);
-        NEON_CHECK(world.find_job(job_id) == kNoSlot && world.item_job_slot(owner) == kNoSlot);
+        NEON_CHECK(world.jobs().find(job_id) == kNoSlot && world.item_job_slot(owner) == kNoSlot);
         NEON_CHECK(world.counter_value(owner, counter) == CounterVal{17});
     };
 
@@ -229,31 +230,31 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         finish_job();
     }
     NEON_CHECK(world.time() == start_time && world.counter_value(owner, counter) == CounterVal{5});
-    NEON_CHECK(world.find_job(job_id) == job && world.item_job_slot(owner) == job);
-    NEON_CHECK(world.job(job).recipe_idx == recipe);
+    NEON_CHECK(world.jobs().find(job_id) == job && world.item_job_slot(owner) == job);
+    NEON_CHECK(world.jobs()[job].recipe_idx == recipe);
     NEON_CHECK(world.job_remaining_ms(job) == runtime_ms && world.item_timer_remaining(owner, 0) == start_timer);
 
     Savepoint retry(world);
     finish_job();
     retry.commit();
     const Slot retiring_job = world.create_job(owner, recipe);
-    const Identity retiring_job_id = world.job(retiring_job).id;
+    const Identity retiring_job_id = world.jobs()[retiring_job].id;
     (void)world.retire_item_tree(owner, cfg.start().current_space.uid);
-    NEON_CHECK(world.find_job(retiring_job_id) == kNoSlot);
+    NEON_CHECK(world.jobs().find(retiring_job_id) == kNoSlot);
     const Slot replacement = world.spawn_item(owner_def, home, 0, 0);
     const Identity replacement_id = world.item_id(replacement);
     NEON_CHECK(replacement == owner && replacement_id != owner_id && world.item_job_slot(replacement) == kNoSlot);
     Savepoint reuse(world);
     const auto before_job = world.undo_mark();
     const Slot new_job = world.create_job(replacement, recipe);
-    const Identity new_job_id = world.job(new_job).id;
-    NEON_CHECK(new_job == job && new_job_id != job_id && world.find_job(job_id) == kNoSlot);
+    const Identity new_job_id = world.jobs()[new_job].id;
+    NEON_CHECK(new_job == job && new_job_id != job_id && world.jobs().find(job_id) == kNoSlot);
     {
         RewindGuard pin(world, before_job);
-        NEON_CHECK(world.first_job() == kNoSlot && world.find_job(new_job_id) == kNoSlot);
+        NEON_CHECK(world.jobs().first() == kNoSlot && world.jobs().find(new_job_id) == kNoSlot);
         NEON_CHECK(world.item_job_slot(replacement) == kNoSlot && world.deferred_free_total() == 0);
     }
-    NEON_CHECK(world.first_job() == new_job && world.find_job(new_job_id) == new_job);
+    NEON_CHECK(world.jobs().first() == new_job && world.jobs().find(new_job_id) == new_job);
     NEON_CHECK(world.item_job_slot(replacement) == new_job);
     NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
 
@@ -267,7 +268,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const auto *completion = std::get_if<JobRecord>(&records.at(0));
     NEON_CHECK(completion && completion->kind == JobRecord::Kind::completed && completion->job == new_job_id);
     NEON_CHECK(completion->owner == replacement_id);
-    NEON_CHECK(world.find_job(new_job_id) == kNoSlot && world.item_job_slot(replacement) == kNoSlot);
+    NEON_CHECK(world.jobs().find(new_job_id) == kNoSlot && world.item_job_slot(replacement) == kNoSlot);
     reuse.commit();
 }
 

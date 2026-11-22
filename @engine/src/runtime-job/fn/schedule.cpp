@@ -12,6 +12,7 @@
 #include "runtime-undo/schema/operation.hpp"
 #include "runtime/schema/header.hpp"
 #include "slot/schema/slot.hpp"
+#include "time/schema/milliseconds.hpp"
 
 #include <vector>
 
@@ -21,6 +22,12 @@ using neon::kStepMs;
 using serakki::identity::Identity;
 using serakki::job::handle::JobHandleVector;
 using serakki::slot::Slot;
+
+serakki::time::Milliseconds Runtime::job_remaining_ms(Slot job_slot) const noexcept {
+    const auto &run = jobs_.rows[job_slot];
+    if (run.conditional || run.remaining_ms == 0) return run.remaining_ms;
+    return run.deadline_ms > header_.job_timeline_ms ? (run.deadline_ms - header_.job_timeline_ms) : 0;
+}
 
 bool Runtime::credit_conditional_job(Slot job_slot) {
     auto &run = jobs_.rows[job_slot];

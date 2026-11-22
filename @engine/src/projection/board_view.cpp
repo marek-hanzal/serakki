@@ -18,6 +18,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-job/schema/jobs.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -93,11 +94,11 @@ bool ProjectionService::control_enabled(
     }
     const Slot jslot = world.item_job_slot(owner_slot);
     if (job_id &&
-        (jslot == kNoSlot || world.job(jslot).id != *job_id || world.job(jslot).recipe_idx != recipe_idx)) {
+        (jslot == kNoSlot || world.jobs()[jslot].id != *job_id || world.jobs()[jslot].recipe_idx != recipe_idx)) {
         return false;
     }
     if (world.item_hold(owner_slot) != 0) return false;
-    const bool paid = (jslot != kNoSlot && world.job(jslot).recipe_idx == recipe_idx);
+    const bool paid = (jslot != kNoSlot && world.jobs()[jslot].recipe_idx == recipe_idx);
     return (paid || eval_recipe_gate(world, owner_slot, line.available_idx, false).active) &&
            eval_recipe_gate(world, owner_slot, line.run_while_idx, false).active;
 }
@@ -120,7 +121,7 @@ BoardView ProjectionService::build_board(Runtime &world, serakki::identity::Iden
         const auto loc = world.item_loc(s);
         BoardActorView actor{world.item_id(s), world.item_uid(s), 0, loc};
         if (const Slot jslot = world.item_job_slot(s); jslot != kNoSlot) {
-            const auto &jb = world.job(jslot);
+            const auto &jb = world.jobs()[jslot];
             actor.running =
                 eval_recipe_gate(world, s, cfg_.recipe(jb.recipe_idx).run_while_idx, false).active && jb.duration_ms > 0;
             if (jb.duration_ms > 0) {

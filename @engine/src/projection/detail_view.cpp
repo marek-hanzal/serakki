@@ -1,4 +1,4 @@
-// long-file: 287 lines; cohesive Detail view and active Interaction view SKB3 projection.
+// long-file: 288 lines; cohesive Detail view and active Interaction view SKB3 projection.
 #include "projection/projection.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -18,6 +18,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-job/schema/jobs.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -62,7 +63,7 @@ ProjectionService::LineViewState ProjectionService::build_detail_line(
     std::optional<Slot> active_job_slot
 ) {
     const auto &line = cfg_.recipe(recipe_idx);
-    const bool paid = active_job_slot && world.job(*active_job_slot).recipe_idx == recipe_idx;
+    const bool paid = active_job_slot && world.jobs()[*active_job_slot].recipe_idx == recipe_idx;
     ConditionResult vis{true, 0, {}, false};
     ConditionResult avail{false, 0, {}, false};
     ConditionResult run{false, 0, {}, false};
@@ -89,7 +90,7 @@ ProjectionService::LineViewState ProjectionService::build_detail_line(
 
     std::optional<LineViewState::WorkInfo> work_info;
     if (vis.active && paid) {
-        const auto &jb = world.job(*active_job_slot);
+        const auto &jb = world.jobs()[*active_job_slot];
         work_info = LineViewState::WorkInfo{jb.id, world.job_remaining_ms(*active_job_slot), jb.duration_ms};
     }
 
@@ -229,7 +230,7 @@ void ProjectionService::write_detail(
     }
     w.bool_val(active_job.has_value());
     if (active_job) {
-        const auto &jb = world.job(*active_job);
+        const auto &jb = world.jobs()[*active_job];
         w.varint(jb.id);
         w.varint(world.job_remaining_ms(*active_job));
         w.varint(jb.duration_ms);

@@ -1,4 +1,4 @@
-// long-file: 452 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 453 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -16,6 +16,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-job/schema/jobs.hpp"
 
 #include <array>
 #include <limits>
@@ -216,7 +217,7 @@ void Session::project_records(Identity original_current) {
     auto before_member = [&](Identity id) noexcept { return id != 0 && id <= cmd_base_cursor_; };
     auto final_member = [&](Identity id) noexcept { return runtime_.find_item(id) != kNoSlot; };
     auto retained_start = [&](Identity id) noexcept {
-        if (runtime_.find_job(id) != kNoSlot) return true;
+        if (runtime_.jobs().find(id) != kNoSlot) return true;
         if (id <= cmd_base_cursor_) return false;
         const std::uint64_t off = id - cmd_base_cursor_ - 1;
         const auto word = static_cast<std::size_t>(off / 64);

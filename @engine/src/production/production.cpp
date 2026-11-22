@@ -11,6 +11,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "runtime-job/schema/jobs.hpp"
 
 #include <stdexcept>
 #include <optional>
@@ -101,7 +102,7 @@ std::expected<Slot, StartRefusal> ProductionService::start(
     if (world.item_hold(owner_slot) != 0)
         return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});
     if (const Slot jslot = world.item_job_slot(owner_slot); jslot != kNoSlot)
-        return std::unexpected(StartRefusal{StartBlock::busy, owner_id, recipe.uid, world.job(jslot).id});
+        return std::unexpected(StartRefusal{StartBlock::busy, owner_id, recipe.uid, world.jobs()[jslot].id});
     if (!avail)
         return std::unexpected(StartRefusal{StartBlock::available, owner_id, recipe.uid});
     if (!run_w)
@@ -112,9 +113,9 @@ std::expected<Slot, StartRefusal> ProductionService::start(
     const serakki::board::location::Location origin = world.item_loc(owner_slot);
     const std::uint32_t prefix = records.reserve();
     const Slot job_slot = world.create_job(owner_slot, recipe_idx);
-    const Identity job_id = world.job(job_slot).id;
+    const Identity job_id = world.jobs()[job_slot].id;
     pay(world, records, owner_id);
-    if (world.find_job(job_id) == kNoSlot)
+    if (world.jobs().find(job_id) == kNoSlot)
         throw std::logic_error("Material cleanup destroyed its consumer.");
     records.fill(
         prefix,
@@ -125,7 +126,7 @@ std::expected<Slot, StartRefusal> ProductionService::start(
 
 std::expected<void, Identity>
 ProductionService::cancel(Runtime &world, serakki::record::Records &records, Slot job_slot) {
-    const auto &job = world.job(job_slot);
+    const auto &job = world.jobs()[job_slot];
     const Slot owner_slot = job.owner_slot;
     const Identity owner_id = world.item_id(owner_slot);
     if (world.item_hold(owner_slot) != 0) return std::unexpected(owner_id);

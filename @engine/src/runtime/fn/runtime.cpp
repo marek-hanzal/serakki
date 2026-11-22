@@ -4,6 +4,7 @@
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
+#include "runtime-job/schema/jobs.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "slot/schema/slot.hpp"
@@ -60,6 +61,10 @@ const Config &Runtime::config() const noexcept {
 
 const space::Spaces &Runtime::spaces() const noexcept {
     return spaces_;
+}
+
+const job::Jobs &Runtime::jobs() const noexcept {
+    return jobs_;
 }
 
 void Runtime::finalize_import() {

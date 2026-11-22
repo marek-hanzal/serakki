@@ -29,59 +29,6 @@ using neon::kStepMs;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
-void Runtime::link_job_list(Slot run, Slot prev, Slot next) {
-    jobs_.rows[run].prev = prev;
-    jobs_.rows[run].next = next;
-    if (prev == kNoSlot)
-        jobs_.head = run;
-    else
-        jobs_.rows[prev].next = run;
-    if (next == kNoSlot)
-        jobs_.tail = run;
-    else
-        jobs_.rows[next].prev = run;
-}
-
-void Runtime::unlink_job_list(Slot run) {
-    const Slot prev = jobs_.rows[run].prev;
-    const Slot next = jobs_.rows[run].next;
-    if (prev == kNoSlot)
-        jobs_.head = next;
-    else
-        jobs_.rows[prev].next = next;
-    if (next == kNoSlot)
-        jobs_.tail = prev;
-    else
-        jobs_.rows[next].prev = prev;
-    jobs_.rows[run].prev = kNoSlot;
-    jobs_.rows[run].next = kNoSlot;
-}
-
-void Runtime::link_cond_job_list(Slot run) {
-    jobs_.rows[run].cond_prev = jobs_.conditional_tail;
-    jobs_.rows[run].cond_next = kNoSlot;
-    if (jobs_.conditional_tail == kNoSlot)
-        jobs_.conditional_head = run;
-    else
-        jobs_.rows[jobs_.conditional_tail].cond_next = run;
-    jobs_.conditional_tail = run;
-}
-
-void Runtime::unlink_cond_job_list(Slot run) {
-    const Slot prev = jobs_.rows[run].cond_prev;
-    const Slot next = jobs_.rows[run].cond_next;
-    if (prev == kNoSlot)
-        jobs_.conditional_head = next;
-    else
-        jobs_.rows[prev].cond_next = next;
-    if (next == kNoSlot)
-        jobs_.conditional_tail = prev;
-    else
-        jobs_.rows[next].cond_prev = prev;
-    jobs_.rows[run].cond_prev = kNoSlot;
-    jobs_.rows[run].cond_next = kNoSlot;
-}
-
 Slot Runtime::import_job(
     Identity id,
     Slot owner_slot,
@@ -112,12 +59,12 @@ Slot Runtime::import_job(
 
     jobs_.by_id.insert_or_assign(id, job_slot);
     if (owner_slot != kNoSlot && items_.job_slots[owner_slot] == kNoSlot) items_.job_slots[owner_slot] = job_slot;
-    link_job_list(job_slot, jobs_.tail, kNoSlot);
+    jobs_.link_order(job_slot, jobs_.tail, kNoSlot);
     if (conditional)
-        link_cond_job_list(job_slot);
+        jobs_.link_conditional(job_slot);
     else
         jobs_.wheel.insert(job_slot, run.deadline_ms);
-    ++jobs_.count;
+    ++jobs_.live_count;
     return job_slot;
 }
 
@@ -154,13 +101,13 @@ void Runtime::detach_job(Slot job_slot) {
     auto &run = jobs_.rows[job_slot];
     jobs_.by_id.erase(run.id);
     if (run.owner_slot != kNoSlot && items_.job_slots[run.owner_slot] == job_slot) items_.job_slots[run.owner_slot] = kNoSlot;
-    unlink_job_list(job_slot);
+    jobs_.unlink_order(job_slot);
     if (run.conditional)
-        unlink_cond_job_list(job_slot);
+        jobs_.unlink_conditional(job_slot);
     else
         jobs_.wheel.erase(job_slot);
     run.alive = false;
-    --jobs_.count;
+    --jobs_.live_count;
 }
 
 void Runtime::erase_job(Slot job_slot) {
