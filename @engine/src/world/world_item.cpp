@@ -102,7 +102,6 @@ void World::place_item_in_grid(Slot s) {
     const Slot sp_slot = item_space_slot_[s];
     if (sp_slot == kNoSlot) return;
     auto &sp = spaces_[sp_slot];
-    if (!sp.board_indexed) return;
     const auto &loc = item_loc_[s];
     if (loc.x < sp.width && loc.y < sp.height) {
         const std::size_t idx = static_cast<std::size_t>(loc.y) * sp.width + loc.x;
@@ -120,7 +119,6 @@ void World::remove_item_from_grid(Slot s) {
     const Slot sp_slot = item_space_slot_[s];
     if (sp_slot == kNoSlot) return;
     auto &sp = spaces_[sp_slot];
-    if (!sp.board_indexed) return;
     const auto &loc = item_loc_[s];
     if (loc.x < sp.width && loc.y < sp.height) {
         const std::size_t idx = static_cast<std::size_t>(loc.y) * sp.width + loc.x;

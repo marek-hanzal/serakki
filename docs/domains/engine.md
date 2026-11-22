@@ -38,6 +38,7 @@ flowchart LR
 - A provisional write that may violate checkpoint admission records a sticky World obligation; final settlement validates the complete candidate once and only then clears it. `inspectWorld` runs complete admission and independent index inspection only when explicitly called.
 - An operation reads a pinned observation, then resolves, admits and plans in domain order before applying through semantic writers. Counter prerequisites are admitted before Condition evaluation.
 - Compilation preserves authored order and error precedence. Operands admitted at run time retain their deferred faults.
+- Config admits the initial layouts of all Space definitions. World populates the layout in authored order when a Space is initialized or reset and maintains the Board index throughout the transaction.
 - `Config::compile` admits the Interval definitions of every Item, including Items that have no live instance. Interval state in a World carries the remaining phase; an available Condition is evaluated against the live World at each pulse.
 - One world RNG is copied into the outer command; accepted nested blocked attempts keep their draws and a failed command discards the candidate. Identity issuance never rolls back; restoring equal final values does not erase an accepted write.
 - Publication follows domain settlement and event projection. Read fences never escape a rejected savepoint; the byte API returns independently owned data.

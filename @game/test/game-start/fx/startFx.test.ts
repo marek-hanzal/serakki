@@ -8,6 +8,7 @@ import { startTestConfig, StartTestUids as U } from "~test/game-start/support/st
 import {
 	createEngineFixtureFx,
 	createStartedEngineFixtureFx,
+	restoreEngineFixtureFx,
 } from "~test/engine-worker/support/createEngineFixtureFx";
 
 it.effect("initializes separate named Spaces with independent item identities and dimensions", () =>
@@ -120,41 +121,22 @@ it.effect("rejects an already populated runtime without changing it", () =>
 		expect(fixture.readCheckpointFn()).toEqual(before);
 	}),
 );
-it.effect("rolls back the complete start when an initial Space item cannot resolve", () =>
+it.effect("rolls back the complete start when Space creation exhausts runtime identities", () =>
 	Effect.gen(function* () {
-		const config = GameConfigSchema.parse({
+		const config = prepareGameConfigFn({
 			...startTestConfig,
-			spaces: [
-				{
-					uid: U.missingSpace,
-					title: "Missing",
-					atmosphereUid: U.atmosphere,
-					width: 2,
-					height: 1,
-					board: [
-						{
-							itemUid: U.tree,
-							x: 0,
-							y: 0,
-						},
-						{
-							itemUid: U.missingItem,
-							x: 1,
-							y: 0,
-						},
-					],
-				},
-			],
 			start: {
-				timeOfDayMs: 43_200_000,
-				currentSpaceUid: U.missingSpace,
+				...startTestConfig.start,
 				initialSpaceUids: [
-					U.missingSpace,
+					U.start,
+					U.remote,
 				],
 			},
 		});
-		const fixture = yield* createEngineFixtureFx({
-			config: prepareGameConfigFn(config),
+		const empty = yield* createEngineFixtureFx({ config });
+		const fixture = yield* restoreEngineFixtureFx(config, {
+			...empty.readCheckpointFn(),
+			identityCursor: Number.MAX_SAFE_INTEGER - 3,
 		});
 		const before = fixture.readCheckpointFn();
 		const reply = fixture.commandFn({
@@ -163,19 +145,15 @@ it.effect("rolls back the complete start when an initial Space item cannot resol
 		});
 		expect(reply.outcome).toEqual({
 			kind: "error",
-			error: [
-				EngineErrorCode.ItemNotFoundError,
-				[
-					Skb3.FailureField.itemUid,
-					U.missingItem,
-				],
-			],
+			error: {
+				code: EngineErrorCode.InvalidRuntime,
+			},
 		});
 		expect(reply.events).toEqual([]);
 		const after = fixture.readCheckpointFn();
 		expect(after.state).toEqual(before.state);
 		expect(after.sequence).toBe(before.sequence);
 		expect(after.random).toEqual(before.random);
-		expect(after.identityCursor).toBeGreaterThan(before.identityCursor);
+		expect(after.identityCursor).toBe(Number.MAX_SAFE_INTEGER);
 	}),
 );

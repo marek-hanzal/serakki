@@ -12,7 +12,6 @@
 #include "slot/schema/slot.hpp"
 
 #include <algorithm>
-#include <bit>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -113,36 +112,18 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
         return {FullRefusal{}, "board:full"};
     };
 
-    // Build available bitboard (enabled & ~occupied).
-    if (sp.board_indexed) {
-        const bool ignore_here =
-            ignored_self_slot != kNoSlot && world.item_space_slot(ignored_self_slot) == space_slot;
-        const auto ig_loc =
-            ignore_here ? world.item_loc(ignored_self_slot) : serakki::board::location::Location{};
-        // Fast O(1) capacity check before touching rows!
-        const std::uint64_t est_free =
-            sp.empty_count + (ignore_here && sdef.contains(ig_loc.x, ig_loc.y) ? 1ULL : 0ULL);
-        if (quantity > est_free) return std::unexpected(full_err());
+    const bool ignore_here =
+        ignored_self_slot != kNoSlot && world.item_space_slot(ignored_self_slot) == space_slot;
+    const auto ig_loc =
+        ignore_here ? world.item_loc(ignored_self_slot) : serakki::board::location::Location{};
+    const std::uint64_t est_free =
+        sp.empty_count + (ignore_here && sdef.contains(ig_loc.x, ig_loc.y) ? 1ULL : 0ULL);
+    if (quantity > est_free) return std::unexpected(full_err());
 
-        for (std::uint8_t y = 0; y < sdef.height; ++y) {
-            std::uint64_t o = sp.occupied_rows[y];
-            if (ignore_here && ig_loc.y == y) o &= ~(std::uint64_t{1} << ig_loc.x);
-            occ_[y] = sdef.enabled_rows[y] & ~o;
-        }
-    } else {
-        occ_.fill(0);
-        for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
-            if (s == ignored_self_slot) continue;
-            const auto loc = world.item_loc(s);
-            if (loc.x < sdef.width && loc.y < sdef.height)
-                occ_[loc.y] |= (std::uint64_t{1} << loc.x);
-        }
-        std::uint64_t free_total = 0;
-        for (std::uint8_t y = 0; y < sdef.height; ++y) {
-            occ_[y] = sdef.enabled_rows[y] & ~occ_[y];
-            free_total += static_cast<std::uint64_t>(std::popcount(occ_[y]));
-        }
-        if (quantity > free_total) return std::unexpected(full_err());
+    for (std::uint8_t y = 0; y < sdef.height; ++y) {
+        std::uint64_t o = sp.occupied_rows[y];
+        if (ignore_here && ig_loc.y == y) o &= ~(std::uint64_t{1} << ig_loc.x);
+        occ_[y] = sdef.enabled_rows[y] & ~o;
     }
 
     out_.reserve(static_cast<std::size_t>(quantity));

@@ -79,7 +79,7 @@ MaterialAllocator::count_single(const World &world, Slot owner_slot, const Mater
     const Reach r = req.query.reach;
     std::uint64_t count = 0;
 
-    if (r == Reach::board || r == Reach::away || !sp.board_indexed) {
+    if (r == Reach::board || r == Reach::away) {
         for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
             if (!eligible(s)) continue;
             if (r != Reach::board && !within_reach(r, chebyshev(origin, world.item_loc(s)))) continue;
@@ -193,7 +193,7 @@ MaterialAllocator::match(const World &world, Slot owner_slot, const RecipeDef &r
             max_radius = std::max(max_radius, 2);
     }
 
-    if (sp.board_indexed && max_radius <= 2 && max_radius > 0) {
+    if (max_radius <= 2 && max_radius > 0) {
         const int cx = static_cast<int>(origin.x);
         const int cy = static_cast<int>(origin.y);
         const int y0 = std::max(0, cy - max_radius);

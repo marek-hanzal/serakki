@@ -200,11 +200,8 @@ class World {
     // --- Space Writers ---
 
     serakki::slot::Slot import_space(
-        serakki::identity::Identity id,
-        serakki::identity::Identity owner_id,
-        serakki::uid::Uid creating_def,
-        DefIdx active_def,
-        bool indexed
+        serakki::identity::Identity id, serakki::identity::Identity owner_id, serakki::uid::Uid creating_def,
+        DefIdx active_def
     );
     serakki::slot::Slot create_space(
         serakki::identity::Identity owner_id, serakki::uid::Uid creating_def, DefIdx active_def
@@ -213,7 +210,7 @@ class World {
     serakki::slot::Slot ensure_inventory_space(
         serakki::identity::Identity owner_id, DefIdx def_idx, ReceiptArena *receipts
     );
-    void populate_space_initial(serakki::slot::Slot space_slot, ReceiptArena *receipts, bool is_reset);
+    void populate_space_initial(serakki::slot::Slot space_slot);
     void reset_space(
         serakki::slot::Slot space_slot, DefIdx new_def_idx, ReceiptArena &receipts, serakki::uid::Uid home_uid
     );

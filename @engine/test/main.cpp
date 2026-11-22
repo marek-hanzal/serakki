@@ -21,6 +21,7 @@
 #include "board-location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
 
+#include <array>
 #include <cstdint>
 #include <cstdio>
 #include <optional>
@@ -32,12 +33,19 @@ using namespace neon;
 using serakki::slot::Slot;
 
 void test_kernel();
-void test_world_transactions(const Config &cfg, const Config &invalid_reset_cfg);
+void test_world_transactions(const Config &cfg);
 void test_world_savepoint_model(const Config &cfg);
 void test_world_indexes(const Config &cfg);
+void test_session_rejects_invalid_board(std::span<const std::uint8_t> config);
 void test_session_checkpoint_replay(std::span<const std::uint8_t> config);
 
-static Skb3Writer make_test_config(bool duplicate_reset_cell = false) {
+struct AuthoredBoardCell {
+    std::uint64_t item_uid;
+    std::uint64_t x;
+    std::uint64_t y;
+};
+
+static Skb3Writer make_test_config(std::span<const AuthoredBoardCell> unopened_board = {}) {
     Skb3Writer w;
     w.begin(skb3::MessageKind::value);
     w.val_object(6);
@@ -128,14 +136,14 @@ static Skb3Writer make_test_config(bool duplicate_reset_cell = false) {
 
     w.val_key("spaces");
     w.val_array(2);
+    constexpr std::array home_board{AuthoredBoardCell{1, 0, 0}, AuthoredBoardCell{1, 1, 0}};
     for (std::uint64_t suid : {std::uint64_t{10}, std::uint64_t{11}}) {
-        const bool invalid_board = duplicate_reset_cell && suid == 11;
         w.val_object(6);
         w.val_field("uid", suid);
-        w.val_field("width", invalid_board ? 3U : (suid == 11 ? 64U : 4U));
-        w.val_field("height", invalid_board ? 2U : 4U);
+        w.val_field("width", suid == 11 ? 64U : 4U);
+        w.val_field("height", 4U);
         w.val_key("mask");
-        if (suid == 11 && !invalid_board) {
+        if (suid == 11) {
             w.val_array(1);
             w.val_object(2);
             w.val_field("x", 1U);
@@ -144,16 +152,13 @@ static Skb3Writer make_test_config(bool duplicate_reset_cell = false) {
             w.val_array(0);
         }
         w.val_key("board");
-        if (suid == 10 || invalid_board) {
-            w.val_array(2);
-            for (std::uint64_t x = 0; x < 2; ++x) {
-                w.val_object(3);
-                w.val_field("x", invalid_board ? std::uint64_t{1} : x);
-                w.val_field("y", invalid_board ? 1U : 0U);
-                w.val_field("itemUid", std::uint64_t{1});
-            }
-        } else {
-            w.val_array(0);
+        const auto board = suid == 10 ? std::span<const AuthoredBoardCell>{home_board} : unopened_board;
+        w.val_array(board.size());
+        for (const auto &cell : board) {
+            w.val_object(3);
+            w.val_field("x", cell.x);
+            w.val_field("y", cell.y);
+            w.val_field("itemUid", cell.item_uid);
         }
         w.val_field("atmosphereUid", std::uint64_t{30});
     }
@@ -217,9 +222,17 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
 
 int main() {
     test_kernel();
+    const std::array duplicate_cell{AuthoredBoardCell{1, 0, 0}, AuthoredBoardCell{2, 0, 0}};
+    const std::array disabled_cell{AuthoredBoardCell{1, 1, 1}};
+    const std::array outside_board{AuthoredBoardCell{1, 64, 0}};
+    const std::array missing_item{AuthoredBoardCell{99, 0, 0}};
+    test_session_rejects_invalid_board(make_test_config(duplicate_cell).bytes());
+    test_session_rejects_invalid_board(make_test_config(disabled_cell).bytes());
+    test_session_rejects_invalid_board(make_test_config(outside_board).bytes());
+    test_session_rejects_invalid_board(make_test_config(missing_item).bytes());
     const Skb3Writer config = make_test_config();
     const Config cfg = compile_test_config(config);
-    test_world_transactions(cfg, compile_test_config(make_test_config(true)));
+    test_world_transactions(cfg);
     test_world_savepoint_model(cfg);
     test_world_indexes(cfg);
     test_outcome_stops_when_inventory_origin_is_destroyed(cfg);

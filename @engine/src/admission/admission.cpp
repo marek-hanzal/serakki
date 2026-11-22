@@ -253,7 +253,7 @@ void hydrate_world(World &world, const WorldState &img) {
 
     for (const auto &sp : img.spaces) {
         const DefIdx active_idx = cfg.find_space(sp.active_def);
-        world.import_space(sp.id, sp.owner, sp.creating_def, active_idx, true);
+        world.import_space(sp.id, sp.owner, sp.creating_def, active_idx);
     }
 
     for (const auto &it : img.items) {

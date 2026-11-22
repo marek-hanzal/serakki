@@ -158,62 +158,62 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
     inspect_world_invariants(world);
 }
 
-static void test_world_rejected_reset_restores_board_index(const Config &cfg) {
+static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
     World world(cfg);
     world.set_time(cfg.start().time);
     const DefRef home_def = cfg.start().current_space;
-    const DefIdx reset_def = cfg.find_space(11);
+    const DefIdx remote_def = cfg.find_space(11);
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
+    const Slot remote = world.ensure_global_space(remote_def, nullptr);
     world.set_current_space(world.space(home).id);
+    const DefIdx item_def = cfg.find_item(1);
+    const Slot original = world.spawn_item(item_def, remote, 63, 3);
+    const Identity original_id = world.item_id(original);
     world.clear_dirty();
 
-    const Slot a = world.occupant_at(home, 0, 0);
-    const Slot b = world.occupant_at(home, 1, 0);
-    NEON_CHECK(a != kNoSlot && b != kNoSlot);
     const auto check_original_board = [&] {
-        const auto &board = world.space(home);
-        NEON_CHECK(board.board_indexed && board.active_def == home_def.idx);
-        NEON_CHECK(board.width == 4 && board.height == 4 && board.empty_count == 14);
-        NEON_CHECK(board.cells[0] == a && board.cells[1] == b);
-        NEON_CHECK(board.cell_defs[0] == world.item_def(a) && board.cell_defs[1] == world.item_def(b));
-        NEON_CHECK(board.occupied_rows[0] == 3 && board.occupied_rows[1] == 0);
-        NEON_CHECK(!world.needs_admission());
+        const auto &board = world.space(remote);
+        NEON_CHECK(board.active_def == remote_def && board.width == 64 && board.height == 4);
+        NEON_CHECK(board.item_count == 1 && board.empty_count == 254);
+        NEON_CHECK(world.find_item(original_id) == original && world.occupant_at(remote, 63, 3) == original);
+        NEON_CHECK(board.cell_defs.back() == item_def && board.occupied_rows[3] == (std::uint64_t{1} << 63));
         inspect_world_invariants(world);
     };
-    const auto check_unindexed_draft = [&](Slot inserted) {
-        const auto &board = world.space(home);
-        NEON_CHECK(!board.board_indexed && board.active_def == reset_def);
-        NEON_CHECK(board.width == 3 && board.height == 2 && board.empty_count == 5);
-        NEON_CHECK(board.item_count == 2 && board.cells[4] == inserted);
-        NEON_CHECK(board.cell_defs[4] == world.item_def(inserted));
-        NEON_CHECK(board.occupied_rows[0] == 0 && board.occupied_rows[1] == 2);
-        NEON_CHECK(world.needs_admission() && world.occupant_at(home, 1, 1) == inserted);
-    };
 
-    try {
+    Identity reset_cursor = 0;
+    {
         World::Savepoint tx(world);
         const std::size_t before = world.undo_mark();
         ReceiptArena receipts;
-        world.reset_space(home, reset_def, receipts, home_def.uid);
-        const Slot inserted = world.occupant_at(home, 1, 1);
-        NEON_CHECK(inserted != kNoSlot);
-        check_unindexed_draft(inserted);
+        world.reset_space(remote, home_def.idx, receipts, home_def.uid);
+        const Slot first = world.occupant_at(remote, 0, 0);
+        const Slot second = world.occupant_at(remote, 1, 0);
+        NEON_CHECK(first != kNoSlot && second != kNoSlot && first != second);
+        const auto check_reset_board = [&] {
+            const auto &board = world.space(remote);
+            NEON_CHECK(board.active_def == home_def.idx && board.width == 4 && board.height == 4);
+            NEON_CHECK(board.item_count == 2 && board.empty_count == 14);
+            NEON_CHECK(board.cells[0] == first && board.cells[1] == second);
+            NEON_CHECK(board.cell_defs[0] == item_def && board.cell_defs[1] == item_def);
+            NEON_CHECK(board.occupied_rows[0] == 3 && board.occupied_rows[3] == 0);
+            NEON_CHECK(world.find_item(original_id) == kNoSlot);
+            inspect_world_invariants(world);
+        };
+        check_reset_board();
         {
             World::RewindGuard rewind(world, before);
             check_original_board();
         }
-        check_unindexed_draft(inserted);
-        validate_live_world(world);
-        NEON_CHECK(false);
-    } catch (const Failure &failure) {
-        NEON_CHECK(failure.wire_code() == WireErrorCode::runtime_invalid);
+        check_reset_board();
+        reset_cursor = world.identity_cursor();
     }
-    NEON_CHECK(!world.dirty());
+    NEON_CHECK(!world.dirty() && world.identity_cursor() == reset_cursor);
     check_original_board();
 
     World::Savepoint next(world);
-    const Slot added = world.spawn_item(world.item_def(a), home, 2, 0);
-    NEON_CHECK(world.occupant_at(home, 2, 0) == added && world.space(home).empty_count == 13);
+    const Slot added = world.spawn_item(item_def, remote, 62, 3);
+    NEON_CHECK(world.occupant_at(remote, 62, 3) == added && world.space(remote).empty_count == 253);
+    NEON_CHECK(world.item_id(added) > reset_cursor && world.item_rev(added) > reset_cursor);
     next.commit();
     inspect_world_invariants(world);
 }
@@ -385,11 +385,11 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
     inspect_world_invariants(world);
 }
 
-void test_world_transactions(const Config &cfg, const Config &invalid_reset_cfg) {
+void test_world_transactions(const Config &cfg) {
     test_world_undo_and_rewind_involution(cfg);
     test_world_savepoint_restores_dirty(cfg);
     test_world_swap_exhausted_revisions_preserves_board(cfg);
-    test_world_rejected_reset_restores_board_index(invalid_reset_cfg);
+    test_world_reset_rollback_preserves_board_index(cfg);
     test_world_repeated_rewind_and_nested_rollback_bound_snapshots(cfg);
     test_world_multi_step_advance_rollback_restores_schedule(cfg);
     test_world_inventory_tree_retire_and_owner_index(cfg);

@@ -335,13 +335,6 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
         rebuild_space_grid(e.slot);
         return;
     }
-    case UndoOp::space_index_mode: {
-        auto &sp = spaces_[e.slot];
-        sp.board_indexed = !sp.board_indexed;
-        // The unindexed draft keeps the grid at the transition mark.
-        if (sp.board_indexed) rebuild_space_grid(e.slot);
-        return;
-    }
     case UndoOp::space_atmo: {
         auto &sp = spaces_[e.slot];
         const SpaceAtmoState cur = sp.atmo;
@@ -650,97 +643,72 @@ std::uint64_t World::count_population_in_space(
     const std::uint64_t total = space_total();
     if (reach == Reach::board || total == 0) return total;
 
-    // Fast path for indexed boards (99.999% of runtime).
-    if (sp.board_indexed) {
-        if (reach == Reach::self) {
-            if (origin.x >= sp.width || origin.y >= sp.height) return 0;
-            const DefIdx def = sp.cell_defs[static_cast<std::size_t>(origin.y) * sp.width + origin.x];
-            return (def != kNoDef && cfg_.matches(def, sel)) ? 1 : 0;
-        }
-        if (reach == Reach::away) {
-            if (origin.x >= sp.width || origin.y >= sp.height) return total;
-            const DefIdx def = sp.cell_defs[static_cast<std::size_t>(origin.y) * sp.width + origin.x];
-            return total - ((def != kNoDef && cfg_.matches(def, sel)) ? 1 : 0);
-        }
-
-        // Bitboard Chebyshev neighborhood: close (1), near-close (1..2), near (2).
-        const int radius = (reach == Reach::adjacent) ? 1 : 2;
-        const int cx = static_cast<int>(origin.x);
-        const int cy = static_cast<int>(origin.y);
-        const int y0 = std::max(0, cy - radius);
-        const int y1 = std::min(static_cast<int>(sp.height) - 1, cy + radius);
-        const int x0 = std::max(0, cx - radius);
-        const int x1 = std::min(static_cast<int>(sp.width) - 1, cx + radius);
-        if (x0 > x1 || y0 > y1) return 0;
-
-        // Precompute full horizontal bitmask [x0..x1].
-        const std::uint64_t full_xmask =
-            (x1 - x0 == 63) ? ~std::uint64_t{0} : (((std::uint64_t{1} << (x1 - x0 + 1)) - 1) << x0);
-        // For Reach::two, inner rows |dy| <= 1 only accept |dx| == 2.
-        std::uint64_t ring2_inner_xmask = 0;
-        if (reach == Reach::two) {
-            if (cx - 2 >= 0) ring2_inner_xmask |= (std::uint64_t{1} << (cx - 2));
-            if (cx + 2 < sp.width) ring2_inner_xmask |= (std::uint64_t{1} << (cx + 2));
-        }
-
-        std::uint64_t count = 0;
-        for (int y = y0; y <= y1; ++y) {
-            const int dy = std::abs(y - cy);
-            std::uint64_t xmask = (reach == Reach::two && dy < 2) ? ring2_inner_xmask : full_xmask;
-            if (dy == 0 && reach != Reach::two && cx >= 0 && cx < sp.width) {
-                xmask &= ~(std::uint64_t{1} << cx);
-            }
-            std::uint64_t bits = sp.occupied_rows[y] & xmask;
-            if (!bits) continue;
-
-            if (sel.kind == SelectorKind::any) {
-                count += static_cast<std::uint64_t>(std::popcount(bits));
-                if (count >= stop_at) return count;
-                continue;
-            }
-
-            const DefIdx *row_defs = sp.cell_defs.data() + static_cast<std::size_t>(y) * sp.width;
-            if (sel.kind == SelectorKind::item) {
-                const DefIdx want = sel.target.idx;
-                while (bits) {
-                    const int x = std::countr_zero(bits);
-                    bits &= bits - 1;
-                    if (row_defs[x] == want) {
-                        if (++count >= stop_at) return count;
-                    }
-                }
-            } else {
-                while (bits) {
-                    const int x = std::countr_zero(bits);
-                    bits &= bits - 1;
-                    if (cfg_.matches(row_defs[x], sel)) {
-                        if (++count >= stop_at) return count;
-                    }
-                }
-            }
-        }
-        return count;
+    if (reach == Reach::self) {
+        if (origin.x >= sp.width || origin.y >= sp.height) return 0;
+        const DefIdx def = sp.cell_defs[static_cast<std::size_t>(origin.y) * sp.width + origin.x];
+        return (def != kNoDef && cfg_.matches(def, sel)) ? 1 : 0;
+    }
+    if (reach == Reach::away) {
+        if (origin.x >= sp.width || origin.y >= sp.height) return total;
+        const DefIdx def = sp.cell_defs[static_cast<std::size_t>(origin.y) * sp.width + origin.x];
+        return total - ((def != kNoDef && cfg_.matches(def, sel)) ? 1 : 0);
     }
 
-    // Fallback for unindexed provisional boards.
+    // Bitboard Chebyshev neighborhood: close (1), near-close (1..2), near (2).
+    const int radius = (reach == Reach::adjacent) ? 1 : 2;
+    const int cx = static_cast<int>(origin.x);
+    const int cy = static_cast<int>(origin.y);
+    const int y0 = std::max(0, cy - radius);
+    const int y1 = std::min(static_cast<int>(sp.height) - 1, cy + radius);
+    const int x0 = std::max(0, cx - radius);
+    const int x1 = std::min(static_cast<int>(sp.width) - 1, cx + radius);
+    if (x0 > x1 || y0 > y1) return 0;
+
+    // Precompute full horizontal bitmask [x0..x1].
+    const std::uint64_t full_xmask =
+        (x1 - x0 == 63) ? ~std::uint64_t{0} : (((std::uint64_t{1} << (x1 - x0 + 1)) - 1) << x0);
+    // For Reach::two, inner rows |dy| <= 1 only accept |dx| == 2.
+    std::uint64_t ring2_inner_xmask = 0;
+    if (reach == Reach::two) {
+        if (cx - 2 >= 0) ring2_inner_xmask |= (std::uint64_t{1} << (cx - 2));
+        if (cx + 2 < sp.width) ring2_inner_xmask |= (std::uint64_t{1} << (cx + 2));
+    }
+
     std::uint64_t count = 0;
-    for (Slot s = sp.item_head; s != kNoSlot; s = item_space_next_[s]) {
-        if (!cfg_.matches(item_def_[s], sel)) continue;
-        const auto &loc = item_loc_[s];
-        const std::uint64_t dx = origin.x > loc.x ? origin.x - loc.x : loc.x - origin.x;
-        const std::uint64_t dy = origin.y > loc.y ? origin.y - loc.y : loc.y - origin.y;
-        const std::uint64_t d = std::max(dx, dy);
-        bool ok = false;
-        switch (reach) {
-        case Reach::self: ok = (d == 0); break;
-        case Reach::adjacent: ok = (d == 1); break;
-        case Reach::adjacent_or_two: ok = (d == 1 || d == 2); break;
-        case Reach::two: ok = (d == 2); break;
-        case Reach::away: ok = (d > 0); break;
-        case Reach::board:
-        case Reach::world: ok = true; break;
+    for (int y = y0; y <= y1; ++y) {
+        const int dy = std::abs(y - cy);
+        std::uint64_t xmask = (reach == Reach::two && dy < 2) ? ring2_inner_xmask : full_xmask;
+        if (dy == 0 && reach != Reach::two && cx >= 0 && cx < sp.width) {
+            xmask &= ~(std::uint64_t{1} << cx);
         }
-        if (ok && ++count >= stop_at) return count;
+        std::uint64_t bits = sp.occupied_rows[y] & xmask;
+        if (!bits) continue;
+
+        if (sel.kind == SelectorKind::any) {
+            count += static_cast<std::uint64_t>(std::popcount(bits));
+            if (count >= stop_at) return count;
+            continue;
+        }
+
+        const DefIdx *row_defs = sp.cell_defs.data() + static_cast<std::size_t>(y) * sp.width;
+        if (sel.kind == SelectorKind::item) {
+            const DefIdx want = sel.target.idx;
+            while (bits) {
+                const int x = std::countr_zero(bits);
+                bits &= bits - 1;
+                if (row_defs[x] == want) {
+                    if (++count >= stop_at) return count;
+                }
+            }
+        } else {
+            while (bits) {
+                const int x = std::countr_zero(bits);
+                bits &= bits - 1;
+                if (cfg_.matches(row_defs[x], sel)) {
+                    if (++count >= stop_at) return count;
+                }
+            }
+        }
     }
     return count;
 }

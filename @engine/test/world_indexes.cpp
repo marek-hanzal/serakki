@@ -42,7 +42,7 @@ static void check_board_indexes(const World &world) {
     for (const auto &board : world.raw_spaces()) {
         if (!board.alive) continue;
         const auto &def = cfg.space(board.active_def);
-        NEON_CHECK(board.board_indexed && board.width == def.width && board.height == def.height);
+        NEON_CHECK(board.width == def.width && board.height == def.height);
         const auto cell_count = static_cast<std::size_t>(def.width) * def.height;
         std::vector<Slot> cells(cell_count, kNoSlot);
         std::vector<DefIdx> cell_defs(cell_count, kNoDef);

@@ -211,12 +211,6 @@ class MovementService {
         serakki::slot::Slot contact_slot = kNoSlot;
     };
 
-    struct BfsCell {
-        std::uint32_t seen_epoch = 0;
-        std::uint32_t endpoint_epoch = 0;
-        serakki::slot::Slot endpoint_slot = kNoSlot;
-    };
-
     struct QueueEntry {
         std::uint16_t cell = 0;
         std::uint16_t first = 0;
@@ -260,17 +254,12 @@ class MovementService {
         OutcomeExecutor &executor
     );
 
-    [[nodiscard]] bool is_free(std::uint8_t x, std::uint8_t y, const SpaceDef &sdef) const noexcept;
-
     const Config &cfg_;
     ConditionEvaluator &cond_;
     OutcomePlanner &planner_;
 
     // Pre-allocated zero-malloc BFS scratch (4096 cells max for 64x64 board).
-    std::array<std::uint64_t, 64> occ_{};
-    std::array<BfsCell, 4096> cells_{};
     std::array<QueueEntry, 4096> queue_{};
-    std::uint32_t epoch_ = 0;
 };
 
 } // namespace neon

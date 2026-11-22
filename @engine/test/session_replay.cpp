@@ -1,4 +1,5 @@
 #include "check.hpp"
+#include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_reader.hpp"
@@ -47,6 +48,16 @@ static std::unique_ptr<Session> make_session(
         for (const auto byte : checkpoint) w.u8(byte);
     }
     return Session::create(as_wire_string(w));
+}
+
+void test_session_rejects_invalid_board(std::span<const std::uint8_t> config) {
+    try {
+        (void)make_session(config);
+    } catch (const Failure &failure) {
+        NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_message);
+        return;
+    }
+    NEON_CHECK(false);
 }
 
 static Skb3Writer command(Session &session, skb3::CommandOp op, const auto &write_payload) {

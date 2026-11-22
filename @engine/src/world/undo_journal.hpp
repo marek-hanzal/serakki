@@ -66,7 +66,6 @@ struct DestroyedSpaceSnap {
     serakki::identity::Identity owner_id = 0;
     serakki::uid::Uid creating_def = 0;
     DefIdx active_def = kNoDef;
-    bool board_indexed = true;
     serakki::slot::Slot prev_space = kNoSlot;
     serakki::slot::Slot next_space = kNoSlot;
     serakki::slot::Slot owner_prev = kNoSlot;
@@ -113,7 +112,6 @@ enum class UndoOp : std::uint8_t {
     create_space,
     destroy_space,
     space_active_def,
-    space_index_mode,
     space_atmo,
     create_item,
     destroy_item,

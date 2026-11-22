@@ -35,7 +35,6 @@ struct SpaceRow {
     serakki::uid::Uid creating_def = 0;
     DefIdx active_def = kNoDef;
     bool alive = false;
-    bool board_indexed = true;
 
     // Intrusive world space order list
     serakki::slot::Slot prev_space = kNoSlot;

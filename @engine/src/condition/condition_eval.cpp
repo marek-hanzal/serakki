@@ -72,7 +72,7 @@ bool eval_pattern(
     const Config &cfg
 ) noexcept {
     if (pat.cells.count == 0) return false;
-    if (pat.occupancy_only && (sp_slot == kNoSlot || w.space(sp_slot).board_indexed)) {
+    if (pat.occupancy_only) {
         std::uint16_t win = 0;
         if (sp_slot != kNoSlot) {
             const auto &sp = w.space(sp_slot);

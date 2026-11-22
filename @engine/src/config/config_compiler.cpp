@@ -1,4 +1,4 @@
-// long-file: 540 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 542 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -329,11 +329,13 @@ Config Config::compile(Skb3Val cfg) {
             for (const auto entry : *board) {
                 const auto x = b.read_u64(entry.at("x"));
                 const auto y = b.read_u64(entry.at("y"));
-                const DefRef iref = b.ref_item(b.read_uid(entry.at("itemUid")));
-                if (!iref.found() || !sp.contains(x, y) || (occ[y] & (std::uint64_t{1} << x)))
-                    sp.initial_board_valid = false;
-                if (x < 64 && y < 64) occ[y] |= (std::uint64_t{1} << x);
-                sp.initial_board.push_back({iref, x, y});
+                const DefIdx item_idx = out.find_item(b.read_uid(entry.at("itemUid")));
+                if (item_idx == kNoDef) bad_cfg("Initial Board Item definition is missing.");
+                if (!sp.contains(x, y)) bad_cfg("Initial Board cell is outside the enabled layout.");
+                const std::uint64_t bit = std::uint64_t{1} << x;
+                if (occ[y] & bit) bad_cfg("Initial Board cell is occupied more than once.");
+                occ[y] |= bit;
+                sp.initial_board.push_back({item_idx, x, y});
             }
         }
     }

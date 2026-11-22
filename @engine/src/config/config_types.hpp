@@ -392,7 +392,7 @@ struct ItemDef {
 };
 
 struct InitialBoardItem {
-    DefRef item{};
+    DefIdx item_idx = kNoDef;
     std::uint64_t x = 0;
     std::uint64_t y = 0;
 };
@@ -406,7 +406,6 @@ struct SpaceDef {
     std::vector<serakki::grid::Position> enabled_cells;
     std::vector<serakki::grid::Position> disabled_mask;
     std::vector<InitialBoardItem> initial_board;
-    bool initial_board_valid = true;
     DefRef atmosphere{};
 
     [[nodiscard]] bool contains(std::uint64_t x, std::uint64_t y) const noexcept {

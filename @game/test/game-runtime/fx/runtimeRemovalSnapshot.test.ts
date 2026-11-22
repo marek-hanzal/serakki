@@ -4,8 +4,10 @@ import { isMatching, P } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb3 } from "~/engine-worker/constant/Skb3";
-import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import {
+	createStartedEngineFixtureFx,
+	restoreEngineFixtureFx,
+} from "~test/engine-worker/support/createEngineFixtureFx";
 import { createSessionConfigFn } from "~test/engine-worker/support/createSessionFixtureFx";
 
 it.effect(
@@ -99,7 +101,7 @@ it.effect(
 			config.spaces.push({
 				...config.spaces[0]!,
 				uid: 11,
-				title: "Broken replacement",
+				title: "Replacement",
 				board: [
 					{
 						itemUid: 2,
@@ -107,14 +109,19 @@ it.effect(
 						y: 0,
 					},
 					{
-						itemUid: 999,
+						itemUid: 1,
 						x: 1,
 						y: 0,
 					},
 				],
 			});
-			const fixture = yield* createStartedEngineFixtureFx({
-				config: prepareGameConfigFn(config),
+			const prepared = prepareGameConfigFn(config);
+			const started = yield* createStartedEngineFixtureFx({
+				config: prepared,
+			});
+			const fixture = yield* restoreEngineFixtureFx(prepared, {
+				...started.readCheckpointFn(),
+				identityCursor: Number.MAX_SAFE_INTEGER - 2,
 			});
 			const before = fixture.readCheckpointFn();
 			const missing = fixture.commandFn({
@@ -136,32 +143,15 @@ it.effect(
 			});
 			expect(reply.outcome).toEqual({
 				kind: "error",
-				error: [
-					EngineErrorCode.ItemNotFoundError,
-					[
-						Skb3.FailureField.itemUid,
-						999,
-					],
-				],
+				error: {
+					code: EngineErrorCode.InvalidRuntime,
+				},
 			});
 			expect(reply.events).toEqual([]);
 			const after = fixture.readCheckpointFn();
 			expect(after.state).toEqual(before.state);
 			expect(after.sequence).toBe(before.sequence);
 			expect(after.random).toEqual(before.random);
-			expect(after.identityCursor).toBeGreaterThan(before.identityCursor);
-
-			const reset = fixture.commandFn({
-				op: "studio.resetSpace",
-				payload: {
-					space: after.state.currentSpace,
-					spaceUid: config.start.currentSpaceUid,
-				},
-			});
-			expect(reset.outcome.kind).toBe("ok");
-			const { items } = fixture.readCheckpointFn().state;
-			expect(items).toHaveLength(1);
-			expect(items[0]!.id).toBeGreaterThan(after.identityCursor);
-			expect(items[0]!.revision).toBeGreaterThan(after.identityCursor);
+			expect(after.identityCursor).toBe(Number.MAX_SAFE_INTEGER);
 		}),
 );

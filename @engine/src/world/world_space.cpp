@@ -13,7 +13,6 @@
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
-#include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -44,28 +43,15 @@ DefRef World::effective_atmosphere(Slot space_slot) const noexcept {
 
 Slot World::occupant_at(Slot space_slot, std::uint64_t x, std::uint64_t y) const noexcept {
     const auto &sp = spaces_[space_slot];
-    if (sp.board_indexed) {
-        if (x >= sp.width || y >= sp.height) return kNoSlot;
-        return sp.cells[static_cast<std::size_t>(y) * sp.width + x];
-    }
-    for (Slot s = sp.item_head; s != kNoSlot; s = item_space_next_[s]) {
-        if (item_loc_[s].x == x && item_loc_[s].y == y) return s;
-    }
-    return kNoSlot;
+    if (x >= sp.width || y >= sp.height) return kNoSlot;
+    return sp.cells[static_cast<std::size_t>(y) * sp.width + x];
 }
 
 bool World::cell_matches(Slot space_slot, std::uint64_t x, std::uint64_t y, const Selector &sel) const noexcept {
     const auto &sp = spaces_[space_slot];
-    if (sp.board_indexed) {
-        if (x >= sp.width || y >= sp.height) return false;
-        const DefIdx def = sp.cell_defs[static_cast<std::size_t>(y) * sp.width + x];
-        return def != kNoDef && cfg_.matches(def, sel);
-    }
-    for (Slot s = sp.item_head; s != kNoSlot; s = item_space_next_[s]) {
-        if (item_loc_[s].x == x && item_loc_[s].y == y && cfg_.matches(item_def_[s], sel))
-            return true;
-    }
-    return false;
+    if (x >= sp.width || y >= sp.height) return false;
+    const DefIdx def = sp.cell_defs[static_cast<std::size_t>(y) * sp.width + x];
+    return def != kNoDef && cfg_.matches(def, sel);
 }
 
 void World::link_space_list(Slot s, Slot prev, Slot next) {
@@ -151,7 +137,7 @@ void World::rebuild_space_grid(Slot space_slot) {
     }
 }
 
-Slot World::import_space(Identity id, Identity owner_id, Uid creating_def, DefIdx active_def, bool indexed) {
+Slot World::import_space(Identity id, Identity owner_id, Uid creating_def, DefIdx active_def) {
     Slot slot = kNoSlot;
     if (!free_space_slots_.empty()) {
         slot = free_space_slots_.back();
@@ -166,7 +152,6 @@ Slot World::import_space(Identity id, Identity owner_id, Uid creating_def, DefId
     sp.creating_def = creating_def;
     sp.active_def = active_def;
     sp.alive = true;
-    sp.board_indexed = indexed;
     sp.prev_space = kNoSlot;
     sp.next_space = kNoSlot;
     sp.owner_prev = kNoSlot;
@@ -204,7 +189,7 @@ Slot World::import_space(Identity id, Identity owner_id, Uid creating_def, DefId
 
 Slot World::create_space(Identity owner_id, Uid creating_def, DefIdx active_def) {
     const Identity id = next_identity();
-    const Slot slot = import_space(id, owner_id, creating_def, active_def, true);
+    const Slot slot = import_space(id, owner_id, creating_def, active_def);
     UndoEntry e{};
     e.op = UndoOp::create_space;
     e.slot = slot;
@@ -214,32 +199,10 @@ Slot World::create_space(Identity owner_id, Uid creating_def, DefIdx active_def)
     return slot;
 }
 
-void World::populate_space_initial(Slot space_slot, ReceiptArena *, bool) {
-    auto &sp = spaces_[space_slot];
-    const auto &def = cfg_.space(sp.active_def);
-    if (!def.initial_board_valid) {
-        // Initial board may contain invalid/duplicate cells: defer location errors to admission validation.
-        for (const auto &entry : def.initial_board) {
-            if (!entry.item.found()) {
-                throw Failure(
-                    WireErrorCode::item_not_found,
-                    {{FailureField::item_uid, entry.item.uid}},
-                    "Initial Space Item definition is missing."
-                );
-            }
-            if (!def.contains(entry.x, entry.y) || occupant_at(space_slot, entry.x, entry.y) != kNoSlot) {
-                if (sp.board_indexed) {
-                    log_entry({.op = UndoOp::space_index_mode, .slot = space_slot});
-                    sp.board_indexed = false;
-                }
-                mark_needs_admission();
-            }
-            (void)spawn_item(entry.item.idx, space_slot, entry.x, entry.y);
-        }
-        return;
-    }
+void World::populate_space_initial(Slot space_slot) {
+    const auto &def = cfg_.space(spaces_[space_slot].active_def);
     for (const auto &entry : def.initial_board) {
-        (void)spawn_item(entry.item.idx, space_slot, entry.x, entry.y);
+        (void)spawn_item(entry.item_idx, space_slot, entry.x, entry.y);
     }
 }
 
@@ -248,7 +211,7 @@ Slot World::ensure_global_space(DefIdx def_idx, ReceiptArena *receipts) {
     const Slot existing = find_space_addr(0, uid);
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(0, uid, def_idx);
-    populate_space_initial(s, receipts, false);
+    populate_space_initial(s);
     if (receipts) receipts->append(ResetReceipt{spaces_[s].id, uid, true});
     return s;
 }
@@ -258,7 +221,7 @@ Slot World::ensure_inventory_space(Identity owner_id, DefIdx def_idx, ReceiptAre
     const Slot existing = find_space_addr(owner_id, uid);
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(owner_id, uid, def_idx);
-    populate_space_initial(s, receipts, false);
+    populate_space_initial(s);
     if (const Slot owner_slot = find_item(owner_id); owner_slot != kNoSlot) {
         (void)revise_item(owner_slot);
     }
@@ -326,7 +289,7 @@ void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &recei
     }
 
     // 4. Populate fresh initial items and record ResetReceipt.
-    populate_space_initial(space_slot, &receipts, true);
+    populate_space_initial(space_slot);
     const Uid new_uid = cfg_.space(new_def_idx).uid;
     receipts.append(ResetReceipt{spaces_[space_slot].id, new_uid, false});
     dirty_ = true;
@@ -340,7 +303,6 @@ DestroyedSpaceSnap World::snapshot_space_for_undo(Slot space_slot) const {
         sp.owner_id,
         sp.creating_def,
         sp.active_def,
-        sp.board_indexed,
         sp.prev_space,
         sp.next_space,
         sp.owner_prev,
@@ -375,7 +337,6 @@ void World::restore_space_from_snap(const DestroyedSpaceSnap &snap) {
     sp.owner_id = snap.owner_id;
     sp.creating_def = snap.creating_def;
     sp.active_def = snap.active_def;
-    sp.board_indexed = snap.board_indexed;
     sp.alive = true;
     sp.item_head = kNoSlot;
     sp.item_tail = kNoSlot;

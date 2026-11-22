@@ -47,10 +47,11 @@ describe("validateStartStateFx", () => {
 			expect(Cause.squash(exit.cause)).toBe(failure);
 		}
 	});
-	it("rejects conflicting board locations", async () => {
+	it("reports a Construct rejection for conflicting cells in an unopened Space", async () => {
 		const config = {
 			...startTestConfig,
 			spaces: [
+				...startTestConfig.spaces,
 				{
 					atmosphereUid: ValidationTestUids.defaultAtmosphere,
 					mask: [],
@@ -72,13 +73,6 @@ describe("validateStartStateFx", () => {
 					],
 				},
 			],
-			start: {
-				timeOfDayMs: 43_200_000,
-				currentSpaceUid: 999999,
-				initialSpaceUids: [
-					999999,
-				],
-			},
 		};
 		const diagnostics = await Effect.runPromise(
 			validateStartStateFx({
@@ -90,7 +84,7 @@ describe("validateStartStateFx", () => {
 		expect(diagnostics).toEqual([
 			expect.objectContaining({
 				code: DiagnosticCodeEnumSchema.enum.StartInvalid,
-				failureTag: "RuntimeInvalidError",
+				failureTag: "InvalidMessage",
 				path: [
 					"start",
 				],
