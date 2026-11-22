@@ -1,12 +1,9 @@
-/* long-file: 371 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 355 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
-#include "board-location/schema/location.hpp"
-#include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "identity/schema/identity.hpp"
-#include "item-runtime/schema/counter_mask.hpp"
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
 #include "item-state/schema/item_state.hpp"
@@ -41,9 +38,12 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
-#include <span>
 #include <utility>
 #include <vector>
+
+namespace serakki::board::location {
+struct Location;
+}
 
 namespace serakki::item::handle {
 struct ItemHandle;
@@ -185,19 +185,7 @@ class Runtime {
     [[nodiscard]] serakki::slot::Slot first_space_item(serakki::slot::Slot space_slot) const noexcept;
     [[nodiscard]] serakki::slot::Slot next_space_item(serakki::slot::Slot item_slot) const noexcept;
 
-    [[nodiscard]] serakki::identity::Identity item_id(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] serakki::identity::Identity item_rev(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] neon::DefIdx item_def(serakki::slot::Slot item_slot) const noexcept;
     [[nodiscard]] serakki::uid::Uid item_uid(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] serakki::board::location::Location item_loc(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] serakki::slot::Slot item_space_slot(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] serakki::identity::Identity item_hold(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] serakki::slot::Slot item_job_slot(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] item::OrderKey item_order_key(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] serakki::item::runtime::CounterMask item_counter_mask(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] bool item_has_counters_field(serakki::slot::Slot item_slot) const noexcept;
-    [[nodiscard]] std::span<const serakki::counter::runtime::CounterRuntime>
-    item_counters(serakki::slot::Slot item_slot) const noexcept;
     [[nodiscard]] bool has_counter(serakki::slot::Slot item_slot, neon::DefIdx counter_idx) const noexcept;
     [[nodiscard]] std::optional<neon::CounterVal> counter_value(
         serakki::slot::Slot item_slot,
@@ -205,7 +193,6 @@ class Runtime {
     ) const noexcept;
     [[nodiscard]] std::optional<serakki::counter::state::CounterState>
     counter_state(serakki::slot::Slot item_slot, neon::DefIdx counter_idx) const noexcept;
-    [[nodiscard]] bool item_has_schedule(serakki::slot::Slot item_slot) const noexcept;
     [[nodiscard]] serakki::time::Milliseconds item_timer_remaining(
         serakki::slot::Slot item_slot,
         interval::ReceiptIndex receipt_slot
@@ -286,9 +273,6 @@ class Runtime {
 
     /* Arm Item Intervals after all checkpoint rows have been imported. */
     void finalize_import();
-
-    /* Item slot count for index inspection. */
-    [[nodiscard]] serakki::slot::SlotCount item_slot_count() const noexcept;
 
   private:
     friend class undo::Savepoint;

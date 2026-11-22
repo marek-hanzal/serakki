@@ -1,6 +1,7 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
+#include "counter-runtime/schema/counter_runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-handle/schema/generation.hpp"
 #include "item-handle/schema/item_handle.hpp"
@@ -12,9 +13,11 @@
 #include "runtime-item/schema/order_key.hpp"
 #include "runtime/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
+#include "slot/schema/slot_count.hpp"
 #include "slot/schema/slot_vector.hpp"
 
 #include <cstdint>
+#include <span>
 #include <vector>
 
 namespace serakki::runtime {
@@ -35,6 +38,25 @@ struct Items {
     [[nodiscard]] serakki::slot::Slot find(serakki::identity::Identity item_id) const noexcept;
     [[nodiscard]] serakki::item::handle::ItemHandle handle_of(serakki::slot::Slot item_slot) const noexcept;
     [[nodiscard]] bool live(serakki::item::handle::ItemHandle handle) const noexcept;
+
+    [[nodiscard]] serakki::identity::Identity id(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] serakki::identity::Identity revision(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] neon::DefIdx definition_index(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] serakki::board::location::Location location(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] serakki::slot::Slot space_slot(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] serakki::identity::Identity hold(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] serakki::slot::Slot job_slot(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] OrderKey order_key(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] serakki::item::runtime::CounterMask counter_mask(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] bool has_counters_field(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] std::span<const serakki::counter::runtime::CounterRuntime>
+    counters(serakki::slot::Slot item_slot) const noexcept;
+    [[nodiscard]] bool has_schedule(serakki::slot::Slot item_slot) const noexcept;
+
+    /*
+     * Includes vacant slots so index inspection can check the full storage.
+     */
+    [[nodiscard]] serakki::slot::SlotCount slot_count() const noexcept;
 
   private:
     friend class serakki::runtime::Runtime;
@@ -61,8 +83,8 @@ struct Items {
     /* Counter and schedule flags preserve whether each saved field exists. */
     std::vector<serakki::item::runtime::CounterMask> counter_masks;
     std::vector<std::uint8_t> has_counters;
-    std::vector<serakki::item::runtime::Counters> counters;
-    std::vector<std::uint8_t> has_schedule;
+    std::vector<serakki::item::runtime::Counters> counter_entries;
+    std::vector<std::uint8_t> schedule_present;
     std::vector<std::uint8_t> timer_dirty;
     std::vector<serakki::item::runtime::Deadlines> deadlines;
 

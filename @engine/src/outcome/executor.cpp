@@ -80,7 +80,7 @@ bool contains_owner_in_ancestry(const Runtime &world, Identity owner_id, Slot de
         if (o == owner_id) return true;
         const Slot parent_item = world.items().find(o);
         if (parent_item == kNoSlot) throw std::logic_error("Inventory owner missing.");
-        cur = world.item_space_slot(parent_item);
+        cur = world.items().space_slot(parent_item);
     }
     return false;
 }
@@ -97,10 +97,10 @@ OutcomeStatus OutcomeExecutor::attempt(
     const auto &prog = cfg_.outcome(program_idx);
     if (prog.fast_direct_counters && frame.eval.self_slot != kNoSlot &&
         frame.eval.self_mark == world.undo_mark() && frame.eval.subject_id != 0 &&
-        world.item_id(frame.eval.self_slot) == frame.eval.subject_id) {
+        world.items().id(frame.eval.self_slot) == frame.eval.subject_id) {
         const Slot s = frame.eval.self_slot;
-        if (world.item_hold(s) != 0) return std::unexpected(held_err(frame.eval.subject_id));
-        const Uid suid = cfg_.item(world.item_def(s)).uid;
+        if (world.items().hold(s) != 0) return std::unexpected(held_err(frame.eval.subject_id));
+        const Uid suid = cfg_.item(world.items().definition_index(s)).uid;
         const auto &cb = cfg_.choices(*prog.choices)[0];
         for (const auto &ef : cfg_.effects(*cb.entries)) {
             const auto &ce = std::get<CounterEff>(ef.body);
@@ -122,8 +122,8 @@ OutcomeStatus OutcomeExecutor::attempt(
     if (attempt_plan_.fast_counters) {
         if (world.spaces().find(attempt_plan_.origin.space) == kNoSlot) return {};
         const Slot s = world.items().find(attempt_plan_.origin_item);
-        if (s == kNoSlot || world.item_def(s) != attempt_plan_.owner_def.idx) return {};
-        if (world.item_hold(s) != 0) return std::unexpected(held_err(attempt_plan_.origin_item));
+        if (s == kNoSlot || world.items().definition_index(s) != attempt_plan_.owner_def.idx) return {};
+        if (world.items().hold(s) != 0) return std::unexpected(held_err(attempt_plan_.origin_item));
         for (const auto &ef : attempt_plan_.effects) {
             const auto &sc = std::get<SelectedCounter>(ef);
             if (const auto res = world.apply_counter_delta(s, sc.counter.idx, sc.delta)) {
@@ -182,7 +182,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
             if (owner_slot == kNoSlot) return kNoSlot;
             const Slot existing = spaces.find(owner_id, sp_ref.uid);
             if (existing != kNoSlot) return existing;
-            if (world.item_hold(owner_slot) != 0) return std::unexpected(held_err(owner_id));
+            if (world.items().hold(owner_slot) != 0) return std::unexpected(held_err(owner_id));
             return world.ensure_inventory_space(owner_id, sp_ref.idx, &records);
         }
         return world.ensure_global_space(sp_ref.idx, &records);
@@ -197,8 +197,8 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
 
                 if constexpr (std::is_same_v<T, SelectedCounter>) {
                     const Slot s = world.items().find(e.owner_id);
-                    if (s == kNoSlot || world.item_def(s) != plan.owner_def.idx) return {};
-                    if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
+                    if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
+                    if (world.items().hold(s) != 0) return std::unexpected(held_err(e.owner_id));
                     if (const auto res = world.apply_counter_delta(s, e.counter.idx, e.delta)) {
                         if (res->first != res->second) {
                             records.append(
@@ -211,7 +211,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (!last_replace || last_replace->source_id != e.owner_id) return {};
                     const Slot succ = world.items().find(last_replace->successor_id);
                     if (succ == kNoSlot) return {};
-                    if (world.item_hold(succ) != 0) return std::unexpected(held_err(last_replace->successor_id));
+                    if (world.items().hold(succ) != 0) return std::unexpected(held_err(last_replace->successor_id));
                     const serakki::counter::runtime::CounterRuntime *found = nullptr;
                     for (const auto &c : last_replace->source_counters) {
                         if (c.definition_index == e.counter.idx) {
@@ -240,26 +240,26 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedRemove>) {
                     const Slot s = world.items().find(e.owner_id);
-                    if (s == kNoSlot || world.item_def(s) != plan.owner_def.idx) return {};
-                    if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
-                    const BoardLocation loc = world.item_loc(s);
+                    if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
+                    if (world.items().hold(s) != 0) return std::unexpected(held_err(e.owner_id));
+                    const BoardLocation loc = world.items().location(s);
                     const Uid uid = world.item_uid(s);
                     records.append_item_retirement(world.retire_item_tree(s, home_uid));
                     records.append(DisappearRecord{e.owner_id, uid, loc, 0, true});
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedReplace>) {
                     const Slot s = world.items().find(e.owner_id);
-                    if (s == kNoSlot || world.item_def(s) != plan.owner_def.idx) return {};
-                    if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
-                    const BoardLocation loc = world.item_loc(s);
-                    const Slot sp_slot = world.item_space_slot(s);
+                    if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
+                    if (world.items().hold(s) != 0) return std::unexpected(held_err(e.owner_id));
+                    const BoardLocation loc = world.items().location(s);
+                    const Slot sp_slot = world.items().space_slot(s);
                     const Uid old_uid = world.item_uid(s);
                     std::vector<serakki::counter::runtime::CounterRuntime> saved_counters(
-                        world.item_counters(s).begin(), world.item_counters(s).end()
+                        world.items().counters(s).begin(), world.items().counters(s).end()
                     );
                     auto report = world.retire_item_tree(s, home_uid);
                     const Slot succ = world.spawn_item(e.next_item.idx, sp_slot, loc.x, loc.y);
-                    const Identity succ_id = world.item_id(succ);
+                    const Identity succ_id = world.items().id(succ);
                     records.append_item_retirement(std::move(report));
                     records.append(DisappearRecord{e.owner_id, old_uid, loc, succ_id, true});
                     records.append(SpawnRecord{succ_id, e.next_item.uid, e.owner_id, loc});
@@ -326,13 +326,13 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                 } else if constexpr (std::is_same_v<T, SelectedOrder>) {
                     if (e.is_self) {
                         const Slot s = world.items().find(e.self_id);
-                        if (s == kNoSlot || world.item_def(s) != plan.owner_def.idx) return {};
-                        const DefIdx ridx = cfg_.find_recipe(world.item_def(s), e.recipe_uid);
+                        if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
+                        const DefIdx ridx = cfg_.find_recipe(world.items().definition_index(s), e.recipe_uid);
                         if (ridx == kNoDef)
                             throw Failure(WireErrorCode::order_reference, "Order recipe missing.");
                         EvalFrame ef{
                             world, plan.pop_mark, plan.self_mark, plan.ctx_mark, s, e.self_id, plan.origin,
-                            {cfg_.item(world.item_def(s)).uid, world.item_def(s)},
+                            {cfg_.item(world.items().definition_index(s)).uid, world.items().definition_index(s)},
                         };
                         auto st = prod_.start(world, records, s, ridx, ef);
                         if (!st) return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});
@@ -341,7 +341,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     for (std::uint32_t i = 0; i < e.cand_count; ++i) {
                         const auto &cand = plan.order_candidates[e.cand_begin + i];
                         const Slot live = world.items().find(cand.id);
-                        if (live == kNoSlot || world.item_def(live) != cand.def_idx) continue;
+                        if (live == kNoSlot || world.items().definition_index(live) != cand.def_idx) continue;
                         const DefIdx ridx = cfg_.find_recipe(cand.def_idx, e.recipe_uid);
                         if (ridx == kNoDef) continue;
                         EvalFrame ef{
@@ -356,9 +356,9 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     Slot self_slot = kNoSlot;
                     if (e.is_self) {
                         self_slot = world.items().find(e.self_id);
-                        if (self_slot == kNoSlot || world.item_def(self_slot) != plan.owner_def.idx)
+                        if (self_slot == kNoSlot || world.items().definition_index(self_slot) != plan.owner_def.idx)
                             return {};
-                        if (world.item_hold(self_slot) != 0) return std::unexpected(held_err(e.self_id));
+                        if (world.items().hold(self_slot) != 0) return std::unexpected(held_err(e.self_id));
                     } else if (e.dest && e.dest->kind == DestKind::inventory && e.dest->owner_is_self &&
                                world.items().find(e.dest->owner_id) == kNoSlot) {
                         return {};
@@ -389,8 +389,8 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                             if (owner_slot == kNoSlot) {
                                 return std::unexpected(dest_err(DestFailReason::missing_owner, "missing-owner"));
                             }
-                            const BoardLocation oloc = world.item_loc(owner_slot);
-                            dst_slot = world.item_space_slot(owner_slot);
+                            const BoardLocation oloc = world.items().location(owner_slot);
+                            dst_slot = world.items().space_slot(owner_slot);
                             anchor = oloc;
                             break;
                         }
@@ -452,7 +452,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     const Identity dst_sp_id = spaces[dst_slot].id;
                     if (e.is_self) {
                         const Position pt = (*cells)[0];
-                        const BoardLocation prev_loc = world.item_loc(self_slot);
+                        const BoardLocation prev_loc = world.items().location(self_slot);
                         const BoardLocation next_loc{pt, dst_sp_id};
                         const Uid uid = world.item_uid(self_slot);
                         if (prev_loc == next_loc) {
@@ -465,7 +465,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         for (const Position pt : *cells) {
                             const Slot spawned = world.spawn_item(e.item.idx, dst_slot, pt.x, pt.y);
                             records.append(
-                                SpawnRecord{world.item_id(spawned), e.item.uid, e.origin_item, {pt, dst_sp_id}}
+                                SpawnRecord{world.items().id(spawned), e.item.uid, e.origin_item, {pt, dst_sp_id}}
                             );
                         }
                     }

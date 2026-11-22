@@ -77,7 +77,7 @@ void test_world_savepoint_model(const Config &cfg) {
         for (std::size_t x = 0; x < 2; ++x) {
             const Slot slot = world.occupant_at(home, x, 0);
             check(slot != kNoSlot, "missing initial Item");
-            live[0][x] = {items.handle_of(slot), world.item_id(slot), world.item_rev(slot), CounterVal{5}};
+            live[0][x] = {items.handle_of(slot), items.id(slot), items.revision(slot), CounterVal{5}};
         }
         // Identity issuance survives both rollback and temporary rewind.
         Identity cursor = world.identity_cursor();
@@ -97,9 +97,10 @@ void test_world_savepoint_model(const Config &cfg) {
                     check(world.occupant_at(home, x, y) == slot, "Board occupancy differs");
                     if (!item.handle) continue;
                     check(items.live(item.handle), "expected Item handle is dead");
-                    check(world.item_id(slot) == item.id && items.find(item.id) == slot, "Item identity differs");
-                    check(world.item_rev(slot) == item.revision, "Item revision differs");
-                    check(world.item_loc(slot) == serakki::board::location::Location{{x, y}, home_id}, "Item location differs");
+                    check(items.id(slot) == item.id && items.find(item.id) == slot, "Item identity differs");
+                    check(items.revision(slot) == item.revision, "Item revision differs");
+                    check(items.location(slot) == serakki::board::location::Location{{x, y}, home_id},
+                          "Item location differs");
                     check(world.has_counter(slot, counter) == item.counter.has_value(), "Counter presence differs");
                     check(world.counter_value(slot, counter) == item.counter, "Counter value differs");
                     ++population;
@@ -115,7 +116,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
         const auto spawn = [&](std::size_t x) {
             const Slot slot = world.spawn_item(item_def, home, x, 1);
-            check(slot != kNoSlot && slot < world.item_slot_count(), "spawn returned an invalid Item slot");
+            check(slot != kNoSlot && slot < items.slot_count(), "spawn returned an invalid Item slot");
             return Item{items.handle_of(slot), ++cursor, ++cursor, {}};
         };
 

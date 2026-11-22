@@ -1,4 +1,4 @@
-// long-file: 294 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
+// long-file: 295 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
 #include "protocol/world_writer.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -82,20 +82,21 @@ void write_item_state(Skb3Writer &writer, const serakki::item::state::ItemState 
 }
 
 void write_live_item(Skb3Writer &w, const Runtime &world, Slot s, bool include_hold) {
-    const Identity hold = include_hold ? world.item_hold(s) : 0;
-    const bool has_c = world.item_has_counters_field(s);
-    const bool has_sc = world.item_has_schedule(s);
-    w.varint(world.item_id(s));
-    w.varint(world.item_rev(s));
+    const auto &items = world.items();
+    const Identity hold = include_hold ? items.hold(s) : 0;
+    const bool has_c = items.has_counters_field(s);
+    const bool has_sc = items.has_schedule(s);
+    w.varint(items.id(s));
+    w.varint(items.revision(s));
     const std::uint8_t flags = static_cast<std::uint8_t>(
         (hold ? 1U : 0U) | (has_c ? 2U : 0U) | (has_sc ? 4U : 0U)
     );
     w.u8(flags);
     if (hold) w.varint(hold);
     w.varint(world.item_uid(s));
-    w.write_loc(world.item_loc(s));
+    w.write_loc(items.location(s));
     if (has_c) {
-        const auto cs = world.item_counters(s);
+        const auto cs = items.counters(s);
         w.varint(cs.size());
         for (const auto &c : cs) {
             w.varint(c.uid);
@@ -103,7 +104,7 @@ void write_live_item(Skb3Writer &w, const Runtime &world, Slot s, bool include_h
         }
     }
     if (has_sc) {
-        const auto &def = world.config().item(world.item_def(s));
+        const auto &def = world.config().item(items.definition_index(s));
         w.varint(def.interval_receipts.size());
         for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
             const auto &iv = def.intervals[def.interval_receipts[rslot]];
@@ -124,7 +125,7 @@ void write_job(Skb3Writer &w, Identity id, Identity owner, Uid recipe, std::uint
 void write_job(Skb3Writer &w, const Runtime &world, Slot job_slot) {
     const auto &j = world.jobs()[job_slot];
     const Uid recipe_uid = world.config().recipe(j.recipe_idx).uid;
-    write_job(w, j.id, world.item_id(j.owner_slot), recipe_uid, j.duration_ms, world.job_remaining_ms(job_slot));
+    write_job(w, j.id, world.items().id(j.owner_slot), recipe_uid, j.duration_ms, world.job_remaining_ms(job_slot));
 }
 
 void write_atmosphere_transition(

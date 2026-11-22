@@ -73,8 +73,8 @@ Slot Runtime::import_item(
         items_.next_in_space.push_back(kNoSlot);
         items_.counter_masks.push_back(0);
         items_.has_counters.push_back(0);
-        items_.counters.emplace_back();
-        items_.has_schedule.push_back(0);
+        items_.counter_entries.emplace_back();
+        items_.schedule_present.push_back(0);
         items_.timer_dirty.push_back(0);
         items_.deadlines.emplace_back();
     }
@@ -94,8 +94,8 @@ Slot Runtime::import_item(
     }
     items_.counter_masks[item_slot] = mask;
     items_.has_counters[item_slot] = has_counters ? 1 : 0;
-    items_.counters[item_slot] = std::move(counters);
-    items_.has_schedule[item_slot] = has_schedule ? 1 : 0;
+    items_.counter_entries[item_slot] = std::move(counters);
+    items_.schedule_present[item_slot] = has_schedule ? 1 : 0;
     items_.timer_dirty[item_slot] = 0;
     items_.deadlines[item_slot] = std::move(timer_deadlines);
 
@@ -171,14 +171,14 @@ undo::ItemSnapshot Runtime::snapshot_item_for_undo(Slot item_slot) const {
         items_.previous_in_space[item_slot],
         items_.next_in_space[item_slot],
         items_.has_counters[item_slot] != 0,
-        items_.counters[item_slot],
-        items_.has_schedule[item_slot] != 0,
+        items_.counter_entries[item_slot],
+        items_.schedule_present[item_slot] != 0,
         items_.deadlines[item_slot],
     };
 }
 
 void Runtime::destroy_item_leaf(Slot item_slot, bool defer_free) {
-    if (items_.has_schedule[item_slot]) deactivate_item_timers(item_slot);
+    if (items_.schedule_present[item_slot]) deactivate_item_timers(item_slot);
     remove_item_from_grid(item_slot);
     dec_pop_counts(items_.space_slots[item_slot], items_.definitions[item_slot]);
     detach_item_from_space_lists(item_slot);
@@ -190,8 +190,8 @@ void Runtime::destroy_item_leaf(Slot item_slot, bool defer_free) {
     items_.space_slots[item_slot] = kNoSlot;
     items_.counter_masks[item_slot] = 0;
     items_.has_counters[item_slot] = 0;
-    items_.counters[item_slot].clear();
-    items_.has_schedule[item_slot] = 0;
+    items_.counter_entries[item_slot].clear();
+    items_.schedule_present[item_slot] = 0;
     items_.deadlines[item_slot].clear();
     --items_.live_count;
     if (journal_.transaction_depth > 0) {
@@ -213,13 +213,13 @@ void Runtime::restore_item_from_snap(const undo::ItemSnapshot &snapshot) {
     items_.job_slots[item_slot] = kNoSlot;
     items_.order_keys[item_slot] = snapshot.order_key;
     items_.has_counters[item_slot] = snapshot.has_counters_field ? 1 : 0;
-    items_.counters[item_slot] = snapshot.counters;
+    items_.counter_entries[item_slot] = snapshot.counters;
     std::uint64_t mask = 0;
     for (const auto &c : snapshot.counters) {
         if (c.definition_index != kNoDef && c.definition_index < 64) mask |= (std::uint64_t{1} << c.definition_index);
     }
     items_.counter_masks[item_slot] = mask;
-    items_.has_schedule[item_slot] = snapshot.has_schedule ? 1 : 0;
+    items_.schedule_present[item_slot] = snapshot.has_schedule ? 1 : 0;
     items_.deadlines[item_slot] = snapshot.timer_deadlines;
 
     items_.by_id.insert_or_assign(snapshot.id, item_slot);

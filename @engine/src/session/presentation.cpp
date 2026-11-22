@@ -89,8 +89,8 @@ InteractionInvalidation Presentation::check_invalidation(const Runtime &world) c
     const Slot s = world.items().find(v.source.id);
     if (s == kNoSlot || world.item_uid(s) != v.source.def_uid)
         return InteractionInvalidation::unavailable;
-    if (world.item_loc(s) != v.source.location) return InteractionInvalidation::moved;
-    return (v.hold && world.item_hold(s) != v.hold) ? InteractionInvalidation::unavailable
+    if (world.items().location(s) != v.source.location) return InteractionInvalidation::moved;
+    return (v.hold && world.items().hold(s) != v.hold) ? InteractionInvalidation::unavailable
                                                     : InteractionInvalidation::none;
 }
 
@@ -123,7 +123,7 @@ Presentation::Delta Presentation::prepare_delta(
             const Slot sp = world.spaces().find(location.space);
             const Slot succ = sp != kNoSlot ? world.occupant_at(sp, location.x, location.y) : kNoSlot;
             delta.subject = succ != kNoSlot
-                                ? DetailSubject{world.item_id(succ), {}, 0}
+                                ? DetailSubject{world.items().id(succ), {}, 0}
                                 : DetailSubject{removed->id, *removed, next_seq};
         }
     }
@@ -232,7 +232,7 @@ Presentation::Delta Presentation::prepare_delta(
             for (Identity id : needed_old_ids) {
                 if (!old_locs.find(id)) {
                     if (const Slot s = world.items().find(id); s != kNoSlot) {
-                        old_locs.insert_or_assign(id, world.item_loc(s));
+                        old_locs.insert_or_assign(id, world.items().location(s));
                     }
                 }
             }
@@ -470,7 +470,7 @@ void Presentation::write_projection(
 
     auto on_board = [&](Identity id) noexcept {
         const Slot s = world.items().find(id);
-        return s != kNoSlot && world.item_loc(s).space == space;
+        return s != kNoSlot && world.items().location(s).space == space;
     };
 
     struct EmittedHint {

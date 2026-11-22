@@ -50,7 +50,7 @@ serakki::time::Milliseconds Runtime::item_timer_remaining(Slot item_slot, interv
 }
 
 void Runtime::activate_item_timers(Slot item_slot) {
-    if (!items_.has_schedule[item_slot]) return;
+    if (!items_.schedule_present[item_slot]) return;
     const auto &deadlines = items_.deadlines[item_slot];
     if (deadlines.empty()) return;
     serakki::time::Milliseconds earliest = deadlines[0];

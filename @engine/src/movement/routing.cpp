@@ -1,4 +1,4 @@
-// long-file: 267 lines; picks the next Board step from occupancy, interaction rules, and deterministic routing.
+// long-file: 268 lines; picks the next Board step from occupancy, interaction rules, and deterministic routing.
 #include "movement/movement.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
@@ -10,6 +10,7 @@
 #include "grid-position/schema/position.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <array>
 #include <cstdint>
@@ -48,14 +49,14 @@ std::optional<MovementService::Step> MovementService::route_step(
     const std::optional<Selector> &target_sel,
     serakki::random::RandomService &random
 ) {
-    const Slot sp_slot = world.item_space_slot(source_slot);
+    const Slot sp_slot = world.items().space_slot(source_slot);
     if (sp_slot == kNoSlot) return {};
     const auto &sp = world.spaces()[sp_slot];
     const auto &sdef = cfg_.space(sp.active_def);
-    const serakki::board::location::Location origin = world.item_loc(source_slot);
+    const serakki::board::location::Location origin = world.items().location(source_slot);
     if (!sdef.contains(origin.x, origin.y)) return {};
 
-    const DefIdx src_def = world.item_def(source_slot);
+    const DefIdx src_def = world.items().definition_index(source_slot);
     const int ox = static_cast<int>(origin.x);
     const int oy = static_cast<int>(origin.y);
     const int w = static_cast<int>(sdef.width);
@@ -108,7 +109,7 @@ std::optional<MovementService::Step> MovementService::route_step(
             }
             const std::size_t idx = static_cast<std::size_t>(ny) * w + nx;
             const Slot occ = sp.cells[idx];
-            if (occ != kNoSlot && world.item_hold(occ) == 0 &&
+            if (occ != kNoSlot && world.items().hold(occ) == 0 &&
                 select_contact(src_def, sp.cell_defs[idx])) {
                 choices[count++] = {{static_cast<std::uint64_t>(nx), static_cast<std::uint64_t>(ny)}, occ};
             }
@@ -139,7 +140,7 @@ std::optional<MovementService::Step> MovementService::route_step(
             const DefIdx d = sp.cell_defs[idx];
             if (d == kNoDef || !cfg_.matches(d, sel)) return {};
             const Slot occ = sp.cells[idx];
-            if (occ == kNoSlot || world.item_hold(occ) != 0) return {};
+            if (occ == kNoSlot || world.items().hold(occ) != 0) return {};
             return Step{{static_cast<std::uint64_t>(nx), static_cast<std::uint64_t>(ny)}, occ};
         };
         if (auto r = check_adj_target(ox - 1, oy - 1, lf0 && uf0)) return r;
@@ -169,8 +170,8 @@ std::optional<MovementService::Step> MovementService::route_step(
     if (sel.kind == SelectorKind::item) {
         const DefIdx want = sel.target.idx;
         for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
-            if (s == source_slot || world.item_def(s) != want || world.item_hold(s) != 0) continue;
-            const auto loc = world.item_loc(s);
+            if (s == source_slot || world.items().definition_index(s) != want || world.items().hold(s) != 0) continue;
+            const auto loc = world.items().location(s);
             const std::uint64_t bit = std::uint64_t{1} << loc.x;
             if (sdef.enabled_rows[loc.y] & bit) {
                 target_rows[loc.y] |= bit;
@@ -179,9 +180,9 @@ std::optional<MovementService::Step> MovementService::route_step(
         }
     } else {
         for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
-            if (s == source_slot || world.item_hold(s) != 0) continue;
-            if (!cfg_.matches(world.item_def(s), sel)) continue;
-            const auto loc = world.item_loc(s);
+            if (s == source_slot || world.items().hold(s) != 0) continue;
+            if (!cfg_.matches(world.items().definition_index(s), sel)) continue;
+            const auto loc = world.items().location(s);
             const std::uint64_t bit = std::uint64_t{1} << loc.x;
             if (sdef.enabled_rows[loc.y] & bit) {
                 target_rows[loc.y] |= bit;

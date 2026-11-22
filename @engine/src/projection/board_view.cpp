@@ -19,6 +19,7 @@
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -34,7 +35,7 @@ using serakki::slot::Slot;
 namespace {
 
 EvalFrame item_gate_frame(Runtime &world, const Config &cfg, Slot owner_slot) {
-    const DefIdx def_idx = world.item_def(owner_slot);
+    const DefIdx def_idx = world.items().definition_index(owner_slot);
     const serakki::runtime::undo::Mark mark = world.undo_mark();
     return {
         world,
@@ -42,8 +43,8 @@ EvalFrame item_gate_frame(Runtime &world, const Config &cfg, Slot owner_slot) {
         mark,
         mark,
         owner_slot,
-        world.item_id(owner_slot),
-        world.item_loc(owner_slot),
+        world.items().id(owner_slot),
+        world.items().location(owner_slot),
         {cfg.item(def_idx).uid, def_idx},
     };
 }
@@ -57,7 +58,7 @@ ProjectionService::eval_recipe_gate(Runtime &world, Slot owner_slot, DefIdx cond
 }
 
 serakki::uid::Uid ProjectionService::material_for(Runtime &world, Slot owner_slot) {
-    const auto &item = cfg_.item(world.item_def(owner_slot));
+    const auto &item = cfg_.item(world.items().definition_index(owner_slot));
     const auto &artwork = item.artwork;
     for (const auto &alternative : artwork.alternatives) {
         if (cond_.evaluate_bound(alternative.condition_idx, item_gate_frame(world, cfg_, owner_slot)).active)
@@ -67,15 +68,15 @@ serakki::uid::Uid ProjectionService::material_for(Runtime &world, Slot owner_slo
 }
 
 bool ProjectionService::shortcut_available(Runtime &world, Slot owner_slot) {
-    const auto &item = cfg_.item(world.item_def(owner_slot));
+    const auto &item = cfg_.item(world.items().definition_index(owner_slot));
     if (item.trigger == ItemTrigger::open) return false;
     const auto &line = cfg_.recipe(item.recipes.front());
     const auto avail = eval_recipe_gate(world, owner_slot, line.available_idx, false);
     const auto run = eval_recipe_gate(world, owner_slot, line.run_while_idx, false);
     const bool mat_ready = alloc_.ready(world, owner_slot, line);
     const auto vis = eval_recipe_gate(world, owner_slot, line.visible_idx, false);
-    return vis.active && avail.active && run.active && world.item_hold(owner_slot) == 0 &&
-           world.item_job_slot(owner_slot) == kNoSlot && mat_ready;
+    return vis.active && avail.active && run.active && world.items().hold(owner_slot) == 0 &&
+           world.items().job_slot(owner_slot) == kNoSlot && mat_ready;
 }
 
 bool ProjectionService::control_enabled(
@@ -84,7 +85,7 @@ bool ProjectionService::control_enabled(
     DefIdx recipe_idx,
     std::optional<serakki::identity::Identity> job_id
 ) {
-    const auto &item = cfg_.item(world.item_def(owner_slot));
+    const auto &item = cfg_.item(world.items().definition_index(owner_slot));
     const ItemUi ui = item.ui;
     if (ui == ItemUi::detail) return false;
     const auto &line = cfg_.recipe(recipe_idx);
@@ -92,12 +93,12 @@ bool ProjectionService::control_enabled(
         !eval_recipe_gate(world, owner_slot, line.visible_idx, false).active) {
         return false;
     }
-    const Slot jslot = world.item_job_slot(owner_slot);
+    const Slot jslot = world.items().job_slot(owner_slot);
     if (job_id &&
         (jslot == kNoSlot || world.jobs()[jslot].id != *job_id || world.jobs()[jslot].recipe_idx != recipe_idx)) {
         return false;
     }
-    if (world.item_hold(owner_slot) != 0) return false;
+    if (world.items().hold(owner_slot) != 0) return false;
     const bool paid = (jslot != kNoSlot && world.jobs()[jslot].recipe_idx == recipe_idx);
     return (paid || eval_recipe_gate(world, owner_slot, line.available_idx, false).active) &&
            eval_recipe_gate(world, owner_slot, line.run_while_idx, false).active;
@@ -118,9 +119,9 @@ BoardView ProjectionService::build_board(Runtime &world, serakki::identity::Iden
     out.actors.reserve(sp.item_count);
 
     for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
-        const auto loc = world.item_loc(s);
-        BoardActorView actor{world.item_id(s), world.item_uid(s), 0, loc};
-        if (const Slot jslot = world.item_job_slot(s); jslot != kNoSlot) {
+        const auto loc = world.items().location(s);
+        BoardActorView actor{world.items().id(s), world.item_uid(s), 0, loc};
+        if (const Slot jslot = world.items().job_slot(s); jslot != kNoSlot) {
             const auto &jb = world.jobs()[jslot];
             actor.running =
                 eval_recipe_gate(world, s, cfg_.recipe(jb.recipe_idx).run_while_idx, false).active && jb.duration_ms > 0;

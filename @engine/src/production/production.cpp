@@ -12,6 +12,7 @@
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-job/schema/jobs.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <stdexcept>
 #include <optional>
@@ -74,7 +75,7 @@ std::expected<Slot, StartRefusal> ProductionService::start(
     DefIdx recipe_idx,
     const EvalFrame &gate_frame
 ) {
-    const Identity owner_id = owner_slot != kNoSlot ? world.item_id(owner_slot) : 0;
+    const Identity owner_id = owner_slot != kNoSlot ? world.items().id(owner_slot) : 0;
     if (owner_id == 0) {
         throw Failure(
             WireErrorCode::item_not_found,
@@ -82,7 +83,7 @@ std::expected<Slot, StartRefusal> ProductionService::start(
             "Production owner is missing."
         );
     }
-    const DefIdx def_idx = world.item_def(owner_slot);
+    const DefIdx def_idx = world.items().definition_index(owner_slot);
     const auto &recipe = cfg_.recipe(recipe_idx);
     if (recipe.owner_item != def_idx) {
         throw Failure(
@@ -99,9 +100,9 @@ std::expected<Slot, StartRefusal> ProductionService::start(
     const bool run_w =
         recipe.run_while_idx == kNoDef || cond_.evaluate_bound(recipe.run_while_idx, gates, false).active;
 
-    if (world.item_hold(owner_slot) != 0)
+    if (world.items().hold(owner_slot) != 0)
         return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});
-    if (const Slot jslot = world.item_job_slot(owner_slot); jslot != kNoSlot)
+    if (const Slot jslot = world.items().job_slot(owner_slot); jslot != kNoSlot)
         return std::unexpected(StartRefusal{StartBlock::busy, owner_id, recipe.uid, world.jobs()[jslot].id});
     if (!avail)
         return std::unexpected(StartRefusal{StartBlock::available, owner_id, recipe.uid});
@@ -110,7 +111,7 @@ std::expected<Slot, StartRefusal> ProductionService::start(
     if (const auto shortage = alloc_.resolve_admitted(world, owner_slot, recipe))
         return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, *shortage});
 
-    const serakki::board::location::Location origin = world.item_loc(owner_slot);
+    const serakki::board::location::Location origin = world.items().location(owner_slot);
     const std::uint32_t prefix = records.reserve();
     const Slot job_slot = world.create_job(owner_slot, recipe_idx);
     const Identity job_id = world.jobs()[job_slot].id;
@@ -128,9 +129,9 @@ std::expected<void, Identity>
 ProductionService::cancel(Runtime &world, serakki::record::Records &records, Slot job_slot) {
     const auto &job = world.jobs()[job_slot];
     const Slot owner_slot = job.owner_slot;
-    const Identity owner_id = world.item_id(owner_slot);
-    if (world.item_hold(owner_slot) != 0) return std::unexpected(owner_id);
-    const Identity sp_id = world.item_loc(owner_slot).space;
+    const Identity owner_id = world.items().id(owner_slot);
+    if (world.items().hold(owner_slot) != 0) return std::unexpected(owner_id);
+    const Identity sp_id = world.items().location(owner_slot).space;
     const Uid def_uid = world.item_uid(owner_slot);
     const Uid recipe_uid = cfg_.recipe(job.recipe_idx).uid;
     const Identity job_id = job.id;
@@ -142,9 +143,9 @@ ProductionService::cancel(Runtime &world, serakki::record::Records &records, Slo
 void ProductionService::pay(Runtime &world, serakki::record::Records &records, Identity consumer) {
     const Uid home_uid = cfg_.start().current_space.uid;
     for (const auto &claim : alloc_.claims()) {
-        if (world.item_id(claim.item_slot) != claim.item_id || world.item_hold(claim.item_slot) != 0)
+        if (world.items().id(claim.item_slot) != claim.item_id || world.items().hold(claim.item_slot) != 0)
             throw std::logic_error("Admitted material cohort became stale.");
-        const serakki::board::location::Location loc = world.item_loc(claim.item_slot);
+        const serakki::board::location::Location loc = world.items().location(claim.item_slot);
         const Uid def_uid = world.item_uid(claim.item_slot);
         records.append_item_retirement(world.retire_item_tree(claim.item_slot, home_uid));
         records.append(ConsumeRecord{loc.space, claim.item_id, consumer, def_uid, loc});

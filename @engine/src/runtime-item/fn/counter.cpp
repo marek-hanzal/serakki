@@ -33,7 +33,7 @@ using serakki::uid::Uid;
 bool Runtime::has_counter(Slot item_slot, DefIdx counter_idx) const noexcept {
     if (counter_idx == kNoDef) return false;
     if (counter_idx < 64) return (items_.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) != 0;
-    for (const auto &counter : items_.counters[item_slot]) {
+    for (const auto &counter : items_.counter_entries[item_slot]) {
         if (counter.definition_index == counter_idx) return true;
     }
     return false;
@@ -43,7 +43,7 @@ std::optional<CounterVal> Runtime::counter_value(Slot item_slot, DefIdx counter_
     if (counter_idx == kNoDef) return {};
     if (counter_idx < 64 && (items_.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)
         return {};
-    for (const auto &counter : items_.counters[item_slot]) {
+    for (const auto &counter : items_.counter_entries[item_slot]) {
         if (counter.definition_index == counter_idx) return counter.state.value;
     }
     return {};
@@ -53,7 +53,7 @@ std::optional<CounterState> Runtime::counter_state(Slot item_slot, DefIdx counte
     if (counter_idx == kNoDef) return {};
     if (counter_idx < 64 && (items_.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)
         return {};
-    for (const auto &counter : items_.counters[item_slot]) {
+    for (const auto &counter : items_.counter_entries[item_slot]) {
         if (counter.definition_index == counter_idx) return counter.state;
     }
     return {};
@@ -64,7 +64,7 @@ Runtime::apply_counter_delta(Slot item_slot, DefIdx counter_idx, CounterVal delt
     if (counter_idx == kNoDef) return {};
     if (counter_idx < 64 && (items_.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)
         return {};
-    auto &counters = items_.counters[item_slot];
+    auto &counters = items_.counter_entries[item_slot];
     const std::uint32_t count = counters.size();
     serakki::counter::runtime::CounterRuntime *entries = counters.data();
     for (std::uint32_t counter_index = 0; counter_index < count; ++counter_index) {
@@ -95,7 +95,7 @@ Runtime::apply_counter_delta(Slot item_slot, DefIdx counter_idx, CounterVal delt
 }
 
 void Runtime::set_or_add_counter(Slot item_slot, Uid uid, DefIdx counter_idx, CounterState state) {
-    auto &counters = items_.counters[item_slot];
+    auto &counters = items_.counter_entries[item_slot];
     std::uint32_t position = 0;
     while (position < counters.size() && counters[position].uid < uid) ++position;
     if (position < counters.size() && counters[position].uid == uid) {

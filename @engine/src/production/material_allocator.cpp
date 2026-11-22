@@ -1,4 +1,4 @@
-// long-file: 304 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
+// long-file: 307 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
 #include "production/material_allocator.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -8,6 +8,7 @@
 #include "board-location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -59,14 +60,14 @@ bool within_reach(Reach r, std::uint8_t d) noexcept {
 
 std::uint64_t
 MaterialAllocator::count_single(const Runtime &world, Slot owner_slot, const MaterialReq &req) const {
-    const BoardLocation origin = world.item_loc(owner_slot);
-    const Slot sp_slot = world.item_space_slot(owner_slot);
+    const BoardLocation origin = world.items().location(owner_slot);
+    const Slot sp_slot = world.items().space_slot(owner_slot);
     if (sp_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
     const auto &sp = world.spaces()[sp_slot];
 
     auto eligible = [&](Slot s) noexcept {
-        return s != owner_slot && world.item_hold(s) == 0 &&
-               cfg_.matches_bound(world.item_def(s), req.selector_kind, req.selector_idx);
+        return s != owner_slot && world.items().hold(s) == 0 &&
+               cfg_.matches_bound(world.items().definition_index(s), req.selector_kind, req.selector_idx);
     };
 
     const Reach reach = req.reach;
@@ -75,7 +76,7 @@ MaterialAllocator::count_single(const Runtime &world, Slot owner_slot, const Mat
     if (reach == Reach::board || reach == Reach::away) {
         for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
             if (!eligible(s)) continue;
-            if (reach != Reach::board && !within_reach(reach, chebyshev(origin, world.item_loc(s)))) continue;
+            if (reach != Reach::board && !within_reach(reach, chebyshev(origin, world.items().location(s)))) continue;
             if (++count == req.quantity) return count;
         }
         return count;
@@ -164,13 +165,14 @@ bool MaterialAllocator::augment(std::size_t input) {
 
 std::optional<std::size_t>
 MaterialAllocator::match(const Runtime &world, Slot owner_slot, const RecipeDef &recipe) {
+    const auto &items = world.items();
     stock_.clear();
     candidates_.clear();
     requests_.assign(recipe.materials.size(), {});
     if (recipe.materials.empty()) return {};
 
-    const BoardLocation origin = world.item_loc(owner_slot);
-    const Slot sp_slot = world.item_space_slot(owner_slot);
+    const BoardLocation origin = items.location(owner_slot);
+    const Slot sp_slot = items.space_slot(owner_slot);
     if (sp_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
     const auto &sp = world.spaces()[sp_slot];
 
@@ -200,22 +202,23 @@ MaterialAllocator::match(const Runtime &world, Slot owner_slot, const RecipeDef 
             for (int x = x0; x <= x1; ++x) {
                 if ((row_bits & (std::uint64_t{1} << x)) == 0) continue;
                 const Slot s = cells[x];
-                if (s == kNoSlot || s == owner_slot || world.item_hold(s) != 0) continue;
+                if (s == kNoSlot || s == owner_slot || items.hold(s) != 0) continue;
                 const auto d = static_cast<std::uint8_t>(std::max(std::abs(x - cx), std::abs(y - cy)));
-                stock_.push_back(
-                    {s, world.item_id(s), world.item_def(s), static_cast<std::uint8_t>(x), static_cast<std::uint8_t>(y), d}
-                );
+                stock_.push_back({
+                    s, items.id(s), items.definition_index(s), static_cast<std::uint8_t>(x),
+                    static_cast<std::uint8_t>(y), d,
+                });
             }
         }
     } else if (max_radius > 0) {
         stock_.reserve(sp.item_count);
         for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
-            if (s == owner_slot || world.item_hold(s) != 0) continue;
-            const auto loc = world.item_loc(s);
+            if (s == owner_slot || items.hold(s) != 0) continue;
+            const auto loc = items.location(s);
             stock_.push_back(
                 {s,
-                 world.item_id(s),
-                 world.item_def(s),
+                 items.id(s),
+                 items.definition_index(s),
                  static_cast<std::uint8_t>(loc.x),
                  static_cast<std::uint8_t>(loc.y),
                  chebyshev(origin, loc)}

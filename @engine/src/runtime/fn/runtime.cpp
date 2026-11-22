@@ -76,7 +76,7 @@ const job::Jobs &Runtime::jobs() const noexcept {
 void Runtime::finalize_import() {
     /* Activate timers for all imported scheduled items. */
     for (Slot item_slot = items_.first(); item_slot != kNoSlot; item_slot = items_.next(item_slot)) {
-        if (items_.has_schedule[item_slot]) activate_item_timers(item_slot);
+        if (items_.schedule_present[item_slot]) activate_item_timers(item_slot);
     }
 }
 

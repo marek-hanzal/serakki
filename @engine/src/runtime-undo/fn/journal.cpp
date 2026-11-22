@@ -331,16 +331,16 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
     }
     case undo::Operation::item_counter_set: {
         if constexpr (kRollback) {
-            items_.counters[entry.slot][entry.aux16].state = entry.p.counter_rev.state;
+            items_.counter_entries[entry.slot][entry.aux16].state = entry.p.counter_rev.state;
             if (entry.flags & 1U) items_.revisions[entry.slot] = entry.p.counter_rev.rev;
         } else {
-            std::swap(items_.counters[entry.slot][entry.aux16].state, entry.p.counter_rev.state);
+            std::swap(items_.counter_entries[entry.slot][entry.aux16].state, entry.p.counter_rev.state);
             if (entry.flags & 1U) std::swap(items_.revisions[entry.slot], entry.p.counter_rev.rev);
         }
         return;
     }
     case undo::Operation::item_counter_add: {
-        auto &counters = items_.counters[entry.slot];
+        auto &counters = items_.counter_entries[entry.slot];
         auto &snapshot = journal_.counter_adds[entry.p.snap.idx];
         if (!snapshot.present) {
             const auto counter = counters[entry.aux16];

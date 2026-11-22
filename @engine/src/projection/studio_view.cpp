@@ -81,8 +81,8 @@ void ProjectionService::write_instances(Skb3Writer &w, const Runtime &world, con
             const Slot s = items.find(id);
             if (s == kNoSlot) {
                 missing.push_back(id);
-            } else if (!f.space || world.item_loc(s).space == *f.space) {
-                found.push_back({world.item_order_key(s), s});
+            } else if (!f.space || items.location(s).space == *f.space) {
+                found.push_back({items.order_key(s), s});
             }
         }
         std::ranges::sort(found, {}, &Ordered::order);
@@ -97,14 +97,14 @@ void ProjectionService::write_instances(Skb3Writer &w, const Runtime &world, con
 
     w.varint(matched.size());
     for (Slot s : matched) {
-        w.varint(world.item_id(s));
-        w.varint(world.item_rev(s));
+        w.varint(items.id(s));
+        w.varint(items.revision(s));
         w.varint(world.item_uid(s));
-        w.write_loc(world.item_loc(s));
-        const bool has_sc = world.item_has_schedule(s);
+        w.write_loc(items.location(s));
+        const bool has_sc = items.has_schedule(s);
         w.bool_val(has_sc);
         if (has_sc) {
-            const auto &def = cfg_.item(world.item_def(s));
+            const auto &def = cfg_.item(items.definition_index(s));
             w.varint(def.interval_receipts.size());
             for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
                 const auto &iv = def.intervals[def.interval_receipts[rslot]];
@@ -122,12 +122,12 @@ void ProjectionService::write_production_status(Skb3Writer &w, Runtime &world, I
     if (owner == kNoSlot) {
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Production owner is missing.");
     }
-    const auto &item = cfg_.item(world.item_def(owner));
-    const Slot active = world.item_job_slot(owner);
+    const auto &item = cfg_.item(world.items().definition_index(owner));
+    const Slot active = world.items().job_slot(owner);
 
     w.varint(owner_id);
     w.varint(item.uid);
-    w.write_loc(world.item_loc(owner));
+    w.write_loc(world.items().location(owner));
     w.varint(active != kNoSlot ? 1U : 0U);
     if (active != kNoSlot) {
         const auto &jb = world.jobs()[active];
@@ -155,7 +155,7 @@ void ProjectionService::write_production_status(Skb3Writer &w, Runtime &world, I
             std::ranges::count(inputs, false, &MaterialAllocator::Availability::ready)
         );
         const std::size_t rule_cnt = (avail.active ? 0U : 1U) + (run.active ? 0U : 1U);
-        const bool enabled = world.item_hold(owner) == 0 && avail.active && run.active;
+        const bool enabled = world.items().hold(owner) == 0 && avail.active && run.active;
         const bool allowed = enabled && missing == 0 && active == kNoSlot;
 
         w.varint(line.uid);
@@ -216,8 +216,8 @@ void ProjectionService::write_board_text(Skb3Writer &w, const Runtime &world, Id
     }
     w.varint(sp.item_count);
     for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
-        const auto loc = world.item_loc(s);
-        w.varint(world.item_id(s));
+        const auto loc = world.items().location(s);
+        w.varint(world.items().id(s));
         w.varint(world.item_uid(s));
         w.varint(loc.x);
         w.varint(loc.y);
@@ -239,7 +239,7 @@ void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, 
         for (Slot sp = spaces.first(); sp != kNoSlot; sp = spaces.next(sp)) {
             if (roots.contains(spaces[sp].owner_id)) {
                 for (Slot it = world.first_space_item(sp); it != kNoSlot; it = world.next_space_item(it)) {
-                    added = roots.insert(world.item_id(it)).second || added;
+                    added = roots.insert(items.id(it)).second || added;
                 }
             }
         }
@@ -248,14 +248,14 @@ void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, 
     write_live_item(w, world, sel, true);
     w.varint(roots.size() - 1);
     for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
-        if (world.item_id(item_slot) != selected_item && roots.contains(world.item_id(item_slot))) {
+        if (items.id(item_slot) != selected_item && roots.contains(items.id(item_slot))) {
             write_live_item(w, world, item_slot, true);
         }
     }
     const auto &jobs = world.jobs();
     std::vector<Slot> matched_jobs;
     for (Slot jb = jobs.first(); jb != kNoSlot; jb = jobs.next(jb)) {
-        if (roots.contains(world.item_id(jobs[jb].owner_slot))) matched_jobs.push_back(jb);
+        if (roots.contains(items.id(jobs[jb].owner_slot))) matched_jobs.push_back(jb);
     }
     w.varint(matched_jobs.size());
     for (Slot jb : matched_jobs) write_job(w, world, jb);

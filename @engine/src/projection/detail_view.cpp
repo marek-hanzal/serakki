@@ -81,10 +81,10 @@ ProjectionService::LineViewState ProjectionService::build_detail_line(
 
     const bool enabled = (owner_slot != kNoSlot) && (paid || avail.active) && run.active;
     const bool controllable =
-        (owner_slot != kNoSlot) && world.item_hold(owner_slot) == 0 && vis.active && enabled;
+        (owner_slot != kNoSlot) && world.items().hold(owner_slot) == 0 && vis.active && enabled;
     const bool mat_ready =
         readiness && std::ranges::all_of(*readiness, &MaterialAllocator::Availability::ready);
-    const bool play_ready = (owner_slot != kNoSlot) && world.item_hold(owner_slot) == 0 &&
+    const bool play_ready = (owner_slot != kNoSlot) && world.items().hold(owner_slot) == 0 &&
                             vis.active && avail.active && run.active && mat_ready && !active_job_slot;
     const bool can_cancel = controllable && item.ui == ItemUi::production && paid;
     const auto &blocking = (!paid && !avail.active) ? avail : run;
@@ -158,7 +158,7 @@ void ProjectionService::write_detail(
     }
 
     const serakki::item::state::ItemState *ret = subject.removed ? &*subject.removed : nullptr;
-    const Identity id = live != kNoSlot ? world.item_id(live) : ret->id;
+    const Identity id = live != kNoSlot ? world.items().id(live) : ret->id;
     const serakki::uid::Uid def_uid = live != kNoSlot ? world.item_uid(live) : ret->def_uid;
     const DefIdx def_idx = cfg_.find_item(def_uid);
     if (def_idx == kNoDef) {
@@ -170,7 +170,7 @@ void ProjectionService::write_detail(
 
     std::optional<Slot> active_job;
     if (live != kNoSlot) {
-        if (const Slot js = world.item_job_slot(live); js != kNoSlot) active_job = js;
+        if (const Slot js = world.items().job_slot(live); js != kNoSlot) active_job = js;
     }
 
     std::vector<LineViewState> states;
@@ -196,14 +196,14 @@ void ProjectionService::write_detail(
     w.varint(id);
     w.varint(def_uid);
     if (live != kNoSlot)
-        w.write_loc(world.item_loc(live));
+        w.write_loc(world.items().location(live));
     else
         w.varint(subject.removed_at);
 
     w.varint(live != kNoSlot ? material_for(world, live) : item.artwork.material_uid);
 
     if (live != kNoSlot) {
-        const auto cs = world.item_counters(live);
+        const auto cs = world.items().counters(live);
         w.varint(cs.size());
         for (const auto &c : cs) {
             w.varint(c.uid);
@@ -272,12 +272,12 @@ void ProjectionService::write_interaction(
     w.bool_val(simple_mode);
     std::vector<Identity> candidates;
     if (simple_mode) {
-        const DefIdx src_def = world.item_def(src);
+        const DefIdx src_def = world.items().definition_index(src);
         if (const Slot sp_slot = world.spaces().find(inter.source.location.space); sp_slot != kNoSlot) {
             for (Slot s = world.first_space_item(sp_slot); s != kNoSlot; s = world.next_space_item(s)) {
-                if (s != src && world.item_hold(s) == 0 &&
-                    move_.select_contact(src_def, world.item_def(s))) {
-                    candidates.push_back(world.item_id(s));
+                if (s != src && world.items().hold(s) == 0 &&
+                    move_.select_contact(src_def, world.items().definition_index(s))) {
+                    candidates.push_back(world.items().id(s));
                 }
             }
         }

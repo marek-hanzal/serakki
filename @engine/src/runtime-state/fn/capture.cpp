@@ -52,7 +52,7 @@ State capture(const Runtime &runtime) {
         const auto &job = jobs[job_slot];
         const Uid recipe_uid = config.recipe(job.recipe_idx).uid;
         state.jobs.push_back(
-            {job.id, runtime.item_id(job.owner_slot), recipe_uid, job.duration_ms, runtime.job_remaining_ms(job_slot)}
+            {job.id, items.id(job.owner_slot), recipe_uid, job.duration_ms, runtime.job_remaining_ms(job_slot)}
         );
     }
     if (runtime.has_atmosphere_map()) {

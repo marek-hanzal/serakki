@@ -59,6 +59,58 @@ bool item::Items::live(serakki::item::handle::ItemHandle handle) const noexcept 
     return handle.slot < ids.size() && ids[handle.slot] != 0 && generations[handle.slot] == handle.generation;
 }
 
+serakki::identity::Identity item::Items::id(Slot item_slot) const noexcept {
+    return ids[item_slot];
+}
+
+serakki::identity::Identity item::Items::revision(Slot item_slot) const noexcept {
+    return revisions[item_slot];
+}
+
+DefIdx item::Items::definition_index(Slot item_slot) const noexcept {
+    return definitions[item_slot];
+}
+
+serakki::board::location::Location item::Items::location(Slot item_slot) const noexcept {
+    return locations[item_slot];
+}
+
+Slot item::Items::space_slot(Slot item_slot) const noexcept {
+    return space_slots[item_slot];
+}
+
+serakki::identity::Identity item::Items::hold(Slot item_slot) const noexcept {
+    return holds[item_slot];
+}
+
+Slot item::Items::job_slot(Slot item_slot) const noexcept {
+    return job_slots[item_slot];
+}
+
+item::OrderKey item::Items::order_key(Slot item_slot) const noexcept {
+    return order_keys[item_slot];
+}
+
+serakki::item::runtime::CounterMask item::Items::counter_mask(Slot item_slot) const noexcept {
+    return counter_masks[item_slot];
+}
+
+bool item::Items::has_counters_field(Slot item_slot) const noexcept {
+    return has_counters[item_slot];
+}
+
+std::span<const serakki::counter::runtime::CounterRuntime> item::Items::counters(Slot item_slot) const noexcept {
+    return counter_entries[item_slot];
+}
+
+bool item::Items::has_schedule(Slot item_slot) const noexcept {
+    return schedule_present[item_slot];
+}
+
+serakki::slot::SlotCount item::Items::slot_count() const noexcept {
+    return ids.size();
+}
+
 serakki::slot::Slot Runtime::first_space_item(serakki::slot::Slot space_slot) const noexcept {
     return spaces_.rows[space_slot].item_head;
 }
@@ -67,60 +119,8 @@ serakki::slot::Slot Runtime::next_space_item(serakki::slot::Slot item_slot) cons
     return items_.next_in_space[item_slot];
 }
 
-serakki::identity::Identity Runtime::item_id(serakki::slot::Slot item_slot) const noexcept {
-    return items_.ids[item_slot];
-}
-
-serakki::identity::Identity Runtime::item_rev(serakki::slot::Slot item_slot) const noexcept {
-    return items_.revisions[item_slot];
-}
-
-DefIdx Runtime::item_def(serakki::slot::Slot item_slot) const noexcept {
-    return items_.definitions[item_slot];
-}
-
 serakki::uid::Uid Runtime::item_uid(serakki::slot::Slot item_slot) const noexcept {
     return config_.item(items_.definitions[item_slot]).uid;
-}
-
-serakki::board::location::Location Runtime::item_loc(serakki::slot::Slot item_slot) const noexcept {
-    return items_.locations[item_slot];
-}
-
-serakki::slot::Slot Runtime::item_space_slot(serakki::slot::Slot item_slot) const noexcept {
-    return items_.space_slots[item_slot];
-}
-
-serakki::identity::Identity Runtime::item_hold(serakki::slot::Slot item_slot) const noexcept {
-    return items_.holds[item_slot];
-}
-
-serakki::slot::Slot Runtime::item_job_slot(serakki::slot::Slot item_slot) const noexcept {
-    return items_.job_slots[item_slot];
-}
-
-item::OrderKey Runtime::item_order_key(serakki::slot::Slot item_slot) const noexcept {
-    return items_.order_keys[item_slot];
-}
-
-serakki::item::runtime::CounterMask Runtime::item_counter_mask(serakki::slot::Slot item_slot) const noexcept {
-    return items_.counter_masks[item_slot];
-}
-
-bool Runtime::item_has_counters_field(serakki::slot::Slot item_slot) const noexcept {
-    return items_.has_counters[item_slot];
-}
-
-std::span<const serakki::counter::runtime::CounterRuntime> Runtime::item_counters(serakki::slot::Slot item_slot) const noexcept {
-    return items_.counters[item_slot];
-}
-
-bool Runtime::item_has_schedule(serakki::slot::Slot item_slot) const noexcept {
-    return items_.has_schedule[item_slot];
-}
-
-serakki::slot::SlotCount Runtime::item_slot_count() const noexcept {
-    return items_.ids.size();
 }
 
 serakki::item::state::ItemState Runtime::read_item_state(Slot item_slot, bool include_hold) const {
@@ -131,11 +131,12 @@ serakki::item::state::ItemState Runtime::read_item_state(Slot item_slot, bool in
     state.def_uid = config_.item(items_.definitions[item_slot]).uid;
     state.location = items_.locations[item_slot];
     if (items_.has_counters[item_slot]) {
+        const auto &counters = items_.counter_entries[item_slot];
         state.counters.emplace();
-        state.counters->reserve(items_.counters[item_slot].size());
-        for (const auto &counter : items_.counters[item_slot]) state.counters->push_back({counter.uid, counter.state});
+        state.counters->reserve(counters.size());
+        for (const auto &counter : counters) state.counters->push_back({counter.uid, counter.state});
     }
-    if (items_.has_schedule[item_slot]) {
+    if (items_.schedule_present[item_slot]) {
         const auto &definition = config_.item(items_.definitions[item_slot]);
         state.schedule.emplace();
         state.schedule->reserve(definition.interval_receipts.size());

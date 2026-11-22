@@ -11,6 +11,7 @@
 #include "location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <algorithm>
 #include <array>
@@ -116,9 +117,9 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
     };
 
     const bool ignore_here =
-        ignored_self_slot != kNoSlot && world.item_space_slot(ignored_self_slot) == space_slot;
+        ignored_self_slot != kNoSlot && world.items().space_slot(ignored_self_slot) == space_slot;
     const auto ig_loc =
-        ignore_here ? world.item_loc(ignored_self_slot) : serakki::board::location::Location{};
+        ignore_here ? world.items().location(ignored_self_slot) : serakki::board::location::Location{};
     const std::uint64_t est_free =
         sp.empty_count + (ignore_here && sdef.contains(ig_loc.x, ig_loc.y) ? 1ULL : 0ULL);
     if (quantity > est_free) return std::unexpected(full_err());

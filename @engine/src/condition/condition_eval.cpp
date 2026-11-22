@@ -169,8 +169,8 @@ ConditionResult ConditionEvaluator::execute(
     serakki::runtime::undo::Mark self_mark = frame.self_mark;
 
     if (self_slot != kNoSlot) {
-        const serakki::identity::Identity id = same_snap ? w.item_id(self_slot)
-                                      : with_mark(self_mark, [&] { return w.item_id(self_slot); });
+        const serakki::identity::Identity id = same_snap ? w.items().id(self_slot)
+                                      : with_mark(self_mark, [&] { return w.items().id(self_slot); });
         if (id == 0 || id != frame.subject_id) reject_cond(uid, frame.author.uid, "invalid-subject");
     }
     if (!frame.author.found()) {
@@ -195,8 +195,8 @@ ConditionResult ConditionEvaluator::execute(
         if (!origin_sp_resolved) {
             origin_sp_resolved = true;
             if (frame.origin) {
-                if (self_slot != kNoSlot && w.item_loc(self_slot).space == frame.origin->space) {
-                    cached_origin_sp = w.item_space_slot(self_slot);
+                if (self_slot != kNoSlot && w.items().location(self_slot).space == frame.origin->space) {
+                    cached_origin_sp = w.items().space_slot(self_slot);
                 } else {
                     cached_origin_sp = spaces.find(frame.origin->space);
                 }
@@ -248,7 +248,7 @@ ConditionResult ConditionEvaluator::execute(
     if (prog->prereqs.count > 0) {
         auto check_prereqs = [&]() -> std::uint32_t {
             if (!explain && prog->prereq_all_under64) {
-                if ((w.item_counter_mask(self_slot) & prog->prereq_mask64) == prog->prereq_mask64)
+                if ((w.items().counter_mask(self_slot) & prog->prereq_mask64) == prog->prereq_mask64)
                     return kNoDef;
             }
             std::uint32_t missing_instr = kNoDef;

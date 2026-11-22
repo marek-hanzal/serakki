@@ -1,4 +1,4 @@
-// long-file: 454 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 455 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -198,6 +198,7 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
 }
 
 void Session::project_records(Identity original_current) {
+    const auto &items = runtime_.items();
     published_.clear();
     const std::size_t count = records_.size();
 
@@ -216,7 +217,7 @@ void Session::project_records(Identity original_current) {
     }
 
     auto before_member = [&](Identity id) noexcept { return id != 0 && id <= cmd_base_cursor_; };
-    auto final_member = [&](Identity id) noexcept { return runtime_.items().find(id) != kNoSlot; };
+    auto final_member = [&](Identity id) noexcept { return items.find(id) != kNoSlot; };
     auto retained_start = [&](Identity id) noexcept {
         if (runtime_.jobs().find(id) != kNoSlot) return true;
         if (id <= cmd_base_cursor_) return false;
@@ -241,8 +242,8 @@ void Session::project_records(Identity original_current) {
                     return before_member(v.item) && v.visible && !final_member(v.item) &&
                            (!v.successor || !final_member(v.successor));
                 } else if constexpr (std::is_same_v<T, PlaceRecord> || std::is_same_v<T, SpawnRecord>) {
-                    const Slot s = runtime_.items().find(v.item);
-                    return s != kNoSlot && runtime_.item_uid(s) == v.item_uid && runtime_.item_loc(s) == v.location;
+                    const Slot s = items.find(v.item);
+                    return s != kNoSlot && runtime_.item_uid(s) == v.item_uid && items.location(s) == v.location;
                 } else if constexpr (std::is_same_v<T, JobRecord>) {
                     return v.kind != JobRecord::Kind::started || retained_start(v.job);
                 } else if constexpr (std::is_same_v<T, NavigationRecord>) {
@@ -306,7 +307,7 @@ void Session::execute_command(std::string_view bytes) {
         if (pres_.check_invalidation(runtime_) != InteractionInvalidation::none) {
             if (const auto &lease = pres_.interaction(); lease && lease->hold) {
                 if (const Slot s = runtime_.items().find(lease->source.id);
-                    s != kNoSlot && runtime_.item_hold(s) == lease->hold) {
+                    s != kNoSlot && runtime_.items().hold(s) == lease->hold) {
                     runtime_.release_hold(s);
                 }
             }
@@ -376,7 +377,7 @@ void Session::cleanup_interaction(std::uint64_t id) {
             return sp_slot != kNoSlot ? cfg_->space(runtime_.spaces()[sp_slot].active_def).uid : 0;
         }();
         const Slot s = runtime_.items().find(lease->source.id);
-        if (s != kNoSlot && runtime_.item_hold(s) == lease->hold) {
+        if (s != kNoSlot && runtime_.items().hold(s) == lease->hold) {
             runtime_.release_hold(s);
             runtime_.settle_history(prev);
             if (seq_ == kMaxSafeInt)

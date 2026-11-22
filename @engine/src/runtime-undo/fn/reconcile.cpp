@@ -49,7 +49,7 @@ void Runtime::flush_deferred_wheels() {
     if (!intervals_.dirty_slots.empty()) {
         for (Slot s : intervals_.dirty_slots) {
             items_.timer_dirty[s] = 0;
-            if (items_.ids[s] == 0 || !items_.has_schedule[s]) continue;
+            if (items_.ids[s] == 0 || !items_.schedule_present[s]) continue;
             const auto &dls = items_.deadlines[s];
             if (dls.empty()) continue;
             serakki::time::Milliseconds earliest = dls[0];

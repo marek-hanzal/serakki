@@ -1,4 +1,4 @@
-// long-file: 514 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
+// long-file: 515 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
 #include "movement/movement.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -66,7 +66,8 @@ InteractedActor build_actor_result(
 ) {
     InteractedActor res{id, prev_rev, prev_loc, {}};
     if (const Slot live = after.items().find(id); live != kNoSlot) {
-        res.current = CurrentActor{id, after.item_uid(live), after.item_rev(live), after.item_loc(live)};
+        const auto &items = after.items();
+        res.current = CurrentActor{id, after.item_uid(live), items.revision(live), items.location(live)};
     }
     return res;
 }
@@ -83,19 +84,19 @@ OutcomeStatus MovementService::run_interaction(
     RandomService &random,
     OutcomeExecutor &executor
 ) {
-    const Identity src_id = world.item_id(source_slot);
-    const Identity tgt_id = world.item_id(target_slot);
-    if (world.item_hold(source_slot) != 0) return held_status(src_id);
-    if (world.item_hold(target_slot) != 0) return held_status(tgt_id);
+    const Identity src_id = world.items().id(source_slot);
+    const Identity tgt_id = world.items().id(target_slot);
+    if (world.items().hold(source_slot) != 0) return held_status(src_id);
+    if (world.items().hold(target_slot) != 0) return held_status(tgt_id);
 
     const serakki::runtime::undo::Mark ctx_mark = world.undo_mark();
     const Slot rule_owner = (contact.header.on == ContactOn::apply) ? source_slot : target_slot;
-    const DefIdx owner_def = world.item_def(rule_owner);
-    const Identity owner_id = world.item_id(rule_owner);
-    const DefIdx src_def = world.item_def(source_slot);
-    const DefIdx tgt_def = world.item_def(target_slot);
-    const BoardLocation src_loc = world.item_loc(source_slot);
-    const BoardLocation tgt_loc = world.item_loc(target_slot);
+    const DefIdx owner_def = world.items().definition_index(rule_owner);
+    const Identity owner_id = world.items().id(rule_owner);
+    const DefIdx src_def = world.items().definition_index(source_slot);
+    const DefIdx tgt_def = world.items().definition_index(target_slot);
+    const BoardLocation src_loc = world.items().location(source_slot);
+    const BoardLocation tgt_loc = world.items().location(target_slot);
 
     std::array<SelectedPlan, 2> plans;
     std::array<Identity, 2> subj_ids{};
@@ -153,7 +154,7 @@ OutcomeStatus MovementService::run_interaction(
         }
         for (std::size_t i = 0; i < count; ++i) {
             const Slot live = world.items().find(subj_ids[i]);
-            if (live == kNoSlot || world.item_def(live) != subj_defs[i]) {
+            if (live == kNoSlot || world.items().definition_index(live) != subj_defs[i]) {
                 records.truncate(rmark);
                 return std::unexpected(OutcomeRefusal{
                     InteractionRefusal{contact.header.uid, is_receiver[i], subj_ids[i], {}},
@@ -183,18 +184,18 @@ OutcomeStatus MovementService::execute_move(
     OutcomeExecutor &executor
 ) {
     const Slot src = world.items().find(mv.owner_id);
-    if (src == kNoSlot || world.item_def(src) != mv.owner_def.idx) return {};
-    if (world.item_hold(src) != 0) return held_status(mv.owner_id);
+    if (src == kNoSlot || world.items().definition_index(src) != mv.owner_def.idx) return {};
+    if (world.items().hold(src) != 0) return held_status(mv.owner_id);
     if (remaining_moves == 0) return {};
     --remaining_moves;
 
-    const BoardLocation prev = world.item_loc(src);
+    const BoardLocation prev = world.items().location(src);
     const auto step = route_step(world, src, mv.target, random);
     if (!step) return std::unexpected(OutcomeRefusal{MoveRefusal{MoveBlockReason::no_route}, "no-route"});
 
     const BoardLocation dst{step->cell, prev.space};
     if (step->contact_slot == kNoSlot) {
-        const Slot sp_slot = world.item_space_slot(src);
+        const Slot sp_slot = world.items().space_slot(src);
         world.relocate_item(src, sp_slot, dst.x, dst.y, true);
         records.append(MoveRecord{mv.owner_id, mv.owner_def.uid, prev, dst});
         records.append(PlaceRecord{mv.owner_id, mv.owner_def.uid, prev, dst, mv.owner_id});
@@ -202,10 +203,10 @@ OutcomeStatus MovementService::execute_move(
     }
 
     const Slot tgt = step->contact_slot;
-    const Identity tgt_id = world.item_id(tgt);
+    const Identity tgt_id = world.items().id(tgt);
     const Uid tgt_uid = world.item_uid(tgt);
-    const BoardLocation tgt_loc = world.item_loc(tgt);
-    const auto contact = select_contact(world.item_def(src), world.item_def(tgt));
+    const BoardLocation tgt_loc = world.items().location(tgt);
+    const auto contact = select_contact(world.items().definition_index(src), world.items().definition_index(tgt));
     if (!contact) {
         return std::unexpected(
             OutcomeRefusal{MoveRefusal{MoveBlockReason::no_interaction}, "no-interaction"}
@@ -260,31 +261,31 @@ ReceiveResult MovementService::execute_receive(
     };
     const Slot src = require_part(cmd.source);
     const Slot tgt = require_part(cmd.target);
-    if (world.item_rev(src) != cmd.source_rev) {
+    if (world.items().revision(src) != cmd.source_rev) {
         throw Failure(
             WireErrorCode::revision_conflict,
             {{FailureField::entity_id, cmd.source}},
             "Interaction participant revision is stale."
         );
     }
-    if (world.item_rev(tgt) != cmd.target_rev) {
+    if (world.items().revision(tgt) != cmd.target_rev) {
         throw Failure(
             WireErrorCode::revision_conflict,
             {{FailureField::entity_id, cmd.target}},
             "Interaction participant revision is stale."
         );
     }
-    if (world.item_hold(src) != 0) throw outcome_refusal_to_failure(held_status(cmd.source).error());
-    if (world.item_hold(tgt) != 0) throw outcome_refusal_to_failure(held_status(cmd.target).error());
+    if (world.items().hold(src) != 0) throw outcome_refusal_to_failure(held_status(cmd.source).error());
+    if (world.items().hold(tgt) != 0) throw outcome_refusal_to_failure(held_status(cmd.target).error());
 
-    const auto contact = select_contact(world.item_def(src), world.item_def(tgt));
+    const auto contact = select_contact(world.items().definition_index(src), world.items().definition_index(tgt));
     if (!contact)
         throw Failure(WireErrorCode::interaction_rule_not_found, "No interaction rule matches.");
 
     ReceiveResult res{};
     res.source_before = records.store_capture(world.read_item_state(src, true));
     res.target_before = records.store_capture(world.read_item_state(tgt, true));
-    const BoardLocation src_loc = world.item_loc(src);
+    const BoardLocation src_loc = world.items().location(src);
     const Uid src_uid = world.item_uid(src);
     const Uid tgt_uid = world.item_uid(tgt);
 
@@ -320,7 +321,7 @@ MovementService::DropPlan MovementService::classify_drop(const Runtime &world, c
     };
 
     const Slot src = world.items().find(cmd.source.id);
-    if (cmd.hold && (src == kNoSlot || world.item_hold(src) != cmd.hold))
+    if (cmd.hold && (src == kNoSlot || world.items().hold(src) != cmd.hold))
         return rej(skb3::DropRejectedReason::stale_source);
 
     const bool same_loc = (cmd.source.location == cmd.target);
@@ -329,17 +330,17 @@ MovementService::DropPlan MovementService::classify_drop(const Runtime &world, c
     }
     if (src == kNoSlot) return rej(skb3::DropRejectedReason::stale_source);
     if constexpr (exact) {
-        if (world.item_rev(src) != cmd.source.rev) return rej(skb3::DropRejectedReason::stale_source);
+        if (world.items().revision(src) != cmd.source.rev) return rej(skb3::DropRejectedReason::stale_source);
     } else {
         if (world.item_uid(src) != cmd.source.def_uid) return rej(skb3::DropRejectedReason::stale_source);
     }
-    if (world.item_hold(src) != 0 && world.item_hold(src) != cmd.hold)
+    if (world.items().hold(src) != 0 && world.items().hold(src) != cmd.hold)
         return rej(skb3::DropRejectedReason::blocked);
-    if (world.item_loc(src) != cmd.source.location) return rej(skb3::DropRejectedReason::stale_source);
+    if (world.items().location(src) != cmd.source.location) return rej(skb3::DropRejectedReason::stale_source);
     if (same_loc) return {skb3::DropKind::ignored, {}, src, kNoSlot, {}};
 
     if (!cmd.occupant) {
-        if (world.item_loc(src).space != cmd.target.space)
+        if (world.items().location(src).space != cmd.target.space)
             return rej(skb3::DropRejectedReason::invalid_target);
         const Slot sp_slot = world.spaces().find(cmd.target.space);
         if (sp_slot == kNoSlot) {
@@ -350,7 +351,7 @@ MovementService::DropPlan MovementService::classify_drop(const Runtime &world, c
             );
         }
         const Slot occ = world.occupant_at(sp_slot, cmd.target.x, cmd.target.y);
-        if (occ != kNoSlot && world.item_id(occ) != cmd.source.id)
+        if (occ != kNoSlot && world.items().id(occ) != cmd.source.id)
             return rej(skb3::DropRejectedReason::occupied);
         if (!cfg_.space(world.spaces()[sp_slot].active_def).contains(cmd.target.x, cmd.target.y))
             return rej(skb3::DropRejectedReason::invalid_target);
@@ -360,15 +361,15 @@ MovementService::DropPlan MovementService::classify_drop(const Runtime &world, c
     const Slot tgt = world.items().find(cmd.occupant->id);
     if (tgt == kNoSlot) return rej(skb3::DropRejectedReason::stale_target);
     if constexpr (exact) {
-        if (world.item_rev(tgt) != cmd.occupant->rev) return rej(skb3::DropRejectedReason::stale_target);
+        if (world.items().revision(tgt) != cmd.occupant->rev) return rej(skb3::DropRejectedReason::stale_target);
     } else {
         if (world.item_uid(tgt) != cmd.occupant->def_uid) return rej(skb3::DropRejectedReason::stale_target);
     }
-    if (world.item_hold(tgt) != 0) return rej(skb3::DropRejectedReason::blocked);
-    if (world.item_loc(tgt) != cmd.target) return rej(skb3::DropRejectedReason::stale_target);
-    if (world.item_loc(src).space != cmd.target.space)
+    if (world.items().hold(tgt) != 0) return rej(skb3::DropRejectedReason::blocked);
+    if (world.items().location(tgt) != cmd.target) return rej(skb3::DropRejectedReason::stale_target);
+    if (world.items().location(src).space != cmd.target.space)
         return rej(skb3::DropRejectedReason::invalid_target);
-    const auto contact = select_contact(world.item_def(src), world.item_def(tgt));
+    const auto contact = select_contact(world.items().definition_index(src), world.items().definition_index(tgt));
     return {
         contact ? skb3::DropKind::interaction : skb3::DropKind::swap,
         {},
@@ -393,7 +394,7 @@ DropResult MovementService::run_drop(
     // Release matching hold first if caller supplied one.
     if (cmd.hold) {
         const Slot src = world.items().find(cmd.source.id);
-        if (src == kNoSlot || world.item_hold(src) != cmd.hold) {
+        if (src == kNoSlot || world.items().hold(src) != cmd.hold) {
             return DropRejected{
                 skb3::DropRejectedReason::stale_source,
                 cmd.source.id,
@@ -416,36 +417,36 @@ DropResult MovementService::run_drop(
         return DropRejected{plan.reason, cmd.source.id, cmd.occupant ? cmd.occupant->id : 0};
     case skb3::DropKind::move: {
         const Slot src = plan.source_slot;
-        const BoardLocation prev = world.item_loc(src);
+        const BoardLocation prev = world.items().location(src);
         const Uid uid = world.item_uid(src);
         const Slot dst_sp = world.spaces().find(cmd.target.space);
         world.relocate_item(src, dst_sp, cmd.target.x, cmd.target.y, true);
         records.append(PlaceRecord{cmd.source.id, uid, prev, cmd.target, cmd.source.id});
-        return DropMoved{{cmd.source.id, world.item_rev(src), prev, cmd.target}};
+        return DropMoved{{cmd.source.id, world.items().revision(src), prev, cmd.target}};
     }
     case skb3::DropKind::swap: {
         const Slot src = plan.source_slot;
         const Slot tgt = plan.target_slot;
-        const BoardLocation src_prev = world.item_loc(src);
-        const BoardLocation tgt_prev = world.item_loc(tgt);
+        const BoardLocation src_prev = world.items().location(src);
+        const BoardLocation tgt_prev = world.items().location(tgt);
         const Uid src_uid = world.item_uid(src);
         const Uid tgt_uid = world.item_uid(tgt);
-        const Identity tgt_id = world.item_id(tgt);
+        const Identity tgt_id = world.items().id(tgt);
         world.swap_items(src, tgt);
         records.append(SwapRecord{cmd.source.id, src_uid, tgt_id, tgt_uid, src_prev, tgt_prev});
         return DropSwapped{
-            {cmd.source.id, world.item_rev(src), src_prev, tgt_prev},
-            {tgt_id, world.item_rev(tgt), tgt_prev, src_prev},
+            {cmd.source.id, world.items().revision(src), src_prev, tgt_prev},
+            {tgt_id, world.items().revision(tgt), tgt_prev, src_prev},
         };
     }
     case skb3::DropKind::interaction: {
         const Slot src = plan.source_slot;
         const Slot tgt = plan.target_slot;
-        const Identity tgt_id = world.item_id(tgt);
-        const Identity src_prev_rev = world.item_rev(src);
-        const Identity tgt_prev_rev = world.item_rev(tgt);
-        const BoardLocation src_prev_loc = world.item_loc(src);
-        const BoardLocation tgt_prev_loc = world.item_loc(tgt);
+        const Identity tgt_id = world.items().id(tgt);
+        const Identity src_prev_rev = world.items().revision(src);
+        const Identity tgt_prev_rev = world.items().revision(tgt);
+        const BoardLocation src_prev_loc = world.items().location(src);
+        const BoardLocation tgt_prev_loc = world.items().location(tgt);
         const Uid src_uid = world.item_uid(src);
         const Uid tgt_uid = world.item_uid(tgt);
 

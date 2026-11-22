@@ -52,15 +52,16 @@ using serakki::random::RandomService;
 void Simulation::complete_job(
     Runtime &world, serakki::record::Records &records, RandomService &random, JobHandle handle
 ) {
+    const auto &items = world.items();
     const Slot job_slot = handle.slot;
     const auto &job = world.jobs()[job_slot];
     if (!job.alive || job.id != handle.id) return;
     const Slot owner = job.owner_slot;
-    if (world.item_hold(owner) != 0) return;
-    const Identity owner_id = world.item_id(owner);
-    const DefIdx def_idx = world.item_def(owner);
+    if (items.hold(owner) != 0) return;
+    const Identity owner_id = items.id(owner);
+    const DefIdx def_idx = items.definition_index(owner);
 
-    const serakki::board::location::Location orig = world.item_loc(owner);
+    const serakki::board::location::Location orig = items.location(owner);
     const Uid def_uid = cfg_.item(def_idx).uid;
     const auto &recipe = cfg_.recipe(job.recipe_idx);
     const std::uint32_t out_prog = recipe.outcome;
@@ -114,10 +115,11 @@ void Simulation::pulse_interval(
     Slot owner_slot,
     std::uint32_t iv_idx
 ) {
-    const DefIdx def_idx = world.item_def(owner_slot);
+    const auto &items = world.items();
+    const DefIdx def_idx = items.definition_index(owner_slot);
     const auto &iv = cfg_.item(def_idx).intervals[iv_idx];
-    const serakki::board::location::Location orig = world.item_loc(owner_slot);
-    const Identity owner_id = world.item_id(owner_slot);
+    const serakki::board::location::Location orig = items.location(owner_slot);
+    const Identity owner_id = items.id(owner_slot);
     const Uid def_uid = cfg_.item(def_idx).uid;
     const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
     EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner_slot, owner_id, orig, {def_uid, def_idx}};
@@ -140,9 +142,9 @@ void Simulation::advance(Runtime &world, serakki::record::Records &records, Rand
             const auto &jr = jobs[js];
             if (jr.id > cutoff) continue;
             const Slot owner = jr.owner_slot;
-            const DefIdx def_idx = world.item_def(owner);
+            const DefIdx def_idx = items.definition_index(owner);
             EvalFrame ef{
-                world, barrier_mark, barrier_mark, barrier_mark, owner, world.item_id(owner), world.item_loc(owner),
+                world, barrier_mark, barrier_mark, barrier_mark, owner, items.id(owner), items.location(owner),
                 {cfg_.item(def_idx).uid, def_idx},
             };
             if (cond_.evaluate_bound(cfg_.recipe(jr.recipe_idx).run_while_idx, ef, false).active) {
@@ -171,7 +173,7 @@ void Simulation::advance(Runtime &world, serakki::record::Records &records, Rand
         for (ItemHandle owner : due_timer_owners_) {
             if (!items.live(owner)) continue;
             world.credit_timer_owner(owner.slot, due_intervals_);
-            if (world.item_hold(owner.slot) != 0) continue;
+            if (items.hold(owner.slot) != 0) continue;
             for (std::uint32_t iv_idx : due_intervals_) {
                 if (!items.live(owner)) break;
                 pulse_interval(world, records, random, owner.slot, iv_idx);

@@ -1,4 +1,4 @@
-// long-file: 439 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 440 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
 
 #include "runtime-undo/service/rewind_guard.hpp"
@@ -16,6 +16,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
+#include "runtime-item/schema/items.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -149,9 +150,9 @@ void OutcomePlanner::prepare_admitted(
     DefRef self_def{};
     if (frame.eval.self_slot != kNoSlot) {
         RewindGuard g(w, frame.eval.self_mark);
-        self_id = w.item_id(frame.eval.self_slot);
+        self_id = w.items().id(frame.eval.self_slot);
         if (self_id != 0) {
-            const DefIdx di = w.item_def(frame.eval.self_slot);
+            const DefIdx di = w.items().definition_index(frame.eval.self_slot);
             self_def = {cfg_.item(di).uid, di};
         }
     }
@@ -362,8 +363,8 @@ void OutcomePlanner::prepare_admitted(
                             };
                             std::vector<Ranked> ranked;
                             for (Slot s = w.first_space_item(sp_slot); s != kNoSlot; s = w.next_space_item(s)) {
-                                if (w.item_def(s) != spec.item.idx) continue;
-                                const BoardLocation loc = w.item_loc(s);
+                                if (w.items().definition_index(s) != spec.item.idx) continue;
+                                const BoardLocation loc = w.items().location(s);
                                 if (!within_reach(spec.reach, orig, loc)) continue;
                                 const auto dx = orig.x > loc.x ? orig.x - loc.x : loc.x - orig.x;
                                 const auto dy = orig.y > loc.y ? orig.y - loc.y : loc.y - orig.y;
@@ -371,8 +372,8 @@ void OutcomePlanner::prepare_admitted(
                                     {std::max(dx, dy),
                                      loc.y,
                                      loc.x,
-                                     w.item_id(s),
-                                     {w.item_id(s), spec.item.idx, loc}}
+                                     w.items().id(s),
+                                     {w.items().id(s), spec.item.idx, loc}}
                                 );
                             }
                             std::ranges::sort(ranked, [](const Ranked &a, const Ranked &c) {

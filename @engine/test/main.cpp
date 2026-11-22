@@ -201,11 +201,11 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
     const Slot owner = world.occupant_at(home, 0, 0);
     NEON_CHECK(owner != kNoSlot);
-    const serakki::identity::Identity owner_id = world.item_id(owner);
+    const serakki::identity::Identity owner_id = world.items().id(owner);
     const Slot inventory = world.ensure_inventory_space(owner_id, cfg.find_space(11), nullptr);
     const serakki::identity::Identity inventory_id = world.spaces()[inventory].id;
     world.set_current_space(world.spaces()[home].id);
-    const Slot trigger = world.spawn_item(world.item_def(owner), inventory, 0, 0);
+    const Slot trigger = world.spawn_item(world.items().definition_index(owner), inventory, 0, 0);
 
     ConditionEvaluator conditions(cfg);
     MaterialAllocator allocation(cfg);
@@ -216,7 +216,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     OutcomeExecutor executor(cfg, planner, production, movement, placement);
 
     SelectedPlan plan;
-    plan.origin = world.item_loc(trigger);
+    plan.origin = world.items().location(trigger);
     plan.effects.emplace_back(SelectedSpaceReset{home_def, 0, home_def});
     plan.effects.emplace_back(SelectedClock{*Clock::admit_integer(21'600'000)});
 
