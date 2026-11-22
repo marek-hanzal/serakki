@@ -5,10 +5,11 @@ export const CounterCompletionTestUids = {
 	energy: 201,
 	startEnergy: 202,
 	work: 203,
+	workHours: 204,
 } as const;
 const C = CounterCompletionTestUids;
 export const createCounterCompletionConfigFn = () => {
-	const base = createJobTestConfig(100);
+	const base = createJobTestConfig();
 	return GameConfigSchema.parse({
 		...base,
 		counters: [
@@ -51,6 +52,15 @@ export const createCounterCompletionConfigFn = () => {
 							min: 1,
 						},
 					},
+					{
+						uid: C.workHours,
+						title: "Work hours",
+						root: {
+							type: "time",
+							min: 36_000_000,
+							max: 54_000_000,
+						},
+					},
 				],
 				production: {
 					lines: [
@@ -58,8 +68,9 @@ export const createCounterCompletionConfigFn = () => {
 							uid: C.work,
 							title: "Work",
 							available: C.startEnergy,
+							runWhile: C.workHours,
 							input: [],
-							runtimeMs: 100,
+							runtimeMs: 200,
 							ui: "default",
 							outcome: {
 								type: "sequence",

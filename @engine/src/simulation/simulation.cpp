@@ -141,8 +141,7 @@ void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &ra
             }
         }
         for (Slot js : runnable_cond_) {
-            world.credit_conditional_job(js);
-            if (world.job_remaining_ms(js) == 0) {
+            if (world.credit_conditional_job(js)) {
                 ready_jobs_.push_back({world.job(js).id, js});
             }
         }

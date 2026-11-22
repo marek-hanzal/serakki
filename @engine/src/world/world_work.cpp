@@ -172,11 +172,11 @@ void World::erase_job(Slot s) {
     dirty_ = true;
 }
 
-void World::credit_conditional_job(Slot s) {
+bool World::credit_conditional_job(Slot s) {
     auto &j = jobs_[s];
     const std::uint64_t next_rem = j.remaining_ms > kStepMs ? j.remaining_ms - kStepMs : 0;
     const bool next_ready = (next_rem == 0);
-    if (next_rem == j.remaining_ms && next_ready == j.ready) return;
+    if (next_rem == j.remaining_ms && next_ready == j.ready) return next_ready;
     if (tx_depth_ > 0 && !rewinding_) {
         UndoEntry e{};
         e.op = UndoOp::job_clock;
@@ -189,6 +189,7 @@ void World::credit_conditional_job(Slot s) {
     j.remaining_ms = next_rem;
     j.ready = next_ready;
     dirty_ = true;
+    return next_ready;
 }
 
 std::uint64_t World::job_remaining_ms(Slot s) const noexcept {

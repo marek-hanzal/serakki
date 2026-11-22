@@ -341,7 +341,10 @@ class World {
     );
     serakki::slot::Slot create_job(serakki::slot::Slot owner_slot, DefIdx recipe_idx);
     void erase_job(serakki::slot::Slot job_slot);
-    void credit_conditional_job(serakki::slot::Slot job_slot);
+    /*
+     * Reports readiness after one eligible step, including an already-ready Job retrying its Outcome.
+     */
+    [[nodiscard]] bool credit_conditional_job(serakki::slot::Slot job_slot);
     void collect_due_unconditional_jobs(serakki::identity::Identity cutoff, serakki::slot::SlotVector &out);
 
     // --- Schedule (Interval) Operations ---

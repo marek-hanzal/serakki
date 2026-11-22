@@ -52,12 +52,20 @@ it.effect(
 			);
 			const started = engine.readCheckpointFn();
 			expect(started.state.jobs).toHaveLength(1);
-			expect(started.state.jobs[0]?.remainingMs).toBe(100);
+			expect(started.state.jobs[0]?.remainingMs).toBe(200);
 			expect(
 				started.state.items.find(({ id }) => id === owner.id)?.counters?.[C.energy]?.value,
 			).toBe(1);
 			engine.resultFn(engine.advanceFn());
+			const credited = engine.readCheckpointFn();
+			expect(credited.state.jobs[0]?.remainingMs).toBe(100);
+			engine.resultFn(engine.advanceFn());
 			const blocked = engine.readCheckpointFn();
+			/*
+			 * The Counter debit issues a revision before placement refuses.
+			 * The issued identity survives rollback of the debit.
+			 */
+			expect(blocked.identityCursor).toBe(credited.identityCursor + 1);
 			expect(
 				engine.binding.decodeFn(
 					engine.engine.query(
@@ -81,7 +89,10 @@ it.effect(
 				},
 			});
 
-			expect(blocked.state.jobs[0]?.remainingMs).toBe(0);
+			expect(blocked.state.jobs[0]).toMatchObject({
+				id: started.state.jobs[0]?.id,
+				remainingMs: 0,
+			});
 			expect(
 				blocked.state.items.find(({ id }) => id === owner.id)?.counters?.[C.energy]?.value,
 			).toBe(1);
@@ -95,8 +106,16 @@ it.effect(
 			const retried = engine.readCheckpointFn();
 			expect(retried.state.jobs).toEqual(blocked.state.jobs);
 			expect(retried.state.items).toEqual(blocked.state.items);
+			expect(retried.identityCursor).toBe(blocked.identityCursor + 3);
 			engine.resultFn(engine.removeFn(blocker.id));
-			engine.resultFn(engine.advanceFn());
+			const completion = engine.advanceFn();
+			engine.resultFn(completion);
+			expect(completion.events).toContainEqual(
+				expect.objectContaining({
+					type: "job:completed",
+					jobId: started.state.jobs[0]?.id,
+				}),
+			);
 			const completed = engine.readCheckpointFn();
 			expect(completed.state.jobs).toHaveLength(0);
 			expect(completed.state.items.filter(({ itemUid }) => itemUid === U.tool)).toHaveLength(
