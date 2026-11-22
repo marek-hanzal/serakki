@@ -7,6 +7,7 @@ import {
 	SpaceResetUids as U,
 } from "./SpaceResetOutcome.test/fixture";
 import { Effect } from "effect";
+import { eventsFn } from "./OutcomeSettlement.test/fixture";
 
 it.effect(
 	"resets only the outcome origin space, preserving authored item/reset order and final spawn facts",
@@ -163,4 +164,79 @@ it.effect(
 			]);
 			expect(after.events).toEqual([]);
 		}),
+);
+
+it.effect.each([
+	{
+		name: "skips a ready Job whose owner is retired earlier in the Tick",
+		rejectReset: false,
+	},
+	{
+		name: "completes the restored Job in the same Tick after a reset rolls back",
+		rejectReset: true,
+	},
+])("$name", ({ rejectReset }) =>
+	Effect.gen(function* () {
+		const resetHome = {
+			...reset,
+			targetSpaceUid: U.start,
+		};
+		const f = yield* setupFx(
+			rejectReset
+				? [
+						resetHome,
+						{
+							...reset,
+							targetSpaceUid: U.room2,
+						},
+					]
+				: [
+						resetHome,
+					],
+		);
+		const owner = f.before.state.items.find(
+			({ location }) => location.space === f.before.state.currentSpace,
+		);
+		if (owner === undefined) throw new Error("Space reset fixture lost its home owner.");
+		f.engine.resultFn(f.engine.startLineFn(f.actor.id, 901));
+		f.engine.resultFn(f.engine.startLineFn(owner.id, 902));
+		const paid = f.engine.readCheckpointFn();
+		const [resetJob, laterJob] = paid.state.jobs;
+		if (resetJob === undefined || laterJob === undefined)
+			throw new Error("Space reset fixture needs two ready Jobs.");
+		expect(resetJob.id).toBeLessThan(laterJob.id);
+
+		const reply = f.engine.advanceFn();
+		f.engine.resultFn(reply);
+		const events = eventsFn(reply.events);
+		const after = f.engine.readCheckpointFn();
+		const completed = rejectReset ? laterJob : resetJob;
+		expect(events.filter(({ type }) => type === "job:completed")).toMatchObject([
+			{
+				jobId: completed.id,
+				ownerItemId: completed.ownerItemId,
+				space: rejectReset ? owner.location.space : f.remote,
+			},
+		]);
+
+		if (rejectReset) {
+			expect(after.state.items).toEqual(paid.state.items);
+			expect(after.state.jobs).toEqual([
+				resetJob,
+			]);
+			expect(events.filter(({ type }) => type === "space:reset")).toEqual([]);
+			/* The draft reset issues a Lens identity and revision before the later reset refuses. */
+			expect(spaceIdFn(after.state, U.room2)).toBe(paid.identityCursor + 3);
+		} else {
+			expect(after.state.items.some(({ id }) => id === owner.id)).toBe(false);
+			expect(after.state.jobs).toEqual([]);
+			expect(events.filter(({ type }) => type === "space:reset")).toEqual([
+				{
+					type: "space:reset",
+					space: owner.location.space,
+					spaceUid: U.next,
+				},
+			]);
+		}
+	}),
 );

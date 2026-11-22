@@ -27,14 +27,15 @@ struct JobRuntime {
     identity::Identity id = 0;
 
     /**
-     * Identity of the Item doing the work. Completion uses it to resolve
-     * the live owner. The checkpoint carries it so restore can do the same.
+     * Identity of the Item doing the work. Receipts and checkpoints carry
+     * it so readers can identify the owner independently of reusable slots.
      */
     identity::Identity owner_id = 0;
 
     /**
-     * Slot of the owning Item. It lets the World set or clear the Item's
-     * active Job link when this run is imported or retired.
+     * Slot of the live owner, bound at Job start and checkpoint restore.
+     * Simulation uses it to read the Item directly. The journal preserves
+     * the link and World retires the Job before releasing the owner's slot.
      */
     serakki::slot::Slot owner_slot = neon::kNoSlot;
 

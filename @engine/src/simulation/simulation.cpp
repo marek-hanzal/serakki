@@ -45,8 +45,7 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
     const auto jr = world.job(live);
     if (world.job_remaining_ms(live) != 0)
         throw std::logic_error("Completion cohort contains non-ready Job.");
-    const Slot owner = world.find_item(jr.owner_id);
-    if (owner == kNoSlot) throw std::logic_error("Paid Job lost its owner.");
+    const Slot owner = jr.owner_slot;
     if (world.item_hold(owner) != 0) return;
     const DefIdx def_idx = world.item_def(owner);
 
@@ -130,8 +129,7 @@ void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &ra
         for (Slot js = world.first_cond_job(); js != kNoSlot; js = world.job(js).cond_next) {
             const auto &jr = world.job(js);
             if (jr.id > cutoff) continue;
-            const Slot owner = world.find_item(jr.owner_id);
-            if (owner == kNoSlot) throw std::logic_error("Conditional Job lost its owner.");
+            const Slot owner = jr.owner_slot;
             const DefIdx def_idx = world.item_def(owner);
             EvalFrame ef{
                 world, barrier_mark, barrier_mark, barrier_mark, owner, jr.owner_id, world.item_loc(owner),
