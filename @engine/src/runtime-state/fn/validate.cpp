@@ -1,5 +1,5 @@
-// long-file: 269 lines; the shared WorldState validator checks runtime identities, references and state invariants against the compiled Config.
-#include "world-state/fn/validate.hpp"
+/* long-file: 263 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+#include "runtime-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -18,9 +18,9 @@
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "runtime-state/schema/state.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
-#include "world-state/schema/world_state.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -34,7 +34,7 @@
 #include <utility>
 #include <vector>
 
-namespace serakki::world::state {
+namespace serakki::runtime::state {
 
 using neon::Config;
 
@@ -83,9 +83,9 @@ struct LocHash {
 
 } // namespace
 
-void validate(const WorldState &img, const Config &cfg) {
+void validate(const State &state, const Config &config) {
     FlatMap<Identity, RoleEntry> roles;
-    roles.reserve(img.items.size() * 2 + img.spaces.size() + img.jobs.size() + 8);
+    roles.reserve(state.items.size() * 2 + state.spaces.size() + state.jobs.size() + 8);
 
     auto own = [&](Identity id, Role r, std::size_t idx) {
         if (id == 0 || id > kMaxSafeInt || !roles.try_emplace(id, RoleEntry{r, static_cast<std::uint32_t>(idx)}))
@@ -97,9 +97,9 @@ void validate(const WorldState &img, const Config &cfg) {
         return p->idx;
     };
 
-    for (std::size_t i = 0; i < img.items.size(); ++i) {
-        const auto &it = img.items[i];
-        if (cfg.find_item(it.def_uid) == kNoDef) {
+    for (std::size_t i = 0; i < state.items.size(); ++i) {
+        const auto &it = state.items[i];
+        if (config.find_item(it.def_uid) == kNoDef) {
             throw Failure(
                 WireErrorCode::item_not_found,
                 {{FailureField::item_uid, it.def_uid}},
@@ -113,34 +113,34 @@ void validate(const WorldState &img, const Config &cfg) {
 
     bool has_home = false;
     SpaceAddrMap addrs;
-    addrs.reserve(img.spaces.size());
-    for (std::size_t i = 0; i < img.spaces.size(); ++i) {
-        const auto &sp = img.spaces[i];
-        if (sp.owner == 0 && sp.creating_def == cfg.start().current_space.uid) has_home = true;
+    addrs.reserve(state.spaces.size());
+    for (std::size_t i = 0; i < state.spaces.size(); ++i) {
+        const auto &sp = state.spaces[i];
+        if (sp.owner == 0 && sp.creating_def == config.start().current_space.uid) has_home = true;
         own(sp.id, Role::space, i);
-        if (cfg.find_space(sp.creating_def) == kNoDef || cfg.find_space(sp.active_def) == kNoDef)
+        if (config.find_space(sp.creating_def) == kNoDef || config.find_space(sp.active_def) == kNoDef)
             malformed("Runtime Space definition is missing.");
         if (!addrs.insert_or_assign({sp.owner, sp.creating_def}, static_cast<std::uint32_t>(i)))
             malformed("Runtime Space addresses must be unique.");
     }
 
-    for (std::size_t i = 0; i < img.jobs.size(); ++i) own(img.jobs[i].id, Role::job, i);
+    for (std::size_t i = 0; i < state.jobs.size(); ++i) own(state.jobs[i].id, Role::job, i);
 
-    if (img.current_space != 0 && !has_home)
+    if (state.current_space != 0 && !has_home)
         malformed("Started world requires its canonical global home Space.");
-    if (img.current_space == 0) {
-        if (!img.spaces.empty() || !img.items.empty() || !img.jobs.empty() || img.previous_space != 0)
+    if (state.current_space == 0) {
+        if (!state.spaces.empty() || !state.items.empty() || !state.jobs.empty() || state.previous_space != 0)
             malformed("Only an empty unstarted world can omit current Space.");
-    } else if (!find_role(img.current_space, Role::space)) {
+    } else if (!find_role(state.current_space, Role::space)) {
         malformed("Current Space is not initialized.");
     }
-    if (img.previous_space != 0 && !find_role(img.previous_space, Role::space))
+    if (state.previous_space != 0 && !find_role(state.previous_space, Role::space))
         malformed("Previous Space is not initialized.");
 
     // Cycle check in inventory ownership graph.
-    std::vector<std::uint8_t> color(img.spaces.size(), 0);
+    std::vector<std::uint8_t> color(state.spaces.size(), 0);
     std::vector<std::size_t> path;
-    for (std::size_t first = 0; first < img.spaces.size(); ++first) {
+    for (std::size_t first = 0; first < state.spaces.size(); ++first) {
         if (color[first] == 2) continue;
         path.clear();
         std::size_t cur = first;
@@ -148,11 +148,11 @@ void validate(const WorldState &img, const Config &cfg) {
             if (color[cur] == 1) malformed("Inventory ownership contains a cycle.");
             color[cur] = 1;
             path.push_back(cur);
-            const Identity owner = img.spaces[cur].owner;
+            const Identity owner = state.spaces[cur].owner;
             if (owner == 0) break;
             const auto item_idx = find_role(owner, Role::item);
             if (!item_idx) malformed("Inventory Space owner is missing.");
-            const auto parent_sp = find_role(img.items[*item_idx].location.space, Role::space);
+            const auto parent_sp = find_role(state.items[*item_idx].location.space, Role::space);
             if (!parent_sp) malformed("Item Space is not initialized.");
             cur = *parent_sp;
         }
@@ -161,17 +161,17 @@ void validate(const WorldState &img, const Config &cfg) {
 
     // Collect typed WorldIssues.
     std::vector<WorldIssue> issues;
-    for (const auto &it : img.items) {
+    for (const auto &it : state.items) {
         if (it.counters) {
             std::unordered_set<Uid> seen_c;
             for (const auto &c : *it.counters) {
-                const bool known = cfg.find_counter(c.uid) != kNoDef;
+                const bool known = config.find_counter(c.uid) != kNoDef;
                 if (!known || !c.state.bounds.admits(c.state.value))
                     issues.emplace_back(CounterIssue{it.id, c.uid, known});
                 if (!seen_c.insert(c.uid).second) malformed("Counter receipt UID is duplicated.");
             }
         }
-        const auto &def = cfg.item(cfg.find_item(it.def_uid));
+        const auto &def = config.item(config.find_item(it.def_uid));
         const auto &timers = def.intervals;
         bool bad_phase = it.schedule && it.schedule->size() != timers.size();
         std::unordered_map<Uid, std::uint64_t> phases;
@@ -193,13 +193,13 @@ void validate(const WorldState &img, const Config &cfg) {
             issues.emplace_back(ScheduleIssue{it.id, ScheduleIssueReason::invalid_phase});
     }
 
-    if (img.atmospheres) {
+    if (state.atmospheres) {
         std::unordered_set<Identity> seen_at;
-        for (const auto &at : *img.atmospheres) {
-            bool ok = find_role(at.space_id, Role::space).has_value() && cfg.find_atmosphere(at.target_uid) != kNoDef;
+        for (const auto &at : *state.atmospheres) {
+            bool ok = find_role(at.space_id, Role::space).has_value() && config.find_atmosphere(at.target_uid) != kNoDef;
             if (at.transition) {
                 const auto &tr = *at.transition;
-                ok = ok && cfg.find_atmosphere(tr.from_uid) != kNoDef && tr.duration_ms <= neon::Clock::kDayMs &&
+                ok = ok && config.find_atmosphere(tr.from_uid) != kNoDef && tr.duration_ms <= neon::Clock::kDayMs &&
                      tr.elapsed_ms < tr.duration_ms;
             }
             if (!ok) issues.emplace_back(AtmosphereIssue{at.space_id});
@@ -207,18 +207,18 @@ void validate(const WorldState &img, const Config &cfg) {
         }
     }
 
-    if (img.playlist_uid != 0 && cfg.find_playlist(img.playlist_uid) == kNoDef)
-        issues.emplace_back(PlaylistIssue{img.playlist_uid});
+    if (state.playlist_uid != 0 && config.find_playlist(state.playlist_uid) == kNoDef)
+        issues.emplace_back(PlaylistIssue{state.playlist_uid});
 
     {
         std::unordered_set<Identity> job_owners;
-        for (const auto &jb : img.jobs) {
+        for (const auto &jb : state.jobs) {
             const auto oi = find_role(jb.owner, Role::item);
             if (!oi) {
                 issues.emplace_back(JobReferenceIssue{jb.id, jb.owner, {}});
             } else {
-                const DefIdx item_idx = cfg.find_item(img.items[*oi].def_uid);
-                if (cfg.find_recipe(item_idx, jb.recipe) == kNoDef)
+                const DefIdx item_idx = config.find_item(state.items[*oi].def_uid);
+                if (config.find_recipe(item_idx, jb.recipe) == kNoDef)
                     issues.emplace_back(JobReferenceIssue{jb.id, jb.owner, jb.recipe});
             }
             if (!job_owners.insert(jb.owner).second) malformed("Job owner has multiple active Jobs.");
@@ -237,26 +237,26 @@ void validate(const WorldState &img, const Config &cfg) {
     };
     std::unordered_map<serakki::board::location::Location, CellEntry, LocHash> cells;
     std::vector<Conflict> conflicts;
-    for (std::size_t i = 0; i < img.items.size(); ++i) {
-        const auto &it = img.items[i];
+    for (std::size_t i = 0; i < state.items.size(); ++i) {
+        const auto &it = state.items[i];
         const auto [cell, inserted] = cells.emplace(it.location, CellEntry{i});
         if (!inserted) {
             if (cell->second.conflict == std::numeric_limits<std::size_t>::max()) {
                 cell->second.conflict = conflicts.size();
-                conflicts.push_back({cell->second.first, {img.items[cell->second.first].id, it.id}});
+                conflicts.push_back({cell->second.first, {state.items[cell->second.first].id, it.id}});
             } else {
                 conflicts[cell->second.conflict].items.push_back(it.id);
             }
         }
         const auto sp_idx = find_role(it.location.space, Role::space);
         if (!sp_idx) malformed("Item Space is not initialized.");
-        const DefIdx sdef = cfg.find_space(img.spaces[*sp_idx].active_def);
-        if (sdef == kNoDef || !cfg.space(sdef).contains(it.location.x, it.location.y))
+        const DefIdx sdef = config.find_space(state.spaces[*sp_idx].active_def);
+        if (sdef == kNoDef || !config.space(sdef).contains(it.location.x, it.location.y))
             issues.emplace_back(LocationIssue{it.id, it.location});
     }
     std::ranges::sort(conflicts, {}, &Conflict::first);
     for (auto &c : conflicts)
-        issues.emplace_back(OccupiedLocationIssue{std::move(c.items), img.items[c.first].location});
+        issues.emplace_back(OccupiedLocationIssue{std::move(c.items), state.items[c.first].location});
     if (!issues.empty()) throw Failure(std::move(issues));
 }
 

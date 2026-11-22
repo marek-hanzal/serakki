@@ -15,10 +15,10 @@
 #include "job-state/schema/job_state.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
+#include "runtime-state/schema/state.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-state/schema/space_state.hpp"
-#include "world-state/schema/world_state.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -32,20 +32,20 @@ using neon::kNoDef;
 using neon::kNoSlot;
 using serakki::slot::Slot;
 
-void restore(Runtime &runtime, const serakki::world::state::WorldState &world_state) {
+void restore(Runtime &runtime, const state::State &state) {
     const auto &config = runtime.config();
-    runtime.set_time(world_state.time);
-    runtime.set_current_space(world_state.current_space);
-    runtime.set_previous_space(world_state.previous_space);
-    runtime.set_playlist(world_state.playlist_uid);
-    runtime.set_has_atmosphere_map(world_state.atmospheres.has_value());
+    runtime.set_time(state.time);
+    runtime.set_current_space(state.current_space);
+    runtime.set_previous_space(state.previous_space);
+    runtime.set_playlist(state.playlist_uid);
+    runtime.set_has_atmosphere_map(state.atmospheres.has_value());
 
-    for (const auto &space_state : world_state.spaces) {
+    for (const auto &space_state : state.spaces) {
         const DefIdx active_definition_index = config.find_space(space_state.active_def);
         runtime.import_space(space_state.id, space_state.owner, space_state.creating_def, active_definition_index);
     }
 
-    for (const auto &item_state : world_state.items) {
+    for (const auto &item_state : state.items) {
         const DefIdx item_definition_index = config.find_item(item_state.def_uid);
         const Slot space_slot = runtime.find_space(item_state.location.space);
         serakki::item::runtime::Counters counters;
@@ -84,14 +84,14 @@ void restore(Runtime &runtime, const serakki::world::state::WorldState &world_st
         );
     }
 
-    for (const auto &job_state : world_state.jobs) {
+    for (const auto &job_state : state.jobs) {
         const Slot owner_slot = runtime.find_item(job_state.owner);
         const DefIdx recipe_index = config.find_recipe(runtime.item_def(owner_slot), job_state.recipe);
         runtime.import_job(job_state.id, owner_slot, recipe_index, job_state.duration_ms, job_state.remaining_ms);
     }
 
-    if (world_state.atmospheres) {
-        for (const auto &atmosphere_state : *world_state.atmospheres) {
+    if (state.atmospheres) {
+        for (const auto &atmosphere_state : *state.atmospheres) {
             const Slot space_slot = runtime.find_space(atmosphere_state.space_id);
             const DefIdx target_index = config.find_atmosphere(atmosphere_state.target_uid);
             if (space_slot != kNoSlot && target_index != kNoDef) {

@@ -17,9 +17,9 @@
 #include "protocol/world_writer.hpp"
 #include "session/presentation.hpp"
 #include "runtime-index/fn/validate.hpp"
-#include "world-state/fn/capture.hpp"
-#include "world-state/fn/validate.hpp"
-#include "world-state/schema/world_state.hpp"
+#include "runtime-state/fn/capture.hpp"
+#include "runtime-state/fn/validate.hpp"
+#include "runtime-state/schema/state.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
@@ -311,7 +311,7 @@ void Session::handle_control(std::string_view bytes, Skb3Writer &w) try {
 void Session::inspect(Skb3Writer &writer) const {
     std::optional<Failure> failure;
     try {
-        serakki::world::state::validate(serakki::world::state::capture(runtime_), runtime_.config());
+        serakki::runtime::state::validate(serakki::runtime::state::capture(runtime_), runtime_.config());
         serakki::runtime::index::validate(runtime_);
     } catch (const Failure &error) {
         failure = error;

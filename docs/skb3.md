@@ -93,7 +93,7 @@ Values and effective bounds are signed whole amounts in `[-1,000,000, 1,000,000]
 2. `atmosphereUid: varint`
 3. `transition: opt<AtmosphereTransition>`
 
-### `WorldState`
+### `State`
 1. `flags: u8` — bit `0`: has `previousSpace`, bit `1`: has `currentPlaylistUid`, bit `2`: has `atmosphereBySpace` (bits `3..7` must be `0`)
 2. `timeOfDayMs: varint`
 3. `currentSpace: varint`
@@ -108,7 +108,7 @@ Values and effective bounds are signed whole amounts in `[-1,000,000, 1,000,000]
 1. `sequence: varint`
 2. `identityCursor: varint`
 3. `random: [varint; 4]` (each `<= 0xFFFFFFFF`)
-4. `state: WorldState`
+4. `state: State`
 
 ### `Failure`
 1. `kind: u8`:
@@ -342,7 +342,7 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 
 - **`InspectState`** (op `71`):
   - `kind: u8`:
-    - `0` (`world`): `WorldState`
+    - `0` (`world`): `State`
     - `1` (`not-found`): *(empty)*
     - `2` (`item`): `selectedItem: StateItem`, `inventoryRootItems: array<StateItem>`, `jobs: array<JobState>`, `ownedInventorySpaces: array<(ownerItemId: varint, spaceUid: varint, space: varint, activeSpaceUid: varint)>`
 

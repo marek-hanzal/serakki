@@ -15,10 +15,10 @@
 #include "kernel/counter.hpp"
 #include "protocol/skb3_reader.hpp"
 #include "random/service/random_service.hpp"
+#include "runtime-state/fn/validate.hpp"
+#include "runtime-state/schema/state.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
-#include "world-state/fn/validate.hpp"
-#include "world-state/schema/world_state.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -48,7 +48,7 @@ using serakki::item::state::ItemIntervalState;
 using serakki::item::state::ItemState;
 using serakki::random::RandomService;
 using serakki::uid::Uid;
-using serakki::world::state::WorldState;
+using serakki::runtime::state::State;
 
 } // namespace
 
@@ -66,25 +66,25 @@ Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config)
         random_words[word_index] = static_cast<RandomService::Word>(encoded_word);
     }
 
-    WorldState world_state{};
-    const std::uint8_t world_flags = reader.flags(0x07U);
+    State runtime_state{};
+    const std::uint8_t state_flags = reader.flags(0x07U);
     throw_if_read_failed();
     const auto time_of_day_ms = reader.safe_int(false);
-    world_state.current_space = reader.safe_int(false);
-    if (world_flags & 1U) world_state.previous_space = reader.safe_int(true);
-    if (world_flags & 2U) world_state.playlist_uid = reader.uid();
+    runtime_state.current_space = reader.safe_int(false);
+    if (state_flags & 1U) runtime_state.previous_space = reader.safe_int(true);
+    if (state_flags & 2U) runtime_state.playlist_uid = reader.uid();
     throw_if_read_failed();
 
     const std::size_t space_count = reader.count(4);
     throw_if_read_failed();
-    world_state.spaces.reserve(space_count);
+    runtime_state.spaces.reserve(space_count);
     for (std::size_t space_index = 0; space_index < space_count; ++space_index) {
         const Identity space_id = reader.safe_int(true);
         const Identity owner_item_id = reader.safe_int(false);
         const Uid creating_definition_uid = reader.uid();
         const Uid active_definition_uid = reader.uid();
         throw_if_read_failed();
-        world_state.spaces.push_back({space_id, owner_item_id, creating_definition_uid, active_definition_uid});
+        runtime_state.spaces.push_back({space_id, owner_item_id, creating_definition_uid, active_definition_uid});
     }
 
     bool has_invalid_numeric_value =
@@ -93,11 +93,11 @@ Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config)
     if (!time_of_day)
         has_invalid_numeric_value = true;
     else
-        world_state.time = *time_of_day;
+        runtime_state.time = *time_of_day;
 
     const std::size_t item_count = reader.count(7);
     throw_if_read_failed();
-    world_state.items.reserve(item_count);
+    runtime_state.items.reserve(item_count);
     for (std::size_t item_index = 0; item_index < item_count; ++item_index) {
         ItemState item{};
         item.id = reader.safe_int(true);
@@ -155,12 +155,12 @@ Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config)
             }
             std::ranges::sort(*item.schedule, {}, &ItemIntervalState::uid);
         }
-        world_state.items.push_back(std::move(item));
+        runtime_state.items.push_back(std::move(item));
     }
 
     const std::size_t job_count = reader.count(5);
     throw_if_read_failed();
-    world_state.jobs.reserve(job_count);
+    runtime_state.jobs.reserve(job_count);
     for (std::size_t job_index = 0; job_index < job_count; ++job_index) {
         const Identity job_id = reader.safe_int(true);
         const Identity owner_item_id = reader.safe_int(true);
@@ -168,14 +168,14 @@ Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config)
         const std::uint64_t duration_ms = reader.safe_int(false);
         const std::uint64_t remaining_ms = reader.safe_int(false);
         throw_if_read_failed();
-        world_state.jobs.push_back({job_id, owner_item_id, recipe_uid, duration_ms, remaining_ms});
+        runtime_state.jobs.push_back({job_id, owner_item_id, recipe_uid, duration_ms, remaining_ms});
     }
 
-    if (world_flags & 4U) {
+    if (state_flags & 4U) {
         const std::size_t atmosphere_count = reader.count(3);
         throw_if_read_failed();
-        world_state.atmospheres.emplace();
-        world_state.atmospheres->reserve(atmosphere_count);
+        runtime_state.atmospheres.emplace();
+        runtime_state.atmospheres->reserve(atmosphere_count);
         for (std::size_t atmosphere_index = 0; atmosphere_index < atmosphere_count; ++atmosphere_index) {
             const Identity space_id = reader.safe_int(true);
             const Uid target_atmosphere_uid = reader.uid();
@@ -196,11 +196,11 @@ Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config)
                 }
             }
             throw_if_read_failed();
-            world_state.atmospheres->push_back({space_id, target_atmosphere_uid, transition});
+            runtime_state.atmospheres->push_back({space_id, target_atmosphere_uid, transition});
         }
         std::stable_sort(
-            world_state.atmospheres->begin(),
-            world_state.atmospheres->end(),
+            runtime_state.atmospheres->begin(),
+            runtime_state.atmospheres->end(),
             [](const AtmosphereState &first, const AtmosphereState &second) {
                 const bool first_is_index = first.space_id < UINT32_MAX;
                 const bool second_is_index = second.space_id < UINT32_MAX;
@@ -215,20 +215,20 @@ Checkpoint read_checkpoint(neon::Skb3Reader &reader, const neon::Config &config)
         throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
     }
 
-    serakki::world::state::validate(world_state, config);
+    runtime::state::validate(runtime_state, config);
     auto check_issued_identity = [&](Identity identity) {
         if (identity == 0 || identity > identity_cursor) {
             throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
         }
     };
-    for (const auto &space : world_state.spaces) check_issued_identity(space.id);
-    for (const auto &item : world_state.items) {
+    for (const auto &space : runtime_state.spaces) check_issued_identity(space.id);
+    for (const auto &item : runtime_state.items) {
         check_issued_identity(item.id);
         check_issued_identity(item.revision);
         if (item.hold) check_issued_identity(item.hold);
     }
-    for (const auto &job : world_state.jobs) check_issued_identity(job.id);
-    return {std::move(world_state), identity_cursor, sequence, random_words};
+    for (const auto &job : runtime_state.jobs) check_issued_identity(job.id);
+    return {std::move(runtime_state), identity_cursor, sequence, random_words};
 }
 
 } // namespace serakki::checkpoint

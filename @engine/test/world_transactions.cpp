@@ -22,9 +22,9 @@
 #include "production/production.hpp"
 #include "simulation/simulation.hpp"
 #include "runtime-index/fn/validate.hpp"
-#include "world-state/fn/capture.hpp"
-#include "world-state/fn/validate.hpp"
-#include "world-state/schema/world_state.hpp"
+#include "runtime-state/fn/capture.hpp"
+#include "runtime-state/fn/validate.hpp"
+#include "runtime-state/schema/state.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "item-state/schema/item_state.hpp"
@@ -50,7 +50,7 @@ using serakki::random::RandomService;
 void test_world_interval_credit_rollback();
 
 static void inspect(const Runtime &world) {
-    serakki::world::state::validate(serakki::world::state::capture(world), world.config());
+    serakki::runtime::state::validate(serakki::runtime::state::capture(world), world.config());
     serakki::runtime::index::validate(world);
 }
 

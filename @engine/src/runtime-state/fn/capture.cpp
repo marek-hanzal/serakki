@@ -1,0 +1,67 @@
+#include "runtime-state/fn/capture.hpp"
+
+#include "atmosphere-state/schema/atmosphere_state.hpp"
+#include "atmosphere-state/schema/atmosphere_transition_state.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "item-state/schema/item_state.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
+#include "job-state/schema/job_state.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/types.hpp"
+#include "runtime-state/schema/state.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-runtime/schema/atmosphere_override.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "space-state/schema/space_state.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <optional>
+#include <vector>
+
+namespace serakki::runtime::state {
+
+using neon::kNoSlot;
+using serakki::atmosphere::state::AtmosphereTransitionState;
+using serakki::slot::Slot;
+using serakki::uid::Uid;
+
+State capture(const Runtime &runtime) {
+    State state{};
+    state.time = runtime.time();
+    state.current_space = runtime.current_space();
+    state.previous_space = runtime.previous_space();
+    state.playlist_uid = runtime.playlist_uid();
+
+    const auto &config = runtime.config();
+    for (Slot space_slot = runtime.first_space(); space_slot != kNoSlot; space_slot = runtime.next_space(space_slot)) {
+        const auto &space = runtime.space(space_slot);
+        state.spaces.push_back({space.id, space.owner_id, space.creating_def, config.space(space.active_def).uid});
+    }
+    for (Slot item_slot = runtime.first_item(); item_slot != kNoSlot; item_slot = runtime.next_item(item_slot)) {
+        state.items.push_back(runtime.read_item_state(item_slot, true));
+    }
+    for (Slot job_slot = runtime.first_job(); job_slot != kNoSlot; job_slot = runtime.next_job(job_slot)) {
+        const auto &job = runtime.job(job_slot);
+        const Uid recipe_uid = config.recipe(job.recipe_idx).uid;
+        state.jobs.push_back(
+            {job.id, runtime.item_id(job.owner_slot), recipe_uid, job.duration_ms, runtime.job_remaining_ms(job_slot)}
+        );
+    }
+    if (runtime.has_atmosphere_map()) {
+        state.atmospheres.emplace();
+        for (Slot space_slot = runtime.first_atmosphere_space(); space_slot != kNoSlot;
+             space_slot = runtime.next_atmosphere_space(space_slot)) {
+            const auto &space = runtime.space(space_slot);
+            std::optional<AtmosphereTransitionState> transition;
+            if (space.atmosphere.from_uid != 0) {
+                transition = AtmosphereTransitionState{space.atmosphere.from_uid, space.atmosphere.duration_ms, space.atmosphere.elapsed_ms};
+            }
+            state.atmospheres->push_back({space.id, config.atmosphere(space.atmosphere.target_idx).uid, transition});
+        }
+    }
+    return state;
+}
+
+}

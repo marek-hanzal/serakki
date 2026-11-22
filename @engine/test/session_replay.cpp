@@ -282,7 +282,7 @@ void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config) {
     saved.varint(0); // sequence
     saved.varint(other_item + 2); // identityCursor after both revisions
     for (std::uint32_t word = 1; word <= 4; ++word) saved.varint(word);
-    saved.u8(0); // WorldState flags
+    saved.u8(0); /* State flags. */
     saved.varint(43'200'000);
     saved.varint(home);
     saved.varint(2);

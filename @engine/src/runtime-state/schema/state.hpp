@@ -11,11 +11,11 @@
 #include <optional>
 #include <vector>
 
-namespace serakki::world::state {
+namespace serakki::runtime::state {
 
-/**
- * Gameplay state of one World at a save or validation boundary. Checkpoint
- * readers and live-world validation assemble the same values to check how
+/*
+ * Gameplay values of one Runtime at a save or inspection boundary.
+ * Checkpoint decoding and inspection assemble the same values to check how
  * instances refer to one another and to definitions in Config.
  *
  * On restore, runtime::restore creates the Spaces, places their Items and
@@ -23,60 +23,60 @@ namespace serakki::world::state {
  * Board occupancy and scheduling indexes from these values. Checkpoint
  * carries the sequence, identity cursor and random state alongside this data.
  */
-struct WorldState {
-    /**
+struct State {
+    /*
      * Shared time of day, expressed in game milliseconds since midnight. Restoring
      * the clock preserves the time used by Rules and Atmosphere phase sampling.
      */
     neon::Clock time{};
 
-    /**
+    /*
      * Runtime ID of the Space currently selected for navigation and Board
-     * presentation. Zero denotes an empty, unstarted World.
+     * presentation. Zero denotes an empty, unstarted Runtime.
      */
     identity::Identity current_space = 0;
 
-    /**
+    /*
      * Runtime ID of the last Space left by committed navigation. It preserves
      * the destination of authored Previous operations across restore. Zero
      * denotes the absence of a Previous destination.
      */
     identity::Identity previous_space = 0;
 
-    /**
+    /*
      * UID of the selected background playlist. It lets audio resume the
      * selection made during play. Zero selects silence.
      */
     serakki::uid::Uid playlist_uid = 0;
 
-    /**
-     * Initialized global and Item-owned Spaces in World order. Import
+    /*
+     * Initialized global and Item-owned Spaces in Runtime traversal order. Import
      * restores their identities, Inventory bindings and active Board layouts
      * before placing Items into them.
      */
-    std::vector<space::state::SpaceState> spaces;
+    std::vector<serakki::space::state::SpaceState> spaces;
 
-    /**
-     * Live Items in World order, with identities, revisions, definition UIDs,
-     * Board locations, Counters and Interval progress. Locations rebuild
-     * Board occupancy. Saved Interval progress rebuilds timer deadlines.
-     * Live validation also captures interaction holds, which are ephemeral.
+    /*
+     * Live Items in Runtime traversal order. Each entry carries its identity,
+     * revision, definition UID, Board location, Counters and Interval progress.
+     * Restore uses locations and Interval progress to rebuild Board occupancy
+     * and timer deadlines. Inspection also captures interaction holds.
      */
-    std::vector<item::state::ItemState> items;
+    std::vector<serakki::item::state::ItemState> items;
 
-    /**
-     * Already-paid Production runs in World order. Once their Item owners
-     * exist, import schedules each run from its saved remaining work.
+    /*
+     * Already-paid Production runs in Runtime traversal order. Import schedules
+     * each run from its saved remaining work once its Item owner exists.
      */
-    std::vector<job::state::JobState> jobs;
+    std::vector<serakki::job::state::JobState> jobs;
 
-    /**
+    /*
      * Per-Space Atmosphere overrides and unfinished visual transitions.
      * Restore reinstalls both the selected environment and its blend progress.
      * The optional preserves the presence of the checkpoint's override map,
      * including an explicitly present map with zero entries.
      */
-    std::optional<std::vector<atmosphere::state::AtmosphereState>> atmospheres;
+    std::optional<std::vector<serakki::atmosphere::state::AtmosphereState>> atmospheres;
 };
 
 }

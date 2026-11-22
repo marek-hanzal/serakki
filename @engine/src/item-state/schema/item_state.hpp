@@ -18,7 +18,7 @@ namespace serakki::item::state {
  * before and after an interaction or just before removal, so events and the
  * detail view can describe the Item after its live slot has been retired.
  *
- * The enclosing WorldState carries Jobs and Inventory Spaces separately and
+ * The enclosing Runtime state carries Jobs and Inventory Spaces separately and
  * attaches them to the Item by its runtime identity.
  */
 struct ItemState {

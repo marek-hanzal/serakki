@@ -10,10 +10,10 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | --- | --- |
 | [Config](../../@engine/src/config/config.hpp) | Compiled definitions, dense references, Condition and Outcome programs, and deferred operand faults. |
 | [Checkpoint reader](../../@engine/src/checkpoint/fn/read_checkpoint.hpp) | Decodes and validates saved state from SKB3. |
-| [Runtime restore](../../@engine/src/runtime/fn/restore.hpp) | Populates the live Runtime from a validated WorldState. |
+| [Runtime restore](../../@engine/src/runtime/fn/restore.hpp) | Populates the live Runtime from validated state. |
 | [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
-| [WorldState capture](../../@engine/src/world-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
-| [WorldState validator](../../@engine/src/world-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live World validation. |
+| [Runtime state capture](../../@engine/src/runtime-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
+| [Runtime state validator](../../@engine/src/runtime-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live Runtime inspection. |
 | [Movement](../../@engine/src/movement/movement.hpp) | Routing, placement and interaction decisions. |
 | [Production](../../@engine/src/production/production.hpp) | Job admission and payment through [material allocation](../../@engine/src/production/material_allocator.hpp). |
 | [Outcome](../../@engine/src/outcome/planner.hpp) | Selection, followed by [application](../../@engine/src/outcome/executor.hpp) through World writers. |
@@ -61,7 +61,7 @@ flowchart LR
 A new canonical World record (like a Job, hold or schedule) touches, in order:
 
 1. Rows and writers in [Runtime](../../@engine/src/runtime/service/runtime.hpp) and any required [undo entries](../../@engine/src/runtime-undo/schema/entry.hpp).
-2. [`WorldState`](../../@engine/src/world-state/schema/world_state.hpp), [live state capture](../../@engine/src/world-state/fn/capture.cpp), [state validation](../../@engine/src/world-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read_checkpoint.cpp) and [Runtime restore](../../@engine/src/runtime/fn/restore.cpp).
+2. [`runtime::state::State`](../../@engine/src/runtime-state/schema/state.hpp), [live state capture](../../@engine/src/runtime-state/fn/capture.cpp), [state validation](../../@engine/src/runtime-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read_checkpoint.cpp) and [Runtime restore](../../@engine/src/runtime/fn/restore.cpp).
 3. Checkpoint serialization in [`world_writer.cpp`](../../@engine/src/protocol/world_writer.cpp).
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).
