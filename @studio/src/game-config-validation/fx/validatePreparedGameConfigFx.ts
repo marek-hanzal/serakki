@@ -4,45 +4,15 @@ import type { GameSourceProvenance } from "~studio/game-config-diagnostic/type/G
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import { DiagnosticRecordEntityEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
 import { validateConfigReferencesFn } from "../fn/validateConfigReferencesFn";
+import { validateItemKeyUidsFn } from "../fn/validateItemKeyUidsFn";
 import { validateItemLineUidsFn } from "../fn/validateItemLineUidsFn";
 import { validateItemReachabilityFn } from "../fn/validateItemReachabilityFn";
 import { validateLineContextsFn } from "../fn/validateLineContextsFn";
 import { validateOutcomePositionsFn } from "../fn/validateOutcomePositionsFn";
 import { validateStartStateFx } from "./validateStartStateFx";
-
-const validateCanonicalIdsFn = ({
-	config,
-	provenance,
-}: {
-	readonly config: GameConfig;
-	readonly provenance: GameSourceProvenance;
-}) => {
-	const diagnostics: GameDiagnosticsSchema.Type = [];
-
-	for (const [key, item] of config.itemById) {
-		if (item.uid === key) continue;
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigKeyUidMismatch,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				"items",
-				String(key),
-				"uid",
-			],
-			source: provenance.itemSourceById.get(key),
-			message: `Item record key ${key} differs from embedded UID ${item.uid}.`,
-			entity: DiagnosticRecordEntityEnumSchema.enum.Item,
-			key,
-			uid: item.uid,
-		});
-	}
-
-	return diagnostics;
-};
 
 const validateIntervalUidsFn = ({ config, provenance }: validatePreparedGameConfigFx.Props) => {
 	const seen = new Set<number>();
@@ -92,7 +62,7 @@ export const validatePreparedGameConfigFx = Effect.fn("validatePreparedGameConfi
 		provenance,
 	});
 	const diagnostics = [
-		validateCanonicalIdsFn({
+		validateItemKeyUidsFn({
 			config,
 			provenance,
 		}),

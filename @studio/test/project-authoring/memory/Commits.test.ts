@@ -1,4 +1,4 @@
-// long-file: 641 lines; what one memory commit admits, rejects and publishes.
+// long-file: 388 lines; what one memory commit admits, rejects and publishes.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -12,8 +12,6 @@ import {
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant/DefaultAtmosphereLighting";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
@@ -22,19 +20,11 @@ const U = {
 	...StudioTestUids,
 	unfinished: 110,
 	other: 111,
-	badPlaylist: 112,
-	unfinishedLine: 1101,
 	sharedLine: 1102,
-	badPlaylistLine: 1103,
 	ambient: 1201,
-	notAuthoredSpace: 2201,
-	missingPlaylist: 2202,
 	missingDefault: 2203,
 	missingCondition: 2204,
-	missingMaterial: 2205,
-	variantMaterial: 2206,
-	backgroundMaterial: 2207,
-	backgroundPhase: 2208,
+	missingItem: 2205,
 } as const;
 
 const creation = {
@@ -45,6 +35,24 @@ const creation = {
 	config: studioTestPayload.config,
 	resources: studioTestPayload.resources,
 };
+
+// An unfinished Board keeps a cell for a missing Item after the placed Water cell.
+const brokenCell = {
+	itemUid: U.missingItem,
+	x: 1,
+	y: 0,
+};
+const unfinishedSpaces = creation.config.spaces.map((space) =>
+	space.uid === U.initial
+		? {
+				...space,
+				board: [
+					...space.board,
+					brokenCell,
+				],
+			}
+		: space,
+);
 
 it("accepts exhausted seeds while rejecting Save without changing canonical Project or resource admission", async () => {
 	const initial = await Effect.runPromise(
@@ -178,14 +186,15 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
 });
 
-it("rejects dangling Game references, wrong-type resources, global line collisions and changed broken Space references while allowing unrelated unfinished drafts", async () => {
+it("admits edits and a Space rename beside unfinished references while rejecting stranded playlists and Line UID collisions", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [],
 		}),
 	);
-	const missingSpaceItem = ItemSchema.parse({
-		...creation.config.items[U.water],
+	const water = creation.config.items[U.water];
+	const unfinished = ItemSchema.parse({
+		...water,
 		uid: U.unfinished,
 		...timeConditions({
 			daytime: 3101,
@@ -194,119 +203,22 @@ it("rejects dangling Game references, wrong-type resources, global line collisio
 			nighttimeRuleSet: 3104,
 		}),
 		artwork: {
-			...creation.config.items[U.water].artwork,
+			...water.artwork,
 			alternatives: [
 				{
-					conditionUid: 3101,
-					materialUid: U.variantMaterial,
-				},
-			],
-		},
-		production: {
-			lines: [
-				{
-					...ProductionLineSchema.parse({
-						runtimeMs: 0,
-						title: "Test line",
-						input: [],
-						uid: U.unfinishedLine,
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 100,
-											outcome: [
-												{
-													type: "space-reset",
-													spaceUid: U.notAuthoredSpace,
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					}),
-					uid: U.unfinishedLine,
-					runtimeMs: 0,
-					ui: "default",
+					conditionUid: U.missingCondition,
+					materialUid: water.artwork.materialUid,
 				},
 			],
 		},
 	});
-	const water = creation.config.items[U.water];
-	// Game reference admission guards both whole-project write paths.
-	const danglingAppearance = {
-		...water.artwork,
-		alternatives: [
-			{
-				conditionUid: U.missingCondition,
-				materialUid: water.artwork.materialUid,
-			},
-		],
-	};
-	const danglingAppearancePath = `["items","${U.water}","artwork","alternatives",0,"conditionUid"]`;
-	await expect(
-		Effect.runPromise(
-			repository.createProjectFx({
-				...creation,
-				config: {
-					...creation.config,
-					items: {
-						[U.water]: {
-							...water,
-							artwork: danglingAppearance,
-						},
-					},
-				},
-			}),
-		),
-	).rejects.toThrow(danglingAppearancePath);
-	expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
-	const [phase] = DefaultAtmosphereLighting.phases;
+	// Creation checks identity only, like opening a project that keeps unfinished references.
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
 			...creation,
 			config: {
 				...creation.config,
-				// Each added Material has one user: an appearance variant or an Atmosphere background.
-				materials: [
-					...creation.config.materials,
-					createTestMaterial(U.variantMaterial, U.waterArtwork),
-					createTestMaterial(U.backgroundMaterial, U.waterArtwork),
-				],
-				atmospheres: creation.config.atmospheres.map((atmosphere) => ({
-					...atmosphere,
-					lighting: {
-						...atmosphere.lighting,
-						phases: [
-							{
-								...phase,
-								uid: U.backgroundPhase,
-								frame: {
-									...phase.frame,
-									background: {
-										visible: true,
-										mode: "repeat",
-										bloom: 1,
-										materialUid: U.backgroundMaterial,
-										scale: 2,
-										illumination: {
-											color: "#FFFFFF",
-											intensity: 0.5,
-										},
-										maxBrightness: 1,
-										saturation: 1,
-									},
-								},
-							},
-						],
-					},
-				})),
+				spaces: unfinishedSpaces,
 				music: {
 					playlists: {
 						[U.ambient]: {
@@ -317,95 +229,77 @@ it("rejects dangling Game references, wrong-type resources, global line collisio
 				},
 				items: {
 					...creation.config.items,
-					[U.unfinished]: missingSpaceItem,
+					[U.unfinished]: unfinished,
 				},
 			},
 		}),
 	);
-	await expect(
-		Effect.runPromise(
-			repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: project.revision,
-				config: {
-					...serializeGameConfigFn(project.config),
-					spaces: project.config.spaces.filter(
-						({ uid }) => uid !== project.config.start.currentSpaceUid,
-					),
+	const sharedLine = ProductionLineSchema.parse({
+		runtimeMs: 0,
+		title: "Test line",
+		input: [],
+		uid: U.sharedLine,
+		outcome: {
+			type: "sequence",
+			outcome: [
+				{
+					type: "playlist",
+					playlistUid: U.ambient,
 				},
-			}),
-		),
-	).rejects.toBeInstanceOf(ProjectRepositoryError);
-	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
-	const withoutPlacedItem = serializeGameConfigFn(project.config);
-	delete withoutPlacedItem.items[U.water];
-	await expect(
-		Effect.runPromise(
-			repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: project.revision,
-				config: withoutPlacedItem,
-			}),
-		),
-	).rejects.toBeInstanceOf(ProjectRepositoryError);
-	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+			],
+		},
+	});
 	const first = await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: project.projectId,
 			expectedRevision: project.revision,
 			item: {
 				...requireConfigItem(project.config, U.water),
-
 				production: {
 					lines: [
-						{
-							...ProductionLineSchema.parse({
-								runtimeMs: 0,
-								title: "Test line",
-								input: [],
-								uid: U.sharedLine,
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 100,
-													outcome: [
-														{
-															type: "space-reset",
-															spaceUid: U.initial,
-														},
-														{
-															type: "playlist",
-															playlistUid: U.ambient,
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							}),
-							uid: U.sharedLine,
-							runtimeMs: 0,
-							ui: "default",
-						},
+						sharedLine,
 					],
 				},
 			},
 		}),
 	);
+	const edited = await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: project.projectId,
+			expectedRevision: first.revision,
+			item: {
+				...unfinished,
+				title: "Changed unfinished",
+			},
+		}),
+	);
+	const editedConfig = serializeGameConfigFn(edited.config);
+	const renamed = await Effect.runPromise(
+		repository.replaceConfigFx({
+			projectId: project.projectId,
+			expectedRevision: edited.revision,
+			config: {
+				...editedConfig,
+				spaces: editedConfig.spaces.map((space) =>
+					space.uid === U.initial
+						? {
+								...space,
+								title: "Renamed initial",
+							}
+						: space,
+				),
+			},
+		}),
+	);
 	const current = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	await expect(
-		Effect.runPromise(
-			repository.upsertItemFx({
+	const config = serializeGameConfigFn(renamed.config);
+	const writes = [
+		{
+			writeFx: repository.upsertItemFx({
 				projectId: project.projectId,
-				expectedRevision: first.revision,
+				expectedRevision: renamed.revision,
 				item: {
-					...requireConfigItem(first.config, U.water),
+					...requireConfigItem(renamed.config, U.water),
 					uid: U.other,
 					...timeConditions({
 						daytime: 3201,
@@ -415,138 +309,35 @@ it("rejects dangling Game references, wrong-type resources, global line collisio
 					}),
 				},
 			}),
-		),
-	).rejects.toThrow(`Line UID ${U.sharedLine} is duplicated across the project.`);
-	await expect(
-		Effect.runPromise(
-			repository.upsertItemFx({
+			message: `Line UID ${U.sharedLine} is duplicated across the project.`,
+		},
+		{
+			writeFx: repository.replaceConfigFx({
 				projectId: project.projectId,
-				expectedRevision: first.revision,
-				item: {
-					...missingSpaceItem,
-					title: "Changed unfinished",
-				},
-			}),
-		),
-	).rejects.toThrow(`space ${U.notAuthoredSpace} does not exist`);
-	await expect(
-		Effect.runPromise(
-			repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: first.revision,
+				expectedRevision: renamed.revision,
 				config: {
-					...serializeGameConfigFn(first.config),
-					spaces: [],
-				},
-			}),
-		),
-	).rejects.toThrow(`space ${U.initial} does not exist`);
-	await expect(
-		Effect.runPromise(
-			repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: first.revision,
-				config: {
-					...serializeGameConfigFn(first.config),
+					...config,
 					music: {
 						playlists: {},
 					},
 				},
 			}),
-		),
-	).rejects.toThrow(`playlist ${U.ambient} does not exist`);
-	await expect(
-		Effect.runPromise(
-			repository.replaceConfigFx({
+			message: `missing playlist ${U.ambient}`,
+		},
+		{
+			writeFx: repository.replaceConfigFx({
 				projectId: project.projectId,
-				expectedRevision: first.revision,
+				expectedRevision: renamed.revision,
 				config: {
-					...serializeGameConfigFn(first.config),
+					...config,
 					music: {
-						...first.config.music,
-						playlists: first.config.music?.playlists ?? {},
+						playlists: config.music?.playlists ?? {},
 						defaultPlaylistUid: U.missingDefault,
 					},
 				},
 			}),
-		),
-	).rejects.toThrow('["music","defaultPlaylistUid"]');
-	const firstConfig = serializeGameConfigFn(first.config);
-	const firstWater = requireConfigItem(first.config, U.water);
-	const waterPath = `["items","${U.water}"`;
-	// Each write path must keep its own reference guards; the form does not check Materials.
-	const items = [
-		{
-			item: {
-				...firstWater,
-				artwork: danglingAppearance,
-			},
-			message: danglingAppearancePath,
+			message: '["music","defaultPlaylistUid"]',
 		},
-		{
-			item: {
-				...firstWater,
-				artwork: {
-					...firstWater.artwork,
-					materialUid: U.missingMaterial,
-				},
-			},
-			message: `${waterPath},"artwork","materialUid"]: Material ${U.missingMaterial} does not exist`,
-		},
-		{
-			item: {
-				...firstWater,
-				production: {
-					lines:
-						firstWater.production?.lines.map((line) => ({
-							...line,
-							artwork: U.hero,
-						})) ?? [],
-				},
-			},
-			message: `${waterPath},"production","lines",0,"artwork"]: resource ${U.hero} must be artwork`,
-		},
-	];
-	const withoutMaterialFn = (materialUid: number) => ({
-		...firstConfig,
-		materials: firstConfig.materials.filter(({ uid }) => uid !== materialUid),
-	});
-	const writes = [
-		...items.map(({ item, message }) => ({
-			writeFx: repository.upsertItemFx({
-				projectId: project.projectId,
-				expectedRevision: first.revision,
-				item,
-			}),
-			message,
-		})),
-		...[
-			...items.map(({ item, message }) => ({
-				config: {
-					...firstConfig,
-					items: {
-						...firstConfig.items,
-						[U.water]: item,
-					},
-				},
-				message,
-			})),
-			{
-				config: withoutMaterialFn(U.variantMaterial),
-				message: `["items","${U.unfinished}","artwork","alternatives",0,"materialUid"]: Material ${U.variantMaterial} does not exist`,
-			},
-			{
-				config: withoutMaterialFn(U.backgroundMaterial),
-				message: `["atmospheres",0,"lighting","phases",0,"frame","background","materialUid"]: Material ${U.backgroundMaterial} does not exist`,
-			},
-		].map(({ config, message }) => ({
-			writeFx: repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: first.revision,
-				config,
-			}),
-			message,
-		})),
 	];
 	for (const { writeFx, message } of writes) {
 		await expect(Effect.runPromise(writeFx)).rejects.toThrow(message);
@@ -554,69 +345,23 @@ it("rejects dangling Game references, wrong-type resources, global line collisio
 			current,
 		);
 	}
-	await expect(
-		Effect.runPromise(
-			repository.upsertItemFx({
-				projectId: project.projectId,
-				expectedRevision: first.revision,
-				item: {
-					...requireConfigItem(first.config, U.water),
-					uid: U.badPlaylist,
-					...timeConditions({
-						daytime: 3301,
-						daytimeRuleSet: 3302,
-						nighttime: 3303,
-						nighttimeRuleSet: 3304,
-					}),
-					production: {
-						lines: [
-							{
-								...ProductionLineSchema.parse({
-									runtimeMs: 0,
-									title: "Test line",
-									input: [],
-									uid: U.badPlaylistLine,
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 100,
-														outcome: [
-															{
-																type: "playlist",
-																playlistUid: U.missingPlaylist,
-															},
-														],
-													},
-												],
-											},
-										],
-									},
-								}),
-								uid: U.badPlaylistLine,
-								runtimeMs: 0,
-								ui: "default",
-							},
-						],
-					},
-				},
-			}),
-		),
-	).rejects.toThrow(`playlist ${U.missingPlaylist} does not exist`);
-	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
 });
 
-it("applies authoritative force-delete cleanup in one commit after guarded delete rejects", async () => {
+it("applies authoritative force-delete cleanup in one commit after guarded delete rejects, keeping a later broken cell", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [],
 		}),
 	);
-	const project = await Effect.runPromise(repository.createProjectFx(creation));
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			...creation,
+			config: {
+				...creation.config,
+				spaces: unfinishedSpaces,
+			},
+		}),
+	);
 	await expect(
 		Effect.runPromise(
 			repository.deleteItemFx({
@@ -637,5 +382,7 @@ it("applies authoritative force-delete cleanup in one commit after guarded delet
 		}),
 	);
 	expect(deleted.config.itemById.has(U.water)).toBe(false);
-	expect(deleted.config.spaces?.[0]?.board).toEqual([]);
+	expect(deleted.config.spaces?.[0]?.board).toEqual([
+		brokenCell,
+	]);
 });

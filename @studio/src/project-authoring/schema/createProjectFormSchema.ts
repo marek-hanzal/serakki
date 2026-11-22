@@ -1,16 +1,17 @@
 import { z } from "zod";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
-import { prepareProjectConfigFn } from "~studio/project-authoring/fn/prepareProjectConfigFn";
 import { applyProjectFormDraftFn } from "~studio/project-authoring/fn/applyProjectFormDraftFn";
 import { ProjectFormSchema } from "./ProjectFormSchema";
-import { match } from "ts-pattern";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readSpaceSaveBoardFn } from "~studio/space-authoring/fn/readSpaceSaveBoardFn";
 
-/** Gives project form controls the same authoring issues as the persisted config. */
+/**
+ * Gives project form controls the shape issues of the persisted config and stale-Space conflicts.
+ * Reference admission belongs to the repository write gate, which reports newly broken ones on Save.
+ */
 export const createProjectFormSchema = (
-	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
+	project: Pick<ProjectPayloadSchema.Type, "config">,
 	baseline: ProjectFormSchema.Type,
 ) =>
 	z.custom<ProjectFormSchema.Type>().transform((draftValue, context) => {
@@ -52,29 +53,5 @@ export const createProjectFormSchema = (
 					value.spaces.findIndex((space) => space.uid === uid),
 				],
 			});
-		const { issues } = prepareProjectConfigFn({
-			candidate: draft.config,
-			project,
-			scope: "all",
-		});
-		for (const issue of issues) {
-			const [head, second, ...tail] = issue.path;
-			const path = match(head)
-				.with("resources", () => [
-					second,
-				])
-				.with("meta", () => [
-					second,
-					...tail,
-				])
-				.otherwise(() => [
-					...issue.path,
-				]);
-			context.addIssue({
-				code: "custom",
-				message: issue.message,
-				path,
-			});
-		}
 		return value;
 	});

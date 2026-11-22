@@ -1,4 +1,4 @@
-// long-file: 375 lines; one force-delete owner: each scenario pins one cleanup or refusal family, and the bulk is literal Item fixtures.
+// long-file: 388 lines; one force-delete owner: each scenario pins one cleanup or refusal family, and the bulk is literal Item fixtures.
 const U = {
 	oil: 102,
 	producer: 103,
@@ -24,6 +24,7 @@ import { InteractionBranchSchema } from "~/item-apply-receive/schema/Interaction
 import {
 	StudioTestUids as S,
 	studioTestConfig,
+	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -31,7 +32,7 @@ import { describe, expect, it } from "vitest";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { forceDeleteFx } from "~studio/item-authoring/fx/forceDeleteFx";
-import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
+import { admitProjectConfigFx } from "~studio/project-authoring/fx/admitProjectConfigFx";
 
 import {
 	createLine,
@@ -122,11 +123,23 @@ describe("forceDeleteFx", () => {
 				[U.clock]: clock,
 			},
 		});
+		const previous = {
+			config: prepareGameConfigFn(config),
+			resources: studioTestResources,
+		};
 		const result = Effect.runSync(
 			forceDeleteFx({
-				config: prepareGameConfigFn(config),
+				config: previous.config,
 				itemUid: S.water,
-			}).pipe(Effect.tap(({ config }) => assertConditionReferencesFx(config, "delete-item"))),
+			}).pipe(
+				Effect.tap(({ config }) =>
+					admitProjectConfigFx({
+						config,
+						previous,
+						operation: "delete-item",
+					}),
+				),
+			),
 		);
 		expect(result.config.itemById.get(U.clock)).toMatchObject({
 			interactions: [

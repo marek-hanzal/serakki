@@ -55,13 +55,6 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 		candidate: config,
 		project,
 	});
-	if (prepared.issues.length > 0)
-		return yield* Effect.fail(
-			new ProjectOperationError({
-				reason: "invalid-config",
-				message: `Project configuration was not saved: ${prepared.issueSummary}`,
-			}),
-		);
 	const admission = yield* ProjectWriteAdmission;
 	yield* Effect.yieldNow;
 	return yield* admission.admitWriteFx(
@@ -69,7 +62,7 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 		Effect.uninterruptible(
 			Effect.gen(function* () {
 				const commit = yield* repository.replaceConfigFx({
-					config: prepared.config,
+					config: prepared,
 					expectedRevision,
 					projectId,
 				});
@@ -82,7 +75,7 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 					: Effect.promise(() =>
 							admission.isNavigationBlockedFn() ? Promise.resolve() : onCommittedFn(),
 						).pipe(Effect.onExit(() => publicationFx));
-				return prepared.config;
+				return prepared;
 			}),
 		),
 	);

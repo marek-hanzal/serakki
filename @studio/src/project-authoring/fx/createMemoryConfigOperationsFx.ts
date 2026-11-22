@@ -1,20 +1,12 @@
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { prepareProjectConfigFn } from "~studio/project-authoring/fn/prepareProjectConfigFn";
 import { projectCommitFn } from "~studio/project-authoring/fn/projectCommitFn";
 import { readProjectRepositoryErrorFn } from "~studio/project-authoring/fn/readProjectRepositoryErrorFn";
-import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
-import { assertItemIdentitiesFx } from "~studio/project-authoring/fx/assertItemIdentitiesFx";
-import { assertMaterialReferencesFx } from "~studio/project-authoring/fx/assertMaterialReferencesFx";
-import { assertOutcomePositionsFx } from "~studio/project-authoring/fx/assertOutcomePositionsFx";
-import { assertPlaylistReferencesFx } from "~studio/project-authoring/fx/assertPlaylistReferencesFx";
-import { assertProjectResourceReferencesFx } from "~studio/project-authoring/fx/assertProjectResourceReferencesFx";
-import { assertSpaceReferencesFx } from "~studio/project-authoring/fx/assertSpaceReferencesFx";
-import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
+import { admitProjectConfigFx } from "~studio/project-authoring/fx/admitProjectConfigFx";
 import { prepareProjectItemDeletionFx } from "~studio/project-authoring/fx/prepareProjectItemDeletionFx";
-import { prepareProjectItemUpsertFx } from "~studio/project-authoring/fx/prepareProjectItemUpsertFx";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import type { MemoryProjectWrite } from "~studio/project-authoring/type/MemoryProjectWrite";
 
@@ -52,7 +44,17 @@ export const createMemoryConfigOperationsFx = ({
 							`Item ${item.uid} already exists.`,
 						),
 					);
-				const config = yield* prepareProjectItemUpsertFx(state.project, item);
+				const itemById = new Map(state.project.config.itemById);
+				itemById.set(item.uid, item);
+				const config: GameConfig = {
+					...state.project.config,
+					itemById,
+				};
+				yield* admitProjectConfigFx({
+					config,
+					previous: state.project,
+					operation: "upsert-item",
+				});
 				return projectCommitFn(
 					yield* commitFx("upsert-item", state, config, state.project.resources),
 					state.project.revision,
@@ -79,26 +81,11 @@ export const createMemoryConfigOperationsFx = ({
 				const config = prepareGameConfigFn(parsed);
 				const state = yield* readStateFx(projectId, "replace-config");
 				yield* assertRevisionFx(state, expectedRevision, "replace-config");
-				yield* assertItemIdentitiesFx(config, "replace-config");
-				yield* assertMaterialReferencesFx(config, "replace-config");
-				yield* assertConditionReferencesFx(config, "replace-config");
-				yield* assertUniqueLineUidsFx(config, "replace-config");
-				yield* assertSpaceReferencesFx(config, state.project.config, "replace-config");
-				yield* assertPlaylistReferencesFx(config, state.project.config, "replace-config");
-				yield* assertOutcomePositionsFx(config, state.project.config, "replace-config");
-				yield* assertProjectResourceReferencesFx(config, state.project, "replace-config");
-				// Recheck shared rules under the permit without applying caller-side normalization.
-				const validation = prepareProjectConfigFn({
-					candidate: parsed,
-					project: state.project,
+				yield* admitProjectConfigFx({
+					config,
+					previous: state.project,
+					operation: "replace-config",
 				});
-				if (validation.issues.length > 0)
-					return yield* Effect.fail(
-						readProjectRepositoryErrorFn(
-							"replace-config",
-							`Project configuration was not saved: ${validation.issueSummary}`,
-						),
-					);
 				return projectCommitFn(
 					yield* commitFx("replace-config", state, config, state.project.resources),
 					state.project.revision,
@@ -121,6 +108,11 @@ export const createMemoryConfigOperationsFx = ({
 						config: state.project.config,
 						itemUid,
 						force,
+					});
+					yield* admitProjectConfigFx({
+						config,
+						previous: state.project,
+						operation: "delete-item",
 					});
 					return projectCommitFn(
 						yield* commitFx("delete-item", state, config, state.project.resources),

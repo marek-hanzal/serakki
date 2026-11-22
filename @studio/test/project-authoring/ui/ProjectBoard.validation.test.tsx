@@ -4,6 +4,7 @@ import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { mountProjectFormFn } from "./ProjectFormCommands.lifecycle.test/fixture";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { useProjectFormController } from "~studio/project-authoring/ui/useProjectFormController";
 
 it("prunes masked draft Items on Project Save and still rejects out-of-bounds placements", async () => {
 	const f = await mountProjectFormFn();
@@ -74,6 +75,25 @@ it("prunes masked draft Items on Project Save and still rejects out-of-bounds pl
 	}
 });
 
+// A placement outside Space third's 2 × 2 Board is a form issue that reveals that Space.
+const placeOutsideThirdFn = (form: useProjectFormController.Output["form"]) =>
+	form.setFieldValue("spaces", (spaces) =>
+		spaces.map((space) =>
+			space.uid === U.third
+				? {
+						...space,
+						board: [
+							{
+								itemUid: U.water,
+								x: space.width,
+								y: 0,
+							},
+						],
+					}
+				: space,
+		),
+	);
+
 it("clears failed Save feedback on edit and reveals the invalid Space on the next Save", async () => {
 	const f = await mountProjectFormFn();
 	try {
@@ -84,30 +104,25 @@ it("clears failed Save feedback on edit and reveals the invalid Space on the nex
 		);
 		const form = f.readFn().controller.form;
 		await act(async () => {
-			form.setFieldValue("start.initialSpaceUids", [
-				U.initial,
-				999991,
-			]);
+			placeOutsideThirdFn(form);
 			f.readFn().board.selectSpaceFn(U.second);
 		});
 		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(false));
-		expect(f.readFn().board.selectedSpace).toBe(999991);
+		expect(f.readFn().board.selectedSpace).toBe(U.third);
 		expect(f.readFn().board.error).toBeDefined();
-		expect(form.getFieldMeta("start.initialSpaceUids[1]")?.errors).not.toEqual([]);
 		await act(async () => form.setFieldValue("title", "Retained Board draft"));
-		expect(f.readFn().board.selectedSpace).toBe(999991);
+		expect(f.readFn().board.selectedSpace).toBe(U.third);
 		expect(f.readFn().board.error).toBeUndefined();
 		expect(f.readFn().controller.error).toBeUndefined();
-		expect(form.getFieldMeta("start.initialSpaceUids[1]")?.errors).toEqual([]);
 		await act(async () => f.readFn().board.selectSpaceFn(U.initial));
 		expect(f.readFn().board.selectedSpace).toBe(U.initial);
 		expect(f.readFn().board.error).toBeUndefined();
 		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(false));
-		expect(f.readFn().board.selectedSpace).toBe(999991);
+		expect(f.readFn().board.selectedSpace).toBe(U.third);
 		expect(f.readFn().board.error).toBeDefined();
 		expect(f.readFn().controller.form).toBe(form);
 		expect(form.state.values.title).toBe("Retained Board draft");
-		expect(form.state.values.start.initialSpaceUids[1]).toBe(999991);
+		expect(form.state.values.spaces.find(({ uid }) => uid === U.third)?.board).toHaveLength(1);
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	} finally {
 		await f.unmountFn();
@@ -129,17 +144,12 @@ it("keeps the manually selected Space after a late failed-Save navigation", asyn
 		});
 	try {
 		const form = f.readFn().controller.form;
-		await act(async () =>
-			form.setFieldValue("start.initialSpaceUids", [
-				U.initial,
-				999991,
-			]),
-		);
+		await act(async () => placeOutsideThirdFn(form));
 		await act(async () => {
 			saving = f.readFn().controller.saveFn();
 			await arrived.promise;
 		});
-		expect(f.readFn().board.selectedSpace).toBe(999991);
+		expect(f.readFn().board.selectedSpace).toBe(U.third);
 		await act(async () => f.readFn().board.selectSpaceFn(U.second));
 		await act(async () => {
 			gate.resolve();

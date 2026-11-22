@@ -1,5 +1,4 @@
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { configFn, itemFn } from "./MoveTargets.test/fixture";
@@ -7,10 +6,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
 import { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
 
-it("keeps Production and Interval Move targets distinct from Self through admission and deletion", async () => {
+it("keeps Production and Interval Move targets distinct from Self through reference validation and deletion", () => {
 	const outcomesFn = (target: SelectorSchema.Type) =>
 		OutcomePlanSchema.parse({
 			type: "roll-set",
@@ -128,9 +125,6 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 			path: targetPath,
 		}),
 	);
-	await expect(
-		Effect.runPromise(assertConditionReferencesFx(broken, "upsert-item")),
-	).rejects.toBeInstanceOf(ProjectRepositoryError);
 	expect(
 		readDeleteBlockersFn({
 			config,

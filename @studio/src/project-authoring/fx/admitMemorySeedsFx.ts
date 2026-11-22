@@ -5,10 +5,7 @@ import { cloneMemorySourceFn } from "~studio/project-authoring/fn/cloneMemorySou
 import { readProjectRepositoryErrorFn } from "~studio/project-authoring/fn/readProjectRepositoryErrorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/serializeProjectSnapshotFn";
-import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
-import { assertItemIdentitiesFx } from "~studio/project-authoring/fx/assertItemIdentitiesFx";
-import { assertMaterialReferencesFx } from "~studio/project-authoring/fx/assertMaterialReferencesFx";
-import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
+import { admitProjectConfigFx } from "~studio/project-authoring/fx/admitProjectConfigFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { MemoryProjectState } from "~studio/project-authoring/type/MemoryProjectState";
 import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
@@ -54,10 +51,10 @@ export const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function
 					`Studio project identity ${project.projectId} is duplicated or differs from its config.`,
 				),
 			);
-		yield* assertItemIdentitiesFx(project.config, "create-project");
-		yield* assertMaterialReferencesFx(project.config, "create-project");
-		yield* assertConditionReferencesFx(project.config, "create-project");
-		yield* assertUniqueLineUidsFx(project.config, "create-project");
+		yield* admitProjectConfigFx({
+			config: project.config,
+			operation: "create-project",
+		});
 		if (new Set(project.resources.map(({ uid }) => uid)).size !== project.resources.length)
 			return yield* Effect.fail(
 				readProjectRepositoryErrorFn(

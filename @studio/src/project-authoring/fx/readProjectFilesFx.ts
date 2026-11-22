@@ -5,7 +5,7 @@ import { admitSerakkiVersionFx } from "~/release/fx/admitSerakkiVersionFx";
 import { compileGameSourceFx } from "~studio/game-config-compiler/fx/compileGameSourceFx";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
+import { admitProjectConfigFx } from "~studio/project-authoring/fx/admitProjectConfigFx";
 import { createProjectPathsFx } from "~studio/project-authoring/fx/createProjectPathsFx";
 import { readProjectResourceMetadataFx } from "~studio/project-authoring/fx/readProjectResourceMetadataFx";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
@@ -30,7 +30,10 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 	if (compilation.config === undefined)
 		return yield* Effect.fail(new Error("Studio project config is structurally invalid."));
 	const config = compilation.config;
-	yield* assertUniqueLineUidsFx(prepareGameConfigFn(config), "read-project");
+	yield* admitProjectConfigFx({
+		config: prepareGameConfigFn(config),
+		operation: "read-project",
+	});
 	const resources: z.infer<typeof ResourceProjectionSchema>[] = yield* Effect.forEach(
 		snapshot.resources,
 		(resource) =>

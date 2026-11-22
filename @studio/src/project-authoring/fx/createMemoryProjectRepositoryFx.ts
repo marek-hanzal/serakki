@@ -13,10 +13,7 @@ import { cloneProjectFn } from "~studio/project-authoring/fn/cloneProjectFn";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { readNextProjectRevisionFn } from "~studio/project-authoring/fn/readNextProjectRevisionFn";
 import { admitMemorySeedsFx } from "~studio/project-authoring/fx/admitMemorySeedsFx";
-import { assertItemIdentitiesFx } from "~studio/project-authoring/fx/assertItemIdentitiesFx";
-import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
-import { assertMaterialReferencesFx } from "~studio/project-authoring/fx/assertMaterialReferencesFx";
-import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
+import { admitProjectConfigFx } from "~studio/project-authoring/fx/admitProjectConfigFx";
 import { createMemoryConfigOperationsFx } from "~studio/project-authoring/fx/createMemoryConfigOperationsFx";
 import { createMemoryResourceOperationsFx } from "~studio/project-authoring/fx/createMemoryResourceOperationsFx";
 import { createMemorySourceOperationsFx } from "~studio/project-authoring/fx/createMemorySourceOperationsFx";
@@ -298,10 +295,10 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								"Owned UIDs must be globally unique in the project.",
 							),
 						);
-					yield* assertItemIdentitiesFx(admitted.config, "create-project");
-					yield* assertMaterialReferencesFx(admitted.config, "create-project");
-					yield* assertConditionReferencesFx(admitted.config, "create-project");
-					yield* assertUniqueLineUidsFx(admitted.config, "create-project");
+					yield* admitProjectConfigFx({
+						config: admitted.config,
+						operation: "create-project",
+					});
 					if (states.has(projectId))
 						return yield* Effect.fail(
 							readProjectRepositoryErrorFn(
