@@ -266,18 +266,6 @@ void World::finish_step() {
     hdr_.timer_frontier = 0;
 }
 
-void World::mark_needs_admission() {
-    if (hdr_.needs_admission) return;
-    log_header();
-    hdr_.needs_admission = true;
-}
-
-void World::clear_needs_admission() {
-    if (!hdr_.needs_admission) return;
-    log_header();
-    hdr_.needs_admission = false;
-}
-
 template <World::ToggleMode Mode>
 void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
     constexpr bool kRollback = (Mode == ToggleMode::rollback);

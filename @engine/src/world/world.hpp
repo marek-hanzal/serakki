@@ -127,7 +127,6 @@ class World {
     [[nodiscard]] serakki::identity::Identity previous_space() const noexcept { return hdr_.previous_space; }
     [[nodiscard]] serakki::uid::Uid playlist_uid() const noexcept { return hdr_.playlist_uid; }
     [[nodiscard]] bool has_atmosphere_map() const noexcept { return hdr_.has_atmosphere_map; }
-    [[nodiscard]] bool needs_admission() const noexcept { return hdr_.needs_admission; }
 
     // --- Header & Step-Phase Writers ---
 
@@ -138,8 +137,6 @@ class World {
     void set_previous_space(serakki::identity::Identity space);
     void set_playlist(serakki::uid::Uid uid);
     void set_has_atmosphere_map(bool v);
-    void mark_needs_admission();
-    void clear_needs_admission();
 
     serakki::identity::Identity begin_step();
     void advance_job_timeline();

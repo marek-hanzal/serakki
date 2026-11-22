@@ -1,4 +1,4 @@
-// long-file: 542 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 548 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -212,7 +212,6 @@ Config Config::compile(Skb3Val cfg) {
 
     if (const auto music = cfg.find("music"); music && !music->is_null()) {
         if (!music->is_object()) bad_cfg("music must be object.");
-        out.has_music_ = true;
         if (const auto pls = music->find("playlists")) {
             if (!pls->is_object()) bad_cfg("music.playlists must be object.");
             out.playlist_uids_.reserve(pls->size());
@@ -225,8 +224,10 @@ Config Config::compile(Skb3Val cfg) {
                 out.playlist_by_uid_.insert_or_assign(uid, idx);
             }
         }
-        const Uid def_pl = b.read_opt_uid(*music, "defaultPlaylistUid", true);
-        if (def_pl) out.default_playlist_ = b.ref_playlist(def_pl);
+        const Uid default_playlist_uid = b.read_opt_uid(*music, "defaultPlaylistUid", true);
+        if (default_playlist_uid != 0 && out.find_playlist(default_playlist_uid) == kNoDef)
+            bad_cfg("Default playlist definition is missing.");
+        out.default_playlist_uid_ = default_playlist_uid;
     }
 
     const auto items_obj = cfg.at("items");
@@ -320,7 +321,10 @@ Config Config::compile(Skb3Val cfg) {
         if (sp.enabled_cells.empty()) bad_cfg("Space must have at least one enabled cell.");
 
         const Uid atmo_uid = b.read_opt_uid(v, "atmosphereUid", true);
-        if (atmo_uid) sp.atmosphere = b.ref_atmo(atmo_uid);
+        if (atmo_uid != 0) {
+            sp.atmosphere = b.ref_atmo(atmo_uid);
+            if (!sp.atmosphere.found()) bad_cfg("Space Atmosphere definition is missing.");
+        }
 
         if (const auto board = v.find("board")) {
             if (!board->is_array()) bad_cfg("space.board must be array.");
@@ -410,6 +414,7 @@ Config Config::compile(Skb3Val cfg) {
             if (!cnts->is_array()) bad_cfg("item.counters must be array.");
             for (const auto c : *cnts) {
                 const DefRef cref = b.ref_counter(b.read_uid(c.at("uid")));
+                if (!cref.found()) bad_cfg("Initial Counter definition is missing.");
                 const auto init = CounterVal::admit_integer(c.at("initial").as_integer());
                 if (!init) bad_cfg("Invalid initial counter.");
                 CounterBounds bounds{};
@@ -425,12 +430,13 @@ Config Config::compile(Skb3Val cfg) {
                     bounds.max_u = mv->units;
                     bounds.mask |= CounterBounds::kHasMax;
                 }
-                if (!cref.found() || !bounds.admits(*init)) item.initial_counters_valid = false;
+                if (!bounds.admits(*init)) bad_cfg("Initial Counter value or bounds are invalid.");
                 item.initial_counters.push_back({cref, {*init, bounds}});
             }
-            std::ranges::stable_sort(item.initial_counters, {}, [](const InitialCounterDef &d) {
-                return d.counter.uid;
-            });
+            const auto counter_uid = [](const InitialCounterDef &entry) { return entry.counter.uid; };
+            std::ranges::sort(item.initial_counters, {}, counter_uid);
+            if (std::ranges::adjacent_find(item.initial_counters, {}, counter_uid) != item.initial_counters.end())
+                bad_cfg("Initial Counter UIDs must be unique within an Item.");
         }
 
         if (const auto prod = v.find("production"); prod && !prod->is_null()) {

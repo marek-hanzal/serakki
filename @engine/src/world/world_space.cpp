@@ -536,7 +536,6 @@ void World::select_atmosphere(Identity space_id, Uid target_uid, std::uint64_t d
         };
     }
     install_atmosphere(sp_slot, target_idx, transition);
-    if (transition && !prev.found()) mark_needs_admission();
     dirty_ = true;
 }
 

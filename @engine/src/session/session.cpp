@@ -133,10 +133,7 @@ Session::Session(
       cand_simple_mode_(simple_mode) {
     world_.set_identity_cursor(cursor);
     world_.set_time(cfg_->start().time);
-    if (cfg_->has_music() && cfg_->default_playlist().uid != 0) {
-        world_.set_playlist(cfg_->default_playlist().uid);
-        if (!cfg_->default_playlist().found()) world_.mark_needs_admission();
-    }
+    world_.set_playlist(cfg_->default_playlist_uid());
     world_.clear_dirty();
 }
 
@@ -315,10 +312,6 @@ void Session::execute_command(std::string_view bytes) {
 
         if (!ui_read_only) {
             if (!adv) world_.settle_history(orig_current);
-            if (world_.needs_admission()) {
-                validate_live_world(world_);
-                world_.clear_needs_admission();
-            }
             project_receipts(orig_current);
         }
 
@@ -379,10 +372,6 @@ void Session::cleanup_interaction(std::uint64_t id) {
         if (s != kNoSlot && world_.item_hold(s) == lease->hold) {
             world_.release_hold(s);
             world_.settle_history(prev);
-            if (world_.needs_admission()) {
-                validate_live_world(world_);
-                world_.clear_needs_admission();
-            }
             if (seq_ == kMaxSafeInt)
                 throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
             ReceiptArena empty;

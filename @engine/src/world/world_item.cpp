@@ -290,7 +290,6 @@ Slot World::spawn_item(DefIdx def_idx, Slot space_slot, std::uint64_t x, std::ui
         for (const auto &ic : def.initial_counters) {
             counters.push_back({ic.counter.uid, ic.counter.idx, ic.state});
         }
-        if (!def.initial_counters_valid) mark_needs_admission();
     }
 
     const bool has_sched = !def.intervals.empty();

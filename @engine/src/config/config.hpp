@@ -25,8 +25,7 @@ class Config {
     [[nodiscard]] std::span<const SpaceDef> spaces() const noexcept { return spaces_; }
     [[nodiscard]] std::span<const AtmosphereDef> atmospheres() const noexcept { return atmospheres_; }
     [[nodiscard]] std::span<const RecipeDef> recipes() const noexcept { return recipes_; }
-    [[nodiscard]] DefRef default_playlist() const noexcept { return default_playlist_; }
-    [[nodiscard]] bool has_music() const noexcept { return has_music_; }
+    [[nodiscard]] serakki::uid::Uid default_playlist_uid() const noexcept { return default_playlist_uid_; }
 
     [[nodiscard]] DefIdx find_counter(serakki::uid::Uid uid) const noexcept {
         const auto *p = counter_by_uid_.find(uid);
@@ -144,8 +143,7 @@ class Config {
     std::vector<serakki::uid::Uid> counter_uids_;
     std::vector<serakki::uid::Uid> group_uids_;
     std::vector<serakki::uid::Uid> playlist_uids_;
-    DefRef default_playlist_{};
-    bool has_music_ = false;
+    serakki::uid::Uid default_playlist_uid_ = 0;
 
     std::vector<ItemDef> items_;
     std::vector<SpaceDef> spaces_;

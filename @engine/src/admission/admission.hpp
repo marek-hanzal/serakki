@@ -21,10 +21,7 @@ serakki::checkpoint::Checkpoint admit_checkpoint_skb3(Skb3Reader &reader, const 
  */
 void hydrate_world(World &world, const serakki::world::state::WorldState &state);
 
-// Validates a live World against all admission invariants (used when world.needs_admission() or inspectWorld).
-void validate_live_world(const World &world);
-
-// Deep independent structural invariant check for inspectWorld.
+/* Checks live state admission and independently verifies the World indexes. */
 void inspect_world_invariants(const World &world);
 
 } // namespace neon

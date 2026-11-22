@@ -103,7 +103,6 @@ struct WorldHeader {
     StepPhase step_phase = StepPhase::idle;
     serakki::identity::Identity step_cutoff = 0;
     serakki::identity::Identity timer_frontier = 0;
-    bool needs_admission = false;
 };
 
 } // namespace neon

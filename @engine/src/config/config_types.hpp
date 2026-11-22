@@ -382,7 +382,6 @@ struct ItemDef {
     std::vector<DefIdx> sorted_group_idxs;
     std::uint64_t group_mask64 = 0;
     std::vector<InitialCounterDef> initial_counters;
-    bool initial_counters_valid = true;
     std::vector<DefIdx> conditions;
     std::vector<DefIdx> recipes;
     std::vector<IntervalDef> intervals;

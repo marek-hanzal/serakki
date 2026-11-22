@@ -314,7 +314,7 @@ void hydrate_world(World &world, const WorldState &img) {
     world.clear_dirty();
 }
 
-void validate_live_world(const World &world) {
+static void validate_live_world(const World &world) {
     WorldState img{};
     img.time = world.time();
     img.entry_seen = world.entry_seen();

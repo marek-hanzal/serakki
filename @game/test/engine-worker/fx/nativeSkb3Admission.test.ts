@@ -2,12 +2,15 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createSessionConfigFn } from "~test/engine-worker/support/createSessionFixtureFx";
 import { loadTestEngineBindingFx } from "~test/engine-worker/support/loadTestEngineBindingFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
+import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import {
 	createIntervalConstructInputsFn,
 	createMalformedCommandInputsFn,
@@ -51,6 +54,16 @@ const nativeErrorBytesFn = (error: unknown) =>
 			nativeError: z.instanceof(Uint8Array),
 		})
 		.parse(error).nativeError;
+
+const constructFailureFn = (binding: EngineBinding, input: unknown) => {
+	const bytes = binding.encodeFn(input);
+	try {
+		binding.createFn(bytes).free();
+	} catch (error) {
+		return binding.decodeFn(nativeErrorBytesFn(error));
+	}
+	return undefined;
+};
 
 it("refuses malformed SKB3 input and unknown command op codes before dispatch without changing the world", async () => {
 	await Effect.runPromise(
@@ -132,13 +145,55 @@ it("rejects invalid Interval definitions in Construct, including an Item absent 
 	const { valid, invalid } = createIntervalConstructInputsFn();
 	binding.createFn(binding.encodeFn(valid)).free();
 	for (const [name, input] of invalid) {
-		let failure: unknown;
-		try {
-			binding.createFn(binding.encodeFn(input)).free();
-		} catch (error) {
-			failure = binding.decodeFn(nativeErrorBytesFn(error));
-		}
-		expect(failure, name).toEqual({
+		expect(constructFailureFn(binding, input), name).toEqual({
+			code: EngineErrorCode.InvalidMessage,
+		});
+	}
+});
+
+it("rejects invalid authored defaults in Construct, including unused Items and Spaces", async () => {
+	const binding = await Effect.runPromise(loadTestEngineBindingFx());
+	const base = readCoreGameConfigFn(prepareGameConfigFn(createSessionConfigFn()));
+	const output = base.items[2]!;
+	const unopened = { ...base.spaces[0]!, uid: 11, board: [] };
+	const counter = { uid: 70, initial: 0, min: -1, max: 1 };
+	const withCountersFn = (counters: readonly (typeof counter)[]) => ({
+		...base,
+		counters: [{ uid: counter.uid }],
+		items: { ...base.items, [output.uid]: { ...output, counters } },
+		spaces: [...base.spaces, unopened],
+		music: {
+			defaultPlaylistUid: 80,
+			playlists: { 80: {} },
+		},
+	});
+	const valid = withCountersFn([counter]);
+	const construct = {
+		preferences: { simpleMode: false, cheats: false },
+		initial: { kind: "new", random: [1, 2, 3, 4] },
+	};
+	binding.createFn(binding.encodeFn({ ...construct, config: valid })).free();
+	const invalid = [
+		["unknown Counter", withCountersFn([{ ...counter, uid: 999 }])],
+		["value outside Counter bounds", withCountersFn([{ ...counter, initial: 2 }])],
+		["duplicate Counter on one Item", withCountersFn([counter, { ...counter, initial: 1 }])],
+		[
+			"unknown Atmosphere",
+			{
+				...valid,
+				spaces: [...base.spaces, { ...unopened, atmosphereUid: 999 }],
+			},
+		],
+		[
+			"unknown default playlist",
+			{
+				...valid,
+				music: { ...valid.music, defaultPlaylistUid: 999 },
+			},
+		],
+	] as const;
+	for (const [name, config] of invalid) {
+		expect(constructFailureFn(binding, { ...construct, config }), name).toEqual({
 			code: EngineErrorCode.InvalidMessage,
 		});
 	}
