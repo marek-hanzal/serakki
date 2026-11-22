@@ -1,7 +1,5 @@
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { createBrowserRendererLifecycleFx } from "~web/website-runtime/fx/createBrowserRendererLifecycleFx";
-import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
-import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import { Effect, Layer } from "effect";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
@@ -23,17 +21,6 @@ export const WebsiteRendererLayer = Layer.mergeAll(
 	BrowserWasmEngineLayer,
 	Layer.succeed(GameWorkerTransportFx, createBrowserGameWorkerTransportFx),
 	Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx()),
-	Layer.succeed(PlatformOverlay, {
-		readFx: Effect.succeed({
-			type: "absent",
-		} as const),
-		openFx: () =>
-			Effect.fail(
-				new PlatformOverlayError({
-					message: "No platform overlay is selected.",
-				}),
-			),
-	}),
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: writeBrowserDiagnosticFx,
 		writeDiagnosticRecordFx: writeBrowserDiagnosticFx,

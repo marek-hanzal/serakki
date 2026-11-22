@@ -1,6 +1,5 @@
 import type { BrowserWindow } from "electron";
 import { Effect } from "effect";
-import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 
 /**
  * Owns one opaque Cocoa child view, never a second window or a copy of game pixels. The transparent
@@ -11,26 +10,19 @@ export const attachSteamOverlaySurfaceFx = Effect.fn("attachSteamOverlaySurfaceF
 	(window: BrowserWindow, attachFn: (handle: Buffer) => () => void) =>
 		Effect.gen(function* () {
 			yield* Effect.acquireRelease(
-				Effect.try({
-					try: () => {
-						const detachFn = attachFn(window.getNativeWindowHandle());
-						let attached = true;
-						const detachOnceFn = () => {
-							if (!attached) return;
-							attached = false;
-							detachFn();
-						};
-						window.once("closed", detachOnceFn);
-						return () => {
-							window.removeListener("closed", detachOnceFn);
-							detachOnceFn();
-						};
-					},
-					catch: (cause) =>
-						new PlatformOverlayError({
-							message: "Could not attach the native Steam overlay surface.",
-							cause,
-						}),
+				Effect.try(() => {
+					const detachFn = attachFn(window.getNativeWindowHandle());
+					let attached = true;
+					const detachOnceFn = () => {
+						if (!attached) return;
+						attached = false;
+						detachFn();
+					};
+					window.once("closed", detachOnceFn);
+					return () => {
+						window.removeListener("closed", detachOnceFn);
+						detachOnceFn();
+					};
 				}),
 				(detachFn) => Effect.sync(detachFn),
 			);

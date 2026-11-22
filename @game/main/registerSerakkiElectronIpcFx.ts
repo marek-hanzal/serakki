@@ -1,5 +1,3 @@
-import type { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
-import { PlatformOverlayDestinationSchema } from "~/platform-overlay/schema/PlatformOverlayDestinationSchema";
 import {
 	app,
 	BrowserWindow,
@@ -20,17 +18,15 @@ let registered = false;
 
 export namespace registerSerakkiElectronIpcFx {
 	export interface Props {
-		readonly platformOverlay: PlatformOverlay;
 		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly userDataPaths: SerakkiUserDataPaths;
 	}
 }
 
-/** Registers the Game-only Electron capabilities exposed through preload: platform overlay, game directory picker and hard reset. */
+/** Registers the Game-only Electron capabilities exposed through preload: game directory picker and hard reset. */
 export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIpcFx")(
 	({
-		platformOverlay,
 		captureClientFn,
 		trustedRenderer,
 		userDataPaths,
@@ -46,19 +42,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 					trustedRenderer.assertTrustedIpcSenderFx(event).pipe(Effect.andThen(operation)),
 				);
 
-			ipcMain.handle(SerakkiElectronApi.channels.overlayRead, (event) =>
-				runAuthorizedFn(event, platformOverlay.readFx),
-			);
-			ipcMain.handle(SerakkiElectronApi.channels.overlayOpen, (event, candidate) =>
-				runAuthorizedFn(
-					event,
-					captureClientFn(event.sender).withActiveFx(
-						Effect.try(() => PlatformOverlayDestinationSchema.parse(candidate)).pipe(
-							Effect.flatMap((destination) => platformOverlay.openFx(destination)),
-						),
-					),
-				),
-			);
 			ipcMain.handle(SerakkiElectronApi.channels.userDataHardReset, (event) =>
 				runAuthorizedFn(
 					event,
@@ -91,8 +74,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 
 			app.once("will-quit", () => {
 				for (const channel of [
-					SerakkiElectronApi.channels.overlayRead,
-					SerakkiElectronApi.channels.overlayOpen,
 					SerakkiElectronApi.channels.directorySelectImportFile,
 					SerakkiElectronApi.channels.userDataHardReset,
 				]) {

@@ -99,11 +99,6 @@ export const api: SerakkiElectronApi.Api = {
 	development: {
 		readFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.developerModeRead),
 	},
-	overlay: {
-		readFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.overlayRead),
-		openFn: (destination) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.overlayOpen, destination),
-	},
 	backend: {
 		bindClientFn: (clientId) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.backendClientBind, clientId),

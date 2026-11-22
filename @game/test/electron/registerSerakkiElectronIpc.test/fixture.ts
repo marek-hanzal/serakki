@@ -98,12 +98,6 @@ export const createRegisteredIpcHarness = async () => {
 				userDataRoot: userDataPaths.root,
 			});
 			return yield* registerSerakkiElectronIpcFx({
-				platformOverlay: {
-					readFx: Effect.succeed({
-						type: "absent",
-					}),
-					openFx: () => Effect.void,
-				},
 				captureClientFn,
 				trustedRenderer,
 				userDataPaths,

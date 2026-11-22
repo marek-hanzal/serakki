@@ -33,11 +33,7 @@ struct Steam {
     STEAM_SYMBOL(SteamAPI_SteamUtils_v011);
     STEAM_SYMBOL(SteamAPI_ISteamUser_GetSteamID);
     STEAM_SYMBOL(SteamAPI_ISteamFriends_GetPersonaName);
-    STEAM_SYMBOL(SteamAPI_ISteamUtils_IsOverlayEnabled);
     STEAM_SYMBOL(SteamAPI_ISteamUtils_BOverlayNeedsPresent);
-    STEAM_SYMBOL(SteamAPI_ISteamFriends_ActivateGameOverlay);
-    STEAM_SYMBOL(SteamAPI_ISteamFriends_ActivateGameOverlayToStore);
-    STEAM_SYMBOL(SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage);
 #undef STEAM_SYMBOL
     void shutdown() {
         if (!initialized) return;
@@ -123,8 +119,7 @@ napi_value open(napi_env env, State& state, napi_value* args, size_t count) {
     LOAD(SteamAPI_ManualDispatch_RunFrame); LOAD(SteamAPI_ManualDispatch_GetNextCallback); LOAD(SteamAPI_ManualDispatch_FreeLastCallback);
     LOAD(SteamAPI_IsSteamRunning); LOAD(SteamAPI_SteamUser_v023); LOAD(SteamAPI_SteamFriends_v018); LOAD(SteamAPI_SteamUtils_v011);
     LOAD(SteamAPI_ISteamUser_GetSteamID); LOAD(SteamAPI_ISteamFriends_GetPersonaName);
-    LOAD(SteamAPI_ISteamUtils_IsOverlayEnabled); LOAD(SteamAPI_ISteamUtils_BOverlayNeedsPresent);
-    LOAD(SteamAPI_ISteamFriends_ActivateGameOverlay); LOAD(SteamAPI_ISteamFriends_ActivateGameOverlayToStore); LOAD(SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage);
+    LOAD(SteamAPI_ISteamUtils_BOverlayNeedsPresent);
 #undef LOAD
     state.steam = std::move(steam);
     return nullptr;
@@ -165,29 +160,10 @@ napi_value identity(napi_env env, State& state, napi_value*, size_t) {
     check(napi_set_named_property(env, result, "name", string(env, name)));
     return result;
 }
-napi_value enabled(napi_env env, State& state, napi_value*, size_t) {
-    auto& steam = current(state);
-    auto* utils = steam.SteamAPI_SteamUtils_v011();
-    return boolean(env, steam.SteamAPI_IsSteamRunning() && utils && steam.SteamAPI_ISteamUtils_IsOverlayEnabled(utils));
-}
 napi_value present(napi_env env, State& state, napi_value*, size_t) {
     auto& steam = current(state);
     auto* utils = steam.SteamAPI_SteamUtils_v011();
     return boolean(env, utils && steam.SteamAPI_ISteamUtils_BOverlayNeedsPresent(utils));
-}
-napi_value activate(napi_env env, State& state, napi_value* args, size_t count) {
-    if (count != 2) throw std::runtime_error("Expected overlay destination and App ID.");
-    auto& steam = current(state);
-    auto* friends = steam.SteamAPI_SteamFriends_v018();
-    if (!friends) throw std::runtime_error("Steam friends interface is unavailable.");
-    const auto destination = string(env, args[0]);
-    uint32_t app_id;
-    check(napi_get_value_uint32(env, args[1], &app_id));
-    if (destination == "friends") steam.SteamAPI_ISteamFriends_ActivateGameOverlay(friends, "Friends");
-    else if (destination == "store") steam.SteamAPI_ISteamFriends_ActivateGameOverlayToStore(friends, app_id, k_EOverlayToStoreFlag_None);
-    else if (destination == "community") steam.SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage(friends, ("https://steamcommunity.com/app/" + std::to_string(app_id)).c_str(), k_EActivateGameOverlayToWebPageMode_Default);
-    else throw std::runtime_error("Unknown Steam overlay destination.");
-    return nullptr;
 }
 napi_value dispatch(napi_env env, State& state, napi_value* args, size_t count) {
     if (count != 1) throw std::runtime_error("Expected an overlay callback.");
@@ -252,8 +228,7 @@ NAPI_MODULE_INIT() {
 #define EXPORT(name, operation) { name, nullptr, invoke<operation>, nullptr, nullptr, nullptr, napi_default, nullptr }
     const napi_property_descriptor properties[] = {
         EXPORT("openFn", open), EXPORT("initFn", init), EXPORT("shutdownFn", stop_steam), EXPORT("closeFn", close_steam),
-        EXPORT("identityFn", identity), EXPORT("enabledFn", enabled), EXPORT("presentFn", present),
-        EXPORT("activateFn", activate), EXPORT("dispatchFn", dispatch),
+        EXPORT("identityFn", identity), EXPORT("presentFn", present), EXPORT("dispatchFn", dispatch),
 #ifndef _WIN32
         EXPORT("attachFn", attach),
 #endif

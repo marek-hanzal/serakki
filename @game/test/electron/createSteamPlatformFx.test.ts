@@ -18,9 +18,7 @@ const sdk = vi.hoisted(() => ({
 				  }
 				| undefined
 		>(),
-	enabledFn: vi.fn(() => true),
 	presentFn: vi.fn(() => false),
-	activateFn: vi.fn(),
 	dispatchFn: vi.fn<(onActivationFn: (active: boolean) => void) => void>(),
 }));
 
@@ -59,7 +57,6 @@ beforeEach(() => {
 		id: 76561198000000001n,
 		name: "Player",
 	});
-	sdk.enabledFn.mockReturnValue(true);
 	sdk.presentFn.mockReturnValue(false);
 });
 
@@ -146,16 +143,8 @@ it("separates disconnected Steam from a failed identity operation without return
 	});
 });
 
-it("pauses on activation, settles dispatch failures, and rejects unavailable or retired overlay commands", async () => {
-	const { overlay, attachWindowFx, scope } = await acquireFn();
-	await Effect.runPromise(overlay.openFx("store"));
-	sdk.activateFn.mockClear();
-	sdk.enabledFn.mockReturnValue(false);
-	expect((await Effect.runPromise(Effect.result(overlay.openFx("friends"))))._tag).toBe(
-		"Failure",
-	);
-	expect(sdk.activateFn).not.toHaveBeenCalled();
-	sdk.enabledFn.mockReturnValue(true);
+it("pauses on activation, settles dispatch failures, and retires window listeners with the SDK scope", async () => {
+	const { identity, attachWindowFx, scope } = await acquireFn();
 	const sendFn = vi.fn();
 	const window = Object.assign(new EventEmitter(), {
 		isDestroyed: () => false,
@@ -173,15 +162,8 @@ it("pauses on activation, settles dispatch failures, and rejects unavailable or 
 		throw new Error("Invalid Steam callback");
 	});
 	await vi.waitFor(async () =>
-		expect((await Effect.runPromise(Effect.result(overlay.readFx)))._tag).toBe("Failure"),
+		expect((await Effect.runPromise(Effect.result(identity.readFx)))._tag).toBe("Failure"),
 	);
-	expect((await Effect.runPromise(Effect.result(overlay.readFx)))._tag).toBe("Failure");
 	await Effect.runPromise(Scope.close(scope, Exit.void));
-	const calls = sdk.enabledFn.mock.calls.length;
-	expect((await Effect.runPromise(overlay.readFx)).type).toBe("unavailable");
-	expect((await Effect.runPromise(Effect.result(overlay.openFx("friends"))))._tag).toBe(
-		"Failure",
-	);
-	expect(sdk.enabledFn).toHaveBeenCalledTimes(calls);
 	expect(window.listenerCount("closed")).toBe(0);
 });

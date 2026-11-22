@@ -10,8 +10,6 @@ Optional storefront identity, overlay, storage root and Auto-Cloud for Game. Stu
 | [`createSteamPlatformFx`](../../@game/main/createSteamPlatformFx.ts) | SDK library, initialization, callback fiber and shutdown inside the Electron process Scope; its JSDoc owns SDK lifetime rules. |
 | [`attachSteamOverlaySurfaceFx`](../../@game/main/attachSteamOverlaySurfaceFx.ts) | Scoped overlay surface lifetime in the existing BrowserWindow. |
 | [`PlatformIdentity`](../../@game/src/platform-identity/service/PlatformIdentity.ts) | Main-process identity read for account-scoped data: `ready`, `absent`, `unavailable` or `PlatformIdentityError`. |
-| [`PlatformOverlay`](../../@game/src/platform-overlay/service/PlatformOverlay.ts) | Uncached overlay availability and friends/store/community commands over trusted IPC. |
-| [`WebsiteRendererLayer`](../../@web/src/website-runtime/layer/WebsiteRendererLayer.ts) | Explicitly absent platform overlay for public demos. |
 | [`.steam/auto-cloud.json`](../../.steam/auto-cloud.json) | Checked-in Auto-Cloud target configuration. |
 
 ## Activation and identity
@@ -23,10 +21,8 @@ Optional storefront identity, overlay, storage root and Auto-Cloud for Game. Stu
 
 ## Overlay
 
-- Shift+Tab stays Steam-owned; the Game Menu has no Steam buttons or availability polling.
-- Only `GameOverlayActivated_t` confirms activation; a void SDK command is not proof of opening.
-- Activation sends the existing host pause event; the Game Menu pauses the Game Loop and stays open after the overlay closes.
-- Availability comes from `IsOverlayEnabled`, which can stay false for seconds or when the launch context does not attach. A disabled overlay is unavailable; there is no imitation or external store browser fallback.
+- Shift+Tab stays Steam-owned; Game issues no overlay commands and reads no overlay availability.
+- Only `GameOverlayActivated_t` reports activation. It sends the existing host pause event; the Game Menu pauses the Game Loop and stays open after the overlay closes.
 - macOS uses one child surface in the existing window ([`attachSteamOverlaySurfaceFx`](../../@game/main/attachSteamOverlaySurfaceFx.ts)) and launch configuration must target the `.app`; Windows selects the in-process GPU hook before app readiness.
 
 ## Storage root

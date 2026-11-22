@@ -19,7 +19,6 @@ import { createFilesystemPreferencesFx } from "~/settings/fx/createFilesystemPre
 import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
-import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";
 import {
 	applicationHardResetArgument,
@@ -97,17 +96,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 					readFx: Effect.succeed({
 						type: "absent",
 					}),
-				},
-				overlay: {
-					readFx: Effect.succeed({
-						type: "absent",
-					}),
-					openFx: () =>
-						Effect.fail(
-							new PlatformOverlayError({
-								message: "No platform overlay is selected.",
-							}),
-						),
 				},
 				attachWindowFx: () => Effect.void,
 			};
@@ -287,7 +275,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		userDataRoot: userDataPaths.root,
 	});
 	yield* registerSerakkiElectronIpcFx({
-		platformOverlay: platform.overlay,
 		captureClientFn: nativeClients.captureFn,
 		trustedRenderer,
 		userDataPaths,

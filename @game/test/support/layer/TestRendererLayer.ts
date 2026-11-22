@@ -1,6 +1,4 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
-import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
-import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
@@ -155,17 +153,6 @@ export const TestRendererLayer = Layer.mergeAll(
 	RendererAtomRegistryLayer,
 	RendererProcessCapabilitiesLayer,
 	RendererPlatformCapabilitiesLayer,
-	Layer.succeed(PlatformOverlay, {
-		readFx: Effect.succeed({
-			type: "absent",
-		} as const),
-		openFx: () =>
-			Effect.fail(
-				new PlatformOverlayError({
-					message: "No platform overlay is selected.",
-				}),
-			),
-	}),
 	PreferencesLayer,
 	InstalledRendererGameLayer,
 ).pipe(Layer.provideMerge(TestEngineImageLayer));

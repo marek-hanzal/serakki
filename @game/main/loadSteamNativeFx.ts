@@ -14,12 +14,7 @@ export namespace loadSteamNativeFx {
 					name: string;
 			  }
 			| undefined;
-		readonly enabledFn: () => boolean;
 		readonly presentFn: () => boolean;
-		readonly activateFn: (
-			destination: "friends" | "store" | "community",
-			appId: number,
-		) => void;
 		readonly dispatchFn: (onActivationFn: (active: boolean) => void) => void;
 		readonly attachFn?: (handle: Buffer) => () => void;
 	}

@@ -1,7 +1,5 @@
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { createElectronGameWorkerTransportFx } from "~/game-worker/fx/createElectronGameWorkerTransportFx";
-import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
-import { createElectronPlatformOverlayFx } from "~/platform-overlay/fx/createElectronPlatformOverlayFx";
 import { Effect, Layer } from "effect";
 import { DeveloperMode } from "~/renderer/service/DeveloperMode";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -42,10 +40,6 @@ const NativeHostLayer = Layer.mergeAll(
 	Layer.effect(
 		DeveloperMode,
 		Effect.promise(() => window.serakki.development.readFn()),
-	),
-	Layer.effect(
-		PlatformOverlay,
-		createElectronPlatformOverlayFx(() => window.serakki.overlay),
 	),
 	Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 	Layer.effect(

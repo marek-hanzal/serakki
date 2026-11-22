@@ -1,10 +1,6 @@
-// long-file: 287 lines; one process-owned Steam SDK Scope: native load, App ID environment, init/shutdown, callback dispatch, identity, overlay and window attachment share the native handle, overlay state and open flag.
 import { Effect, Exit, Scope } from "effect";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import type { BrowserWindow } from "electron";
-import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
-import type { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
-import { PlatformOverlaySchema } from "~/platform-overlay/schema/PlatformOverlaySchema";
 import { loadSteamNativeFx } from "./loadSteamNativeFx";
 import { attachSteamOverlaySurfaceFx } from "./attachSteamOverlaySurfaceFx";
 import { PlatformIdentityError } from "~/platform-identity/error/PlatformIdentityError";
@@ -14,7 +10,6 @@ import type { PlatformIdentity } from "~/platform-identity/service/PlatformIdent
 export namespace createSteamPlatformFx {
 	export interface Output {
 		readonly identity: PlatformIdentity;
-		readonly overlay: PlatformOverlay;
 		readonly attachWindowFx: (window: BrowserWindow) => Effect.Effect<void>;
 	}
 }
@@ -66,7 +61,6 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 				const overlayListeners = new Set<() => void>();
 				const windows = new Set<BrowserWindow>();
 				let overlayActive = false;
-				let surfaceFailure: string | undefined;
 				let open = true;
 				let callbackFailure: PlatformIdentityError | undefined;
 				yield* Effect.addFinalizer(() =>
@@ -110,60 +104,6 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 							}),
 					});
 				});
-				const overlay: PlatformOverlay = {
-					readFx: Effect.try({
-						try: () => {
-							if (!open)
-								return PlatformOverlaySchema.parse({
-									type: "unavailable",
-									provider: "steam",
-									message: "The Steam integration has stopped.",
-								});
-							if (callbackFailure !== undefined) throw callbackFailure;
-							if (surfaceFailure !== undefined)
-								return PlatformOverlaySchema.parse({
-									type: "unavailable",
-									provider: "steam",
-									message: surfaceFailure,
-								});
-							if (!native.enabledFn())
-								return PlatformOverlaySchema.parse({
-									type: "unavailable", provider: "steam",
-									message: "Steam overlay is not attached. Enable it in Steam and launch the game from Steam; startup may take a few seconds.",
-								});
-							return PlatformOverlaySchema.parse({
-								type: "ready",
-								provider: "steam",
-							});
-						},
-						catch: (cause) =>
-							new PlatformOverlayError({
-								message: "Could not read Steam overlay availability.",
-								cause,
-							}),
-					}),
-					openFx: (destination) =>
-						Effect.gen(function* () {
-							const state = yield* overlay.readFx;
-							if (state.type !== "ready")
-								return yield* Effect.fail(
-									new PlatformOverlayError({
-										message:
-											state.type === "unavailable"
-												? state.message
-												: "Steam overlay is unavailable.",
-									}),
-								);
-							yield* Effect.try({
-								try: () => native.activateFn(destination, props.appId),
-								catch: (cause) =>
-									new PlatformOverlayError({
-										message: "Could not request the Steam overlay.",
-										cause,
-									}),
-							});
-						}),
-				};
 				yield* Effect.forkScoped(
 					Effect.forever(
 						Effect.sleep("100 millis").pipe(
@@ -201,9 +141,12 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 							),
 						).pipe(
 							Effect.catch((cause) =>
-								Effect.sync(() => {
-									surfaceFailure = `Steam overlay presentation failed: ${String(cause.cause)}`;
-								}),
+								Effect.sync(() =>
+									console.error(
+										"Serakki stopped Steam overlay presentation.",
+										cause.cause,
+									),
+								),
 							),
 						),
 					);
@@ -212,7 +155,6 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 					identity: {
 						readFx,
 					},
-					overlay,
 					attachWindowFx: (window) =>
 						Effect.gen(function* () {
 							const pauseFn = () => {
@@ -238,9 +180,12 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 							if (process.platform === "darwin" && native.attachFn !== undefined)
 								yield* attachSteamOverlaySurfaceFx(window, native.attachFn).pipe(
 									Effect.catch((cause) =>
-										Effect.sync(() => {
-											surfaceFailure = cause.message;
-										}),
+										Effect.sync(() =>
+											console.error(
+												"Serakki could not attach the native Steam overlay surface.",
+												cause.cause,
+											),
+										),
 									),
 								);
 						}).pipe(Scope.provide(scope)),
@@ -263,21 +208,6 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 									message,
 								}),
 							),
-						},
-						overlay: {
-							readFx: Effect.succeed(
-								PlatformOverlaySchema.parse({
-									type: "unavailable",
-									provider: "steam",
-									message,
-								}),
-							),
-							openFx: () =>
-								Effect.fail(
-									new PlatformOverlayError({
-										message,
-									}),
-								),
 						},
 						attachWindowFx: () => Effect.void,
 					} satisfies createSteamPlatformFx.Output);
