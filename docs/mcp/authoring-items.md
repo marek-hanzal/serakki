@@ -2,12 +2,12 @@
 
 ## Compact discovery and focused reads
 
-Hint: item_collection item_read summary sections fields artwork items_json item_section_read production lines
+Hint: item_collection item_read summary sections fields at uid entries artwork items_json production lines interactions
 
 - `item_collection` finds Item `{ uid, title }` pairs (fuzzy search over titles and complete descriptions).
-- `item_read({ itemUid })` returns a summary `{ token, uid, title, ui, trigger, materialUid, groups?, description?, sections }` with the complete description; `sections` counts the authored counters, conditions, production.lines, interval and interactions. Read one counter, condition, Line or Interval with `item_section_read`; read interactions with `item_read({ itemUid, fields: ["interactions"] })`.
+- `item_read({ itemUid })` returns a summary `{ token, uid, title, ui, trigger, materialUid, groups?, description?, sections }` with the complete description; `sections` counts the authored counters, conditions, production.lines, interval and interactions. Read one of those entries with `item_read({ itemUid, at, uid })` (topic `authoring-logic`).
 - Read only what you change: `item_read({ itemUid, fields: ["uid", "artwork"] })` returns `{ token, fields, item }` with just those top-level fields.
-- For a few recipes: `item_section_read({ itemUid, section: "production.lines", view: "index" })`, then read each chosen `uid`.
+- For a few recipes: `item_read({ itemUid, at: "production.lines" })` lists `{ uid, title }`, then read each chosen `uid`.
 - `items_json({ itemUids })` reads complete Items (up to 50) with one token.
 
 ## Chaining committed Item writes
@@ -35,7 +35,7 @@ Hint: create_item edit_items rename title Action lineUid UID token replacement
 - `ui` or `trigger` `"action"` requires exactly one Production recipe (see `gameplay-model` → Items).
 - `edit_items` patches 1–20 distinct Items in one commit; a single Item is a one-entry batch.
 - Each `patch` replaces every supplied top-level field whole; omitted fields stay; `null` clears an optional field. A rename is `patch: { title }`. The whole batch validates against its final state (a Line UID may move between Items); any error writes nothing.
-- Use `edit_item_sections` for one recipe, Condition, Counter or Interval (topic `authoring-logic`). Use an Item patch to change `interactions`, `ui`, `trigger`, `artwork` or `lighting`.
+- Use `edits` for one recipe, Condition, Counter, Interval or Interaction (topic `authoring-logic`). Use a `patch` to change `ui`, `trigger`, `artwork`, `lighting` or a whole field.
 
 ```js
 await create_item({ input: JSON.stringify({
@@ -77,7 +77,7 @@ await edit_items({ input: JSON.stringify({
 
 The token and `itemUid` can come from `item_collection` or the `item_read` summary; no complete Item read is needed for a scalar field.
 
-**Pitfall:** to edit `interactions`, read the current array, change only the intended rule and send the whole array. Never rebuild unrelated behavior from memory.
+**Pitfall:** change one Interaction with an `interactions` edit by its UID; a `patch.interactions` replaces every rule. Never rebuild unrelated behavior from memory.
 
 ## Item deletion and force cleanup
 

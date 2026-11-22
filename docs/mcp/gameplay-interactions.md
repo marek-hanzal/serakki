@@ -28,7 +28,7 @@ Hint: charge cost Counter Remove Replace Drop Self consume tool transport
 
 Hint: wash brush Apply Replace Remove example
 
-Schemas: `InteractionSchema`, `InteractionBranchSchema`, `ReplaceOutcomeSchema`, `ItemOutcomeSchema`. Append to the dirty brush's `interactions`, keeping its other rules.
+Schemas: `InteractionSchema`, `InteractionBranchSchema`, `ReplaceOutcomeSchema`, `ItemOutcomeSchema`. Add it to the dirty brush with an `edit_items` `create` edit at `interactions`, which keeps its other rules.
 
 ```js
 const washBrush = {

@@ -34,10 +34,11 @@ const readInputLimitIssueFn = (value: unknown): string | undefined => {
 	return undefined;
 };
 
-/** Decodes one serialized MCP authoring input through its canonical Zod schema. */
+/** Decodes one serialized MCP authoring input through its canonical Zod schema; `readContextFn` names the authoring address of an issue path in the decoded JSON. */
 export const parseToolInputJsonFx = <Schema extends z.ZodType>(
 	input: string,
 	schema: Schema,
+	readContextFn?: (decoded: unknown, path: readonly (string | number)[]) => string | undefined,
 ): Effect.Effect<z.output<Schema>, McpJsonInputError> =>
 	Effect.gen(function* () {
 		const decoded: unknown = yield* Effect.try({
@@ -68,6 +69,10 @@ export const parseToolInputJsonFx = <Schema extends z.ZodType>(
 				},
 			});
 		const parsed = schema.safeParse(decoded);
-		if (!parsed.success) return yield* createMcpInputValidationErrorFn(parsed.error);
+		if (!parsed.success)
+			return yield* createMcpInputValidationErrorFn(
+				parsed.error,
+				readContextFn === undefined ? undefined : (path) => readContextFn(decoded, path),
+			);
 		return parsed.data;
 	});

@@ -7,21 +7,22 @@ import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOp
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 
-import type { ItemPatchSchema } from "~studio/item-authoring/schema/ItemPatchSchema";
+import { applyItemChangeFn } from "~studio/item-authoring/fn/applyItemChangeFn";
 import { prepareItemForSaveFn } from "~studio/item-authoring/fn/prepareItemForSaveFn";
 
-/** Admit all completed replacements against the final candidate before one guarded commit. */
+/** Apply every Item's edits and patch, then admit the final candidate before one guarded commit. */
 export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 	project,
 	revision,
-	items: patches,
+	items: changes,
 }: {
 	readonly project: ProjectPayloadSchema.Type;
 	readonly revision: number;
-	readonly items: ReadonlyArray<{
-		readonly itemUid: number;
-		readonly patch: ItemPatchSchema.Type;
-	}>;
+	readonly items: ReadonlyArray<
+		applyItemChangeFn.Change & {
+			readonly itemUid: number;
+		}
+	>;
 }) {
 	const failFx = (message: string) =>
 		Effect.fail(
@@ -30,34 +31,29 @@ export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 				message,
 			}),
 		);
-	if (patches.length < 1 || patches.length > 20)
-		return yield* failFx("An item batch requires 1–20 patches.");
+	if (changes.length < 1 || changes.length > 20)
+		return yield* failFx("An item batch requires 1–20 Items.");
 	if (revision !== project.revision)
 		return yield* Effect.fail(
 			new ProjectRepositoryError({
 				operation: "replace-config",
 				reason: "revision-conflict",
-				message: `Revision ${revision} is stale; the open project is at revision ${project.revision}. Read the affected Items or focused sections again before editing.`,
+				message: `Revision ${revision} is stale; the open project is at revision ${project.revision}. Read the affected Items or entries again before editing.`,
 			}),
 		);
 	const items = new Map(project.config.itemById);
 	const targets = new Set<number>();
-	for (const [index, { itemUid, patch }] of patches.entries()) {
-		const label = `Patch ${index + 1} (item ${itemUid})`;
+	for (const [index, { itemUid, ...change }] of changes.entries()) {
+		const label = `items[${index}] (Item ${itemUid})`;
 		if (targets.has(itemUid))
 			return yield* failFx(`${label}: each item UID may appear only once.`);
 		targets.add(itemUid);
 		const current = items.get(itemUid);
 		if (current === undefined)
 			return yield* failFx(`${label}: Item ${itemUid} does not exist.`);
-		const candidate: Record<string, unknown> = {
-			...current,
-		};
-		for (const [field, value] of Object.entries(patch)) {
-			if (value === null) delete candidate[field];
-			else candidate[field] = value;
-		}
-		const parsed = ItemSchema.safeParse(candidate);
+		const changed = applyItemChangeFn(current, change);
+		if (!changed.success) return yield* failFx(`${label}, ${changed.message}`);
+		const parsed = ItemSchema.safeParse(changed.candidate);
 		if (!parsed.success) return yield* failFx(`${label}: ${parsed.error.message}`);
 		items.set(itemUid, parsed.data);
 	}
@@ -65,7 +61,7 @@ export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 		...project.config,
 		itemById: items,
 	};
-	for (const [index, { itemUid }] of patches.entries()) {
+	for (const [index, { itemUid }] of changes.entries()) {
 		const prepared = prepareItemForSaveFn({
 			candidate: items.get(itemUid),
 			config,
@@ -73,7 +69,7 @@ export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 		});
 		if (!prepared.success)
 			return yield* failFx(
-				`Patch ${index + 1} (item ${itemUid}) was not saved: ${prepared.issues
+				`items[${index}] (Item ${itemUid}) was not saved: ${prepared.issues
 					.slice(0, 3)
 					.map(
 						({ path, message }) =>

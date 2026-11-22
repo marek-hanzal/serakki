@@ -57,7 +57,7 @@ function jsonDocument(response) {
 - Writes replace each supplied value completely. Read first, keep unchanged peers, then write.
 - Large create/edit payloads are a JSON string in `input`; Board and simple guarded tools take direct arguments.
 - Every saved authoring write resets an open Board's runtime.
-- For small logic changes use `item_section_read` + `edit_item_sections` (topic `authoring-logic`), not whole-Item patches.
+- For small logic changes read and edit single entries with `item_read({ itemUid, at, uid })` and `edit_items` `edits` (topic `authoring-logic`), not whole-field patches.
 - An authored relationship proves a possibility, not runtime feasibility. Check Board capacity, Rules, materials and return routes, then prove it on the Board (topic `board`).
 - Design from the requested theme and player decisions. Examples show engine primitives, not content to copy.
 

@@ -1,11 +1,10 @@
-// long-file: 380 lines; one Item tool family: discovery, single and batch reads, creation, patches and impact-guarded deletion share the Item lookup and the read and write owners.
-import { Effect, Order } from "effect";
+// long-file: 347 lines; one Item tool family: discovery, batch reads, creation, edits and impact-guarded deletion share registration, input admission and the read and write owners.
+import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 import { z } from "zod";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { McpReadSuggestionError } from "~studio/authoring-mcp/error/McpReadSuggestionError";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { createItemMutationReceiptFn } from "~studio/authoring-mcp/fn/createItemMutationReceiptFn";
 import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
@@ -16,35 +15,88 @@ import { deleteItemFx } from "~studio/authoring-mcp/fx/deleteItemFx";
 import { notifyProjectChangedFx } from "~studio/authoring-mcp/fx/notifyProjectChangedFx";
 import { parseToolInputJsonFx } from "~studio/authoring-mcp/fx/parseToolInputJsonFx";
 import { readItemDeleteImpactFx } from "~studio/authoring-mcp/fx/readItemDeleteImpactFx";
+import { readItemResultFx } from "~studio/authoring-mcp/fx/readItemResultFx";
 import { resolveSchemaIdFx } from "~studio/authoring-mcp/fx/resolveSchemaIdFx";
 import { CreateItemInputSchema } from "~studio/authoring-mcp/schema/CreateItemInputSchema";
 import { EditItemsInputSchema } from "~studio/authoring-mcp/schema/EditItemsInputSchema";
 import { ItemCollectionInputSchema } from "~studio/authoring-mcp/schema/ItemCollectionInputSchema";
+import { ItemReadInputSchema } from "~studio/authoring-mcp/schema/ItemReadInputSchema";
 // Register the output-only receipt for schema discovery; no tool input imports it.
 import "~studio/authoring-mcp/schema/ItemMutationReceiptSchema";
 import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputSchema";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
 import { patchItemsFx } from "~studio/item-authoring/fx/patchItemsFx";
-import { searchFn } from "~studio/item-authoring/fn/searchFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
-const ItemReadInputSchema = z
-	.object({
-		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
-		fields: z
-			.array(ItemSchema.keyof())
-			.min(1)
-			.optional()
-			.describe(
-				"Select exact top-level authored fields; the result {token,fields,item} is a projection, not a complete Item, so preserve selected nested values when preparing patches. Omit for the Item summary.",
-			),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:item-read-input",
-		title: "Item read tool input",
-		description: "Read an Item summary or selected top-level authored fields.",
-	});
+/** Names the Item and entry edit of an input issue from the decoded JSON, never only array positions. */
+const readEditItemsIssueContextFn = (decoded: unknown, path: readonly (string | number)[]) => {
+	const [field, itemIndex, child, editIndex] = path;
+	if (field !== "items" || typeof itemIndex !== "number") return undefined;
+	const entry = match(decoded)
+		.with(
+			{
+				items: P.array(),
+			},
+			({ items }) => items[itemIndex],
+		)
+		.otherwise(() => undefined);
+	const item = match(entry)
+		.with(
+			{
+				itemUid: P.number,
+			},
+			({ itemUid }) => `Item ${itemUid}`,
+		)
+		.otherwise(() => `items[${itemIndex}]`);
+	if (child !== "edits" || typeof editIndex !== "number") return item;
+	const edit = match(entry)
+		.with(
+			{
+				edits: P.array(),
+			},
+			({ edits }) => edits[editIndex],
+		)
+		.otherwise(() => undefined);
+	const address = match(edit)
+		.with(
+			{
+				operation: P.string,
+				at: P.string,
+				value: {
+					uid: P.number,
+				},
+			},
+			({ operation, at, value }) => [
+				operation,
+				at,
+				value.uid,
+			],
+		)
+		.with(
+			{
+				operation: P.string,
+				at: P.string,
+				uid: P.number,
+			},
+			({ operation, at, uid }) => [
+				operation,
+				at,
+				uid,
+			],
+		)
+		.with(
+			{
+				operation: P.string,
+				at: P.string,
+			},
+			({ operation, at }) => [
+				operation,
+				at,
+			],
+		)
+		.otherwise(() => []);
+	return `${item}, edits[${editIndex}]${address.length === 0 ? "" : ` (${address.map(readSingleLineValueFn).join(" ")})`}`;
+};
 
 const ItemsJsonInputSchema = z
 	.object({
@@ -92,93 +144,6 @@ const DeleteItemInputSchema = z
 		title: "Delete item tool input",
 		description: "A token-guarded safe or forced item deletion request.",
 	});
-
-/** Admit exact stored identities before any single-item projection. */
-const readItemFx = Effect.fn("readMcpItemFx")(function* (
-	project: ProjectPayloadSchema.Type & {
-		readonly token: string;
-	},
-	itemUid: number,
-) {
-	const item = project.config.itemById.get(itemUid);
-	if (item !== undefined) return item;
-	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
-		Order.String(left.title, right.title),
-	);
-	const suggestions = searchFn(items, String(itemUid)).slice(0, 3);
-	const message = `Item ${readSingleLineValueFn(itemUid)} does not exist in the open project.`;
-	if (suggestions.length === 0) return yield* Effect.fail(new Error(message));
-	return yield* Effect.fail(
-		new McpReadSuggestionError({
-			message: `${message} Did you mean ${suggestions.map(({ title }) => JSON.stringify(title)).join(", ")}?`,
-			suggestions: suggestions.map(({ uid }) => ({
-				name: "item_read",
-				arguments: {
-					itemUid: uid,
-				},
-			})),
-		}),
-	);
-});
-
-/** Identity, appearance Material, the complete description and the counts of authored collections. */
-const readItemSummaryFn = (item: ItemSchema.Type) => {
-	const counts = {
-		counters: item.counters?.length ?? 0,
-		conditions: item.conditions.length,
-		"production.lines": item.production?.lines.length ?? 0,
-		interval: item.interval?.length ?? 0,
-		interactions: item.interactions?.length ?? 0,
-	};
-	return {
-		uid: item.uid,
-		title: item.title,
-		ui: item.ui,
-		trigger: item.trigger,
-		materialUid: item.artwork.materialUid,
-		...(item.groups === undefined
-			? {}
-			: {
-					groups: item.groups,
-				}),
-		...(item.description === undefined
-			? {}
-			: {
-					description: item.description,
-				}),
-		sections: Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0)),
-	};
-};
-
-const readItemResultFx = Effect.fn("readItemResultFx")(
-	(
-		project: ProjectPayloadSchema.Type & {
-			readonly token: string;
-		},
-		itemUid: number,
-		fields?: readonly (keyof ItemSchema.Type)[],
-	) =>
-		Effect.gen(function* () {
-			const item = yield* readItemFx(project, itemUid);
-			if (fields === undefined)
-				return readMcpJsonResultFn({
-					token: project.token,
-					...readItemSummaryFn(item),
-				});
-			return readMcpJsonResultFn({
-				token: project.token,
-				fields,
-				item: Object.fromEntries(
-					fields
-						.filter((field) => Object.hasOwn(item, field))
-						.map((field) => [
-							field,
-							item[field],
-						]),
-				),
-			});
-		}),
-);
 
 const readItemsJsonFn = (
 	project: ProjectPayloadSchema.Type & {
@@ -272,13 +237,17 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 		"edit_items",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Patch 1–20 distinct Items with one token, commit and Board reset. Invalid/stale input writes nothing; filesystem commit is best-effort. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditItemsInputSchema))}.`,
+			description: `Change 1–20 distinct Items with one token, commit and Board reset. Each entry has a top-level patch, UID-addressed edits (create, replace, delete or order one counters, conditions, interactions, interval or production.lines entry without resending peers), or both on different fields. Only the final candidate validates; invalid/stale input writes nothing; filesystem commit is best-effort. Receipt {itemUids,token}. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditItemsInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
 				Effect.gen(function* () {
-					const decoded = yield* parseToolInputJsonFx(input, EditItemsInputSchema);
+					const decoded = yield* parseToolInputJsonFx(
+						input,
+						EditItemsInputSchema,
+						readEditItemsIssueContextFn,
+					);
 					return yield* writeProjectFx(decoded.token, (project) =>
 						Effect.gen(function* () {
 							yield* patchItemsFx({
@@ -318,14 +287,12 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				'Read one Item with the token. Without fields: summary {token,uid,title,ui,trigger,materialUid,groups?,description?,sections} where sections counts authored counters, conditions, production.lines, interval and interactions. fields selects top-level authored fields as {token,fields,item}; items_json reads complete Items. Read individual counters, conditions, production.lines and interval definitions with item_section_read; read interactions with item_read({itemUid,fields:["interactions"]}). An unknown UID fails with up to three item_read suggestions.',
+				"Read one Item with the token. Without fields or at: summary {token,uid,title,ui,trigger,materialUid,groups?,description?,sections} where sections counts authored counters, conditions, production.lines, interval and interactions. at names one of those collections: alone it returns the index {token,itemUid,at,entries:[{uid,title}]}; with uid only that entry {token,itemUid,at,uid,value}. fields selects top-level authored fields as {token,fields,item}; items_json reads complete Items. An unknown itemUid fails with up to three item_read suggestions; an unknown entry uid fails naming its collection.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 		},
-		async ({ itemUid, fields }) =>
+		async (input) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => readItemResultFx(project, itemUid, fields)),
-				),
+				readProjectFx().pipe(Effect.flatMap((project) => readItemResultFx(project, input))),
 			),
 	);
 	server.registerTool(

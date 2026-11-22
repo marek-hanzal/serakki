@@ -53,7 +53,7 @@ const lookOutside = { uid: lookOutsideProductionUid, title: 'Look outside', runt
   outcome: { type: 'sequence', outcome: [{ type: 'space', space: 'previous' }] } };
 ```
 
-- Put each rule in its Item's `interactions` and each recipe as the only entry of `production.lines`; set `ui` and `trigger` to `"action"` on both Items. Keep existing peers.
+- Add each rule to its Item with an `interactions` `create` edit and put each recipe as the only entry of `production.lines`; set `ui` and `trigger` to `"action"` on both Items. Keep existing peers.
 - Receiver transport moves the dropped Item; a Space Outcome moves the player. They are independent.
 - `destination: { type: "parent" }` places the Item beside the bag in whatever Space the bag currently is, even after the bag moved. `"previous"` would follow the player's navigation instead.
 - The room belongs to the exact bag instance; use the same Space UID for navigation and transport.

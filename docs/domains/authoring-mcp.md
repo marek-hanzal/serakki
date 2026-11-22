@@ -13,7 +13,7 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 - MCP owns no project state. Every read and write goes through the backend [`ProjectRepository`](../../@studio/src/project-authoring/service/ProjectRepository.ts) shared with UI and live CLI.
 - The authoring token is the repository's [`ProjectSnapshotRead.authoringToken`](../../@studio/src/project-authoring/type/ProjectSnapshotRead.ts); its replacement rules belong to [studio-project](studio-project.md#repository-and-publication).
 - Token checks for writes happen inside the repository write permit, never in tool code; a tool only forwards the client's token.
-- Reads take no token and always read the current publication. Every read of a project snapshot (`project`, `project_json`, the collections, Item/Space/Atmosphere/Material reads, `items_json`, `item_section_read`, `item_delete_impact`, `validate_project`, `export_translations`) carries its `token` inside the result JSON for a later write; image reads, Board steps, knowledge and `schema` carry none. Follow-up calls a read builds (`next` pages, the Artwork atlas `preview`, error `suggestions`) carry no token.
+- Reads take no token and always read the current publication. Every read of a project snapshot (`project`, `project_json`, the collections, Item/Space/Atmosphere/Material reads, `items_json`, `item_delete_impact`, `validate_project`, `export_translations`) carries its `token` inside the result JSON for a later write; image reads, Board steps, knowledge and `schema` carry none. Follow-up calls a read builds (`next` pages, the Artwork atlas `preview`, error `suggestions`) carry no token.
 - The shared write wrapper `writeProjectFx` in [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) owns the receipt: a tool's write returns only its receipt fields and the wrapper adds the accepted commit `token`.
 - Input rejection (protocol, JSON or schema) precedes repository admission, so it never mutates and never changes the token.
 
@@ -38,7 +38,7 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 
 ### Writes and notification
 
-- Multi-Item and section writes build one complete candidate through [`patchItemsFx`](../../@studio/src/item-authoring/fx/patchItemsFx.ts) and commit once; one accepted commit yields one notification.
+- `edit_items` applies each Item's UID-addressed entry edits and patch through [`applyItemChangeFn`](../../@studio/src/item-authoring/fn/applyItemChangeFn.ts), builds one complete candidate through [`patchItemsFx`](../../@studio/src/item-authoring/fx/patchItemsFx.ts) and commits once; one accepted commit yields one notification. `item_read` reads the same closed collections ([`ItemEntryCollectionSchema`](../../@studio/src/item-authoring/schema/ItemEntryCollectionSchema.ts)) through [`readItemEntriesFn`](../../@studio/src/authoring-mcp/fn/readItemEntriesFn.ts).
 - A failed renderer notification never changes the write acknowledgement.
 - `board_command` and `refresh_project` reuse the renderer draft Save / Discard / Cancel admission through [studio-command](studio-command.md); MCP never navigates to another project.
 

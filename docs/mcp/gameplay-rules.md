@@ -74,4 +74,4 @@ const lampCondition = {
 };
 ```
 
-Create it in the Item's `conditions` and set the recipe's `available` to `lampConditionUid` in the same `edit_item_sections` batch (`authoring-logic`).
+Create it in the Item's `conditions` and set the recipe's `available` to `lampConditionUid` in the same `edit_items` `edits` list (`authoring-logic`).

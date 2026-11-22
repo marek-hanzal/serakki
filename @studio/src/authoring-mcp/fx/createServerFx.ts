@@ -27,7 +27,6 @@ import { registerMaterialToolsFx } from "~studio/authoring-mcp/fx/registerMateri
 import { registerTranslationToolsFx } from "~studio/authoring-mcp/fx/registerTranslationToolsFx";
 import { registerSpaceToolsFx } from "~studio/authoring-mcp/fx/registerSpaceToolsFx";
 import { registerAtmosphereToolsFx } from "~studio/authoring-mcp/fx/registerAtmosphereToolsFx";
-import { registerItemSectionToolsFx } from "~studio/authoring-mcp/fx/registerItemSectionToolsFx";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
 import { McpInputLimits } from "~studio/authoring-mcp/constant/McpInputLimits";
 
@@ -364,16 +363,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 									}),
 									context.mcpReq.signal,
 								),
-						);
-						yield* restoreFx(
-							registerItemSectionToolsFx({
-								server,
-								readProjectFx,
-								writeProjectFx,
-								repository,
-								runToolFn,
-								notifyProjectChangedFn,
-							}),
 						);
 						return server;
 					}),

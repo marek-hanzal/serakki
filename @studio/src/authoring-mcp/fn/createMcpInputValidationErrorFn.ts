@@ -5,7 +5,7 @@ import { McpJsonInputError } from "~studio/authoring-mcp/error/McpJsonInputError
 
 export const createMcpInputValidationErrorFn = (
 	error: z.ZodError,
-	readContextFn?: (path: readonly (string | number)[]) => string,
+	readContextFn?: (path: readonly (string | number)[]) => string | undefined,
 ): McpJsonInputError => {
 	const issues: McpJsonInputError["details"]["issues"][number][] = [];
 	let issueCount = 0;

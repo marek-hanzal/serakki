@@ -2,27 +2,26 @@
 
 The examples decode results with `jsonDocument` (`overview` → Results and tokens).
 
-## Focused Item sections and atomic bindings
+## Addressed Item entries and atomic bindings
 
-Hint: item_section_read edit_item_sections Counter RuleSet Condition Production Interval Action atomic batch ordering clear preserve
+Hint: item_read at uid entries edit_items edits Counter RuleSet Condition Production Line Interval Interaction atomic batch ordering preserve
 
-- Sections: `counters`, `conditions`, `production`, `production.lines`, `interval`.
-- `item_section_read({ itemUid, section, view: "index" })` returns `{ itemUid, section, view, token, value }` with `value` listing `{ uid, title }`; read one complete definition with `{ itemUid, section, uid }`. Each read carries the token.
-- `edit_item_sections({ input: JSON.stringify({ itemUid, token, operations }) })` applies 1–20 operations to one Item in one commit:
+- Collections (`at`): `counters`, `conditions`, `interactions`, `interval`, `production.lines`. Every entry is addressed by its UID, never by array position.
+- `item_read({ itemUid, at })` returns `{ token, itemUid, at, entries }` listing `{ uid, title }` in authored order; `item_read({ itemUid, at, uid })` returns only that entry as `{ token, itemUid, at, uid, value }`.
+- `edit_items` entries take `edits` (1–20 per Item) beside or instead of a `patch`; edits run in order:
 
-| Operation | Payload |
+| `operation` | Payload |
 | --- | --- |
-| `create` | `{ operation, section, value }`; `value` is a complete definition with a fresh numeric UID you choose (`overview` → UIDs). Appends. |
-| `replace` | Same shape with an existing UID. Keeps position; replaces the **whole** definition (omitted optional fields are cleared). |
-| `delete` | `{ operation: "delete", section, uid }`. No cascade. |
-| `order` | `{ operation: "order", section, uids }` listing every current UID once. |
-| `clear` | `{ operation: "clear", section: "production" \| "interval" }` removes the capability and its definitions. |
+| `create` | `{ operation, at, value }`; `value` is a complete entry with a fresh numeric UID you choose (`overview` → UIDs). Appends. |
+| `replace` | Same shape with an existing UID. Keeps position; replaces the **whole** entry (omitted optional fields are cleared). |
+| `delete` | `{ operation: "delete", at, uid }`. No cascade. |
+| `order` | `{ operation: "order", at, uids }` listing every current UID once. |
 
-- Unaddressed definitions and other sections stay untouched; you never resend peers.
-- Only the final state validates, so one batch can create a Condition and bind it, or remove a gate and its now-unused Condition.
-- Deleting the last Interval removes the `interval` field.
-- To add Production to an Item that has none, or to change `ui`/`trigger`, use `edit_items`.
-- Success receipt: `{ itemUids, changes: [{ operation, section, uids }], token }`.
+- Unaddressed entries and fields stay untouched; you never resend peers.
+- Only the final state of the whole call validates, so one call can create a Condition and bind it, remove a gate and its now-unused Condition, or edit several Items in one commit.
+- Deleting the last Interval or Interaction removes that field. `production.lines` edits need existing Production; add or remove the capability with `patch: { production }`.
+- A `patch` field and an edit may not change the same field in one Item entry.
+- Value schemas: `schema({ id: "ItemEditSchema" })`. Success receipt: `{ itemUids, token }`.
 
 ## Change one Counter's initial value
 
@@ -32,35 +31,35 @@ Hint: Counter initial bounds counters catalogue counterUid
 - Each Item's `counters` holds `{ uid, initial, min?, max? }` for new instances. Enter whole numbers and provide at least one bound containing the initial value.
 
 ```js
-const current = jsonDocument(await item_section_read({ itemUid, section: 'counters', uid: counterUid }));
-jsonDocument(await edit_item_sections({ input: JSON.stringify({
-  itemUid, token: current.token,
-  operations: [{ operation: 'replace', section: 'counters', value: { ...current.value, initial: 3 } }]
+const current = jsonDocument(await item_read({ itemUid, at: 'counters', uid: counterUid }));
+jsonDocument(await edit_items({ input: JSON.stringify({
+  token: current.token,
+  items: [{ itemUid, edits: [{ operation: 'replace', at: 'counters', value: { ...current.value, initial: 3 } }] }]
 }) }));
 ```
 
 ## Create a Condition and bind it in one commit
 
-Hint: item_section_read edit_item_sections root conditions fixed duration local owner UID
+Hint: item_read edit_items edits root conditions fixed duration local owner UID
 Hint: available runWhile visible bind
 
 ```js
 const readyConditionUid = 3401927766; // fresh: absent from every project read
-const recipe = jsonDocument(await item_section_read({ itemUid, section: 'production.lines', uid: recipeUid }));
-await edit_item_sections({ input: JSON.stringify({ itemUid, token: recipe.token, operations: [
-  { operation: 'replace', section: 'production.lines', value: { ...recipe.value, available: readyConditionUid } },
-  { operation: 'create', section: 'conditions', value: {
+const recipe = jsonDocument(await item_read({ itemUid, at: 'production.lines', uid: recipeUid }));
+await edit_items({ input: JSON.stringify({ token: recipe.token, items: [{ itemUid, edits: [
+  { operation: 'replace', at: 'production.lines', value: { ...recipe.value, available: readyConditionUid } },
+  { operation: 'create', at: 'conditions', value: {
     uid: readyConditionUid, title: 'Ready',
     root: { type: 'range', query: { selector: { type: 'item', itemUid: requiredItemUid }, distance: 'any' }, min: 1 }
   } }
-] }) });
+] }] }) });
 ```
 
 - Conditions are Item-local: every gate on an Item references a Condition UID on that same Item. The same UID on another Item is a different Condition.
 - A Condition `root` is one Rule or a group `{ type: "group", uid, title, operator: "and" | "or", not?, children }`. Group UIDs are unique across the Item's Conditions.
 - Each Rule may carry `not` and one English `hint` shown when it blocks.
 - Rule types and their meaning: `gameplay-rules`.
-- To change a recipe's duration, replace its `production.lines` record with a new `runtimeMs`.
+- To change a recipe's duration, replace its `production.lines` entry with a new `runtimeMs`.
 
 ## Item groups and selectors
 
