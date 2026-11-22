@@ -7,7 +7,7 @@
 #include "kernel/types.hpp"
 #include "production/material_allocator.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "protocol/world_writer.hpp"
+#include "skb3-item-state/fn/write.hpp"
 #include "skb3-job-state/fn/write.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -246,11 +246,11 @@ void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, 
         }
     }
     w.u8(2);
-    write_live_item(w, world, sel, true);
+    serakki::skb3::item::state::write(w, world, sel, true);
     w.varint(roots.size() - 1);
     for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
         if (items.id(item_slot) != selected_item && roots.contains(items.id(item_slot))) {
-            write_live_item(w, world, item_slot, true);
+            serakki::skb3::item::state::write(w, world, item_slot, true);
         }
     }
     const auto &jobs = world.jobs();
