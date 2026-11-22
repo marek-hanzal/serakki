@@ -25,7 +25,7 @@
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "protocol/world_writer.hpp"
+#include "skb3-state/fn/write.hpp"
 #include "simulation/simulation.hpp"
 #include "record/service/records.hpp"
 #include "runtime-state/fn/capture.hpp"
@@ -170,7 +170,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
      * the draft survives rollback.
      */
     Skb3Writer original_state;
-    write_world_state(original_state, world, false);
+    serakki::skb3::state::write(original_state, world, false);
     serakki::item::handle::ItemHandle discarded{};
     Slot discarded_inventory = kNoSlot;
 
@@ -180,7 +180,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         NEON_CHECK(occupant(spaces[remote], 63, 3) == other);
         NEON_CHECK(items.count() == 3 && world.spaces().count() == 2);
         Skb3Writer restored_state;
-        write_world_state(restored_state, world, false);
+        serakki::skb3::state::write(restored_state, world, false);
         NEON_CHECK(std::ranges::equal(restored_state.bytes(), original_state.bytes()));
         check_board_indexes(world);
     };
@@ -288,7 +288,7 @@ static void test_override_checkpoint_order(const Config &cfg) {
             expected_overrides.bool_val(false);
         }
         Skb3Writer encoded;
-        write_world_state(encoded, runtime, false);
+        serakki::skb3::state::write(encoded, runtime, false);
         const auto expected_bytes = expected_overrides.bytes();
         NEON_CHECK(encoded.bytes().size() >= expected_bytes.size());
         NEON_CHECK(std::ranges::equal(encoded.bytes().last(expected_bytes.size()), expected_bytes));

@@ -15,7 +15,7 @@
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "skb3-failure/fn/write.hpp"
-#include "protocol/world_writer.hpp"
+#include "skb3-state/fn/write.hpp"
 #include "session/presentation.hpp"
 #include "runtime-index/fn/validate.hpp"
 #include "runtime-state/fn/capture.hpp"
@@ -64,7 +64,7 @@ void Session::write_checkpoint_body(Skb3Writer &w) const {
     w.varint(seq_);
     w.varint(runtime_.identity_cursor());
     for (std::uint32_t word : rng_.words()) w.varint(word);
-    write_world_state(w, runtime_, false);
+    serakki::skb3::state::write(w, runtime_, false);
 }
 
 void Session::write_context(Skb3Writer &w) const {
@@ -207,7 +207,7 @@ void Session::handle_query(std::string_view bytes, Skb3Writer &w) try {
             r.require_complete();
             begin_read_reply(w, op);
             w.u8(0);
-            write_world_state(w, runtime_, true);
+            serakki::skb3::state::write(w, runtime_, true);
         } else if (focus_kind == 1U) {
             const Identity item_id = r.safe_int(true);
             r.require_complete();

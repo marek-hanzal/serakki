@@ -62,7 +62,7 @@ A new canonical World record (like a Job, hold or schedule) touches, in order:
 
 1. Rows and writers in [Runtime](../../@engine/src/runtime/service/runtime.hpp) and any required [undo entries](../../@engine/src/runtime-undo/schema/entry.hpp).
 2. [`runtime::state::State`](../../@engine/src/runtime-state/schema/state.hpp), [live state capture](../../@engine/src/runtime-state/fn/capture.cpp), [state validation](../../@engine/src/runtime-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read_checkpoint.cpp) and [Runtime restore](../../@engine/src/runtime/fn/restore.cpp).
-3. Checkpoint serialization in [`world_writer.cpp`](../../@engine/src/protocol/world_writer.cpp).
+3. [SKB3 State serialization](../../@engine/src/skb3-state/fn/write.cpp) for checkpoints and world inspection.
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).
 
