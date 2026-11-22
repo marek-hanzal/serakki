@@ -20,7 +20,6 @@
 #include "job-runtime/schema/job_runtime.hpp"
 
 #include <algorithm>
-#include <stdexcept>
 #include <cstddef>
 #include <functional>
 #include <optional>
@@ -46,8 +45,6 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
     const auto &current_job = world.job(job_slot);
     if (!current_job.alive || current_job.id != handle.id) return;
     const auto jr = current_job;
-    if (world.job_remaining_ms(job_slot) != 0)
-        throw std::logic_error("Completion cohort contains non-ready Job.");
     const Slot owner = jr.owner_slot;
     if (world.item_hold(owner) != 0) return;
     const DefIdx def_idx = world.item_def(owner);
