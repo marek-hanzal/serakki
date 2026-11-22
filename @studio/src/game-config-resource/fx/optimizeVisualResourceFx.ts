@@ -5,7 +5,7 @@ import { ImageProcessing } from "~studio/image-processing/service/ImageProcessin
 
 /**
  * Pack preparation always starts from the full source; general Images retain their bytes.
- * Only oversized Artwork is re-encoded; the existing pack and output size are never compared.
+ * Only oversized Artwork is re-encoded; the result never depends on the existing pack or output size.
  */
 export const optimizeVisualResourceFx = Effect.fn("optimizeVisualResourceFx")(function* ({
 	bytes,

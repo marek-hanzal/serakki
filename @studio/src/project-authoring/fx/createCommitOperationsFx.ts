@@ -1,4 +1,4 @@
-// long-file: 345 lines; native media commit operations: resource upsert, replacement and optimization share one staging root, platform services, revision guard and repository permit.
+// long-file: 358 lines; native media commit operations: resource upsert, replacement and optimization share one staging root, platform services, revision guard and repository permit.
 import { optimizeImportedVisualsFx } from "~studio/resource-authoring/fx/optimizeImportedVisualsFx";
 import { Effect, Fiber, FileSystem, Path } from "effect";
 import { isMatching, match, P } from "ts-pattern";
@@ -14,6 +14,8 @@ import type { LoadedProjectState } from "~studio/project-authoring/type/LoadedPr
 import { optimizeVisualResourceFx } from "~studio/game-config-resource/fx/optimizeVisualResourceFx";
 import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
+import { cloneProjectFn } from "~studio/project-authoring/fn/cloneProjectFn";
+import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
 
 type Operations = Pick<
 	OwnedStudioProjectRepository,
@@ -65,13 +67,37 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				.pipe(Effect.onError(() => removeStageFx(directory).pipe(Effect.ignore)));
 			return target;
 		});
+	const readBodyFx = (body: MemoryProjectResource["source"]) =>
+		match(body)
+			.with(
+				{
+					url: P._,
+				},
+				() => Effect.fail(new Error("Native image source is unavailable.")),
+			)
+			.with(
+				{
+					path: P.select(),
+				},
+				(sourcePath) => fileSystem.readFile(sourcePath),
+			)
+			.with(
+				{
+					resource: {
+						bytes: P.select(),
+					},
+				},
+				(sourceBytes) => Effect.succeed(sourceBytes),
+			)
+			.exhaustive();
 	const optimizeFx: NonNullable<ProjectRepository.Service["optimizeResourceFx"]> = (props) =>
 		Effect.gen(function* () {
 			const state = yield* readStateFx(props.projectId);
 			const resource = state.project.resources.find(({ uid }) => uid === props.resourceUid);
-			const source = state.sources.find(
+			const admitted = state.sources.find(
 				({ identity }) => identity.resourceUid === props.resourceUid,
-			)?.source;
+			);
+			const source = admitted?.source;
 			if (
 				source === undefined ||
 				!isMatching(
@@ -85,30 +111,8 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				return yield* Effect.fail(
 					new Error("The visual resource changed before optimization."),
 				);
-			const bytes = yield* match(source)
-				.with(
-					{
-						url: P._,
-					},
-					() => Effect.fail(new Error("Native image source is unavailable.")),
-				)
-				.with(
-					{
-						path: P.select(),
-					},
-					(sourcePath) => fileSystem.readFile(sourcePath),
-				)
-				.with(
-					{
-						resource: {
-							bytes: P.select(),
-						},
-					},
-					(sourceBytes) => Effect.succeed(sourceBytes),
-				)
-				.exhaustive();
 			const pack = yield* optimizeVisualResourceFx({
-				bytes,
+				bytes: yield* readBodyFx(source),
 				type: resource.type,
 			}).pipe(
 				withNodeImageProcessingFx,
@@ -116,6 +120,15 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				Effect.flatMap(Fiber.join),
 				Effect.uninterruptible,
 			);
+			// An unchanged pack publishes nothing: no pack version, revision or autosave write.
+			if (admitted?.pack !== undefined) {
+				const current = yield* readBodyFx(admitted.pack);
+				if (
+					current.byteLength === pack.byteLength &&
+					current.every((byte, index) => byte === pack[index])
+				)
+					return cloneProjectFn(state.project);
+			}
 			// Native previews must serve accepted pack bytes before autosave reaches the project file.
 			const directory = yield* fileSystem.makeTempDirectory({
 				directory: stagingRoot,

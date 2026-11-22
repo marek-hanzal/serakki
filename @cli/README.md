@@ -1,6 +1,6 @@
 # Serakki CLI
 
-Standalone Node application for game build/validation, bundling, project stamping and Studio resource commands. Command behavior: [docs/domains/cli.md](../docs/domains/cli.md).
+Standalone Node application for game build/validation, bundling, project stamping, pack optimization and Studio resource commands. Command behavior: [docs/domains/cli.md](../docs/domains/cli.md).
 
 ## Setup
 

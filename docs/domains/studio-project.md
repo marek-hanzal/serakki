@@ -86,6 +86,7 @@ sfx/<uid>.ogg
 
 - Resources keep filename UIDs and semantic types; titles live in the snapshot inventory. Import creates fresh UIDs; replacement preserves identity and type.
 - Visuals require both `<uid>.avif` and `<uid>.pack.avif`; runtime pack metadata never enters portable JSON. Source admission checks both paths without decoding bodies, and ordinary JSON saves or title-only edits never read unchanged media.
+- Optimize ([createCommitOperationsFx](../../@studio/src/project-authoring/fx/createCommitOperationsFx.ts)) publishes only changed pack bytes; an unchanged pack keeps its version and the project revision ([CLI](cli.md)).
 - Import and replacement accept identical original and pack bytes first, then optimize without undoing the source on failure. The repository guards source version at commit, so late optimization cannot replace a newer source's pack.
 - Material Save prepares generated bodies and `Material.baked` before core publication; failed preparation leaves the previous accepted state active ([generated bake resources](../game/authoring.md#generated-bake-resources)).
 - Native preparation and Optimize stage bodies under the repository-owned staging root so the accepted revision is served before autosave; retirement drains persistence before cleaning staging.

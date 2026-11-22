@@ -4,6 +4,7 @@ import { CliError, Command } from "effect/cli";
 import { resolveStudioUserDataPathsFx } from "~cli/serakki-cli/fx/resolveStudioUserDataPathsFx";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { ProjectStampCommand } from "~cli/serakki-cli/command/ProjectStampCommand";
+import { ProjectOptimizeCommand } from "~cli/serakki-cli/command/ProjectOptimizeCommand";
 
 const listProjectsFx = Effect.scoped(
 	Effect.gen(function* () {
@@ -51,6 +52,7 @@ export const ProjectCommand = Command.make("project")
 		Command.withSubcommands([
 			ProjectListCommand,
 			ProjectStampCommand,
+			ProjectOptimizeCommand,
 		]),
 	)
 	.pipe(Command.withDescription("Portable project maintenance and local Studio discovery."));
