@@ -13,12 +13,10 @@
 #include "uid/schema/uid.hpp"
 
 #include <algorithm>
-#include <stdexcept>
 #include <array>
 #include <charconv>
 #include <cstddef>
 #include <cstdint>
-#include <expected>
 #include <functional>
 #include <limits>
 #include <optional>
@@ -37,18 +35,6 @@ namespace {
 
 [[noreturn]] void bad_cfg(const char *msg) {
     throw Failure(WireErrorCode::invalid_message, msg);
-}
-
-template <typename Fn>
-auto defer_fault(Fn &&fn, const char *msg = "Invalid functional Config operand.")
-    -> Compiled<decltype(fn())> {
-    try {
-        return fn();
-    } catch (const Failure &) {
-        return std::unexpected{DeferredFault{msg}};
-    } catch (const std::invalid_argument &) {
-        return std::unexpected{DeferredFault{msg}};
-    }
 }
 
 } // namespace
@@ -357,37 +343,37 @@ Config Config::compile(Skb3Val cfg) {
         auto &item = out.items_[ii];
         const auto v = item_vals[ii];
 
-        item.ui = defer_fault([&] {
-            const auto s = v.at("ui").as_string();
-            if (s == "detail") return ItemUi::detail;
-            if (s == "action") return ItemUi::action;
-            if (s == "production") return ItemUi::production;
+        const auto ui = v.at("ui").as_string();
+        if (ui == "detail")
+            item.ui = ItemUi::detail;
+        else if (ui == "action")
+            item.ui = ItemUi::action;
+        else if (ui == "production")
+            item.ui = ItemUi::production;
+        else
             bad_cfg("Invalid item.ui.");
-        });
 
-        item.trigger = defer_fault([&] {
-            const auto s = v.at("trigger").as_string();
-            if (s == "open") return ItemTrigger::open;
-            if (s == "action") return ItemTrigger::action;
+        const auto trigger = v.at("trigger").as_string();
+        if (trigger == "open")
+            item.trigger = ItemTrigger::open;
+        else if (trigger == "action")
+            item.trigger = ItemTrigger::action;
+        else
             bad_cfg("Invalid item.trigger.");
-        });
 
-        item.artwork = defer_fault([&] {
-            const auto aw = v.at("artwork");
-            ArtworkDef def;
-            def.material_uid = b.read_uid(aw.at("materialUid"));
-            if (const auto alts = aw.find("alternatives")) {
-                if (!alts->is_array()) bad_cfg("artwork.alternatives must be array.");
-                def.alternatives.reserve(alts->size());
-                for (const auto a : *alts) {
-                    def.alternatives.push_back(
-                        {b.ref_cond(b.read_uid(a.at("conditionUid"))),
-                         b.read_uid(a.at("materialUid"))}
-                    );
-                }
+        const auto artwork = v.at("artwork");
+        item.artwork.material_uid = b.read_uid(artwork.at("materialUid"));
+        if (const auto alternatives = artwork.find("alternatives")) {
+            if (!alternatives->is_array()) bad_cfg("artwork.alternatives must be array.");
+            item.artwork.alternatives.reserve(alternatives->size());
+            for (const auto alternative : *alternatives) {
+                const Uid condition_uid = b.read_uid(alternative.at("conditionUid"));
+                const DefIdx condition_idx = out.find_condition(ii, condition_uid);
+                if (condition_idx == kNoDef)
+                    bad_cfg("Artwork alternative must reference a Condition of its Item.");
+                item.artwork.alternatives.push_back({condition_idx, b.read_uid(alternative.at("materialUid"))});
             }
-            return def;
-        });
+        }
 
         if (const auto grps = v.find("groups")) {
             if (!grps->is_array()) bad_cfg("item.groups must be array.");
@@ -473,6 +459,9 @@ Config Config::compile(Skb3Val cfg) {
                 }
             }
         }
+
+        if ((item.ui == ItemUi::action || item.trigger == ItemTrigger::action) && item.recipes.size() != 1)
+            bad_cfg("Item action UI or trigger requires exactly one Recipe.");
 
         if (const auto ints = v.find("interactions"); ints && !ints->is_null()) {
             if (!ints->is_array()) bad_cfg("item.interactions must be array.");

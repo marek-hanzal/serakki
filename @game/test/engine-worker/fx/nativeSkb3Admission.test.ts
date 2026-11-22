@@ -1,4 +1,4 @@
-// long-file: 258 lines; tests Construct and command admission through one native SKB3 boundary.
+// long-file: 267 lines; tests Construct and command admission through one native SKB3 boundary.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -18,6 +18,7 @@ import {
 	createMalformedCommandInputsFn,
 } from "./nativeSkb3Admission.test/fixture";
 import { createInteractionConstructInputsFn } from "./nativeSkb3Admission.test/interactionConstructInputs";
+import { createItemPresentationConstructInputsFn } from "./nativeSkb3Admission.test/itemPresentationConstructInputs";
 import { createRecipeConstructInputsFn } from "./nativeSkb3Admission.test/recipeConstructInputs";
 
 /** Reads the durable checkpoint bytes through the engine's save query. */
@@ -252,6 +253,14 @@ it("requires each Recipe gate to reference a Condition of its Item during Constr
 it("rejects malformed Apply/Receive headers in Construct even for an Item absent at start", async () => {
 	const binding = await Effect.runPromise(loadTestEngineBindingFx());
 	const { valid, invalid } = createInteractionConstructInputsFn();
+	binding.createFn(binding.encodeFn(valid)).free();
+	for (const [name, input] of invalid)
+		expect(constructFailureFn(binding, input), name).toEqual({ code: EngineErrorCode.InvalidMessage });
+});
+
+it("rejects invalid UI, trigger, and Artwork during Construct for an Item absent at start", async () => {
+	const binding = await Effect.runPromise(loadTestEngineBindingFx());
+	const { valid, invalid } = createItemPresentationConstructInputsFn();
 	binding.createFn(binding.encodeFn(valid)).free();
 	for (const [name, input] of invalid)
 		expect(constructFailureFn(binding, input), name).toEqual({ code: EngineErrorCode.InvalidMessage });

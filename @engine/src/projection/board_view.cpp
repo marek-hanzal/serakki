@@ -28,12 +28,6 @@ using serakki::slot::Slot;
 
 namespace {
 
-template <typename T>
-const T &admit(const Compiled<T> &v) {
-    if (!v) throw Failure(WireErrorCode::invalid_runtime, v.error().message);
-    return *v;
-}
-
 EvalFrame item_gate_frame(World &world, const Config &cfg, Slot owner_slot) {
     const DefIdx def_idx = world.item_def(owner_slot);
     const std::size_t mark = world.undo_mark();
@@ -59,17 +53,17 @@ ProjectionService::eval_recipe_gate(World &world, Slot owner_slot, DefIdx condit
 
 serakki::uid::Uid ProjectionService::material_for(World &world, Slot owner_slot) {
     const auto &item = cfg_.item(world.item_def(owner_slot));
-    const auto &aw = admit(item.artwork);
-    for (const auto &alt : aw.alternatives) {
-        if (cond_.evaluate(alt.condition, item_gate_frame(world, cfg_, owner_slot)).active)
-            return alt.material_uid;
+    const auto &artwork = item.artwork;
+    for (const auto &alternative : artwork.alternatives) {
+        if (cond_.evaluate_bound(alternative.condition_idx, item_gate_frame(world, cfg_, owner_slot)).active)
+            return alternative.material_uid;
     }
-    return aw.material_uid;
+    return artwork.material_uid;
 }
 
 bool ProjectionService::shortcut_available(World &world, Slot owner_slot) {
     const auto &item = cfg_.item(world.item_def(owner_slot));
-    if (admit(item.trigger) == ItemTrigger::open || item.recipes.size() != 1) return false;
+    if (item.trigger == ItemTrigger::open) return false;
     const auto &line = cfg_.recipe(item.recipes.front());
     const auto avail = eval_recipe_gate(world, owner_slot, line.available_idx, false);
     const auto run = eval_recipe_gate(world, owner_slot, line.run_while_idx, false);
@@ -86,11 +80,8 @@ bool ProjectionService::control_enabled(
     std::optional<serakki::identity::Identity> job_id
 ) {
     const auto &item = cfg_.item(world.item_def(owner_slot));
-    const ItemUi ui = admit(item.ui);
-    if (ui == ItemUi::detail ||
-        (ui == ItemUi::action && (item.recipes.size() != 1 || item.recipes.front() != recipe_idx))) {
-        return false;
-    }
+    const ItemUi ui = item.ui;
+    if (ui == ItemUi::detail) return false;
     const auto &line = cfg_.recipe(recipe_idx);
     if (line.owner_item != item.idx || (job_id && ui != ItemUi::production) ||
         !eval_recipe_gate(world, owner_slot, line.visible_idx, false).active) {

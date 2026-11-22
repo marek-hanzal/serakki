@@ -346,7 +346,8 @@ enum class ItemUi : std::uint8_t { detail, action, production };
 enum class ItemTrigger : std::uint8_t { open, action };
 
 struct ArtworkAlt {
-    DefRef condition{};
+    /* Config resolves this Condition on the Item that owns the Artwork. */
+    DefIdx condition_idx = kNoDef;
     serakki::uid::Uid material_uid = 0;
 };
 
@@ -363,9 +364,10 @@ struct InitialCounterDef {
 struct ItemDef {
     serakki::uid::Uid uid = 0;
     DefIdx idx = kNoDef;
-    Compiled<ItemUi> ui = ItemUi::detail;
-    Compiled<ItemTrigger> trigger = ItemTrigger::open;
-    Compiled<ArtworkDef> artwork = ArtworkDef{};
+    /* Action UI or trigger requires exactly one owned Recipe. */
+    ItemUi ui = ItemUi::detail;
+    ItemTrigger trigger = ItemTrigger::open;
+    ArtworkDef artwork{};
     std::vector<DefRef> groups;
     std::vector<DefIdx> sorted_group_idxs;
     std::uint64_t group_mask64 = 0;

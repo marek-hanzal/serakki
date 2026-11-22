@@ -35,12 +35,6 @@ using serakki::slot::Slot;
 
 namespace {
 
-template <typename T>
-const T &admit(const Compiled<T> &v) {
-    if (!v) throw Failure(WireErrorCode::invalid_runtime, v.error().message);
-    return *v;
-}
-
 std::uint8_t work_status_code(std::uint64_t rem, bool runnable) noexcept {
     return !runnable ? 1U : (rem != 0 ? 2U : 3U);
 }
@@ -74,7 +68,7 @@ ProjectionService::LineViewState ProjectionService::build_detail_line(
         vis = eval_recipe_gate(world, owner_slot, line.visible_idx, false);
         avail = eval_recipe_gate(world, owner_slot, line.available_idx, true);
         run = eval_recipe_gate(world, owner_slot, line.run_while_idx, true);
-        if (vis.active || admit(item.ui) != ItemUi::production) {
+        if (vis.active || item.ui != ItemUi::production) {
             readiness = alloc_.inspect(world, owner_slot, line);
         }
     }
@@ -86,7 +80,7 @@ ProjectionService::LineViewState ProjectionService::build_detail_line(
         readiness && std::ranges::all_of(*readiness, &MaterialAllocator::Availability::ready);
     const bool play_ready = (owner_slot != kNoSlot) && world.item_hold(owner_slot) == 0 &&
                             vis.active && avail.active && run.active && mat_ready && !active_job_slot;
-    const bool can_cancel = controllable && admit(item.ui) == ItemUi::production && paid;
+    const bool can_cancel = controllable && item.ui == ItemUi::production && paid;
     const auto &blocking = (!paid && !avail.active) ? avail : run;
 
     std::optional<LineViewState::WorkInfo> work_info;
@@ -165,7 +159,8 @@ void ProjectionService::write_detail(
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_uid, def_uid}}, "Detail Item is missing.");
     }
     const auto &item = cfg_.item(def_idx);
-    const ItemUi ui = admit(item.ui);
+    const ItemUi ui = item.ui;
+    const bool is_action = ui == ItemUi::action;
 
     std::optional<Slot> active_job;
     if (live != kNoSlot) {
@@ -173,15 +168,13 @@ void ProjectionService::write_detail(
     }
 
     std::vector<LineViewState> states;
-    if (ui == ItemUi::production || ui == ItemUi::action) {
+    if (ui == ItemUi::production || is_action) {
         states.reserve(item.recipes.size());
         for (DefIdx ridx : item.recipes) {
             states.push_back(build_detail_line(world, item, cfg_.recipe(ridx), live, active_job));
         }
     }
-    const bool is_action = (ui == ItemUi::action && item.recipes.size() == 1);
     const bool displayed = std::ranges::any_of(states, &LineViewState::visible);
-    if (ui == ItemUi::action && !is_action) states.clear();
     if (!is_action) {
         std::erase_if(states, [](const LineViewState &s) { return !s.visible; });
         std::ranges::stable_sort(states, [](const LineViewState &a, const LineViewState &b) {
@@ -201,7 +194,7 @@ void ProjectionService::write_detail(
     else
         w.varint(subject.removed_at);
 
-    w.varint(live != kNoSlot ? material_for(world, live) : admit(item.artwork).material_uid);
+    w.varint(live != kNoSlot ? material_for(world, live) : item.artwork.material_uid);
 
     if (live != kNoSlot) {
         const auto cs = world.item_counters(live);

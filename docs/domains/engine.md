@@ -40,6 +40,7 @@ flowchart LR
 - Compilation preserves authored order and error precedence. Operands admitted at run time retain their deferred faults.
 - Config admits every Condition's rule tree and catalog references before creating a Session. Evaluation resolves the live origins and subjects against the pinned World.
 - Config binds each supplied Recipe gate to a Condition index on its owning Item definition. Production, Tick, and projections evaluate those indices against the live World.
+- Config admits each Item's UI, trigger, and Artwork and binds each Artwork alternative to a Condition index on that Item.
 - Config admits Apply/Receive headers for every Item and resolves selector references before building the contact table.
 - Config admits the initial layouts of all Space definitions. World populates the layout in authored order when a Space is initialized or reset and maintains the Board index throughout the transaction.
 - Config admits all initial Counter definitions, Space Atmosphere references, and the default playlist before World creation.

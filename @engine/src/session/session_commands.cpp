@@ -537,8 +537,7 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         if (owner == kNoSlot || world_.item_uid(owner) != ref.def_uid || world_.item_loc(owner) != ref.loc)
             return skb3::ActivationResult::stale;
         const auto &idef = cfg_->item(world_.item_def(owner));
-        if (!idef.trigger) throw Failure(WireErrorCode::invalid_runtime, idef.trigger.error().message);
-        if (*idef.trigger == ItemTrigger::open || idef.recipes.size() != 1)
+        if (idef.trigger == ItemTrigger::open)
             return skb3::ActivationResult::open_detail;
         const DefIdx ridx = idef.recipes.front();
         const std::size_t mark = world_.undo_mark();
