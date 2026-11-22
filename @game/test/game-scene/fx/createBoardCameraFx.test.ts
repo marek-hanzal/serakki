@@ -9,22 +9,12 @@ const mainLayout = readMainLayoutFn({
 	boardWidth: 4,
 });
 
-it("sets a Board-relative absolute view and fits while preserving the held Item and rejecting invalid framing atomically", () => {
+it("sets a Board-relative absolute view while preserving the held Item, yielding to held keys and rejecting invalid framing atomically", () => {
 	const mounted = mountFn([
 		mainLayout,
 	]);
-	const fitted = {
-		x: mounted.stage.x,
-		y: mounted.stage.y,
-		scale: mounted.stage.scale,
-	};
 	mounted.pointerFn("pointerdown", 520, 440, 0, 1);
 	mounted.pointerFn("pointermove", 540, 440, 0, 1);
-	mounted.inputFn({
-		kind: "move",
-		x: 0.5,
-		zoom: 0.5,
-	});
 	mounted.inputFn({
 		kind: "pose",
 		x: 0.7,
@@ -67,9 +57,6 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 		y: 0.1,
 		zoom: 1,
 	});
-	mounted.inputFn({
-		kind: "fit",
-	});
 	expect({
 		x: mounted.stage.x,
 		y: mounted.stage.y,
@@ -77,13 +64,12 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 	}).toEqual(posed);
 	keyFn("keyup", "w");
 	mounted.inputFn({
-		kind: "fit",
+		kind: "pose",
+		x: 0.1,
+		y: 0.1,
+		zoom: 1,
 	});
-	expect({
-		x: mounted.stage.x,
-		y: mounted.stage.y,
-		scale: mounted.stage.scale,
-	}).toEqual(fitted);
+	expect(mounted.stage.scale).toBe(1);
 	expect(mounted.edgeFrames.size).toBe(0);
 	expect(mounted.cancelFn).not.toHaveBeenCalled();
 	mounted.screen.width = 1200;
@@ -101,4 +87,23 @@ it("sets a Board-relative absolute view and fits while preserving the held Item 
 	});
 	expect(resizedCenter.x).toBeCloseTo(center.x);
 	expect(resizedCenter.y).toBeCloseTo(center.y);
+	const held = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+		scale: mounted.stage.scale,
+	};
+	mounted.pointerFn("pointermove", 25, 440, 0, 0);
+	expect(mounted.edgeFrames.size).toBe(0);
+	expect({
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+		scale: mounted.stage.scale,
+	}).toEqual(held);
+	mounted.inputFn(null);
+	expect(mounted.edgeFrames.size).toBe(1);
+	for (const frameFn of [
+		...mounted.edgeFrames,
+	])
+		frameFn();
+	expect(mounted.stage.x).toBeGreaterThan(held.x);
 });

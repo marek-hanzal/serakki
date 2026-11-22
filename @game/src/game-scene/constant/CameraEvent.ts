@@ -1,12 +1,15 @@
-import type { CameraCommandSchema } from "~/game-scene/schema/CameraCommandSchema";
+import type { CameraPoseSchema } from "~/game-scene/schema/CameraPoseSchema";
 
 /**
- * Canvas camera control; null releases the external director's current intent.
+ * Canvas camera framing by an external director; null releases the director's hold.
  *
- * `move` and `pose` deliberately bypass ordinary user travel limits so press capture and practice
- * framing keep exact poses. Held keyboard input wins: external samples received meanwhile are
- * discarded and never resumed. Commands are admitted only in a focused, visible document without
- * text focus or a manual camera gesture; an invalid command leaves view and intent unchanged.
+ * A pose deliberately bypasses ordinary user travel limits so press capture and practice framing
+ * keep exact views. It then suppresses edge navigation until null release, a pan key press, a
+ * right-button press on the canvas, or any camera cancel (`0` fit, blur, hidden document, block,
+ * resize, surface change, text focus, modifier keydown). Wheel zoom stays available meanwhile and
+ * moves the view within ordinary travel limits. Held keyboard input wins: a pose received
+ * meanwhile is discarded. Poses are admitted only in a focused, visible document without text
+ * focus or a manual camera gesture; an invalid pose leaves view and hold unchanged.
  *
  * Dispatched on the exact canvas of the `[data-ui="BoardSurface"]` that owns keyboard input:
  *
@@ -19,5 +22,5 @@ import type { CameraCommandSchema } from "~/game-scene/schema/CameraCommandSchem
 export const CameraEvent = "camera";
 
 export namespace CameraEvent {
-	export type Detail = CameraCommandSchema.Input | null;
+	export type Detail = CameraPoseSchema.Type | null;
 }

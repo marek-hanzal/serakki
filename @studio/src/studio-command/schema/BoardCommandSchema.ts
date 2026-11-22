@@ -1,5 +1,5 @@
 // long-file: 390 lines; one discriminated Board command union whose variant descriptions are the client contract.
-import { CameraCommandSchema } from "~/game-scene/schema/CameraCommandSchema";
+import { CameraPoseSchema } from "~/game-scene/schema/CameraPoseSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -33,7 +33,7 @@ export const BoardCommandSchema = z
 					z.strictObject({
 						...CommandFields,
 						type: z.literal("camera"),
-						data: CameraCommandSchema.options[1],
+						data: CameraPoseSchema,
 					}),
 					z.strictObject({
 						...CommandFields,

@@ -1,4 +1,5 @@
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { CameraPoseSchema } from "~/game-scene/schema/CameraPoseSchema";
 import { RuntimeInspectionSchema } from "~studio/studio-board/schema/RuntimeInspectionSchema";
 import { z } from "zod";
 import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
@@ -20,7 +21,7 @@ const SuccessBaseSchema = z
 const SuccessSchema = z.discriminatedUnion("type", [
 	SuccessBaseSchema.extend({
 		type: z.literal("camera"),
-		result: BoardCommandSchema.shape.commands.element.options[0].shape.data,
+		result: CameraPoseSchema,
 	}),
 	SuccessBaseSchema.extend({
 		type: z.literal("pointer"),
