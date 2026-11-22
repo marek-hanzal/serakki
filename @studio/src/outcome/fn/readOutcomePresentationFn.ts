@@ -1,4 +1,4 @@
-// long-file: 382 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
+// long-file: 401 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
 import type { z } from "zod";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -24,6 +24,14 @@ const queryDistanceLabels = {
 	near: "2 cells away",
 	far: "Any other cell",
 } as const;
+
+/** A draft delta is NaN until the author enters an amount; the sign selects the readable verb. */
+const readCounterOperationFn = (delta: number): string => {
+	if (!Number.isFinite(delta)) return "Choose an amount";
+	if (delta > 0) return `Add ${delta}`;
+	if (delta < 0) return `Subtract ${-delta}`;
+	return "No change";
+};
 
 export namespace readOutcomePresentationFn {
 	export interface Props {
@@ -190,7 +198,7 @@ export const readOutcomePresentationFn = ({
 						delta,
 						"Self",
 					],
-					summary: "Self",
+					summary: `${readCounterOperationFn(value.delta)} · This exact Item · Clamped to its bounds`,
 				};
 			},
 		)
@@ -270,7 +278,7 @@ export const readOutcomePresentationFn = ({
 						"move",
 						target,
 					],
-					summary: `Move · ${target} · One neighboring step/contact`,
+					summary: `${target} · One neighboring step/contact`,
 				};
 			},
 		)
@@ -331,7 +339,21 @@ export const readOutcomePresentationFn = ({
 								spaceUid,
 							]),
 					],
-					summary: label,
+					summary: match(value.space)
+						.with("previous", () => "Return to the last Space left · Nothing without history")
+						.with(
+							{
+								type: "space",
+							},
+							() => "Travel to the shared Space",
+						)
+						.with(
+							{
+								type: "inventory",
+							},
+							() => "Open this Item's Inventory · The Space initializes its first opening",
+						)
+						.exhaustive(),
 				};
 			},
 		)
