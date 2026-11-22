@@ -1,4 +1,4 @@
-// long-file: 277 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
+// long-file: 278 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
 #include "projection/projection.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
@@ -8,6 +8,7 @@
 #include "production/material_allocator.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "protocol/world_writer.hpp"
+#include "skb3-job-state/fn/write.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -258,7 +259,7 @@ void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, 
         if (roots.contains(items.id(jobs[jb].owner_slot))) matched_jobs.push_back(jb);
     }
     w.varint(matched_jobs.size());
-    for (Slot jb : matched_jobs) write_job(w, world, jb);
+    for (Slot job_slot : matched_jobs) serakki::skb3::job::state::write(w, world, job_slot);
 
     std::vector<Slot> matched_spaces;
     for (Slot sp = spaces.first(); sp != kNoSlot; sp = spaces.next(sp)) {

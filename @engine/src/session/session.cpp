@@ -1,4 +1,4 @@
-// long-file: 460 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 461 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -15,6 +15,7 @@
 #include "skb3-event/fn/write.hpp"
 #include "skb3-failure/fn/write.hpp"
 #include "skb3-item-state/fn/write.hpp"
+#include "skb3-job-state/fn/write.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -426,7 +427,7 @@ void Session::write_command_reply(Skb3Writer &w) const {
                 } else if constexpr (std::is_same_v<T, TerminalResult>) {
                     serakki::skb3::item::state::write(w, records_.capture(e.capture));
                 } else if constexpr (std::is_same_v<T, JobSnapshot>) {
-                    write_job(w, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
+                    serakki::skb3::job::state::write(w, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
                 } else if constexpr (std::is_same_v<T, std::optional<HoldResult>>) {
                     w.bool_val(e.has_value());
                     if (e) {

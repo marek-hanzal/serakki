@@ -10,11 +10,10 @@
 #include "protocol/skb3_writer.hpp"
 #include "skb3-atmosphere-transition/fn/write.hpp"
 #include "skb3-counter/fn/write.hpp"
+#include "skb3-job-state/fn/write.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
-#include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
-#include "job-runtime/schema/job_runtime.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "runtime-space/schema/spaces.hpp"
@@ -22,6 +21,7 @@
 #include "runtime-item/schema/items.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <span>
 #include <vector>
 
@@ -30,7 +30,6 @@ namespace neon {
 using serakki::runtime::Runtime;
 
 using serakki::identity::Identity;
-using serakki::uid::Uid;
 using serakki::slot::Slot;
 
 void write_live_item(Skb3Writer &w, const Runtime &world, Slot s, bool include_hold) {
@@ -66,20 +65,6 @@ void write_live_item(Skb3Writer &w, const Runtime &world, Slot s, bool include_h
     }
 }
 
-void write_job(Skb3Writer &w, Identity id, Identity owner, Uid recipe, std::uint64_t dur, std::uint64_t rem) {
-    w.varint(id);
-    w.varint(owner);
-    w.varint(recipe);
-    w.varint(dur);
-    w.varint(rem);
-}
-
-void write_job(Skb3Writer &w, const Runtime &world, Slot job_slot) {
-    const auto &j = world.jobs()[job_slot];
-    const Uid recipe_uid = world.config().recipe(j.recipe_idx).uid;
-    write_job(w, j.id, world.items().id(j.owner_slot), recipe_uid, j.duration_ms, world.job_remaining_ms(job_slot));
-}
-
 void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
     const std::uint8_t flags = static_cast<std::uint8_t>(
         (world.previous_space() ? 1U : 0U) | (world.playlist_uid() ? 2U : 0U) |
@@ -109,8 +94,8 @@ void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
 
     const auto &jobs = world.jobs();
     w.varint(jobs.count());
-    for (Slot s = jobs.first(); s != kNoSlot; s = jobs.next(s)) {
-        write_job(w, world, s);
+    for (Slot job_slot = jobs.first(); job_slot != kNoSlot; job_slot = jobs.next(job_slot)) {
+        serakki::skb3::job::state::write(w, world, job_slot);
     }
 
     if (world.has_atmosphere_map()) {
