@@ -9,7 +9,8 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | Owner | Responsibility |
 | --- | --- |
 | [Config](../../@engine/src/config/config.hpp) | Compiled definitions, dense references, Condition and Outcome programs, and deferred operand faults. |
-| [Admission](../../@engine/src/admission/admission.hpp) | Positional checkpoint reading, World hydration and independent integrity inspection. |
+| [Checkpoint reader](../../@engine/src/checkpoint/fn/read_checkpoint.hpp) | Decodes and validates saved state from SKB3. |
+| [World restore and inspection](../../@engine/src/admission/admission.hpp) | Rebuilds the live World from validated values and checks its integrity. |
 | [WorldState validator](../../@engine/src/world-state/fn/validate_world_state.hpp) | Shared gameplay checks for checkpoint admission and live World inspection. |
 | [Movement](../../@engine/src/movement/movement.hpp) | Routing, placement and interaction decisions. |
 | [Production](../../@engine/src/production/production.hpp) | Job admission and payment through [material allocation](../../@engine/src/production/material_allocator.hpp). |
@@ -58,7 +59,7 @@ flowchart LR
 A new canonical World record (like a Job, hold or schedule) touches, in order:
 
 1. Rows and writers in [World](../../@engine/src/world/world.hpp) and any required [undo entries](../../@engine/src/world/undo_journal.hpp).
-2. [`WorldState`](../../@engine/src/world-state/schema/world_state.hpp), [state validation](../../@engine/src/world-state/fn/validate_world_state.cpp) and checkpoint reading and hydration in [`admission.cpp`](../../@engine/src/admission/admission.cpp).
+2. [`WorldState`](../../@engine/src/world-state/schema/world_state.hpp), [state validation](../../@engine/src/world-state/fn/validate_world_state.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read_checkpoint.cpp) and [World hydration](../../@engine/src/admission/admission.cpp).
 3. Checkpoint serialization in [`world_writer.cpp`](../../@engine/src/protocol/world_writer.cpp).
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).

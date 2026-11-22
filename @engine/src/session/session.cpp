@@ -2,6 +2,7 @@
 #include "session/session.hpp"
 
 #include "admission/admission.hpp"
+#include "checkpoint/fn/read_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
@@ -178,7 +179,7 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
     }
     if (init_kind == 1U) {
         auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
-        const auto checkpoint = admit_checkpoint_skb3(r, *cfg);
+        const auto checkpoint = serakki::checkpoint::read_checkpoint(r, *cfg);
         return std::unique_ptr<Session>(new Session(std::move(cfg), checkpoint, cheats, simple));
     }
     bad_msg("Unknown initial world kind.");
