@@ -1,4 +1,4 @@
-// long-file: 326 lines; one shared Music/SFX library page: its back target, search, preview volume, import controls, help and library content bind one manager controller.
+// long-file: 365 lines; one shared Music/SFX library page composition: its header controls, default help, library content and an optional hosted draft's Save/Discard chrome over one page frame.
 import type { z } from "zod";
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
@@ -21,6 +21,13 @@ import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage"
 import type { useStudioAudioResourceManagerController } from "~studio/audio-authoring/ui/useStudioAudioResourceManagerController";
 import type { useStudioAudioResourceListController } from "~studio/audio-authoring/ui/useStudioAudioResourceListController";
 import { StudioAudioResourceList } from "~studio/audio-authoring/ui/StudioAudioResourceList";
+import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDraftConflictDialog";
+import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
+import type { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import { StudioFormActions } from "~studio/studio-control/ui/StudioFormActions";
+import { StudioFormLock } from "~studio/studio-control/ui/StudioFormLock";
+import { useStudioFormSave } from "~studio/studio-control/ui/useStudioFormSave";
+import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
 
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { SearchInput } from "~/primitive/ui/SearchInput";
@@ -42,7 +49,8 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 	readonly headerTitle?: ReactNode;
 	readonly importEnabled?: boolean;
 	readonly emptyDescription?: ReactNode;
-	readonly notice?: ReactNode;
+	/** A library page that edits a catalogue draft (Playlist Edit) gets the shared form Save/Discard. */
+	readonly draft?: useStudioCatalogEntryDraft.State;
 	readonly help?: ReactNode;
 	/** A saved Playlist's Edit goes back to its View; libraries go back to their list. */
 	readonly backTo?:
@@ -54,6 +62,15 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 		  };
 	readonly selection?: StudioAudioResourceList.Selection;
 }
+
+/** A hosted draft registers the form's Save/Discard shortcuts only while it exists. */
+const DraftActions = ({ draft }: { readonly draft: useStudioCatalogEntryDraft.State }) => (
+	<StudioFormActions
+		{...useStudioFormSave({
+			draft,
+		})}
+	/>
+);
 
 /** Renders the shared Music/SFX library, import controls and lazy preview rows. */
 export const StudioAudioResourceManager = ({
@@ -74,7 +91,7 @@ export const StudioAudioResourceManager = ({
 	headerTitle,
 	importEnabled = true,
 	emptyDescription,
-	notice,
+	draft,
 	help,
 	backTo = "/studio/$projectId/items/list",
 	selection,
@@ -92,7 +109,12 @@ export const StudioAudioResourceManager = ({
 	const importCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioResourceFiles)),
 	);
-	const error = controller.importError ?? extraError ?? controller.playbackError;
+	// A draft error keeps the shared form recovery (Refresh on a revision conflict); an import error wins.
+	const formError = controller.importError === undefined ? draft?.error : undefined;
+	const error =
+		formError === undefined
+			? (controller.importError ?? extraError ?? controller.playbackError)
+			: undefined;
 	const errorMessage = match(error)
 		.with(undefined, () => undefined)
 		.with(P.instanceOf(Error), (error) => error.message)
@@ -179,7 +201,12 @@ export const StudioAudioResourceManager = ({
 				{heading === null ? null : (
 					<div className="mb-4">{heading ?? <FormSectionDivider title={title} />}</div>
 				)}
-				{notice}
+				{draft?.missing ? <StudioDraftUnavailableNotice /> : null}
+				{formError === undefined ? null : (
+					<div className="mb-3">
+						<StudioFormError error={formError} />
+					</div>
+				)}
 				{errorMessage === undefined ? null : (
 					<p
 						className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"
@@ -226,6 +253,13 @@ export const StudioAudioResourceManager = ({
 			)}
 		</div>
 	);
+
+	const body =
+		draft === undefined ? (
+			content
+		) : (
+			<StudioFormLock saving={draft.pending}>{content}</StudioFormLock>
+		);
 
 	return (
 		<StudioSectionPage
@@ -283,6 +317,7 @@ export const StudioAudioResourceManager = ({
 					</label>
 					{importButton}
 					{headerActions}
+					{draft === undefined ? null : <DraftActions draft={draft} />}
 				</header>
 			}
 			secondaryNavigation={
@@ -314,12 +349,16 @@ export const StudioAudioResourceManager = ({
 				</StudioSectionBar>
 			}
 		>
+			{/* This decision settles the pending Save, so it must stay outside the locked body. */}
+			{draft === undefined ? null : (
+				<StudioDraftConflictDialog confirmation={draft.confirmation} />
+			)}
 			{formLayout ? (
 				<div className="h-full min-h-0 min-w-0 overflow-hidden px-6 [scrollbar-gutter:stable]">
-					<StudioFormLayout fill>{content}</StudioFormLayout>
+					<StudioFormLayout fill>{body}</StudioFormLayout>
 				</div>
 			) : (
-				content
+				body
 			)}
 		</StudioSectionPage>
 	);
