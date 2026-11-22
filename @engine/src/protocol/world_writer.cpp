@@ -1,4 +1,4 @@
-// long-file: 270 lines; World state, command results and gameplay receipts share the same SKB3 payload encoding.
+// long-file: 271 lines; World state, command results and gameplay receipts share the same SKB3 payload encoding.
 #include "protocol/world_writer.hpp"
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -102,7 +102,8 @@ void write_job(Skb3Writer &w, Identity id, Identity owner, Uid recipe, std::uint
 
 void write_job(Skb3Writer &w, const World &world, Slot job_slot) {
     const auto &j = world.job(job_slot);
-    write_job(w, j.id, j.owner_id, j.recipe_uid, j.duration_ms, world.job_remaining_ms(job_slot));
+    const Uid recipe_uid = world.config().recipe(j.recipe_idx).uid;
+    write_job(w, j.id, j.owner_id, recipe_uid, j.duration_ms, world.job_remaining_ms(job_slot));
 }
 
 void write_atmosphere_transition(

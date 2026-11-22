@@ -410,7 +410,7 @@ void World::retire_item_into(Slot root_slot, RetireReport &report, Uid home_uid)
     const Slot jslot = item_job_slot_[root_slot];
     if (jslot != kNoSlot) {
         const auto &jr = jobs_[jslot];
-        report.aborted_jobs.push_back({loc.space, jr.id, id, def_uid, jr.recipe_uid});
+        report.aborted_jobs.push_back({loc.space, jr.id, id, def_uid, cfg_.recipe(jr.recipe_idx).uid});
         erase_job(jslot);
     }
     SmallVec<Slot, 4> owned_spaces;

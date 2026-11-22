@@ -54,11 +54,12 @@ void write_witness(Skb3Writer &w, const ConditionResult &gate) {
 ProjectionService::LineViewState ProjectionService::build_detail_line(
     World &world,
     const ItemDef &item,
-    const RecipeDef &line,
+    DefIdx recipe_idx,
     Slot owner_slot,
     std::optional<Slot> active_job_slot
 ) {
-    const bool paid = active_job_slot && world.job(*active_job_slot).recipe_uid == line.uid;
+    const auto &line = cfg_.recipe(recipe_idx);
+    const bool paid = active_job_slot && world.job(*active_job_slot).recipe_idx == recipe_idx;
     ConditionResult vis{true, 0, {}, false};
     ConditionResult avail{false, 0, {}, false};
     ConditionResult run{false, 0, {}, false};
@@ -171,7 +172,7 @@ void ProjectionService::write_detail(
     if (ui == ItemUi::production || is_action) {
         states.reserve(item.recipes.size());
         for (DefIdx ridx : item.recipes) {
-            states.push_back(build_detail_line(world, item, cfg_.recipe(ridx), live, active_job));
+            states.push_back(build_detail_line(world, item, ridx, live, active_job));
         }
     }
     const bool displayed = std::ranges::any_of(states, &LineViewState::visible);

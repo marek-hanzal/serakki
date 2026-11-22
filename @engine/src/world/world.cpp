@@ -500,7 +500,6 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
                 j.id,
                 j.owner_slot,
                 j.recipe_idx,
-                j.recipe_uid,
                 j.duration_ms,
                 j.remaining_ms,
                 j.deadline_ms,
@@ -536,7 +535,6 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
         j.owner_slot = snap.owner_slot;
         j.owner_id = snap.owner_slot != kNoSlot ? item_id_[snap.owner_slot] : 0;
         j.recipe_idx = snap.recipe_idx;
-        j.recipe_uid = snap.recipe_uid;
         j.duration_ms = snap.duration_ms;
         j.remaining_ms = snap.remaining_ms;
         j.deadline_ms = snap.deadline_ms;

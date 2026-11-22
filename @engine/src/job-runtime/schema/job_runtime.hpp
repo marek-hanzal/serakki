@@ -3,7 +3,6 @@
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
-#include "uid/schema/uid.hpp"
 
 #include <cstdint>
 
@@ -40,16 +39,10 @@ struct JobRuntime {
     serakki::slot::Slot owner_slot = neon::kNoSlot;
 
     /**
-     * Authored Production line UID for work receipts and checkpoints.
-     * Restore resolves it against the owning Item's definition.
-     */
-    serakki::uid::Uid recipe_uid = 0;
-
-    /**
-     * Admitted Config index of the owner's Recipe. Simulation uses it to
-     * credit and complete work. Projections use it to report Run while.
-     * Job creation and checkpoint restore bind it before the Job goes live.
-     * The undo journal carries it with the run through rewind and rollback.
+     * Config index of the owner's Recipe, bound at creation and restore.
+     * The engine uses it for work and line comparisons. Receipts, projections
+     * and checkpoints read the authored UID from the same Recipe definition.
+     * The undo journal preserves the index through rewind and rollback.
      */
     neon::DefIdx recipe_idx = neon::kNoDef;
 

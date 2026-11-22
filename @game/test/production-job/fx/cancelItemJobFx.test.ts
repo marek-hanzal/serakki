@@ -104,6 +104,7 @@ it.effect(
 					type: "job:aborted",
 					jobId: job.id,
 					ownerItemId: owner.id,
+					productionUid: U.line,
 					reason: "player-cancelled",
 				}),
 			);

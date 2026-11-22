@@ -223,7 +223,7 @@ JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require
     auto started = prod_.start(world_, receipts_, owner_slot, recipe_idx, ef);
     if (!started) throw start_refusal_to_failure(started.error());
     const auto &j = world_.job(*started);
-    return {j.id, j.owner_id, j.recipe_uid, j.duration_ms, world_.job_remaining_ms(*started)};
+    return {j.id, j.owner_id, cfg_->recipe(j.recipe_idx).uid, j.duration_ms, world_.job_remaining_ms(*started)};
 }
 
 void Session::cancel_job(Slot job_slot) {
@@ -574,18 +574,19 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         if (is_cancel) {
             job_slot = world_.find_job(job_id);
             if (job_slot == kNoSlot || world_.job(job_slot).owner_id != owner_id) return false;
-            recipe_uid = world_.job(job_slot).recipe_uid;
         }
         const ItemRef ref{owner_id, 0, owner_uid, owner_loc, false};
         const Slot owner = resolve_item_ref(world_, ref);
-        const DefIdx ridx = cfg_->find_recipe(world_.item_def(owner), recipe_uid);
+        const DefIdx ridx =
+            is_cancel ? world_.job(job_slot).recipe_idx : cfg_->find_recipe(world_.item_def(owner), recipe_uid);
         if (ridx == kNoDef ||
             !proj_.control_enabled(
                 world_, owner, ridx, job_slot != kNoSlot ? std::optional{world_.job(job_slot).id} : std::nullopt
             )) {
+            const Uid unavailable_uid = is_cancel ? cfg_->recipe(ridx).uid : recipe_uid;
             throw Failure(
                 WireErrorCode::control_unavailable,
-                {{FailureField::item_id, owner_id}, {FailureField::production_uid, recipe_uid}},
+                {{FailureField::item_id, owner_id}, {FailureField::production_uid, unavailable_uid}},
                 "Line control is unavailable."
             );
         }

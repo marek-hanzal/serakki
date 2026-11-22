@@ -80,7 +80,6 @@ struct DestroyedJobSnap {
     serakki::identity::Identity id = 0;
     serakki::slot::Slot owner_slot = kNoSlot;
     DefIdx recipe_idx = kNoDef;
-    serakki::uid::Uid recipe_uid = 0;
     std::uint64_t duration_ms = 0;
     std::uint64_t remaining_ms = 0;
     std::uint64_t deadline_ms = 0;

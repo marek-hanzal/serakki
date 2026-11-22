@@ -125,10 +125,11 @@ void ProjectionService::write_production_status(Skb3Writer &w, World &world, Ide
     w.varint(active != kNoSlot ? 1U : 0U);
     if (active != kNoSlot) {
         const auto &jb = world.job(active);
-        const auto run = eval_recipe_gate(world, owner, cfg_.recipe(jb.recipe_idx).run_while_idx, true);
+        const auto &recipe = cfg_.recipe(jb.recipe_idx);
+        const auto run = eval_recipe_gate(world, owner, recipe.run_while_idx, true);
         const std::uint64_t rem = world.job_remaining_ms(active);
         w.varint(jb.id);
-        w.varint(jb.recipe_uid);
+        w.varint(recipe.uid);
         w.varint(jb.duration_ms);
         w.varint(rem);
         w.u8(work_status_code(rem, run.active));

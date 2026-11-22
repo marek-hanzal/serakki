@@ -295,9 +295,8 @@ void hydrate_world(World &world, const WorldState &img) {
 
     for (const auto &jb : img.jobs) {
         const Slot owner_slot = world.find_item(jb.owner);
-        const DefIdx recipe_idx =
-            owner_slot != kNoSlot ? cfg.find_recipe(world.item_def(owner_slot), jb.recipe) : kNoDef;
-        world.import_job(jb.id, jb.owner, owner_slot, jb.recipe, recipe_idx, jb.duration_ms, jb.remaining_ms);
+        const DefIdx recipe_idx = cfg.find_recipe(world.item_def(owner_slot), jb.recipe);
+        world.import_job(jb.id, jb.owner, owner_slot, recipe_idx, jb.duration_ms, jb.remaining_ms);
     }
 
     if (img.atmospheres) {
@@ -334,7 +333,8 @@ static void validate_live_world(const World &world) {
     }
     for (Slot s = world.first_job(); s != kNoSlot; s = world.next_job(s)) {
         const auto &jb = world.job(s);
-        img.jobs.push_back({jb.id, jb.owner_id, jb.recipe_uid, jb.duration_ms, world.job_remaining_ms(s)});
+        const Uid recipe_uid = cfg.recipe(jb.recipe_idx).uid;
+        img.jobs.push_back({jb.id, jb.owner_id, recipe_uid, jb.duration_ms, world.job_remaining_ms(s)});
     }
     if (world.has_atmosphere_map()) {
         img.atmospheres.emplace();

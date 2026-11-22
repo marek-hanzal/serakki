@@ -100,6 +100,7 @@ struct DecodedCheckpoint {
     };
     struct Job {
         Identity id = 0;
+        Uid recipe = 0;
         std::uint64_t remaining_ms = 0;
     };
     std::vector<Item> items;
@@ -158,10 +159,10 @@ static DecodedCheckpoint decode_checkpoint(const Skb3Writer &reply) {
     for (std::size_t i = 0; i < jb_n; ++i) {
         const Identity jid = r.safe_int(true);
         (void)r.safe_int(true);
-        (void)r.uid();
+        const Uid recipe = r.uid();
         (void)r.safe_int(false);
         const std::uint64_t rem = r.safe_int(false);
-        out.jobs.push_back({jid, rem});
+        out.jobs.push_back({jid, recipe, rem});
     }
     if (flags & 32U) {
         const std::size_t an = r.count(3);
@@ -211,7 +212,7 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
 
     const auto saved = checkpoint(*uninterrupted);
     const auto saved_checkpoint = decode_checkpoint(saved);
-    NEON_CHECK(saved_checkpoint.jobs.size() == 1);
+    NEON_CHECK(saved_checkpoint.jobs.size() == 1 && saved_checkpoint.jobs[0].recipe == 301U);
     const std::uint64_t remaining_ms = saved_checkpoint.jobs[0].remaining_ms;
     NEON_CHECK(remaining_ms > 2 * kStepMs && remaining_ms % kStepMs == 0);
     NEON_CHECK(saved_checkpoint.items[0].schedule.size() == 1 && saved_checkpoint.items[0].schedule[0].first == 201 &&

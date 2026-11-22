@@ -129,8 +129,9 @@ ProductionService::cancel(World &world, ReceiptArena &receipts, Slot job_slot) {
     if (world.item_hold(owner_slot) != 0) return std::unexpected(jr.owner_id);
     const Identity sp_id = world.item_loc(owner_slot).space;
     const Uid def_uid = world.item_uid(owner_slot);
+    const Uid recipe_uid = cfg_.recipe(jr.recipe_idx).uid;
     world.erase_job(job_slot);
-    receipts.append(WorkReceipt{WorkEventKind::cancelled, sp_id, jr.id, jr.owner_id, def_uid, jr.recipe_uid});
+    receipts.append(WorkReceipt{WorkEventKind::cancelled, sp_id, jr.id, jr.owner_id, def_uid, recipe_uid});
     return {};
 }
 

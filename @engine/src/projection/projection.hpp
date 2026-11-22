@@ -23,7 +23,6 @@ class Config;
 class Skb3Writer;
 class World;
 struct ItemDef;
-struct RecipeDef;
 
 struct BoardActorView {
     serakki::identity::Identity id = 0;
@@ -158,7 +157,7 @@ class ProjectionService {
     LineViewState build_detail_line(
         World &world,
         const ItemDef &item,
-        const RecipeDef &line,
+        DefIdx recipe_idx,
         serakki::slot::Slot owner_slot,
         std::optional<serakki::slot::Slot> active_job_slot
     );

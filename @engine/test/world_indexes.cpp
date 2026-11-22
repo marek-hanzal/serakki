@@ -219,6 +219,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     }
     NEON_CHECK(world.time() == start_time && world.counter_value(owner, counter) == CounterVal{5});
     NEON_CHECK(world.find_job(job_id) == job && world.item_job_slot(owner) == job);
+    NEON_CHECK(world.job(job).recipe_idx == recipe);
     NEON_CHECK(world.job_remaining_ms(job) == runtime_ms && world.item_timer_remaining(owner, 0) == start_timer);
 
     World::Savepoint retry(world);

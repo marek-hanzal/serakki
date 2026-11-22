@@ -51,12 +51,13 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
 
     const serakki::board::location::Location orig = world.item_loc(owner);
     const Uid def_uid = cfg_.item(def_idx).uid;
-    const std::uint32_t out_prog = cfg_.recipe(jr.recipe_idx).outcome;
+    const auto &recipe = cfg_.recipe(jr.recipe_idx);
+    const std::uint32_t out_prog = recipe.outcome;
     const auto &prog = cfg_.outcome(out_prog);
     if (prog.fast_direct_counters) {
         world.erase_job(job_slot);
         receipts.append(
-            WorkReceipt{WorkEventKind::completed, orig.space, jr.id, jr.owner_id, def_uid, jr.recipe_uid}
+            WorkReceipt{WorkEventKind::completed, orig.space, jr.id, jr.owner_id, def_uid, recipe.uid}
         );
         const auto &cb = cfg_.choices(*prog.choices)[0];
         for (const auto &ef : cfg_.effects(*cb.entries)) {
@@ -90,7 +91,7 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
         }
         receipts.fill(
             prefix,
-            WorkReceipt{WorkEventKind::completed, orig.space, jr.id, jr.owner_id, def_uid, jr.recipe_uid}
+            WorkReceipt{WorkEventKind::completed, orig.space, jr.id, jr.owner_id, def_uid, recipe.uid}
         );
         sp.commit();
     } catch (...) {

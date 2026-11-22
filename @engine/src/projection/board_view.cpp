@@ -89,11 +89,11 @@ bool ProjectionService::control_enabled(
     }
     const Slot jslot = world.item_job_slot(owner_slot);
     if (job_id &&
-        (jslot == kNoSlot || world.job(jslot).id != *job_id || world.job(jslot).recipe_uid != line.uid)) {
+        (jslot == kNoSlot || world.job(jslot).id != *job_id || world.job(jslot).recipe_idx != recipe_idx)) {
         return false;
     }
     if (world.item_hold(owner_slot) != 0) return false;
-    const bool paid = (jslot != kNoSlot && world.job(jslot).recipe_uid == line.uid);
+    const bool paid = (jslot != kNoSlot && world.job(jslot).recipe_idx == recipe_idx);
     return (paid || eval_recipe_gate(world, owner_slot, line.available_idx, false).active) &&
            eval_recipe_gate(world, owner_slot, line.run_while_idx, false).active;
 }
