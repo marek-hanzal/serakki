@@ -4,12 +4,18 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "runtime-space/schema/inventory_list.hpp"
+#include "runtime-space/schema/inventory_owner_count.hpp"
 #include "runtime/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <vector>
+
+namespace serakki::runtime {
+class Runtime;
+}
 
 namespace serakki::runtime::space {
 
@@ -19,12 +25,35 @@ namespace serakki::runtime::space {
  * the current command can still restore a Space to its original slot.
  */
 struct Spaces {
+    [[nodiscard]] LiveCount count() const noexcept;
+    [[nodiscard]] serakki::slot::Slot first() const noexcept;
+    [[nodiscard]] serakki::slot::Slot next(serakki::slot::Slot space_slot) const noexcept;
+    [[nodiscard]] const serakki::space::runtime::SpaceRuntime &operator[](serakki::slot::Slot space_slot) const noexcept;
+    [[nodiscard]] serakki::slot::Slot find(serakki::identity::Identity space_id) const noexcept;
+    [[nodiscard]] serakki::slot::Slot find(
+        serakki::identity::Identity owner_id, serakki::uid::Uid creating_def
+    ) const noexcept;
+    [[nodiscard]] serakki::slot::Slot first_owned(serakki::identity::Identity owner_id) const noexcept;
+    [[nodiscard]] serakki::slot::Slot next_owned(serakki::slot::Slot space_slot) const noexcept;
+    [[nodiscard]] InventoryOwnerCount inventory_owner_count() const noexcept;
+
+    /* Inspect slot reuse, including slots without a live Space. */
+    [[nodiscard]] const std::vector<serakki::space::runtime::SpaceRuntime> &slots() const noexcept;
+
+  private:
+    friend class serakki::runtime::Runtime;
+
+    void link_order(serakki::slot::Slot space_slot, serakki::slot::Slot previous_slot, serakki::slot::Slot next_slot);
+    void unlink_order(serakki::slot::Slot space_slot);
+    void link_owned(serakki::slot::Slot space_slot, serakki::slot::Slot previous_slot, serakki::slot::Slot next_slot);
+    void unlink_owned(serakki::slot::Slot space_slot);
+
     std::vector<serakki::space::runtime::SpaceRuntime> rows;
     serakki::slot::SlotVector free_slots;
     serakki::slot::SlotVector deferred_free;
     serakki::slot::Slot head = neon::kNoSlot;
     serakki::slot::Slot tail = neon::kNoSlot;
-    LiveCount count = 0;
+    LiveCount live_count = 0;
 
     /* Overrides in checkpoint order and transitions still blending. */
     serakki::slot::Slot atmosphere_head = neon::kNoSlot;

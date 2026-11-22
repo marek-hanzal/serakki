@@ -1,4 +1,4 @@
-// long-file: 276 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
+// long-file: 277 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -25,6 +25,7 @@
 #include "location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <array>
 #include <cstddef>
@@ -54,7 +55,7 @@ static void check_board_indexes(const Runtime &world) {
     std::vector<std::uint32_t> total_by_item(cfg.items().size());
     std::vector<std::uint32_t> total_by_group(cfg.group_uids().size());
     std::size_t indexed_items = 0;
-    for (const auto &board : world.space_slots()) {
+    for (const auto &board : world.spaces().slots()) {
         if (!board.alive) continue;
         const auto &def = cfg.space(board.active_def);
         NEON_CHECK(board.width == def.width && board.height == def.height);
@@ -117,7 +118,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
     const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
     const DefIdx remote_def = cfg.find_space(11);
     const Slot remote = world.ensure_global_space(remote_def, nullptr);
-    world.set_current_space(world.space(home).id);
+    world.set_current_space(world.spaces()[home].id);
     const Slot mover = world.occupant_at(home, 0, 0);
     const Slot retired = world.occupant_at(home, 1, 0);
     NEON_CHECK(mover != kNoSlot && retired != kNoSlot);
@@ -126,7 +127,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
     const DefIdx other_def = cfg.find_item(2);
     const Slot other = world.spawn_item(other_def, remote, 63, 3);
     const auto item_slots = world.item_slot_count();
-    const auto space_slots = world.space_slots().size();
+    const auto space_slots = world.spaces().slots().size();
     serakki::item::handle::ItemHandle discarded{};
     Slot discarded_inventory = kNoSlot;
 
@@ -134,7 +135,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         NEON_CHECK(world.occupant_at(home, 0, 0) == mover && world.item_rev(mover) == mover_rev);
         NEON_CHECK(world.occupant_at(home, 1, 0) == retired && world.find_item(retired_id) == retired);
         NEON_CHECK(world.occupant_at(remote, 63, 3) == other);
-        NEON_CHECK(world.item_count() == 3 && world.space_count() == 2);
+        NEON_CHECK(world.item_count() == 3 && world.spaces().count() == 2);
         check_board_indexes(world);
     };
 
@@ -146,12 +147,12 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
             const auto before = world.undo_mark();
             world.relocate_item(mover, remote, 62, 3, true);
             world.swap_items(mover, other);
-            (void)world.retire_item_tree(retired, cfg.space(world.space(home).active_def).uid);
+            (void)world.retire_item_tree(retired, cfg.space(world.spaces()[home].active_def).uid);
             const Slot provisional = world.spawn_item(other_def, home, 1, 0);
             discarded = world.handle_of(provisional);
             discarded_id = world.item_id(provisional);
             discarded_inventory = world.ensure_inventory_space(discarded_id, remote_def, nullptr);
-            discarded_space_id = world.space(discarded_inventory).id;
+            discarded_space_id = world.spaces()[discarded_inventory].id;
 
             NEON_CHECK(world.occupant_at(remote, 63, 3) == mover);
             NEON_CHECK(world.occupant_at(home, 1, 0) == provisional && world.find_item(retired_id) == kNoSlot);
@@ -160,14 +161,14 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
                 RewindGuard pin(world, before);
                 check_original();
             }
-            NEON_CHECK(world.live(discarded) && world.find_space(discarded_space_id) == discarded_inventory);
+            NEON_CHECK(world.live(discarded) && world.spaces().find(discarded_space_id) == discarded_inventory);
             check_board_indexes(world);
         }
 
         check_original();
         NEON_CHECK(!world.live(discarded) && world.find_item(discarded_id) == kNoSlot);
-        NEON_CHECK(world.find_space(discarded_space_id) == kNoSlot);
-        NEON_CHECK(world.item_slot_count() == item_slots + 1 && world.space_slots().size() == space_slots + 1);
+        NEON_CHECK(world.spaces().find(discarded_space_id) == kNoSlot);
+        NEON_CHECK(world.item_slot_count() == item_slots + 1 && world.spaces().slots().size() == space_slots + 1);
     }
 
     Savepoint accepted(world);
@@ -185,7 +186,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     Runtime world(cfg);
     world.set_time(cfg.start().time);
     const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
-    world.set_current_space(world.space(home).id);
+    world.set_current_space(world.spaces()[home].id);
     const Slot owner = world.occupant_at(home, 0, 0);
     NEON_CHECK(owner != kNoSlot);
     const Identity owner_id = world.item_id(owner);

@@ -4,6 +4,7 @@
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
+#include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -55,6 +56,10 @@ void Runtime::set_identity_cursor(serakki::identity::Identity cursor) noexcept {
 
 const Config &Runtime::config() const noexcept {
     return config_;
+}
+
+const space::Spaces &Runtime::spaces() const noexcept {
+    return spaces_;
 }
 
 void Runtime::finalize_import() {

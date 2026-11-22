@@ -1,7 +1,7 @@
-// long-file: 438 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 439 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
-#include "runtime-undo/service/rewind_guard.hpp"
 
+#include "runtime-undo/service/rewind_guard.hpp"
 #include "error/failure.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -15,6 +15,7 @@
 #include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -350,7 +351,7 @@ void OutcomePlanner::prepare_admitted(
                         }
                         // Collect matching live items from pinned population snapshot.
                         RewindGuard g(w, frame.eval.pop_mark);
-                        const Slot sp_slot = w.find_space(orig.space);
+                        const Slot sp_slot = w.spaces().find(orig.space);
                         if (sp_slot != kNoSlot) {
                             struct Ranked {
                                 std::uint64_t dist;

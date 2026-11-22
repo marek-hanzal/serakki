@@ -1,4 +1,4 @@
-// long-file: 479 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
+// long-file: 482 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
 #include "outcome/executor.hpp"
 
 #include "counter-runtime/schema/counter_runtime.hpp"
@@ -22,6 +22,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <stdexcept>
 #include <type_traits>
@@ -71,9 +72,10 @@ OutcomeRefusal dest_err(DestFailReason r, const char *msg) {
 bool contains_owner_in_ancestry(const Runtime &world, Identity owner_id, Slot dest_space_slot) {
     Slot cur = dest_space_slot;
     std::uint32_t steps = 0;
-    while (cur != kNoSlot && world.space(cur).owner_id != 0) {
-        if (++steps > world.space_count()) throw std::logic_error("Inventory containment cycle.");
-        const Identity o = world.space(cur).owner_id;
+    const auto &spaces = world.spaces();
+    while (cur != kNoSlot && spaces[cur].owner_id != 0) {
+        if (++steps > spaces.count()) throw std::logic_error("Inventory containment cycle.");
+        const Identity o = spaces[cur].owner_id;
         if (o == owner_id) return true;
         const Slot parent_item = world.find_item(o);
         if (parent_item == kNoSlot) throw std::logic_error("Inventory owner missing.");
@@ -117,7 +119,7 @@ OutcomeStatus OutcomeExecutor::attempt(
 
     // Fast path for pure direct-counter sequences (no rollback needed if unheld).
     if (attempt_plan_.fast_counters) {
-        if (world.find_space(attempt_plan_.origin.space) == kNoSlot) return {};
+        if (world.spaces().find(attempt_plan_.origin.space) == kNoSlot) return {};
         const Slot s = world.find_item(attempt_plan_.origin_item);
         if (s == kNoSlot || world.item_def(s) != attempt_plan_.owner_def.idx) return {};
         if (world.item_hold(s) != 0) return std::unexpected(held_err(attempt_plan_.origin_item));
@@ -165,7 +167,8 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
     std::uint16_t &remaining_moves
 ) {
     if (plan.empty()) return {};
-    const Slot origin_slot = world.find_space(plan.origin.space);
+    const auto &spaces = world.spaces();
+    const Slot origin_slot = spaces.find(plan.origin.space);
     if (origin_slot == kNoSlot) return {};
     const Uid home_uid = cfg_.start().current_space.uid;
     std::optional<ReplaceRecord> last_replace;
@@ -176,7 +179,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
         if (owner_id != 0) {
             const Slot owner_slot = world.find_item(owner_id);
             if (owner_slot == kNoSlot) return kNoSlot;
-            const Slot existing = world.find_space_addr(owner_id, sp_ref.uid);
+            const Slot existing = spaces.find(owner_id, sp_ref.uid);
             if (existing != kNoSlot) return existing;
             if (world.item_hold(owner_slot) != 0) return std::unexpected(held_err(owner_id));
             return world.ensure_inventory_space(owner_id, sp_ref.idx, &records);
@@ -186,7 +189,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
 
     for (const auto &effect : plan.effects) {
         // Retired Space slots stay reserved until the enclosing transaction settles.
-        if (!world.space(origin_slot).alive) break;
+        if (!spaces[origin_slot].alive) break;
         OutcomeStatus step_status = std::visit(
             [&](const auto &e) -> OutcomeStatus {
                 using T = std::decay_t<decltype(e)>;
@@ -222,7 +225,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     world.set_time(e.time);
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedAtmo>) {
-                    if (world.find_space(e.space) == kNoSlot) return {};
+                    if (spaces.find(e.space) == kNoSlot) return {};
                     world.select_atmosphere(e.space, e.atmo_uid, e.duration_ms);
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedPlaylist>) {
@@ -266,7 +269,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     switch (e.dest.kind) {
                     case DestKind::previous:
                         if (e.dest.captured_space == 0) return {}; // No history -> valid no-op!
-                        dst_slot = world.find_space(e.dest.captured_space);
+                        dst_slot = spaces.find(e.dest.captured_space);
                         if (dst_slot == kNoSlot) return {};
                         break;
                     case DestKind::global: {
@@ -287,7 +290,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     }
                     if (dst_slot != kNoSlot) {
                         const Identity prev = world.current_space();
-                        const Identity next = world.space(dst_slot).id;
+                        const Identity next = spaces[dst_slot].id;
                         if (prev != next) {
                             world.set_current_space(next);
                             records.append(NavigationRecord{prev, next, 0});
@@ -305,14 +308,14 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                                 space_err(0, e.target_global_def.uid, "Reset target Space definition is missing.")
                             );
                         }
-                        tgt_slot = world.find_space_addr(0, e.target_global_def.uid);
+                        tgt_slot = spaces.find(0, e.target_global_def.uid);
                         if (tgt_slot == kNoSlot) {
                             return std::unexpected(
                                 space_err(0, e.target_global_def.uid, "Reset target Space is not initialized.")
                             );
                         }
                     } else {
-                        tgt_slot = world.find_space(e.target_space_id);
+                        tgt_slot = spaces.find(e.target_space_id);
                         if (tgt_slot == kNoSlot) return {}; // Origin inventory already destroyed -> skip
                     }
                     world.reset_space(tgt_slot, e.new_def.idx, records, home_uid);
@@ -371,16 +374,16 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         dst_slot = *r;
                         anchor = {e.target->x, e.target->y};
                     } else if (!e.dest) {
-                        dst_slot = world.find_space(e.anchor.space);
+                        dst_slot = spaces.find(e.anchor.space);
                         if (dst_slot == kNoSlot) return {}; // Destroyed inventory anchor -> skip
                     } else {
                         const auto &d = *e.dest;
                         switch (d.kind) {
                         case DestKind::parent: {
-                            const Slot orig_sp = world.find_space(d.captured_space);
+                            const Slot orig_sp = spaces.find(d.captured_space);
                             const Slot owner_slot =
-                                (orig_sp != kNoSlot && world.space(orig_sp).owner_id != 0)
-                                    ? world.find_item(world.space(orig_sp).owner_id)
+                                (orig_sp != kNoSlot && spaces[orig_sp].owner_id != 0)
+                                    ? world.find_item(spaces[orig_sp].owner_id)
                                     : kNoSlot;
                             if (owner_slot == kNoSlot) {
                                 return std::unexpected(dest_err(DestFailReason::missing_owner, "missing-owner"));
@@ -394,11 +397,11 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                             if (d.captured_space == 0) {
                                 return std::unexpected(dest_err(DestFailReason::missing_previous, "missing-previous"));
                             }
-                            dst_slot = world.find_space(d.captured_space);
+                            dst_slot = spaces.find(d.captured_space);
                             if (dst_slot == kNoSlot) {
                                 return std::unexpected(dest_err(DestFailReason::missing_previous, "missing-previous"));
                             }
-                            const auto &sdef = cfg_.space(world.space(dst_slot).active_def);
+                            const auto &sdef = cfg_.space(spaces[dst_slot].active_def);
                             anchor = {sdef.width / 2U, sdef.height / 2U};
                             break;
                         }
@@ -406,7 +409,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                             auto r = init_space_for(d.space, 0);
                             if (!r) return std::unexpected(r.error());
                             dst_slot = *r;
-                            const auto &sdef = cfg_.space(world.space(dst_slot).active_def);
+                            const auto &sdef = cfg_.space(spaces[dst_slot].active_def);
                             anchor = {sdef.width / 2U, sdef.height / 2U};
                             break;
                         }
@@ -420,7 +423,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                             if (dst_slot == kNoSlot) {
                                 return std::unexpected(dest_err(DestFailReason::missing_owner, "missing-owner"));
                             }
-                            const auto &sdef = cfg_.space(world.space(dst_slot).active_def);
+                            const auto &sdef = cfg_.space(spaces[dst_slot].active_def);
                             anchor = {sdef.width / 2U, sdef.height / 2U};
                             break;
                         }
@@ -445,7 +448,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     );
                     if (!cells) return std::unexpected(cells.error());
 
-                    const Identity dst_sp_id = world.space(dst_slot).id;
+                    const Identity dst_sp_id = spaces[dst_slot].id;
                     if (e.is_self) {
                         const Position pt = (*cells)[0];
                         const BoardLocation prev_loc = world.item_loc(self_slot);

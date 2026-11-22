@@ -1,7 +1,7 @@
-// long-file: 570 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
+// long-file: 571 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
 #include "session/presentation.hpp"
-#include "space-runtime/schema/space_runtime.hpp"
 
+#include "space-runtime/schema/space_runtime.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -16,6 +16,7 @@
 #include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <algorithm>
 #include <array>
@@ -49,8 +50,8 @@ using serakki::slot::Slot;
 namespace {
 
 Uid cur_space_def_uid(const Runtime &w) noexcept {
-    const Slot sp = w.find_space(w.current_space());
-    return sp != kNoSlot ? w.config().space(w.space(sp).active_def).uid : 0;
+    const Slot sp = w.spaces().find(w.current_space());
+    return sp != kNoSlot ? w.config().space(w.spaces()[sp].active_def).uid : 0;
 }
 
 template <typename Actor>
@@ -118,7 +119,7 @@ Presentation::Delta Presentation::prepare_delta(
         }
         if (removed) {
             const auto &location = removed->location;
-            const Slot sp = world.find_space(location.space);
+            const Slot sp = world.spaces().find(location.space);
             const Slot succ = sp != kNoSlot ? world.occupant_at(sp, location.x, location.y) : kNoSlot;
             delta.subject = succ != kNoSlot
                                 ? DetailSubject{world.item_id(succ), {}, 0}
@@ -176,12 +177,12 @@ Presentation::Delta Presentation::prepare_delta(
         if (nav) {
             delta.navigation = LiveNavigation{next_seq, initialized};
             if (nav->destroyed_def != 0) {
-                const Slot home_sp = world.find_space_addr(0, home_uid);
+                const Slot home_sp = world.spaces().find(0, home_uid);
                 delta.notice = BoardNotice{
                     next_seq,
                     after_def,
                     nav->destroyed_def,
-                    home_sp != kNoSlot && world.space(home_sp).id == after_cur,
+                    home_sp != kNoSlot && world.spaces()[home_sp].id == after_cur,
                 };
             }
         }

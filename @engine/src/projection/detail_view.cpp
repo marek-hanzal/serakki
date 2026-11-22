@@ -1,4 +1,4 @@
-// long-file: 286 lines; cohesive Detail view and active Interaction view SKB3 projection.
+// long-file: 287 lines; cohesive Detail view and active Interaction view SKB3 projection.
 #include "projection/projection.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -17,6 +17,7 @@
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -270,7 +271,7 @@ void ProjectionService::write_interaction(
     std::vector<Identity> candidates;
     if (simple_mode) {
         const DefIdx src_def = world.item_def(src);
-        if (const Slot sp_slot = world.find_space(inter.source.location.space); sp_slot != kNoSlot) {
+        if (const Slot sp_slot = world.spaces().find(inter.source.location.space); sp_slot != kNoSlot) {
             for (Slot s = world.first_space_item(sp_slot); s != kNoSlot; s = world.next_space_item(s)) {
                 if (s != src && world.item_hold(s) == 0 &&
                     move_.select_contact(src_def, world.item_def(s))) {

@@ -1,4 +1,4 @@
-// long-file: 288 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
+// long-file: 290 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
 #include "protocol/world_writer.hpp"
 
 #include "space-runtime/schema/space_runtime.hpp"
@@ -22,6 +22,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <cstddef>
 #include <optional>
@@ -143,9 +144,10 @@ void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
     if (world.previous_space()) w.varint(world.previous_space());
     if (world.playlist_uid()) w.varint(world.playlist_uid());
 
-    w.varint(world.space_count());
-    for (Slot s = world.first_space(); s != kNoSlot; s = world.next_space(s)) {
-        const auto &sp = world.space(s);
+    const auto &spaces = world.spaces();
+    w.varint(spaces.count());
+    for (Slot s = spaces.first(); s != kNoSlot; s = spaces.next(s)) {
+        const auto &sp = spaces[s];
         w.varint(sp.id);
         w.varint(sp.owner_id);
         w.varint(sp.creating_def);
@@ -167,7 +169,7 @@ void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
         for (Slot s = world.first_atmosphere_space(); s != kNoSlot; s = world.next_atmosphere_space(s)) ++count;
         w.varint(count);
         for (Slot s = world.first_atmosphere_space(); s != kNoSlot; s = world.next_atmosphere_space(s)) {
-            const auto &sp = world.space(s);
+            const auto &sp = spaces[s];
             w.varint(sp.id);
             w.varint(world.config().atmosphere(sp.atmosphere.target_idx).uid);
             const bool has_tr = sp.atmosphere.from_uid != 0;

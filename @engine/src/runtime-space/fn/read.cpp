@@ -1,11 +1,10 @@
-#include "runtime/service/runtime.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include "identity/schema/identity.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "runtime-space/schema/inventory_list.hpp"
 #include "runtime-space/schema/inventory_owner_count.hpp"
-#include "runtime-space/schema/spaces.hpp"
 #include "runtime/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -13,54 +12,54 @@
 
 #include <vector>
 
-namespace serakki::runtime {
+namespace serakki::runtime::space {
 
 using neon::kNoSlot;
 
-LiveCount Runtime::space_count() const noexcept {
-    return spaces_.count;
+LiveCount Spaces::count() const noexcept {
+    return live_count;
 }
 
-serakki::slot::Slot Runtime::first_space() const noexcept {
-    return spaces_.head;
+serakki::slot::Slot Spaces::first() const noexcept {
+    return head;
 }
 
-serakki::slot::Slot Runtime::next_space(serakki::slot::Slot space_slot) const noexcept {
-    return spaces_.rows[space_slot].next_space;
+serakki::slot::Slot Spaces::next(serakki::slot::Slot space_slot) const noexcept {
+    return rows[space_slot].next_space;
 }
 
-const serakki::space::runtime::SpaceRuntime &Runtime::space(serakki::slot::Slot space_slot) const noexcept {
-    return spaces_.rows[space_slot];
+const serakki::space::runtime::SpaceRuntime &Spaces::operator[](serakki::slot::Slot space_slot) const noexcept {
+    return rows[space_slot];
 }
 
-serakki::slot::Slot Runtime::find_space(serakki::identity::Identity id) const noexcept {
-    const auto *found_slot = spaces_.by_id.find(id);
+serakki::slot::Slot Spaces::find(serakki::identity::Identity space_id) const noexcept {
+    const auto *found_slot = by_id.find(space_id);
     return found_slot ? *found_slot : kNoSlot;
 }
 
-serakki::slot::Slot Runtime::find_space_addr(
+serakki::slot::Slot Spaces::find(
     serakki::identity::Identity owner_id, serakki::uid::Uid creating_def
 ) const noexcept {
-    const auto *found_slot = spaces_.by_address.find({owner_id, creating_def});
+    const auto *found_slot = by_address.find({owner_id, creating_def});
     return found_slot ? *found_slot : kNoSlot;
 }
 
-serakki::slot::Slot Runtime::first_owned_space(serakki::identity::Identity owner_id) const noexcept {
-    if (spaces_.by_owner.empty()) return kNoSlot;
-    const auto *list = spaces_.by_owner.find(owner_id);
+serakki::slot::Slot Spaces::first_owned(serakki::identity::Identity owner_id) const noexcept {
+    if (by_owner.empty()) return kNoSlot;
+    const auto *list = by_owner.find(owner_id);
     return list ? list->head : kNoSlot;
 }
 
-serakki::slot::Slot Runtime::next_owned_space(serakki::slot::Slot space_slot) const noexcept {
-    return spaces_.rows[space_slot].owner_next;
+serakki::slot::Slot Spaces::next_owned(serakki::slot::Slot space_slot) const noexcept {
+    return rows[space_slot].owner_next;
 }
 
-space::InventoryOwnerCount Runtime::inventory_owner_count() const noexcept {
-    return spaces_.by_owner.size();
+InventoryOwnerCount Spaces::inventory_owner_count() const noexcept {
+    return by_owner.size();
 }
 
-const std::vector<serakki::space::runtime::SpaceRuntime> &Runtime::space_slots() const noexcept {
-    return spaces_.rows;
+const std::vector<serakki::space::runtime::SpaceRuntime> &Spaces::slots() const noexcept {
+    return rows;
 }
 
 }

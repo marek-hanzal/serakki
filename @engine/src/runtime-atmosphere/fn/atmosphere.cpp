@@ -180,7 +180,7 @@ void Runtime::select_atmosphere(Identity space_id, Uid target_uid, serakki::time
     };
     const DefIdx target_index = config_.find_atmosphere(target_uid);
     if (target_index == kNoDef) throw transition_failure("missing-atmosphere");
-    const Slot space_slot = find_space(space_id);
+    const Slot space_slot = spaces_.find(space_id);
     if (space_slot == kNoSlot) throw transition_failure("missing-space");
     const DefRef current_atmosphere = effective_atmosphere(space_slot);
     if (current_atmosphere.uid == 0) throw transition_failure("missing-atmosphere");

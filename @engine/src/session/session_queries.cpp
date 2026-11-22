@@ -1,4 +1,4 @@
-// long-file: 326 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
+// long-file: 327 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
 #include "session/session.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "checkpoint/fn/read_checkpoint.hpp"
@@ -24,6 +24,7 @@
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -65,8 +66,8 @@ void Session::write_checkpoint_body(Skb3Writer &w) const {
 
 void Session::write_context(Skb3Writer &w) const {
     serakki::uid::Uid def_uid = 0;
-    if (const serakki::slot::Slot sp = runtime_.find_space(runtime_.current_space()); sp != kNoSlot) {
-        def_uid = cfg_->space(runtime_.space(sp).active_def).uid;
+    if (const serakki::slot::Slot sp = runtime_.spaces().find(runtime_.current_space()); sp != kNoSlot) {
+        def_uid = cfg_->space(runtime_.spaces()[sp].active_def).uid;
     }
     w.varint(seq_);
     w.varint(runtime_.identity_cursor());
@@ -79,7 +80,7 @@ void Session::write_context(Skb3Writer &w) const {
     pres_.write_detail_context(w);
     w.varint(static_cast<std::uint64_t>(runtime_.item_count()));
     w.varint(static_cast<std::uint64_t>(runtime_.job_count()));
-    w.varint(static_cast<std::uint64_t>(runtime_.space_count()));
+    w.varint(static_cast<std::uint64_t>(runtime_.spaces().count()));
 }
 
 void Session::begin_read_reply(Skb3Writer &w, skb3::QueryOp op) const {
@@ -153,7 +154,7 @@ void Session::handle_query(std::string_view bytes, Skb3Writer &w) try {
         const Identity sp_id = r.read_bool() ? r.safe_int(true) : runtime_.current_space();
         r.require_complete();
         begin_read_reply(w, op);
-        const bool found = runtime_.find_space(sp_id) != kNoSlot;
+        const bool found = runtime_.spaces().find(sp_id) != kNoSlot;
         w.bool_val(found);
         if (found) ProjectionService::write_board(w, proj_.build_board(runtime_, sp_id), pres_.epoch(), {});
         return;

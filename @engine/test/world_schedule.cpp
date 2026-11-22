@@ -14,6 +14,7 @@
 #include "protocol/skb3_writer.hpp"
 #include "runtime/service/runtime.hpp"
 #include "item-runtime/schema/deadlines.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <cstdint>
 #include <span>
@@ -97,7 +98,7 @@ void test_world_interval_credit_rollback() {
     deadlines[second.receipt_slot] = invalid_second_due;
     const auto owner_id = world.next_identity();
     const auto owner = world.import_item(
-        owner_id, world.next_identity(), 0, definition, {{0, 0}, world.space(home).id}, home,
+        owner_id, world.next_identity(), 0, definition, {{0, 0}, world.spaces()[home].id}, home,
         false, {}, true, std::move(deadlines)
     );
     world.finalize_import();

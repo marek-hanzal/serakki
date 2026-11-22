@@ -73,14 +73,14 @@ Slot Runtime::import_space(Identity id, Identity owner_id, Uid creating_def, Def
     sp.cell_defs.assign(ncells, kNoDef);
     sp.empty_count = static_cast<std::uint32_t>(def.enabled_cells.size());
 
-    link_space_list(slot, spaces_.tail, kNoSlot);
+    spaces_.link_order(slot, spaces_.tail, kNoSlot);
     if (owner_id != 0) {
         const auto *list = spaces_.by_owner.find(owner_id);
-        link_owner_space(slot, list ? list->tail : kNoSlot, kNoSlot);
+        spaces_.link_owned(slot, list ? list->tail : kNoSlot, kNoSlot);
     }
     spaces_.by_id.insert_or_assign(id, slot);
     spaces_.by_address.insert_or_assign({owner_id, creating_def}, slot);
-    ++spaces_.count;
+    ++spaces_.live_count;
     return slot;
 }
 
@@ -105,7 +105,7 @@ void Runtime::populate_space_initial(Slot space_slot) {
 
 Slot Runtime::ensure_global_space(DefIdx def_idx, serakki::record::Records *records) {
     const Uid uid = config_.space(def_idx).uid;
-    const Slot existing = find_space_addr(0, uid);
+    const Slot existing = spaces_.find(0, uid);
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(0, uid, def_idx);
     populate_space_initial(s);
@@ -115,7 +115,7 @@ Slot Runtime::ensure_global_space(DefIdx def_idx, serakki::record::Records *reco
 
 Slot Runtime::ensure_inventory_space(Identity owner_id, DefIdx def_idx, serakki::record::Records *records) {
     const Uid uid = config_.space(def_idx).uid;
-    const Slot existing = find_space_addr(owner_id, uid);
+    const Slot existing = spaces_.find(owner_id, uid);
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(owner_id, uid, def_idx);
     populate_space_initial(s);
@@ -150,11 +150,11 @@ void Runtime::destroy_space_leaf(Slot space_slot, bool defer_free) {
     if (sp.atmosphere.present) unlink_atmosphere_order(space_slot);
     spaces_.by_id.erase(sp.id);
     spaces_.by_address.erase({sp.owner_id, sp.creating_def});
-    unlink_owner_space(space_slot);
-    unlink_space_list(space_slot);
+    spaces_.unlink_owned(space_slot);
+    spaces_.unlink_order(space_slot);
     sp.alive = false;
     sp.atmosphere = {};
-    --spaces_.count;
+    --spaces_.live_count;
     if (journal_.transaction_depth > 0) {
         if (defer_free) spaces_.deferred_free.push_back(space_slot);
     } else {
@@ -175,14 +175,14 @@ void Runtime::restore_space_from_snap(const undo::SpaceSnapshot &snap) {
     sp.count_by_item.assign(config_.items().size(), 0);
     sp.count_by_group.assign(config_.group_uids().size(), 0);
     rebuild_space_grid(snap.slot);
-    link_space_list(snap.slot, snap.prev_space, snap.next_space);
-    link_owner_space(snap.slot, snap.owner_prev, snap.owner_next);
+    spaces_.link_order(snap.slot, snap.prev_space, snap.next_space);
+    spaces_.link_owned(snap.slot, snap.owner_prev, snap.owner_next);
     spaces_.by_id.insert_or_assign(sp.id, snap.slot);
     spaces_.by_address.insert_or_assign({sp.owner_id, sp.creating_def}, snap.slot);
     sp.atmosphere = snap.atmosphere;
     if (sp.atmosphere.present) link_atmosphere_order(snap.slot);
     if (sp.atmosphere.from_uid != 0) link_transition_list(snap.slot);
-    ++spaces_.count;
+    ++spaces_.live_count;
 }
 
 }

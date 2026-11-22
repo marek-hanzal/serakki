@@ -1,8 +1,8 @@
-// long-file: 451 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 452 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
+
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
-
 #include "checkpoint/fn/read_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config_types.hpp"
@@ -15,6 +15,7 @@
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <array>
 #include <limits>
@@ -256,7 +257,7 @@ void Session::project_records(Identity original_current) {
     }
 
     if (original_current != runtime_.current_space()) {
-        if (runtime_.find_space(original_current) != kNoSlot) destroyed_def = 0;
+        if (runtime_.spaces().find(original_current) != kNoSlot) destroyed_def = 0;
         published_.push_back(
             records_.append(NavigationRecord{original_current, runtime_.current_space(), destroyed_def})
         );
@@ -291,8 +292,8 @@ void Session::execute_command(std::string_view bytes) {
         RandomService candidate_rng = rng_;
         const Identity orig_current = runtime_.current_space();
         const Uid orig_def = [&]() -> Uid {
-            const Slot s = runtime_.find_space(orig_current);
-            return s != kNoSlot ? cfg_->space(runtime_.space(s).active_def).uid : 0;
+            const Slot s = runtime_.spaces().find(orig_current);
+            return s != kNoSlot ? cfg_->space(runtime_.spaces()[s].active_def).uid : 0;
         }();
         runtime_.clear_dirty();
         Savepoint sp(runtime_);
@@ -369,8 +370,8 @@ void Session::cleanup_interaction(std::uint64_t id) {
         Savepoint sp(runtime_);
         const Identity prev = runtime_.current_space();
         const Uid prev_def = [&]() -> Uid {
-            const Slot sp_slot = runtime_.find_space(prev);
-            return sp_slot != kNoSlot ? cfg_->space(runtime_.space(sp_slot).active_def).uid : 0;
+            const Slot sp_slot = runtime_.spaces().find(prev);
+            return sp_slot != kNoSlot ? cfg_->space(runtime_.spaces()[sp_slot].active_def).uid : 0;
         }();
         const Slot s = runtime_.find_item(lease->source.id);
         if (s != kNoSlot && runtime_.item_hold(s) == lease->hold) {

@@ -68,7 +68,7 @@ index::PopulationCount Runtime::count_population(
         }
         return 0;
     }
-    return count_population_in_space(find_space(origin.space), sel, reach, origin, stop_at);
+    return count_population_in_space(spaces_.find(origin.space), sel, reach, origin, stop_at);
 }
 
 index::PopulationCount Runtime::count_population_in_space(

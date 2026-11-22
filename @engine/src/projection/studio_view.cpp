@@ -1,4 +1,4 @@
-// long-file: 270 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
+// long-file: 272 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
 #include "projection/projection.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
@@ -15,6 +15,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -84,7 +85,7 @@ void ProjectionService::write_instances(Skb3Writer &w, const Runtime &world, con
         std::ranges::sort(found, {}, &Ordered::order);
         for (const auto &o : found) accept(o.slot);
     } else if (f.space) {
-        if (const Slot sp = world.find_space(*f.space); sp != kNoSlot) {
+        if (const Slot sp = world.spaces().find(*f.space); sp != kNoSlot) {
             for (Slot s = world.first_space_item(sp); s != kNoSlot; s = world.next_space_item(s)) accept(s);
         }
     } else {
@@ -191,13 +192,13 @@ void ProjectionService::write_production_status(Skb3Writer &w, Runtime &world, I
 }
 
 void ProjectionService::write_board_text(Skb3Writer &w, const Runtime &world, Identity space_id) const {
-    const Slot sp_slot = world.find_space(space_id);
+    const Slot sp_slot = world.spaces().find(space_id);
     if (sp_slot == kNoSlot) {
         w.bool_val(false);
         w.varint(space_id);
         return;
     }
-    const auto &sp = world.space(sp_slot);
+    const auto &sp = world.spaces()[sp_slot];
     const auto &sdef = cfg_.space(sp.active_def);
     w.bool_val(true);
     w.varint(space_id);
@@ -227,11 +228,12 @@ void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, 
         return;
     }
     std::unordered_set<Identity> roots{selected_item};
+    const auto &spaces = world.spaces();
     bool added = true;
     while (added) {
         added = false;
-        for (Slot sp = world.first_space(); sp != kNoSlot; sp = world.next_space(sp)) {
-            if (roots.contains(world.space(sp).owner_id)) {
+        for (Slot sp = spaces.first(); sp != kNoSlot; sp = spaces.next(sp)) {
+            if (roots.contains(spaces[sp].owner_id)) {
                 for (Slot it = world.first_space_item(sp); it != kNoSlot; it = world.next_space_item(it)) {
                     added = roots.insert(world.item_id(it)).second || added;
                 }
@@ -254,12 +256,12 @@ void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, 
     for (Slot jb : matched_jobs) write_job(w, world, jb);
 
     std::vector<Slot> matched_spaces;
-    for (Slot sp = world.first_space(); sp != kNoSlot; sp = world.next_space(sp)) {
-        if (roots.contains(world.space(sp).owner_id)) matched_spaces.push_back(sp);
+    for (Slot sp = spaces.first(); sp != kNoSlot; sp = spaces.next(sp)) {
+        if (roots.contains(spaces[sp].owner_id)) matched_spaces.push_back(sp);
     }
     w.varint(matched_spaces.size());
     for (Slot sp : matched_spaces) {
-        const auto &row = world.space(sp);
+        const auto &row = spaces[sp];
         w.varint(row.owner_id);
         w.varint(row.creating_def);
         w.varint(row.id);

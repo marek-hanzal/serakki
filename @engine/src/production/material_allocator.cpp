@@ -1,12 +1,13 @@
-// long-file: 303 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
+// long-file: 304 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
 #include "production/material_allocator.hpp"
-#include "space-runtime/schema/space_runtime.hpp"
 
+#include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -61,7 +62,7 @@ MaterialAllocator::count_single(const Runtime &world, Slot owner_slot, const Mat
     const BoardLocation origin = world.item_loc(owner_slot);
     const Slot sp_slot = world.item_space_slot(owner_slot);
     if (sp_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
-    const auto &sp = world.space(sp_slot);
+    const auto &sp = world.spaces()[sp_slot];
 
     auto eligible = [&](Slot s) noexcept {
         return s != owner_slot && world.item_hold(s) == 0 &&
@@ -171,7 +172,7 @@ MaterialAllocator::match(const Runtime &world, Slot owner_slot, const RecipeDef 
     const BoardLocation origin = world.item_loc(owner_slot);
     const Slot sp_slot = world.item_space_slot(owner_slot);
     if (sp_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
-    const auto &sp = world.space(sp_slot);
+    const auto &sp = world.spaces()[sp_slot];
 
     // Check max radius needed across all inputs so local recipes avoid scanning the whole board!
     int max_radius = 0;

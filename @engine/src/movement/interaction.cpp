@@ -1,4 +1,4 @@
-// long-file: 512 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
+// long-file: 513 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
 #include "movement/movement.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -19,6 +19,7 @@
 #include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <array>
 #include <type_traits>
@@ -339,7 +340,7 @@ MovementService::DropPlan MovementService::classify_drop(const Runtime &world, c
     if (!cmd.occupant) {
         if (world.item_loc(src).space != cmd.target.space)
             return rej(skb3::DropRejectedReason::invalid_target);
-        const Slot sp_slot = world.find_space(cmd.target.space);
+        const Slot sp_slot = world.spaces().find(cmd.target.space);
         if (sp_slot == kNoSlot) {
             throw Failure(
                 WireErrorCode::space_not_found,
@@ -350,7 +351,7 @@ MovementService::DropPlan MovementService::classify_drop(const Runtime &world, c
         const Slot occ = world.occupant_at(sp_slot, cmd.target.x, cmd.target.y);
         if (occ != kNoSlot && world.item_id(occ) != cmd.source.id)
             return rej(skb3::DropRejectedReason::occupied);
-        if (!cfg_.space(world.space(sp_slot).active_def).contains(cmd.target.x, cmd.target.y))
+        if (!cfg_.space(world.spaces()[sp_slot].active_def).contains(cmd.target.x, cmd.target.y))
             return rej(skb3::DropRejectedReason::invalid_target);
         return {skb3::DropKind::move, {}, src, kNoSlot, {}};
     }
@@ -416,7 +417,7 @@ DropResult MovementService::run_drop(
         const Slot src = plan.source_slot;
         const BoardLocation prev = world.item_loc(src);
         const Uid uid = world.item_uid(src);
-        const Slot dst_sp = world.find_space(cmd.target.space);
+        const Slot dst_sp = world.spaces().find(cmd.target.space);
         world.relocate_item(src, dst_sp, cmd.target.x, cmd.target.y, true);
         records.append(PlaceRecord{cmd.source.id, uid, prev, cmd.target, cmd.source.id});
         return DropMoved{{cmd.source.id, world.item_rev(src), prev, cmd.target}};

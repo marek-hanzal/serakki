@@ -16,6 +16,7 @@
 #include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <array>
 #include <cstdint>
@@ -62,7 +63,7 @@ void test_world_savepoint_model(const Config &cfg) {
         world.set_time(cfg.start().time);
         const auto home_def = cfg.start().current_space;
         const Slot home = world.ensure_global_space(home_def.idx, nullptr);
-        const Identity home_id = world.space(home).id;
+        const Identity home_id = world.spaces()[home].id;
         world.set_current_space(home_id);
         const DefIdx item_def = cfg.find_item(2);
         constexpr serakki::uid::Uid counter_uid = 101;

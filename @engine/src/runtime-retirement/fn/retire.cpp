@@ -1,5 +1,4 @@
 #include "runtime/service/runtime.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -7,14 +6,12 @@
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-retirement/schema/aborted_job.hpp"
 #include "runtime-retirement/schema/report.hpp"
-#include "runtime-space/schema/inventory_list.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/item_snapshot.hpp"
@@ -61,12 +58,9 @@ void Runtime::retire_item_into(Slot root_slot, retirement::Report &report, Uid h
         erase_job(jslot);
     }
     SmallVec<Slot, 4> owned_spaces;
-    if (!spaces_.by_owner.empty()) {
-        if (const auto *list = spaces_.by_owner.find(id)) {
-            for (Slot sp = list->head; sp != kNoSlot; sp = spaces_.rows[sp].owner_next) {
-                owned_spaces.push_back(sp);
-            }
-        }
+    for (Slot space_slot = spaces_.first_owned(id); space_slot != kNoSlot;
+         space_slot = spaces_.next_owned(space_slot)) {
+        owned_spaces.push_back(space_slot);
     }
     if (journal_.transaction_depth > 0 && !journal_.applying) {
         const auto snap_idx = static_cast<undo::SnapshotIndex>(journal_.items.size());
@@ -138,7 +132,7 @@ void Runtime::destroy_space_into(Slot space_slot, retirement::Report &report, Ui
     destroy_space_leaf(space_slot, true);
 
     if (header_.current_space == destroyed_id) {
-        const Slot home_slot = find_space_addr(0, home_uid);
+        const Slot home_slot = spaces_.find(0, home_uid);
         if (home_slot == kNoSlot) {
             throw Failure(
                 WireErrorCode::space_not_found,

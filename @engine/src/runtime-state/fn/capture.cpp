@@ -16,6 +16,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <optional>
 #include <vector>
@@ -35,8 +36,9 @@ State capture(const Runtime &runtime) {
     state.playlist_uid = runtime.playlist_uid();
 
     const auto &config = runtime.config();
-    for (Slot space_slot = runtime.first_space(); space_slot != kNoSlot; space_slot = runtime.next_space(space_slot)) {
-        const auto &space = runtime.space(space_slot);
+    const auto &spaces = runtime.spaces();
+    for (Slot space_slot = spaces.first(); space_slot != kNoSlot; space_slot = spaces.next(space_slot)) {
+        const auto &space = spaces[space_slot];
         state.spaces.push_back({space.id, space.owner_id, space.creating_def, config.space(space.active_def).uid});
     }
     for (Slot item_slot = runtime.first_item(); item_slot != kNoSlot; item_slot = runtime.next_item(item_slot)) {
@@ -53,7 +55,7 @@ State capture(const Runtime &runtime) {
         state.atmospheres.emplace();
         for (Slot space_slot = runtime.first_atmosphere_space(); space_slot != kNoSlot;
              space_slot = runtime.next_atmosphere_space(space_slot)) {
-            const auto &space = runtime.space(space_slot);
+            const auto &space = spaces[space_slot];
             std::optional<AtmosphereTransitionState> transition;
             if (space.atmosphere.from_uid != 0) {
                 transition = AtmosphereTransitionState{space.atmosphere.from_uid, space.atmosphere.duration_ms, space.atmosphere.elapsed_ms};

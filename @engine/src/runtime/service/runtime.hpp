@@ -1,4 +1,4 @@
-/* long-file: 410 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 390 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -24,7 +24,6 @@
 #include "runtime-item/schema/order_key.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-retirement/schema/report.hpp"
-#include "runtime-space/schema/inventory_owner_count.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/item_snapshot.hpp"
 #include "runtime-undo/schema/job_snapshot.hpp"
@@ -50,10 +49,6 @@
 
 namespace serakki::job::runtime {
 struct JobRuntime;
-}
-
-namespace serakki::space::runtime {
-struct SpaceRuntime;
 }
 
 namespace neon {
@@ -122,18 +117,8 @@ class Runtime {
     void begin_atmospheres();
     void finish_step();
 
-    /* Spaces and their Inventory addresses */
-    [[nodiscard]] LiveCount space_count() const noexcept;
-    [[nodiscard]] serakki::slot::Slot first_space() const noexcept;
-    [[nodiscard]] serakki::slot::Slot next_space(serakki::slot::Slot space_slot) const noexcept;
-    [[nodiscard]] const serakki::space::runtime::SpaceRuntime &space(serakki::slot::Slot space_slot) const noexcept;
-    [[nodiscard]] serakki::slot::Slot find_space(serakki::identity::Identity id) const noexcept;
-    [[nodiscard]] serakki::slot::Slot find_space_addr(
-        serakki::identity::Identity owner_id, serakki::uid::Uid creating_def
-    ) const noexcept;
-    [[nodiscard]] serakki::slot::Slot first_owned_space(serakki::identity::Identity owner_id) const noexcept;
-    [[nodiscard]] serakki::slot::Slot next_owned_space(serakki::slot::Slot space_slot) const noexcept;
-    [[nodiscard]] space::InventoryOwnerCount inventory_owner_count() const noexcept;
+    /* Space access and lifecycle */
+    [[nodiscard]] const space::Spaces &spaces() const noexcept;
 
     serakki::slot::Slot import_space(
         serakki::identity::Identity id, serakki::identity::Identity owner_id, serakki::uid::Uid creating_def,
@@ -315,8 +300,7 @@ class Runtime {
     /* Arm Item Intervals after all checkpoint rows have been imported. */
     void finalize_import();
 
-    /* Slot ranges and counts for index inspection. */
-    [[nodiscard]] const std::vector<serakki::space::runtime::SpaceRuntime> &space_slots() const noexcept;
+    /* Item slot count for index inspection. */
     [[nodiscard]] serakki::slot::SlotCount item_slot_count() const noexcept;
 
   private:
@@ -356,10 +340,6 @@ class Runtime {
     void dec_pop_counts(serakki::slot::Slot space_slot, neon::DefIdx def_idx) noexcept;
     void rebuild_space_grid(serakki::slot::Slot space_slot);
 
-    void link_space_list(serakki::slot::Slot space_slot, serakki::slot::Slot prev, serakki::slot::Slot next);
-    void unlink_space_list(serakki::slot::Slot space_slot);
-    void link_owner_space(serakki::slot::Slot space_slot, serakki::slot::Slot prev, serakki::slot::Slot next);
-    void unlink_owner_space(serakki::slot::Slot space_slot);
     void link_atmosphere_order(serakki::slot::Slot space_slot);
     void unlink_atmosphere_order(serakki::slot::Slot space_slot);
     void link_transition_list(serakki::slot::Slot space_slot);

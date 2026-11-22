@@ -17,6 +17,7 @@
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -102,7 +103,7 @@ bool ProjectionService::control_enabled(
 }
 
 BoardView ProjectionService::build_board(Runtime &world, serakki::identity::Identity space_id) {
-    const Slot sp_slot = world.find_space(space_id);
+    const Slot sp_slot = world.spaces().find(space_id);
     if (sp_slot == kNoSlot) {
         throw Failure(
             WireErrorCode::space_not_found,
@@ -110,7 +111,7 @@ BoardView ProjectionService::build_board(Runtime &world, serakki::identity::Iden
             "Board Space is missing."
         );
     }
-    const auto &sp = world.space(sp_slot);
+    const auto &sp = world.spaces()[sp_slot];
     const auto &sdef = cfg_.space(sp.active_def);
     BoardView out{space_id, sdef.uid, sdef.atmosphere.uid, {}, {}};
     out.actors.reserve(sp.item_count);

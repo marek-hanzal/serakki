@@ -10,6 +10,7 @@
 #include "grid-position/schema/position.hpp"
 #include "location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <algorithm>
 #include <array>
@@ -106,7 +107,7 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
 ) {
     out_.clear();
     if (quantity == 0) return std::span<const Position>{};
-    const auto &sp = world.space(space_slot);
+    const auto &sp = world.spaces()[space_slot];
     const auto &sdef = cfg_.space(sp.active_def);
 
     auto full_err = [&]() -> OutcomeRefusal {

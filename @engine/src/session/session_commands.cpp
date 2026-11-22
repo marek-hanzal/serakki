@@ -1,4 +1,4 @@
-// long-file: 643 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
+// long-file: 644 lines; cohesive command router for all 22 SKB3 gameplay, UI, and Studio commands.
 #include "session/session.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/schema/mark.hpp"
@@ -25,6 +25,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -250,7 +251,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     }
     case skb3::CommandOp::game_start: {
         require_wire_complete(r);
-        if (runtime_.current_space() != 0 || runtime_.item_count() != 0 || runtime_.space_count() != 0) {
+        if (runtime_.current_space() != 0 || runtime_.item_count() != 0 || runtime_.spaces().count() != 0) {
             throw Failure(
                 WireErrorCode::runtime_not_empty,
                 {{FailureField::item_count, static_cast<std::uint64_t>(runtime_.item_count())}},
@@ -267,14 +268,14 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             }
             (void)runtime_.ensure_global_space(sp_ref.idx, &records_);
         }
-        const Slot home = runtime_.find_space_addr(0, cfg_->start().current_space.uid);
+        const Slot home = runtime_.spaces().find(0, cfg_->start().current_space.uid);
         if (home == kNoSlot)
             throw Failure(
                 WireErrorCode::space_not_found,
                 {{FailureField::space_uid, cfg_->start().current_space.uid}},
                 "Home Space was not initialized."
             );
-        runtime_.set_current_space(runtime_.space(home).id);
+        runtime_.set_current_space(runtime_.spaces()[home].id);
         return std::monostate{};
     }
     case skb3::CommandOp::item_spawn: {
@@ -291,13 +292,13 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             );
         }
         const Identity sp_id = supplied ? supplied->space : runtime_.current_space();
-        const Slot sp_slot = runtime_.find_space(sp_id);
+        const Slot sp_slot = runtime_.spaces().find(sp_id);
         if (sp_slot == kNoSlot) {
             std::vector<FailureRef> refs;
             if (sp_id) refs.emplace_back(FailureField::space, sp_id);
             throw Failure(WireErrorCode::space_not_found, std::move(refs), "Space has no active Board.");
         }
-        const auto &sdef = cfg_->space(runtime_.space(sp_slot).active_def);
+        const auto &sdef = cfg_->space(runtime_.spaces()[sp_slot].active_def);
         const Position anchor = supplied ? *supplied : Position{sdef.width / 2U, sdef.height / 2U};
         auto cells = place_.plan_cells(
             runtime_, sp_slot, anchor, PlacementKind::drop, 1, kNoSlot, candidate_rng, false
@@ -346,7 +347,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     case skb3::CommandOp::studio_show_space: {
         const Identity sp_id = r.safe_int(true);
         require_wire_complete(r);
-        if (runtime_.find_space(sp_id) == kNoSlot) {
+        if (runtime_.spaces().find(sp_id) == kNoSlot) {
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space, sp_id}}, "Space not initialized.");
         }
         runtime_.set_current_space(sp_id);
@@ -361,9 +362,9 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, id}}, "Item does not exist.");
         if (runtime_.item_hold(s) != 0)
             throw Failure(WireErrorCode::item_held, {{FailureField::item_id, id}}, "Item is held.");
-        Slot anc = runtime_.find_space(dst.space);
-        while (anc != kNoSlot && runtime_.space(anc).owner_id != 0) {
-            const Identity o = runtime_.space(anc).owner_id;
+        Slot anc = runtime_.spaces().find(dst.space);
+        while (anc != kNoSlot && runtime_.spaces()[anc].owner_id != 0) {
+            const Identity o = runtime_.spaces()[anc].owner_id;
             if (o == id) {
                 throw Failure(
                     WireErrorCode::placement_unavailable,
@@ -375,11 +376,11 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             if (p == kNoSlot) break;
             anc = runtime_.item_space_slot(p);
         }
-        const Slot dst_sp = runtime_.find_space(dst.space);
+        const Slot dst_sp = runtime_.spaces().find(dst.space);
         if (dst_sp == kNoSlot) {
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space, dst.space}}, "Space missing.");
         }
-        const auto &sdef = cfg_->space(runtime_.space(dst_sp).active_def);
+        const auto &sdef = cfg_->space(runtime_.spaces()[dst_sp].active_def);
         const Slot occ = runtime_.occupant_at(dst_sp, dst.x, dst.y);
         if (!sdef.contains(dst.x, dst.y) || (occ != kNoSlot && occ != s)) {
             throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
@@ -400,7 +401,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         const DefIdx def_idx = cfg_->find_space(sp_uid);
         if (def_idx == kNoDef)
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space_uid, sp_uid}}, "Space def missing.");
-        const Slot sp_slot = runtime_.find_space(sp_id);
+        const Slot sp_slot = runtime_.spaces().find(sp_id);
         if (sp_slot == kNoSlot)
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space, sp_id}}, "Space missing.");
         runtime_.reset_space(sp_slot, def_idx, records_, cfg_->start().current_space.uid);

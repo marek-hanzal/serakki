@@ -1,4 +1,4 @@
-// long-file: 266 lines; picks the next Board step from occupancy, interaction rules, and deterministic routing.
+// long-file: 267 lines; picks the next Board step from occupancy, interaction rules, and deterministic routing.
 #include "movement/movement.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
@@ -9,6 +9,7 @@
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-space/schema/spaces.hpp"
 
 #include <array>
 #include <cstdint>
@@ -49,7 +50,7 @@ std::optional<MovementService::Step> MovementService::route_step(
 ) {
     const Slot sp_slot = world.item_space_slot(source_slot);
     if (sp_slot == kNoSlot) return {};
-    const auto &sp = world.space(sp_slot);
+    const auto &sp = world.spaces()[sp_slot];
     const auto &sdef = cfg_.space(sp.active_def);
     const serakki::board::location::Location origin = world.item_loc(source_slot);
     if (!sdef.contains(origin.x, origin.y)) return {};
