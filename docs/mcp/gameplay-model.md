@@ -1,8 +1,16 @@
-# World time and Items
+# Gameplay model
+
+How the engine runs what you author. Read the `gameplay-*` topics a design touches before combining systems; saved writes are the `authoring-*` topics and live proof is `board`. An authored relationship alone does not prove it works at runtime.
+
+## Shared vocabulary
+
+- **Item** definition (authored `itemUid`) vs **instance** (live `itemId`). Each instance has its own Counters, Intervals, Job and Inventories.
+- **Outcome plan**: `{ type: "sequence", outcome: [...] }`, `{ type: "roll", roll: [{ chance, outcome: [...] }] }` or `{ type: "roll-set", sets: [...] }`. Used by Production Lines, Intervals and Apply/Receive branches (`gameplay-outcomes`).
+- **Self**: the exact instance an operation acts on (the owner, or an Apply/Receive participant).
+- **Condition**: an Item-local named boolean of Rules, referenced by UID from `available`, `runWhile` and `visible` gates (`gameplay-rules`).
+- **Attempt**: every Production start, Interval pulse and Apply/Receive is atomic; any blocked step rolls the whole attempt back.
 
 ## World time
-
-Hint: time day night dawn dusk noon midnight start clock Time Outcome set time HH:mm
 
 - Every Space and Inventory shares one world clock in whole game milliseconds. Midnight is `0`, 06:00 is `21600000`, and noon is `43200000`.
 - `start.timeOfDayMs` sets the clock for a new game. Saves keep the current time.
@@ -14,8 +22,6 @@ Hint: time day night dawn dusk noon midnight start clock Time Outcome set time H
 
 ## Items
 
-Hint: Item Definition, Runtime Instance, Item UI
-
 - An Item definition sets behavior and presentation; each placed copy is an independent instance with its own Counters, Intervals, Job and Inventories.
 - Every Item has `ui` and `trigger`, chosen independently.
 - `ui: "detail"` shows information only; `"action"` shows the single Production recipe as one action; `"production"` lists all visible recipes for the player to pick.
@@ -26,8 +32,6 @@ Hint: Item Definition, Runtime Instance, Item UI
 
 ## Item Artwork
 
-Hint: Artwork, Material, Item State, Scale
-
 - `artwork` is `{ materialUid, scale, alternatives? }`. `scale` (0.25–1) shrinks the image inside its tile without changing occupancy.
 - `alternatives: [{ conditionUid, materialUid }]` are ordered appearance variants using that Item's Conditions. Per instance the first passing Condition wins; otherwise the base Material is shown.
 - Variants change only appearance (including emission and Glow), never identity, Counters, Jobs or lighting.
@@ -35,8 +39,6 @@ Hint: Artwork, Material, Item State, Scale
 - Edit variants with an ordinary `edit_items` `artwork` patch that keeps the base Material and scale.
 
 ## Item Lighting
-
-Hint: lighting light source shadow occlusionColor itemTint emitter lamp
 
 - Omitted `lighting` = a passive shadow caster that emits no light.
 - An emitter:

@@ -2,19 +2,11 @@
 
 ## Artwork discovery and import
 
-Hint: artwork_collection artwork_preview artwork_atlas artwork_import rename_artwork transparent alpha generate artwork albedo saturation mini-PBR maps
-
-- Find Artwork UIDs with `artwork_collection` (filters: usage, Material channel, fuzzy search; `filter: "unused"` lists unused Artwork).
-- Look before choosing: `artwork_preview` shows one image; `artwork_atlas` shows up to nine in input order, its `cells` listing the UIDs row by row. The collection's `preview` call opens an atlas of the current page.
-- Both return their JSON facts, then one PNG image block.
-- Import a host-provided square image with `artwork_import({ file, token })`; its receipt is `{ artworkId, token }`. Only square images are accepted.
-- Give it a meaningful name with `rename_artwork({ artworkId, title, token })`.
+- Look before choosing: `artwork_atlas` compares up to nine candidates; the collection's `preview` call opens an atlas of the current page.
 - Imported Artwork is not visible on an Item until a Material uses it (below) and the Item's `artwork.materialUid` selects that Material.
 - Other imports (Image, Music, SFX) and replacing image bytes are manual Studio operations.
 
 ## Generating new Artwork
-
-Hint: generate image transparent alpha base color normal map glow
 
 - Generate at the generator's native resolution with a real transparent alpha channel; verify it is not a painted checkerboard or opaque background. If true alpha is impossible, say so.
 - Never copy images from the web. Generate, reuse project-owned Artwork, or ask the user for images they have rights to.
@@ -22,35 +14,21 @@ Hint: generate image transparent alpha base color normal map glow
 - Extra maps must match the accepted base image exactly (canvas, silhouette, feature positions): RGB normals, linear grayscale scalar maps, Transmission + Thickness for thin materials, Emissive or Glow only when needed.
 - States that differ only in lighting (lit/unlit candle) share base Artwork and maps; put the flame on a Glow map and use Item `lighting` for real illumination.
 
-## Audio discovery
-
-Hint: audio_collection Music SFX audio type resource UID pagination
-
-`audio_collection({ type: "music" | "sfx" })` lists audio UIDs. Assigning them: `authoring-project` → Music and SFX.
-
 ## Materials
 
-Hint: create_materials material_read edit_material normal roughness metallic specular translucency SSS transmission thickness emissive glow
-
-- A Material is `{ uid, title, artworkUid, normal?, roughness?, metallic?, specular?, translucency?, emissive?, glow? }`. Every image slot takes an Artwork UID. Find Material UIDs in `project_json` (`section: "materials"`).
-- Create 1–20 at once: `create_materials({ input: JSON.stringify({ token, materials: [{ title: "Chopping block", artworkUid }] }) })`. Omit `uid`; the receipt lists `materialUids` in request order.
-- Edit one: `material_read({ materialUid })` → change the returned `material` → `edit_material({ input: JSON.stringify({ token, material }) })`. Omitted optional channels are disabled, so send the complete record.
+- Every image slot takes an Artwork UID. Find Material UIDs in `project_json` (`section: "materials"`). Edit one as `material_read` → change `material` → `edit_material` with the complete record.
 - Assign: `edit_items` with `patch: { artwork: { ...currentArtwork, materialUid } }`, keeping `scale` and `alternatives`.
-- `normal`: `{ artworkUid, strength: 0..2, influence: 0..1 }`, +X right, +Y up, +Z toward the viewer.
-- `roughness`, `metallic`, `specular`: `{ factor: 0..1, artworkUid? }`. Without a map the factor is a constant; with a map use factor 1 at first.
-- `emissive`: `{ artworkUid?, color: "#RRGGBB", intensity: 0..64, bloom: { intensity: 0..4, radius: 0..1 } }`. Black or transparent map pixels emit nothing. Emission is visible in darkness but lights nothing; use Item `lighting` for that.
-- `glow`: like `emissive` but with a required map and `offset: { x, y }` in percent of one tile (-100..100, +Y down). It is drawn independently of the base silhouette.
-- `translucency`: transmission mask `artworkUid` (white passes light), `thicknessArtworkUid` (white is thickest), plus `strength`, `density`, `radius` and optional `selfLight: { x, y }` (normalized from top left). Read the schema for ranges.
+- `normal` maps are +X right, +Y up, +Z toward the viewer.
+- `roughness`, `metallic`, `specular`: without a map the factor is a constant; with a map use factor 1 at first.
+- `emissive`: black or transparent map pixels emit nothing. Emission is visible in darkness but lights nothing; use Item `lighting` for that.
+- `glow`: like `emissive` with a required map and an `offset` in percent of one tile (+Y down); it is drawn independently of the base silhouette.
+- `translucency`: in the transmission mask white passes light; in the thickness map white is thickest. Ranges: the Material schema.
 - Base alpha owns the silhouette; all maps must stay aligned with the base canvas.
 - Item appearance variants and lighting: `gameplay-model`.
 
 ## Resource deletion
 
-Hint: delete_resources refresh_project resourceUids token Artwork Image Music SFX external files stale cache Refresh disk drafts Board
-
-- `delete_resources({ resourceUids, token })` deletes 1–4096 Artwork, Image, Music or SFX resources atomically; one blocked or missing UID rejects the whole batch.
-- Artwork and Image references block deletion with `error.code` `RESOURCE_IN_USE`: `error.paths` lists up to 20 exact referencing paths (`omittedPaths` counts the rest). Clear them, then retry with a fresh token.
-- Music and SFX deletion automatically removes playlist memberships and SFX events.
-- To prune, list `artwork_collection({ filter: "unused" })` (follow every page) and pass those UIDs to `delete_resources`.
+- Artwork and Image references block `delete_resources` with `RESOURCE_IN_USE`: clear the listed paths, then retry with a fresh token. Music and SFX deletion removes playlist memberships and SFX events.
+- To prune, pass every page of `artwork_collection({ filter: "unused" })` to `delete_resources`.
 - Resource deletion never removes a Material. To remove one, clear its uses, then replace the `materials` section through `edit_project`.
 - Never delete resource files on disk; if files were changed externally, use `refresh_project` (`authoring-project`).

@@ -1,4 +1,3 @@
-import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
@@ -9,76 +8,6 @@ import {
 import { toolJsonFn, toolTextFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
-
-it("opens the selected handbook excerpt and its complete topic resource without an open project", async () => {
-	const { port } = await createMcpHarness();
-	const client = await connectMcpClient(port);
-	const search = await client.callTool({
-		name: "knowledge_search",
-		arguments: {
-			queries: [
-				"board_command admission",
-				"delete_resources",
-			],
-			limit: 2,
-		},
-	});
-	const hit = [
-		...toolTextFn(search).matchAll(/^Read: knowledge\((.+)\)\nFull topic: (.+)$/gmu),
-	].map(([, args, topicUri]) => ({
-		args: JSON.parse(args ?? "null"),
-		topicUri,
-	}))[1];
-	if (
-		!isMatching(
-			{
-				args: {
-					excerpts: [
-						{
-							topic: P.string,
-							startLine: P.number,
-							endLine: P.number,
-						},
-					],
-				},
-				topicUri: P.string,
-			},
-			hit,
-		)
-	)
-		throw new Error("Missing handbook search Read and Full topic lines.");
-	const [range] = hit.args.excerpts;
-	const result = await client.callTool({
-		name: "knowledge",
-		arguments: hit.args,
-	});
-	expect(toolTextFn(result)).toContain(
-		`## ${range.topic} — lines ${range.startLine}–${range.endLine} of `,
-	);
-	const { resources } = await client.listResources();
-	expect(resources).toContainEqual(
-		expect.objectContaining({
-			name: range.topic,
-			uri: hit.topicUri,
-		}),
-	);
-	const resource = await client.readResource({
-		uri: hit.topicUri,
-	});
-	const complete = await client.callTool({
-		name: "knowledge",
-		arguments: {
-			topic: range.topic,
-		},
-	});
-	expect(resource.contents).toEqual([
-		{
-			uri: hit.topicUri,
-			mimeType: "text/markdown",
-			text: toolTextFn(complete),
-		},
-	]);
-});
 
 it("serves registered schema documents by exact ID without an open project", async () => {
 	const { port } = await createMcpHarness();

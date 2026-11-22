@@ -2,12 +2,7 @@
 
 ## Project sections, audio and initial Spaces
 
-Hint: project_json edit_project audio_collection music sfx start initialSpaceUids defaultSpaceSize playlist sfx events fallback dimensions revision
-
-- `project_json` returns `{ token, projectId, version, config }` with the non-Item config (meta, resource roles, Materials, Groups, Counters, Music, SFX, Spaces, start, cursors). Items, translations and unset optional audio are absent.
-- `project_json({ section: "meta" })` reads one section under `config`; an unset optional section returns empty `config`.
-- `edit_project` replaces each supplied top-level section whole; there is no nested merge. Copy the section, change it, send it all back.
-- `null` clears optional `music` / `sfx`. `meta.id` is immutable.
+- `edit_project` replaces each supplied top-level section whole; there is no nested merge. Read it with `project_json({ section })`, change it, send it all back.
 - Prefer the focused Space and Material tools over replacing `spaces` or `materials`.
 - `meta.defaultSpaceSize` (an `edit_project` `meta` patch) only changes the size of Spaces created later.
 - Starting Spaces: `authoring-spaces` → Starting Space.
@@ -22,8 +17,6 @@ Hint: project_json edit_project audio_collection music sfx start initialSpaceUid
 
 ## Check a project before Build
 
-Hint: validate_project project build preflight blockers warnings diagnostics unreachable dangling orphan unused
-
 1. Run `validate_project({})`. It applies Studio Build rules to the accepted project and returns `{ token, projectId, revision, errors, warnings, diagnostics }`.
 2. Report `projectId`, `revision`, error and warning counts, and each error's `code` and exact `path` array.
 3. Errors block Build; warnings are advisory. Add `includeWarnings: true` only for a targeted warning review (large output).
@@ -31,17 +24,10 @@ Hint: validate_project project build preflight blockers warnings diagnostics unr
 
 ## External-file Refresh
 
-Hint: refresh_project external files disk drafts revision
-
-- Prefer MCP tools to editing project files. If external edits are unavoidable, stop all other writers and finish them first.
-- `refresh_project({})` reloads source and resources from disk, discards **all unsaved Studio drafts** and resets the Board, even at an unchanged revision. Closing and reopening the project is not equivalent.
-- Keep `meta.id` unchanged. Refresh does not merge concurrent edits.
-- On timeout or cancellation the outcome is uncertain: inspect state before retrying.
-- Use the returned `token` next, and reread any identity the external edit could have changed.
+- Prefer MCP tools to editing project files. If external edits are unavoidable, stop all other writers and finish them first, then `refresh_project({})`. Closing and reopening the project is not equivalent, and Refresh does not merge concurrent edits.
+- On timeout or cancellation the outcome is uncertain: inspect state before retrying. Reread any identity the external edit could have changed.
 
 ## Cursor overrides
-
-Hint: cursors cursor hotspot artwork
 
 - `cursors` is a required map; replace it whole through `edit_project`, e.g. `patch: { cursors: { default: { artwork: "<Artwork UID>", hotspotX: 8, hotspotY: 4 } } }`.
 - Hotspots are percentages (0–100) from the square image's left/top edge.

@@ -4,7 +4,7 @@ Maintainer map of the project-scoped MCP server on the Studio application listen
 
 ## Entry owners
 
-All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandlerFx`](../../@studio/src/authoring-mcp/fx/createMcpHttpHandlerFx.ts) (the `/api/mcp` Fetch route on the existing listener), [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) (listener-owned callback runner, schema catalog and knowledge corpus; the per-request server with its instructions, `project` and `refresh_project`, wiring the tool families), the `register*ToolsFx` tool families, [`createStudioMcpOwnershipFx`](../../@studio/src/authoring-mcp/fx/createStudioMcpOwnershipFx.ts) (startup with Studio storage, project context, and the callback Scope that close settles) and [`StudioToolAnnotations`](../../@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts) (the only behavior annotation vocabulary).
+All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandlerFx`](../../@studio/src/authoring-mcp/fx/createMcpHttpHandlerFx.ts) (the `/api/mcp` Fetch route on the existing listener), [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) (listener-owned callback runner and schema catalog; the per-request server with its instructions, `project` and `refresh_project`, wiring the tool families), the `register*ToolsFx` tool families, [`createStudioMcpOwnershipFx`](../../@studio/src/authoring-mcp/fx/createStudioMcpOwnershipFx.ts) (startup with Studio storage, project context, and the callback Scope that close settles) and [`StudioToolAnnotations`](../../@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts) (the only behavior annotation vocabulary).
 
 ## Cross-owner invariants
 
@@ -21,7 +21,7 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 
 - No result carries `structuredContent` and no tool registers an `outputSchema`. [`readMcpJsonResultFn`](../../@studio/src/authoring-mcp/fn/readMcpJsonResultFn.ts) owns the one result shape and why: compact JSON in a single text block, followed only by PNG image blocks whose image is the payload (Artwork preview and atlas, Board screenshots).
 - [`readToolFailureResultFn`](../../@studio/src/authoring-mcp/fn/readToolFailureResultFn.ts) maps every tool failure caught by the per-request runner to `isError` and `{error:{code,message,…}}`; a Board batch reports its own failed receipt instead. Direct-argument schema rejections stay the SDK's plain text, because the SDK formats them before any tool callback runs.
-- Knowledge reads return the handbook Markdown and `schema` the JSON Schema document as plain text, without an envelope.
+- Knowledge reads return the handbook Markdown (a topic, or one heading with its subsections, through [`readKnowledgeFx`](../../@studio/src/authoring-mcp/fx/readKnowledgeFx.ts)) and `schema` the JSON Schema document as plain text, without an envelope.
 
 ### Cancellation
 
@@ -31,7 +31,7 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 
 ### Listener-owned lifetimes
 
-- The listener owns the callback runtime and knowledge corpus. A new `McpServer` per request owns nothing durable.
+- The listener owns the callback runtime and schema catalog. A new `McpServer` per request owns nothing durable.
 - Closing the listener rejects new tool requests; accepted work keeps its existing settlement owner.
 - MCP starts with Studio storage; when storage or initialization failed, `/api/mcp` answers HTTP 503 with its code.
 - The listener has no authentication. Images (Artwork previews and atlases, Board screenshots) exist only as inline `image` content of their tool result; the listener serves no image URLs.
@@ -59,7 +59,7 @@ HTTP listener → createMcpHttpHandlerFx.fetchFn (/api/mcp, 503 while not starte
 
 - Server instructions (in [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts)) are a short bootstrap; clients may prepend them to every tool description.
 - Tool descriptions and schema `.describe()` texts own purpose, admission, failure codes, defaults and schema IDs.
-- Workflows and shared rules live in [`docs/mcp/*`](../mcp/overview.md), bundled through [`KnowledgeCatalog`](../../@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts); every advertised topic must fit the knowledge read budget, enforced by its product scenario.
+- Workflows and shared rules live in [`docs/mcp/*`](../mcp/overview.md), bundled through [`KnowledgeCatalog`](../../@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts); the overview read appends an index of every topic and its `##` sections. A topic holds what `tools/list` cannot: workflows, design semantics and GAME schema meaning behind JSON-string inputs, never a restatement of tool descriptions.
 - Receipt and Board result schemas are discoverable by registry ID through `schema`.
 - A behavior change that a client must notice updates one of these surfaces, never this map.
 

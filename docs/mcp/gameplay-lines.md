@@ -2,8 +2,6 @@
 
 ## Lines
 
-Hint: Line Definition, Production Binding, Action Production, Immediate Start
-
 - `production.lines[]` holds an Item's recipes: `{ uid, title, description?, input, outcome, runtimeMs, ui?, artwork?, available?, runWhile?, visible? }`.
 - `input[]` entries are `{ type: "materials", query: { selector, distance }, quantity }`: an exact number of matching Board Items consumed at start.
 - `outcome` is an Outcome plan (`gameplay-outcomes`); an empty sequence consumes inputs and does nothing else.
@@ -14,8 +12,6 @@ Hint: Line Definition, Production Binding, Action Production, Immediate Start
 
 ## Gates
 
-Hint: available runWhile visible gate Condition pause
-
 - `available`: Condition checked only when work starts.
 - `runWhile`: checked at start and throughout; work pauses while false and resumes when true.
 - `visible`: only hides the recipe from the player.
@@ -23,8 +19,6 @@ Hint: available runWhile visible gate Condition pause
 - Reusable tools: require their presence with a `range` Rule in `runWhile` (must stay) or `available` (start only). Tools are not consumed, may be busy elsewhere, and any matching replacement resumes paused work.
 
 ## Jobs
-
-Hint: Job start paid work Tick complete blocked output
 
 - An instance runs at most one Job. A start needs an idle owner, passing `available` and `runWhile`, and every input present now.
 - A start atomically consumes all inputs (destroying them and their Inventories) and creates a paid Job. Refusal changes nothing and leaves no pending request.
@@ -34,16 +28,12 @@ Hint: Job start paid work Tick complete blocked output
 
 ## Order Outcome
 
-Hint: Order productionUid start remote Production automation
-
 - `{ type: "order", target: { type: "query", itemUid, distance }, productionUid, available? }` starts a recipe on a nearby Item; `target: { type: "self" }` uses the current Self.
 - `productionUid` must be a recipe on every possible target.
 - Candidates are tried nearest first; the first that can start does. If none can, the whole owning attempt is blocked.
 - Order only starts paid work; its output appears on a later Tick, never for sibling Outcomes in the same attempt.
 
 ## Item Intervals
-
-Hint: Intervals, periodic, phase, UID
 
 - `interval[]` entries are an Outcome plan plus `{ uid, intervalMs, available? }`, e.g. `{ uid: 1739204658, intervalMs: 30000, type: 'sequence', outcome: [{ type: 'replace', itemUid: spoiledUid }] }`.
 - `intervalMs` is at least 100. Every Interval repeats forever on its instance; nothing pauses its clock.
@@ -54,8 +44,6 @@ Hint: Intervals, periodic, phase, UID
 - A behavior phase is another Item definition reached by Replace, e.g. dry seed → (watering Apply) → growing seed → (growth Interval Replace) → plant.
 
 ## Order Items, tickets and automation
-
-Hint: ticket Order Item automation Counter Units consume order-driven production progression
 
 - A product request can be a physical Order Item consumed as a recipe input (corn Order + water + seeds). Nothing starts until everything is present; a failed Interval Order leaves the Order Item and retries next pulse.
 - A ticket can instead carry a Units Counter: its Apply/Receive or gated Interval Orders a factory, and a sibling Counter Outcome decrements Units. An Interval gated on zero Units removes the exhausted ticket.

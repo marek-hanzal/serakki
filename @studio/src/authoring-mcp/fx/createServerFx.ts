@@ -11,7 +11,6 @@ import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { Context, Effect } from "effect";
 import { z } from "zod";
-import { createKnowledgeFx } from "~studio/authoring-mcp/fx/createKnowledgeFx";
 
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
@@ -139,7 +138,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 				},
 				catch: (cause) => cause,
 			});
-			const knowledge = yield* createKnowledgeFx();
 			// Schema Effects stay inside synchronous registration segments; restore only at
 			// tool-family boundaries. Tool execution is independent.
 			const createRequestServerFx = Effect.fn("createRequestServerFx")(() =>
@@ -165,13 +163,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 							},
 							{
 								maxToolInputElements: McpInputLimits.toolElements,
-								capabilities: {
-									resources: {
-										listChanged: false,
-									},
-								},
 								instructions:
-									"Find Studio workflows with knowledge_search. Use Read for a section and the Full topic resource for the guide. Read JSON schemas with schema by the ID a tool names; pointer and resolveDepth narrow or expand it. Project tools target the open Studio project. Every result except knowledge Markdown is one compact JSON text; a failure is {error:{code,message}}. Copy token from the preceding authoring read or write receipt into the next write. Large writes accept serialized JSON in input.",
+									"Start with knowledge(): the overview indexes every topic and its sections; read one with knowledge({topic, section?}). Read JSON schemas with schema by the ID a tool names; pointer and resolveDepth narrow or expand it. Project tools target the open Studio project. Every result except knowledge Markdown is one compact JSON text; a failure is {error:{code,message}}. Copy token from the preceding authoring read or write receipt into the next write. Large writes accept serialized JSON in input.",
 							},
 						);
 						const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>
@@ -219,9 +212,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						yield* restoreFx(
 							registerKnowledgeToolsFx({
 								server,
-								knowledge,
 								schemas,
-								runPromiseFn,
 								runToolFn,
 							}),
 						);

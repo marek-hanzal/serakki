@@ -2,8 +2,6 @@
 
 ## Apply / Receive
 
-Hint: Apply, Receive, Item, Group, Any, Dragged Item, Target Item, direct Outcomes, Rolls, Drop Self
-
 - Item `interactions[]` holds ordered rules `{ uid, on: "apply" | "receive", selector, dragged?, receiver? }`.
 - **Apply** lives on the dragged Item; its selector picks the target. **Receive** lives on the target; its selector picks the incoming Item.
 - Resolution: the first matching Apply on the dragged Item wins, otherwise the first matching Receive on the target. **Apply Any shadows every Receive.**
@@ -16,8 +14,6 @@ Hint: Apply, Receive, Item, Group, Any, Dragged Item, Target Item, direct Outcom
 
 ## Common interaction effects
 
-Hint: charge cost Counter Remove Replace Drop Self consume tool transport
-
 - Consume the dragged Item: `Remove` in `dragged`.
 - Turn the target into something else: `Replace` in `receiver` (fresh identity in the same cell).
 - Keep a reusable tool: leave its branch empty.
@@ -25,8 +21,6 @@ Hint: charge cost Counter Remove Replace Drop Self consume tool transport
 - Transport the incoming Item: `Drop Self` with an explicit destination in `dragged` (`gameplay-spaces`). Player navigation is a separate Space Outcome.
 
 ## Wash a tool while replacing its receiver
-
-Hint: wash brush Apply Replace Remove example
 
 Schemas: `InteractionSchema`, `InteractionBranchSchema`, `ReplaceOutcomeSchema`, `ItemOutcomeSchema`. Add it to the dirty brush with an `edit_items` `create` edit at `interactions`, which keeps its other rules.
 

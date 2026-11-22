@@ -30,7 +30,7 @@ Trace `space-reset` for a command record and a reference, or `counter-transfer` 
 14. Prove the behavior at its owner in `@engine/test/` or `@game/test/outcome/`.
 15. Studio projection: `@studio/src/outcome/type/OutcomeProjection.ts`, `@studio/src/outcome/fn/projectAuthoredOutcomeFn.ts`, `@studio/src/outcome/ui/Outcomes.tsx`.
 16. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (type label in the panel title), `readOutcomeAddOptionsFn.tsx` (plus-menu label + default), `OutcomeFields.tsx` (field form; a non-trivial form lives in its own `<Kind>OutcomeFields.tsx`), `OutcomeOption.tsx`, `ProductionLineOption.tsx` (summaries), `@studio/src/production-authoring/fn/readOutcomePresentationFn.ts`. Follow [studio-control.md](../domains/studio-control.md).
-17. `docs/mcp/gameplay-outcomes.md` — `Hint:` keyword line and the Outcome table row.
+17. `docs/mcp/gameplay-outcomes.md` — the Outcome table row.
 18. `wiki/studio/outcomes.md` (and `wiki/studio/outcome-flow.md` if plan semantics change) — public author documentation.
 19. Content C1–C3.
 20. Validate: `mise -C @engine run test`, `mise -C @game run test -- test/outcome`, `mise -C @studio run test -- test/production-authoring`, then module `check`s.
@@ -129,7 +129,7 @@ Owners and invariants: [authoring-mcp.md](../domains/authoring-mcp.md).
 2. Large or serialized input: limits in `@studio/src/authoring-mcp/constant/McpInputLimits.ts`, parsing through `@studio/src/authoring-mcp/fx/parseToolInputJsonFx.ts`.
 3. Operation: `@studio/src/authoring-mcp/fx/<verb><Noun>Fx.ts`; writes go through `commitProjectConfigFx.ts` then `notifyProjectChangedFx.ts` inside `writeProjectFx` and return only their receipt fields; reads return one JSON document with the current `token` through `readMcpJsonResultFn.ts`; failures stay typed and reach `readToolFailureResultFn.ts`.
 4. Registration: `server.registerTool(name, { description, inputSchema, annotations: StudioToolAnnotations.* }, …)` in the matching `@studio/src/authoring-mcp/fx/register*ToolsFx.ts`; a new family is wired into `@studio/src/authoring-mcp/fx/createServerFx.ts`. Annotation vocabulary: `@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts` (no new values without need).
-5. Knowledge: tool name in the `Hint:` line and workflow of the owning `docs/mcp/*.md` topic; a new topic also needs `@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts` and must fit the knowledge read budget.
+5. Knowledge: a workflow the tool description cannot carry goes into the owning `docs/mcp/*.md` topic; a new topic registers in `@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts`.
 6. Product scenario: `@studio/test/authoring-mcp/http/<tool>.test.ts`, using `@studio/test/authoring-mcp/http/support/`.
 7. Validate: `mise -C @studio run test -- test/authoring-mcp`, `mise -C @studio run check`.
 

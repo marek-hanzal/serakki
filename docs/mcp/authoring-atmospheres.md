@@ -1,16 +1,11 @@
 # Atmosphere authoring
 
-Hint: atmosphere_collection atmosphere_read create_atmosphere edit_atmosphere delete_atmosphere atmosphereUid Space timeline
-
 ## Workflow
 
 - Every Space requires an existing `atmosphereUid`. Reuse one from `atmosphere_collection` before creating another; omitting `lighting` on create gives the outdoor day/night preset.
-- To change a timeline, read `atmosphere_read({ atmosphereUid })`, edit the returned `atmosphere.lighting` and send it whole; a supplied `lighting` replaces everything.
-- The read also returns `referencedPhaseUids` (phases Rules reference, which cannot be removed) and `deletionBlockers` with the owning `spaceUid` or `itemUid`.
+- To change a timeline, edit the `atmosphere.lighting` returned by `atmosphere_read` and send it whole.
 
 ## Lighting timeline
-
-Hint: AtmosphereLightingSchema AtmospherePhaseSchema phase blend frame shadowCapacity backgroundPeriodMs Background fog
 
 - `lighting` is `{ shadowCapacity, backgroundPeriodMs?, phases: [...] }`. Read `AtmosphereLightingSchema` and the frame schemas for fields and ranges before writing.
 - `phases: []` means no ambient light. One phase applies all day.

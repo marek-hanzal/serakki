@@ -3,12 +3,10 @@ import { z } from "zod";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { schemaDetailResolveDepthLimit } from "~studio/authoring-mcp/constant/schemaDetailResolveDepthLimit";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
-import type { createKnowledgeFx } from "~studio/authoring-mcp/fx/createKnowledgeFx";
+import { readKnowledgeFx } from "~studio/authoring-mcp/fx/readKnowledgeFx";
 import { readSchemaDetailTextFx } from "~studio/authoring-mcp/fx/readSchemaDetailTextFx";
 import { KnowledgeInputSchema } from "~studio/authoring-mcp/schema/KnowledgeInputSchema";
-import { KnowledgeSearchInputSchema } from "~studio/authoring-mcp/schema/KnowledgeSearchInputSchema";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
-import type { StudioMcpRepositoryRunPromiseFn } from "~studio/authoring-mcp/type/StudioMcpRepositoryRunPromiseFn";
 
 const SchemaReadInputSchema = z
 	.object({
@@ -51,71 +49,23 @@ const readTextResultFn = (text: string) => ({
 	],
 });
 
-/** Handbook and schema reads; both serve the listener's corpus without an open project. */
+/** Handbook and schema reads; both serve bundled documents without an open project. */
 export const registerKnowledgeToolsFx = Effect.fn("registerKnowledgeToolsFx")(function* ({
 	server,
-	knowledge,
 	schemas,
-	runPromiseFn,
 	runToolFn,
 }: Pick<StudioMcpConfigTools, "server" | "runToolFn"> & {
-	readonly knowledge: createKnowledgeFx.Result;
 	readonly schemas: Readonly<Record<string, unknown>>;
-	readonly runPromiseFn: StudioMcpRepositoryRunPromiseFn;
 }) {
-	for (const { topic, description, uri } of knowledge.topics) {
-		const mimeType = "text/markdown";
-		server.registerResource(
-			topic,
-			uri,
-			{
-				description,
-				mimeType,
-			},
-			async (_, context) => {
-				const { text } = await runPromiseFn(
-					knowledge.readFx({
-						topic,
-					}),
-					context.mcpReq.signal,
-				);
-				return {
-					contents: [
-						{
-							uri,
-							mimeType,
-							text,
-						},
-					],
-				};
-			},
-		);
-	}
 	server.registerTool(
 		"knowledge",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read the overview, gameplay topic index, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Returns plain Markdown; indexes list complete-topic calls. knowledge_search returns exact section excerpt calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
+				'Read the Serakki handbook as plain Markdown. No arguments: the overview with an index of every topic and its sections. topic reads one complete topic; section narrows it to one heading with its subsections, matched case-insensitively by title or trailing heading path ("A > B"). An unknown section fails listing the topic\'s headings. No open project needed.',
 			inputSchema: yield* createCatalogInputSchemaFx(KnowledgeInputSchema),
 		},
-		async (input) =>
-			runToolFn(
-				knowledge.readFx(input).pipe(Effect.map(({ text }) => readTextResultFn(text))),
-			),
-	);
-	server.registerTool(
-		"knowledge_search",
-		{
-			annotations: StudioToolAnnotations.readOnly,
-			description:
-				"Find handbook sections by goal using 1–6 independent English queries. Returns plain Markdown: each hit's Read call opens the exact section and its Full topic resource URI the complete guide. Up to 12 results and 8 KiB of text, with omissions reported. No open project needed.",
-			inputSchema: yield* createCatalogInputSchemaFx(KnowledgeSearchInputSchema),
-		},
-		async (input) =>
-			runToolFn(
-				knowledge.searchFx(input).pipe(Effect.map(({ text }) => readTextResultFn(text))),
-			),
+		async (input) => runToolFn(readKnowledgeFx(input).pipe(Effect.map(readTextResultFn))),
 	);
 	server.registerTool(
 		"schema",

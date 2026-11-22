@@ -2,8 +2,6 @@
 
 ## Outcome plans
 
-Hint: Item Outcome, Move Outcome, Space Outcome, Reset Space Outcome, Roll Order
-
 - `{ type: "sequence", outcome: [...] }` — applies Outcomes in order.
 - `{ type: "roll", roll: [{ chance, outcome: [...] }, ...] }` uses one shared whole-percent `chance` per roll in authored order. Values span 0–100 and default to 100. Zero always skips and 100 always passes without a draw.
 - `{ type: "roll-set", sets: [{ type: "sequence" | "roll", weight, available?, ... }, ...] }` picks one eligible set by integer weight. Each set's weight ranges from 1 to 128 and defaults to 1. When no set is eligible, nothing happens.
@@ -12,8 +10,6 @@ Hint: Item Outcome, Move Outcome, Space Outcome, Reset Space Outcome, Roll Order
 - Any blocked Outcome rolls back the whole attempt. A Production Job then retries; an Interval waits for its next pulse.
 
 ## Outcome reference
-
-Hint: Outcome types item counter counter-transfer space space-reset time playlist atmosphere order move remove replace
 
 | Outcome | Shape and effect |
 | --- | --- |
@@ -33,8 +29,6 @@ Hint: Outcome types item counter counter-transfer space space-reset time playlis
 
 ## Drop placement and destinations
 
-Hint: Drop destination placement parent previous inventory position target capacity
-
 - `placement: "drop"` fills the nearest free cell from the anchor; `"random"` starts from a random enabled cell, then nearest free.
 - Without `destination` the anchor is the operation's own cell (the target's cell in Apply/Receive), even if an earlier Outcome navigated the player.
 - `destination`: `{ type: "space", spaceUid }`, `"previous"`, `{ type: "parent" }` (out of the current Inventory, beside its owner) or `{ type: "inventory", spaceUid, owner: "self" | "interaction-target" }`. Placement then starts from the destination's centre.
@@ -45,17 +39,12 @@ Hint: Drop destination placement parent previous inventory position target capac
 
 ## Remove and Replace
 
-Hint: Remove Outcome, Exact Owner, Interval
-Hint: Remove Replace Exact Self Apply/Receive Target Outcome
-
 - Both act on Self only: the owner, or that branch's participant in Apply/Receive.
 - After Remove or Replace, later Self Outcomes in the same plan (including Self Order) do nothing; they never retarget the successor.
 - The successor starts fresh: no Counters, Intervals, Inventory or Job carry over, except Counters copied with Transfer Counter.
 - An Interval never removes its owner implicitly; author Remove or Replace.
 
 ## Move
-
-Hint: Move wander target step contact
 
 - `{ type: "move" }` wanders one step; `target: <selector>` steps toward the nearest reachable matching Item in Self's Space.
 - One invocation = at most one step. Diagonal steps need both side cells free; disabled cells and occupants block.
@@ -65,23 +54,17 @@ Hint: Move wander target step contact
 
 ## Background playlists
 
-Hint: Playlist Outcome, Music
-
 - `{ type: "playlist", playlistUid }` selects a global playlist when the attempt settles; music crossfades to a random track from it. Selecting the current playlist does nothing.
 - An empty playlist means silence. `music.defaultPlaylistUid` only sets the new-game playlist.
 - Referenced playlists cannot be deleted.
 
 ## Atmosphere Outcome
 
-Hint: Atmosphere Outcome transition duration origin instance
-
 - `{ type: "atmosphere", atmosphereUid, durationMs }` changes the Atmosphere of the operation's own Space instance only, even while the player views another room.
 - `durationMs` is whole game milliseconds, up to 86,400,000 for one game day. Zero switches instantly. Re-selecting the current target does nothing.
 - The selection survives save/load and the initiating Item's removal. Reset Space clears it.
 
 ## Weighted movement targets or one/two sequential hops
-
-Hint: weighted roll-set movement hops wander target example
 
 ```js
 const weightedMove = {
@@ -105,8 +88,6 @@ Use either as an Interval plan or recipe `outcome`. A weighted set picks one alt
 
 ## Send a physical completion marker to another world Space
 
-Hint: marker notice positioned drop other Space
-
 ```js
 const notifyHome = {
   type: 'item', subject: 'item', itemUid: noticeUid,
@@ -119,8 +100,6 @@ const notifyHome = {
 - Something must consume or react to the marker (an Interval or interaction), or it stays.
 
 ## An actor retires when that marker arrives
-
-Hint: retire actor Interval Condition marker Remove
 
 ```js
 // Condition noticePresentConditionUid: { type: 'range', query: { selector: { type: 'item', itemUid: noticeUid }, distance: 'far' }, min: 1 }

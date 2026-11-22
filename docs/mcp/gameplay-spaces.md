@@ -2,16 +2,12 @@
 
 ## Spaces
 
-Hint: Space, Board
-
-- A Space definition owns its UID, title, optional description, size, disabled-cell `mask`, starting Items (`board`) and required Atmosphere. It has no global/Inventory mode; the address decides.
+- A Space definition owns its UID, title, optional description, size, disabled-cell `mask`, starting Items (`board`) and required Atmosphere. It has no global/Inventory mode; the address decides: `{ type: "space", spaceUid }` is the shared global instance, `{ type: "inventory", spaceUid }` the room owned by an exact Item instance.
 - Disabled cells hold no Items and are never placement, movement or production destinations.
 - Every instance is an isolated Board, and every existing instance keeps simulating, viewed or not.
 - Board area is a gameplay resource: leave free cells for outputs and movement. A full Board blocks otherwise valid work.
 
 ## Inventories
-
-Hint: Item Instance, Space
 
 - An Inventory is a Space instance owned by one Item instance: two bags never share contents.
 - Each owner gets at most one room per Space UID, created on first use and preserved afterwards.
@@ -19,16 +15,12 @@ Hint: Item Instance, Space
 
 ## Board Spaces
 
-Hint: Start Space, Space Outcome, Inventory, Board Capacity
-
 - `start.initialSpaceUids` are global instances created at game start; `start.currentSpaceUid` is where the player begins.
 - Other global instances are created on first successful use; Inventories on first use per owner and Space UID.
 - Re-entry keeps state. Only a Reset Space Outcome rebuilds an instance (destroying its Items and work) and it never moves the player.
 - `"previous"` is the last committed navigation, not a return stack. A route through several rooms needs explicit return destinations.
 
 ## A portable container with separate Item and player routes
-
-Hint: bag container Inventory portal transport Receive Drop Self previous
 
 Schemas: `InteractionSchema`, `SpaceOutcomeSchema`, `ItemOutcomeSchema`, `ProductionLineSchema`.
 
