@@ -9,7 +9,8 @@ import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { useStudioItemOptionLabel } from "~studio/authoring-form/ui/useStudioItemOptionLabel";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { ConditionReferenceDetail } from "~studio/item-authoring/ui/ConditionReferenceDetail";
-import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { ArrowUpRight } from "lucide-react";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { SpaceDetailReference } from "~studio/space-authoring/ui/SpaceDetailReference";
 
 /** The row opens the one Item or Space the Outcome names; other Outcomes stay plain rows. */
@@ -32,7 +33,7 @@ const OutcomeRowLink = ({
 			},
 			({ itemUid }) =>
 				project.config.itemById.has(itemUid) ? (
-					<ButtonLink
+					<LinkButtonLink
 						data-action={`open item ${itemUid} identity`}
 						to="/studio/$projectId/items/$itemUid/detail/$sectionId"
 						params={{
@@ -40,10 +41,11 @@ const OutcomeRowLink = ({
 							projectId: project.projectId,
 							sectionId: "identity",
 						}}
-						className="min-h-0 min-w-0 justify-start border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
+						className="group inline-flex min-w-0 items-center gap-1 font-[inherit]"
 					>
 						{children}
-					</ButtonLink>
+						<ArrowUpRight className="size-3.5 shrink-0 text-muted transition-colors group-hover:text-accent" />
+					</LinkButtonLink>
 				) : (
 					children
 				),
