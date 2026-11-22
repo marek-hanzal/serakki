@@ -1,17 +1,17 @@
 # C++ engine
 
-The [`@engine`](../../@engine/README.md) core owns one private World per session. The [Node-API addon](../../@napi/README.md) and the [WASM reactor](#wasm-reactor) host it. [Engine Worker](engine-worker.md) owns the SKB3 boundary ([`docs/skb3.md`](../skb3.md)) and its TypeScript side.
+The [`@engine`](../../@engine/README.md) core owns one private [Runtime](../../@engine/src/runtime/service/runtime.hpp) per Session. The [Node-API addon](../../@napi/README.md) and the [WASM reactor](#wasm-reactor) host the core. [Engine Worker](engine-worker.md) owns the SKB3 boundary ([`docs/skb3.md`](../skb3.md)) and its TypeScript side.
 
 ## Ownership
 
-Source follows the repository's [domain layout](../../AGENTS.md#architecture). C++ uses concrete structs, RAII and closed variants. Schemas use one header per type in `src/<domain>/schema/`, including `src/<domain>-state/schema/` for state types. [World](../../@engine/src/world/world.hpp) owns canonical rows and derived indexes. Nested savepoints record mutations in the [undo journal](../../@engine/src/world/undo_journal.hpp). A pinned read temporarily rewinds the journal and replays it before handing control back to the writer.
+Source follows the repository's [domain layout](../../AGENTS.md#architecture). C++ uses concrete structs, RAII and closed variants. Schemas use one header per type in `src/<domain>/schema/`, including `src/<domain>-state/schema/` for state types. Runtime owns canonical rows, derived indexes and schedules. Its methods live in the owning domains' `fn/` directories. Nested savepoints record draft mutations in the [undo journal](../../@engine/src/runtime-undo/schema/journal.hpp). A pinned read temporarily rewinds the journal and replays it before handing control back to the writer.
 
 | Owner | Responsibility |
 | --- | --- |
 | [Config](../../@engine/src/config/config.hpp) | Compiled definitions, dense references, Condition and Outcome programs, and deferred operand faults. |
 | [Checkpoint reader](../../@engine/src/checkpoint/fn/read_checkpoint.hpp) | Decodes and validates saved state from SKB3. |
-| [World restore](../../@engine/src/world/fn/restore.hpp) | Rebuilds a fresh World from validated WorldState. |
-| [World index validator](../../@engine/src/world-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
+| [Runtime restore](../../@engine/src/runtime/fn/restore.hpp) | Populates the live Runtime from a validated WorldState. |
+| [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
 | [WorldState capture](../../@engine/src/world-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
 | [WorldState validator](../../@engine/src/world-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live World validation. |
 | [Movement](../../@engine/src/movement/movement.hpp) | Routing, placement and interaction decisions. |
@@ -60,8 +60,8 @@ flowchart LR
 
 A new canonical World record (like a Job, hold or schedule) touches, in order:
 
-1. Rows and writers in [World](../../@engine/src/world/world.hpp) and any required [undo entries](../../@engine/src/world/undo_journal.hpp).
-2. [`WorldState`](../../@engine/src/world-state/schema/world_state.hpp), [live state capture](../../@engine/src/world-state/fn/capture.cpp), [state validation](../../@engine/src/world-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read_checkpoint.cpp) and [World restore](../../@engine/src/world/fn/restore.cpp).
+1. Rows and writers in [Runtime](../../@engine/src/runtime/service/runtime.hpp) and any required [undo entries](../../@engine/src/runtime-undo/schema/entry.hpp).
+2. [`WorldState`](../../@engine/src/world-state/schema/world_state.hpp), [live state capture](../../@engine/src/world-state/fn/capture.cpp), [state validation](../../@engine/src/world-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read_checkpoint.cpp) and [Runtime restore](../../@engine/src/runtime/fn/restore.cpp).
 3. Checkpoint serialization in [`world_writer.cpp`](../../@engine/src/protocol/world_writer.cpp).
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).

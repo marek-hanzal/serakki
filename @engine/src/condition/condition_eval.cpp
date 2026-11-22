@@ -1,13 +1,15 @@
-// long-file: 393 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
+// long-file: 398 lines; flat bytecode Condition evaluator with counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "runtime-undo/service/rewind_guard.hpp"
+#include "runtime-undo/schema/mark.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
@@ -27,6 +29,9 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::RewindGuard;
 
 using BoardLocation = serakki::board::location::Location;
 using serakki::uid::Uid;
@@ -56,7 +61,7 @@ bool eval_pattern(
     const PatternOp &pat,
     const BoardLocation &origin,
     Slot sp_slot,
-    const World &w,
+    const Runtime &w,
     const Config &cfg
 ) noexcept {
     if (pat.occupancy_only) {
@@ -91,7 +96,7 @@ bool eval_pattern(
 bool eval_atmo_phase(
     const AtmoPhaseOp &op,
     Slot sp_slot,
-    const World &ctx_w,
+    const Runtime &ctx_w,
     Clock pop_clock,
     const Config &cfg
 ) noexcept {
@@ -145,20 +150,20 @@ ConditionResult ConditionEvaluator::execute(
     const EvalFrame &frame,
     bool explain
 ) {
-    World &w = frame.world;
+    Runtime &w = frame.world;
     const bool same_snap = (frame.pop_mark == frame.ctx_mark && frame.ctx_mark == frame.self_mark);
 
     // Helper: read at a specific undo mark (zero-cost when already at that mark).
-    auto with_mark = [&](std::size_t mark, auto &&fn) -> decltype(auto) {
-        World::RewindGuard guard(w, mark);
+    auto with_mark = [&](serakki::runtime::undo::Mark mark, auto &&fn) -> decltype(auto) {
+        RewindGuard guard(w, mark);
         return fn();
     };
 
     // Fast path: when all snapshots agree (99.9% of calls), hold ONE guard across the whole eval!
-    World::RewindGuard outer_guard(w, same_snap ? frame.pop_mark : w.undo_mark());
+    RewindGuard outer_guard(w, same_snap ? frame.pop_mark : w.undo_mark());
 
     Slot self_slot = frame.self_slot;
-    std::size_t self_mark = frame.self_mark;
+    serakki::runtime::undo::Mark self_mark = frame.self_mark;
 
     if (self_slot != kNoSlot) {
         const serakki::identity::Identity id = same_snap ? w.item_id(self_slot)
@@ -240,7 +245,7 @@ ConditionResult ConditionEvaluator::execute(
     if (prog->prereqs.count > 0) {
         auto check_prereqs = [&]() -> std::uint32_t {
             if (!explain && prog->prereq_all_under64) {
-                if ((w.item_counter_mask64(self_slot) & prog->prereq_mask64) == prog->prereq_mask64)
+                if ((w.item_counter_mask(self_slot) & prog->prereq_mask64) == prog->prereq_mask64)
                     return kNoDef;
             }
             std::uint32_t missing_instr = kNoDef;

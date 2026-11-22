@@ -1,5 +1,6 @@
-// long-file: 568 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
+// long-file: 570 lines; Session presentation keeps its transient view state alongside the projection of command records into Board and audio facts.
 #include "session/presentation.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
 
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -9,8 +10,7 @@
 #include "kernel/types.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "record/service/records.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
@@ -25,6 +25,8 @@
 #include <string>
 
 namespace neon {
+
+using serakki::runtime::Runtime;
 
 using serakki::counter::record::CounterChangeRecord;
 using serakki::item::record::ConsumeRecord;
@@ -46,7 +48,7 @@ using serakki::slot::Slot;
 
 namespace {
 
-Uid cur_space_def_uid(const World &w) noexcept {
+Uid cur_space_def_uid(const Runtime &w) noexcept {
     const Slot sp = w.find_space(w.current_space());
     return sp != kNoSlot ? w.config().space(w.space(sp).active_def).uid : 0;
 }
@@ -78,7 +80,7 @@ void write_hint_actor(Skb3Writer &w, const SemanticDropSource &a, Uid mat_uid) {
 
 } // namespace
 
-InteractionInvalidation Presentation::check_invalidation(const World &world) const noexcept {
+InteractionInvalidation Presentation::check_invalidation(const Runtime &world) const noexcept {
     if (!interaction_ || interaction_->invalidated != InteractionInvalidation::none)
         return InteractionInvalidation::none;
     const auto &v = *interaction_;
@@ -91,7 +93,7 @@ InteractionInvalidation Presentation::check_invalidation(const World &world) con
 }
 
 Presentation::Delta Presentation::prepare_delta(
-    const World &world,
+    const Runtime &world,
     Identity before_cur,
     Uid before_def,
     Identity base_cursor,
@@ -446,7 +448,7 @@ void Presentation::write_detail_context(Skb3Writer &w) const {
 void Presentation::write_projection(
     Skb3Writer &w,
     ProjectionService &proj,
-    World &world,
+    Runtime &world,
     const ObservedBoard *prev,
     bool simple_mode
 ) {

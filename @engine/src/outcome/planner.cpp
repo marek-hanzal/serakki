@@ -1,5 +1,6 @@
-// long-file: 434 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 438 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
+#include "runtime-undo/service/rewind_guard.hpp"
 
 #include "error/failure.hpp"
 #include "condition/condition.hpp"
@@ -8,7 +9,7 @@
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
-#include "world/world.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
@@ -27,6 +28,9 @@
 #include <variant>
 
 namespace neon {
+
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::RewindGuard;
 
 using BoardLocation = serakki::board::location::Location;
 using serakki::slot::Slot;
@@ -137,13 +141,13 @@ void OutcomePlanner::prepare_admitted(
     const auto &prog = cfg_.outcome(program_idx);
     out.fast_counters = prog.fast_direct_counters;
 
-    World &w = frame.eval.world;
+    Runtime &w = frame.eval.world;
 
     // Observe Self from self_mark snapshot (zero-cost when already at self_mark).
     serakki::identity::Identity self_id = 0;
     DefRef self_def{};
     if (frame.eval.self_slot != kNoSlot) {
-        World::RewindGuard g(w, frame.eval.self_mark);
+        RewindGuard g(w, frame.eval.self_mark);
         self_id = w.item_id(frame.eval.self_slot);
         if (self_id != 0) {
             const DefIdx di = w.item_def(frame.eval.self_slot);
@@ -215,7 +219,7 @@ void OutcomePlanner::prepare_admitted(
         sd.kind = d.kind;
         switch (d.kind) {
         case DestKind::previous: {
-            World::RewindGuard g(w, frame.eval.pop_mark);
+            RewindGuard g(w, frame.eval.pop_mark);
             sd.captured_space = w.previous_space();
             break;
         }
@@ -345,7 +349,7 @@ void OutcomePlanner::prepare_admitted(
                             );
                         }
                         // Collect matching live items from pinned population snapshot.
-                        World::RewindGuard g(w, frame.eval.pop_mark);
+                        RewindGuard g(w, frame.eval.pop_mark);
                         const Slot sp_slot = w.find_space(orig.space);
                         if (sp_slot != kNoSlot) {
                             struct Ranked {

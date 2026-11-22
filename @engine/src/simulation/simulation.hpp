@@ -2,12 +2,17 @@
 
 #include "item-handle/schema/item_handle.hpp"
 #include "job-handle/schema/job_handle_vector.hpp"
+#include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
 
 #include <cstdint>
 #include <vector>
+
+namespace serakki::runtime {
+class Runtime;
+}
 
 namespace serakki::job::handle {
 struct JobHandle;
@@ -26,7 +31,6 @@ class ConditionEvaluator;
 class Config;
 class OutcomeExecutor;
 class OutcomePlanner;
-class World;
 
 class Simulation {
   public:
@@ -39,7 +43,7 @@ class Simulation {
         : cfg_(cfg), cond_(cond), planner_(planner), executor_(executor) {}
 
     void advance(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         serakki::random::RandomService &random,
         std::uint64_t steps
@@ -47,13 +51,13 @@ class Simulation {
 
   private:
     void complete_job(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         serakki::random::RandomService &random,
         serakki::job::handle::JobHandle handle
     );
     void pulse_interval(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         serakki::random::RandomService &random,
         serakki::slot::Slot owner_slot,
@@ -68,7 +72,7 @@ class Simulation {
     serakki::slot::SlotVector runnable_cond_;
     serakki::job::handle::JobHandleVector ready_jobs_;
     std::vector<serakki::item::handle::ItemHandle> due_timer_owners_;
-    std::vector<std::uint32_t> due_intervals_;
+    std::vector<DefIdx> due_intervals_;
     SelectedPlan job_plan_;
 };
 

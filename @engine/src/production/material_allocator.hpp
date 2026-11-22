@@ -10,9 +10,12 @@
 #include <vector>
 #include <cstddef>
 
+namespace serakki::runtime {
+class Runtime;
+}
+
 namespace neon {
 class Config;
-class World;
 struct MaterialReq;
 struct RecipeDef;
 
@@ -33,10 +36,10 @@ class MaterialAllocator {
     explicit MaterialAllocator(const Config &cfg) : cfg_(cfg) {}
 
     [[nodiscard]] std::optional<std::size_t>
-    resolve_admitted(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
-    [[nodiscard]] bool ready(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
+    resolve_admitted(const serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
+    [[nodiscard]] bool ready(const serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
     [[nodiscard]] std::vector<Availability>
-    inspect(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
+    inspect(const serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
     [[nodiscard]] std::span<const Claim> claims() const noexcept { return claims_; }
 
   private:
@@ -62,9 +65,9 @@ class MaterialAllocator {
     static constexpr std::size_t kAbsent = static_cast<std::size_t>(-1);
 
     [[nodiscard]] std::uint64_t
-    count_single(const World &world, serakki::slot::Slot owner_slot, const MaterialReq &req) const;
+    count_single(const serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot, const MaterialReq &req) const;
     [[nodiscard]] std::optional<std::size_t>
-    match(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
+    match(const serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
     bool augment(std::size_t input);
 
     const Config &cfg_;

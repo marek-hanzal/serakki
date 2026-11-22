@@ -1,5 +1,6 @@
 #include "world-state/fn/capture.hpp"
 
+#include "space-runtime/schema/space_runtime.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
@@ -13,8 +14,8 @@
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
 #include "world-state/schema/world_state.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
+#include "space-runtime/schema/atmosphere_override.hpp"
 
 #include <optional>
 #include <vector>
@@ -26,7 +27,7 @@ using serakki::atmosphere::state::AtmosphereTransitionState;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
-WorldState capture(const neon::World &world) {
+WorldState capture(const runtime::Runtime &world) {
     WorldState world_state{};
     world_state.time = world.time();
     world_state.current_space = world.current_space();
@@ -50,14 +51,14 @@ WorldState capture(const neon::World &world) {
     }
     if (world.has_atmosphere_map()) {
         world_state.atmospheres.emplace();
-        for (Slot space_slot = world.first_atmo_space(); space_slot != kNoSlot;
-             space_slot = world.next_atmo_space(space_slot)) {
+        for (Slot space_slot = world.first_atmosphere_space(); space_slot != kNoSlot;
+             space_slot = world.next_atmosphere_space(space_slot)) {
             const auto &space = world.space(space_slot);
             std::optional<AtmosphereTransitionState> transition;
-            if (space.atmo.from_uid != 0) {
-                transition = AtmosphereTransitionState{space.atmo.from_uid, space.atmo.duration_ms, space.atmo.elapsed_ms};
+            if (space.atmosphere.from_uid != 0) {
+                transition = AtmosphereTransitionState{space.atmosphere.from_uid, space.atmosphere.duration_ms, space.atmosphere.elapsed_ms};
             }
-            world_state.atmospheres->push_back({space.id, config.atmosphere(space.atmo.target_idx).uid, transition});
+            world_state.atmospheres->push_back({space.id, config.atmosphere(space.atmosphere.target_idx).uid, transition});
         }
     }
     return world_state;

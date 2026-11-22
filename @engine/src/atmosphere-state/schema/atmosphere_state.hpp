@@ -15,7 +15,7 @@ namespace serakki::atmosphere::state {
  * background and time-of-day phases.
  *
  * Checkpoints store that selection by Space identity. During restore,
- * world::restore resolves the Space and the selected Atmosphere and reinstalls
+ * runtime::restore resolves the Space and the selected Atmosphere and reinstalls
  * any unfinished visual blend. Each instance keeps its own override across
  * navigation. Reset clears it and returns the Space to its definition's default.
  */

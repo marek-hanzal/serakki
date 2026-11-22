@@ -1,5 +1,8 @@
-// long-file: 270 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
+// long-file: 276 lines; World index checks cover spatial contents and scheduled work across rollback and slot reuse.
 #include "check.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "runtime-undo/service/savepoint.hpp"
+#include "runtime-undo/service/rewind_guard.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -16,8 +19,7 @@
 #include "production/production.hpp"
 #include "simulation/simulation.hpp"
 #include "record/service/records.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
@@ -33,11 +35,15 @@
 #include <vector>
 
 using namespace neon;
+
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::RewindGuard;
+using serakki::runtime::undo::Savepoint;
 using serakki::job::record::JobRecord;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
-static void check_board_indexes(const World &world) {
+static void check_board_indexes(const Runtime &world) {
     const auto &cfg = world.config();
     /* The authored fixture places both Items in Group 81 and only Item 2 in Group 82. */
     const DefIdx first_item = cfg.find_item(1);
@@ -48,7 +54,7 @@ static void check_board_indexes(const World &world) {
     std::vector<std::uint32_t> total_by_item(cfg.items().size());
     std::vector<std::uint32_t> total_by_group(cfg.group_uids().size());
     std::size_t indexed_items = 0;
-    for (const auto &board : world.raw_spaces()) {
+    for (const auto &board : world.space_slots()) {
         if (!board.alive) continue;
         const auto &def = cfg.space(board.active_def);
         NEON_CHECK(board.width == def.width && board.height == def.height);
@@ -60,7 +66,7 @@ static void check_board_indexes(const World &world) {
         std::array<std::uint64_t, kMaxBoardDim> rows{};
         std::uint32_t population = 0;
 
-        for (std::size_t index = 0; index < world.raw_item_slots(); ++index) {
+        for (std::size_t index = 0; index < world.item_slot_count(); ++index) {
             const Slot item = static_cast<Slot>(index);
             const Identity id = world.item_id(item);
             if (id == 0) continue;
@@ -107,7 +113,7 @@ static void check_board_indexes(const World &world) {
 }
 
 static void test_board_indexes_and_reused_slots(const Config &cfg) {
-    World world(cfg);
+    Runtime world(cfg);
     const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
     const DefIdx remote_def = cfg.find_space(11);
     const Slot remote = world.ensure_global_space(remote_def, nullptr);
@@ -119,8 +125,8 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
     const Identity mover_rev = world.item_rev(mover);
     const DefIdx other_def = cfg.find_item(2);
     const Slot other = world.spawn_item(other_def, remote, 63, 3);
-    const auto item_slots = world.raw_item_slots();
-    const auto space_slots = world.raw_spaces().size();
+    const auto item_slots = world.item_slot_count();
+    const auto space_slots = world.space_slots().size();
     serakki::item::handle::ItemHandle discarded{};
     Slot discarded_inventory = kNoSlot;
 
@@ -136,7 +142,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         Identity discarded_id = 0;
         Identity discarded_space_id = 0;
         {
-            World::Savepoint transaction(world);
+            Savepoint transaction(world);
             const auto before = world.undo_mark();
             world.relocate_item(mover, remote, 62, 3, true);
             world.swap_items(mover, other);
@@ -151,7 +157,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
             NEON_CHECK(world.occupant_at(home, 1, 0) == provisional && world.find_item(retired_id) == kNoSlot);
             check_board_indexes(world);
             {
-                World::RewindGuard pin(world, before);
+                RewindGuard pin(world, before);
                 check_original();
             }
             NEON_CHECK(world.live(discarded) && world.find_space(discarded_space_id) == discarded_inventory);
@@ -161,10 +167,10 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         check_original();
         NEON_CHECK(!world.live(discarded) && world.find_item(discarded_id) == kNoSlot);
         NEON_CHECK(world.find_space(discarded_space_id) == kNoSlot);
-        NEON_CHECK(world.raw_item_slots() == item_slots + 1 && world.raw_spaces().size() == space_slots + 1);
+        NEON_CHECK(world.item_slot_count() == item_slots + 1 && world.space_slots().size() == space_slots + 1);
     }
 
-    World::Savepoint accepted(world);
+    Savepoint accepted(world);
     const Slot first = world.spawn_item(other_def, home, 2, 0);
     const Slot second = world.spawn_item(other_def, home, 3, 0);
     NEON_CHECK(first == discarded.slot && !world.live(discarded) && first != second);
@@ -176,7 +182,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
 }
 
 static void test_far_job_and_interval_after_rollback(const Config &cfg) {
-    World world(cfg);
+    Runtime world(cfg);
     world.set_time(cfg.start().time);
     const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
     world.set_current_space(world.space(home).id);
@@ -218,7 +224,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     };
 
     {
-        World::Savepoint rejected(world);
+        Savepoint rejected(world);
         finish_job();
     }
     NEON_CHECK(world.time() == start_time && world.counter_value(owner, counter) == CounterVal{5});
@@ -226,7 +232,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     NEON_CHECK(world.job(job).recipe_idx == recipe);
     NEON_CHECK(world.job_remaining_ms(job) == runtime_ms && world.item_timer_remaining(owner, 0) == start_timer);
 
-    World::Savepoint retry(world);
+    Savepoint retry(world);
     finish_job();
     retry.commit();
     const Slot retiring_job = world.create_job(owner, recipe);
@@ -236,13 +242,13 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const Slot replacement = world.spawn_item(owner_def, home, 0, 0);
     const Identity replacement_id = world.item_id(replacement);
     NEON_CHECK(replacement == owner && replacement_id != owner_id && world.item_job_slot(replacement) == kNoSlot);
-    World::Savepoint reuse(world);
+    Savepoint reuse(world);
     const auto before_job = world.undo_mark();
     const Slot new_job = world.create_job(replacement, recipe);
     const Identity new_job_id = world.job(new_job).id;
     NEON_CHECK(new_job == job && new_job_id != job_id && world.find_job(job_id) == kNoSlot);
     {
-        World::RewindGuard pin(world, before_job);
+        RewindGuard pin(world, before_job);
         NEON_CHECK(world.first_job() == kNoSlot && world.find_job(new_job_id) == kNoSlot);
         NEON_CHECK(world.item_job_slot(replacement) == kNoSlot && world.deferred_free_total() == 0);
     }

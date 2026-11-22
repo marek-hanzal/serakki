@@ -1,4 +1,4 @@
-// long-file: 290 lines; cohesive Detail view and active Interaction view SKB3 projection.
+// long-file: 286 lines; cohesive Detail view and active Interaction view SKB3 projection.
 #include "projection/projection.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -10,13 +10,13 @@
 #include "movement/movement.hpp"
 #include "production/material_allocator.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "counter-runtime/schema/counter_runtime.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -29,6 +29,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::runtime::Runtime;
 
 using serakki::identity::Identity;
 using serakki::slot::Slot;
@@ -52,7 +54,7 @@ void write_witness(Skb3Writer &w, const ConditionResult &gate) {
 } // namespace
 
 ProjectionService::LineViewState ProjectionService::build_detail_line(
-    World &world,
+    Runtime &world,
     const ItemDef &item,
     DefIdx recipe_idx,
     Slot owner_slot,
@@ -141,7 +143,7 @@ void ProjectionService::write_detail_line(Skb3Writer &w, const LineViewState &li
 
 void ProjectionService::write_detail(
     Skb3Writer &w,
-    World &world,
+    Runtime &world,
     std::uint64_t watch_id,
     const DetailSubject &subject
 ) {
@@ -235,7 +237,7 @@ void ProjectionService::write_detail(
 
 void ProjectionService::write_interaction(
     Skb3Writer &w,
-    const World &world,
+    const Runtime &world,
     const ActiveInteractionView &inter,
     bool simple_mode
 ) {

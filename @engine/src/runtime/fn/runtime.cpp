@@ -1,0 +1,67 @@
+#include "runtime/service/runtime.hpp"
+
+#include "config/config.hpp"
+#include "error/failure.hpp"
+#include "identity/schema/identity.hpp"
+#include "kernel/types.hpp"
+#include "runtime-undo/schema/entry.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <span>
+#include <string>
+#include <vector>
+
+namespace serakki::runtime {
+
+using neon::Config;
+using neon::Failure;
+using neon::WireErrorCode;
+using neon::kMaxSafeInt;
+using neon::kNoSlot;
+using serakki::identity::Identity;
+using serakki::slot::Slot;
+
+Runtime::Runtime(const Config &config)
+    : config_(config),
+      population_{
+          std::vector<LiveCount>(config.items().size(), 0),
+          std::vector<LiveCount>(config.group_uids().size(), 0),
+      } {
+    journal_.entries.reserve(256);
+    scratch_wheel_.reserve(128);
+}
+
+Identity Runtime::next_identity() {
+    if (identity_cursor_ >= kMaxSafeInt)
+        throw Failure(WireErrorCode::invalid_runtime, "Runtime identity cursor exhausted.");
+    return ++identity_cursor_;
+}
+
+bool Runtime::dirty() const noexcept {
+    return dirty_;
+}
+
+void Runtime::clear_dirty() noexcept {
+    dirty_ = false;
+}
+
+serakki::identity::Identity Runtime::identity_cursor() const noexcept {
+    return identity_cursor_;
+}
+
+void Runtime::set_identity_cursor(serakki::identity::Identity cursor) noexcept {
+    identity_cursor_ = cursor;
+}
+
+const Config &Runtime::config() const noexcept {
+    return config_;
+}
+
+void Runtime::finalize_import() {
+    /* Activate timers for all imported scheduled items. */
+    for (Slot s = items_.head; s != kNoSlot; s = items_.next[s]) {
+        if (items_.has_schedule[s]) activate_item_timers(s);
+    }
+}
+
+}

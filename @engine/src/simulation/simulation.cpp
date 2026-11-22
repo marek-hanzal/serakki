@@ -1,5 +1,7 @@
 #include "simulation/simulation.hpp"
 
+#include "runtime-undo/service/savepoint.hpp"
+#include "runtime-undo/schema/mark.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -12,7 +14,7 @@
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
 #include "record/service/records.hpp"
-#include "world/world.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
@@ -20,7 +22,6 @@
 #include "job-runtime/schema/job_runtime.hpp"
 
 #include <algorithm>
-#include <cstddef>
 #include <functional>
 #include <optional>
 #include <span>
@@ -33,6 +34,9 @@ class RandomService;
 
 namespace neon {
 
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::Savepoint;
+
 using serakki::counter::record::CounterChangeRecord;
 using serakki::job::record::JobRecord;
 
@@ -44,7 +48,7 @@ using serakki::slot::Slot;
 using serakki::random::RandomService;
 
 void Simulation::complete_job(
-    World &world, serakki::record::Records &records, RandomService &random, JobHandle handle
+    Runtime &world, serakki::record::Records &records, RandomService &random, JobHandle handle
 ) {
     const Slot job_slot = handle.slot;
     const auto &job = world.job(job_slot);
@@ -74,7 +78,7 @@ void Simulation::complete_job(
         return;
     }
 
-    const std::size_t pop_mark = world.undo_mark();
+    const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
     EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner, owner_id, orig, {def_uid, def_idx}};
     OutcomeFrame of{ef, orig, 0};
 
@@ -82,7 +86,7 @@ void Simulation::complete_job(
     try {
         planner_.prepare_admitted(out_prog, of, random, job_plan_);
 
-        World::Savepoint sp(world);
+        Savepoint sp(world);
         const std::uint32_t prefix = records.reserve();
         world.erase_job(job_slot);
         auto st = executor_.apply(world, records, job_plan_, random);
@@ -102,7 +106,7 @@ void Simulation::complete_job(
 }
 
 void Simulation::pulse_interval(
-    World &world,
+    Runtime &world,
     serakki::record::Records &records,
     RandomService &random,
     Slot owner_slot,
@@ -113,13 +117,13 @@ void Simulation::pulse_interval(
     const serakki::board::location::Location orig = world.item_loc(owner_slot);
     const Identity owner_id = world.item_id(owner_slot);
     const Uid def_uid = cfg_.item(def_idx).uid;
-    const std::size_t pop_mark = world.undo_mark();
+    const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
     EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner_slot, owner_id, orig, {def_uid, def_idx}};
     OutcomeFrame of{ef, orig, 0};
     (void)executor_.attempt(world, records, iv.outcome, of, random);
 }
 
-void Simulation::advance(World &world, serakki::record::Records &records, RandomService &random, std::uint64_t steps) {
+void Simulation::advance(Runtime &world, serakki::record::Records &records, RandomService &random, std::uint64_t steps) {
     for (std::uint64_t step = 0; step < steps; ++step) {
         const Identity prev_space = world.current_space();
         const Identity cutoff = world.begin_step();
@@ -127,7 +131,7 @@ void Simulation::advance(World &world, serakki::record::Records &records, Random
         // Phase 2: Freeze conditional job run_while before any completion.
         runnable_cond_.clear();
         ready_jobs_.clear();
-        const std::size_t barrier_mark = world.undo_mark();
+        const serakki::runtime::undo::Mark barrier_mark = world.undo_mark();
         for (Slot js = world.first_cond_job(); js != kNoSlot; js = world.job(js).cond_next) {
             const auto &jr = world.job(js);
             if (jr.id > cutoff) continue;

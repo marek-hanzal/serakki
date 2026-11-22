@@ -1,5 +1,8 @@
-// long-file: 507 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
+// long-file: 512 lines; MovementService applies the same Board contact rules to direct interactions, routed moves and drops.
 #include "movement/movement.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "runtime-undo/service/savepoint.hpp"
+#include "runtime-undo/schema/mark.hpp"
 #include "error/failure.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
@@ -10,8 +13,7 @@
 #include "outcome/outcome_types.hpp"
 #include "protocol/skb3.hpp"
 #include "record/service/records.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
@@ -34,6 +36,9 @@ class RandomService;
 
 namespace neon {
 
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::Savepoint;
+
 using serakki::item::record::InteractionRecord;
 using serakki::item::record::MoveRecord;
 using serakki::item::record::PlaceRecord;
@@ -55,7 +60,7 @@ InteractedActor build_actor_result(
     Identity id,
     Identity prev_rev,
     BoardLocation prev_loc,
-    const World &after
+    const Runtime &after
 ) {
     InteractedActor res{id, prev_rev, prev_loc, {}};
     if (const Slot live = after.find_item(id); live != kNoSlot) {
@@ -67,9 +72,9 @@ InteractedActor build_actor_result(
 } // namespace
 
 OutcomeStatus MovementService::run_interaction(
-    World &world,
+    Runtime &world,
     serakki::record::Records &records,
-    std::size_t pop_mark,
+    serakki::runtime::undo::Mark pop_mark,
     Slot source_slot,
     Slot target_slot,
     const InteractionDef &contact,
@@ -81,7 +86,7 @@ OutcomeStatus MovementService::run_interaction(
     if (world.item_hold(source_slot) != 0) return held_status(src_id);
     if (world.item_hold(target_slot) != 0) return held_status(tgt_id);
 
-    const std::size_t ctx_mark = world.undo_mark();
+    const serakki::runtime::undo::Mark ctx_mark = world.undo_mark();
     const Slot rule_owner = (contact.header.on == ContactOn::apply) ? source_slot : target_slot;
     const DefIdx owner_def = world.item_def(rule_owner);
     const Identity owner_id = world.item_id(rule_owner);
@@ -139,7 +144,7 @@ OutcomeStatus MovementService::run_interaction(
     if (auto st = prepare_branch(!receiver_first); !st) return st;
 
     const auto rmark = records.mark();
-    World::Savepoint sp(world);
+    Savepoint sp(world);
     try {
         if (const Slot live_owner = world.find_item(owner_id); live_owner != kNoSlot) {
             (void)world.revise_item(live_owner);
@@ -167,10 +172,10 @@ OutcomeStatus MovementService::run_interaction(
 }
 
 OutcomeStatus MovementService::execute_move(
-    World &world,
+    Runtime &world,
     serakki::record::Records &records,
     const SelectedMove &mv,
-    std::size_t pop_mark,
+    serakki::runtime::undo::Mark pop_mark,
     RandomService &random,
     std::uint16_t &remaining_moves,
     OutcomeExecutor &executor
@@ -232,7 +237,7 @@ OutcomeStatus MovementService::execute_move(
 }
 
 ReceiveResult MovementService::execute_receive(
-    World &world,
+    Runtime &world,
     serakki::record::Records &records,
     const ReceiveCommand &cmd,
     RandomService &random,
@@ -282,7 +287,7 @@ ReceiveResult MovementService::execute_receive(
     const Uid tgt_uid = world.item_uid(tgt);
 
     const std::uint32_t prefix = records.reserve();
-    const std::size_t pop_mark = world.undo_mark();
+    const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
     auto st = run_interaction(world, records, pop_mark, src, tgt, *contact, random, executor);
     if (!st) throw outcome_refusal_to_failure(st.error());
 
@@ -306,7 +311,7 @@ ReceiveResult MovementService::execute_receive(
 }
 
 template <typename Cmd>
-MovementService::DropPlan MovementService::classify_drop(const World &world, const Cmd &cmd) const {
+MovementService::DropPlan MovementService::classify_drop(const Runtime &world, const Cmd &cmd) const {
     constexpr bool exact = std::is_same_v<Cmd, ExactDropCommand>;
     auto rej = [](skb3::DropRejectedReason r) -> DropPlan {
         return {skb3::DropKind::reject, r, kNoSlot, kNoSlot, {}};
@@ -371,13 +376,13 @@ MovementService::DropPlan MovementService::classify_drop(const World &world, con
     };
 }
 
-skb3::DropKind MovementService::preview_drop(const World &world, const DropCommand &cmd) const {
+skb3::DropKind MovementService::preview_drop(const Runtime &world, const DropCommand &cmd) const {
     return std::visit([&](const auto &c) { return classify_drop(world, c).kind; }, cmd);
 }
 
 template <typename Cmd>
 DropResult MovementService::run_drop(
-    World &world,
+    Runtime &world,
     serakki::record::Records &records,
     const Cmd &cmd,
     RandomService &random,
@@ -443,7 +448,7 @@ DropResult MovementService::run_drop(
         const Uid tgt_uid = world.item_uid(tgt);
 
         const std::uint32_t prefix = records.reserve();
-        const std::size_t pop_mark = world.undo_mark();
+        const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
         auto st = run_interaction(world, records, pop_mark, src, tgt, *plan.contact, random, executor);
         if (!st) {
             records.truncate(drop_rmark);
@@ -495,7 +500,7 @@ DropResult MovementService::run_drop(
 }
 
 DropResult MovementService::execute_drop(
-    World &world,
+    Runtime &world,
     serakki::record::Records &records,
     const DropCommand &cmd,
     RandomService &random,

@@ -1,10 +1,10 @@
-// long-file: 301 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
+// long-file: 303 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
 #include "production/material_allocator.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
 
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -20,6 +20,8 @@
 // IWYU pragma: no_include <cmath>
 
 namespace neon {
+
+using serakki::runtime::Runtime;
 
 using BoardLocation = serakki::board::location::Location;
 using serakki::slot::Slot;
@@ -55,7 +57,7 @@ bool within_reach(Reach r, std::uint8_t d) noexcept {
 } // namespace
 
 std::uint64_t
-MaterialAllocator::count_single(const World &world, Slot owner_slot, const MaterialReq &req) const {
+MaterialAllocator::count_single(const Runtime &world, Slot owner_slot, const MaterialReq &req) const {
     const BoardLocation origin = world.item_loc(owner_slot);
     const Slot sp_slot = world.item_space_slot(owner_slot);
     if (sp_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
@@ -160,7 +162,7 @@ bool MaterialAllocator::augment(std::size_t input) {
 }
 
 std::optional<std::size_t>
-MaterialAllocator::match(const World &world, Slot owner_slot, const RecipeDef &recipe) {
+MaterialAllocator::match(const Runtime &world, Slot owner_slot, const RecipeDef &recipe) {
     stock_.clear();
     candidates_.clear();
     requests_.assign(recipe.materials.size(), {});
@@ -259,7 +261,7 @@ MaterialAllocator::match(const World &world, Slot owner_slot, const RecipeDef &r
 }
 
 std::optional<std::size_t>
-MaterialAllocator::resolve_admitted(const World &world, Slot owner_slot, const RecipeDef &recipe) {
+MaterialAllocator::resolve_admitted(const Runtime &world, Slot owner_slot, const RecipeDef &recipe) {
     claims_.clear();
     if (const auto shortage = match(world, owner_slot, recipe)) return shortage;
     claims_.reserve(stock_.size());
@@ -273,7 +275,7 @@ MaterialAllocator::resolve_admitted(const World &world, Slot owner_slot, const R
     return {};
 }
 
-bool MaterialAllocator::ready(const World &world, Slot owner_slot, const RecipeDef &recipe) {
+bool MaterialAllocator::ready(const Runtime &world, Slot owner_slot, const RecipeDef &recipe) {
     if (recipe.materials.empty()) return true;
     if (recipe.materials.size() == 1) {
         const auto &m = recipe.materials.front();
@@ -283,7 +285,7 @@ bool MaterialAllocator::ready(const World &world, Slot owner_slot, const RecipeD
 }
 
 std::vector<MaterialAllocator::Availability>
-MaterialAllocator::inspect(const World &world, Slot owner_slot, const RecipeDef &recipe) {
+MaterialAllocator::inspect(const Runtime &world, Slot owner_slot, const RecipeDef &recipe) {
     if (recipe.materials.size() == 1) {
         const auto &m = recipe.materials.front();
         const std::uint64_t avail = count_single(world, owner_slot, m);

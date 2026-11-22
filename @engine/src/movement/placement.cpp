@@ -1,11 +1,11 @@
 #include "movement/movement.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
 #include "location/schema/location.hpp"
@@ -22,6 +22,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::runtime::Runtime;
 
 using serakki::grid::Position;
 using serakki::slot::Slot;
@@ -93,7 +95,7 @@ void find_nearest_in_rings(
 } // namespace
 
 std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_cells(
-    const World &world,
+    const Runtime &world,
     Slot space_slot,
     Position anchor,
     PlacementKind kind,

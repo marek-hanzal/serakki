@@ -1,6 +1,8 @@
-// long-file: 488 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
+// long-file: 479 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
 #include "outcome/executor.hpp"
 
+#include "counter-runtime/schema/counter_runtime.hpp"
+#include "runtime-undo/service/savepoint.hpp"
 #include "error/failure.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -12,13 +14,14 @@
 #include "outcome/planner.hpp"
 #include "production/production.hpp"
 #include "record/service/records.hpp"
-#include "world/world.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
 #include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
 
 #include <stdexcept>
 #include <type_traits>
@@ -34,6 +37,9 @@ class RandomService;
 }
 
 namespace neon {
+
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::Savepoint;
 
 using serakki::counter::record::CounterChangeRecord;
 using serakki::item::record::DisappearRecord;
@@ -62,7 +68,7 @@ OutcomeRefusal dest_err(DestFailReason r, const char *msg) {
     return {DestRefusal{r}, msg};
 }
 
-bool contains_owner_in_ancestry(const World &world, Identity owner_id, Slot dest_space_slot) {
+bool contains_owner_in_ancestry(const Runtime &world, Identity owner_id, Slot dest_space_slot) {
     Slot cur = dest_space_slot;
     std::uint32_t steps = 0;
     while (cur != kNoSlot && world.space(cur).owner_id != 0) {
@@ -79,7 +85,7 @@ bool contains_owner_in_ancestry(const World &world, Identity owner_id, Slot dest
 } // namespace
 
 OutcomeStatus OutcomeExecutor::attempt(
-    World &world,
+    Runtime &world,
     serakki::record::Records &records,
     std::uint32_t program_idx,
     const OutcomeFrame &frame,
@@ -127,7 +133,7 @@ OutcomeStatus OutcomeExecutor::attempt(
     }
 
     const auto rmark = records.mark();
-    World::Savepoint sp(world);
+    Savepoint sp(world);
     try {
         auto st = apply(world, records, attempt_plan_, random);
         if (st)
@@ -142,7 +148,7 @@ OutcomeStatus OutcomeExecutor::attempt(
 }
 
 OutcomeStatus OutcomeExecutor::apply(
-    World &world,
+    Runtime &world,
     serakki::record::Records &records,
     const SelectedPlan &plan,
     RandomService &random
@@ -152,7 +158,7 @@ OutcomeStatus OutcomeExecutor::apply(
 }
 
 OutcomeStatus OutcomeExecutor::apply_with_allowance(
-    World &world,
+    Runtime &world,
     serakki::record::Records &records,
     const SelectedPlan &plan,
     RandomService &random,
@@ -202,9 +208,9 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     const Slot succ = world.find_item(last_replace->successor_id);
                     if (succ == kNoSlot) return {};
                     if (world.item_hold(succ) != 0) return std::unexpected(held_err(last_replace->successor_id));
-                    const ItemCounterEntry *found = nullptr;
+                    const serakki::counter::runtime::CounterRuntime *found = nullptr;
                     for (const auto &c : last_replace->source_counters) {
-                        if (c.idx == e.counter.idx) {
+                        if (c.definition_index == e.counter.idx) {
                             found = &c;
                             break;
                         }
@@ -244,7 +250,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     const BoardLocation loc = world.item_loc(s);
                     const Slot sp_slot = world.item_space_slot(s);
                     const Uid old_uid = world.item_uid(s);
-                    std::vector<ItemCounterEntry> saved_counters(
+                    std::vector<serakki::counter::runtime::CounterRuntime> saved_counters(
                         world.item_counters(s).begin(), world.item_counters(s).end()
                     );
                     auto report = world.retire_item_tree(s, home_uid);

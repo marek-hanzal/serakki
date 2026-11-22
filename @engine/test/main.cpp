@@ -1,5 +1,7 @@
-// long-file: 252 lines; the native test entry builds the shared authored Config and runs every suite against it.
+// long-file: 256 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "check.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "runtime-undo/service/savepoint.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -16,8 +18,7 @@
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "record/service/records.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
@@ -31,6 +32,9 @@
 #include <vector>
 
 using namespace neon;
+
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::Savepoint;
 using serakki::slot::Slot;
 
 void test_kernel();
@@ -188,7 +192,7 @@ static Config compile_test_config(const Skb3Writer &w) {
 }
 
 static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
-    World world(cfg);
+    Runtime world(cfg);
     world.set_time(cfg.start().time);
 
     const DefRef home_def = cfg.start().current_space;
@@ -216,7 +220,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
 
     serakki::record::Records records;
     serakki::random::RandomService random({1, 2, 3, 4});
-    World::Savepoint transaction(world);
+    Savepoint transaction(world);
     NEON_CHECK(executor.apply(world, records, plan, random));
     transaction.commit();
 

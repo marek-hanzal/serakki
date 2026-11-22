@@ -1,7 +1,8 @@
-// long-file: 276 lines; PlacementPlanner and MovementService interfaces and command/result value types.
+// long-file: 267 lines; PlacementPlanner and MovementService interfaces and command/result value types.
 #pragma once
 
 #include "board-location/schema/location.hpp"
+#include "runtime-undo/schema/mark.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-record/schema/interaction_record.hpp"
@@ -20,7 +21,10 @@
 #include <span>
 #include <variant>
 #include <vector>
-#include <cstddef>
+
+namespace serakki::runtime {
+class Runtime;
+}
 
 namespace serakki::random {
 class RandomService;
@@ -36,7 +40,6 @@ class OutcomePlanner;
 class OutcomeExecutor;
 class ConditionEvaluator;
 class Config;
-class World;
 
 struct ReceiveCommand {
     serakki::identity::Identity source = 0;
@@ -152,7 +155,7 @@ class PlacementPlanner {
     explicit PlacementPlanner(const Config &cfg) : cfg_(cfg) {}
 
     [[nodiscard]] std::expected<std::span<const serakki::grid::Position>, OutcomeRefusal> plan_cells(
-        const World &world,
+        const serakki::runtime::Runtime &world,
         serakki::slot::Slot space_slot,
         serakki::grid::Position anchor,
         PlacementKind kind,
@@ -176,10 +179,10 @@ class MovementService {
 
     [[nodiscard]] const InteractionDef *select_contact(DefIdx dragged, DefIdx target) const noexcept;
 
-    [[nodiscard]] skb3::DropKind preview_drop(const World &world, const DropCommand &cmd) const;
+    [[nodiscard]] skb3::DropKind preview_drop(const serakki::runtime::Runtime &world, const DropCommand &cmd) const;
 
     DropResult execute_drop(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         const DropCommand &cmd,
         serakki::random::RandomService &random,
@@ -187,7 +190,7 @@ class MovementService {
     );
 
     ReceiveResult execute_receive(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         const ReceiveCommand &cmd,
         serakki::random::RandomService &random,
@@ -195,10 +198,10 @@ class MovementService {
     );
 
     OutcomeStatus execute_move(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         const SelectedMove &mv,
-        std::size_t pop_mark,
+        serakki::runtime::undo::Mark pop_mark,
         serakki::random::RandomService &random,
         std::uint16_t &remaining_moves,
         OutcomeExecutor &executor
@@ -224,11 +227,11 @@ class MovementService {
     };
 
     template <typename Cmd>
-    DropPlan classify_drop(const World &world, const Cmd &cmd) const;
+    DropPlan classify_drop(const serakki::runtime::Runtime &world, const Cmd &cmd) const;
 
     template <typename Cmd>
     DropResult run_drop(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         const Cmd &cmd,
         serakki::random::RandomService &random,
@@ -236,16 +239,16 @@ class MovementService {
     );
 
     std::optional<Step> route_step(
-        const World &world,
+        const serakki::runtime::Runtime &world,
         serakki::slot::Slot source_slot,
         const std::optional<Selector> &target_sel,
         serakki::random::RandomService &random
     );
 
     OutcomeStatus run_interaction(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
-        std::size_t pop_mark,
+        serakki::runtime::undo::Mark pop_mark,
         serakki::slot::Slot source_slot,
         serakki::slot::Slot target_slot,
         const InteractionDef &contact,

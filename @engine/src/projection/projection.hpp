@@ -17,11 +17,14 @@
 #include <vector>
 #include <cstddef>
 
+namespace serakki::runtime {
+class Runtime;
+}
+
 namespace neon {
 class ConditionEvaluator;
 class Config;
 class Skb3Writer;
-class World;
 struct ItemDef;
 
 struct BoardActorView {
@@ -93,16 +96,16 @@ class ProjectionService {
     )
         : cfg_(cfg), cond_(cond), alloc_(alloc), move_(move) {}
 
-    [[nodiscard]] serakki::uid::Uid material_for(World &world, serakki::slot::Slot owner_slot);
-    [[nodiscard]] bool shortcut_available(World &world, serakki::slot::Slot owner_slot);
+    [[nodiscard]] serakki::uid::Uid material_for(serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot);
+    [[nodiscard]] bool shortcut_available(serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot);
     [[nodiscard]] bool control_enabled(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::slot::Slot owner_slot,
         DefIdx recipe_idx,
         std::optional<serakki::identity::Identity> job_id = {}
     );
 
-    [[nodiscard]] BoardView build_board(World &world, serakki::identity::Identity space_id);
+    [[nodiscard]] BoardView build_board(serakki::runtime::Runtime &world, serakki::identity::Identity space_id);
     static void write_board(
         Skb3Writer &w,
         const BoardView &board,
@@ -112,26 +115,26 @@ class ProjectionService {
 
     void write_detail(
         Skb3Writer &w,
-        World &world,
+        serakki::runtime::Runtime &world,
         std::uint64_t watch_id,
         const DetailSubject &subject
     );
 
     void write_interaction(
         Skb3Writer &w,
-        const World &world,
+        const serakki::runtime::Runtime &world,
         const ActiveInteractionView &inter,
         bool simple_mode
     );
 
-    void write_instances(Skb3Writer &w, const World &world, const InstanceFilter &filter) const;
-    void write_production_status(Skb3Writer &w, World &world, serakki::identity::Identity owner_id);
-    void write_board_text(Skb3Writer &w, const World &world, serakki::identity::Identity space_id) const;
-    void write_inspect_item(Skb3Writer &w, const World &world, serakki::identity::Identity selected_item) const;
+    void write_instances(Skb3Writer &w, const serakki::runtime::Runtime &world, const InstanceFilter &filter) const;
+    void write_production_status(Skb3Writer &w, serakki::runtime::Runtime &world, serakki::identity::Identity owner_id);
+    void write_board_text(Skb3Writer &w, const serakki::runtime::Runtime &world, serakki::identity::Identity space_id) const;
+    void write_inspect_item(Skb3Writer &w, const serakki::runtime::Runtime &world, serakki::identity::Identity selected_item) const;
 
   private:
     [[nodiscard]] ConditionResult
-    eval_recipe_gate(World &world, serakki::slot::Slot owner_slot, DefIdx condition_idx, bool explain);
+    eval_recipe_gate(serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot, DefIdx condition_idx, bool explain);
 
     struct LineViewState {
         serakki::uid::Uid recipe_uid = 0;
@@ -155,7 +158,7 @@ class ProjectionService {
     };
 
     LineViewState build_detail_line(
-        World &world,
+        serakki::runtime::Runtime &world,
         const ItemDef &item,
         DefIdx recipe_idx,
         serakki::slot::Slot owner_slot,

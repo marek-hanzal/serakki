@@ -1,6 +1,7 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
+#include "runtime-undo/schema/mark.hpp"
 #include "identity/schema/identity.hpp"
 #include "error/failure.hpp"
 #include "config/config_types.hpp"
@@ -11,17 +12,19 @@
 #include <cstdint>
 #include <optional>
 #include <vector>
-#include <cstddef>
+
+namespace serakki::runtime {
+class Runtime;
+}
 
 namespace neon {
 class Config;
-class World;
 
 struct EvalFrame {
-    World &world;
-    std::size_t pop_mark = 0;     // undo_mark of pinned population snapshot
-    std::size_t ctx_mark = 0;     // undo_mark of pre-effect context snapshot (usually == pop_mark)
-    std::size_t self_mark = 0;    // undo_mark where self_slot was captured (usually == ctx_mark)
+    serakki::runtime::Runtime &world;
+    serakki::runtime::undo::Mark pop_mark = 0;     // undo_mark of pinned population snapshot
+    serakki::runtime::undo::Mark ctx_mark = 0;     // undo_mark of pre-effect context snapshot (usually == pop_mark)
+    serakki::runtime::undo::Mark self_mark = 0;    // undo_mark where self_slot was captured (usually == ctx_mark)
     serakki::slot::Slot self_slot = kNoSlot;     // captured Self slot (kNoSlot if none)
     serakki::identity::Identity subject_id = 0;
     std::optional<serakki::board::location::Location> origin;

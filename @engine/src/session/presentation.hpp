@@ -15,13 +15,16 @@
 #include <vector>
 #include <utility>
 
+namespace serakki::runtime {
+class Runtime;
+}
+
 namespace serakki::record {
 class Records;
 }
 
 namespace neon {
 class Skb3Writer;
-class World;
 
 class Presentation {
   public:
@@ -125,10 +128,10 @@ class Presentation {
         return retired_.has_value() && id <= *retired_;
     }
 
-    [[nodiscard]] InteractionInvalidation check_invalidation(const World &world) const noexcept;
+    [[nodiscard]] InteractionInvalidation check_invalidation(const serakki::runtime::Runtime &world) const noexcept;
 
     [[nodiscard]] Delta prepare_delta(
-        const World &world,
+        const serakki::runtime::Runtime &world,
         serakki::identity::Identity before_cur,
         serakki::uid::Uid before_def,
         serakki::identity::Identity base_cursor,
@@ -163,7 +166,7 @@ class Presentation {
     void write_projection(
         Skb3Writer &w,
         ProjectionService &proj,
-        World &world,
+        serakki::runtime::Runtime &world,
         const ObservedBoard *prev_board,
         bool simple_mode
     );

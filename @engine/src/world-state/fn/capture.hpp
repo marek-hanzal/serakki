@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-class World;
+namespace serakki::runtime {
+class Runtime;
 }
 
 namespace serakki::world::state {
@@ -12,6 +12,6 @@ struct WorldState;
  * Interaction holds are included so inspection can check the complete
  * live state against the World's Config.
  */
-[[nodiscard]] WorldState capture(const neon::World &world);
+[[nodiscard]] WorldState capture(const runtime::Runtime &world);
 
 }

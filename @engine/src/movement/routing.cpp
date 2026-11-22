@@ -1,11 +1,11 @@
-// long-file: 288 lines; picks the next Board step from occupancy, interaction rules, and deterministic routing.
+// long-file: 266 lines; picks the next Board step from occupancy, interaction rules, and deterministic routing.
 #include "movement/movement.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
 #include "slot/schema/slot.hpp"
@@ -17,6 +17,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::runtime::Runtime;
 
 using serakki::slot::Slot;
 
@@ -40,7 +42,7 @@ const InteractionDef *MovementService::select_contact(DefIdx dragged, DefIdx tar
 }
 
 std::optional<MovementService::Step> MovementService::route_step(
-    const World &world,
+    const Runtime &world,
     Slot source_slot,
     const std::optional<Selector> &target_sel,
     serakki::random::RandomService &random

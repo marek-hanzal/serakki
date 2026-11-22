@@ -1,5 +1,6 @@
-// long-file: 276 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
+// long-file: 270 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
 #include "projection/projection.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
@@ -7,8 +8,7 @@
 #include "production/material_allocator.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "protocol/world_writer.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
@@ -28,6 +28,8 @@
 #include <utility>
 
 namespace neon {
+
+using serakki::runtime::Runtime;
 
 using serakki::identity::Identity;
 using serakki::uid::Uid;
@@ -51,7 +53,7 @@ void write_witness(Skb3Writer &w, const ConditionResult &gate) {
 
 } // namespace
 
-void ProjectionService::write_instances(Skb3Writer &w, const World &world, const InstanceFilter &f) const {
+void ProjectionService::write_instances(Skb3Writer &w, const Runtime &world, const InstanceFilter &f) const {
     std::unordered_set<Uid> def_set(f.definitions.begin(), f.definitions.end());
     std::vector<Slot> matched;
     std::vector<Identity> missing;
@@ -111,7 +113,7 @@ void ProjectionService::write_instances(Skb3Writer &w, const World &world, const
     for (Identity id : missing) w.varint(id);
 }
 
-void ProjectionService::write_production_status(Skb3Writer &w, World &world, Identity owner_id) {
+void ProjectionService::write_production_status(Skb3Writer &w, Runtime &world, Identity owner_id) {
     const Slot owner = world.find_item(owner_id);
     if (owner == kNoSlot) {
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Production owner is missing.");
@@ -188,7 +190,7 @@ void ProjectionService::write_production_status(Skb3Writer &w, World &world, Ide
     }
 }
 
-void ProjectionService::write_board_text(Skb3Writer &w, const World &world, Identity space_id) const {
+void ProjectionService::write_board_text(Skb3Writer &w, const Runtime &world, Identity space_id) const {
     const Slot sp_slot = world.find_space(space_id);
     if (sp_slot == kNoSlot) {
         w.bool_val(false);
@@ -218,7 +220,7 @@ void ProjectionService::write_board_text(Skb3Writer &w, const World &world, Iden
     }
 }
 
-void ProjectionService::write_inspect_item(Skb3Writer &w, const World &world, Identity selected_item) const {
+void ProjectionService::write_inspect_item(Skb3Writer &w, const Runtime &world, Identity selected_item) const {
     const Slot sel = world.find_item(selected_item);
     if (sel == kNoSlot) {
         w.u8(1);

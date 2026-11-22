@@ -1,11 +1,15 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
+#include "counter-runtime/schema/counter_runtime.hpp"
 #include "outcome/outcome_types.hpp"
-#include "world/world_types.hpp"
 
 #include <cstdint>
 #include <vector>
+
+namespace serakki::runtime {
+class Runtime;
+}
 
 namespace serakki::random {
 class RandomService;
@@ -21,7 +25,6 @@ class MovementService;
 class OutcomePlanner;
 class PlacementPlanner;
 class ProductionService;
-class World;
 
 class OutcomeExecutor {
   public:
@@ -35,7 +38,7 @@ class OutcomeExecutor {
         : cfg_(cfg), planner_(planner), prod_(production), move_(movement), place_(placement) {}
 
     OutcomeStatus attempt(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         std::uint32_t program_idx,
         const OutcomeFrame &frame,
@@ -43,14 +46,14 @@ class OutcomeExecutor {
     );
 
     OutcomeStatus apply(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         const SelectedPlan &plan,
         serakki::random::RandomService &random
     );
 
     OutcomeStatus apply_with_allowance(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         const SelectedPlan &plan,
         serakki::random::RandomService &random,
@@ -61,7 +64,7 @@ class OutcomeExecutor {
     struct ReplaceRecord {
         serakki::identity::Identity source_id = 0;
         serakki::identity::Identity successor_id = 0;
-        std::vector<ItemCounterEntry> source_counters;
+        std::vector<serakki::counter::runtime::CounterRuntime> source_counters;
     };
 
     const Config &cfg_;

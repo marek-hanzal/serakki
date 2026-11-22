@@ -32,7 +32,7 @@ World, admission, persistence and host boundaries belong to [engine](engine.md),
 ## Changing this island
 
 - **Start, allocation, payment, cancellation:** C++ [production](../../@engine/src/production/production.hpp), [material allocator](../../@engine/src/production/material_allocator.hpp) and the typed start refusal in the same production owner. Commands enter through [Session](../../@engine/src/session/session.hpp).
-- **Job lifecycle or step order:** C++ [simulation](../../@engine/src/simulation/simulation.hpp) and the phase writers in [World](../../@engine/src/world/world.hpp).
+- **Job lifecycle or step order:** C++ [simulation](../../@engine/src/simulation/simulation.hpp) and the Runtime's [phase writers](../../@engine/src/runtime-step/fn/step.cpp).
 - **New persisted state:** follow [Adding persisted World state](engine.md#adding-persisted-world-state).
 - **New events:** [extending.md §3](../engineering/extending.md#3-new-committed-event).
 - **Player Stop (cancel Job):** `useItemLineWorkController` sends `production.cancelJob` → [engine-worker execution](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts) maps it to SKB3 `production.cancelJob` / `ui.production.cancelJob` ([Skb3.ts](../../@game/src/engine-worker/constant/Skb3.ts)) → `Session::cancel_job` in [`session_commands.cpp`](../../@engine/src/session/session_commands.cpp).

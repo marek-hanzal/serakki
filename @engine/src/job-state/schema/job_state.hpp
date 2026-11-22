@@ -13,7 +13,7 @@ namespace serakki::job::state {
  * required materials and assigns it an identity and work time.
  *
  * Checkpoint admission and live-world validation check that the owner and
- * its line resolve in the candidate world. On restore, world::restore
+ * its line resolve in the candidate world. On restore, runtime::restore
  * resolves those references and World schedules the paid run from its
  * remaining work.
  */

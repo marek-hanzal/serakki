@@ -1,6 +1,7 @@
-// long-file: 284 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
+// long-file: 288 lines; World state and command events use the same SKB3 payload writers for Items, Counters and locations.
 #include "protocol/world_writer.hpp"
 
+#include "space-runtime/schema/space_runtime.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -13,13 +14,14 @@
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "record/service/records.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "counter-runtime/schema/counter_runtime.hpp"
+#include "space-runtime/schema/atmosphere_override.hpp"
 
 #include <cstddef>
 #include <optional>
@@ -30,6 +32,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::runtime::Runtime;
 
 using serakki::counter::record::CounterChangeRecord;
 using serakki::item::record::ConsumeRecord;
@@ -74,7 +78,7 @@ void write_item_state(Skb3Writer &writer, const serakki::item::state::ItemState 
     }
 }
 
-void write_live_item(Skb3Writer &w, const World &world, Slot s, bool include_hold) {
+void write_live_item(Skb3Writer &w, const Runtime &world, Slot s, bool include_hold) {
     const Identity hold = include_hold ? world.item_hold(s) : 0;
     const bool has_c = world.item_has_counters_field(s);
     const bool has_sc = world.item_has_schedule(s);
@@ -114,7 +118,7 @@ void write_job(Skb3Writer &w, Identity id, Identity owner, Uid recipe, std::uint
     w.varint(rem);
 }
 
-void write_job(Skb3Writer &w, const World &world, Slot job_slot) {
+void write_job(Skb3Writer &w, const Runtime &world, Slot job_slot) {
     const auto &j = world.job(job_slot);
     const Uid recipe_uid = world.config().recipe(j.recipe_idx).uid;
     write_job(w, j.id, world.item_id(j.owner_slot), recipe_uid, j.duration_ms, world.job_remaining_ms(job_slot));
@@ -128,7 +132,7 @@ void write_atmosphere_transition(
     w.varint(transition.elapsed_ms);
 }
 
-void write_world_state(Skb3Writer &w, const World &world, bool include_hold) {
+void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
     const std::uint8_t flags = static_cast<std::uint8_t>(
         (world.previous_space() ? 1U : 0U) | (world.playlist_uid() ? 2U : 0U) |
         (world.has_atmosphere_map() ? 4U : 0U)
@@ -160,16 +164,16 @@ void write_world_state(Skb3Writer &w, const World &world, bool include_hold) {
 
     if (world.has_atmosphere_map()) {
         std::size_t count = 0;
-        for (Slot s = world.first_atmo_space(); s != kNoSlot; s = world.next_atmo_space(s)) ++count;
+        for (Slot s = world.first_atmosphere_space(); s != kNoSlot; s = world.next_atmosphere_space(s)) ++count;
         w.varint(count);
-        for (Slot s = world.first_atmo_space(); s != kNoSlot; s = world.next_atmo_space(s)) {
+        for (Slot s = world.first_atmosphere_space(); s != kNoSlot; s = world.next_atmosphere_space(s)) {
             const auto &sp = world.space(s);
             w.varint(sp.id);
-            w.varint(world.config().atmosphere(sp.atmo.target_idx).uid);
-            const bool has_tr = sp.atmo.from_uid != 0;
+            w.varint(world.config().atmosphere(sp.atmosphere.target_idx).uid);
+            const bool has_tr = sp.atmosphere.from_uid != 0;
             w.bool_val(has_tr);
             if (has_tr) {
-                write_atmosphere_transition(w, {sp.atmo.from_uid, sp.atmo.duration_ms, sp.atmo.elapsed_ms});
+                write_atmosphere_transition(w, {sp.atmosphere.from_uid, sp.atmosphere.duration_ms, sp.atmosphere.elapsed_ms});
             }
         }
     }

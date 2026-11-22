@@ -1,4 +1,7 @@
 #include "check.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "runtime-undo/service/savepoint.hpp"
+#include "runtime-undo/service/rewind_guard.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
@@ -7,8 +10,7 @@
 #include "kernel/counter.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
@@ -23,6 +25,10 @@
 #include <utility>
 
 using namespace neon;
+
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::RewindGuard;
+using serakki::runtime::undo::Savepoint;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
@@ -52,7 +58,7 @@ void test_world_savepoint_model(const Config &cfg) {
     };
 
     try {
-        World world(cfg);
+        Runtime world(cfg);
         world.set_time(cfg.start().time);
         const auto home_def = cfg.start().current_space;
         const Slot home = world.ensure_global_space(home_def.idx, nullptr);
@@ -106,7 +112,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
         const auto spawn = [&](std::size_t x) {
             const Slot slot = world.spawn_item(item_def, home, x, 1);
-            check(slot != kNoSlot && slot < world.raw_item_slots(), "spawn returned an invalid Item slot");
+            check(slot != kNoSlot && slot < world.item_slot_count(), "spawn returned an invalid Item slot");
             return Item{world.handle_of(slot), ++cursor, ++cursor, {}};
         };
 
@@ -120,7 +126,7 @@ void test_world_savepoint_model(const Config &cfg) {
             const Board before_outer = live;
 
             {
-                World::Savepoint outer(world);
+                Savepoint outer(world);
                 const auto outer_mark = world.undo_mark();
                 begin_step("spawn");
                 created = spawn(from_x);
@@ -132,17 +138,17 @@ void test_world_savepoint_model(const Config &cfg) {
 
                 const Board before_inner = live;
                 {
-                    World::Savepoint inner(world);
+                    Savepoint inner(world);
                     const auto inner_mark = world.undo_mark();
                     const auto read_open_savepoints = [&] {
                         for (int pass = 0; pass < 3; ++pass) {
                             begin_step("rewind to inner");
                             {
-                                World::RewindGuard read_inner(world, inner_mark);
+                                RewindGuard read_inner(world, inner_mark);
                                 check_board(before_inner);
                                 begin_step("rewind to outer");
                                 {
-                                    World::RewindGuard read_outer(world, outer_mark);
+                                    RewindGuard read_outer(world, outer_mark);
                                     check_board(before_outer);
                                     begin_step("replay to inner");
                                 }
@@ -197,7 +203,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
                 begin_step("rewind outer after rollback");
                 {
-                    World::RewindGuard read_outer(world, outer_mark);
+                    RewindGuard read_outer(world, outer_mark);
                     check_board(before_outer);
                     begin_step("replay draft after rollback");
                 }

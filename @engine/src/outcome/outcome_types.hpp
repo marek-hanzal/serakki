@@ -1,6 +1,7 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
+#include "runtime-undo/schema/mark.hpp"
 #include "identity/schema/identity.hpp"
 #include "condition/condition.hpp"
 #include "error/failure.hpp"
@@ -16,7 +17,6 @@
 #include <string>
 #include <variant>
 #include <vector>
-#include <cstddef>
 
 namespace neon {
 
@@ -178,9 +178,9 @@ struct OutcomeFrame {
 };
 
 struct SelectedPlan {
-    std::size_t pop_mark = 0;
-    std::size_t self_mark = 0;
-    std::size_t ctx_mark = 0;
+    serakki::runtime::undo::Mark pop_mark = 0;
+    serakki::runtime::undo::Mark self_mark = 0;
+    serakki::runtime::undo::Mark ctx_mark = 0;
     serakki::board::location::Location origin{};
     serakki::identity::Identity origin_item = 0;
     DefRef owner_def{};

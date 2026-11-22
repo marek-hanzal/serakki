@@ -1,4 +1,6 @@
 #include "projection/projection.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "runtime-undo/schema/mark.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "error/failure.hpp"
 #include "condition/condition.hpp"
@@ -8,15 +10,14 @@
 #include "production/material_allocator.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "protocol/world_writer.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "space-runtime/schema/atmosphere_override.hpp"
 
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -24,13 +25,15 @@
 
 namespace neon {
 
+using serakki::runtime::Runtime;
+
 using serakki::slot::Slot;
 
 namespace {
 
-EvalFrame item_gate_frame(World &world, const Config &cfg, Slot owner_slot) {
+EvalFrame item_gate_frame(Runtime &world, const Config &cfg, Slot owner_slot) {
     const DefIdx def_idx = world.item_def(owner_slot);
-    const std::size_t mark = world.undo_mark();
+    const serakki::runtime::undo::Mark mark = world.undo_mark();
     return {
         world,
         mark,
@@ -46,12 +49,12 @@ EvalFrame item_gate_frame(World &world, const Config &cfg, Slot owner_slot) {
 } // namespace
 
 ConditionResult
-ProjectionService::eval_recipe_gate(World &world, Slot owner_slot, DefIdx condition_idx, bool explain) {
+ProjectionService::eval_recipe_gate(Runtime &world, Slot owner_slot, DefIdx condition_idx, bool explain) {
     if (condition_idx == kNoDef) return {true, 0, {}, false};
     return cond_.evaluate_bound(condition_idx, item_gate_frame(world, cfg_, owner_slot), explain);
 }
 
-serakki::uid::Uid ProjectionService::material_for(World &world, Slot owner_slot) {
+serakki::uid::Uid ProjectionService::material_for(Runtime &world, Slot owner_slot) {
     const auto &item = cfg_.item(world.item_def(owner_slot));
     const auto &artwork = item.artwork;
     for (const auto &alternative : artwork.alternatives) {
@@ -61,7 +64,7 @@ serakki::uid::Uid ProjectionService::material_for(World &world, Slot owner_slot)
     return artwork.material_uid;
 }
 
-bool ProjectionService::shortcut_available(World &world, Slot owner_slot) {
+bool ProjectionService::shortcut_available(Runtime &world, Slot owner_slot) {
     const auto &item = cfg_.item(world.item_def(owner_slot));
     if (item.trigger == ItemTrigger::open) return false;
     const auto &line = cfg_.recipe(item.recipes.front());
@@ -74,7 +77,7 @@ bool ProjectionService::shortcut_available(World &world, Slot owner_slot) {
 }
 
 bool ProjectionService::control_enabled(
-    World &world,
+    Runtime &world,
     Slot owner_slot,
     DefIdx recipe_idx,
     std::optional<serakki::identity::Identity> job_id
@@ -98,7 +101,7 @@ bool ProjectionService::control_enabled(
            eval_recipe_gate(world, owner_slot, line.run_while_idx, false).active;
 }
 
-BoardView ProjectionService::build_board(World &world, serakki::identity::Identity space_id) {
+BoardView ProjectionService::build_board(Runtime &world, serakki::identity::Identity space_id) {
     const Slot sp_slot = world.find_space(space_id);
     if (sp_slot == kNoSlot) {
         throw Failure(
@@ -129,11 +132,11 @@ BoardView ProjectionService::build_board(World &world, serakki::identity::Identi
         out.actors.push_back(actor);
     }
 
-    if (sp.atmo.present) {
-        out.atmo_uid = cfg_.atmosphere(sp.atmo.target_idx).uid;
-        if (sp.atmo.from_uid != 0) {
+    if (sp.atmosphere.present) {
+        out.atmo_uid = cfg_.atmosphere(sp.atmosphere.target_idx).uid;
+        if (sp.atmosphere.from_uid != 0) {
             out.transition = serakki::atmosphere::state::AtmosphereTransitionState{
-                sp.atmo.from_uid, sp.atmo.duration_ms, sp.atmo.elapsed_ms,
+                sp.atmosphere.from_uid, sp.atmosphere.duration_ms, sp.atmosphere.elapsed_ms,
             };
         }
     }

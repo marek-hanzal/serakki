@@ -10,6 +10,10 @@
 #include <expected>
 #include <cstddef>
 
+namespace serakki::runtime {
+class Runtime;
+}
+
 namespace serakki::record {
 class Records;
 }
@@ -18,7 +22,6 @@ namespace neon {
 class ConditionEvaluator;
 class Config;
 class MaterialAllocator;
-class World;
 struct EvalFrame;
 
 enum class StartBlock : std::uint8_t { held, busy, available, run_while, shortage };
@@ -39,7 +42,7 @@ class ProductionService {
         : cfg_(cfg), cond_(cond), alloc_(alloc) {}
 
     [[nodiscard]] std::expected<serakki::slot::Slot, StartRefusal> start(
-        World &world,
+        serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         serakki::slot::Slot owner_slot,
         DefIdx recipe_idx,
@@ -47,10 +50,10 @@ class ProductionService {
     );
 
     [[nodiscard]] std::expected<void, serakki::identity::Identity>
-    cancel(World &world, serakki::record::Records &records, serakki::slot::Slot job_slot);
+    cancel(serakki::runtime::Runtime &world, serakki::record::Records &records, serakki::slot::Slot job_slot);
 
   private:
-    void pay(World &world, serakki::record::Records &records, serakki::identity::Identity consumer);
+    void pay(serakki::runtime::Runtime &world, serakki::record::Records &records, serakki::identity::Identity consumer);
 
     const Config &cfg_;
     ConditionEvaluator &cond_;

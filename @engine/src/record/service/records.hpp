@@ -11,8 +11,8 @@
 #include <variant>
 #include <vector>
 
-namespace neon {
-struct RetireReport;
+namespace serakki::runtime::retirement {
+struct Report;
 }
 
 namespace serakki::record {
@@ -81,7 +81,7 @@ class Records {
      * Records retirement of one Item tree. World supplies the root first
      * so the returned capture can serve as the command's terminal state.
      */
-    std::optional<std::uint32_t> append_item_retirement(neon::RetireReport &&report);
+    std::optional<std::uint32_t> append_item_retirement(serakki::runtime::retirement::Report &&report);
 
     [[nodiscard]] std::size_t size() const noexcept { return records_.size(); }
     [[nodiscard]] const Record &at(std::size_t i) const noexcept { return records_[i]; }

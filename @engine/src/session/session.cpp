@@ -1,5 +1,7 @@
-// long-file: 448 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
+// long-file: 451 lines; Session lifecycle, command transaction envelope, record projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "runtime-undo/service/savepoint.hpp"
 
 #include "checkpoint/fn/read_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
@@ -9,8 +11,7 @@
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "protocol/world_writer.hpp"
-#include "world/fn/restore.hpp"
-#include "world/world_types.hpp"
+#include "runtime/fn/restore.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -26,6 +27,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::runtime::undo::Savepoint;
 
 using serakki::counter::record::CounterChangeRecord;
 using serakki::item::record::DisappearRecord;
@@ -124,7 +127,7 @@ Session::Session(
     bool simple_mode
 )
     : cfg_(std::move(cfg)),
-      world_(*cfg_),
+      runtime_(*cfg_),
       cond_(*cfg_),
       alloc_(*cfg_),
       planner_(*cfg_, cond_),
@@ -138,10 +141,10 @@ Session::Session(
       seq_(seq),
       simple_mode_(simple_mode),
       cand_simple_mode_(simple_mode) {
-    world_.set_identity_cursor(cursor);
-    world_.set_time(cfg_->start().time);
-    world_.set_playlist(cfg_->default_playlist_uid());
-    world_.clear_dirty();
+    runtime_.set_identity_cursor(cursor);
+    runtime_.set_time(cfg_->start().time);
+    runtime_.set_playlist(cfg_->default_playlist_uid());
+    runtime_.clear_dirty();
 }
 
 Session::Session(
@@ -150,7 +153,7 @@ Session::Session(
     bool simple_mode
 )
     : Session(std::move(cfg), checkpoint.random_words, checkpoint.identity_cursor, checkpoint.sequence, simple_mode) {
-    serakki::world::restore(world_, checkpoint.state);
+    serakki::runtime::restore(runtime_, checkpoint.state);
 }
 
 void Session::require_wire_complete(const Skb3Reader &r) {
@@ -210,9 +213,9 @@ void Session::project_records(Identity original_current) {
     }
 
     auto before_member = [&](Identity id) noexcept { return id != 0 && id <= cmd_base_cursor_; };
-    auto final_member = [&](Identity id) noexcept { return world_.find_item(id) != kNoSlot; };
+    auto final_member = [&](Identity id) noexcept { return runtime_.find_item(id) != kNoSlot; };
     auto retained_start = [&](Identity id) noexcept {
-        if (world_.find_job(id) != kNoSlot) return true;
+        if (runtime_.find_job(id) != kNoSlot) return true;
         if (id <= cmd_base_cursor_) return false;
         const std::uint64_t off = id - cmd_base_cursor_ - 1;
         const auto word = static_cast<std::size_t>(off / 64);
@@ -235,8 +238,8 @@ void Session::project_records(Identity original_current) {
                     return before_member(v.item) && v.visible && !final_member(v.item) &&
                            (!v.successor || !final_member(v.successor));
                 } else if constexpr (std::is_same_v<T, PlaceRecord> || std::is_same_v<T, SpawnRecord>) {
-                    const Slot s = world_.find_item(v.item);
-                    return s != kNoSlot && world_.item_uid(s) == v.item_uid && world_.item_loc(s) == v.location;
+                    const Slot s = runtime_.find_item(v.item);
+                    return s != kNoSlot && runtime_.item_uid(s) == v.item_uid && runtime_.item_loc(s) == v.location;
                 } else if constexpr (std::is_same_v<T, JobRecord>) {
                     return v.kind != JobRecord::Kind::started || retained_start(v.job);
                 } else if constexpr (std::is_same_v<T, NavigationRecord>) {
@@ -252,10 +255,10 @@ void Session::project_records(Identity original_current) {
         if (keep) published_.push_back(static_cast<std::uint32_t>(i));
     }
 
-    if (original_current != world_.current_space()) {
-        if (world_.find_space(original_current) != kNoSlot) destroyed_def = 0;
+    if (original_current != runtime_.current_space()) {
+        if (runtime_.find_space(original_current) != kNoSlot) destroyed_def = 0;
         published_.push_back(
-            records_.append(NavigationRecord{original_current, world_.current_space(), destroyed_def})
+            records_.append(NavigationRecord{original_current, runtime_.current_space(), destroyed_def})
         );
     }
 }
@@ -266,7 +269,7 @@ void Session::execute_command(std::string_view bytes) {
     failure_.reset();
     result_ = std::monostate{};
     last_op_ = 0;
-    cmd_base_cursor_ = world_.identity_cursor();
+    cmd_base_cursor_ = runtime_.identity_cursor();
     cand_simple_mode_ = simple_mode_;
     retire_ui_.reset();
     start_ui_.reset();
@@ -286,22 +289,22 @@ void Session::execute_command(std::string_view bytes) {
         const auto op = static_cast<skb3::CommandOp>(raw_op);
 
         RandomService candidate_rng = rng_;
-        const Identity orig_current = world_.current_space();
+        const Identity orig_current = runtime_.current_space();
         const Uid orig_def = [&]() -> Uid {
-            const Slot s = world_.find_space(orig_current);
-            return s != kNoSlot ? cfg_->space(world_.space(s).active_def).uid : 0;
+            const Slot s = runtime_.find_space(orig_current);
+            return s != kNoSlot ? cfg_->space(runtime_.space(s).active_def).uid : 0;
         }();
-        world_.clear_dirty();
-        World::Savepoint sp(world_);
+        runtime_.clear_dirty();
+        Savepoint sp(runtime_);
 
         result_ = dispatch_command(op, r, candidate_rng);
         const auto *adv = std::get_if<AdvanceResult>(&result_);
 
-        if (pres_.check_invalidation(world_) != InteractionInvalidation::none) {
+        if (pres_.check_invalidation(runtime_) != InteractionInvalidation::none) {
             if (const auto &lease = pres_.interaction(); lease && lease->hold) {
-                if (const Slot s = world_.find_item(lease->source.id);
-                    s != kNoSlot && world_.item_hold(s) == lease->hold) {
-                    world_.release_hold(s);
+                if (const Slot s = runtime_.find_item(lease->source.id);
+                    s != kNoSlot && runtime_.item_hold(s) == lease->hold) {
+                    runtime_.release_hold(s);
                 }
             }
         }
@@ -313,17 +316,17 @@ void Session::execute_command(std::string_view bytes) {
             (op == skb3::CommandOp::ui_interaction_start && acc && !*acc);
 
         if (!ui_read_only) {
-            if (!adv) world_.settle_history(orig_current);
+            if (!adv) runtime_.settle_history(orig_current);
             project_records(orig_current);
         }
 
         const bool changed =
-            world_.dirty() || !published_.empty() || candidate_rng.words() != rng_.words();
+            runtime_.dirty() || !published_.empty() || candidate_rng.words() != rng_.words();
         if (changed && seq_ == kMaxSafeInt)
             throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
 
         auto delta = pres_.prepare_delta(
-            world_,
+            runtime_,
             orig_current,
             orig_def,
             cmd_base_cursor_,
@@ -363,21 +366,21 @@ void Session::execute_command(std::string_view bytes) {
 void Session::cleanup_interaction(std::uint64_t id) {
     const auto lease = pres_.interaction();
     if (lease && lease->id == id && lease->hold) {
-        World::Savepoint sp(world_);
-        const Identity prev = world_.current_space();
+        Savepoint sp(runtime_);
+        const Identity prev = runtime_.current_space();
         const Uid prev_def = [&]() -> Uid {
-            const Slot sp_slot = world_.find_space(prev);
-            return sp_slot != kNoSlot ? cfg_->space(world_.space(sp_slot).active_def).uid : 0;
+            const Slot sp_slot = runtime_.find_space(prev);
+            return sp_slot != kNoSlot ? cfg_->space(runtime_.space(sp_slot).active_def).uid : 0;
         }();
-        const Slot s = world_.find_item(lease->source.id);
-        if (s != kNoSlot && world_.item_hold(s) == lease->hold) {
-            world_.release_hold(s);
-            world_.settle_history(prev);
+        const Slot s = runtime_.find_item(lease->source.id);
+        if (s != kNoSlot && runtime_.item_hold(s) == lease->hold) {
+            runtime_.release_hold(s);
+            runtime_.settle_history(prev);
             if (seq_ == kMaxSafeInt)
                 throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
             serakki::record::Records empty;
             auto delta = pres_.prepare_delta(
-                world_, prev, prev_def, world_.identity_cursor(), empty, {}, seq_ + 1, 0, cfg_->start().current_space.uid
+                runtime_, prev, prev_def, runtime_.identity_cursor(), empty, {}, seq_ + 1, 0, cfg_->start().current_space.uid
             );
             sp.commit();
             ++seq_;
@@ -393,7 +396,7 @@ void Session::write_command_reply(Skb3Writer &w) const {
     w.begin(skb3::MessageKind::command);
     w.varint(last_op_);
     w.varint(seq_);
-    w.varint(world_.identity_cursor());
+    w.varint(runtime_.identity_cursor());
     w.varint(published_.size());
     for (std::uint32_t idx : published_) write_event(w, records_.at(idx), records_);
     w.u8(failure_ ? 1U : 0U);
@@ -410,7 +413,7 @@ void Session::write_command_reply(Skb3Writer &w) const {
                 } else if constexpr (std::is_same_v<T, AdvanceResult>) {
                     w.varint(e.simulated_ms);
                 } else if constexpr (std::is_same_v<T, Slot>) {
-                    write_live_item(w, world_, e, true);
+                    write_live_item(w, runtime_, e, true);
                 } else if constexpr (std::is_same_v<T, TerminalResult>) {
                     write_item_state(w, records_.capture(e.capture));
                 } else if constexpr (std::is_same_v<T, JobSnapshot>) {

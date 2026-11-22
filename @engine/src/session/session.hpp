@@ -17,7 +17,7 @@
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
 #include "record/service/records.hpp"
-#include "world/world.hpp"
+#include "runtime/service/runtime.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -126,7 +126,7 @@ class Session {
     void begin_read_reply(Skb3Writer &w, skb3::QueryOp op) const;
 
     std::unique_ptr<Config> cfg_;
-    World world_;
+    serakki::runtime::Runtime runtime_;
     ConditionEvaluator cond_;
     MaterialAllocator alloc_;
     OutcomePlanner planner_;

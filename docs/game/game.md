@@ -7,7 +7,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 ### Space instances
 
 - A Space definition has no global/local/Inventory mode. The consuming operation selects either the shared global instance of the definition or the instance owned by one exact runtime Item identity and that definition UID.
-- Runtime and saves keep one canonical `spaces[]` registry of `{ id, ownerId, creatingDef, activeDef }` rows; `ownerId: 0` denotes a global room. [`World::find_space_addr`](../../@engine/src/world/world.hpp) looks up the exact owner and creating-definition pair. Reset preserves that pair and the instance ID while replacing `activeDef`; geometry comes from the active definition in the loaded configuration.
+- Runtime and saves keep one canonical `spaces[]` registry of `{ id, ownerId, creatingDef, activeDef }` rows. `ownerId: 0` denotes a global room. [`Runtime::find_space_addr`](../../@engine/src/runtime-space/fn/read.cpp) looks up the exact owner and creating-definition pair. Reset preserves that pair and the instance ID while replacing `activeDef`. Geometry comes from the active definition in the loaded configuration.
 - `currentSpace` selects presentation only.
 - New-game start initializes `start.initialSpaceUids` in order against one evolving candidate and selects `start.currentSpaceUid`; those global instances simulate from startup. Entry, transport and placement initialize a valid global destination on first admitted use inside that operation's unpublished draft; Inventory creation is lazy too. A failure publishes none of the candidate.
 - Ordinary re-entry never reapplies initial content. An initialized instance with no Items is valid; an undefined instance has no fallback dimensions or Atmosphere.
@@ -148,7 +148,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 ### Identities and order
 
 - Runtime Item, Job, revision, hold and Space identities share one monotonically increasing session cursor that never rewinds on a rejected write or recycles a removed identity. Identity values are not a universal traversal order.
-- Hydration preserves admitted Item row order; the [native World](../../@engine/src/world/world.hpp) keeps it for Item traversal and contact-routing ties. Explicit numeric identity orders keep their rule; authored arrays keep their own order. Locale never participates in gameplay order.
+- Restoring a checkpoint preserves admitted Item row order. The [live Item columns](../../@engine/src/runtime-item/schema/items.hpp) keep it for Item traversal and contact-routing ties. Explicit numeric identity orders keep their rule. Authored arrays keep their own order. Gameplay ordering is locale independent.
 
 ### World time
 

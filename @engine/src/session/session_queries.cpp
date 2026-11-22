@@ -1,5 +1,6 @@
 // long-file: 326 lines; Session owns routing and SKB3 replies for queries, controls and explicit inspection.
 #include "session/session.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
 #include "checkpoint/fn/read_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config.hpp"
@@ -15,12 +16,11 @@
 #include "protocol/skb3_writer.hpp"
 #include "protocol/world_writer.hpp"
 #include "session/presentation.hpp"
-#include "world-index/fn/validate.hpp"
+#include "runtime-index/fn/validate.hpp"
 #include "world-state/fn/capture.hpp"
 #include "world-state/fn/validate.hpp"
 #include "world-state/schema/world_state.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -58,35 +58,35 @@ InteractionTargetView read_target(Skb3Reader &r) noexcept {
 /** Durable checkpoint: ephemeral interaction holds never enter a save. */
 void Session::write_checkpoint_body(Skb3Writer &w) const {
     w.varint(seq_);
-    w.varint(world_.identity_cursor());
+    w.varint(runtime_.identity_cursor());
     for (std::uint32_t word : rng_.words()) w.varint(word);
-    write_world_state(w, world_, false);
+    write_world_state(w, runtime_, false);
 }
 
 void Session::write_context(Skb3Writer &w) const {
     serakki::uid::Uid def_uid = 0;
-    if (const serakki::slot::Slot sp = world_.find_space(world_.current_space()); sp != kNoSlot) {
-        def_uid = cfg_->space(world_.space(sp).active_def).uid;
+    if (const serakki::slot::Slot sp = runtime_.find_space(runtime_.current_space()); sp != kNoSlot) {
+        def_uid = cfg_->space(runtime_.space(sp).active_def).uid;
     }
     w.varint(seq_);
-    w.varint(world_.identity_cursor());
+    w.varint(runtime_.identity_cursor());
     w.u8(pres_.has_board_facts() ? 1U : 0U);
-    w.varint(world_.time().milliseconds);
-    w.varint(world_.current_space());
+    w.varint(runtime_.time().milliseconds);
+    w.varint(runtime_.current_space());
     w.varint(def_uid);
-    w.opt_varint(world_.playlist_uid() ? std::optional<std::uint64_t>{world_.playlist_uid()} : std::nullopt);
+    w.opt_varint(runtime_.playlist_uid() ? std::optional<std::uint64_t>{runtime_.playlist_uid()} : std::nullopt);
     w.varint(pres_.epoch());
     pres_.write_detail_context(w);
-    w.varint(static_cast<std::uint64_t>(world_.item_count()));
-    w.varint(static_cast<std::uint64_t>(world_.job_count()));
-    w.varint(static_cast<std::uint64_t>(world_.space_count()));
+    w.varint(static_cast<std::uint64_t>(runtime_.item_count()));
+    w.varint(static_cast<std::uint64_t>(runtime_.job_count()));
+    w.varint(static_cast<std::uint64_t>(runtime_.space_count()));
 }
 
 void Session::begin_read_reply(Skb3Writer &w, skb3::QueryOp op) const {
     w.begin(skb3::MessageKind::query);
     w.varint(static_cast<std::uint64_t>(op));
     w.varint(seq_);
-    w.varint(world_.identity_cursor());
+    w.varint(runtime_.identity_cursor());
 }
 
 void Session::handle_query(std::string_view bytes, Skb3Writer &w) try {
@@ -146,16 +146,16 @@ void Session::handle_query(std::string_view bytes, Skb3Writer &w) try {
         } else {
             w.bool_val(false);
         }
-        pres_.write_projection(w, proj_, world_, prev ? &*prev : nullptr, simple_mode_);
+        pres_.write_projection(w, proj_, runtime_, prev ? &*prev : nullptr, simple_mode_);
         return;
     }
     case skb3::QueryOp::board_read: {
-        const Identity sp_id = r.read_bool() ? r.safe_int(true) : world_.current_space();
+        const Identity sp_id = r.read_bool() ? r.safe_int(true) : runtime_.current_space();
         r.require_complete();
         begin_read_reply(w, op);
-        const bool found = world_.find_space(sp_id) != kNoSlot;
+        const bool found = runtime_.find_space(sp_id) != kNoSlot;
         w.bool_val(found);
-        if (found) ProjectionService::write_board(w, proj_.build_board(world_, sp_id), pres_.epoch(), {});
+        if (found) ProjectionService::write_board(w, proj_.build_board(runtime_, sp_id), pres_.epoch(), {});
         return;
     }
     case skb3::QueryOp::studio_instances: {
@@ -180,21 +180,21 @@ void Session::handle_query(std::string_view bytes, Skb3Writer &w) try {
         r.require_complete();
         if (invalid_count) bad_msg("Filter array requires 1..200 entries.");
         begin_read_reply(w, op);
-        proj_.write_instances(w, world_, filter);
+        proj_.write_instances(w, runtime_, filter);
         return;
     }
     case skb3::QueryOp::studio_production_status: {
         const Identity owner = r.safe_int(true);
         r.require_complete();
         begin_read_reply(w, op);
-        proj_.write_production_status(w, world_, owner);
+        proj_.write_production_status(w, runtime_, owner);
         return;
     }
     case skb3::QueryOp::studio_board_text: {
-        const Identity sp_id = r.read_bool() ? r.safe_int(true) : world_.current_space();
+        const Identity sp_id = r.read_bool() ? r.safe_int(true) : runtime_.current_space();
         r.require_complete();
         begin_read_reply(w, op);
-        proj_.write_board_text(w, world_, sp_id);
+        proj_.write_board_text(w, runtime_, sp_id);
         return;
     }
     case skb3::QueryOp::studio_inspect_state: {
@@ -203,12 +203,12 @@ void Session::handle_query(std::string_view bytes, Skb3Writer &w) try {
             r.require_complete();
             begin_read_reply(w, op);
             w.u8(0);
-            write_world_state(w, world_, true);
+            write_world_state(w, runtime_, true);
         } else if (focus_kind == 1U) {
             const Identity item_id = r.safe_int(true);
             r.require_complete();
             begin_read_reply(w, op);
-            proj_.write_inspect_item(w, world_, item_id);
+            proj_.write_inspect_item(w, runtime_, item_id);
         } else {
             r.fail();
             r.require_complete();
@@ -257,7 +257,7 @@ void Session::handle_control(std::string_view bytes, Skb3Writer &w) try {
         w.begin(skb3::MessageKind::control);
         w.varint(static_cast<std::uint64_t>(op));
         w.varint(seq_);
-        w.varint(world_.identity_cursor());
+        w.varint(runtime_.identity_cursor());
         w.varint(pres_.revision());
         return;
     }
@@ -271,7 +271,7 @@ void Session::handle_control(std::string_view bytes, Skb3Writer &w) try {
         w.begin(skb3::MessageKind::control);
         w.varint(static_cast<std::uint64_t>(op));
         w.varint(seq_);
-        w.varint(world_.identity_cursor());
+        w.varint(runtime_.identity_cursor());
         return;
     }
     case skb3::ControlOp::publication_consume: {
@@ -288,7 +288,7 @@ void Session::handle_control(std::string_view bytes, Skb3Writer &w) try {
         w.begin(skb3::MessageKind::control);
         w.varint(static_cast<std::uint64_t>(op));
         w.varint(seq_);
-        w.varint(world_.identity_cursor());
+        w.varint(runtime_.identity_cursor());
         w.bool_val(pres_.pending());
         return;
     }
@@ -298,7 +298,7 @@ void Session::handle_control(std::string_view bytes, Skb3Writer &w) try {
         w.begin(skb3::MessageKind::control);
         w.varint(static_cast<std::uint64_t>(op));
         w.varint(seq_);
-        w.varint(world_.identity_cursor());
+        w.varint(runtime_.identity_cursor());
         return;
     }
     }
@@ -311,8 +311,8 @@ void Session::handle_control(std::string_view bytes, Skb3Writer &w) try {
 void Session::inspect(Skb3Writer &writer) const {
     std::optional<Failure> failure;
     try {
-        serakki::world::state::validate(serakki::world::state::capture(world_), world_.config());
-        serakki::world::index::validate(world_);
+        serakki::world::state::validate(serakki::world::state::capture(runtime_), runtime_.config());
+        serakki::runtime::index::validate(runtime_);
     } catch (const Failure &error) {
         failure = error;
     }

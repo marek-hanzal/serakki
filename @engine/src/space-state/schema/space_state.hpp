@@ -11,7 +11,7 @@ namespace serakki::space::state {
  *
  * Checkpoint admission and live-world validation use this record to check
  * the Space's address and the Item locations that refer to it. During restore,
- * world::restore creates the Board layout from active_def. Item records store
+ * runtime::restore creates the Board layout from active_def. Item records store
  * the Space ID and cell coordinates. Importing those records rebuilds Board
  * occupancy.
  */

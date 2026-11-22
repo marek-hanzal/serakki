@@ -135,7 +135,7 @@ Owners and invariants: [authoring-mcp.md](../domains/authoring-mcp.md).
 
 ## 9. New per-step behavior
 
-1. Use the phase writers in [World](../../@engine/src/world/world.hpp).
+1. Use the Runtime's [phase writers](../../@engine/src/runtime-step/fn/step.cpp).
 2. Run the phase from [`Simulation::advance`](../../@engine/src/simulation/simulation.cpp) in fixed-step order.
 3. Document the new order in [game.md "Step phases"](../game/game.md#step-phases) (cross-owner gameplay order).
 4. Prove the changed phase at its owner and run content C1–C3 if authored config changes.

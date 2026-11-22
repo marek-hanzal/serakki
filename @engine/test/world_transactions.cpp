@@ -1,5 +1,11 @@
-// long-file: 407 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 415 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "slot/schema/slot_count.hpp"
+#include "runtime-undo/service/savepoint.hpp"
+#include "runtime-undo/service/rewind_guard.hpp"
+#include "runtime-undo/schema/marks.hpp"
+#include "runtime-undo/schema/mark.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -15,39 +21,41 @@
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "simulation/simulation.hpp"
-#include "world-index/fn/validate.hpp"
+#include "runtime-index/fn/validate.hpp"
 #include "world-state/fn/capture.hpp"
 #include "world-state/fn/validate.hpp"
 #include "world-state/schema/world_state.hpp"
 #include "record/service/records.hpp"
-#include "world/undo_journal.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "identity/schema/identity.hpp"
 #include "slot/schema/slot.hpp"
+#include "runtime-retirement/schema/report.hpp"
 
 #include <array>
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <utility>
 #include <vector>
 
 using namespace neon;
+
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::RewindGuard;
+using serakki::runtime::undo::Savepoint;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::random::RandomService;
 
 void test_world_interval_credit_rollback();
 
-static void inspect(const World &world) {
+static void inspect(const Runtime &world) {
     serakki::world::state::validate(serakki::world::state::capture(world), world.config());
-    serakki::world::index::validate(world);
+    serakki::runtime::index::validate(world);
 }
 
 static void test_world_undo_and_rewind_involution(const Config &cfg) {
-    World w(cfg);
+    Runtime w(cfg);
     w.set_time(cfg.start().time);
     const Slot sp10 = w.ensure_global_space(cfg.find_space(10), nullptr);
     const Slot sp11 = w.ensure_global_space(cfg.find_space(11), nullptr);
@@ -66,17 +74,17 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
     };
 
     {
-        World::Savepoint sp(w);
-        const std::size_t m0 = w.undo_mark();
+        Savepoint sp(w);
+        const serakki::runtime::undo::Mark m0 = w.undo_mark();
 
         auto d = w.apply_counter_delta(it0, 0, CounterVal{2});
         NEON_CHECK(d && d->second.value.units == 7 && w.item_rev(it0) != orig_rev0);
         const Identity delta_rev = w.item_rev(it0);
-        const std::size_t before_transfer = w.undo_mark();
+        const serakki::runtime::undo::Mark before_transfer = w.undo_mark();
         w.set_or_add_counter(it0, 101, 0, transferred);
         NEON_CHECK(w.counter_state(it0, 0) == transferred && w.item_rev(it0) == delta_rev);
         {
-            World::RewindGuard g(w, before_transfer);
+            RewindGuard g(w, before_transfer);
             NEON_CHECK(w.counter_state(it0, 0) == d->second && w.item_rev(it0) == delta_rev);
         }
         w.relocate_item(it0, sp10, 2, 2, true);
@@ -92,7 +100,7 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
         NEON_CHECK(w.item_count() == 3);
 
         {
-            World::RewindGuard g(w, m0);
+            RewindGuard g(w, m0);
             NEON_CHECK(w.item_count() == 2);
             NEON_CHECK(w.item_rev(it0) == orig_rev0 && w.item_rev(it1) == orig_rev1);
             NEON_CHECK(w.counter_state(it0, 0) == orig_c0);
@@ -113,10 +121,10 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
 }
 
 static void test_world_savepoint_restores_dirty(const Config &cfg) {
-    World world(cfg);
-    World::Savepoint outer(world);
+    Runtime world(cfg);
+    Savepoint outer(world);
     {
-        World::Savepoint inner(world);
+        Savepoint inner(world);
         world.set_time(Clock{1});
         NEON_CHECK(world.dirty());
     }
@@ -125,7 +133,7 @@ static void test_world_savepoint_restores_dirty(const Config &cfg) {
 
     world.set_time(Clock{1});
     {
-        World::Savepoint inner(world);
+        Savepoint inner(world);
         world.set_time(Clock{2});
     }
     NEON_CHECK(world.time() == Clock{1});
@@ -135,7 +143,7 @@ static void test_world_savepoint_restores_dirty(const Config &cfg) {
 }
 
 static void test_world_swap_exhausted_revisions_preserves_board(const Config &cfg) {
-    World world(cfg);
+    Runtime world(cfg);
     world.set_time(cfg.start().time);
     const DefRef home_def = cfg.start().current_space;
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
@@ -151,8 +159,8 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
 
     bool draft_untouched;
     {
-        World::Savepoint tx(world);
-        const std::size_t before = world.undo_mark();
+        Savepoint tx(world);
+        const serakki::runtime::undo::Mark before = world.undo_mark();
         try {
             world.swap_items(a, b);
             NEON_CHECK(false);
@@ -169,7 +177,7 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
 }
 
 static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
-    World world(cfg);
+    Runtime world(cfg);
     world.set_time(cfg.start().time);
     const DefRef home_def = cfg.start().current_space;
     const DefIdx remote_def = cfg.find_space(11);
@@ -192,8 +200,8 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
 
     Identity reset_cursor = 0;
     {
-        World::Savepoint tx(world);
-        const std::size_t before = world.undo_mark();
+        Savepoint tx(world);
+        const serakki::runtime::undo::Mark before = world.undo_mark();
         serakki::record::Records records;
         world.reset_space(remote, home_def.idx, records, home_def.uid);
         const Slot first = world.occupant_at(remote, 0, 0);
@@ -211,7 +219,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
         };
         check_reset_board();
         {
-            World::RewindGuard rewind(world, before);
+            RewindGuard rewind(world, before);
             check_original_board();
         }
         check_reset_board();
@@ -220,7 +228,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
     NEON_CHECK(!world.dirty() && world.identity_cursor() == reset_cursor);
     check_original_board();
 
-    World::Savepoint next(world);
+    Savepoint next(world);
     const Slot added = world.spawn_item(item_def, remote, 62, 3);
     NEON_CHECK(world.occupant_at(remote, 62, 3) == added && world.space(remote).empty_count == 253);
     NEON_CHECK(world.item_id(added) > reset_cursor && world.item_rev(added) > reset_cursor);
@@ -229,7 +237,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
 }
 
 static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const Config &cfg) {
-    World world(cfg);
+    Runtime world(cfg);
     world.set_time(cfg.start().time);
     const DefIdx sp10_def = cfg.find_space(10);
     const DefIdx sp11_def = cfg.find_space(11);
@@ -241,32 +249,32 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
     inspect(world);
 
     {
-        World::Savepoint outer(world);
-        const std::size_t m0 = world.undo_mark();
+        Savepoint outer(world);
+        const serakki::runtime::undo::Mark m0 = world.undo_mark();
         const Slot created = world.spawn_item(0, home, 2, 0);
         const Slot inv = world.ensure_inventory_space(world.item_id(created), sp11_def, nullptr);
         const Slot child = world.spawn_item(0, inv, 0, 0);
         NEON_CHECK(child != kNoSlot);
-        const std::size_t mid = world.undo_mark();
+        const serakki::runtime::undo::Mark mid = world.undo_mark();
         (void)world.retire_item_tree(existing, 10);
 
-        const UndoWatermarks wm_before = world.undo_watermarks();
-        const std::size_t deferred_before = world.deferred_free_total();
+        const serakki::runtime::undo::Marks wm_before = world.undo_watermarks();
+        const serakki::slot::SlotCount deferred_before = world.deferred_free_total();
 
         for (int i = 0; i < 64; ++i) {
-            World::RewindGuard g1(world, mid);
+            RewindGuard g1(world, mid);
             NEON_CHECK(world.find_item(world.item_id(created)) == created);
             {
-                World::RewindGuard g2(world, m0);
+                RewindGuard g2(world, m0);
                 NEON_CHECK(world.item_count() == 2);
                 NEON_CHECK(world.space_count() == 2);
             }
             NEON_CHECK(world.item_count() == 4);
         }
-        const UndoWatermarks wm_after = world.undo_watermarks();
+        const serakki::runtime::undo::Marks wm_after = world.undo_watermarks();
         NEON_CHECK(wm_after.log == wm_before.log);
         NEON_CHECK(wm_after.headers == wm_before.headers);
-        NEON_CHECK(wm_after.atmos == wm_before.atmos);
+        NEON_CHECK(wm_after.atmospheres == wm_before.atmospheres);
         NEON_CHECK(wm_after.items == wm_before.items);
         NEON_CHECK(wm_after.spaces == wm_before.spaces);
         NEON_CHECK(wm_after.jobs == wm_before.jobs);
@@ -277,7 +285,7 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
 
         // Nested savepoint rollback must truncate all side snapshot buffers back to entry watermarks.
         {
-            World::Savepoint inner(world);
+            Savepoint inner(world);
             const Slot extra = world.spawn_item(0, home, 3, 0);
             (void)world.ensure_inventory_space(world.item_id(extra), sp11_def, nullptr);
             world.set_time(Clock{3});
@@ -286,10 +294,10 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
             NEON_CHECK(world.undo_watermarks().items > wm_before.items);
             NEON_CHECK(world.undo_watermarks().spaces > wm_before.spaces);
         }
-        const UndoWatermarks wm_nested = world.undo_watermarks();
+        const serakki::runtime::undo::Marks wm_nested = world.undo_watermarks();
         NEON_CHECK(wm_nested.log == wm_before.log);
         NEON_CHECK(wm_nested.headers == wm_before.headers);
-        NEON_CHECK(wm_nested.atmos == wm_before.atmos);
+        NEON_CHECK(wm_nested.atmospheres == wm_before.atmospheres);
         NEON_CHECK(wm_nested.items == wm_before.items);
         NEON_CHECK(wm_nested.spaces == wm_before.spaces);
         NEON_CHECK(wm_nested.jobs == wm_before.jobs);
@@ -303,7 +311,7 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
 }
 
 static void test_world_multi_step_advance_rollback_restores_schedule(const Config &cfg) {
-    World world(cfg);
+    Runtime world(cfg);
     world.set_time(cfg.start().time);
     const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
     world.set_current_space(world.space(home).id);
@@ -326,7 +334,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
 
     std::int32_t expected_after_15 = 0;
     {
-        World::Savepoint tx(world);
+        Savepoint tx(world);
         RandomService rng({1, 2, 3, 4});
         sim.advance(world, records, rng, 15);
         NEON_CHECK(world.time() != start_time);
@@ -341,7 +349,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
 
     // Re-running the same 15 steps after rollback must fire timers identically.
     {
-        World::Savepoint tx(world);
+        Savepoint tx(world);
         RandomService rng({1, 2, 3, 4});
         records.clear();
         sim.advance(world, records, rng, 15);
@@ -353,7 +361,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
 }
 
 static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) {
-    World world(cfg);
+    Runtime world(cfg);
     world.set_time(cfg.start().time);
     const DefIdx sp10_def = cfg.find_space(10);
     const DefIdx sp11_def = cfg.find_space(11);
@@ -373,8 +381,8 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
 
     const Identity root_id = world.item_id(root);
     {
-        World::Savepoint tx(world);
-        const std::size_t before = world.undo_mark();
+        Savepoint tx(world);
+        const serakki::runtime::undo::Mark before = world.undo_mark();
         const auto rep = world.retire_item_tree(root, 10);
         // root + child_a + 2 initial items in root_inv_b + grandchild = 5 retired items
         NEON_CHECK(rep.items.size() == 5);
@@ -382,7 +390,7 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
         NEON_CHECK(world.find_space(world.space(bystander_inv).id) == bystander_inv);
         inspect(world);
         {
-            World::RewindGuard g(world, before);
+            RewindGuard g(world, before);
             NEON_CHECK(world.first_owned_space(world.item_id(root)) == root_inv_a);
             NEON_CHECK(world.next_owned_space(root_inv_a) == root_inv_b);
             NEON_CHECK(world.next_owned_space(root_inv_b) == kNoSlot);

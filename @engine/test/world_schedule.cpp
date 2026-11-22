@@ -1,4 +1,6 @@
 #include "check.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "runtime-undo/service/savepoint.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -10,9 +12,8 @@
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "world/undo_journal.hpp"
-#include "world/world.hpp"
-#include "world/world_types.hpp"
+#include "runtime/service/runtime.hpp"
+#include "item-runtime/schema/deadlines.hpp"
 
 #include <cstdint>
 #include <span>
@@ -21,6 +22,9 @@
 #include <vector>
 
 using namespace neon;
+
+using serakki::runtime::Runtime;
+using serakki::runtime::undo::Savepoint;
 using serakki::item::handle::ItemHandle;
 
 static Config make_schedule_config() {
@@ -74,7 +78,7 @@ static Config make_schedule_config() {
 
 void test_world_interval_credit_rollback() {
     const Config config = make_schedule_config();
-    World world(config);
+    Runtime world(config);
     const auto start_time = config.start().time;
     world.set_time(start_time);
     const auto home = world.ensure_global_space(config.start().current_space.idx, nullptr);
@@ -87,7 +91,7 @@ void test_world_interval_credit_rollback() {
      * Import the invalid phase directly because checkpoint admission rejects it before any Tick.
      */
     const auto invalid_second_due = second.period_ms + kStepMs;
-    ItemDeadlines deadlines;
+    serakki::item::runtime::Deadlines deadlines;
     deadlines.resize(2, 0);
     deadlines[first.receipt_slot] = first_due;
     deadlines[second.receipt_slot] = invalid_second_due;
@@ -102,7 +106,7 @@ void test_world_interval_credit_rollback() {
     std::vector<ItemHandle> owners;
     std::vector<std::uint32_t> due_indices;
     try {
-        World::Savepoint transaction(world);
+        Savepoint transaction(world);
         const auto cutoff = world.begin_step();
         world.begin_intervals();
         world.collect_due_timer_owners(cutoff, owners);
@@ -121,7 +125,7 @@ void test_world_interval_credit_rollback() {
     NEON_CHECK(world.item_timer_remaining(owner, first.receipt_slot) == first_due);
     NEON_CHECK(world.item_timer_remaining(owner, second.receipt_slot) == invalid_second_due);
 
-    World::Savepoint retry(world);
+    Savepoint retry(world);
     const auto cutoff = world.begin_step();
     world.begin_intervals();
     world.collect_due_timer_owners(cutoff, owners);

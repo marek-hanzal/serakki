@@ -1,7 +1,8 @@
 #include "record/service/records.hpp"
 
+#include "runtime-retirement/schema/report.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "world/world_types.hpp"
+#include "runtime-retirement/schema/aborted_job.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -13,7 +14,7 @@ using serakki::item::record::RemoveRecord;
 using serakki::job::record::JobRecord;
 using serakki::space::record::NavigationRecord;
 
-std::optional<std::uint32_t> Records::append_item_retirement(neon::RetireReport &&report) {
+std::optional<std::uint32_t> Records::append_item_retirement(serakki::runtime::retirement::Report &&report) {
     if (report.items.empty()) return std::nullopt;
 
     const auto root_id = report.items.front().id;
