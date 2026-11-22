@@ -198,3 +198,30 @@ it("rejects invalid authored defaults in Construct, including unused Items and S
 		});
 	}
 });
+
+it("rejects zero material quantity in Construct even for an Item absent at start", async () => {
+	const binding = await Effect.runPromise(loadTestEngineBindingFx());
+	const config = createSessionConfigFn();
+	config.spaces[0]!.board = [];
+	const line = config.items[1]!.production!.lines[0]!;
+	line.input = [
+		{
+			type: "materials",
+			quantity: 1,
+			query: {
+				distance: "any",
+				selector: { type: "item", itemUid: 2 },
+			},
+		},
+	];
+	const constructFn = () => ({
+		config: readCoreGameConfigFn(prepareGameConfigFn(config)),
+		preferences: { simpleMode: false, cheats: false },
+		initial: { kind: "new", random: [1, 2, 3, 4] },
+	});
+	binding.createFn(binding.encodeFn(constructFn())).free();
+	line.input[0]!.quantity = 0;
+	expect(constructFailureFn(binding, constructFn())).toEqual({
+		code: EngineErrorCode.InvalidMessage,
+	});
+});

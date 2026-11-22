@@ -1,4 +1,4 @@
-// long-file: 548 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 549 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -461,6 +461,7 @@ Config Config::compile(Skb3Val cfg) {
                         if (m.at("type").as_string() != "materials")
                             bad_cfg("Unsupported production input type.");
                         const auto qty = b.read_u64(m.at("quantity"));
+                        if (qty == 0) bad_cfg("Material quantity must be positive.");
                         r.materials.push_back({b.read_query(m.at("query"), false), qty});
                     }
                     r.outcome = b.compile_outcome(lv.at("outcome"), ConfigBuilder::OutcomeOwner::production, ii);

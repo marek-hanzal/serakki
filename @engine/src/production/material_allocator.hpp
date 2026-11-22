@@ -32,7 +32,6 @@ class MaterialAllocator {
 
     explicit MaterialAllocator(const Config &cfg) : cfg_(cfg) {}
 
-    void admit(const RecipeDef &recipe);
     [[nodiscard]] std::optional<std::size_t>
     resolve_admitted(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
     [[nodiscard]] bool ready(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);

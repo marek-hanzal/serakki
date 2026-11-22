@@ -95,7 +95,6 @@ std::expected<Slot, StartRefusal> ProductionService::start(
         recipe.available.uid == 0 || cond_.evaluate(recipe.available, gates, false).active;
     const bool run_w =
         recipe.run_while.uid == 0 || cond_.evaluate(recipe.run_while, gates, false).active;
-    alloc_.admit(recipe);
 
     if (world.item_hold(owner_slot) != 0)
         return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});

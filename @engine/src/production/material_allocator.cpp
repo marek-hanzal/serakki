@@ -1,7 +1,6 @@
-// long-file: 313 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
+// long-file: 301 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
 #include "production/material_allocator.hpp"
 
-#include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "world/world.hpp"
@@ -17,7 +16,6 @@
 #include <tuple>
 #include <array>
 #include <compare>
-#include <string>
 // The integer std::abs overload comes from <cstdlib>.
 // IWYU pragma: no_include <cmath>
 
@@ -55,14 +53,6 @@ bool within_reach(Reach r, std::uint8_t d) noexcept {
 }
 
 } // namespace
-
-void MaterialAllocator::admit(const RecipeDef &recipe) {
-    claims_.clear();
-    for (const auto &m : recipe.materials) {
-        if (m.quantity == 0)
-            throw Failure(WireErrorCode::invalid_runtime, "Material quantity must be positive.");
-    }
-}
 
 std::uint64_t
 MaterialAllocator::count_single(const World &world, Slot owner_slot, const MaterialReq &req) const {
@@ -284,7 +274,6 @@ MaterialAllocator::resolve_admitted(const World &world, Slot owner_slot, const R
 }
 
 bool MaterialAllocator::ready(const World &world, Slot owner_slot, const RecipeDef &recipe) {
-    admit(recipe);
     if (recipe.materials.empty()) return true;
     if (recipe.materials.size() == 1) {
         const auto &m = recipe.materials.front();
@@ -295,7 +284,6 @@ bool MaterialAllocator::ready(const World &world, Slot owner_slot, const RecipeD
 
 std::vector<MaterialAllocator::Availability>
 MaterialAllocator::inspect(const World &world, Slot owner_slot, const RecipeDef &recipe) {
-    admit(recipe);
     if (recipe.materials.size() == 1) {
         const auto &m = recipe.materials.front();
         const std::uint64_t avail = count_single(world, owner_slot, m);
