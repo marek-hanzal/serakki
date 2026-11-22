@@ -9,7 +9,7 @@
 #include "kernel/types.hpp"
 #include "production/material_allocator.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "protocol/world_writer.hpp"
+#include "skb3-atmosphere-transition/fn/write.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -184,7 +184,7 @@ void ProjectionService::write_board(
     w.bool_val(board.atmo_uid != 0);
     if (board.atmo_uid != 0) w.varint(board.atmo_uid);
     w.bool_val(board.transition.has_value());
-    if (board.transition) write_atmosphere_transition(w, *board.transition);
+    if (board.transition) serakki::skb3::atmosphere::transition::write(w, *board.transition);
 }
 
 } // namespace neon

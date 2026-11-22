@@ -14,10 +14,6 @@ namespace serakki::item::state {
 struct ItemState;
 }
 
-namespace serakki::atmosphere::state {
-struct AtmosphereTransitionState;
-}
-
 namespace neon {
 class Skb3Writer;
 
@@ -31,9 +27,6 @@ void write_job(
     serakki::uid::Uid recipe,
     std::uint64_t dur,
     std::uint64_t rem
-);
-void write_atmosphere_transition(
-    Skb3Writer &w, const serakki::atmosphere::state::AtmosphereTransitionState &transition
 );
 void write_world_state(Skb3Writer &w, const serakki::runtime::Runtime &world, bool include_hold = true);
 

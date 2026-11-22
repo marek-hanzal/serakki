@@ -11,6 +11,7 @@
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
 #include "protocol/skb3_writer.hpp"
+#include "skb3-atmosphere-transition/fn/write.hpp"
 #include "skb3-counter/fn/write.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -110,14 +111,6 @@ void write_job(Skb3Writer &w, const Runtime &world, Slot job_slot) {
     write_job(w, j.id, world.items().id(j.owner_slot), recipe_uid, j.duration_ms, world.job_remaining_ms(job_slot));
 }
 
-void write_atmosphere_transition(
-    Skb3Writer &w, const serakki::atmosphere::state::AtmosphereTransitionState &transition
-) {
-    w.varint(transition.from_uid);
-    w.varint(transition.duration_ms);
-    w.varint(transition.elapsed_ms);
-}
-
 void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
     const std::uint8_t flags = static_cast<std::uint8_t>(
         (world.previous_space() ? 1U : 0U) | (world.playlist_uid() ? 2U : 0U) |
@@ -167,7 +160,9 @@ void write_world_state(Skb3Writer &w, const Runtime &world, bool include_hold) {
             const bool has_transition = atmosphere.from_uid != 0;
             w.bool_val(has_transition);
             if (has_transition) {
-                write_atmosphere_transition(w, {atmosphere.from_uid, atmosphere.duration_ms, atmosphere.elapsed_ms});
+                serakki::skb3::atmosphere::transition::write(
+                    w, {atmosphere.from_uid, atmosphere.duration_ms, atmosphere.elapsed_ms}
+                );
             }
         }
     }
