@@ -39,14 +39,15 @@ struct JobRuntime {
     serakki::slot::Slot owner_slot = neon::kNoSlot;
 
     /**
-     * UID of the admitted Production line. Completion resolves it against
-     * the owner's definition. The checkpoint keeps the UID for restore.
+     * Authored Production line UID for work receipts and checkpoints.
+     * Restore resolves it against the owning Item's definition.
      */
     serakki::uid::Uid recipe_uid = 0;
 
     /**
-     * Index of the recipe resolved in Config at import. The World keeps it
-     * in the undo snapshot together with the captured scheduling mode.
+     * Admitted Config index used by Simulation for Run while and completion.
+     * Job creation and checkpoint restore bind it to the owner's definition.
+     * The undo journal carries it with the run through rewind and rollback.
      */
     neon::DefIdx recipe_idx = neon::kNoDef;
 

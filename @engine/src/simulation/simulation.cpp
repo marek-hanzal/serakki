@@ -49,12 +49,10 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomServic
     if (owner == kNoSlot) throw std::logic_error("Paid Job lost its owner.");
     if (world.item_hold(owner) != 0) return;
     const DefIdx def_idx = world.item_def(owner);
-    const DefIdx rec_idx = cfg_.find_recipe(def_idx, jr.recipe_uid);
-    if (rec_idx == kNoDef) throw std::logic_error("Paid Job lost its recipe.");
 
     const serakki::board::location::Location orig = world.item_loc(owner);
     const Uid def_uid = cfg_.item(def_idx).uid;
-    const std::uint32_t out_prog = cfg_.recipe(rec_idx).outcome;
+    const std::uint32_t out_prog = cfg_.recipe(jr.recipe_idx).outcome;
     const auto &prog = cfg_.outcome(out_prog);
     if (prog.fast_direct_counters) {
         world.erase_job(live);
@@ -135,13 +133,11 @@ void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &ra
             const Slot owner = world.find_item(jr.owner_id);
             if (owner == kNoSlot) throw std::logic_error("Conditional Job lost its owner.");
             const DefIdx def_idx = world.item_def(owner);
-            const DefIdx rec_idx = cfg_.find_recipe(def_idx, jr.recipe_uid);
-            if (rec_idx == kNoDef) throw std::logic_error("Conditional Job lost its recipe.");
             EvalFrame ef{
                 world, barrier_mark, barrier_mark, barrier_mark, owner, jr.owner_id, world.item_loc(owner),
                 {cfg_.item(def_idx).uid, def_idx},
             };
-            if (cond_.evaluate(cfg_.recipe(rec_idx).run_while, ef, false).active) {
+            if (cond_.evaluate(cfg_.recipe(jr.recipe_idx).run_while, ef, false).active) {
                 runnable_cond_.push_back(js);
             }
         }
