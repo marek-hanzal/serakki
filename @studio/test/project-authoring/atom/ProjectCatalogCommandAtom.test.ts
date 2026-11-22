@@ -1,8 +1,14 @@
 // @vitest-environment jsdom
-// long-file: 351 lines; one ProjectCatalogCommandAtom admission suite whose hoisted capability mock, runtime mock and registry harness serve all its command scenarios.
+// long-file: 372 lines; one ProjectCatalogCommandAtom admission suite whose hoisted capability mock, runtime mock and registry harness serve all its command scenarios.
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterProvider,
+} from "@tanstack/react-router";
 import { Cause, Effect as EffectModule, type Context as ContextModule } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -140,6 +146,13 @@ const mountActions = async (registry: AtomRegistry.AtomRegistry) => {
 		actions = useProjectCatalogActions();
 		return null;
 	};
+	const router = createRouter({
+		routeTree: createRootRoute({
+			component: Probe,
+		}),
+		history: createMemoryHistory(),
+	});
+	await router.load();
 	const root = createRoot(document.createElement("div"));
 	roots.push(root);
 	const mountFn = () =>
@@ -150,7 +163,9 @@ const mountActions = async (registry: AtomRegistry.AtomRegistry) => {
 					{
 						value: registry,
 					},
-					createElement(Probe),
+					createElement(RouterProvider, {
+						router,
+					}),
 				),
 			),
 		);
@@ -243,17 +258,16 @@ describe("ProjectCatalogCommandAtom", () => {
 			const retiredActions = view.readFn();
 			await act(async () => retiredActions.importJsonDirectoryFn?.());
 			await vi.waitFor(() => expect(capabilities.readFn).toHaveBeenCalledTimes(2));
-			expect(view.readFn().active).toBe(action);
+			expect(registry.get(ProjectCatalogCommandAtom).request?.command.action).toBe(action);
+			expect(view.readFn().blocked).toBe(true);
 			await view.unmountFn();
-			retiredActions.deleteProjectFn("retired");
-			expect(capabilities.deleted).toEqual([]);
 			settleFn?.();
 			const settled = await waitForSettlement(registry);
 			expect(AsyncResult.isSuccess(settled.result)).toBe(true);
 			await view.mountFn();
-			expect(view.readFn().completedIdentity).toBe(settled.request?.identity);
-			retiredActions.deleteProjectFn("still-retired");
-			expect(capabilities.deleted).toEqual([]);
+			expect(view.readFn().blocked).toBe(false);
+			retiredActions.refreshFn();
+			expect(capabilities.readFn).toHaveBeenCalledTimes(2);
 		},
 	);
 
@@ -261,21 +275,28 @@ describe("ProjectCatalogCommandAtom", () => {
 		const registry = await makeRegistry();
 		capabilities.deleteFx = EffectModule.interrupt;
 		const view = await mountActions(registry);
-		await act(async () => view.readFn().deleteProjectFn("interrupted"));
+		await act(async () =>
+			registry.set(ProjectCatalogCommandAtom, {
+				action: "delete-project",
+				projectId: "interrupted",
+			}),
+		);
 		const settled = await waitForSettlement(registry);
 		expect(
 			AsyncResult.isFailure(settled.result) && Cause.hasInterruptsOnly(settled.result.cause),
 		).toBe(true);
-		expect(view.readFn().active).toBe("delete-project");
 		expect(view.readFn().blocked).toBe(true);
-		expect(view.readFn().error).toBeUndefined();
+		expect(view.readFn().errors[0]).toBeUndefined();
 		await view.unmountFn();
 		await view.mountFn();
 		await act(async () => {
-			view.readFn().deleteProjectFn("blocked");
-			view.readFn().refreshProjectsFn();
+			registry.set(ProjectCatalogCommandAtom, {
+				action: "delete-project",
+				projectId: "blocked",
+			});
+			view.readFn().refreshFn();
 		});
-		expect(view.readFn().active).toBe("delete-project");
+		expect(view.readFn().blocked).toBe(true);
 		expect(view.readFn().readBlockedFn()).toBe(true);
 		expect(capabilities.deleted).toEqual([
 			"interrupted",

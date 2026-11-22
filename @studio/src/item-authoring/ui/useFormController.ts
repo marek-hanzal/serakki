@@ -29,7 +29,7 @@ import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncRe
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { readStudioFormValidationMessageFn as readSharedValidationMessageFn } from "~studio/studio-control/fn/readStudioFormValidationMessageFn";
 
-import { focusStudioFieldFx } from "~studio/studio-control/fx/focusStudioFieldFx";
+import { revealStudioInvalidFieldFx } from "~studio/studio-control/fx/revealStudioInvalidFieldFx";
 
 import * as Atom from "effect/reactivity/Atom";
 
@@ -424,34 +424,15 @@ export const useFormController = ({
 				: undefined;
 			if (invalidConditionUid === undefined) await onInvalidSectionFn(section, issue.path);
 			else await onInvalidSectionFn(section, issue.path, invalidConditionUid);
-			if (!isValidationCurrentFn()) return false;
-			const root = rootRef.current;
-			if (root === null || root.dataset.uiItemSection !== section) return false;
-			const target = root.querySelector<HTMLElement>(
-				"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], button[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
+			RendererRuntime.runFork(
+				revealStudioInvalidFieldFx({
+					readRootFn: () => rootRef.current,
+					isCurrentFn: (root) =>
+						isValidationCurrentFn() &&
+						navigation.canNavigateFn() &&
+						root.dataset.uiItemSection === section,
+				}),
 			);
-			if (target === null) return false;
-			const focusInvalidFieldFn = () => {
-				if (!isValidationCurrentFn() || !navigation.canNavigateFn()) return;
-				// Keep this frame on its exact rendered destination, even if the same Form later returns to it.
-				if (
-					rootRef.current !== root ||
-					root.dataset.uiItemSection !== section ||
-					target.closest("[data-ui-invalid='true']") === null
-				)
-					return;
-				RendererRuntime.runSync(
-					focusStudioFieldFx({
-						root,
-						field: target,
-					}),
-				);
-			};
-			if (typeof requestAnimationFrame === "function") {
-				requestAnimationFrame(focusInvalidFieldFn);
-			} else {
-				setTimeout(focusInvalidFieldFn, 0);
-			}
 			return false;
 		},
 		[

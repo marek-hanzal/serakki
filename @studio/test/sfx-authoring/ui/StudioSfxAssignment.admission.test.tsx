@@ -49,11 +49,12 @@ it("does not admit assignment in the tick an import starts", async () => {
 			old.assignResourceFn("job:started", Uids.unusedSfx);
 		});
 		await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledOnce());
-		expect(f.readProjectFn).not.toHaveBeenCalled();
-		expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	} finally {
 		await act(async () => gate.resolve());
 	}
+	// A wrongly admitted save would queue behind the import's write permit and commit only now.
+	await act(async () => f.drainFn());
+	expect(f.replaceConfigFn).not.toHaveBeenCalled();
 });
 
 it("blocks import in the tick an assignment starts", async () => {

@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import { prepareProjectConfigFn } from "~studio/project-authoring/fn/prepareProjectConfigFn";
+import { readProjectIntroductionFn } from "~studio/project-authoring/fn/readProjectIntroductionFn";
 import { notifyProjectChangedFx } from "~studio/authoring-mcp/fx/notifyProjectChangedFx";
 
 /** Commits one complete MCP project-json candidate against the locked MCP publication. */
@@ -19,11 +19,18 @@ export const commitProjectConfigFx = Effect.fn("commitProjectConfigFx")(function
 	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepository.Service;
 }) {
+	const introduction = readProjectIntroductionFn(config.meta.introduction);
 	yield* repository.replaceConfigFx({
-		config: prepareProjectConfigFn({
-			candidate: config,
-			project,
-		}),
+		config:
+			introduction === config.meta.introduction
+				? config
+				: {
+						...config,
+						meta: {
+							...config.meta,
+							introduction,
+						},
+					},
 		expectedRevision: project.revision,
 		projectId: project.projectId,
 	});

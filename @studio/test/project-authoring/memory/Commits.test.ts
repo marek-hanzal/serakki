@@ -1,4 +1,4 @@
-// long-file: 388 lines; what one memory commit admits, rejects and publishes.
+// long-file: 398 lines; what one memory commit admits, rejects and publishes.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -339,6 +339,16 @@ it("admits edits and a Space rename beside unfinished references while rejecting
 			message: '["music","defaultPlaylistUid"]',
 		},
 	];
+	// Config saves pin their read revision only through this repository check.
+	const stale = repository.replaceConfigFx({
+		projectId: project.projectId,
+		expectedRevision: edited.revision,
+		config,
+	});
+	await expect(Effect.runPromise(stale)).rejects.toMatchObject({
+		reason: "revision-conflict",
+	});
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
 	for (const { writeFx, message } of writes) {
 		await expect(Effect.runPromise(writeFx)).rejects.toThrow(message);
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(

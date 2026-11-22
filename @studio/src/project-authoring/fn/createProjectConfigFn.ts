@@ -4,6 +4,7 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 import { type ProjectFormSchema } from "~studio/project-authoring/schema/ProjectFormSchema";
 import { readSpaceSaveBoardFn } from "~studio/space-authoring/fn/readSpaceSaveBoardFn";
+import { readProjectIntroductionFn } from "~studio/project-authoring/fn/readProjectIntroductionFn";
 
 /** Projects the Studio's complete form values into one canonical project config. */
 export const createProjectConfigFn = (
@@ -14,7 +15,7 @@ export const createProjectConfigFn = (
 	meta: {
 		...project.config.meta,
 		title: value.title,
-		introduction: value.introduction.trim().length > 0 ? value.introduction : undefined,
+		introduction: readProjectIntroductionFn(value.introduction),
 		defaultSpaceSize: value.defaultSpaceSize,
 	},
 	resources: {

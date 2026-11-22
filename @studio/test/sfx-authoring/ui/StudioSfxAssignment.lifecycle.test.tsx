@@ -60,7 +60,6 @@ it.each([
 				old.assignResourceFn("item:spawned", undefined);
 			});
 			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(f.readProjectFn).not.toHaveBeenCalled();
 			expect(f.replaceConfigFn).not.toHaveBeenCalled();
 			expect(readFn().draggedResourceUid).toBeUndefined();
 			expect(
@@ -161,7 +160,6 @@ it("uses the current snapshot, rejects removed/non-SFX UIDs and admits a same-ti
 		currentFn("item:spawned", undefined);
 	});
 	await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledOnce());
-	expect(f.readProjectFn).toHaveBeenCalledOnce();
 	await act(async () => f.drainFn());
 	expect(projectFn().config.sfx?.events).toEqual({
 		"job:started": Uids.sharedSfx,

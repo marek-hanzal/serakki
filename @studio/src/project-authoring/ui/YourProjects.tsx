@@ -1,9 +1,6 @@
-import { useCallback } from "react";
-import { useProjectCatalogControls } from "~studio/project-authoring/ui/useProjectCatalogControls";
 import { ArrowLeft, FileJson2, FilePlus2, FolderKanban, RefreshCw } from "lucide-react";
 import { useMatchRoute } from "@tanstack/react-router";
 import { useProjectCatalogActions } from "~studio/project-authoring/ui/useProjectCatalogActions";
-import { useProjectCatalogDialogsController } from "~studio/project-authoring/ui/useProjectCatalogDialogsController";
 import { ProjectCreateDialog } from "~studio/project-authoring/ui/ProjectCreateDialog";
 import { ProjectDeleteDialog } from "~studio/project-authoring/ui/ProjectDeleteDialog";
 import { YourProjectsList } from "~studio/project-authoring/ui/YourProjectsList";
@@ -17,12 +14,7 @@ import { LauncherHero } from "~/launcher/ui/LauncherHero";
 /** Studio's catalog retains project cards and source-owned file operations. */
 export const YourProjects = () => {
 	const actions = useProjectCatalogActions();
-	const dialogs = useProjectCatalogDialogsController({
-		error: actions.error,
-		readProjectBlockedFn: actions.readBlockedFn,
-		createProjectFn: actions.createProjectFn,
-		deleteProjectFn: actions.deleteProjectFn,
-	});
+	const dialogs = actions.dialogs;
 	const matchRouteFn = useMatchRoute();
 	const opening = matchRouteFn({
 		to: "/studio/$projectId",
@@ -30,22 +22,7 @@ export const YourProjects = () => {
 		fuzzy: true,
 		includeSearch: false,
 	});
-	const readAdmissionBlockedFn = useCallback(
-		() => actions.readBlockedFn() || dialogs.readBlockedFn(),
-		[
-			actions.readBlockedFn,
-			dialogs.readBlockedFn,
-		],
-	);
-	const controls = useProjectCatalogControls({
-		readBlockedFn: readAdmissionBlockedFn,
-		refreshProjectsFn: actions.refreshProjectsFn,
-		importJsonDirectoryFn: actions.importJsonDirectoryFn,
-		dismissInvalidProjectFn: actions.dismissInvalidProjectFn,
-		openProjectFolderFn: actions.openProjectFolderFn,
-	});
-	const readBlockedFn = controls.readBlockedFn;
-	const blocked = actions.blocked || dialogs.open || controls.blocked || Boolean(opening);
+	const blocked = actions.blocked || Boolean(opening);
 	return (
 		<LauncherPageLayout
 			page="projects"
@@ -86,7 +63,7 @@ export const YourProjects = () => {
 					</div>
 					<LinkButton
 						data-action="return to main menu"
-						onClick={controls.requestMainMenuFn}
+						onClick={actions.requestMainMenuFn}
 						disabled={blocked}
 						className={`${MenuStyle.action} mt-auto`}
 					>
@@ -111,17 +88,17 @@ export const YourProjects = () => {
 							data-action="create project"
 							disabled={blocked}
 							className="min-h-9 gap-2 px-3 py-2 text-sm shadow-none"
-							onClick={() => dialogs.openCreateFn(readBlockedFn)}
+							onClick={dialogs.openCreateFn}
 						>
 							<FilePlus2 className="size-4" />
 							Make a new game
 						</PrimaryButton>
-						{controls.importJsonDirectoryFn === undefined ? null : (
+						{actions.importJsonDirectoryFn === undefined ? null : (
 							<LinkButton
 								data-action="open project folder"
 								disabled={blocked}
 								className="inline-flex min-h-9 items-center gap-2 px-3 py-2 text-sm text-muted"
-								onClick={controls.importJsonDirectoryFn}
+								onClick={actions.importJsonDirectoryFn}
 							>
 								<FileJson2 className="size-4" />
 								Open your project
@@ -132,18 +109,13 @@ export const YourProjects = () => {
 						data-action="refresh projects"
 						disabled={blocked}
 						className="ml-auto inline-flex gap-2 px-3 py-2 text-sm text-muted"
-						onClick={controls.refreshFn}
+						onClick={actions.refreshFn}
 					>
 						<RefreshCw className="size-4" />
 						Refresh
 					</LinkButton>
 				</header>
-				{[
-					actions.error,
-					actions.projectRefreshError,
-					actions.projectCatalogError,
-					controls.error,
-				].map((error, index) =>
+				{actions.errors.map((error, index) =>
 					error === undefined ? null : (
 						<p
 							key={index}
@@ -159,14 +131,12 @@ export const YourProjects = () => {
 				>
 					<YourProjectsList
 						blocked={blocked}
-						readBlockedFn={readBlockedFn}
+						readBlockedFn={actions.readBlockedFn}
 						projects={actions.projects}
 						openingProjectId={opening ? opening.projectId : undefined}
-						onDeleteProjectFn={(candidate) =>
-							dialogs.openDeleteFn(candidate, readBlockedFn)
-						}
-						onDismissInvalidProjectFn={controls.dismissInvalidProjectFn}
-						onOpenProjectFolderFn={controls.openProjectFolderFn}
+						onDeleteProjectFn={dialogs.openDeleteFn}
+						onDismissInvalidProjectFn={actions.dismissInvalidProjectFn}
+						onOpenProjectFolderFn={actions.openProjectFolderFn}
 					/>
 				</Scrollable>
 			</section>

@@ -1,5 +1,5 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { useCallback, useContext, useLayoutEffect, useMemo } from "react";
+import { useCallback, useContext } from "react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Cause } from "effect";
 
@@ -38,18 +38,16 @@ const isDialogOpenFn = (intent: DialogIntent | null, state: ProjectCatalogComman
 export namespace useProjectCatalogDialogsController {
 	export interface Props {
 		readonly error?: unknown;
-		readonly readProjectBlockedFn: () => boolean;
+		/** The panel admission; it also retires every consent of an unmounted panel. */
+		readonly admitsFn: () => boolean;
 		readonly createProjectFn: (projectId: string, identity: object) => void;
 		readonly deleteProjectFn: (projectId: string, identity: object) => void;
 	}
 	export interface Output {
 		readonly open: boolean;
-		readonly readBlockedFn: () => boolean;
-		readonly openCreateFn: (readSelectorBlockedFn: () => boolean) => void;
-		readonly openDeleteFn: (
-			candidate: ValidProject,
-			readSelectorBlockedFn: () => boolean,
-		) => void;
+		readonly readOpenFn: () => boolean;
+		readonly openCreateFn: () => void;
+		readonly openDeleteFn: (candidate: ValidProject) => void;
 		readonly createDialog: {
 			readonly error?: unknown;
 			readonly pending: boolean;
@@ -69,7 +67,7 @@ export namespace useProjectCatalogDialogsController {
 /** Owns exact dialog consent; accepted mutations and their receipts stay in the catalog Atom. */
 export const useProjectCatalogDialogsController = ({
 	error,
-	readProjectBlockedFn,
+	admitsFn,
 	createProjectFn,
 	deleteProjectFn,
 }: useProjectCatalogDialogsController.Props): useProjectCatalogDialogsController.Output => {
@@ -77,38 +75,11 @@ export const useProjectCatalogDialogsController = ({
 	const state = useAtomValue(ProjectCatalogCommandAtom);
 	const dialog = useExclusiveAction<DialogIntent>();
 	const intent = dialog.active;
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			registry,
-			readProjectBlockedFn,
-			createProjectFn,
-			deleteProjectFn,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	const open = isDialogOpenFn(intent, state);
-	const readBlockedFn = useCallback(() => {
-		if (!owner.active || readProjectBlockedFn()) return true;
-		return isDialogOpenFn(dialog.readActiveFn(), registry.get(ProjectCatalogCommandAtom));
-	}, [
-		owner,
-		readProjectBlockedFn,
-		dialog.readActiveFn,
-		registry,
-	]);
-	const openFn = (target: DialogTarget, readSelectorBlockedFn: () => boolean) => {
-		// The selector consumes dialog blocking, so its own admission is supplied at invocation.
-		if (readBlockedFn() || readSelectorBlockedFn()) return;
+	const readOpenFn = () =>
+		isDialogOpenFn(dialog.readActiveFn(), registry.get(ProjectCatalogCommandAtom));
+	const openFn = (target: DialogTarget) => {
+		if (!admitsFn() || readOpenFn()) return;
 		const previous = dialog.readActiveFn();
 		if (previous !== null) dialog.releaseFn(previous);
 		dialog.claimFn({
@@ -117,39 +88,37 @@ export const useProjectCatalogDialogsController = ({
 			previousRequest: registry.get(ProjectCatalogCommandAtom).request,
 		});
 	};
-	const admitsFn = useCallback(
+	const admitsIntentFn = useCallback(
 		(expected: DialogIntent) =>
-			owner.active &&
-			!readProjectBlockedFn() &&
+			admitsFn() &&
 			dialog.readActiveFn() === expected &&
 			isDialogOpenFn(expected, registry.get(ProjectCatalogCommandAtom)),
 		[
-			owner,
-			readProjectBlockedFn,
+			admitsFn,
 			dialog.readActiveFn,
 			registry,
 		],
 	);
 	const onCancelFn = useCallback(() => {
-		if (intent !== null && admitsFn(intent)) dialog.releaseFn(intent);
+		if (intent !== null && admitsIntentFn(intent)) dialog.releaseFn(intent);
 	}, [
 		intent,
-		admitsFn,
+		admitsIntentFn,
 		dialog.releaseFn,
 	]);
 	const onCreateFn = useCallback(
 		(projectId: string) => {
-			if (intent?.type !== "create" || !admitsFn(intent)) return;
+			if (intent?.type !== "create" || !admitsIntentFn(intent)) return;
 			createProjectFn(projectId, intent.identity);
 		},
 		[
 			intent,
-			admitsFn,
+			admitsIntentFn,
 			createProjectFn,
 		],
 	);
 	const onConfirmFn = () => {
-		if (intent?.type !== "delete" || !admitsFn(intent)) return;
+		if (intent?.type !== "delete" || !admitsIntentFn(intent)) return;
 		deleteProjectFn(intent.candidate.project.projectId, intent.identity);
 	};
 	const ownsRequest = intent !== null && state.request?.identity === intent.identity;
@@ -160,22 +129,16 @@ export const useProjectCatalogDialogsController = ({
 	const dialogError = ownsRequest ? error : undefined;
 	return {
 		open,
-		readBlockedFn,
-		openCreateFn: (readSelectorBlockedFn) =>
-			openFn(
-				{
-					type: "create",
-				},
-				readSelectorBlockedFn,
-			),
-		openDeleteFn: (candidate, readSelectorBlockedFn) =>
-			openFn(
-				{
-					type: "delete",
-					candidate,
-				},
-				readSelectorBlockedFn,
-			),
+		readOpenFn,
+		openCreateFn: () =>
+			openFn({
+				type: "create",
+			}),
+		openDeleteFn: (candidate) =>
+			openFn({
+				type: "delete",
+				candidate,
+			}),
 		createDialog:
 			open && intent?.type === "create"
 				? {

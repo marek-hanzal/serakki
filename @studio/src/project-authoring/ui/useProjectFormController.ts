@@ -29,7 +29,7 @@ import { readProjectFormValidationLocationFn } from "~studio/project-authoring/f
 import { type ProjectFormDestination } from "~studio/project-authoring/type/ProjectFormDestination";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
-import { focusStudioFieldFx } from "~studio/studio-control/fx/focusStudioFieldFx";
+import { revealStudioInvalidFieldFx } from "~studio/studio-control/fx/revealStudioInvalidFieldFx";
 
 const createSaveProjectConfigCommandAtomFn = (projectId: string) =>
 	RendererCommandRuntime.fn((props: Omit<saveProjectConfigFx.Props, "projectId">) =>
@@ -224,7 +224,6 @@ export const useProjectFormController = ({
 		submissionAttempts,
 	});
 	const runSaveFn = useCallback(
-		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The Save attempt owns admission, submission and one-shot invalid-field reveal. The deferred focus must retain that same form, values, attempt and rendered section.
 		async (notify: boolean) => {
 			if (notify && !canActFn()) return false;
 			if (currentFormRef.current !== form || !dirty || form.state.isSubmitting) return false;
@@ -267,34 +266,15 @@ export const useProjectFormController = ({
 							space: destination.space,
 						});
 					await onInvalidDestinationFn(destination);
-					const root = rootRef.current;
-					if (root === null || root.dataset.uiProjectSection !== destination.sectionId)
-						return false;
-					const target = root.querySelector<HTMLElement>(
-						"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], button[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
+					RendererRuntime.runFork(
+						revealStudioInvalidFieldFx({
+							readRootFn: () => rootRef.current,
+							isCurrentFn: (root) =>
+								isValidationCurrentFn() &&
+								navigation.canNavigateFn() &&
+								root.dataset.uiProjectSection === destination.sectionId,
+						}),
 					);
-					if (target === null) return false;
-					const focusInvalidFieldFn = () => {
-						if (!isValidationCurrentFn() || !navigation.canNavigateFn()) return;
-						// Focus belongs to this rendered section and validation, never a successor control.
-						if (
-							rootRef.current !== root ||
-							root.dataset.uiProjectSection !== destination.sectionId ||
-							target.closest("[data-ui-invalid='true']") === null
-						)
-							return;
-						RendererRuntime.runSync(
-							focusStudioFieldFx({
-								root,
-								field: target,
-							}),
-						);
-					};
-					if (typeof requestAnimationFrame === "function") {
-						requestAnimationFrame(focusInvalidFieldFn);
-					} else {
-						setTimeout(focusInvalidFieldFn, 0);
-					}
 				}
 			}
 			if (submission.succeeded) {

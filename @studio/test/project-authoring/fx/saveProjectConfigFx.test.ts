@@ -27,52 +27,6 @@ const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	config: prepareGameConfigFn(studioTestPayload.config),
 	resources: studioTestResources,
 });
-it("rejects a stale form before validation or write and does not publish a fake revision", async () => {
-	const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>();
-	const onCommittedFn = vi.fn(async () => undefined);
-	const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
-		studioProjectRepository: {
-			...UnavailableStudioProjectRepository,
-			readProjectFx: () => Effect.succeed(createProject(1)),
-			replaceConfigFx,
-		},
-	});
-	const projectAtom = StudioProjectAtom("project");
-	const releaseFn = atomRegistry.mount(projectAtom);
-	atomRegistry.set(projectAtom, {
-		project: createProject(1),
-	});
-	try {
-		await expect(
-			rendererRuntime.runPromise(
-				saveProjectConfigFx({
-					config: {
-						...studioTestPayload.config,
-						meta: {
-							...studioTestPayload.config.meta,
-							title: "Stale edit",
-						},
-					},
-					expectedRevision: 0,
-					projectId: "project",
-					onCommittedFn,
-				}),
-			),
-		).rejects.toMatchObject({
-			reason: "revision-conflict",
-		});
-		expect(replaceConfigFx).not.toHaveBeenCalled();
-		expect(onCommittedFn).not.toHaveBeenCalled();
-		expect(atomRegistry.get(projectAtom)?.revision).toBe(1);
-		expect(atomRegistry.get(projectAtom)?.config.meta.title).toBe(
-			studioTestPayload.config.meta.title,
-		);
-	} finally {
-		releaseFn();
-		await rendererRuntime.dispose();
-		atomRegistry.dispose();
-	}
-});
 it.each([
 	false,
 	true,
@@ -103,7 +57,6 @@ it.each([
 		const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
 			studioProjectRepository: {
 				...UnavailableStudioProjectRepository,
-				readProjectFx: () => Effect.succeed(original),
 				replaceConfigFx,
 			},
 		});

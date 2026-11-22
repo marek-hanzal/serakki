@@ -4,9 +4,7 @@ import { Effect } from "effect";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { publishStudioProjectFx } from "~studio/authoring-session/fx/publishStudioProjectFx";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
-import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { prepareProjectConfigFn } from "~studio/project-authoring/fn/prepareProjectConfigFn";
 
 export namespace saveProjectConfigFx {
 	export interface Props {
@@ -18,7 +16,10 @@ export namespace saveProjectConfigFx {
 	}
 }
 
-/** Atomically replaces one complete canonical project config and publishes its revision. */
+/**
+ * Atomically replaces one complete canonical project config and publishes its revision. The
+ * repository pins `expectedRevision` and admits references under its own lock.
+ */
 export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(function* ({
 	config: candidate,
 	expectedRevision,
@@ -35,26 +36,6 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 			}),
 	});
 	const repository = yield* ProjectRepository;
-	const project = yield* repository.readProjectFx(projectId);
-	if (project === null)
-		return yield* Effect.fail(
-			new ProjectOperationError({
-				reason: "invalid-config",
-				message: `Project ${projectId} does not exist.`,
-			}),
-		);
-	if (project.revision !== expectedRevision)
-		return yield* Effect.fail(
-			new ProjectRepositoryError({
-				operation: "replace-config",
-				reason: "revision-conflict",
-				message: `Studio project ${projectId} changed from revision ${expectedRevision} to ${project.revision} before this write could commit.`,
-			}),
-		);
-	const prepared = prepareProjectConfigFn({
-		candidate: config,
-		project,
-	});
 	const admission = yield* ProjectWriteAdmission;
 	yield* Effect.yieldNow;
 	return yield* admission.admitWriteFx(
@@ -62,7 +43,7 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 		Effect.uninterruptible(
 			Effect.gen(function* () {
 				const commit = yield* repository.replaceConfigFx({
-					config: prepared,
+					config,
 					expectedRevision,
 					projectId,
 				});
@@ -75,7 +56,7 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 					: Effect.promise(() =>
 							admission.isNavigationBlockedFn() ? Promise.resolve() : onCommittedFn(),
 						).pipe(Effect.onExit(() => publicationFx));
-				return prepared;
+				return config;
 			}),
 		),
 	);
