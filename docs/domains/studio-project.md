@@ -48,7 +48,7 @@ Repository operations live in [`ProjectRepository`](../../@studio/src/project-au
 
 - Refresh drains admitted writes and source transfers, releases Board, rereads disk (source and resources), discards drafts and save errors, publishes the Project, then recreates Board, even at an unchanged revision. It never watches files, merges or undoes interrupted writes; a failed Refresh preserves drafts.
 - Navigation and replacement check admission before and after draft decisions; identity rename holds that authority through its write and terminal navigation.
-- Item, Project, Space, playlist, Group, Counter, Material, Atmosphere, cursor, visual-resource and audio metadata drafts share [useStudioDraftSession](../../@studio/src/authoring-session/ui/useStudioDraftSession.ts).
+- Item, Project, Space, playlist, Group, Counter, Material, Atmosphere, visual-resource and audio metadata drafts share [useStudioDraftSession](../../@studio/src/authoring-session/ui/useStudioDraftSession.ts).
 - Project drafts apply only changed fields to fresh config; other drafts replace their edited entry. Draft retention and conflict rules live on `useStudioDraftSession`.
 
 ## Portable project

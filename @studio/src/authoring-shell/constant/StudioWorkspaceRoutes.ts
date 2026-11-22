@@ -14,7 +14,6 @@ import {
 	ListMusic,
 	PackageCheck,
 	Download,
-	MousePointer2,
 	House,
 } from "lucide-react";
 
@@ -89,15 +88,6 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/images",
 		shortcut: "Mod+Shift+G",
 		to: "/studio/$projectId/images",
-		params: {},
-	},
-	{
-		id: "cursors",
-		icon: MousePointer2,
-		label: "Cursors",
-		matchTo: "/studio/$projectId/cursors",
-		shortcut: "Mod+Shift+C",
-		to: "/studio/$projectId/cursors",
 		params: {},
 	},
 	{

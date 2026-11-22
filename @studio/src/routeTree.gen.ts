@@ -41,7 +41,6 @@ import { Route as AppStudioProjectIdAtmospheresRouteImport } from "./@routes/_ap
 import { Route as AppStudioProjectIdBoardRouteImport } from "./@routes/_app/studio/$projectId/board"
 import { Route as AppStudioProjectIdBuildRouteImport } from "./@routes/_app/studio/$projectId/build"
 import { Route as AppStudioProjectIdCountersRouteImport } from "./@routes/_app/studio/$projectId/counters"
-import { Route as AppStudioProjectIdCursorsRouteImport } from "./@routes/_app/studio/$projectId/cursors"
 import { Route as AppStudioProjectIdExportRouteImport } from "./@routes/_app/studio/$projectId/export"
 import { Route as AppStudioProjectIdGroupsRouteImport } from "./@routes/_app/studio/$projectId/groups"
 import { Route as AppStudioProjectIdImagesRouteImport } from "./@routes/_app/studio/$projectId/images"
@@ -64,8 +63,6 @@ import { Route as AppStudioProjectIdBoardIndexRouteImport } from "./@routes/_app
 import { Route as AppStudioProjectIdCountersIndexRouteImport } from "./@routes/_app/studio/$projectId/counters/index"
 import { Route as AppStudioProjectIdCountersCounterUidRouteImport } from "./@routes/_app/studio/$projectId/counters/$counterUid"
 import { Route as AppStudioProjectIdCountersNewRouteImport } from "./@routes/_app/studio/$projectId/counters/new"
-import { Route as AppStudioProjectIdCursorsIndexRouteImport } from "./@routes/_app/studio/$projectId/cursors/index"
-import { Route as AppStudioProjectIdCursorsCursorIdRouteImport } from "./@routes/_app/studio/$projectId/cursors/$cursorId"
 import { Route as AppStudioProjectIdGroupsIndexRouteImport } from "./@routes/_app/studio/$projectId/groups/index"
 import { Route as AppStudioProjectIdGroupsGroupUidRouteImport } from "./@routes/_app/studio/$projectId/groups/$groupUid"
 import { Route as AppStudioProjectIdGroupsNewRouteImport } from "./@routes/_app/studio/$projectId/groups/new"
@@ -94,8 +91,6 @@ import { Route as AppStudioProjectIdAudioAudioTypeIndexRouteImport } from "./@ro
 import { Route as AppStudioProjectIdCountersCounterUidDeleteRouteImport } from "./@routes/_app/studio/$projectId/counters/$counterUid/delete"
 import { Route as AppStudioProjectIdCountersCounterUidDetailRouteImport } from "./@routes/_app/studio/$projectId/counters/$counterUid/detail"
 import { Route as AppStudioProjectIdCountersCounterUidFormRouteImport } from "./@routes/_app/studio/$projectId/counters/$counterUid/form"
-import { Route as AppStudioProjectIdCursorsCursorIdDeleteRouteImport } from "./@routes/_app/studio/$projectId/cursors/$cursorId/delete"
-import { Route as AppStudioProjectIdCursorsCursorIdEditRouteImport } from "./@routes/_app/studio/$projectId/cursors/$cursorId/edit"
 import { Route as AppStudioProjectIdGroupsGroupUidDeleteRouteImport } from "./@routes/_app/studio/$projectId/groups/$groupUid/delete"
 import { Route as AppStudioProjectIdGroupsGroupUidDetailRouteImport } from "./@routes/_app/studio/$projectId/groups/$groupUid/detail"
 import { Route as AppStudioProjectIdGroupsGroupUidFormRouteImport } from "./@routes/_app/studio/$projectId/groups/$groupUid/form"
@@ -291,12 +286,6 @@ const AppStudioProjectIdCountersRoute =
     path: "/counters",
     getParentRoute: () => AppStudioProjectIdRoute,
   } as any)
-const AppStudioProjectIdCursorsRoute =
-  AppStudioProjectIdCursorsRouteImport.update({
-    id: "/cursors",
-    path: "/cursors",
-    getParentRoute: () => AppStudioProjectIdRoute,
-  } as any)
 const AppStudioProjectIdExportRoute =
   AppStudioProjectIdExportRouteImport.update({
     id: "/export",
@@ -426,18 +415,6 @@ const AppStudioProjectIdCountersNewRoute =
     id: "/new",
     path: "/new",
     getParentRoute: () => AppStudioProjectIdCountersRoute,
-  } as any)
-const AppStudioProjectIdCursorsIndexRoute =
-  AppStudioProjectIdCursorsIndexRouteImport.update({
-    id: "/",
-    path: "/",
-    getParentRoute: () => AppStudioProjectIdCursorsRoute,
-  } as any)
-const AppStudioProjectIdCursorsCursorIdRoute =
-  AppStudioProjectIdCursorsCursorIdRouteImport.update({
-    id: "/$cursorId",
-    path: "/$cursorId",
-    getParentRoute: () => AppStudioProjectIdCursorsRoute,
   } as any)
 const AppStudioProjectIdGroupsIndexRoute =
   AppStudioProjectIdGroupsIndexRouteImport.update({
@@ -606,18 +583,6 @@ const AppStudioProjectIdCountersCounterUidFormRoute =
     id: "/form",
     path: "/form",
     getParentRoute: () => AppStudioProjectIdCountersCounterUidRoute,
-  } as any)
-const AppStudioProjectIdCursorsCursorIdDeleteRoute =
-  AppStudioProjectIdCursorsCursorIdDeleteRouteImport.update({
-    id: "/delete",
-    path: "/delete",
-    getParentRoute: () => AppStudioProjectIdCursorsCursorIdRoute,
-  } as any)
-const AppStudioProjectIdCursorsCursorIdEditRoute =
-  AppStudioProjectIdCursorsCursorIdEditRouteImport.update({
-    id: "/edit",
-    path: "/edit",
-    getParentRoute: () => AppStudioProjectIdCursorsCursorIdRoute,
   } as any)
 const AppStudioProjectIdGroupsGroupUidDeleteRoute =
   AppStudioProjectIdGroupsGroupUidDeleteRouteImport.update({
@@ -823,7 +788,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/board": typeof AppStudioProjectIdBoardRouteWithChildren
   "/studio/$projectId/build": typeof AppStudioProjectIdBuildRoute
   "/studio/$projectId/counters": typeof AppStudioProjectIdCountersRouteWithChildren
-  "/studio/$projectId/cursors": typeof AppStudioProjectIdCursorsRouteWithChildren
   "/studio/$projectId/export": typeof AppStudioProjectIdExportRoute
   "/studio/$projectId/groups": typeof AppStudioProjectIdGroupsRouteWithChildren
   "/studio/$projectId/images": typeof AppStudioProjectIdImagesRouteWithChildren
@@ -844,7 +808,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/audio/$audioType": typeof AppStudioProjectIdAudioAudioTypeRouteWithChildren
   "/studio/$projectId/counters/$counterUid": typeof AppStudioProjectIdCountersCounterUidRouteWithChildren
   "/studio/$projectId/counters/new": typeof AppStudioProjectIdCountersNewRoute
-  "/studio/$projectId/cursors/$cursorId": typeof AppStudioProjectIdCursorsCursorIdRouteWithChildren
   "/studio/$projectId/groups/$groupUid": typeof AppStudioProjectIdGroupsGroupUidRouteWithChildren
   "/studio/$projectId/groups/new": typeof AppStudioProjectIdGroupsNewRoute
   "/studio/$projectId/images/$resourceUid": typeof AppStudioProjectIdImagesResourceUidRouteWithChildren
@@ -863,7 +826,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/atmospheres/": typeof AppStudioProjectIdAtmospheresIndexRoute
   "/studio/$projectId/board/": typeof AppStudioProjectIdBoardIndexRoute
   "/studio/$projectId/counters/": typeof AppStudioProjectIdCountersIndexRoute
-  "/studio/$projectId/cursors/": typeof AppStudioProjectIdCursorsIndexRoute
   "/studio/$projectId/groups/": typeof AppStudioProjectIdGroupsIndexRoute
   "/studio/$projectId/images/": typeof AppStudioProjectIdImagesIndexRoute
   "/studio/$projectId/materials/": typeof AppStudioProjectIdMaterialsIndexRoute
@@ -877,8 +839,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/counters/$counterUid/delete": typeof AppStudioProjectIdCountersCounterUidDeleteRoute
   "/studio/$projectId/counters/$counterUid/detail": typeof AppStudioProjectIdCountersCounterUidDetailRoute
   "/studio/$projectId/counters/$counterUid/form": typeof AppStudioProjectIdCountersCounterUidFormRoute
-  "/studio/$projectId/cursors/$cursorId/delete": typeof AppStudioProjectIdCursorsCursorIdDeleteRoute
-  "/studio/$projectId/cursors/$cursorId/edit": typeof AppStudioProjectIdCursorsCursorIdEditRoute
   "/studio/$projectId/groups/$groupUid/delete": typeof AppStudioProjectIdGroupsGroupUidDeleteRoute
   "/studio/$projectId/groups/$groupUid/detail": typeof AppStudioProjectIdGroupsGroupUidDetailRoute
   "/studio/$projectId/groups/$groupUid/form": typeof AppStudioProjectIdGroupsGroupUidFormRoute
@@ -945,7 +905,6 @@ export interface FileRoutesByTo {
   "/studio/$projectId/atmospheres/new": typeof AppStudioProjectIdAtmospheresNewRoute
   "/studio/$projectId/counters/$counterUid": typeof AppStudioProjectIdCountersCounterUidRouteWithChildren
   "/studio/$projectId/counters/new": typeof AppStudioProjectIdCountersNewRoute
-  "/studio/$projectId/cursors/$cursorId": typeof AppStudioProjectIdCursorsCursorIdRouteWithChildren
   "/studio/$projectId/groups/$groupUid": typeof AppStudioProjectIdGroupsGroupUidRouteWithChildren
   "/studio/$projectId/groups/new": typeof AppStudioProjectIdGroupsNewRoute
   "/studio/$projectId/images/$resourceUid": typeof AppStudioProjectIdImagesResourceUidRouteWithChildren
@@ -962,7 +921,6 @@ export interface FileRoutesByTo {
   "/studio/$projectId/atmospheres": typeof AppStudioProjectIdAtmospheresIndexRoute
   "/studio/$projectId/board": typeof AppStudioProjectIdBoardIndexRoute
   "/studio/$projectId/counters": typeof AppStudioProjectIdCountersIndexRoute
-  "/studio/$projectId/cursors": typeof AppStudioProjectIdCursorsIndexRoute
   "/studio/$projectId/groups": typeof AppStudioProjectIdGroupsIndexRoute
   "/studio/$projectId/images": typeof AppStudioProjectIdImagesIndexRoute
   "/studio/$projectId/materials": typeof AppStudioProjectIdMaterialsIndexRoute
@@ -975,8 +933,6 @@ export interface FileRoutesByTo {
   "/studio/$projectId/counters/$counterUid/delete": typeof AppStudioProjectIdCountersCounterUidDeleteRoute
   "/studio/$projectId/counters/$counterUid/detail": typeof AppStudioProjectIdCountersCounterUidDetailRoute
   "/studio/$projectId/counters/$counterUid/form": typeof AppStudioProjectIdCountersCounterUidFormRoute
-  "/studio/$projectId/cursors/$cursorId/delete": typeof AppStudioProjectIdCursorsCursorIdDeleteRoute
-  "/studio/$projectId/cursors/$cursorId/edit": typeof AppStudioProjectIdCursorsCursorIdEditRoute
   "/studio/$projectId/groups/$groupUid/delete": typeof AppStudioProjectIdGroupsGroupUidDeleteRoute
   "/studio/$projectId/groups/$groupUid/detail": typeof AppStudioProjectIdGroupsGroupUidDetailRoute
   "/studio/$projectId/groups/$groupUid/form": typeof AppStudioProjectIdGroupsGroupUidFormRoute
@@ -1038,7 +994,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/board": typeof AppStudioProjectIdBoardRouteWithChildren
   "/_app/studio/$projectId/build": typeof AppStudioProjectIdBuildRoute
   "/_app/studio/$projectId/counters": typeof AppStudioProjectIdCountersRouteWithChildren
-  "/_app/studio/$projectId/cursors": typeof AppStudioProjectIdCursorsRouteWithChildren
   "/_app/studio/$projectId/export": typeof AppStudioProjectIdExportRoute
   "/_app/studio/$projectId/groups": typeof AppStudioProjectIdGroupsRouteWithChildren
   "/_app/studio/$projectId/images": typeof AppStudioProjectIdImagesRouteWithChildren
@@ -1059,7 +1014,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/audio/$audioType": typeof AppStudioProjectIdAudioAudioTypeRouteWithChildren
   "/_app/studio/$projectId/counters/$counterUid": typeof AppStudioProjectIdCountersCounterUidRouteWithChildren
   "/_app/studio/$projectId/counters/new": typeof AppStudioProjectIdCountersNewRoute
-  "/_app/studio/$projectId/cursors/$cursorId": typeof AppStudioProjectIdCursorsCursorIdRouteWithChildren
   "/_app/studio/$projectId/groups/$groupUid": typeof AppStudioProjectIdGroupsGroupUidRouteWithChildren
   "/_app/studio/$projectId/groups/new": typeof AppStudioProjectIdGroupsNewRoute
   "/_app/studio/$projectId/images/$resourceUid": typeof AppStudioProjectIdImagesResourceUidRouteWithChildren
@@ -1078,7 +1032,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/atmospheres/": typeof AppStudioProjectIdAtmospheresIndexRoute
   "/_app/studio/$projectId/board/": typeof AppStudioProjectIdBoardIndexRoute
   "/_app/studio/$projectId/counters/": typeof AppStudioProjectIdCountersIndexRoute
-  "/_app/studio/$projectId/cursors/": typeof AppStudioProjectIdCursorsIndexRoute
   "/_app/studio/$projectId/groups/": typeof AppStudioProjectIdGroupsIndexRoute
   "/_app/studio/$projectId/images/": typeof AppStudioProjectIdImagesIndexRoute
   "/_app/studio/$projectId/materials/": typeof AppStudioProjectIdMaterialsIndexRoute
@@ -1092,8 +1045,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/counters/$counterUid/delete": typeof AppStudioProjectIdCountersCounterUidDeleteRoute
   "/_app/studio/$projectId/counters/$counterUid/detail": typeof AppStudioProjectIdCountersCounterUidDetailRoute
   "/_app/studio/$projectId/counters/$counterUid/form": typeof AppStudioProjectIdCountersCounterUidFormRoute
-  "/_app/studio/$projectId/cursors/$cursorId/delete": typeof AppStudioProjectIdCursorsCursorIdDeleteRoute
-  "/_app/studio/$projectId/cursors/$cursorId/edit": typeof AppStudioProjectIdCursorsCursorIdEditRoute
   "/_app/studio/$projectId/groups/$groupUid/delete": typeof AppStudioProjectIdGroupsGroupUidDeleteRoute
   "/_app/studio/$projectId/groups/$groupUid/detail": typeof AppStudioProjectIdGroupsGroupUidDetailRoute
   "/_app/studio/$projectId/groups/$groupUid/form": typeof AppStudioProjectIdGroupsGroupUidFormRoute
@@ -1156,7 +1107,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/board"
     | "/studio/$projectId/build"
     | "/studio/$projectId/counters"
-    | "/studio/$projectId/cursors"
     | "/studio/$projectId/export"
     | "/studio/$projectId/groups"
     | "/studio/$projectId/images"
@@ -1177,7 +1127,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/audio/$audioType"
     | "/studio/$projectId/counters/$counterUid"
     | "/studio/$projectId/counters/new"
-    | "/studio/$projectId/cursors/$cursorId"
     | "/studio/$projectId/groups/$groupUid"
     | "/studio/$projectId/groups/new"
     | "/studio/$projectId/images/$resourceUid"
@@ -1196,7 +1145,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/atmospheres/"
     | "/studio/$projectId/board/"
     | "/studio/$projectId/counters/"
-    | "/studio/$projectId/cursors/"
     | "/studio/$projectId/groups/"
     | "/studio/$projectId/images/"
     | "/studio/$projectId/materials/"
@@ -1210,8 +1158,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/counters/$counterUid/delete"
     | "/studio/$projectId/counters/$counterUid/detail"
     | "/studio/$projectId/counters/$counterUid/form"
-    | "/studio/$projectId/cursors/$cursorId/delete"
-    | "/studio/$projectId/cursors/$cursorId/edit"
     | "/studio/$projectId/groups/$groupUid/delete"
     | "/studio/$projectId/groups/$groupUid/detail"
     | "/studio/$projectId/groups/$groupUid/form"
@@ -1278,7 +1224,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/atmospheres/new"
     | "/studio/$projectId/counters/$counterUid"
     | "/studio/$projectId/counters/new"
-    | "/studio/$projectId/cursors/$cursorId"
     | "/studio/$projectId/groups/$groupUid"
     | "/studio/$projectId/groups/new"
     | "/studio/$projectId/images/$resourceUid"
@@ -1295,7 +1240,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/atmospheres"
     | "/studio/$projectId/board"
     | "/studio/$projectId/counters"
-    | "/studio/$projectId/cursors"
     | "/studio/$projectId/groups"
     | "/studio/$projectId/images"
     | "/studio/$projectId/materials"
@@ -1308,8 +1252,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/counters/$counterUid/delete"
     | "/studio/$projectId/counters/$counterUid/detail"
     | "/studio/$projectId/counters/$counterUid/form"
-    | "/studio/$projectId/cursors/$cursorId/delete"
-    | "/studio/$projectId/cursors/$cursorId/edit"
     | "/studio/$projectId/groups/$groupUid/delete"
     | "/studio/$projectId/groups/$groupUid/detail"
     | "/studio/$projectId/groups/$groupUid/form"
@@ -1370,7 +1312,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/board"
     | "/_app/studio/$projectId/build"
     | "/_app/studio/$projectId/counters"
-    | "/_app/studio/$projectId/cursors"
     | "/_app/studio/$projectId/export"
     | "/_app/studio/$projectId/groups"
     | "/_app/studio/$projectId/images"
@@ -1391,7 +1332,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/audio/$audioType"
     | "/_app/studio/$projectId/counters/$counterUid"
     | "/_app/studio/$projectId/counters/new"
-    | "/_app/studio/$projectId/cursors/$cursorId"
     | "/_app/studio/$projectId/groups/$groupUid"
     | "/_app/studio/$projectId/groups/new"
     | "/_app/studio/$projectId/images/$resourceUid"
@@ -1410,7 +1350,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/atmospheres/"
     | "/_app/studio/$projectId/board/"
     | "/_app/studio/$projectId/counters/"
-    | "/_app/studio/$projectId/cursors/"
     | "/_app/studio/$projectId/groups/"
     | "/_app/studio/$projectId/images/"
     | "/_app/studio/$projectId/materials/"
@@ -1424,8 +1363,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/counters/$counterUid/delete"
     | "/_app/studio/$projectId/counters/$counterUid/detail"
     | "/_app/studio/$projectId/counters/$counterUid/form"
-    | "/_app/studio/$projectId/cursors/$cursorId/delete"
-    | "/_app/studio/$projectId/cursors/$cursorId/edit"
     | "/_app/studio/$projectId/groups/$groupUid/delete"
     | "/_app/studio/$projectId/groups/$groupUid/detail"
     | "/_app/studio/$projectId/groups/$groupUid/form"
@@ -1702,13 +1639,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppStudioProjectIdCountersRouteImport
       parentRoute: typeof AppStudioProjectIdRoute
     }
-    "/_app/studio/$projectId/cursors": {
-      id: "/_app/studio/$projectId/cursors"
-      path: "/cursors"
-      fullPath: "/studio/$projectId/cursors"
-      preLoaderRoute: typeof AppStudioProjectIdCursorsRouteImport
-      parentRoute: typeof AppStudioProjectIdRoute
-    }
     "/_app/studio/$projectId/export": {
       id: "/_app/studio/$projectId/export"
       path: "/export"
@@ -1862,20 +1792,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/counters/new"
       preLoaderRoute: typeof AppStudioProjectIdCountersNewRouteImport
       parentRoute: typeof AppStudioProjectIdCountersRoute
-    }
-    "/_app/studio/$projectId/cursors/": {
-      id: "/_app/studio/$projectId/cursors/"
-      path: "/"
-      fullPath: "/studio/$projectId/cursors/"
-      preLoaderRoute: typeof AppStudioProjectIdCursorsIndexRouteImport
-      parentRoute: typeof AppStudioProjectIdCursorsRoute
-    }
-    "/_app/studio/$projectId/cursors/$cursorId": {
-      id: "/_app/studio/$projectId/cursors/$cursorId"
-      path: "/$cursorId"
-      fullPath: "/studio/$projectId/cursors/$cursorId"
-      preLoaderRoute: typeof AppStudioProjectIdCursorsCursorIdRouteImport
-      parentRoute: typeof AppStudioProjectIdCursorsRoute
     }
     "/_app/studio/$projectId/groups/": {
       id: "/_app/studio/$projectId/groups/"
@@ -2072,20 +1988,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/counters/$counterUid/form"
       preLoaderRoute: typeof AppStudioProjectIdCountersCounterUidFormRouteImport
       parentRoute: typeof AppStudioProjectIdCountersCounterUidRoute
-    }
-    "/_app/studio/$projectId/cursors/$cursorId/delete": {
-      id: "/_app/studio/$projectId/cursors/$cursorId/delete"
-      path: "/delete"
-      fullPath: "/studio/$projectId/cursors/$cursorId/delete"
-      preLoaderRoute: typeof AppStudioProjectIdCursorsCursorIdDeleteRouteImport
-      parentRoute: typeof AppStudioProjectIdCursorsCursorIdRoute
-    }
-    "/_app/studio/$projectId/cursors/$cursorId/edit": {
-      id: "/_app/studio/$projectId/cursors/$cursorId/edit"
-      path: "/edit"
-      fullPath: "/studio/$projectId/cursors/$cursorId/edit"
-      preLoaderRoute: typeof AppStudioProjectIdCursorsCursorIdEditRouteImport
-      parentRoute: typeof AppStudioProjectIdCursorsCursorIdRoute
     }
     "/_app/studio/$projectId/groups/$groupUid/delete": {
       id: "/_app/studio/$projectId/groups/$groupUid/delete"
@@ -2482,41 +2384,6 @@ const AppStudioProjectIdCountersRouteWithChildren =
     AppStudioProjectIdCountersRouteChildren,
   )
 
-interface AppStudioProjectIdCursorsCursorIdRouteChildren {
-  AppStudioProjectIdCursorsCursorIdDeleteRoute: typeof AppStudioProjectIdCursorsCursorIdDeleteRoute
-  AppStudioProjectIdCursorsCursorIdEditRoute: typeof AppStudioProjectIdCursorsCursorIdEditRoute
-}
-
-const AppStudioProjectIdCursorsCursorIdRouteChildren: AppStudioProjectIdCursorsCursorIdRouteChildren =
-  {
-    AppStudioProjectIdCursorsCursorIdDeleteRoute:
-      AppStudioProjectIdCursorsCursorIdDeleteRoute,
-    AppStudioProjectIdCursorsCursorIdEditRoute:
-      AppStudioProjectIdCursorsCursorIdEditRoute,
-  }
-
-const AppStudioProjectIdCursorsCursorIdRouteWithChildren =
-  AppStudioProjectIdCursorsCursorIdRoute._addFileChildren(
-    AppStudioProjectIdCursorsCursorIdRouteChildren,
-  )
-
-interface AppStudioProjectIdCursorsRouteChildren {
-  AppStudioProjectIdCursorsCursorIdRoute: typeof AppStudioProjectIdCursorsCursorIdRouteWithChildren
-  AppStudioProjectIdCursorsIndexRoute: typeof AppStudioProjectIdCursorsIndexRoute
-}
-
-const AppStudioProjectIdCursorsRouteChildren: AppStudioProjectIdCursorsRouteChildren =
-  {
-    AppStudioProjectIdCursorsCursorIdRoute:
-      AppStudioProjectIdCursorsCursorIdRouteWithChildren,
-    AppStudioProjectIdCursorsIndexRoute: AppStudioProjectIdCursorsIndexRoute,
-  }
-
-const AppStudioProjectIdCursorsRouteWithChildren =
-  AppStudioProjectIdCursorsRoute._addFileChildren(
-    AppStudioProjectIdCursorsRouteChildren,
-  )
-
 interface AppStudioProjectIdGroupsGroupUidRouteChildren {
   AppStudioProjectIdGroupsGroupUidDeleteRoute: typeof AppStudioProjectIdGroupsGroupUidDeleteRoute
   AppStudioProjectIdGroupsGroupUidDetailRoute: typeof AppStudioProjectIdGroupsGroupUidDetailRoute
@@ -2892,7 +2759,6 @@ interface AppStudioProjectIdRouteChildren {
   AppStudioProjectIdBoardRoute: typeof AppStudioProjectIdBoardRouteWithChildren
   AppStudioProjectIdBuildRoute: typeof AppStudioProjectIdBuildRoute
   AppStudioProjectIdCountersRoute: typeof AppStudioProjectIdCountersRouteWithChildren
-  AppStudioProjectIdCursorsRoute: typeof AppStudioProjectIdCursorsRouteWithChildren
   AppStudioProjectIdExportRoute: typeof AppStudioProjectIdExportRoute
   AppStudioProjectIdGroupsRoute: typeof AppStudioProjectIdGroupsRouteWithChildren
   AppStudioProjectIdImagesRoute: typeof AppStudioProjectIdImagesRouteWithChildren
@@ -2912,7 +2778,6 @@ const AppStudioProjectIdRouteChildren: AppStudioProjectIdRouteChildren = {
   AppStudioProjectIdBoardRoute: AppStudioProjectIdBoardRouteWithChildren,
   AppStudioProjectIdBuildRoute: AppStudioProjectIdBuildRoute,
   AppStudioProjectIdCountersRoute: AppStudioProjectIdCountersRouteWithChildren,
-  AppStudioProjectIdCursorsRoute: AppStudioProjectIdCursorsRouteWithChildren,
   AppStudioProjectIdExportRoute: AppStudioProjectIdExportRoute,
   AppStudioProjectIdGroupsRoute: AppStudioProjectIdGroupsRouteWithChildren,
   AppStudioProjectIdImagesRoute: AppStudioProjectIdImagesRouteWithChildren,

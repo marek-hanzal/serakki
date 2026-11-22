@@ -46,10 +46,6 @@ export const StudioWorkspaceGroups = [
 				id: "images",
 				description: "Covers, icons & illustrations",
 			},
-			{
-				id: "cursors",
-				description: "Pointers & interaction feedback",
-			},
 		],
 	},
 	{
