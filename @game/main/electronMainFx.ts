@@ -287,7 +287,17 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 				windowMode,
 				windowModeControllerOwnership,
 				preferences,
-			}).pipe(Effect.tap((window) => platform.attachWindowFx(window))),
+			}).pipe(
+				Effect.tap((window) =>
+					platform.attachWindowFx(window, (message, cause) =>
+						writeApplicationSafelyFx({
+							level: "warning",
+							message,
+							body: formatCauseTextFn(cause),
+						}),
+					),
+				),
+			),
 		),
 	);
 

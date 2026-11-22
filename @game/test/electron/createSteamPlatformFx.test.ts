@@ -153,7 +153,7 @@ it("pauses on activation, settles dispatch failures, and retires window listener
 		},
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Native window event and lifecycle delivery fixture without creating Electron.
 	}) as unknown as BrowserWindow;
-	await Effect.runPromise(attachWindowFx(window));
+	await Effect.runPromise(attachWindowFx(window, () => Effect.void));
 	sdk.dispatchFn.mockImplementationOnce((onActivationFn) => onActivationFn(true));
 	await vi.waitFor(() =>
 		expect(sendFn).toHaveBeenCalledExactlyOnceWith("serakki:lifecycle:system-paused"),

@@ -10,8 +10,14 @@ import type { PlatformIdentity } from "~/platform-identity/service/PlatformIdent
 export namespace createSteamPlatformFx {
 	export interface Output {
 		readonly identity: PlatformIdentity;
-		readonly attachWindowFx: (window: BrowserWindow) => Effect.Effect<void>;
+		/** Overlay failures are non-fatal: they reach `reportFailureFx` and the window runs on. */
+		readonly attachWindowFx: (
+			window: BrowserWindow,
+			reportFailureFx: ReportFailureFx,
+		) => Effect.Effect<void>;
 	}
+
+	export type ReportFailureFx = (message: string, cause: unknown) => Effect.Effect<void>;
 }
 
 /**
@@ -125,37 +131,44 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 						),
 					),
 				);
-				// Presentation has a different cadence from SDK dispatch; neither advances game time.
-				if (process.platform === "win32")
-					yield* Effect.forkScoped(
-						Effect.forever(
-							Effect.sleep("30 millis").pipe(
-								Effect.andThen(
-									Effect.try(() => {
-										if (!native.presentFn()) return;
-										for (const window of windows)
-											if (!window.isDestroyed())
-												window.webContents.invalidate();
-									}),
+				let presenting = false;
+				// Presentation and SDK dispatch have separate cadences; neither advances game time.
+				// It starts with the first window, which brings the first failure reporter.
+				const startPresentationFx = (
+					reportFailureFx: createSteamPlatformFx.ReportFailureFx,
+				) =>
+					Effect.suspend(() => {
+						if (process.platform !== "win32" || presenting) return Effect.void;
+						presenting = true;
+						return Effect.forkIn(
+							Effect.forever(
+								Effect.sleep("30 millis").pipe(
+									Effect.andThen(
+										Effect.try(() => {
+											if (!native.presentFn()) return;
+											for (const window of windows)
+												if (!window.isDestroyed())
+													window.webContents.invalidate();
+										}),
+									),
 								),
-							),
-						).pipe(
-							Effect.catch((cause) =>
-								Effect.sync(() =>
-									console.error(
-										"Serakki stopped Steam overlay presentation.",
+							).pipe(
+								Effect.catch((cause) =>
+									reportFailureFx(
+										"Steam overlay presentation stopped",
 										cause.cause,
 									),
 								),
 							),
-						),
-					);
+							scope,
+						).pipe(Effect.asVoid);
+					});
 
 				return {
 					identity: {
 						readFx,
 					},
-					attachWindowFx: (window) =>
+					attachWindowFx: (window, reportFailureFx) =>
 						Effect.gen(function* () {
 							const pauseFn = () => {
 								if (!window.isDestroyed())
@@ -177,14 +190,13 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 								}),
 							);
 							if (overlayActive) pauseFn();
+							yield* startPresentationFx(reportFailureFx);
 							if (process.platform === "darwin" && native.attachFn !== undefined)
 								yield* attachSteamOverlaySurfaceFx(window, native.attachFn).pipe(
 									Effect.catch((cause) =>
-										Effect.sync(() =>
-											console.error(
-												"Serakki could not attach the native Steam overlay surface.",
-												cause.cause,
-											),
+										reportFailureFx(
+											"Steam overlay surface could not attach",
+											cause.cause,
 										),
 									),
 								);
