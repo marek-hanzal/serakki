@@ -19,7 +19,6 @@ import { MaterialDeleteSection } from "~studio/material-authoring/ui/MaterialDel
 import { MaterialHelp } from "~studio/material-authoring/ui/MaterialHelp";
 import { MaterialPreview } from "~studio/material-authoring/ui/MaterialPreview";
 import { MaterialSectionFacts } from "~studio/material-authoring/ui/MaterialSectionFacts";
-import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 
 /** Inspects the saved Material and opens its draft from the current section. */
 export const StudioMaterialDetail = ({
@@ -91,10 +90,7 @@ export const StudioMaterialDetail = ({
 								className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 							>
 								<Pencil className="size-4" />
-								<ShortcutLabel
-									label="Edit"
-									shortcut="e"
-								/>
+								Edit
 							</PrimaryButtonLink>
 						)
 					}

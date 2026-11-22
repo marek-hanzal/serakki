@@ -27,7 +27,6 @@ import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { Fact } from "~studio/studio-control/ui/Fact";
 import { FactList } from "~studio/studio-control/ui/FactList";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
-import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 
 /** Inspects the saved Atmosphere and opens its draft from the current section. */
 export const StudioAtmosphereDetail = ({
@@ -116,10 +115,7 @@ export const StudioAtmosphereDetail = ({
 								className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 							>
 								<Pencil className="size-4" />
-								<ShortcutLabel
-									label="Edit"
-									shortcut="e"
-								/>
+								Edit
 							</PrimaryButtonLink>
 						)
 					}
@@ -152,7 +148,8 @@ export const StudioAtmosphereDetail = ({
 								<Fact
 									label="Background period (seconds)"
 									value={
-										(lighting.backgroundPeriodMs ?? 0) / AtmosphereBackgroundMsPerSecond
+										(lighting.backgroundPeriodMs ?? 0) /
+										AtmosphereBackgroundMsPerSecond
 									}
 								/>
 								<Fact

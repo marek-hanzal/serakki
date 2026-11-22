@@ -19,7 +19,6 @@ import { PlaylistHelp } from "~studio/music-authoring/ui/PlaylistHelp";
 import { StudioPlaylistDelete } from "~studio/music-authoring/ui/StudioPlaylistDelete";
 import { Fact } from "~studio/studio-control/ui/Fact";
 import { FactList } from "~studio/studio-control/ui/FactList";
-import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 
 const sections = [
 	{
@@ -76,6 +75,27 @@ export const StudioPlaylistDetail = ({
 					resource,
 				];
 	});
+	// The library lists the playlist's songs only while no section content replaces it.
+	const emptyStatus =
+		playlist.tracks.length === 0 ? (
+			<Status
+				dataUi="StudioPlaylistEmpty"
+				icon={ListMusic}
+				size="large"
+				title="No tracks in this playlist"
+				description="An empty playlist plays silence."
+				variant="flat"
+			/>
+		) : undefined;
+	const content =
+		section === "delete" ? (
+			<StudioPlaylistDelete
+				playlistUid={playlistUid}
+				playlist={playlist}
+			/>
+		) : (
+			emptyStatus
+		);
 	const openSectionFn = (section: (typeof sections)[number]["value"]) => {
 		if (!canActFn()) return;
 		void navigate({
@@ -146,10 +166,7 @@ export const StudioPlaylistDetail = ({
 							className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 						>
 							<Pencil className="size-4" />
-							<ShortcutLabel
-								label="Edit"
-								shortcut="e"
-							/>
+							Edit
 						</PrimaryButtonLink>
 					)
 				}
@@ -163,22 +180,7 @@ export const StudioPlaylistDetail = ({
 					/>
 				}
 			>
-				{section === "delete" ? (
-					<StudioPlaylistDelete
-						playlistUid={playlistUid}
-						playlist={playlist}
-					/>
-				) : null}
-				{section === "overview" && playlist.tracks.length === 0 ? (
-					<Status
-						dataUi="StudioPlaylistEmpty"
-						icon={ListMusic}
-						size="large"
-						title="No tracks in this playlist"
-						description="An empty playlist plays silence."
-						variant="flat"
-					/>
-				) : null}
+				{content}
 			</StudioAudioResourceManager>
 		</div>
 	);
