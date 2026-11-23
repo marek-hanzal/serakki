@@ -179,13 +179,13 @@ describe("item section form session", () => {
 			'[data-ui="StudioFormDetailPanel"][data-ui-title="Outcomes"]',
 		)!;
 		expect(outcomesPanel.querySelector("fieldset")?.disabled).toBe(false);
-		expect(panel.querySelector("fieldset")?.disabled).toBe(true);
+		expect(panel.isConnected).toBe(false);
 		expect(session!.value.production?.lines[1]?.input).toHaveLength(1);
 		await act(async () => open.click());
 		await act(async () =>
-			panel
+			container
 				.querySelector<HTMLButtonElement>(
-					'[data-ui="StudioCollectionPanelOption"][data-ui-present="true"] button[data-action^="edit "]',
+					'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"] button[data-action^="edit "]',
 				)!
 				.click(),
 		);
