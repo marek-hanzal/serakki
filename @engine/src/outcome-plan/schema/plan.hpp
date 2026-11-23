@@ -1,11 +1,11 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "outcome-plan/schema/effect.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "runtime-undo/schema/mark.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <vector>
 

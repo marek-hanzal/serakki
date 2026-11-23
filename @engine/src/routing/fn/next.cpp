@@ -1,4 +1,4 @@
-// long-file: 297 lines; one step search shares Board geometry and tie order across Wander, adjacent targets and BFS.
+// long-file: 299 lines; one step search shares Board geometry and tie order across Wander, adjacent targets and BFS.
 #include "routing/fn/next.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -15,6 +15,9 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "definition/schema/def_ref.hpp"
+#include "selector/schema/kind.hpp"
+#include "selector/schema/selector.hpp"
 
 #include <array>
 #include <cstddef>
@@ -28,8 +31,7 @@ using neon::DefIdx;
 using neon::InteractionHit;
 using neon::kNoDef;
 using neon::kNoSlot;
-using neon::Selector;
-using neon::SelectorKind;
+using serakki::selector::Selector;
 using serakki::runtime::Runtime;
 using serakki::slot::Slot;
 
@@ -80,13 +82,13 @@ std::optional<Step> next(
     if (target) {
         std::uint32_t total = 0;
         switch (target->kind) {
-        case SelectorKind::any:
+        case serakki::selector::Kind::any:
             total = space.item_count;
             break;
-        case SelectorKind::item:
+        case serakki::selector::Kind::item:
             total = target->target.found() ? space.count_by_item[target->target.idx] : 0;
             break;
-        case SelectorKind::group:
+        case serakki::selector::Kind::group:
             total = target->target.found() ? space.count_by_group[target->target.idx] : 0;
             break;
         }
@@ -190,7 +192,7 @@ std::optional<Step> next(
     free_rows[origin_y] |= (std::uint64_t{1} << origin_x);
 
     bool has_target = false;
-    if (selector.kind == SelectorKind::item) {
+    if (selector.kind == serakki::selector::Kind::item) {
         const DefIdx target_def = selector.target.idx;
         for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
             if (item_slot == source_slot || items.definition_index(item_slot) != target_def || items.hold(item_slot) != 0)

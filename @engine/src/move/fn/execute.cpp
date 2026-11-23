@@ -24,6 +24,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <cstdint>
 #include <expected>

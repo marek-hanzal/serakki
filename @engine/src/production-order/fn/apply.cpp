@@ -14,6 +14,7 @@
 #include "production/schema/start_refusal.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <cstdint>
 #include <expected>

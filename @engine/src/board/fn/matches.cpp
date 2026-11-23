@@ -12,7 +12,7 @@ namespace serakki::board {
 
 using neon::Config;
 using neon::DefIdx;
-using neon::Selector;
+using serakki::selector::Selector;
 using serakki::location::Coordinate;
 using serakki::space::runtime::SpaceRuntime;
 

@@ -5,6 +5,7 @@
 #include "config/config_types.hpp"
 #include "location/schema/location.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "selector/schema/selector.hpp"
 
 #include <array>
 #include <cstdint>
@@ -37,7 +38,7 @@ bool pattern(
         const bool hit = (space != nullptr && x >= 0 && y >= 0) &&
                          serakki::board::matches(
                              *space, config, static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y),
-                             cell.expect_empty ? neon::Selector{} : cell.selector
+                             cell.expect_empty ? serakki::selector::Selector{} : cell.selector
                          );
         if (cell.expect_empty ? hit : !hit) return false;
     }

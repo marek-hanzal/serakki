@@ -22,6 +22,7 @@
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <optional>
 #include <string>

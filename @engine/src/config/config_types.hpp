@@ -1,11 +1,15 @@
-// long-file: 411 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 384 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "grid-position/schema/position.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
+#include "definition/schema/def_ref.hpp"
 #include "kernel/types.hpp"
+#include "query/schema/query.hpp"
+#include "query/schema/reach.hpp"
+#include "selector/schema/selector.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <array>
@@ -18,13 +22,6 @@
 
 namespace neon {
 
-struct DefRef {
-    serakki::uid::Uid uid = 0;
-    DefIdx idx = kNoDef;
-    [[nodiscard]] constexpr bool found() const noexcept { return idx != kNoDef; }
-    friend constexpr bool operator==(DefRef, DefRef) noexcept = default;
-};
-
 struct Slice {
     std::uint32_t begin = 0;
     std::uint32_t count = 0;
@@ -36,30 +33,6 @@ struct DeferredFault {
 
 template <typename T>
 using Compiled = std::expected<T, DeferredFault>;
-
-// --- Selectors & Queries ---
-
-enum class SelectorKind : std::uint8_t { any, item, group };
-
-struct Selector {
-    SelectorKind kind = SelectorKind::any;
-    DefRef target{};
-};
-
-enum class Reach : std::uint8_t {
-    board,           // "any"
-    self,            // "self" (0)
-    adjacent,        // "close" (1)
-    adjacent_or_two, // "near-close" (1 or 2)
-    two,             // "near" (2)
-    away,            // "far" (> 0)
-    world,           // "spaces" (all spaces)
-};
-
-struct QuerySpec {
-    Selector selector{};
-    Reach reach = Reach::board;
-};
 
 // --- Conditions ---
 
@@ -79,7 +52,7 @@ struct PatternCell {
     std::int8_t dx = 0;
     std::int8_t dy = 0;
     bool expect_empty = false;
-    Selector selector{};
+    serakki::selector::Selector selector{};
 };
 
 struct HasCounterOp {
@@ -100,7 +73,7 @@ struct ClockRangeOp {
 };
 
 struct PopRangeOp {
-    QuerySpec query{};
+    serakki::query::Query query{};
     std::optional<std::uint64_t> min_c;
     std::optional<std::uint64_t> max_c;
 };
@@ -195,7 +168,7 @@ struct SpawnTarget {
 struct OrderTargetSpec {
     bool is_self = false;
     DefRef item{};
-    Reach reach = Reach::board;
+    serakki::query::Reach reach = serakki::query::Reach::board;
 };
 
 struct CounterEff {
@@ -245,7 +218,7 @@ struct ItemEff {
 };
 
 struct MoveEff {
-    Compiled<std::optional<Selector>> target = std::optional<Selector>{};
+    Compiled<std::optional<serakki::selector::Selector>> target = std::optional<serakki::selector::Selector>{};
 };
 
 struct OrderEff {
@@ -315,7 +288,7 @@ enum class ContactOn : std::uint8_t { apply, receive };
 struct InteractionHeader {
     serakki::uid::Uid uid = 0;
     ContactOn on = ContactOn::apply;
-    Selector selector{};
+    serakki::selector::Selector selector{};
 };
 
 struct InteractionDef {

@@ -1,9 +1,7 @@
 #include "runtime/service/runtime.hpp"
-
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "atmosphere/fn/effective.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "clock/constant/day_ms.hpp"
@@ -19,6 +17,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "time/schema/milliseconds.hpp"
 #include "uid/schema/uid.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <cstdint>
 #include <optional>

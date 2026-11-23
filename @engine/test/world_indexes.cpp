@@ -1,4 +1,4 @@
-// long-file: 414 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 421 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -46,6 +46,11 @@
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "definition/schema/def_ref.hpp"
+#include "query/schema/query.hpp"
+#include "query/schema/reach.hpp"
+#include "selector/schema/kind.hpp"
+#include "selector/schema/selector.hpp"
 
 #include <algorithm>
 #include <array>
@@ -60,6 +65,8 @@ namespace wire = serakki::skb3;
 
 using namespace neon;
 using serakki::counter::Value;
+using serakki::query::Reach;
+using serakki::selector::Selector;
 
 using serakki::board::matches;
 using serakki::board::occupant;
@@ -113,8 +120,8 @@ static void check_board_indexes(const Runtime &world) {
             ++by_item[item_def];
             ++total_by_item[item_def];
             NEON_CHECK(item_def == first_item || item_def == second_item);
-            NEON_CHECK(cfg.matches_bound(item_def, SelectorKind::group, shared_group));
-            NEON_CHECK(cfg.matches_bound(item_def, SelectorKind::group, extra_group) == (item_def == second_item));
+            NEON_CHECK(cfg.matches_bound(item_def, serakki::selector::Kind::group, shared_group));
+            NEON_CHECK(cfg.matches_bound(item_def, serakki::selector::Kind::group, extra_group) == (item_def == second_item));
             ++by_group[shared_group];
             ++total_by_group[shared_group];
             if (item_def == second_item) {
@@ -132,11 +139,11 @@ static void check_board_indexes(const Runtime &world) {
     }
     NEON_CHECK(indexed_items == items.count());
     for (DefIdx def = 0; def < total_by_item.size(); ++def) {
-        const Selector sel{SelectorKind::item, {cfg.item(def).uid, def}};
+        const Selector sel{serakki::selector::Kind::item, {cfg.item(def).uid, def}};
         NEON_CHECK(serakki::population::world(world.population(), items.count(), sel) == total_by_item[def]);
     }
     for (DefIdx group = 0; group < total_by_group.size(); ++group) {
-        const Selector sel{SelectorKind::group, {cfg.group_uids()[group], group}};
+        const Selector sel{serakki::selector::Kind::group, {cfg.group_uids()[group], group}};
         NEON_CHECK(serakki::population::world(world.population(), items.count(), sel) == total_by_group[group]);
     }
 }
@@ -159,8 +166,8 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
     {
         const auto &remote_board = spaces[remote];
         const Selector any{};
-        const Selector item{SelectorKind::item, {2, other_def}};
-        const Selector group{SelectorKind::group, {82, cfg.find_group(82)}};
+        const Selector item{serakki::selector::Kind::item, {2, other_def}};
+        const Selector group{serakki::selector::Kind::group, {82, cfg.find_group(82)}};
         NEON_CHECK(occupant(remote_board, 63, 3) == other);
         NEON_CHECK(matches(remote_board, cfg, 63, 3, item));
         NEON_CHECK(matches(remote_board, cfg, 63, 3, group));
@@ -250,7 +257,7 @@ static void test_population_at_pinned_mark(const Config &cfg) {
     const Identity origin_space = runtime.spaces()[remote].id;
     const DefRef item{2, item_definition};
 
-    const QuerySpec adjacent_items{{SelectorKind::item, item}, Reach::adjacent};
+    const serakki::query::Query adjacent_items{{serakki::selector::Kind::item, item}, Reach::adjacent};
     NEON_CHECK(serakki::population::board(runtime.spaces()[remote], cfg, adjacent_items, {0, 1}, 1) == 1);
     NEON_CHECK(serakki::population::board(runtime.spaces()[remote], cfg, adjacent_items, {0, 1}, 2) == 2);
 

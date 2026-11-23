@@ -5,7 +5,7 @@
 
 #include <optional>
 
-namespace neon {
+namespace serakki::selector {
 struct Selector;
 }
 
@@ -33,7 +33,7 @@ struct Scratch;
 [[nodiscard]] std::optional<Step> next(
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot source_slot,
-    const std::optional<neon::Selector> &target,
+    const std::optional<serakki::selector::Selector> &target,
     serakki::random::State &random,
     Scratch &scratch
 );

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
+#include "query/schema/reach.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -22,8 +22,8 @@ namespace serakki::production::input {
 /*
  * Tests a Recipe input's Reach against a distance within the owner's Board.
  */
-[[nodiscard]] inline bool within_reach(neon::Reach reach, std::uint8_t distance) noexcept {
-    using neon::Reach;
+[[nodiscard]] inline bool within_reach(serakki::query::Reach reach, std::uint8_t distance) noexcept {
+    using serakki::query::Reach;
     switch (reach) {
     case Reach::board:
         return true;

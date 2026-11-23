@@ -18,6 +18,7 @@
 #include "runtime/service/runtime.hpp"
 #include "simulation/schema/scratch.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <algorithm>
 #include <cstdint>

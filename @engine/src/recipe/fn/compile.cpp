@@ -2,13 +2,17 @@
 
 #include "config/config.hpp"
 #include "config/config_builder.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
+#include "query/fn/read.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "uid/schema/uid.hpp"
 #include "recipe/schema/input.hpp"
+#include "definition/schema/def_ref.hpp"
+#include "query/schema/query.hpp"
+#include "selector/schema/kind.hpp"
+#include "selector/schema/selector.hpp"
 
 #include <optional>
 #include <string_view>
@@ -21,7 +25,6 @@ using neon::ConfigBuilder;
 using neon::DefIdx;
 using neon::Failure;
 using neon::kNoDef;
-using neon::SelectorKind;
 using neon::WireErrorCode;
 using serakki::skb3::value::Value;
 using serakki::uid::Uid;
@@ -56,8 +59,8 @@ Recipe compile(Value line, DefIdx owner_item, ConfigBuilder &builder) {
             throw Failure(WireErrorCode::invalid_message, "Unsupported production input type.");
         const auto quantity = ConfigBuilder::read_u64(input.at("quantity"));
         if (quantity == 0) throw Failure(WireErrorCode::invalid_message, "Material quantity must be positive.");
-        const auto query = builder.read_query(input.at("query"), false);
-        if (query.selector.kind != SelectorKind::any && !query.selector.target.found())
+        const auto query = serakki::query::read(input.at("query"), builder, false);
+        if (query.selector.kind != serakki::selector::Kind::any && !query.selector.target.found())
             throw Failure(WireErrorCode::invalid_message, "Material selector definition is missing.");
         recipe.materials.push_back({
             .quantity = quantity,

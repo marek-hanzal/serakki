@@ -1,7 +1,6 @@
 #include "outcome/fn/apply.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
 #include "counter/fn/apply.hpp"
 #include "counter-transfer/fn/apply.hpp"
 #include "error/failure.hpp"
@@ -21,6 +20,7 @@
 #include "space-navigation/fn/apply.hpp"
 #include "space-reset/fn/apply.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <cstdint>
 #include <expected>

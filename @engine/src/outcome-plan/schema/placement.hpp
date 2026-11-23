@@ -4,6 +4,7 @@
 #include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "outcome-plan/schema/destination.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <cstdint>
 #include <optional>

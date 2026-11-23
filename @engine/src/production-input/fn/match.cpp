@@ -2,7 +2,6 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "production-input/fn/reach.hpp"
 #include "production-input/schema/index.hpp"
@@ -16,6 +15,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "recipe/schema/input.hpp"
+#include "query/schema/reach.hpp"
 
 #include <algorithm>
 #include <array>
@@ -37,7 +37,7 @@
 namespace serakki::production::input {
 
 using neon::kNoSlot;
-using neon::Reach;
+using serakki::query::Reach;
 using serakki::runtime::Runtime;
 using serakki::slot::Slot;
 

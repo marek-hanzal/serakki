@@ -1,4 +1,4 @@
-// long-file: 380 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 383 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "condition/fn/evaluate.hpp"
 
 #include "atmosphere/fn/effective.hpp"
@@ -29,6 +29,9 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
+#include "definition/schema/def_ref.hpp"
+#include "query/schema/query.hpp"
+#include "query/schema/reach.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -60,7 +63,7 @@ using neon::kNoSlot;
 using neon::PatternOp;
 using neon::PopRangeOp;
 using neon::ProbeKind;
-using neon::Reach;
+using serakki::query::Reach;
 using neon::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;

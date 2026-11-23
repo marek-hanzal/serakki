@@ -1,11 +1,11 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "slot/schema/slot.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <optional>
 

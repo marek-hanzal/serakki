@@ -1,4 +1,4 @@
-// long-file: 285 lines; the native test entry builds the shared authored Config and runs every suite against it.
+// long-file: 286 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "skb3-tree/fn/root.hpp"
 #include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
@@ -32,6 +32,7 @@
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
 #include "skb3_value.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <array>
 #include <cstdint>

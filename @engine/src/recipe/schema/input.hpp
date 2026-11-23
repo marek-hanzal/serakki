@@ -1,7 +1,8 @@
 #pragma once
 
-#include "config/config_types.hpp"
 #include "kernel/types.hpp"
+#include "query/schema/reach.hpp"
+#include "selector/schema/kind.hpp"
 
 #include <cstdint>
 
@@ -19,10 +20,10 @@ struct Input {
     neon::DefIdx selector_idx = neon::kNoDef;
 
     /* Determines which definition set selector_idx addresses, or matches any Item. */
-    neon::SelectorKind selector_kind = neon::SelectorKind::any;
+    serakki::selector::Kind selector_kind = serakki::selector::Kind::any;
 
     /* Limits eligible material cells relative to the producer's position on its Board. */
-    neon::Reach reach = neon::Reach::board;
+    serakki::query::Reach reach = serakki::query::Reach::board;
 };
 
 }

@@ -10,6 +10,8 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
+#include "definition/schema/def_ref.hpp"
+#include "query/schema/reach.hpp"
 
 #include <algorithm>
 #include <compare>
@@ -29,8 +31,8 @@ serakki::location::Coordinate distance(const BoardLocation &origin, const BoardL
     return std::max(horizontal, vertical);
 }
 
-bool matches(neon::Reach reach, serakki::location::Coordinate distance_from_origin) noexcept {
-    using neon::Reach;
+bool matches(serakki::query::Reach reach, serakki::location::Coordinate distance_from_origin) noexcept {
+    using serakki::query::Reach;
     switch (reach) {
     case Reach::board: return true;
     case Reach::self: return distance_from_origin == 0;
@@ -59,7 +61,7 @@ void candidates(
     for (Slot slot = runtime.first_space_item(space_slot); slot != neon::kNoSlot; slot = runtime.next_space_item(slot)) {
         if (items.definition_index(slot) != target.item.idx) continue;
         const BoardLocation location = items.location(slot);
-        if (target.reach != neon::Reach::world && origin.space != location.space) continue;
+        if (target.reach != serakki::query::Reach::world && origin.space != location.space) continue;
         const auto distance_from_origin = distance(origin, location);
         if (!matches(target.reach, distance_from_origin)) continue;
         ranked.push_back({distance_from_origin, {items.id(slot), target.item.idx, location}});

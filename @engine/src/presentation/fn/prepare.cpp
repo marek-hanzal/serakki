@@ -25,6 +25,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/current.hpp"
 #include "space/schema/current.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <cstdint>
 #include <optional>

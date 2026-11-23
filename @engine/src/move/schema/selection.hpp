@@ -1,7 +1,8 @@
 #pragma once
 
-#include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "definition/schema/def_ref.hpp"
+#include "selector/schema/selector.hpp"
 
 #include <optional>
 
@@ -25,7 +26,7 @@ struct Selection {
     /*
      * Selector for a target on the same Board. Omission selects Wander.
      */
-    std::optional<neon::Selector> target;
+    std::optional<serakki::selector::Selector> target;
 };
 
 }

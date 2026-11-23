@@ -20,6 +20,7 @@
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
 #include "skb3_value.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <cstdint>
 #include <string_view>

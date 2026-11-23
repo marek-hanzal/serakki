@@ -24,6 +24,7 @@
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <array>
 #include <cstddef>

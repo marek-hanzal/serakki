@@ -1,6 +1,5 @@
 #include "counter-transfer/fn/apply.hpp"
 
-#include "config/config_types.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "item-replace/schema/replacement.hpp"
@@ -10,6 +9,7 @@
 #include "outcome/outcome_types.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <expected>
 #include <optional>

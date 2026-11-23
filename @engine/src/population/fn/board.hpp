@@ -5,7 +5,10 @@
 
 namespace neon {
 class Config;
-struct QuerySpec;
+}
+
+namespace serakki::query {
+struct Query;
 }
 
 namespace serakki::space::runtime {
@@ -28,7 +31,7 @@ namespace serakki::population {
 [[nodiscard]] serakki::runtime::index::PopulationCount board(
     const serakki::space::runtime::SpaceRuntime &space,
     const neon::Config &config,
-    const neon::QuerySpec &query,
+    const serakki::query::Query &query,
     serakki::grid::Position position,
     serakki::runtime::index::PopulationCount stop_at
 ) noexcept;

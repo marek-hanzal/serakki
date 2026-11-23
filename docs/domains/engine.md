@@ -9,6 +9,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | Owner | Responsibility |
 | --- | --- |
 | [Config](../../@engine/src/config/config.hpp) | Compiled definitions, dense references, Condition and Outcome programs, and deferred operand faults. |
+| [Selector](../../@engine/src/selector/fn/read.hpp) and [Query](../../@engine/src/query/fn/read.hpp) | Selector binds Item and Group UIDs to definition indices. Query adds a search scope. The consumer owns the admission policy for unresolved references. |
 | [SKB3 Tree](../../@engine/src/skb3-tree/schema/tree.hpp) | Stores the hierarchy of tagged values that Config compilation traverses. |
 | [SKB3 Reader](../../@engine/src/skb3-reader/fn/read.hpp) and [Writer](../../@engine/src/skb3-writer/fn/write.hpp) | Byte primitives operate on borrowed input and reusable output data. Message framing and dispatch live in `skb3-*`. Type and projection codecs live in the owning domain's `fn/` under its `skb3` namespace, as in [CounterState](../../@engine/src/counter-state/fn/read.hpp) and [Board view](../../@engine/src/board-view/fn/write.hpp). |
 | [Checkpoint reader](../../@engine/src/checkpoint/fn/read.hpp) | Decodes and validates saved state from SKB3. |

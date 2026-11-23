@@ -1,4 +1,4 @@
-// long-file: 432 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 433 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -37,6 +37,7 @@
 #include "runtime-retirement/schema/report.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <array>
 #include <cstdint>

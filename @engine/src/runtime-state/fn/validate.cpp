@@ -1,4 +1,4 @@
-/* long-file: 270 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+/* long-file: 271 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
 #include "runtime-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -27,6 +27,7 @@
 #include "space-address/schema/key.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <algorithm>
 #include <cstddef>

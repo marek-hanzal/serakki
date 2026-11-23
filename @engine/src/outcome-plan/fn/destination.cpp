@@ -10,6 +10,7 @@
 #include "outcome-plan/schema/destination.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "runtime/service/runtime.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <string>
 

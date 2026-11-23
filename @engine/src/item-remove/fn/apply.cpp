@@ -11,6 +11,7 @@
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <expected>
 

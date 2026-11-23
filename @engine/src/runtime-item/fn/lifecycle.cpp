@@ -1,5 +1,4 @@
 #include "runtime/service/runtime.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -24,6 +23,7 @@
 #include "runtime/schema/header.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <cstdint>
 #include <utility>

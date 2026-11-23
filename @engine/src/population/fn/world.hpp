@@ -3,7 +3,7 @@
 #include "runtime-index/schema/population_count.hpp"
 #include "runtime/schema/live_count.hpp"
 
-namespace neon {
+namespace serakki::selector {
 struct Selector;
 }
 
@@ -25,7 +25,7 @@ namespace serakki::population {
 [[nodiscard]] serakki::runtime::index::PopulationCount world(
     const serakki::runtime::index::Population &population,
     serakki::runtime::LiveCount item_count,
-    const neon::Selector &selector
+    const serakki::selector::Selector &selector
 ) noexcept;
 
 }

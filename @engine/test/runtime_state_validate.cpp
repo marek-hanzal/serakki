@@ -16,6 +16,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <algorithm>
 #include <string>

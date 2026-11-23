@@ -4,6 +4,9 @@
 
 namespace neon {
 class Config;
+}
+
+namespace serakki::selector {
 struct Selector;
 }
 
@@ -22,7 +25,7 @@ namespace serakki::board {
     const neon::Config &config,
     serakki::location::Coordinate x,
     serakki::location::Coordinate y,
-    const neon::Selector &selector
+    const serakki::selector::Selector &selector
 ) noexcept;
 
 }

@@ -1,10 +1,14 @@
 #include "population/fn/board.hpp"
 
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "runtime-index/schema/population_count.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "definition/schema/def_ref.hpp"
+#include "query/schema/query.hpp"
+#include "query/schema/reach.hpp"
+#include "selector/schema/kind.hpp"
+#include "selector/schema/selector.hpp"
 
 #include <algorithm>
 #include <array>
@@ -16,15 +20,14 @@
 namespace serakki::population {
 
 using neon::DefIdx;
-using neon::Reach;
-using neon::SelectorKind;
+using serakki::query::Reach;
 using neon::kNoDef;
 using serakki::runtime::index::PopulationCount;
 
 PopulationCount board(
     const serakki::space::runtime::SpaceRuntime &space,
     const neon::Config &config,
-    const neon::QuerySpec &query,
+    const serakki::query::Query &query,
     serakki::grid::Position position,
     PopulationCount stop_at
 ) noexcept {
@@ -33,11 +36,11 @@ PopulationCount board(
 
     const auto space_total = [&]() -> PopulationCount {
         switch (selector.kind) {
-        case SelectorKind::any:
+        case serakki::selector::Kind::any:
             return space.item_count;
-        case SelectorKind::item:
+        case serakki::selector::Kind::item:
             return selector.target.found() ? space.count_by_item[selector.target.idx] : 0;
-        case SelectorKind::group:
+        case serakki::selector::Kind::group:
             return selector.target.found() ? space.count_by_group[selector.target.idx] : 0;
         }
         return 0;
@@ -88,14 +91,14 @@ PopulationCount board(
         std::uint64_t occupied = space.occupied_rows[row] & column_mask;
         if (!occupied) continue;
 
-        if (selector.kind == SelectorKind::any) {
+        if (selector.kind == serakki::selector::Kind::any) {
             count += static_cast<std::uint64_t>(std::popcount(occupied));
             if (count >= stop_at) return count;
             continue;
         }
 
         const DefIdx *row_definitions = space.cell_defs.data() + static_cast<std::size_t>(row) * space.width;
-        if (selector.kind == SelectorKind::item) {
+        if (selector.kind == serakki::selector::Kind::item) {
             const DefIdx target_definition = selector.target.idx;
             while (occupied) {
                 const int column = std::countr_zero(occupied);

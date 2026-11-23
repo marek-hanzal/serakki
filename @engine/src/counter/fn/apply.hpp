@@ -1,6 +1,5 @@
 #pragma once
 
-#include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "counter/schema/value.hpp"
 #include "outcome-plan/schema/counter.hpp"
@@ -8,6 +7,7 @@
 #include "record/schema/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <optional>
 #include <utility>

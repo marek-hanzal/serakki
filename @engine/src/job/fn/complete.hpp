@@ -25,6 +25,7 @@
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <optional>
 #include <span>

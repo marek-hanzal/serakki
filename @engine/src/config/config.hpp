@@ -4,7 +4,10 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "selector/schema/kind.hpp"
+#include "selector/schema/selector.hpp"
 #include "uid/schema/uid.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -104,13 +107,13 @@ class Config {
     }
 
     /* A named selector supplies an admitted index into its definition catalog. */
-    [[nodiscard]] bool matches_bound(DefIdx item_idx, SelectorKind kind, DefIdx selector_idx) const noexcept {
+    [[nodiscard]] bool matches_bound(DefIdx item_idx, serakki::selector::Kind kind, DefIdx selector_idx) const noexcept {
         switch (kind) {
-        case SelectorKind::any:
+        case serakki::selector::Kind::any:
             return true;
-        case SelectorKind::item:
+        case serakki::selector::Kind::item:
             return selector_idx == item_idx;
-        case SelectorKind::group: {
+        case serakki::selector::Kind::group: {
             const auto &item = items_[item_idx];
             if (selector_idx < 64)
                 return (item.group_mask64 & (std::uint64_t{1} << selector_idx)) != 0;
@@ -120,8 +123,8 @@ class Config {
         return false;
     }
 
-    [[nodiscard]] bool matches(DefIdx item_idx, const Selector &sel) const noexcept {
-        if (sel.kind == SelectorKind::any) return true;
+    [[nodiscard]] bool matches(DefIdx item_idx, const serakki::selector::Selector &sel) const noexcept {
+        if (sel.kind == serakki::selector::Kind::any) return true;
         return sel.target.found() && matches_bound(item_idx, sel.kind, sel.target.idx);
     }
 

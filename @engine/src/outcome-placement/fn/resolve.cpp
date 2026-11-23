@@ -14,6 +14,7 @@
 #include "slot/schema/slot.hpp"
 #include "space-destination/fn/ensure.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <expected>
 #include <optional>

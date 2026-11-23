@@ -1,4 +1,4 @@
-// long-file: 259 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 260 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -25,6 +25,7 @@
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "definition/schema/def_ref.hpp"
 
 #include <array>
 #include <cstdint>

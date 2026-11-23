@@ -1,6 +1,8 @@
-// long-file: 581 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
+// long-file: 588 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
+#include "query/fn/read.hpp"
+#include "selector/fn/read.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
@@ -11,6 +13,11 @@
 #include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
+#include "definition/schema/def_ref.hpp"
+#include "query/schema/query.hpp"
+#include "query/schema/reach.hpp"
+#include "selector/schema/kind.hpp"
+#include "selector/schema/selector.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -164,17 +171,17 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Value cond_val) 
             operand = ClockRangeOp{*mn, *mx};
         } else if (kind == "range") {
             ins.op = CondOp::pop_range;
-            const QuerySpec q = read_query(node.at("query"), true);
-            if (q.selector.kind != SelectorKind::any && !q.selector.target.found())
+            const auto query = serakki::query::read(node.at("query"), *this, true);
+            if (query.selector.kind != serakki::selector::Kind::any && !query.selector.target.found())
                 bad_condition("Condition range selector definition is missing.");
             PopRangeOp pr{};
-            pr.query = q;
+            pr.query = query;
             if (const auto mn = node.find("min")) pr.min_c = read_u64(*mn);
             if (const auto mx = node.find("max")) pr.max_c = read_u64(*mx);
             if (!pr.min_c && !pr.max_c) bad_condition();
             if (pr.min_c && pr.max_c && *pr.max_c < *pr.min_c) bad_condition();
             operand = pr;
-            if (q.reach != Reach::world)
+            if (query.reach != serakki::query::Reach::world)
                 out.cond_probes_.push_back({.kind = ProbeKind::origin, .group_uid = grp, .rule_index = ridx});
         } else if (kind == "pattern") {
             ins.op = CondOp::pattern;
@@ -200,8 +207,8 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Value cond_val) 
                     pc.expect_empty = true;
                     pop.occ_empty_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
                 } else {
-                    pc.selector = read_selector(ex);
-                    if (pc.selector.kind == SelectorKind::any) {
+                    pc.selector = serakki::selector::read(ex, *this);
+                    if (pc.selector.kind == serakki::selector::Kind::any) {
                         pop.occ_req_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
                     } else {
                         pop.occupancy_only = false;
@@ -362,10 +369,10 @@ std::uint32_t ConfigBuilder::compile_outcome(Value plan_val, OutcomeOwner owner,
             if (owner == OutcomeOwner::interaction) {
                 res.body = InvalidEff{{"Move is not allowed in interaction branches."}};
             } else {
-                res.body = MoveEff{outcome_operand([&]() -> std::optional<Selector> {
-                    const auto tv = ev.find("target");
-                    if (!tv || tv->is_null()) return std::nullopt;
-                    const auto selector = read_selector(*tv);
+                res.body = MoveEff{outcome_operand([&]() -> std::optional<serakki::selector::Selector> {
+                    const auto target_value = ev.find("target");
+                    if (!target_value || target_value->is_null()) return std::nullopt;
+                    const auto selector = serakki::selector::read(*target_value, *this);
                     (void)checked_reference(selector.target);
                     return selector;
                 })};
@@ -382,7 +389,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Value plan_val, OutcomeOwner owner,
                 }
                 if (tt != "query") syntax_err();
                 spec.item = checked_reference(ref_item(read_uid(tv.at("itemUid"))));
-                spec.reach = read_reach(tv.at("distance"), false);
+                spec.reach = serakki::query::read_reach(tv.at("distance"), false);
                 return spec;
             });
             auto recipe = outcome_operand([&] {

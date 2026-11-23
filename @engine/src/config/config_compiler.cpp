@@ -1,4 +1,4 @@
-// long-file: 509 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 489 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -17,7 +17,11 @@
 #include "location/schema/location.hpp"
 #include "recipe/fn/compile.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "selector/fn/read.hpp"
 #include "uid/schema/uid.hpp"
+#include "definition/schema/def_ref.hpp"
+#include "selector/schema/kind.hpp"
+#include "selector/schema/selector.hpp"
 
 #include <algorithm>
 #include <array>
@@ -79,30 +83,6 @@ Uid ConfigBuilder::read_opt_uid(Value obj, std::string_view key, bool null_ok) {
     const auto f = obj.find(key);
     if (!f || (null_ok && f->is_null())) return 0;
     return read_uid(*f);
-}
-
-Reach ConfigBuilder::read_reach(Value v, bool allow_world) {
-    const auto s = v.as_string();
-    if (s == "any") return Reach::board;
-    if (s == "self") return Reach::self;
-    if (s == "close") return Reach::adjacent;
-    if (s == "near-close") return Reach::adjacent_or_two;
-    if (s == "near") return Reach::two;
-    if (s == "far") return Reach::away;
-    if (allow_world && s == "spaces") return Reach::world;
-    bad_cfg("Invalid query distance.");
-}
-
-Selector ConfigBuilder::read_selector(Value v) const {
-    const auto k = v.at("type").as_string();
-    if (k == "any") return {SelectorKind::any, {}};
-    if (k == "item") return {SelectorKind::item, ref_item(read_uid(v.at("itemUid")))};
-    if (k == "group") return {SelectorKind::group, ref_group(read_uid(v.at("groupUid")))};
-    bad_cfg("Invalid selector type.");
-}
-
-QuerySpec ConfigBuilder::read_query(Value v, bool allow_world) const {
-    return {read_selector(v.at("selector")), read_reach(v.at("distance"), allow_world)};
 }
 
 InteractionHit Config::compute_interaction_hit(DefIdx dragged, DefIdx target) const noexcept {
@@ -458,8 +438,8 @@ Config Config::compile(Value cfg) {
                     header.on = ContactOn::receive;
                 else
                     bad_cfg("Invalid interaction.on.");
-                header.selector = b.read_selector(iv.at("selector"));
-                if (header.selector.kind != SelectorKind::any && !header.selector.target.found())
+                header.selector = serakki::selector::read(iv.at("selector"), b);
+                if (header.selector.kind != serakki::selector::Kind::any && !header.selector.target.found())
                     bad_cfg("Interaction selector definition is missing.");
                 if (const auto dragged = iv.find("dragged"); dragged && !dragged->is_null())
                     interaction.dragged = b.compile_outcome(*dragged, ConfigBuilder::OutcomeOwner::interaction, ii);

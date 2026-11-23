@@ -1,9 +1,9 @@
 #pragma once
 
-#include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "counter/schema/value.hpp"
 #include "uid/schema/uid.hpp"
+#include "definition/schema/def_ref.hpp"
 
 namespace serakki::outcome::plan {
 
