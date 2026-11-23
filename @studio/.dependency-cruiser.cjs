@@ -226,7 +226,6 @@ module.exports = {
 			from: {
 				path: "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)",
 				pathNot: [
-					"^src/authoring-mcp/handler/handleMcpRequestFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpContextClearFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpContextSetFn[.]ts$",
 					"^src/studio-command/serverfn/studioCommandResultFn[.]ts$",

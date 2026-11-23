@@ -10,7 +10,6 @@ import { clientCloseFn } from "~/client/serverfn/clientCloseFn";
 import { diagnosticsBatchFn } from "~studio/diagnostics/serverfn/diagnosticsBatchFn";
 import { type StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
 import { handleBackendEventsFn } from "~/client/handler/handleBackendEventsFn";
-import { handleMcpRequestFn } from "~studio/authoring-mcp/handler/handleMcpRequestFn";
 import { handleStudioMediaFn } from "~studio/resource-delivery/handler/handleStudioMediaFn";
 import { handleResourceImportFn } from "~studio/resource-authoring/handler/handleResourceImportFn";
 import { handleResourceReplaceFn } from "~studio/resource-authoring/handler/handleResourceReplaceFn";
@@ -72,7 +71,7 @@ export const createLocalTestApiFn = (local: StudioLocalBackend) => {
 		if (url.pathname === "/api/events") return handleBackendEventsFn(request, local);
 		if (url.pathname === "/api/media/studio") return handleStudioMediaFn(request, local);
 		if (url.pathname === "/api/mcp" || url.pathname.startsWith("/.well-known/"))
-			return await handleMcpRequestFn(request, local);
+			return await local.mcpBackend.ownership.fetchFn(request);
 		if (url.pathname === "/api/studio/resources/import")
 			return handleResourceImportFn({
 				local,
