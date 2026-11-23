@@ -4,7 +4,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import { PackageGameEngineContext } from "~/game-presentation/context/PackageGameEngineContext";
 import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
@@ -53,16 +53,16 @@ export const Route = createFileRoute("/_app/game/$packageId")({
 		return (
 			<GameCriticalFailureBoundary resource={gameEngineResource}>
 				{/* The installed-package capability is published alongside shared gameplay. */}
-				<GameEngineProvider
+				<GameEngineContext
 					key={gameEngine.diagnosticSessionId}
-					game={gameEngine}
+					value={gameEngine}
 				>
 					<GamePackTranslationProvider config={gameEngine.config}>
 						<PackageGameEngineContext value={gameEngine}>
 							<Outlet />
 						</PackageGameEngineContext>
 					</GamePackTranslationProvider>
-				</GameEngineProvider>
+				</GameEngineContext>
 			</GameCriticalFailureBoundary>
 		);
 	}),

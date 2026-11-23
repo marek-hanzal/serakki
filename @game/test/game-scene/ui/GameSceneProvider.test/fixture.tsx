@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import type { GameSceneRuntimeContext } from "~/game-scene/context/GameSceneRuntimeContext";
 import { GameSceneProvider } from "~/game-scene/ui/GameSceneProvider";
 import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
@@ -86,14 +86,14 @@ export const createSurfaceFn = () => {
 			root.render(
 				<StrictMode>
 					{games.map((game) => (
-						<GameEngineProvider
+						<GameEngineContext
 							key={game.sessionId}
-							game={game}
+							value={game}
 						>
 							<GameSceneProvider>
 								<Probe game={game} />
 							</GameSceneProvider>
-						</GameEngineProvider>
+						</GameEngineContext>
 					))}
 				</StrictMode>,
 			),

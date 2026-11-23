@@ -8,13 +8,11 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import { updatePlaybackControlAtom } from "~/game-playback/atom/updatePlaybackControlAtom";
 
 export namespace usePlaybackControl {
-	export interface View {
+	export interface Output {
 		readonly blocked: boolean;
 		readonly speedUpGameplay: boolean;
 		readonly status: updatePlaybackControlAtom.State;
 		readonly setSpeedUpGameplayFn: (enabled: boolean) => void;
-	}
-	export interface Model extends View {
 		readonly requestControlFn: (runFx: Effect.Effect<void, unknown, never>) => void;
 	}
 }
@@ -23,7 +21,7 @@ const readSpeedUpFn = (status: GameWorkerProtocolSchema.Session) =>
 	status.playback.speedMultiplier > 1;
 
 /** Binds one exact Game's serialized playback controls and its temporary Speed up. */
-export const usePlaybackControl = (game: PlayableGame): usePlaybackControl.Model => {
+export const usePlaybackControl = (game: PlayableGame): usePlaybackControl.Output => {
 	// Temporary Worker playback speed of this exact Game; it is never saved.
 	const speedUpGameplay = useGameSelector(game.subscribeStatusFn, game.getStatusFn, readSpeedUpFn);
 	const commandAtom = updatePlaybackControlAtom(game);

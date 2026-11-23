@@ -1,4 +1,4 @@
-import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
@@ -30,13 +30,13 @@ export function NativeBoard(props: useNativeBoardController.Props) {
 			data-ui="NativeBoard"
 		>
 			<GameAudioContext value={silentAudio}>
-				<GameEngineProvider game={session.game}>
+				<GameEngineContext value={session.game}>
 					<Canvas>
 						<PlayableGameShell routePresentation="embedded">
 							<BoardSurface fitPadding={props.demo === "gameplay" ? undefined : 64} />
 						</PlayableGameShell>
 					</Canvas>
-				</GameEngineProvider>
+				</GameEngineContext>
 			</GameAudioContext>
 		</div>
 	);

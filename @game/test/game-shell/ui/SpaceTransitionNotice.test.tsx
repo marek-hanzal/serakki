@@ -11,7 +11,7 @@ import {
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import { SpaceTransitionNotice } from "~/game-shell/ui/SpaceTransitionNotice";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 
@@ -62,9 +62,9 @@ it("baselines applied receipts, expires each new notice once and clears navigati
 	let root = createRoot(container);
 	const renderFn = () =>
 		root.render(
-			<GameEngineProvider game={game}>
+			<GameEngineContext value={game}>
 				<SpaceTransitionNotice />
-			</GameEngineProvider>,
+			</GameEngineContext>,
 		);
 	try {
 		publishFn(receiptFn(1));

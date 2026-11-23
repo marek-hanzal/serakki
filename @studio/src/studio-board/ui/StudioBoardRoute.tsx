@@ -13,7 +13,7 @@ import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame"
 import { StudioBoardGameAtom } from "~studio/studio-board/atom/StudioBoardGameAtom";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
-import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import { GameAudio } from "~/game-audio/ui/GameAudio";
 import { StudioBoardToolbar } from "~studio/studio-board/ui/StudioBoardToolbar";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
@@ -62,7 +62,7 @@ const StudioBoardReady = ({
 	}
 	return (
 		<>
-			<GameEngineProvider game={resource.game}>
+			<GameEngineContext value={resource.game}>
 				<GamePackTranslationProvider config={resource.game.config}>
 					<GameLanguageContext value={language}>
 						<GameAudio>
@@ -72,7 +72,7 @@ const StudioBoardReady = ({
 						</GameAudio>
 					</GameLanguageContext>
 				</GamePackTranslationProvider>
-			</GameEngineProvider>
+			</GameEngineContext>
 		</>
 	);
 };

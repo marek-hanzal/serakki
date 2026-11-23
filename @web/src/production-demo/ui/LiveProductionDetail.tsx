@@ -1,5 +1,5 @@
 import { Scrollable } from "~/primitive/ui/Scrollable";
-import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
 import { ItemArtwork } from "~/primitive/ui/ItemArtwork";
@@ -70,12 +70,12 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 		);
 	else if (session !== undefined && target !== undefined)
 		content = (
-			<GameEngineProvider game={session.game}>
+			<GameEngineContext value={session.game}>
 				<ProductionLines
 					target={target}
 					canSubmitFn={canSubmitFn}
 				/>
-			</GameEngineProvider>
+			</GameEngineContext>
 		);
 	return (
 		<div
