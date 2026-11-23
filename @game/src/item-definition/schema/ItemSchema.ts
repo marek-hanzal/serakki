@@ -13,16 +13,9 @@ import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 
-/**
- * An Item's independent authored capabilities and their owned recipes.
- */
 export const ItemSchema = z
 	.object({
-		/** Immutable identity used by every canonical item reference. */
 		uid: IdSchema.describe("The immutable UID of this canonical game item."),
-		/**
-		 * Human-readable title of this item.
-		 */
 		title: TitleSchema.describe("The human-readable title of this item."),
 		groups: z
 			.array(IdSchema)
@@ -39,9 +32,6 @@ export const ItemSchema = z
 					"unique-item-group-memberships",
 				],
 			}),
-		/**
-		 * Optional human-readable explanation of this item's purpose.
-		 */
 		description: DescriptionSchema.optional().describe(
 			"The optional human-readable explanation of this item's purpose.",
 		),
@@ -68,9 +58,6 @@ export const ItemSchema = z
 			.describe(
 				"Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. Neither choice changes timers or other gameplay.",
 			),
-		/**
-		 * Visual artwork definition used to render this item.
-		 */
 		artwork: ArtworkSchema.describe("The visual artwork definition used to render this item."),
 		lighting: ItemLightingSchema.optional(),
 		counters: z

@@ -58,8 +58,7 @@ read one project.json + declared typed media
 ### Compiled pack
 
 - [`GamePackSchema`](../../@game/src/game-pack/schema/GamePackSchema.ts) owns the compiled `pack.json`; its `config` is a completed [`GameConfigSchema`](../../@game/src/game-config/schema/GameConfigSchema.ts) value, the same shape every authored serialization uses.
-- [`compileSpaceTopologyFn`](../../@game/src/space/fn/compileSpaceTopologyFn.ts) lists a Space's playable cells in row-major order. Topology holds no occupancy, target, path, predicate result or invalidation policy; pathing belongs to the C++ engine.
-- No serialized format carries topology: [`prepareGameConfigFn`](../../@game/src/game-config/fn/prepareGameConfigFn.ts) derives it once per prepared `GameConfig`, and [`serializeGameConfigFn`](../../@game/src/game-config/fn/serializeGameConfigFn.ts) drops it again.
+- Space topology is prepared-only: [`compileSpaceTopologyFn`](../../@game/src/space/fn/compileSpaceTopologyFn.ts) derives it, [`GameConfig.Space`](../../@game/src/game-config/type/GameConfig.ts) carries it and [`serializeGameConfigFn`](../../@game/src/game-config/fn/serializeGameConfigFn.ts) drops it.
 - Numeric UIDs name flat portable files directly. No filesystem path, URL, source-schema reference, source fragment or sidecar enters the pack.
 - Completed config carries no application target; Game and Mini consume the same config.
 

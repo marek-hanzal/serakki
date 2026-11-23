@@ -14,11 +14,6 @@ import { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { SfxSchema } from "~/game-config/schema/SfxSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 
-/**
- * The root schema for a game's configuration.
- *
- * New game-wide configuration fields are added here as the schema is expanded.
- */
 export const GameConfigSchema = z
 	.object({
 		groups: z
@@ -37,23 +32,14 @@ export const GameConfigSchema = z
 				"Counter UIDs must be unique in the project.",
 			)
 			.describe("Project Counter identities and names; numerical defaults belong to Items."),
-		/**
-		 * Optional JSON Schema reference used by configuration authoring tools.
-		 */
 		$schema: z
 			.string()
 			.min(1)
 			.optional()
 			.describe("The optional JSON Schema reference used by configuration authoring tools."),
-		/**
-		 * Game metadata and the authoring size used when creating a Space definition.
-		 */
 		meta: MetaSchema.describe(
 			"Game metadata and the authoring size used when creating a Space definition.",
 		),
-		/**
-		 * Named media assignments used by the game shell.
-		 */
 		resources: RolesSchema.describe(
 			"Resource roles for the optional preview icon Artwork. Resource inventories live in project.json.resources and pack.json.resources.",
 		),
@@ -84,19 +70,12 @@ export const GameConfigSchema = z
 					"unique-atmosphere-uids",
 				],
 			}),
-		/**
-		 * Optional Music playlists and default selection.
-		 */
 		music: MusicSchema.optional().describe(
 			"Optional Music playlists and default selection for this game.",
 		),
-		/**
-		 * Optional SFX event assignments. Missing assignments remain silent.
-		 */
-		sfx: SfxSchema.optional().describe("Optional SFX event assignments for this game."),
-		/**
-		 * Reusable Space definitions provide the geometry and initial contents of their Boards.
-		 */
+		sfx: SfxSchema.optional().describe(
+			"Optional SFX event assignments for this game; unassigned events stay silent.",
+		),
 		spaces: z
 			.array(SpaceSchema)
 			.refine(
@@ -115,9 +94,6 @@ export const GameConfigSchema = z
 		start: StartSchema.describe(
 			"Initial game time, the home Space shown first, and the global Spaces initialized at game start. The initial Board contents come from each Space definition’s board field.",
 		),
-		/**
-		 * Canonical game items keyed by their unique identifier.
-		 */
 		items: z
 			.record(IdKeySchema, ItemSchema)
 			.describe("Canonical game items keyed by their numeric project UID."),

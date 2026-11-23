@@ -68,7 +68,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/music.MusicSchema"
 				},
 				"sfx": {
-					"description": "Optional SFX event assignments for this game.",
+					"description": "Optional SFX event assignments for this game; unassigned events stay silent.",
 					"$ref": "urn:serakki:schema:project#/$defs/sfx.SfxSchema"
 				},
 				"spaces": {
@@ -1047,7 +1047,12 @@
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
 				"tracks": {
-					"$ref": "urn:serakki:schema:project#/$defs/music.MusicPlaylistTracksSchema"
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+					},
+					"description": "Unique Music resource IDs in authored selection order.",
+					"uniqueItems": true
 				}
 			},
 			"required": [
@@ -1056,14 +1061,6 @@
 			],
 			"additionalProperties": false,
 			"description": "A named Music playlist. An empty track list plays silence."
-		},
-		"music.MusicPlaylistTracksSchema": {
-			"type": "array",
-			"items": {
-				"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-			},
-			"description": "Unique Music resource IDs in authored selection order.",
-			"uniqueItems": true
 		},
 		"sfx.SfxSchema": {
 			"type": "object",
@@ -1947,7 +1944,22 @@
 		"SelectorSchema": {
 			"oneOf": [
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "item"
+						},
+						"itemUid": {
+							"description": "The immutable UID of the selected canonical Item.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"itemUid"
+					],
+					"additionalProperties": false
 				},
 				{
 					"type": "object",
@@ -1981,25 +1993,6 @@
 				}
 			],
 			"description": "Selects one exact Item UID, one Group UID, or Any definition. The consumer owns population, visibility, distance, order, self exclusion and eligibility. Any requires a present Item, never an empty cell. A selector never chooses an output definition."
-		},
-		"ItemSelectorSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "item"
-				},
-				"itemUid": {
-					"description": "The immutable UID of the selected canonical Item.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"itemUid"
-			],
-			"additionalProperties": false,
-			"description": "Selects one exact Item definition by immutable UID."
 		},
 		"rule.CounterSchema": {
 			"type": "object",

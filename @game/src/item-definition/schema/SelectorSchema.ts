@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { ItemSelectorSchema } from "~/item-definition/schema/ItemSelectorSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 /**
@@ -8,7 +7,12 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
  */
 export const SelectorSchema = z
 	.discriminatedUnion("type", [
-		ItemSelectorSchema,
+		z
+			.object({
+				type: z.literal("item"),
+				itemUid: IdSchema.describe("The immutable UID of the selected canonical Item."),
+			})
+			.strict(),
 		z
 			.object({
 				type: z.literal("any"),
