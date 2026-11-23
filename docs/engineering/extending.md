@@ -49,9 +49,8 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 8. Prove the Rule in the affected native or Game Condition tests.
 9. `@studio/src/condition/fn/optimizeConditionsFn.ts` — only if the Rule simplifies or merges.
 10. `@studio/src/rule/constant/RuleTypeOptions.ts` — type option (icon, short description); `@studio/src/rule/ui/readRuleAddOptionsFn.tsx` — default value; `@studio/src/rule/ui/RulePredicateFields.tsx` — fields; `@studio/src/rule/ui/readRuleSentenceFn.tsx` — summary text.
-11. Studio references, if the Rule names a definition: `@studio/src/condition/fn/readConditionItemUidsFn.ts` (Items), `@studio/src/item-authoring/fn/readCapabilityRelatedTermsFn.ts` (search terms). Deletion blockers derive from step 3.
-12. `docs/mcp/gameplay-rules.md` and `wiki/studio/rules.md`.
-13. Content C1–C3. Validate: `mise -C @engine run test`, `mise -C @studio run test -- test/condition`, module `check`s.
+11. `docs/mcp/gameplay-rules.md` and `wiki/studio/rules.md`; deletion blockers derive from step 3.
+12. Content C1–C3. Validate: `mise -C @engine run test`, `mise -C @studio run test -- test/condition`, module `check`s.
 
 ## 3. New committed event
 

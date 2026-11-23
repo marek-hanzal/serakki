@@ -28,7 +28,7 @@ const OwnerPattern = P.select("owner", P.union(P.number, P.string));
 /**
  * Deletes one Item together with the structures that reference it: Board entries, Apply/Receive
  * rules it selects, participant plans, Production Lines and Intervals that use it. Condition Rules,
- * group selectors, Move targets and every other reference are protected and reject the deletion.
+ * Move targets and every other reference are protected and reject the deletion.
  * `impact` describes each removal for confirmation.
  */
 export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
@@ -56,10 +56,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					...P.array(),
 					"target",
 					"itemUid",
-				],
-				[
-					...P.array(),
-					"groupUid",
 				],
 				() => false,
 			)
@@ -139,7 +135,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		return yield* Effect.fail(
 			new ProjectRepositoryError({
 				operation: "delete-item",
-				message: `Item ${itemUid} has references force delete does not remove: ${protectedPaths.join(", ")}. Remove those references, or retain another member of a referenced group, before deleting it.`,
+				message: `Item ${itemUid} has references force delete does not remove: ${protectedPaths.join(", ")}. Remove those references before deleting it.`,
 			}),
 		);
 

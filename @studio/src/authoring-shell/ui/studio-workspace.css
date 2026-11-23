@@ -9,8 +9,7 @@ body:has([data-ui="StudioShell"]) * {
 		&:not(
 			[data-ui="StudioSearchComboboxMenu"],
 			[data-ui="SelectMenu"],
-			[data-ui="StudioWorkspaceMenu"],
-			[data-ui="StudioItemSectionMenu"]
+			[data-ui="StudioWorkspaceMenu"]
 		) {
 		scrollbar-gutter: stable;
 	}
@@ -21,8 +20,7 @@ body:has([data-ui="StudioShell"]) * {
 		&:not(
 			[data-ui="StudioSearchComboboxMenu"],
 			[data-ui="SelectMenu"],
-			[data-ui="StudioWorkspaceMenu"],
-			[data-ui="StudioItemSectionMenu"]
+			[data-ui="StudioWorkspaceMenu"]
 		) {
 		scrollbar-gutter: stable;
 	}

@@ -1,5 +1,5 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import { DiagnosticCodeEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticRecordEntityEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
@@ -21,7 +21,6 @@ export const readDeleteBlockersFn = ({
 	config,
 	itemUid,
 }: readDeleteBlockersFn.Props): ReadonlyArray<readDeleteBlockersFn.Blocker> => {
-	const groups = new Set(config.itemById.get(itemUid)?.groups ?? []);
 	const itemById = new Map(config.itemById);
 	itemById.delete(itemUid);
 	const diagnostics = validateConfigReferencesFn({
@@ -42,14 +41,6 @@ export const readDeleteBlockersFn = ({
 					referenceId: itemUid,
 				},
 				(diagnostic) => diagnostic,
-			)
-			.with(
-				{
-					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-					reference: DiagnosticRecordEntityEnumSchema.enum.Group,
-					referenceId: P.select("group"),
-				},
-				({ group }, diagnostic) => (groups.has(group) ? diagnostic : undefined),
 			)
 			.otherwise(() => undefined);
 		if (reference === undefined) return [];

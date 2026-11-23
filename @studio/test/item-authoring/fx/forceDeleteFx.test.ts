@@ -1,4 +1,4 @@
-// long-file: 278 lines; one force-delete owner: one cleanup scenario across every removable family and two refusal families; the bulk is literal Item fixtures.
+// long-file: 330 lines; one force-delete owner: one cleanup scenario across every removable family, two refusal families and Group preservation; the bulk is literal Item fixtures.
 const U = {
 	oil: 102,
 	producer: 103,
@@ -11,6 +11,7 @@ const U = {
 	oilInteraction: 6303,
 	mixed: 6304,
 	waterNearby: 6401,
+	liquids: 6501,
 } as const;
 import {
 	StudioTestUids as S,
@@ -238,6 +239,57 @@ describe("forceDeleteFx", () => {
 			}).pipe(Effect.flip),
 		);
 		expect(failure.message).toContain('"conditions",0,"root"');
+	});
+
+	it("keeps a Group and its selectors when its last member is deleted", async () => {
+		const config = GameConfigSchema.parse({
+			...studioTestConfig,
+			groups: [
+				{
+					uid: U.liquids,
+					title: "Liquids",
+				},
+			],
+			items: {
+				...studioTestConfig.items,
+				[S.water]: {
+					...studioTestConfig.items[S.water],
+					groups: [
+						U.liquids,
+					],
+				},
+				[U.oil]: {
+					...createSimpleItem({
+						uid: U.oil,
+						title: "oil",
+					}),
+					interactions: [
+						{
+							uid: U.oilInteraction,
+							on: "apply" as const,
+							selector: {
+								type: "group",
+								groupUid: U.liquids,
+							},
+						},
+					],
+				},
+			},
+		});
+		const result = await Effect.runPromise(
+			forceDeleteFx({
+				config: prepareGameConfigFn(config),
+				itemUid: S.water,
+			}),
+		);
+		expect(result.impact).toEqual([
+			"Remove 1 entries · Space Initial",
+		]);
+		expect(result.config.groups).toEqual(config.groups);
+		expect(result.config.itemById.get(U.oil)?.interactions?.[0].selector).toEqual({
+			type: "group",
+			groupUid: U.liquids,
+		});
 	});
 
 	it("refuses to clean an Item that a Move outcome targets", async () => {
