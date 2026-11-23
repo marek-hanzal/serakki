@@ -72,7 +72,7 @@ flowchart LR
 - [Recipe compilation](../../@engine/src/recipe/fn/compile.hpp) binds each supplied gate to a Condition index on its owning Item definition. Production, Tick, and projections evaluate those indices against the live World.
 - Config admits each Item's UI and trigger. [Artwork compilation](../../@engine/src/artwork/fn/compile.hpp) binds alternatives to Condition indices on the same Item.
 - Config [compiles Apply/Receive rules](../../@engine/src/contact/fn/compile.hpp) for every Item before building the table used to resolve [contact precedence](../game/game.md#apply--receive).
-- Config resolves Item Group memberships to sorted indices and a mask for the first 64 Groups. Selectors match against those indices, and World uses them to maintain Group population counts.
+- Config [compiles Item Group memberships](../../@engine/src/item-group/fn/compile.hpp) to one mask per Item definition. Group selectors test an admitted index and population updates visit the mask's set bits.
 - Config [compiles the initial layout of every Space](../../@engine/src/space/fn/compile.hpp). World populates the layout in authored order when a Space is initialized or reset and maintains the Board index throughout the transaction.
 - Config [compiles Atmosphere definitions](../../@engine/src/atmosphere/fn/compile.hpp) before binding Conditions to phase indices.
 - Config [compiles initial Counters](../../@engine/src/counter/fn/compile.hpp) and stores them in UID order for spawn. It admits Space Atmosphere references and the default playlist before World creation.

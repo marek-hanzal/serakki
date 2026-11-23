@@ -1,4 +1,4 @@
-// long-file: 286 lines; the native test entry builds the shared authored Config and runs every suite against it.
+// long-file: 291 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "skb3-tree/fn/root.hpp"
 #include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
@@ -67,8 +67,11 @@ struct AuthoredBoardCell {
     std::uint64_t y;
 };
 
-static serakki::skb3::Writer make_test_config(std::span<const AuthoredBoardCell> unopened_board = {},
-                                  std::int64_t extra_group_uid = 82) {
+static serakki::skb3::Writer make_test_config(
+    std::span<const AuthoredBoardCell> unopened_board = {},
+    std::int64_t extra_group_uid = 82,
+    std::uint64_t group_count = 64
+) {
     serakki::skb3::Writer w;
     wire::writer::begin(w, serakki::skb3::message::Kind::value);
     wire::fixture::object(w, 6);
@@ -78,13 +81,13 @@ static serakki::skb3::Writer make_test_config(std::span<const AuthoredBoardCell>
     wire::fixture::field(w, "uid", std::uint64_t{101});
 
     wire::writer::text(w, "groups");
-    wire::fixture::array(w, 65);
+    wire::fixture::array(w, group_count);
     const auto write_group = [&](std::uint64_t uid) {
         wire::fixture::object(w, 1);
         wire::fixture::field(w, "uid", uid);
     };
-    /* The populated Groups straddle the 64-bit membership mask boundary. */
-    for (std::uint64_t index = 0; index < 63; ++index) write_group(500 + index);
+    /* The populated Groups occupy the final two indices of the catalog. */
+    for (std::uint64_t index = 0; index < group_count - 2; ++index) write_group(500 + index);
     write_group(81);
     write_group(82);
 
@@ -272,6 +275,8 @@ int main() {
     test_construct_rejects_invalid_config(wire::writer::bytes(make_test_config(missing_item)));
     test_construct_rejects_invalid_config(wire::writer::bytes(make_test_config({}, 999)));
     test_construct_rejects_invalid_config(wire::writer::bytes(make_test_config({}, 81)));
+    const auto excess_groups = make_test_config({}, 82, 65);
+    test_construct_rejects_invalid_config(wire::writer::bytes(excess_groups));
     const serakki::skb3::Writer config = make_test_config();
     const Config cfg = compile_test_config(config);
     test_world_transactions(cfg);

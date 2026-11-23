@@ -150,6 +150,7 @@ read one project.json + declared typed media
 
 ## Item groups
 
+- The [Group catalog schema](../../@game/src/game-config/schema/GameConfigSchema.ts) bounds the catalog accepted by Studio and native Construct.
 - [`GroupSchema`](../../@game/src/group/schema/GroupSchema.ts): the title is not identity. Item `groups` is the only membership truth; Groups have no member list, nesting, aliases or runtime membership. Empty Groups are valid.
 - A Group selector always references the catalogue; an empty Group matches nothing. Any matches every present Item, never an empty Pattern cell. Each matching identity counts once; independent Group Rules may have different witnesses.
 - The consuming query, Material or interaction owns reach, population, visibility, order and eligibility. Concrete outputs always use an exact Item UID.

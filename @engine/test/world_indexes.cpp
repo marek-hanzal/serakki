@@ -88,7 +88,7 @@ static void check_board_indexes(const Runtime &world) {
     const DefIdx second_item = cfg.find_item(2);
     const DefIdx shared_group = cfg.find_group(81);
     const DefIdx extra_group = cfg.find_group(82);
-    NEON_CHECK(first_item != kNoDef && second_item != kNoDef && shared_group == 63 && extra_group == 64);
+    NEON_CHECK(first_item != kNoDef && second_item != kNoDef && shared_group == 62 && extra_group == 63);
     std::vector<std::uint32_t> total_by_item(cfg.items().size());
     std::vector<std::uint32_t> total_by_group(cfg.group_uids().size());
     std::size_t indexed_items = 0;

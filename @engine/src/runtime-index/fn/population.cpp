@@ -2,12 +2,14 @@
 
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "item-group/schema/membership.hpp"
 #include "kernel/types.hpp"
 #include "runtime-index/schema/population.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 
+#include <bit>
 #include <vector>
 
 namespace serakki::runtime {
@@ -18,23 +20,23 @@ using serakki::slot::Slot;
 
 void Runtime::inc_pop_counts(Slot space_slot, DefIdx def_idx) noexcept {
     ++population_.by_item[def_idx];
-    const auto &groups = config_.item(def_idx).sorted_group_idxs;
-    for (DefIdx g : groups) ++population_.by_group[g];
-    if (space_slot != kNoSlot) {
-        auto &sp = spaces_.rows[space_slot];
-        ++sp.count_by_item[def_idx];
-        for (DefIdx g : groups) ++sp.count_by_group[g];
+    auto *board = space_slot == kNoSlot ? nullptr : &spaces_.rows[space_slot];
+    if (board) ++board->count_by_item[def_idx];
+    for (auto mask = config_.item(def_idx).groups.mask; mask != 0; mask &= mask - 1) {
+        const auto group_index = static_cast<DefIdx>(std::countr_zero(mask));
+        ++population_.by_group[group_index];
+        if (board) ++board->count_by_group[group_index];
     }
 }
 
 void Runtime::dec_pop_counts(Slot space_slot, DefIdx def_idx) noexcept {
     --population_.by_item[def_idx];
-    const auto &groups = config_.item(def_idx).sorted_group_idxs;
-    for (DefIdx g : groups) --population_.by_group[g];
-    if (space_slot != kNoSlot) {
-        auto &sp = spaces_.rows[space_slot];
-        --sp.count_by_item[def_idx];
-        for (DefIdx g : groups) --sp.count_by_group[g];
+    auto *board = space_slot == kNoSlot ? nullptr : &spaces_.rows[space_slot];
+    if (board) --board->count_by_item[def_idx];
+    for (auto mask = config_.item(def_idx).groups.mask; mask != 0; mask &= mask - 1) {
+        const auto group_index = static_cast<DefIdx>(std::countr_zero(mask));
+        --population_.by_group[group_index];
+        if (board) --board->count_by_group[group_index];
     }
 }
 

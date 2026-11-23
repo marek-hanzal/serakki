@@ -18,6 +18,7 @@ export const GameConfigSchema = z
 	.object({
 		groups: z
 			.array(GroupSchema)
+			.max(64)
 			.refine(
 				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
 				"Group UIDs must be unique in the project.",

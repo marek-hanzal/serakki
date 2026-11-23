@@ -17,6 +17,7 @@
 			"type": "object",
 			"properties": {
 				"groups": {
+					"maxItems": 64,
 					"type": "array",
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/GroupSchema"

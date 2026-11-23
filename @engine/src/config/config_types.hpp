@@ -9,6 +9,7 @@
 #include "contact/schema/rule.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "interval/schema/definitions.hpp"
+#include "item-group/schema/membership.hpp"
 #include "kernel/types.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
@@ -287,8 +288,7 @@ struct ItemDef {
     ItemUi ui = ItemUi::detail;
     ItemTrigger trigger = ItemTrigger::open;
     serakki::artwork::Definition artwork{};
-    std::vector<DefIdx> sorted_group_idxs;
-    std::uint64_t group_mask64 = 0;
+    serakki::item::group::Membership groups{};
     std::vector<serakki::counter::Initial> initial_counters;
     std::vector<DefIdx> conditions;
     std::vector<DefIdx> recipes;

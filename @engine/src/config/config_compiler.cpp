@@ -1,4 +1,4 @@
-// long-file: 341 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 334 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -17,6 +17,8 @@
 #include "counter/schema/initial.hpp"
 #include "interval/fn/compile.hpp"
 #include "interval/schema/definitions.hpp"
+#include "item-group/fn/compile.hpp"
+#include "item-group/schema/membership.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "recipe/fn/compile.hpp"
@@ -134,16 +136,17 @@ Config Config::compile(Value cfg) {
         }
     }
 
-    if (const auto gs = cfg.find("groups")) {
-        if (!gs->is_array()) bad_cfg("groups must be array.");
-        out.group_uids_.reserve(gs->size());
-        out.group_by_uid_.reserve(gs->size());
-        for (const auto entry : *gs) {
+    if (const auto groups = cfg.find("groups")) {
+        if (!groups->is_array()) bad_cfg("groups must be array.");
+        if (groups->size() > serakki::item::group::Membership::kLimit) bad_cfg("Too many Group definitions.");
+        out.group_uids_.reserve(groups->size());
+        out.group_by_uid_.reserve(groups->size());
+        for (const auto entry : *groups) {
             const Uid uid = b.read_uid(entry.at("uid"));
             b.own_uid(uid);
-            const auto idx = static_cast<DefIdx>(out.group_uids_.size());
+            const auto index = static_cast<DefIdx>(out.group_uids_.size());
             out.group_uids_.push_back(uid);
-            out.group_by_uid_.insert_or_assign(uid, idx);
+            out.group_by_uid_.insert_or_assign(uid, index);
         }
     }
 
@@ -284,17 +287,7 @@ Config Config::compile(Value cfg) {
         item.artwork = serakki::artwork::compile(v.at("artwork"), ii, out);
 
         if (const auto groups = v.find("groups")) {
-            if (!groups->is_array()) bad_cfg("item.groups must be array.");
-            item.sorted_group_idxs.reserve(groups->size());
-            for (const auto group : *groups) {
-                const DefIdx group_idx = out.find_group(b.read_uid(group));
-                if (group_idx == kNoDef) bad_cfg("Item references a missing Group.");
-                item.sorted_group_idxs.push_back(group_idx);
-                if (group_idx < 64) item.group_mask64 |= std::uint64_t{1} << group_idx;
-            }
-            std::ranges::sort(item.sorted_group_idxs);
-            if (std::ranges::adjacent_find(item.sorted_group_idxs) != item.sorted_group_idxs.end())
-                bad_cfg("Item Group memberships must be unique.");
+            item.groups = serakki::item::group::compile(*groups, out);
         }
 
         if (const auto counters = v.find("counters")) {

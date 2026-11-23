@@ -2,6 +2,8 @@
 
 #include "atmosphere/schema/definition.hpp"
 #include "config/config_types.hpp"
+#include "item-group/fn/contains.hpp"
+#include "item-group/schema/membership.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -11,7 +13,6 @@
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 
-#include <algorithm>
 #include <cstdint>
 #include <span>
 #include <vector>
@@ -115,12 +116,8 @@ class Config {
             return true;
         case serakki::selector::Kind::item:
             return selector_idx == item_idx;
-        case serakki::selector::Kind::group: {
-            const auto &item = items_[item_idx];
-            if (selector_idx < 64)
-                return (item.group_mask64 & (std::uint64_t{1} << selector_idx)) != 0;
-            return std::ranges::binary_search(item.sorted_group_idxs, selector_idx);
-        }
+        case serakki::selector::Kind::group:
+            return serakki::item::group::contains(items_[item_idx].groups, selector_idx);
         }
         return false;
     }
