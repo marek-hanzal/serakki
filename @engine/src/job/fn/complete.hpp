@@ -26,7 +26,7 @@
 #include "record/schema/mark.hpp"
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -71,7 +71,7 @@ inline void complete(
 ) {
     const auto &items = runtime.items();
     const auto job_slot = handle.slot;
-    const auto &job = runtime.jobs()[job_slot];
+    const auto &job = runtime.jobs().rows[job_slot];
     if (!job.alive || job.id != handle.id) return;
     const auto owner_slot = job.owner_slot;
     if (items.hold(owner_slot) != 0) return;

@@ -10,11 +10,12 @@
 #include "atmosphere-state/fn/write.hpp"
 #include "item-state/fn/write.hpp"
 #include "job-state/fn/write.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "runtime-space/schema/spaces.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "space/schema/definition.hpp"
@@ -58,8 +59,8 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runti
     }
 
     const auto &jobs = runtime.jobs();
-    wire::writer::varint(writer, jobs.count());
-    for (Slot job_slot = jobs.first(); job_slot != neon::kNoSlot; job_slot = jobs.next(job_slot)) {
+    wire::writer::varint(writer, jobs.live_count);
+    for (Slot job_slot = jobs.head; job_slot != neon::kNoSlot; job_slot = jobs.rows[job_slot].next) {
         serakki::job::state::skb3::write(writer, runtime, job_slot);
     }
 

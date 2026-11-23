@@ -11,7 +11,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "counter-state/fn/write.hpp"
 #include "job/fn/status.hpp"
@@ -133,7 +133,7 @@ void write(
     }
     wire::writer::boolean(writer, active_job.has_value());
     if (active_job) {
-        const auto &jb = world.jobs()[*active_job];
+        const auto &jb = world.jobs().rows[*active_job];
         wire::writer::varint(writer, jb.id);
         wire::writer::varint(writer, world.job_remaining_ms(*active_job));
         wire::writer::varint(writer, jb.duration_ms);

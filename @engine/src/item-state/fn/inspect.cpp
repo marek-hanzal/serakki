@@ -7,7 +7,7 @@
 #include "slot/schema/slot.hpp"
 #include "config/schema/config.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "item-state/fn/write.hpp"
 #include "job-state/fn/write.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -57,8 +57,8 @@ void inspect(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &wor
     }
     const auto &jobs = world.jobs();
     std::vector<Slot> matched_jobs;
-    for (Slot jb = jobs.first(); jb != kNoSlot; jb = jobs.next(jb)) {
-        if (roots.contains(items.id(jobs[jb].owner_slot))) matched_jobs.push_back(jb);
+    for (Slot jb = jobs.head; jb != kNoSlot; jb = jobs.rows[jb].next) {
+        if (roots.contains(items.id(jobs.rows[jb].owner_slot))) matched_jobs.push_back(jb);
     }
     wire::writer::varint(writer, matched_jobs.size());
     for (Slot job_slot : matched_jobs) serakki::job::state::skb3::write(writer, world, job_slot);

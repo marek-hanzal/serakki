@@ -19,7 +19,7 @@
 #include "production-input/schema/availability.hpp"
 #include "production/fn/gate.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
@@ -58,7 +58,7 @@ Line build_line(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &recipe = runtime.config().recipes.entries[recipe_index];
-    const bool paid = active_job && runtime.jobs()[*active_job].recipe_idx == recipe_index;
+    const bool paid = active_job && runtime.jobs().rows[*active_job].recipe_idx == recipe_index;
     serakki::condition::Result visible{true, 0, {}, false};
     serakki::condition::Result available{false, 0, {}, false};
     serakki::condition::Result run_while{false, 0, {}, false};
@@ -85,7 +85,7 @@ Line build_line(
 
     std::optional<Work> work;
     if (visible.active && paid) {
-        const auto &job = runtime.jobs()[*active_job];
+        const auto &job = runtime.jobs().rows[*active_job];
         work = Work{job.id, runtime.job_remaining_ms(*active_job), job.duration_ms};
     }
 

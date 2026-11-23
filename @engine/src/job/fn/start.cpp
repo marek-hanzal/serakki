@@ -15,7 +15,7 @@
 #include "production/fn/start.hpp"
 #include "production/schema/start_refusal.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
@@ -49,7 +49,7 @@ state::JobState start(
     );
     if (!started) throw serakki::production::failure(started.error());
 
-    const auto &job = runtime.jobs()[*started];
+    const auto &job = runtime.jobs().rows[*started];
     return {
         .id = job.id,
         .owner = runtime.items().id(owner_slot),

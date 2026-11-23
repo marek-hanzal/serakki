@@ -16,7 +16,7 @@
 #include "runtime-interval/schema/schedule.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-item/schema/order_key.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-retirement/schema/report.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/item_snapshot.hpp"
@@ -221,7 +221,7 @@ class Runtime {
     );
 
     /* Jobs */
-    [[nodiscard]] const job::Jobs &jobs() const noexcept;
+    [[nodiscard]] const serakki::job::Jobs &jobs() const noexcept;
     [[nodiscard]] serakki::time::Milliseconds job_remaining_ms(serakki::slot::Slot job_slot) const noexcept;
 
     serakki::slot::Slot import_job(
@@ -322,7 +322,7 @@ class Runtime {
     space::Spaces spaces_;
     item::Items items_;
     index::Population population_;
-    job::Jobs jobs_;
+    serakki::job::Jobs jobs_;
     interval::Schedule intervals_;
     serakki::slot::SlotVector scratch_wheel_;
     undo::Journal journal_;

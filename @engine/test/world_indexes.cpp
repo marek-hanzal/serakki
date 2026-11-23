@@ -1,4 +1,4 @@
-// long-file: 442 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 443 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "space/fn/find.hpp"
 #include "item/fn/find.hpp"
@@ -50,7 +50,8 @@
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/fn/find.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "uid/schema/uid.hpp"
 #include "skb3-writer/fn/buffer.hpp"
@@ -358,7 +359,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const auto due_step = runtime_ms / kStepMs;
     NEON_CHECK(due_step > serakki::timing::wheel::kRingSize && runtime_ms % kStepMs == 0);
     const Slot job = world.create_job(owner, recipe);
-    const auto job_id = world.jobs()[job].id;
+    const auto job_id = world.jobs().rows[job].id;
     const DefIdx counter = serakki::counter::find(cfg.counters, 101);
     const auto start_time = world.time();
     const auto start_timer = world.item_timer_remaining(owner, 0);
@@ -378,10 +379,10 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         serakki::simulation::advance(
             world, records, random, due_step - 4, simulation_scratch, outcome_scratch, input_scratch
         );
-        NEON_CHECK(world.jobs().find(job_id) == job && world.job_remaining_ms(job) == kStepMs);
+        NEON_CHECK(serakki::job::find(world.jobs(), job_id) == job && world.job_remaining_ms(job) == kStepMs);
         NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == Value{20});
         serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
-        NEON_CHECK(world.jobs().find(job_id) == kNoSlot && world.items().job_slot(owner) == kNoSlot);
+        NEON_CHECK(serakki::job::find(world.jobs(), job_id) == kNoSlot && world.items().job_slot(owner) == kNoSlot);
         NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == Value{17});
     };
 
@@ -390,31 +391,31 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         finish_job();
     }
     NEON_CHECK(world.time() == start_time && serakki::counter::value(world.items(), owner, counter) == Value{5});
-    NEON_CHECK(world.jobs().find(job_id) == job && world.items().job_slot(owner) == job);
-    NEON_CHECK(world.jobs()[job].recipe_idx == recipe);
+    NEON_CHECK(serakki::job::find(world.jobs(), job_id) == job && world.items().job_slot(owner) == job);
+    NEON_CHECK(world.jobs().rows[job].recipe_idx == recipe);
     NEON_CHECK(world.job_remaining_ms(job) == runtime_ms && world.item_timer_remaining(owner, 0) == start_timer);
 
     Savepoint retry(world);
     finish_job();
     retry.commit();
     const Slot retiring_job = world.create_job(owner, recipe);
-    const Identity retiring_job_id = world.jobs()[retiring_job].id;
+    const Identity retiring_job_id = world.jobs().rows[retiring_job].id;
     (void)world.retire_item_tree(owner, cfg.start.current_space.uid);
-    NEON_CHECK(world.jobs().find(retiring_job_id) == kNoSlot);
+    NEON_CHECK(serakki::job::find(world.jobs(), retiring_job_id) == kNoSlot);
     const Slot replacement = world.spawn_item(owner_def, home, 0, 0);
     const Identity replacement_id = world.items().id(replacement);
     NEON_CHECK(replacement == owner && replacement_id != owner_id && world.items().job_slot(replacement) == kNoSlot);
     Savepoint reuse(world);
     const auto before_job = world.undo_mark();
     const Slot new_job = world.create_job(replacement, recipe);
-    const Identity new_job_id = world.jobs()[new_job].id;
-    NEON_CHECK(new_job == job && new_job_id != job_id && world.jobs().find(job_id) == kNoSlot);
+    const Identity new_job_id = world.jobs().rows[new_job].id;
+    NEON_CHECK(new_job == job && new_job_id != job_id && serakki::job::find(world.jobs(), job_id) == kNoSlot);
     {
         RewindGuard pin(world, before_job);
-        NEON_CHECK(world.jobs().first() == kNoSlot && world.jobs().find(new_job_id) == kNoSlot);
+        NEON_CHECK(world.jobs().head == kNoSlot && serakki::job::find(world.jobs(), new_job_id) == kNoSlot);
         NEON_CHECK(world.items().job_slot(replacement) == kNoSlot && world.deferred_free_total() == 0);
     }
-    NEON_CHECK(world.jobs().first() == new_job && world.jobs().find(new_job_id) == new_job);
+    NEON_CHECK(world.jobs().head == new_job && serakki::job::find(world.jobs(), new_job_id) == new_job);
     NEON_CHECK(world.items().job_slot(replacement) == new_job);
     NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
 
@@ -430,7 +431,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const auto *completion = std::get_if<JobRecord>(&records.entries[0]);
     NEON_CHECK(completion && completion->kind == JobRecord::Kind::completed && completion->job == new_job_id);
     NEON_CHECK(completion->owner == replacement_id);
-    NEON_CHECK(world.jobs().find(new_job_id) == kNoSlot && world.items().job_slot(replacement) == kNoSlot);
+    NEON_CHECK(serakki::job::find(world.jobs(), new_job_id) == kNoSlot && world.items().job_slot(replacement) == kNoSlot);
     reuse.commit();
 }
 

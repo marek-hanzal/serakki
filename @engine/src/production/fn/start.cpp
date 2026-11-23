@@ -19,7 +19,8 @@
 #include "record/fn/reserve.hpp"
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/fn/find.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -78,7 +79,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     if (items.hold(owner_slot) != 0)
         return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});
     if (const auto blocking_slot = items.job_slot(owner_slot); blocking_slot != neon::kNoSlot) {
-        return std::unexpected(StartRefusal{StartBlock::busy, owner_id, recipe.uid, runtime.jobs()[blocking_slot].id});
+        return std::unexpected(StartRefusal{StartBlock::busy, owner_id, recipe.uid, runtime.jobs().rows[blocking_slot].id});
     }
     if (!available)
         return std::unexpected(StartRefusal{StartBlock::available, owner_id, recipe.uid});
@@ -91,7 +92,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     const auto origin = items.location(owner_slot);
     const auto start_record = serakki::record::reserve(records);
     const auto job_slot = runtime.create_job(owner_slot, recipe_index);
-    const auto job_id = runtime.jobs()[job_slot].id;
+    const auto job_id = runtime.jobs().rows[job_slot].id;
     const auto home_uid = config.start.current_space.uid;
     for (const auto &claim : *payment) {
         if (items.id(claim.item_slot) != claim.item_id || items.hold(claim.item_slot) != 0)
@@ -103,7 +104,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
             records, serakki::item::record::ConsumeRecord{location.space, claim.item_id, owner_id, item_uid, location}
         );
     }
-    if (runtime.jobs().find(job_id) == neon::kNoSlot)
+    if (serakki::job::find(runtime.jobs(), job_id) == neon::kNoSlot)
         throw std::logic_error("Material cleanup destroyed its consumer.");
     using serakki::job::record::JobRecord;
     serakki::record::fill(

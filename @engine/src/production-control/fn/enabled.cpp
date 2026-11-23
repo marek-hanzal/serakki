@@ -8,7 +8,7 @@
 #include "kernel/types.hpp"
 #include "production/fn/gate.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -40,12 +40,12 @@ bool enabled(
     }
     const auto job_slot = items.job_slot(owner_slot);
     if (job_id &&
-        (job_slot == neon::kNoSlot || runtime.jobs()[job_slot].id != *job_id ||
-         runtime.jobs()[job_slot].recipe_idx != recipe_index)) {
+        (job_slot == neon::kNoSlot || runtime.jobs().rows[job_slot].id != *job_id ||
+         runtime.jobs().rows[job_slot].recipe_idx != recipe_index)) {
         return false;
     }
     if (items.hold(owner_slot) != 0) return false;
-    const bool paid = job_slot != neon::kNoSlot && runtime.jobs()[job_slot].recipe_idx == recipe_index;
+    const bool paid = job_slot != neon::kNoSlot && runtime.jobs().rows[job_slot].recipe_idx == recipe_index;
     return (paid || gate(runtime, owner_slot, recipe.available_idx, scratch).active) &&
            gate(runtime, owner_slot, recipe.run_while_idx, scratch).active;
 }

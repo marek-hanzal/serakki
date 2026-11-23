@@ -10,7 +10,8 @@
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/fn/find.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -25,7 +26,7 @@ void cancel(
     serakki::record::Records &records,
     serakki::slot::Slot job_slot
 ) {
-    const auto &job = runtime.jobs()[job_slot];
+    const auto &job = runtime.jobs().rows[job_slot];
     const auto &items = runtime.items();
     const auto owner_slot = job.owner_slot;
     const auto owner_id = items.id(owner_slot);
@@ -52,8 +53,8 @@ bool cancel(
     serakki::identity::Identity job_id
 ) {
     const auto &jobs = runtime.jobs();
-    const auto job_slot = jobs.find(job_id);
-    if (job_slot == neon::kNoSlot || runtime.items().id(jobs[job_slot].owner_slot) != owner_id) return false;
+    const auto job_slot = serakki::job::find(jobs, job_id);
+    if (job_slot == neon::kNoSlot || runtime.items().id(jobs.rows[job_slot].owner_slot) != owner_id) return false;
 
     cancel(runtime, records, job_slot);
     return true;

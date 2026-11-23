@@ -14,7 +14,7 @@
 #include "outcome/schema/scratch.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "simulation/schema/scratch.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -51,9 +51,9 @@ void advance(
         scratch.runnable_conditional.clear();
         scratch.ready_jobs.clear();
         const auto barrier_mark = runtime.undo_mark();
-        for (auto job_slot = jobs.first_conditional(); job_slot != neon::kNoSlot;
-             job_slot = jobs.next_conditional(job_slot)) {
-            const auto &job = jobs[job_slot];
+        for (auto job_slot = jobs.conditional_head; job_slot != neon::kNoSlot;
+             job_slot = jobs.rows[job_slot].cond_next) {
+            const auto &job = jobs.rows[job_slot];
             if (job.id > cutoff) continue;
             const auto owner_slot = job.owner_slot;
             const auto definition_index = items.definition_index(owner_slot);
@@ -68,7 +68,7 @@ void advance(
         }
         for (const auto job_slot : scratch.runnable_conditional) {
             if (runtime.credit_conditional_job(job_slot)) {
-                scratch.ready_jobs.push_back({jobs[job_slot].id, job_slot});
+                scratch.ready_jobs.push_back({jobs.rows[job_slot].id, job_slot});
             }
         }
 

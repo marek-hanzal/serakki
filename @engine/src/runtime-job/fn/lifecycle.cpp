@@ -7,7 +7,8 @@
 #include "timing-wheel/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/fn/link.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/job_snapshot.hpp"
 #include "runtime-undo/schema/journal.hpp"
@@ -59,9 +60,9 @@ Slot Runtime::import_job(
 
     jobs_.by_id.insert_or_assign(id, job_slot);
     if (owner_slot != kNoSlot && items_.job_slots[owner_slot] == kNoSlot) items_.job_slots[owner_slot] = job_slot;
-    jobs_.link_order(job_slot, jobs_.tail, kNoSlot);
+    serakki::job::link(jobs_, job_slot, jobs_.tail, kNoSlot);
     if (conditional)
-        jobs_.link_conditional(job_slot);
+        serakki::job::link_conditional(jobs_, job_slot);
     else
         timing::wheel::insert(jobs_.wheel, job_slot, run.deadline_ms);
     ++jobs_.live_count;
@@ -101,9 +102,9 @@ void Runtime::detach_job(Slot job_slot) {
     auto &run = jobs_.rows[job_slot];
     jobs_.by_id.erase(run.id);
     if (run.owner_slot != kNoSlot && items_.job_slots[run.owner_slot] == job_slot) items_.job_slots[run.owner_slot] = kNoSlot;
-    jobs_.unlink_order(job_slot);
+    serakki::job::unlink(jobs_, job_slot);
     if (run.conditional)
-        jobs_.unlink_conditional(job_slot);
+        serakki::job::unlink_conditional(jobs_, job_slot);
     else
         timing::wheel::erase(jobs_.wheel, job_slot);
     run.alive = false;

@@ -19,7 +19,7 @@
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
 #include "runtime-space/schema/spaces.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "space/schema/definition.hpp"
@@ -53,8 +53,8 @@ State capture(const Runtime &runtime) {
         state.items.push_back(runtime.read_item_state(item_slot, true));
     }
     const auto &jobs = runtime.jobs();
-    for (Slot job_slot = jobs.first(); job_slot != kNoSlot; job_slot = jobs.next(job_slot)) {
-        const auto &job = jobs[job_slot];
+    for (Slot job_slot = jobs.head; job_slot != kNoSlot; job_slot = jobs.rows[job_slot].next) {
+        const auto &job = jobs.rows[job_slot];
         const Uid recipe_uid = config.recipes.entries[job.recipe_idx].uid;
         state.jobs.push_back(
             {job.id, items.id(job.owner_slot), recipe_uid, job.duration_ms, runtime.job_remaining_ms(job_slot)}

@@ -12,7 +12,7 @@
 #include "condition/schema/result.hpp"
 #include "production-input/schema/availability.hpp"
 #include "production/fn/gate.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "job/fn/status.hpp"
 #include "condition/fn/write.hpp"
 #include "board-location/fn/write.hpp"
@@ -59,7 +59,7 @@ void status(
     serakki::board::location::skb3::write(writer, world.items().location(owner));
     wire::writer::varint(writer, active != kNoSlot ? 1U : 0U);
     if (active != kNoSlot) {
-        const auto &jb = world.jobs()[active];
+        const auto &jb = world.jobs().rows[active];
         const auto &recipe = world.config().recipes.entries[jb.recipe_idx];
         const auto run = serakki::production::gate(world, owner, recipe.run_while_idx, condition_scratch, true);
         const std::uint64_t rem = world.job_remaining_ms(active);

@@ -9,7 +9,7 @@
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-retirement/schema/aborted_job.hpp"
 #include "runtime-retirement/schema/report.hpp"
 #include "runtime-space/schema/spaces.hpp"

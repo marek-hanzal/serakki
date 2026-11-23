@@ -17,7 +17,7 @@
 #include "production-input/fn/ready.hpp"
 #include "production/fn/gate.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -90,7 +90,7 @@ View build(
     for (Slot item_slot = space.item_head; item_slot != neon::kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
         Actor actor{items.id(item_slot), runtime.item_uid(item_slot), 0, items.location(item_slot)};
         if (const Slot job_slot = items.job_slot(item_slot); job_slot != neon::kNoSlot) {
-            const auto &job = runtime.jobs()[job_slot];
+            const auto &job = runtime.jobs().rows[job_slot];
             actor.running = serakki::production::gate(
                 runtime, item_slot, config.recipes.entries[job.recipe_idx].run_while_idx, conditions
             ).active && job.duration_ms > 0;

@@ -7,7 +7,7 @@
 #include "kernel/types.hpp"
 #include "runtime-index/schema/population.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "slot/schema/slot.hpp"
@@ -72,7 +72,7 @@ const item::Items &Runtime::items() const noexcept {
     return items_;
 }
 
-const job::Jobs &Runtime::jobs() const noexcept {
+const serakki::job::Jobs &Runtime::jobs() const noexcept {
     return jobs_;
 }
 

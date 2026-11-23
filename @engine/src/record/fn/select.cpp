@@ -6,7 +6,7 @@
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/fn/find.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -61,7 +61,7 @@ void select(
     auto before_member = [&](Identity id) noexcept { return id != 0 && id <= base_cursor; };
     auto final_member = [&](Identity id) noexcept { return items.find(id) != kNoSlot; };
     auto retained_start = [&](Identity id) noexcept {
-        if (runtime.jobs().find(id) != kNoSlot) return true;
+        if (serakki::job::find(runtime.jobs(), id) != kNoSlot) return true;
         if (id <= base_cursor) return false;
         const std::uint64_t offset = id - base_cursor - 1;
         const auto word = static_cast<std::size_t>(offset / 64);

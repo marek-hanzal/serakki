@@ -1,4 +1,4 @@
-/* long-file: 449 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
+/* long-file: 450 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
 #include "runtime/service/runtime.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -12,7 +12,8 @@
 #include "location/schema/coordinate.hpp"
 #include "runtime-interval/schema/schedule.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-job/schema/jobs.hpp"
+#include "job/fn/link.hpp"
+#include "job/schema/jobs.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/counter_snapshot.hpp"
 #include "runtime-undo/schema/entry.hpp"
@@ -413,9 +414,9 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
         j.alive = true;
         jobs_.by_id.insert_or_assign(j.id, s);
         if (j.owner_slot != kNoSlot) items_.job_slots[j.owner_slot] = s;
-        jobs_.link_order(s, snapshot.prev, snapshot.next);
+        serakki::job::link(jobs_, s, snapshot.prev, snapshot.next);
         if (j.conditional)
-            jobs_.link_conditional(s);
+            serakki::job::link_conditional(jobs_, s);
         else
             timing::wheel::insert(jobs_.wheel, s, j.deadline_ms);
         ++jobs_.live_count;
