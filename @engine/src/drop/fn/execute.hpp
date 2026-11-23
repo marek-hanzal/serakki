@@ -3,8 +3,8 @@
 #include "drop/schema/command.hpp"
 #include "drop/schema/result.hpp"
 
-namespace neon {
-class ProductionService;
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::outcome {
@@ -36,7 +36,7 @@ namespace serakki::drop {
     const Command &command,
     serakki::random::RandomService &random,
     serakki::outcome::Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 );
 
 }

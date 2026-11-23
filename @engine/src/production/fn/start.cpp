@@ -1,0 +1,103 @@
+#include "production/fn/start.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
+#include "kernel/types.hpp"
+#include "production-input/fn/allocate.hpp"
+#include "production-input/schema/claim.hpp"
+#include "production/schema/start_block.hpp"
+#include "production/schema/start_refusal.hpp"
+#include "record/service/records.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-job/schema/jobs.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <expected>
+#include <span>
+#include <stdexcept>
+#include <string>
+
+namespace serakki::production {
+
+std::expected<serakki::slot::Slot, StartRefusal> start(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    serakki::slot::Slot owner_slot,
+    neon::DefIdx recipe_index,
+    const serakki::condition::Context &gate_context,
+    serakki::condition::Scratch &condition_scratch,
+    serakki::production::input::Scratch &inputs
+) {
+    const auto &items = runtime.items();
+    const auto owner_id = owner_slot != neon::kNoSlot ? items.id(owner_slot) : 0;
+    if (owner_id == 0) {
+        throw neon::Failure(
+            neon::WireErrorCode::item_not_found,
+            {{neon::FailureField::item_id, gate_context.subject_id}},
+            "Production owner is missing."
+        );
+    }
+    const auto definition_index = items.definition_index(owner_slot);
+    const auto &config = runtime.config();
+    const auto &recipe = config.recipe(recipe_index);
+    if (recipe.owner_item != definition_index) {
+        throw neon::Failure(
+            neon::WireErrorCode::production_line_not_found,
+            {{neon::FailureField::item_id, owner_id}, {neon::FailureField::production_uid, recipe.uid}},
+            "Production recipe is missing."
+        );
+    }
+
+    const auto owner_uid = config.item(definition_index).uid;
+    auto gates = gate_context;
+    gates.author = {owner_uid, definition_index};
+    const bool available =
+        recipe.available_idx == neon::kNoDef ||
+        serakki::condition::evaluate(recipe.available_idx, gates, condition_scratch).active;
+    const bool run_while =
+        recipe.run_while_idx == neon::kNoDef ||
+        serakki::condition::evaluate(recipe.run_while_idx, gates, condition_scratch).active;
+
+    if (items.hold(owner_slot) != 0)
+        return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});
+    if (const auto blocking_slot = items.job_slot(owner_slot); blocking_slot != neon::kNoSlot) {
+        return std::unexpected(StartRefusal{StartBlock::busy, owner_id, recipe.uid, runtime.jobs()[blocking_slot].id});
+    }
+    if (!available)
+        return std::unexpected(StartRefusal{StartBlock::available, owner_id, recipe.uid});
+    if (!run_while)
+        return std::unexpected(StartRefusal{StartBlock::run_while, owner_id, recipe.uid});
+    const auto payment = serakki::production::input::allocate(runtime, owner_slot, recipe, inputs);
+    if (!payment)
+        return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, payment.error()});
+
+    const auto origin = items.location(owner_slot);
+    const auto start_record = records.reserve();
+    const auto job_slot = runtime.create_job(owner_slot, recipe_index);
+    const auto job_id = runtime.jobs()[job_slot].id;
+    const auto home_uid = config.start().current_space.uid;
+    for (const auto &claim : *payment) {
+        if (items.id(claim.item_slot) != claim.item_id || items.hold(claim.item_slot) != 0)
+            throw std::logic_error("Admitted material cohort became stale.");
+        const auto location = items.location(claim.item_slot);
+        const auto item_uid = runtime.item_uid(claim.item_slot);
+        records.append_item_retirement(runtime.retire_item_tree(claim.item_slot, home_uid));
+        records.append(serakki::item::record::ConsumeRecord{location.space, claim.item_id, owner_id, item_uid, location});
+    }
+    if (runtime.jobs().find(job_id) == neon::kNoSlot)
+        throw std::logic_error("Material cleanup destroyed its consumer.");
+    using serakki::job::record::JobRecord;
+    records.fill(
+        start_record, JobRecord{JobRecord::Kind::started, origin.space, job_id, owner_id, owner_uid, recipe.uid}
+    );
+    return job_slot;
+}
+
+}

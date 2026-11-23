@@ -14,8 +14,8 @@
 #include <optional>
 #include <vector>
 
-namespace neon {
-class ProductionService;
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::outcome {
@@ -45,7 +45,7 @@ inline void pulse(
     serakki::slot::Slot owner_slot,
     neon::DefIdx interval_index,
     serakki::outcome::Scratch &outcomes,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
     const auto definition_index = items.definition_index(owner_slot);
@@ -57,7 +57,7 @@ inline void pulse(
     };
     const serakki::outcome::plan::Context plan_context{context, origin, 0};
     (void)serakki::outcome::attempt(
-        runtime, records, definition.intervals[interval_index].outcome, plan_context, random, outcomes, production
+        runtime, records, definition.intervals[interval_index].outcome, plan_context, random, outcomes, inputs
     );
 }
 

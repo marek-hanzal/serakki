@@ -10,7 +10,8 @@
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome/outcome_types.hpp"
-#include "production/production.hpp"
+#include "production/fn/start.hpp"
+#include "production/schema/start_refusal.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 
@@ -27,7 +28,8 @@ neon::OutcomeStatus apply(
     serakki::record::Records &records,
     const serakki::outcome::plan::Order &order,
     const serakki::outcome::plan::Plan &plan,
-    neon::ProductionService &production
+    serakki::condition::Scratch &condition_scratch,
+    serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
     const auto &config = runtime.config();
@@ -44,7 +46,7 @@ neon::OutcomeStatus apply(
             runtime, plan.population_mark, plan.self_mark, plan.context_mark, owner_slot, order.self_id, plan.origin,
             {config.item(definition_index).uid, definition_index},
         };
-        if (!production.start(runtime, records, owner_slot, recipe_index, context)) {
+        if (!serakki::production::start(runtime, records, owner_slot, recipe_index, context, condition_scratch, inputs)) {
             return std::unexpected(neon::OutcomeRefusal{neon::OrderRefusal{}, "order-unavailable"});
         }
         return {};
@@ -66,7 +68,8 @@ neon::OutcomeStatus apply(
             neon::kNoSlot, candidate.id, candidate.location,
             {config.item(candidate.definition_index).uid, candidate.definition_index},
         };
-        if (production.start(runtime, records, owner_slot, recipe_index, context)) return {};
+        if (serakki::production::start(runtime, records, owner_slot, recipe_index, context, condition_scratch, inputs))
+            return {};
     }
 
     return std::unexpected(neon::OutcomeRefusal{neon::OrderRefusal{}, "order-unavailable"});

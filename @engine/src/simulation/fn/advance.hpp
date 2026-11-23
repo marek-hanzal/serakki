@@ -2,8 +2,8 @@
 
 #include <cstdint>
 
-namespace neon {
-class ProductionService;
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::outcome {
@@ -39,7 +39,7 @@ void advance(
     std::uint64_t steps,
     Scratch &scratch,
     serakki::outcome::Scratch &outcomes,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 );
 
 }

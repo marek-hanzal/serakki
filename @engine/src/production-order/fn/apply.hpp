@@ -2,8 +2,12 @@
 
 #include "outcome/outcome_types.hpp"
 
-namespace neon {
-class ProductionService;
+namespace serakki::condition {
+struct Scratch;
+}
+
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::outcome::plan {
@@ -34,7 +38,8 @@ namespace serakki::production::order {
     serakki::record::Records &records,
     const serakki::outcome::plan::Order &order,
     const serakki::outcome::plan::Plan &plan,
-    neon::ProductionService &production
+    serakki::condition::Scratch &condition_scratch,
+    serakki::production::input::Scratch &inputs
 );
 
 }

@@ -57,7 +57,7 @@ neon::OutcomeStatus apply(
     const plan::Plan &plan,
     serakki::random::RandomService &random,
     Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 ) {
     if (plan.effects.empty()) return {};
     const auto &spaces = runtime.spaces();
@@ -111,10 +111,12 @@ neon::OutcomeStatus apply(
                     return serakki::space::reset::apply(runtime, records, selected);
                 } else if constexpr (std::is_same_v<Effect, serakki::move::Selection>) {
                     return serakki::move::execute(
-                        runtime, records, selected, plan.population_mark, random, remaining_moves, scratch, production
+                        runtime, records, selected, plan.population_mark, random, remaining_moves, scratch, inputs
                     );
                 } else if constexpr (std::is_same_v<Effect, plan::Order>) {
-                    return serakki::production::order::apply(runtime, records, selected, plan, production);
+                    return serakki::production::order::apply(
+                        runtime, records, selected, plan, scratch.condition, inputs
+                    );
                 } else if constexpr (std::is_same_v<Effect, plan::Placement>) {
                     return serakki::outcome::placement::apply(
                         runtime, records, selected, plan.owner_def.idx, random, scratch.placement

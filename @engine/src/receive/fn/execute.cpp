@@ -40,7 +40,7 @@ Result execute(
     const Command &command,
     serakki::random::RandomService &random,
     serakki::outcome::Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 ) {
     if (command.source == command.target)
         throw Failure(WireErrorCode::interaction_same_item, "Interaction requires distinct Items.");
@@ -95,7 +95,7 @@ Result execute(
     const std::uint32_t record_index = records.reserve();
     const auto population_mark = runtime.undo_mark();
     const auto status = serakki::contact::apply(
-        runtime, records, population_mark, source, target, *rule, random, scratch, production
+        runtime, records, population_mark, source, target, *rule, random, scratch, inputs
     );
     if (!status) throw serakki::outcome::failure(status.error());
 

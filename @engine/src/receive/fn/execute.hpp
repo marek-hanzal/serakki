@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-class ProductionService;
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::outcome {
@@ -37,7 +37,7 @@ struct Result;
     const Command &command,
     serakki::random::RandomService &random,
     serakki::outcome::Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 );
 
 }

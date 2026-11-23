@@ -19,7 +19,6 @@
 #include "outcome-plan/schema/time.hpp"
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
-#include "production/production.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -237,7 +236,6 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     auto condition_scratch = serakki::condition::prepare(cfg);
     serakki::production::input::Scratch input_scratch;
     serakki::outcome::plan::Scratch plan_scratch;
-    ProductionService production(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
     serakki::outcome::Scratch outcome_scratch{condition_scratch, plan_scratch, placement};
 
@@ -249,7 +247,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     serakki::record::Records records;
     serakki::random::RandomService random({1, 2, 3, 4});
     Savepoint transaction(world);
-    NEON_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, production));
+    NEON_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, input_scratch));
     transaction.commit();
 
     NEON_CHECK(world.spaces().find(inventory_id) == kNoSlot);

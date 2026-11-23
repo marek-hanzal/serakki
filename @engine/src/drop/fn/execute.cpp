@@ -78,7 +78,7 @@ Result execute_command(
     const DropCommand &command,
     RandomService &random,
     serakki::outcome::Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
     const Identity target_id = command.occupant ? command.occupant->id : 0;
@@ -141,7 +141,7 @@ Result execute_command(
             const std::uint32_t contact_record = records.reserve();
             const auto population_mark = runtime.undo_mark();
             const auto status = serakki::contact::apply(
-                runtime, records, population_mark, source, target, *plan.contact, random, scratch, production
+                runtime, records, population_mark, source, target, *plan.contact, random, scratch, inputs
             );
             if (!status) {
                 records.truncate(record_mark);
@@ -199,11 +199,11 @@ Result execute(
     const Command &command,
     RandomService &random,
     serakki::outcome::Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 ) {
     return std::visit(
         [&](const auto &intent) {
-            return execute_command(runtime, records, intent, random, scratch, production);
+            return execute_command(runtime, records, intent, random, scratch, inputs);
         },
         command
     );

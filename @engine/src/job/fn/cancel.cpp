@@ -1,0 +1,39 @@
+#include "job/fn/cancel.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "identity/schema/identity.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
+#include "record/service/records.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-job/schema/jobs.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <expected>
+
+namespace serakki::job {
+
+std::expected<void, serakki::identity::Identity> cancel(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    serakki::slot::Slot job_slot
+) {
+    const auto &job = runtime.jobs()[job_slot];
+    const auto &items = runtime.items();
+    const auto owner_slot = job.owner_slot;
+    const auto owner_id = items.id(owner_slot);
+    if (items.hold(owner_slot) != 0) return std::unexpected(owner_id);
+
+    const auto space_id = items.location(owner_slot).space;
+    const auto owner_uid = runtime.item_uid(owner_slot);
+    const auto recipe_uid = runtime.config().recipe(job.recipe_idx).uid;
+    const auto job_id = job.id;
+    runtime.erase_job(job_slot);
+    using serakki::job::record::JobRecord;
+    records.append(JobRecord{JobRecord::Kind::cancelled, space_id, job_id, owner_id, owner_uid, recipe_uid});
+    return {};
+}
+
+}

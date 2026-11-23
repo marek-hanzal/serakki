@@ -33,7 +33,7 @@ void advance(
     std::uint64_t steps,
     Scratch &scratch,
     serakki::outcome::Scratch &outcomes,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 ) {
     const auto &config = runtime.config();
     const auto &jobs = runtime.jobs();
@@ -73,7 +73,7 @@ void advance(
             std::ranges::sort(scratch.ready_jobs, {}, &serakki::job::handle::JobHandle::id);
         }
         for (const auto handle : scratch.ready_jobs) {
-            serakki::job::complete(runtime, records, random, handle, scratch.job_plan, outcomes, production);
+            serakki::job::complete(runtime, records, random, handle, scratch.job_plan, outcomes, inputs);
         }
 
         /* An earlier pulse may retire an owner before its turn or its next pulse. */
@@ -85,7 +85,7 @@ void advance(
             if (items.hold(owner.slot) != 0) continue;
             for (const auto interval_index : scratch.due_intervals) {
                 if (!items.live(owner)) break;
-                serakki::interval::pulse(runtime, records, random, owner.slot, interval_index, outcomes, production);
+                serakki::interval::pulse(runtime, records, random, owner.slot, interval_index, outcomes, inputs);
             }
         }
 

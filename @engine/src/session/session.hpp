@@ -12,7 +12,6 @@
 #include "outcome-plan/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
-#include "production/production.hpp"
 #include "projection/projection.hpp"
 #include "session/presentation.hpp"
 #include "simulation/schema/scratch.hpp"
@@ -96,7 +95,6 @@ class Session {
     serakki::condition::Scratch condition_scratch_;
     serakki::production::input::Scratch input_scratch_;
     serakki::outcome::plan::Scratch plan_scratch_;
-    ProductionService prod_;
     serakki::placement::Scratch placement_scratch_;
     serakki::outcome::Scratch outcome_scratch_;
     serakki::simulation::Scratch simulation_scratch_;

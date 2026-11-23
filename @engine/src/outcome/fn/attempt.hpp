@@ -4,8 +4,8 @@
 
 #include <cstdint>
 
-namespace neon {
-class ProductionService;
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::random {
@@ -40,7 +40,7 @@ struct Scratch;
     const serakki::outcome::plan::Context &context,
     serakki::random::RandomService &random,
     Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 );
 
 }

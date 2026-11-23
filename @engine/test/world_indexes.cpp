@@ -25,7 +25,6 @@
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
 #include "production-input/schema/scratch.hpp"
-#include "production/production.hpp"
 #include "skb3-state/fn/write.hpp"
 #include "simulation/fn/advance.hpp"
 #include "simulation/schema/scratch.hpp"
@@ -336,7 +335,6 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     auto condition_scratch = serakki::condition::prepare(cfg);
     serakki::production::input::Scratch input_scratch;
     serakki::outcome::plan::Scratch plan_scratch;
-    ProductionService production(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
     serakki::outcome::Scratch outcome_scratch{condition_scratch, plan_scratch, placement};
     serakki::simulation::Scratch simulation_scratch;
@@ -344,14 +342,14 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const auto finish_job = [&] {
         serakki::record::Records records;
         serakki::random::RandomService random({1, 2, 3, 4});
-        serakki::simulation::advance(world, records, random, 3, simulation_scratch, outcome_scratch, production);
+        serakki::simulation::advance(world, records, random, 3, simulation_scratch, outcome_scratch, input_scratch);
         NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == CounterVal{6});
         serakki::simulation::advance(
-            world, records, random, due_step - 4, simulation_scratch, outcome_scratch, production
+            world, records, random, due_step - 4, simulation_scratch, outcome_scratch, input_scratch
         );
         NEON_CHECK(world.jobs().find(job_id) == job && world.job_remaining_ms(job) == kStepMs);
         NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == CounterVal{20});
-        serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, production);
+        serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
         NEON_CHECK(world.jobs().find(job_id) == kNoSlot && world.items().job_slot(owner) == kNoSlot);
         NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == CounterVal{17});
     };
@@ -391,10 +389,12 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
 
     serakki::record::Records records;
     serakki::random::RandomService random({1, 2, 3, 4});
-    serakki::simulation::advance(world, records, random, due_step - 1, simulation_scratch, outcome_scratch, production);
+    serakki::simulation::advance(
+        world, records, random, due_step - 1, simulation_scratch, outcome_scratch, input_scratch
+    );
     NEON_CHECK(world.job_remaining_ms(new_job) == kStepMs);
     records.clear();
-    serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, production);
+    serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
     NEON_CHECK(records.size() > 0);
     const auto *completion = std::get_if<JobRecord>(&records.at(0));
     NEON_CHECK(completion && completion->kind == JobRecord::Kind::completed && completion->job == new_job_id);

@@ -23,8 +23,8 @@
 #include <span>
 #include <variant>
 
-namespace neon {
-class ProductionService;
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::outcome::plan {
@@ -50,7 +50,7 @@ inline void complete(
     serakki::job::handle::JobHandle handle,
     serakki::outcome::plan::Plan &plan,
     serakki::outcome::Scratch &outcomes,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
     const auto job_slot = handle.slot;
@@ -92,7 +92,7 @@ inline void complete(
         serakki::runtime::undo::Savepoint savepoint(runtime);
         const auto completion = records.reserve();
         runtime.erase_job(job_slot);
-        if (!serakki::outcome::apply(runtime, records, plan, random, outcomes, production)) {
+        if (!serakki::outcome::apply(runtime, records, plan, random, outcomes, inputs)) {
             records.truncate(record_mark);
             return;
         }

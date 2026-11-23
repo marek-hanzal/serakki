@@ -1,0 +1,44 @@
+#pragma once
+
+#include "kernel/types.hpp"
+#include "production/schema/start_refusal.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <expected>
+
+namespace serakki::condition {
+struct Context;
+struct Scratch;
+}
+
+namespace serakki::production::input {
+struct Scratch;
+}
+
+namespace serakki::record {
+class Records;
+}
+
+namespace serakki::runtime {
+class Runtime;
+}
+
+namespace serakki::production {
+
+/*
+ * Admits a paid Job in the caller's transaction. Gates read the supplied
+ * snapshot, while owner admission and material allocation use live state.
+ * The Job start Record precedes its material consumption. Returns the Job
+ * slot after payment or the prioritized refusal before any writes.
+ */
+[[nodiscard]] std::expected<serakki::slot::Slot, StartRefusal> start(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    serakki::slot::Slot owner_slot,
+    neon::DefIdx recipe_index,
+    const serakki::condition::Context &gate_context,
+    serakki::condition::Scratch &condition_scratch,
+    serakki::production::input::Scratch &inputs
+);
+
+}

@@ -58,7 +58,7 @@ OutcomeStatus apply(
     const InteractionDef &rule,
     RandomService &random,
     serakki::outcome::Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
     const Identity source_id = items.id(source_slot);
@@ -142,7 +142,7 @@ OutcomeStatus apply(
                     "Selected interaction is unavailable.",
                 });
             }
-            if (auto status = serakki::outcome::apply(runtime, records, branch.plan, random, scratch, production); !status) {
+            if (auto status = serakki::outcome::apply(runtime, records, branch.plan, random, scratch, inputs); !status) {
                 records.truncate(record_mark);
                 return status;
             }

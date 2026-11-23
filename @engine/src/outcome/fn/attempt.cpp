@@ -38,7 +38,7 @@ neon::OutcomeStatus attempt(
     const plan::Context &context,
     serakki::random::RandomService &random,
     Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 ) {
     const auto &config = runtime.config();
     const auto &program = config.outcome(program_idx);
@@ -83,7 +83,7 @@ neon::OutcomeStatus attempt(
     const auto record_mark = records.mark();
     serakki::runtime::undo::Savepoint savepoint(runtime);
     try {
-        auto status = apply(runtime, records, selected, random, scratch, production);
+        auto status = apply(runtime, records, selected, random, scratch, inputs);
         if (status) {
             savepoint.commit();
         } else {

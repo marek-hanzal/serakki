@@ -1,4 +1,4 @@
-// long-file: 609 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 618 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "skb3-command/schema/operation.hpp"
@@ -18,12 +18,16 @@
 #include "drop/schema/semantic_command.hpp"
 #include "drop/schema/semantic_occupant.hpp"
 #include "error/failure.hpp"
+#include "job/fn/cancel.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
 #include "outcome/fn/failure.hpp"
 #include "outcome/outcome_types.hpp"
 #include "placement/fn/plan.hpp"
-#include "production/production.hpp"
+#include "production/fn/failure.hpp"
+#include "production/fn/start.hpp"
+#include "production/schema/start_block.hpp"
+#include "production/schema/start_refusal.hpp"
 #include "projection/projection.hpp"
 #include "receive/fn/execute.hpp"
 #include "receive/schema/command.hpp"
@@ -170,15 +174,17 @@ serakki::command::result::JobSnapshot Session::start_line(Slot owner_slot, DefId
         if (visible_idx != kNoDef && !serakki::condition::evaluate(visible_idx, context, condition_scratch_).active)
             throw Failure(WireErrorCode::action_line_unavailable, "Action recipe is hidden.");
     }
-    auto started = prod_.start(runtime_, records_, owner_slot, recipe_idx, context);
-    if (!started) throw start_refusal_to_failure(started.error());
+    auto started = serakki::production::start(
+        runtime_, records_, owner_slot, recipe_idx, context, condition_scratch_, input_scratch_
+    );
+    if (!started) throw serakki::production::failure(started.error());
     const auto &j = runtime_.jobs()[*started];
     return {j.id, runtime_.items().id(owner_slot), cfg_->recipe(j.recipe_idx).uid, j.duration_ms,
             runtime_.job_remaining_ms(*started)};
 }
 
 void Session::cancel_job(Slot job_slot) {
-    if (auto res = prod_.cancel(runtime_, records_, job_slot); !res) {
+    if (auto res = serakki::job::cancel(runtime_, records_, job_slot); !res) {
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, res.error()}}, "Item is held.");
     }
 }
@@ -431,7 +437,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         require_wire_complete(r);
         if (steps > 6000) bad_msg("Simulation advancement exceeds 6000 steps.");
         serakki::simulation::advance(
-            runtime_, records_, candidate_rng, steps, simulation_scratch_, outcome_scratch_, prod_
+            runtime_, records_, candidate_rng, steps, simulation_scratch_, outcome_scratch_, input_scratch_
         );
         return serakki::command::result::AdvanceResult{steps, steps * kStepMs};
     }
@@ -448,14 +454,14 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         }
         require_wire_complete(r);
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, outcome_scratch_, prod_
+            runtime_, records_, command, candidate_rng, outcome_scratch_, input_scratch_
         );
     }
     case Operation::internal_apply_receive: {
         const auto command = serakki::skb3::receive::read(r);
         require_wire_complete(r);
         return serakki::receive::execute(
-            runtime_, records_, command, candidate_rng, outcome_scratch_, prod_
+            runtime_, records_, command, candidate_rng, outcome_scratch_, input_scratch_
         );
     }
     }
@@ -486,9 +492,12 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
         const DefIdx visible_idx = cfg_->recipe(ridx).visible_idx;
         if (visible_idx != kNoDef && !serakki::condition::evaluate(visible_idx, context, condition_scratch_).active)
             return serakki::skb3::activation::Result::open_detail;
-        auto started = prod_.start(runtime_, records_, owner, ridx, context);
+        auto started = serakki::production::start(
+            runtime_, records_, owner, ridx, context, condition_scratch_, input_scratch_
+        );
         if (!started) {
-            if (started.error().block == StartBlock::held) throw start_refusal_to_failure(started.error());
+            if (started.error().block == serakki::production::StartBlock::held)
+                throw serakki::production::failure(started.error());
             return serakki::skb3::activation::Result::open_detail;
         }
         return serakki::skb3::activation::Result::accepted;
@@ -598,7 +607,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             require_wire_complete(r);
         }
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, outcome_scratch_, prod_
+            runtime_, records_, command, candidate_rng, outcome_scratch_, input_scratch_
         );
     }
     default:

@@ -5,8 +5,8 @@
 
 #include <cstdint>
 
-namespace neon {
-class ProductionService;
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::outcome {
@@ -44,7 +44,7 @@ struct Selection;
     serakki::random::RandomService &random,
     std::uint16_t &remaining_moves,
     serakki::outcome::Scratch &scratch,
-    neon::ProductionService &production
+    serakki::production::input::Scratch &inputs
 );
 
 }
