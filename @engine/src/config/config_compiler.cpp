@@ -17,11 +17,12 @@
 #include "item/fn/declare.hpp"
 #include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
-#include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "playlist/fn/compile.hpp"
 #include "playlist/schema/catalog.hpp"
 #include "space/fn/compile.hpp"
+#include "space/fn/declare.hpp"
+#include "space/schema/catalog.hpp"
 #include "space/schema/definition.hpp"
 #include "start/fn/compile.hpp"
 #include "start/schema/definition.hpp"
@@ -104,26 +105,12 @@ Config Config::compile(Value cfg) {
 
     const auto item_values = serakki::item::declare(cfg.at("items"), out.items_, b);
 
-    const auto spaces = cfg.at("spaces");
-    if (!spaces.is_array()) bad_cfg("spaces must be array.");
-    out.spaces_.reserve(spaces.size());
-    out.space_by_uid_.reserve(spaces.size());
-    std::vector<Value> space_values;
-    space_values.reserve(spaces.size());
-    for (const auto entry : spaces) {
-        serakki::space::Definition definition;
-        definition.uid = b.read_uid(entry.at("uid"));
-        b.own_uid(definition.uid);
-        definition.index = static_cast<DefIdx>(out.spaces_.size());
-        out.space_by_uid_.insert_or_assign(definition.uid, definition.index);
-        out.spaces_.push_back(std::move(definition));
-        space_values.push_back(entry);
-    }
+    const auto space_values = serakki::space::declare(cfg.at("spaces"), out.spaces_, b);
 
     out.start_ = serakki::start::compile(cfg.at("start"), b);
 
-    for (DefIdx space_index = 0; space_index < out.spaces_.size(); ++space_index) {
-        serakki::space::compile(space_values[space_index], out.spaces_[space_index], b);
+    for (DefIdx space_index = 0; space_index < out.spaces_.entries.size(); ++space_index) {
+        serakki::space::compile(space_values[space_index], out.spaces_.entries[space_index], b);
     }
 
     for (DefIdx item_index = 0; item_index < out.items_.entries.size(); ++item_index) {

@@ -20,7 +20,7 @@ struct Definition {
     /* Authored identity used by navigation, resets and Board queries. */
     serakki::uid::Uid uid = 0;
 
-    /* Dense index assigned when Config registers the Space catalog. */
+    /* Dense index assigned by Space declaration before references are bound. */
     neon::DefIdx index = neon::kNoDef;
 
     /* Number of columns in the Board's grid, including masked cells. */

@@ -1,0 +1,26 @@
+#pragma once
+
+#include <vector>
+
+namespace neon {
+struct ConfigBuilder;
+}
+
+namespace serakki::skb3::value {
+class Value;
+}
+
+namespace serakki::space {
+
+struct Catalog;
+
+/*
+ * Claims all Space UIDs and assigns their slots in a fresh catalog before
+ * Start resolves its Space references. Returned views borrow the Construct
+ * document and line up with catalog entries for layout compilation.
+ */
+[[nodiscard]] std::vector<skb3::value::Value> declare(
+    skb3::value::Value authored, Catalog &catalog, neon::ConfigBuilder &builder
+);
+
+}
