@@ -1,4 +1,4 @@
-// long-file: 281 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
+// long-file: 252 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
 #include "outcome/executor.hpp"
 
 #include "counter-transfer/fn/apply.hpp"
@@ -22,7 +22,7 @@
 #include "outcome-plan/schema/counter.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome/fn/held.hpp"
-#include "production/production.hpp"
+#include "production-order/fn/apply.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
@@ -234,36 +234,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         routing_scratch_, condition_scratch_, plan_scratch_, *this
                     );
                 } else if constexpr (std::is_same_v<T, outcome_plan::Order>) {
-                    if (e.is_self) {
-                        const Slot s = world.items().find(e.self_id);
-                        if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
-                        const DefIdx ridx = cfg_.find_recipe(world.items().definition_index(s), e.recipe_uid);
-                        if (ridx == kNoDef)
-                            throw Failure(WireErrorCode::order_reference, "Order recipe missing.");
-                        serakki::condition::Context context{
-                            world, plan.population_mark, plan.self_mark, plan.context_mark, s, e.self_id, plan.origin,
-                            {cfg_.item(world.items().definition_index(s)).uid, world.items().definition_index(s)},
-                        };
-                        auto st = prod_.start(world, records, s, ridx, context);
-                        if (!st) return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});
-                        return {};
-                    }
-                    for (std::uint32_t index = 0; index < e.candidate_count; ++index) {
-                        const auto &candidate = plan.order_candidates[e.candidate_begin + index];
-                        const Slot live = world.items().find(candidate.id);
-                        if (live == kNoSlot || world.items().definition_index(live) != candidate.definition_index)
-                            continue;
-                        const DefIdx ridx = cfg_.find_recipe(candidate.definition_index, e.recipe_uid);
-                        if (ridx == kNoDef) continue;
-                        serakki::condition::Context context{
-                            world, plan.population_mark, plan.population_mark, plan.population_mark,
-                            kNoSlot, candidate.id, candidate.location,
-                            {cfg_.item(candidate.definition_index).uid, candidate.definition_index},
-                        };
-                        auto st = prod_.start(world, records, live, ridx, context);
-                        if (st) return {};
-                    }
-                    return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});
+                    return serakki::production::order::apply(world, records, e, plan, prod_);
                 } else if constexpr (std::is_same_v<T, outcome_plan::Placement>) {
                     return serakki::outcome::placement::apply(
                         world, records, e, plan.owner_def.idx, random, placement_scratch_

@@ -1,0 +1,40 @@
+#pragma once
+
+#include "outcome/outcome_types.hpp"
+
+namespace neon {
+class ProductionService;
+}
+
+namespace serakki::outcome::plan {
+struct Order;
+struct Plan;
+}
+
+namespace serakki::record {
+class Records;
+}
+
+namespace serakki::runtime {
+class Runtime;
+}
+
+namespace serakki::production::order {
+
+/*
+ * Applies one planned Order inside the caller's transaction. A direct Order
+ * skips a retired Self or one whose definition changed. A query Order tries
+ * captured candidates in order, checking that each still has the planned
+ * identity and definition. Gates use the plan's read marks. A refused Self
+ * start or an exhausted query rejects the Outcome and lets the caller roll
+ * back its effects.
+ */
+[[nodiscard]] neon::OutcomeStatus apply(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::outcome::plan::Order &order,
+    const serakki::outcome::plan::Plan &plan,
+    neon::ProductionService &production
+);
+
+}

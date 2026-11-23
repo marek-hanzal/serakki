@@ -28,6 +28,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Replace](../../@engine/src/item-replace/fn/apply.hpp) and [Counter Transfer](../../@engine/src/counter-transfer/fn/apply.hpp) | Replaces Self and lets later effects in the same Outcome copy its captured Counter state to the successor. |
 | [Production](../../@engine/src/production/production.hpp) | Admits Job start and consumes the selected material Items. |
 | [Production input](../../@engine/src/production-input/fn/allocate.hpp) | Matches distinct Board Items to a Recipe's inputs for payment and readiness. |
+| [Production Order](../../@engine/src/production-order/fn/apply.hpp) | Starts a Recipe on captured Self or the first available live producer from an Outcome plan. |
 | [Outcome](../../@engine/src/outcome-plan/fn/select.hpp) | Selection from pinned snapshots, followed by [application](../../@engine/src/outcome/executor.hpp) through World writers. |
 | [Condition](../../@engine/src/condition/fn/evaluate.hpp) | Reads pinned snapshots, evaluates compiled rules, and selects the authored rule that explains a blocked gate. |
 | [Simulation](../../@engine/src/simulation/simulation.cpp) | Fixed-step phase order, Job completion and scheduled work. |

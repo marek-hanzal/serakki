@@ -1,0 +1,75 @@
+#include "production-order/fn/apply.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "condition/schema/context.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "kernel/types.hpp"
+#include "outcome-plan/schema/order.hpp"
+#include "outcome-plan/schema/order_candidate.hpp"
+#include "outcome-plan/schema/plan.hpp"
+#include "outcome/outcome_types.hpp"
+#include "production/production.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime/service/runtime.hpp"
+
+#include <cstdint>
+#include <expected>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace serakki::production::order {
+
+neon::OutcomeStatus apply(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::outcome::plan::Order &order,
+    const serakki::outcome::plan::Plan &plan,
+    neon::ProductionService &production
+) {
+    const auto &items = runtime.items();
+    const auto &config = runtime.config();
+
+    if (order.is_self) {
+        const auto owner_slot = items.find(order.self_id);
+        const auto definition_index = plan.owner_def.idx;
+        if (owner_slot == neon::kNoSlot || items.definition_index(owner_slot) != definition_index) return {};
+        const auto recipe_index = config.find_recipe(definition_index, order.recipe_uid);
+        if (recipe_index == neon::kNoDef) {
+            throw neon::Failure(neon::WireErrorCode::order_reference, "Order recipe missing.");
+        }
+        const serakki::condition::Context context{
+            runtime, plan.population_mark, plan.self_mark, plan.context_mark, owner_slot, order.self_id, plan.origin,
+            {config.item(definition_index).uid, definition_index},
+        };
+        if (!production.start(runtime, records, owner_slot, recipe_index, context)) {
+            return std::unexpected(neon::OutcomeRefusal{neon::OrderRefusal{}, "order-unavailable"});
+        }
+        return {};
+    }
+
+    for (std::uint32_t index = 0; index < order.candidate_count; ++index) {
+        const auto &candidate = plan.order_candidates[order.candidate_begin + index];
+        const auto owner_slot = items.find(candidate.id);
+        if (owner_slot == neon::kNoSlot || items.definition_index(owner_slot) != candidate.definition_index) continue;
+        const auto recipe_index = config.find_recipe(candidate.definition_index, order.recipe_uid);
+        if (recipe_index == neon::kNoDef) continue;
+
+        /*
+         * The query captured the producer's cell and population for gates.
+         * Its live slot supplies the Job owner and the origin for payment.
+         */
+        const serakki::condition::Context context{
+            runtime, plan.population_mark, plan.population_mark, plan.population_mark,
+            neon::kNoSlot, candidate.id, candidate.location,
+            {config.item(candidate.definition_index).uid, candidate.definition_index},
+        };
+        if (production.start(runtime, records, owner_slot, recipe_index, context)) return {};
+    }
+
+    return std::unexpected(neon::OutcomeRefusal{neon::OrderRefusal{}, "order-unavailable"});
+}
+
+}
