@@ -9,6 +9,7 @@
 #include "error/failure.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "production-input/fn/inspect.hpp"
+#include "condition/schema/result.hpp"
 #include "production-input/schema/availability.hpp"
 #include "projection/projection.hpp"
 #include "runtime-job/schema/jobs.hpp"

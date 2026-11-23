@@ -26,8 +26,11 @@ namespace serakki::record {
 class Records;
 }
 
+namespace serakki::condition {
+struct Scratch;
+}
+
 namespace neon {
-class ConditionEvaluator;
 class Config;
 class OutcomeExecutor;
 class OutcomePlanner;
@@ -36,11 +39,11 @@ class Simulation {
   public:
     Simulation(
         const Config &cfg,
-        ConditionEvaluator &cond,
+        serakki::condition::Scratch &condition_scratch,
         OutcomePlanner &planner,
         OutcomeExecutor &executor
     )
-        : cfg_(cfg), cond_(cond), planner_(planner), executor_(executor) {}
+        : cfg_(cfg), condition_scratch_(condition_scratch), planner_(planner), executor_(executor) {}
 
     void advance(
         serakki::runtime::Runtime &world,
@@ -65,7 +68,7 @@ class Simulation {
     );
 
     const Config &cfg_;
-    ConditionEvaluator &cond_;
+    serakki::condition::Scratch &condition_scratch_;
     OutcomePlanner &planner_;
     OutcomeExecutor &executor_;
 

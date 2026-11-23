@@ -1,8 +1,8 @@
 #pragma once
 
+#include "condition/schema/result.hpp"
 #include "identity/schema/identity.hpp"
 #include "error/world_issue.hpp"
-#include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
@@ -15,18 +15,6 @@
 #include <vector>
 
 namespace neon {
-
-struct RuleWitness {
-    serakki::uid::Uid group_uid = 0;
-    std::uint32_t rule_index = kNoDef;
-};
-
-struct ConditionResult {
-    bool active = true;
-    serakki::uid::Uid condition_uid = 0;
-    RuleWitness witness{};
-    bool has_hint = false;
-};
 
 // Stable uint32 C++ wire codes matching EngineErrorCode.ts.
 enum class WireErrorCode : std::uint32_t {
@@ -120,7 +108,7 @@ struct InteractionFailureDetail {
     serakki::uid::Uid rule_uid = 0;
     bool receiver = false;
     serakki::identity::Identity changed_item = 0;
-    ConditionResult condition{};
+    serakki::condition::Result condition{};
 };
 
 class Failure final : public std::exception {

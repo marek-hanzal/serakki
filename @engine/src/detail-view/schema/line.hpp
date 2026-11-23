@@ -1,7 +1,7 @@
 #pragma once
 
 #include "detail-view/schema/work.hpp"
-#include "error/failure.hpp"
+#include "condition/schema/result.hpp"
 #include "production-input/schema/availability.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -30,7 +30,7 @@ struct Line {
     bool can_cancel = false;
     std::optional<Work> work;
     std::optional<std::vector<serakki::production::input::Availability>> readiness;
-    std::optional<neon::ConditionResult> blocking_hint;
+    std::optional<serakki::condition::Result> blocking_hint;
 };
 
 }

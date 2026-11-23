@@ -10,6 +10,7 @@
 #include "skb3-construct/fn/read.hpp"
 #include "skb3-construct/schema/request.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
+#include "condition/fn/prepare.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
@@ -78,12 +79,12 @@ Session::Session(
 )
     : cfg_(std::move(cfg)),
       runtime_(*cfg_),
-      cond_(*cfg_),
-      planner_(*cfg_, cond_),
-      prod_(*cfg_, cond_, input_scratch_),
-      exec_(*cfg_, cond_, planner_, prod_, placement_scratch_),
-      sim_(*cfg_, cond_, planner_, exec_),
-      proj_(*cfg_, cond_, input_scratch_),
+      condition_scratch_(serakki::condition::prepare(*cfg_)),
+      planner_(*cfg_, condition_scratch_),
+      prod_(*cfg_, condition_scratch_, input_scratch_),
+      exec_(*cfg_, condition_scratch_, planner_, prod_, placement_scratch_),
+      sim_(*cfg_, condition_scratch_, planner_, exec_),
+      proj_(*cfg_, condition_scratch_, input_scratch_),
       rng_(rnd),
       seq_(seq),
       simple_mode_(simple_mode),

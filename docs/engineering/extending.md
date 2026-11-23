@@ -45,7 +45,7 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 4. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — `readRuleFn` passes Rules through; change only for presentation-only fields.
 5. `@engine/src/config/config_types.hpp` — compiled Condition opcode and operand.
 6. `@engine/src/config/program_compiler.cpp` — Rule lowering in `compile_condition` and deferred faults for operands admitted at run time.
-7. `@engine/src/condition/condition_eval.cpp` — evaluation and deciding witness.
+7. [Condition evaluation](../../@engine/src/condition/fn/evaluate.cpp) selects the deciding rule.
 8. Prove the Rule in the affected native or Game Condition tests.
 9. `@studio/src/condition/fn/optimizeConditionsFn.ts` — only if the Rule simplifies or merges.
 10. `@studio/src/rule/constant/RuleTypeOptions.ts` — type option (icon, short description); `@studio/src/rule/ui/readRuleAddOptionsFn.tsx` — default value; `@studio/src/rule/ui/RulePredicateFields.tsx` — fields; `@studio/src/rule/ui/readRuleSentenceFn.tsx` — summary text.

@@ -7,8 +7,11 @@ namespace serakki::random {
 class RandomService;
 }
 
+namespace serakki::condition {
+struct Scratch;
+}
+
 namespace neon {
-class ConditionEvaluator;
 class Config;
 struct ChoiceBranch;
 struct OutcomeFrame;
@@ -16,7 +19,8 @@ struct SelectedPlan;
 
 class OutcomePlanner {
   public:
-    OutcomePlanner(const Config &cfg, ConditionEvaluator &cond) : cfg_(cfg), cond_(cond) {}
+    OutcomePlanner(const Config &cfg, serakki::condition::Scratch &condition_scratch)
+        : cfg_(cfg), condition_scratch_(condition_scratch) {}
 
     void prepare(
         std::uint32_t program_idx,
@@ -33,7 +37,7 @@ class OutcomePlanner {
 
   private:
     const Config &cfg_;
-    ConditionEvaluator &cond_;
+    serakki::condition::Scratch &condition_scratch_;
     std::vector<const ChoiceBranch *> eligible_;
 };
 

@@ -1,9 +1,11 @@
-// long-file: 441 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 443 lines; resolves one immutable Outcome plan against pinned state in authored order.
 #include "outcome/planner.hpp"
 
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "error/failure.hpp"
-#include "condition/condition.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "random/service/random_service.hpp"
@@ -125,7 +127,7 @@ void OutcomePlanner::prepare(
     out.clear();
     const auto &prog = cfg_.outcome(program_idx);
     const DefRef avail = admit(prog.available);
-    if (avail.uid != 0 && !cond_.evaluate(avail, frame.eval, false).active) return;
+    if (avail.uid != 0 && !serakki::condition::evaluate(avail, frame.context, condition_scratch_).active) return;
     prepare_admitted(program_idx, frame, random, out);
 }
 
@@ -136,24 +138,24 @@ void OutcomePlanner::prepare_admitted(
     SelectedPlan &out
 ) {
     out.clear();
-    out.pop_mark = frame.eval.pop_mark;
-    out.self_mark = frame.eval.self_mark;
-    out.ctx_mark = frame.eval.ctx_mark;
-    out.origin = frame.eval.origin.value_or(BoardLocation{});
+    out.pop_mark = frame.context.population_mark;
+    out.self_mark = frame.context.self_mark;
+    out.ctx_mark = frame.context.context_mark;
+    out.origin = frame.context.origin.value_or(BoardLocation{});
 
     const auto &prog = cfg_.outcome(program_idx);
     out.fast_counters = prog.fast_direct_counters;
 
-    Runtime &w = frame.eval.world;
+    Runtime &w = frame.context.runtime;
 
     // Observe Self from self_mark snapshot (zero-cost when already at self_mark).
     serakki::identity::Identity self_id = 0;
     DefRef self_def{};
-    if (frame.eval.self_slot != kNoSlot) {
-        RewindGuard g(w, frame.eval.self_mark);
-        self_id = w.items().id(frame.eval.self_slot);
+    if (frame.context.self_slot != kNoSlot) {
+        RewindGuard g(w, frame.context.self_mark);
+        self_id = w.items().id(frame.context.self_slot);
         if (self_id != 0) {
-            const DefIdx di = w.items().definition_index(frame.eval.self_slot);
+            const DefIdx di = w.items().definition_index(frame.context.self_slot);
             self_def = {cfg_.item(di).uid, di};
         }
     }
@@ -171,19 +173,19 @@ void OutcomePlanner::prepare_admitted(
     };
 
     auto require_origin = [&]() -> BoardLocation {
-        if (!frame.eval.origin) {
+        if (!frame.context.origin) {
             throw Failure(
                 WireErrorCode::outcome_context,
                 {{FailureField::reason, "missing-origin"}},
                 "Outcome origin context is missing."
             );
         }
-        return *frame.eval.origin;
+        return *frame.context.origin;
     };
 
     auto eval_gate = [&](const Compiled<DefRef> &g) -> bool {
         const DefRef ref = admit(g);
-        return ref.uid == 0 || cond_.evaluate(ref, frame.eval, false).active;
+        return ref.uid == 0 || serakki::condition::evaluate(ref, frame.context, condition_scratch_).active;
     };
 
     // 1. Choose branch (sequence/rolls have 1 choice; weighted evaluates available + draws if >= 2).
@@ -222,7 +224,7 @@ void OutcomePlanner::prepare_admitted(
         sd.kind = d.kind;
         switch (d.kind) {
         case DestKind::previous: {
-            RewindGuard g(w, frame.eval.pop_mark);
+            RewindGuard g(w, frame.context.population_mark);
             sd.captured_space = w.previous_space();
             break;
         }
@@ -352,7 +354,7 @@ void OutcomePlanner::prepare_admitted(
                             );
                         }
                         // Collect matching live items from pinned population snapshot.
-                        RewindGuard g(w, frame.eval.pop_mark);
+                        RewindGuard g(w, frame.context.population_mark);
                         const Slot sp_slot = w.spaces().find(orig.space);
                         if (sp_slot != kNoSlot) {
                             struct Ranked {

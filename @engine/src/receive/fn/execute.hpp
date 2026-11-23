@@ -1,9 +1,12 @@
 #pragma once
 
 namespace neon {
-class ConditionEvaluator;
 class OutcomeExecutor;
 class OutcomePlanner;
+}
+
+namespace serakki::condition {
+struct Scratch;
 }
 
 namespace serakki::random {
@@ -34,7 +37,7 @@ struct Result;
     serakki::record::Records &records,
     const Command &command,
     serakki::random::RandomService &random,
-    neon::ConditionEvaluator &conditions,
+    serakki::condition::Scratch &condition_scratch,
     neon::OutcomePlanner &planner,
     neon::OutcomeExecutor &executor
 );

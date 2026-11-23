@@ -5,10 +5,13 @@
 #include "slot/schema/slot.hpp"
 
 namespace neon {
-class ConditionEvaluator;
 class OutcomeExecutor;
 class OutcomePlanner;
 struct InteractionDef;
+}
+
+namespace serakki::condition {
+struct Scratch;
 }
 
 namespace serakki::random {
@@ -41,7 +44,7 @@ namespace serakki::contact {
     serakki::slot::Slot target_slot,
     const neon::InteractionDef &rule,
     serakki::random::RandomService &random,
-    neon::ConditionEvaluator &conditions,
+    serakki::condition::Scratch &condition_scratch,
     neon::OutcomePlanner &planner,
     neon::OutcomeExecutor &executor
 );

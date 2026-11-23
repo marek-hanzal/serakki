@@ -1,5 +1,7 @@
 #include "detail-subject/schema/subject.hpp"
 #include "projection/projection.hpp"
+#include "condition/schema/result.hpp"
+#include "condition/schema/witness.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -40,9 +42,9 @@ serakki::detail::view::Line ProjectionService::build_detail_line(
 ) {
     const auto &line = cfg_.recipe(recipe_idx);
     const bool paid = active_job_slot && world.jobs()[*active_job_slot].recipe_idx == recipe_idx;
-    ConditionResult vis{true, 0, {}, false};
-    ConditionResult avail{false, 0, {}, false};
-    ConditionResult run{false, 0, {}, false};
+    serakki::condition::Result vis{true, 0, {}, false};
+    serakki::condition::Result avail{false, 0, {}, false};
+    serakki::condition::Result run{false, 0, {}, false};
     std::optional<std::vector<serakki::production::input::Availability>> readiness;
 
     if (owner_slot != kNoSlot) {

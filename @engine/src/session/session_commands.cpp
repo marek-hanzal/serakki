@@ -1,4 +1,4 @@
-// long-file: 604 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 606 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "skb3-command/schema/operation.hpp"
@@ -7,7 +7,9 @@
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/schema/mark.hpp"
-#include "condition/condition.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "drop/fn/execute.hpp"
@@ -152,7 +154,7 @@ serakki::command::result::TerminalResult Session::retire_item(Slot item_slot) {
 serakki::command::result::JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require_visible) {
     const serakki::runtime::undo::Mark mark = runtime_.undo_mark();
     const DefIdx def_idx = runtime_.items().definition_index(owner_slot);
-    EvalFrame ef{
+    serakki::condition::Context context{
         runtime_,
         mark,
         mark,
@@ -164,10 +166,10 @@ serakki::command::result::JobSnapshot Session::start_line(Slot owner_slot, DefId
     };
     if (require_visible) {
         const DefIdx visible_idx = cfg_->recipe(recipe_idx).visible_idx;
-        if (visible_idx != kNoDef && !cond_.evaluate_bound(visible_idx, ef, false).active)
+        if (visible_idx != kNoDef && !serakki::condition::evaluate(visible_idx, context, condition_scratch_).active)
             throw Failure(WireErrorCode::action_line_unavailable, "Action recipe is hidden.");
     }
-    auto started = prod_.start(runtime_, records_, owner_slot, recipe_idx, ef);
+    auto started = prod_.start(runtime_, records_, owner_slot, recipe_idx, context);
     if (!started) throw start_refusal_to_failure(started.error());
     const auto &j = runtime_.jobs()[*started];
     return {j.id, runtime_.items().id(owner_slot), cfg_->recipe(j.recipe_idx).uid, j.duration_ms,
@@ -443,14 +445,14 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         }
         require_wire_complete(r);
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, cond_, planner_, exec_
+            runtime_, records_, command, candidate_rng, condition_scratch_, planner_, exec_
         );
     }
     case Operation::internal_apply_receive: {
         const auto command = serakki::skb3::receive::read(r);
         require_wire_complete(r);
         return serakki::receive::execute(
-            runtime_, records_, command, candidate_rng, cond_, planner_, exec_
+            runtime_, records_, command, candidate_rng, condition_scratch_, planner_, exec_
         );
     }
     }
@@ -475,13 +477,13 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             return serakki::skb3::activation::Result::open_detail;
         const DefIdx ridx = idef.recipes.front();
         const serakki::runtime::undo::Mark mark = runtime_.undo_mark();
-        EvalFrame ef{
+        serakki::condition::Context context{
             runtime_, mark, mark, mark, owner, ref.item, items.location(owner), {idef.uid, idef.idx}
         };
         const DefIdx visible_idx = cfg_->recipe(ridx).visible_idx;
-        if (visible_idx != kNoDef && !cond_.evaluate_bound(visible_idx, ef, false).active)
+        if (visible_idx != kNoDef && !serakki::condition::evaluate(visible_idx, context, condition_scratch_).active)
             return serakki::skb3::activation::Result::open_detail;
-        auto started = prod_.start(runtime_, records_, owner, ridx, ef);
+        auto started = prod_.start(runtime_, records_, owner, ridx, context);
         if (!started) {
             if (started.error().block == StartBlock::held) throw start_refusal_to_failure(started.error());
             return serakki::skb3::activation::Result::open_detail;
@@ -593,7 +595,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             require_wire_complete(r);
         }
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, cond_, planner_, exec_
+            runtime_, records_, command, candidate_rng, condition_scratch_, planner_, exec_
         );
     }
     default:

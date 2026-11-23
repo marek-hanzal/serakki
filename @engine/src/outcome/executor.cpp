@@ -4,7 +4,7 @@
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "error/failure.hpp"
-#include "condition/condition.hpp"
+#include "condition/schema/context.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
@@ -100,11 +100,11 @@ OutcomeStatus OutcomeExecutor::attempt(
     RandomService &random
 ) {
     const auto &prog = cfg_.outcome(program_idx);
-    if (prog.fast_direct_counters && frame.eval.self_slot != kNoSlot &&
-        frame.eval.self_mark == world.undo_mark() && frame.eval.subject_id != 0 &&
-        world.items().id(frame.eval.self_slot) == frame.eval.subject_id) {
-        const Slot s = frame.eval.self_slot;
-        if (world.items().hold(s) != 0) return std::unexpected(held(frame.eval.subject_id));
+    if (prog.fast_direct_counters && frame.context.self_slot != kNoSlot &&
+        frame.context.self_mark == world.undo_mark() && frame.context.subject_id != 0 &&
+        world.items().id(frame.context.self_slot) == frame.context.subject_id) {
+        const Slot s = frame.context.self_slot;
+        if (world.items().hold(s) != 0) return std::unexpected(held(frame.context.subject_id));
         const Uid suid = cfg_.item(world.items().definition_index(s)).uid;
         const auto &cb = cfg_.choices(*prog.choices)[0];
         for (const auto &ef : cfg_.effects(*cb.entries)) {
@@ -112,7 +112,7 @@ OutcomeStatus OutcomeExecutor::attempt(
             if (const auto res = world.apply_counter_delta(s, ce.counter->idx, *ce.delta)) {
                 if (res->first != res->second) {
                     records.append(
-                        CounterChangeRecord{frame.eval.subject_id, suid, ce.counter->uid, res->first, res->second}
+                        CounterChangeRecord{frame.context.subject_id, suid, ce.counter->uid, res->first, res->second}
                     );
                 }
             }
@@ -329,7 +329,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                 } else if constexpr (std::is_same_v<T, serakki::move::Selection>) {
                     return serakki::move::execute(
                         world, records, e, plan.pop_mark, random, remaining_moves,
-                        routing_scratch_, conditions_, planner_, *this
+                        routing_scratch_, condition_scratch_, planner_, *this
                     );
                 } else if constexpr (std::is_same_v<T, SelectedOrder>) {
                     if (e.is_self) {
@@ -338,11 +338,11 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         const DefIdx ridx = cfg_.find_recipe(world.items().definition_index(s), e.recipe_uid);
                         if (ridx == kNoDef)
                             throw Failure(WireErrorCode::order_reference, "Order recipe missing.");
-                        EvalFrame ef{
+                        serakki::condition::Context context{
                             world, plan.pop_mark, plan.self_mark, plan.ctx_mark, s, e.self_id, plan.origin,
                             {cfg_.item(world.items().definition_index(s)).uid, world.items().definition_index(s)},
                         };
-                        auto st = prod_.start(world, records, s, ridx, ef);
+                        auto st = prod_.start(world, records, s, ridx, context);
                         if (!st) return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});
                         return {};
                     }
@@ -352,11 +352,11 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         if (live == kNoSlot || world.items().definition_index(live) != cand.def_idx) continue;
                         const DefIdx ridx = cfg_.find_recipe(cand.def_idx, e.recipe_uid);
                         if (ridx == kNoDef) continue;
-                        EvalFrame ef{
+                        serakki::condition::Context context{
                             world, plan.pop_mark, plan.pop_mark, plan.pop_mark, kNoSlot, cand.id, cand.loc,
                             {cfg_.item(cand.def_idx).uid, cand.def_idx},
                         };
-                        auto st = prod_.start(world, records, live, ridx, ef);
+                        auto st = prod_.start(world, records, live, ridx, context);
                         if (st) return {};
                     }
                     return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});

@@ -1,5 +1,7 @@
 #include "skb3-failure/fn/write.hpp"
 
+#include "condition/schema/result.hpp"
+#include "condition/schema/witness.hpp"
 #include "error/failure.hpp"
 #include "error/world_issue.hpp"
 #include "identity/schema/identity.hpp"

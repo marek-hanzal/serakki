@@ -4,8 +4,8 @@ namespace serakki::skb3 {
 struct Writer;
 }
 
-namespace neon {
-struct ConditionResult;
+namespace serakki::condition {
+struct Result;
 }
 
 namespace serakki::skb3::witness {
@@ -15,6 +15,6 @@ namespace serakki::skb3::witness {
  * line. The hint flag says whether the host can display an explanation.
  * A nested rule can carry its parent rule set UID independently of that flag.
  */
-void write(Writer &writer, const neon::ConditionResult &gate);
+void write(Writer &writer, const serakki::condition::Result &gate);
 
 }

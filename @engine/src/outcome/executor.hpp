@@ -24,8 +24,11 @@ namespace serakki::record {
 class Records;
 }
 
+namespace serakki::condition {
+struct Scratch;
+}
+
 namespace neon {
-class ConditionEvaluator;
 class Config;
 class OutcomePlanner;
 class ProductionService;
@@ -34,12 +37,13 @@ class OutcomeExecutor {
   public:
     OutcomeExecutor(
         const Config &cfg,
-        ConditionEvaluator &conditions,
+        serakki::condition::Scratch &condition_scratch,
         OutcomePlanner &planner,
         ProductionService &production,
         serakki::placement::Scratch &placement_scratch
     )
-        : cfg_(cfg), conditions_(conditions), planner_(planner), prod_(production), placement_scratch_(placement_scratch) {}
+        : cfg_(cfg), condition_scratch_(condition_scratch), planner_(planner), prod_(production),
+          placement_scratch_(placement_scratch) {}
 
     OutcomeStatus attempt(
         serakki::runtime::Runtime &world,
@@ -72,7 +76,7 @@ class OutcomeExecutor {
     };
 
     const Config &cfg_;
-    ConditionEvaluator &conditions_;
+    serakki::condition::Scratch &condition_scratch_;
     OutcomePlanner &planner_;
     ProductionService &prod_;
     /*

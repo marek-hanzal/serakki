@@ -7,7 +7,7 @@
 | `production` | Complete authored recipe values | [ProductionSchema](../../@game/src/production/schema/ProductionSchema.ts), [ProductionLineSchema](../../@game/src/production/schema/ProductionLineSchema.ts) |
 | C++ Production | Immediate Job admission, payment and cancellation | [production](../../@engine/src/production/production.hpp) |
 | C++ Production input | Disjoint material allocation and input readiness | [allocation](../../@engine/src/production-input/fn/allocate.hpp), [inspection](../../@engine/src/production-input/fn/inspect.hpp) |
-| C++ Conditions | Pinned availability, continuation and deciding references | [conditions](../../@engine/src/condition/condition.hpp) |
+| C++ Conditions | Pinned availability, continuation and deciding references | [evaluate](../../@engine/src/condition/fn/evaluate.hpp) |
 | C++ Outcomes | Ordered selection, RNG and atomic application | [planner](../../@engine/src/outcome/planner.hpp), [executor](../../@engine/src/outcome/executor.hpp) |
 | C++ Simulation | Paid Job credit/completion, step-start timers and navigation | [simulation](../../@engine/src/simulation/simulation.hpp) |
 | `production-job` | Portable already-paid Job value | [JobSchema](../../@game/src/production-job/schema/JobSchema.ts) |

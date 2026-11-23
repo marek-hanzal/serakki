@@ -1,7 +1,9 @@
 #include "contact/fn/apply.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "condition/condition.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "contact/schema/branch.hpp"
@@ -27,10 +29,8 @@
 
 namespace serakki::contact {
 
-using neon::ConditionEvaluator;
 using neon::ContactOn;
 using neon::DefIdx;
-using neon::EvalFrame;
 using neon::Failure;
 using neon::InteractionDef;
 using neon::InteractionRefusal;
@@ -58,7 +58,7 @@ OutcomeStatus apply(
     Slot target_slot,
     const InteractionDef &rule,
     RandomService &random,
-    ConditionEvaluator &conditions,
+    serakki::condition::Scratch &condition_scratch,
     OutcomePlanner &planner,
     OutcomeExecutor &executor
 ) {
@@ -93,7 +93,7 @@ OutcomeStatus apply(
         const DefIdx subject_def = receiver ? target_def : source_def;
         const BoardLocation origin = receiver ? target_location : source_location;
 
-        EvalFrame eval{
+        serakki::condition::Context context{
             runtime,
             population_mark,
             context_mark,
@@ -106,7 +106,7 @@ OutcomeStatus apply(
         const auto &program = config.outcome(*program_index);
         if (!program.available) throw Failure(WireErrorCode::invalid_runtime, program.available.error().message);
         if (program.available->uid != 0) {
-            const auto gate = conditions.evaluate(*program.available, eval, true);
+            const auto gate = serakki::condition::evaluate(*program.available, context, condition_scratch, true);
             if (!gate.active) {
                 return std::unexpected(OutcomeRefusal{
                     InteractionRefusal{rule.header.uid, receiver, 0, gate},
@@ -114,7 +114,7 @@ OutcomeStatus apply(
                 });
             }
         }
-        OutcomeFrame frame{eval, target_location, target_id};
+        OutcomeFrame frame{context, target_location, target_id};
         Branch &branch = branches[branch_count];
         planner.prepare_admitted(*program_index, frame, random, branch.plan);
         branch.subject_id = subject_id;

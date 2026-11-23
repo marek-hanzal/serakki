@@ -1,9 +1,9 @@
 #pragma once
 
 #include "board-view/schema/view.hpp"
+#include "condition/schema/result.hpp"
 #include "detail-view/schema/view.hpp"
 #include "identity/schema/identity.hpp"
-#include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -27,8 +27,11 @@ namespace serakki::production::input {
 struct Scratch;
 }
 
+namespace serakki::condition {
+struct Scratch;
+}
+
 namespace neon {
-class ConditionEvaluator;
 class Config;
 struct ItemDef;
 
@@ -36,10 +39,10 @@ class ProjectionService {
   public:
     ProjectionService(
         const Config &cfg,
-        ConditionEvaluator &cond,
+        serakki::condition::Scratch &condition_scratch,
         serakki::production::input::Scratch &input_scratch
     )
-        : cfg_(cfg), cond_(cond), input_scratch_(input_scratch) {}
+        : cfg_(cfg), condition_scratch_(condition_scratch), input_scratch_(input_scratch) {}
 
     [[nodiscard]] serakki::uid::Uid material_for(serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot);
     [[nodiscard]] bool shortcut_available(serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot);
@@ -63,7 +66,7 @@ class ProjectionService {
      * Evaluates a Recipe's bound Condition on its live owner. An omitted
      * gate is open. Detail and Studio request the failed rule when needed.
      */
-    [[nodiscard]] ConditionResult
+    [[nodiscard]] serakki::condition::Result
     eval_recipe_gate(serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot, DefIdx condition_idx, bool explain);
 
   private:
@@ -76,7 +79,7 @@ class ProjectionService {
     );
 
     const Config &cfg_;
-    ConditionEvaluator &cond_;
+    serakki::condition::Scratch &condition_scratch_;
     serakki::production::input::Scratch &input_scratch_;
 };
 

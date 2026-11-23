@@ -3,7 +3,8 @@
 #include "board-location/schema/location.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "identity/schema/identity.hpp"
-#include "condition/condition.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
@@ -50,7 +51,7 @@ struct InteractionRefusal {
     serakki::uid::Uid rule_uid = 0;
     bool receiver = false;
     serakki::identity::Identity changed_item = 0;
-    ConditionResult condition{};
+    serakki::condition::Result condition{};
 };
 
 using RefusalReason = std::variant<
@@ -167,7 +168,7 @@ using SelectedEffect = std::variant<
     SelectedOrder>;
 
 struct OutcomeFrame {
-    EvalFrame eval;
+    serakki::condition::Context context;
     serakki::board::location::Location placement_anchor{};
     serakki::identity::Identity interaction_target = 0;
 };

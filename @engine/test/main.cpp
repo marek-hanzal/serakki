@@ -5,7 +5,7 @@
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
-#include "condition/condition.hpp"
+#include "condition/fn/prepare.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "kernel/clock.hpp"
@@ -231,12 +231,12 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     world.set_current_space(world.spaces()[home].id);
     const Slot trigger = world.spawn_item(world.items().definition_index(owner), inventory, 0, 0);
 
-    ConditionEvaluator conditions(cfg);
+    auto condition_scratch = serakki::condition::prepare(cfg);
     serakki::production::input::Scratch input_scratch;
-    OutcomePlanner planner(cfg, conditions);
-    ProductionService production(cfg, conditions, input_scratch);
+    OutcomePlanner planner(cfg, condition_scratch);
+    ProductionService production(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
-    OutcomeExecutor executor(cfg, conditions, planner, production, placement);
+    OutcomeExecutor executor(cfg, condition_scratch, planner, production, placement);
 
     SelectedPlan plan;
     plan.origin = world.items().location(trigger);

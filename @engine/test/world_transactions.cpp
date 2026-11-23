@@ -7,7 +7,7 @@
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "runtime-undo/schema/marks.hpp"
 #include "runtime-undo/schema/mark.hpp"
-#include "condition/condition.hpp"
+#include "condition/fn/prepare.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter/fn/value.hpp"
@@ -328,13 +328,13 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     const auto start_c0 = serakki::counter::value(world.items(), it0, 0);
     const std::uint64_t start_rem0 = world.item_timer_remaining(it0, 0);
 
-    ConditionEvaluator cond(cfg);
+    auto condition_scratch = serakki::condition::prepare(cfg);
     serakki::production::input::Scratch input_scratch;
-    OutcomePlanner planner(cfg, cond);
-    ProductionService prod(cfg, cond, input_scratch);
+    OutcomePlanner planner(cfg, condition_scratch);
+    ProductionService prod(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
-    OutcomeExecutor exec(cfg, cond, planner, prod, placement);
-    Simulation sim(cfg, cond, planner, exec);
+    OutcomeExecutor exec(cfg, condition_scratch, planner, prod, placement);
+    Simulation sim(cfg, condition_scratch, planner, exec);
     serakki::record::Records records;
 
     std::int32_t expected_after_15 = 0;

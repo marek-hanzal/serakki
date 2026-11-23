@@ -2,11 +2,12 @@
 
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime-undo/schema/mark.hpp"
-#include "condition/condition.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
-#include "error/failure.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "job-handle/schema/job_handle.hpp"
 #include "kernel/counter.hpp"
@@ -82,12 +83,12 @@ void Simulation::complete_job(
     }
 
     const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
-    EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner, owner_id, orig, {def_uid, def_idx}};
-    OutcomeFrame of{ef, orig, 0};
+    serakki::condition::Context context{world, pop_mark, pop_mark, pop_mark, owner, owner_id, orig, {def_uid, def_idx}};
+    OutcomeFrame frame{context, orig, 0};
 
     const auto rmark = records.mark();
     try {
-        planner_.prepare_admitted(out_prog, of, random, job_plan_);
+        planner_.prepare_admitted(out_prog, frame, random, job_plan_);
 
         Savepoint sp(world);
         const std::uint32_t prefix = records.reserve();
@@ -122,9 +123,9 @@ void Simulation::pulse_interval(
     const Identity owner_id = items.id(owner_slot);
     const Uid def_uid = cfg_.item(def_idx).uid;
     const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
-    EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner_slot, owner_id, orig, {def_uid, def_idx}};
-    OutcomeFrame of{ef, orig, 0};
-    (void)executor_.attempt(world, records, iv.outcome, of, random);
+    serakki::condition::Context context{world, pop_mark, pop_mark, pop_mark, owner_slot, owner_id, orig, {def_uid, def_idx}};
+    OutcomeFrame frame{context, orig, 0};
+    (void)executor_.attempt(world, records, iv.outcome, frame, random);
 }
 
 void Simulation::advance(Runtime &world, serakki::record::Records &records, RandomService &random, std::uint64_t steps) {
@@ -143,11 +144,11 @@ void Simulation::advance(Runtime &world, serakki::record::Records &records, Rand
             if (jr.id > cutoff) continue;
             const Slot owner = jr.owner_slot;
             const DefIdx def_idx = items.definition_index(owner);
-            EvalFrame ef{
+            serakki::condition::Context context{
                 world, barrier_mark, barrier_mark, barrier_mark, owner, items.id(owner), items.location(owner),
                 {cfg_.item(def_idx).uid, def_idx},
             };
-            if (cond_.evaluate_bound(cfg_.recipe(jr.recipe_idx).run_while_idx, ef, false).active) {
+            if (serakki::condition::evaluate(cfg_.recipe(jr.recipe_idx).run_while_idx, context, condition_scratch_).active) {
                 runnable_cond_.push_back(js);
             }
         }

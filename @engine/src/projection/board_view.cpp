@@ -5,7 +5,10 @@
 #include "runtime-undo/schema/mark.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "error/failure.hpp"
-#include "condition/condition.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
+#include "condition/schema/witness.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
@@ -33,7 +36,7 @@ using serakki::slot::Slot;
 
 namespace {
 
-EvalFrame item_gate_frame(Runtime &world, const Config &cfg, Slot owner_slot) {
+serakki::condition::Context item_gate_context(Runtime &world, const Config &cfg, Slot owner_slot) {
     const DefIdx def_idx = world.items().definition_index(owner_slot);
     const serakki::runtime::undo::Mark mark = world.undo_mark();
     return {
@@ -50,17 +53,21 @@ EvalFrame item_gate_frame(Runtime &world, const Config &cfg, Slot owner_slot) {
 
 } // namespace
 
-ConditionResult
+serakki::condition::Result
 ProjectionService::eval_recipe_gate(Runtime &world, Slot owner_slot, DefIdx condition_idx, bool explain) {
     if (condition_idx == kNoDef) return {true, 0, {}, false};
-    return cond_.evaluate_bound(condition_idx, item_gate_frame(world, cfg_, owner_slot), explain);
+    return serakki::condition::evaluate(
+        condition_idx, item_gate_context(world, cfg_, owner_slot), condition_scratch_, explain
+    );
 }
 
 serakki::uid::Uid ProjectionService::material_for(Runtime &world, Slot owner_slot) {
     const auto &item = cfg_.item(world.items().definition_index(owner_slot));
     const auto &artwork = item.artwork;
     for (const auto &alternative : artwork.alternatives) {
-        if (cond_.evaluate_bound(alternative.condition_idx, item_gate_frame(world, cfg_, owner_slot)).active)
+        if (serakki::condition::evaluate(
+                alternative.condition_idx, item_gate_context(world, cfg_, owner_slot), condition_scratch_
+            ).active)
             return alternative.material_uid;
     }
     return artwork.material_uid;

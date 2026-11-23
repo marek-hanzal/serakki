@@ -1,4 +1,4 @@
-// long-file: 407 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 408 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -6,11 +6,13 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
-#include "condition/condition.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/fn/prepare.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter/fn/value.hpp"
-#include "error/failure.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
@@ -249,20 +251,21 @@ static void test_population_at_pinned_mark(const Config &cfg) {
     NEON_CHECK(serakki::population::board(runtime.spaces()[remote], cfg, adjacent_items, {0, 1}, 1) == 1);
     NEON_CHECK(serakki::population::board(runtime.spaces()[remote], cfg, adjacent_items, {0, 1}, 2) == 2);
 
-    ConditionEvaluator conditions(cfg);
-    EvalFrame frame{
-        .world = runtime,
-        .pop_mark = before_space,
-        .ctx_mark = after_spawn,
+    auto condition_scratch = serakki::condition::prepare(cfg);
+    const DefRef condition{401, cfg.find_condition(item_definition, 401)};
+    serakki::condition::Context context{
+        .runtime = runtime,
+        .population_mark = before_space,
+        .context_mark = after_spawn,
         .self_mark = after_spawn,
         .origin = serakki::board::location::Location{{0, 1}, origin_space},
         .author = item,
     };
     /* The origin exists in context. Its pinned population is zero before Space creation. */
-    NEON_CHECK(conditions.evaluate_uid(401, frame).active);
+    NEON_CHECK(serakki::condition::evaluate(condition, context, condition_scratch).active);
     NEON_CHECK(runtime.undo_mark() == after_spawn && runtime.spaces().find(origin_space) == remote);
-    frame.pop_mark = after_spawn;
-    NEON_CHECK(!conditions.evaluate_uid(401, frame).active);
+    context.population_mark = after_spawn;
+    NEON_CHECK(!serakki::condition::evaluate(condition, context, condition_scratch).active);
 }
 
 static void test_override_checkpoint_order(const Config &cfg) {
@@ -329,13 +332,13 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const auto start_time = world.time();
     const auto start_timer = world.item_timer_remaining(owner, 0);
 
-    ConditionEvaluator conditions(cfg);
+    auto condition_scratch = serakki::condition::prepare(cfg);
     serakki::production::input::Scratch input_scratch;
-    OutcomePlanner planner(cfg, conditions);
-    ProductionService production(cfg, conditions, input_scratch);
+    OutcomePlanner planner(cfg, condition_scratch);
+    ProductionService production(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
-    OutcomeExecutor executor(cfg, conditions, planner, production, placement);
-    Simulation simulation(cfg, conditions, planner, executor);
+    OutcomeExecutor executor(cfg, condition_scratch, planner, production, placement);
+    Simulation simulation(cfg, condition_scratch, planner, executor);
 
     const auto finish_job = [&] {
         serakki::record::Records records;

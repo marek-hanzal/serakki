@@ -51,7 +51,7 @@ OutcomeStatus execute(
     RandomService &random,
     std::uint16_t &remaining_moves,
     serakki::routing::Scratch &scratch,
-    neon::ConditionEvaluator &conditions,
+    serakki::condition::Scratch &condition_scratch,
     neon::OutcomePlanner &planner,
     neon::OutcomeExecutor &executor
 ) {
@@ -94,7 +94,7 @@ OutcomeStatus execute(
     const std::uint32_t move_record = records.reserve();
     const std::uint32_t contact_record = records.reserve();
     auto status = serakki::contact::apply(
-        runtime, records, population_mark, source, target, *contact, random, conditions, planner, executor
+        runtime, records, population_mark, source, target, *contact, random, condition_scratch, planner, executor
     );
     if (!status) {
         records.truncate(record_mark);

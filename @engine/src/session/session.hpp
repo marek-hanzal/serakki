@@ -2,7 +2,7 @@
 
 #include "interaction-view/schema/view.hpp"
 #include "identity/schema/identity.hpp"
-#include "condition/condition.hpp"
+#include "condition/schema/scratch.hpp"
 #include "command-result/schema/result.hpp"
 #include "config/config.hpp"
 #include "error/failure.hpp"
@@ -93,7 +93,7 @@ class Session {
 
     std::unique_ptr<Config> cfg_;
     serakki::runtime::Runtime runtime_;
-    ConditionEvaluator cond_;
+    serakki::condition::Scratch condition_scratch_;
     serakki::production::input::Scratch input_scratch_;
     OutcomePlanner planner_;
     ProductionService prod_;

@@ -24,10 +24,13 @@ struct Claim;
 struct Scratch;
 }
 
+namespace serakki::condition {
+struct Context;
+struct Scratch;
+}
+
 namespace neon {
-class ConditionEvaluator;
 class Config;
-struct EvalFrame;
 
 enum class StartBlock : std::uint8_t { held, busy, available, run_while, shortage };
 
@@ -43,15 +46,17 @@ Failure start_refusal_to_failure(StartRefusal refusal);
 
 class ProductionService {
   public:
-    ProductionService(const Config &cfg, ConditionEvaluator &cond, serakki::production::input::Scratch &input_scratch)
-        : cfg_(cfg), cond_(cond), input_scratch_(input_scratch) {}
+    ProductionService(
+        const Config &cfg, serakki::condition::Scratch &condition_scratch, serakki::production::input::Scratch &input_scratch
+    )
+        : cfg_(cfg), condition_scratch_(condition_scratch), input_scratch_(input_scratch) {}
 
     [[nodiscard]] std::expected<serakki::slot::Slot, StartRefusal> start(
         serakki::runtime::Runtime &world,
         serakki::record::Records &records,
         serakki::slot::Slot owner_slot,
         DefIdx recipe_idx,
-        const EvalFrame &gate_frame
+        const serakki::condition::Context &gate_context
     );
 
     [[nodiscard]] std::expected<void, serakki::identity::Identity>
@@ -66,7 +71,7 @@ class ProductionService {
     );
 
     const Config &cfg_;
-    ConditionEvaluator &cond_;
+    serakki::condition::Scratch &condition_scratch_;
     serakki::production::input::Scratch &input_scratch_;
 };
 

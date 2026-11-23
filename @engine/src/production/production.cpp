@@ -1,6 +1,8 @@
 #include "production/production.hpp"
 
-#include "condition/condition.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "production-input/fn/allocate.hpp"
@@ -73,13 +75,13 @@ std::expected<Slot, StartRefusal> ProductionService::start(
     serakki::record::Records &records,
     Slot owner_slot,
     DefIdx recipe_idx,
-    const EvalFrame &gate_frame
+    const serakki::condition::Context &gate_context
 ) {
     const Identity owner_id = owner_slot != kNoSlot ? world.items().id(owner_slot) : 0;
     if (owner_id == 0) {
         throw Failure(
             WireErrorCode::item_not_found,
-            {{FailureField::item_id, gate_frame.subject_id}},
+            {{FailureField::item_id, gate_context.subject_id}},
             "Production owner is missing."
         );
     }
@@ -93,12 +95,14 @@ std::expected<Slot, StartRefusal> ProductionService::start(
         );
     }
 
-    EvalFrame gates = gate_frame;
+    auto gates = gate_context;
     gates.author = {cfg_.item(def_idx).uid, def_idx};
     const bool avail =
-        recipe.available_idx == kNoDef || cond_.evaluate_bound(recipe.available_idx, gates, false).active;
+        recipe.available_idx == kNoDef ||
+        serakki::condition::evaluate(recipe.available_idx, gates, condition_scratch_).active;
     const bool run_w =
-        recipe.run_while_idx == kNoDef || cond_.evaluate_bound(recipe.run_while_idx, gates, false).active;
+        recipe.run_while_idx == kNoDef ||
+        serakki::condition::evaluate(recipe.run_while_idx, gates, condition_scratch_).active;
 
     if (world.items().hold(owner_slot) != 0)
         return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});

@@ -6,9 +6,12 @@
 #include <cstdint>
 
 namespace neon {
-class ConditionEvaluator;
 class OutcomeExecutor;
 class OutcomePlanner;
+}
+
+namespace serakki::condition {
+struct Scratch;
 }
 
 namespace serakki::random {
@@ -46,7 +49,7 @@ struct Selection;
     serakki::random::RandomService &random,
     std::uint16_t &remaining_moves,
     serakki::routing::Scratch &scratch,
-    neon::ConditionEvaluator &conditions,
+    serakki::condition::Scratch &condition_scratch,
     neon::OutcomePlanner &planner,
     neon::OutcomeExecutor &executor
 );

@@ -40,7 +40,7 @@ Result execute(
     serakki::record::Records &records,
     const Command &command,
     serakki::random::RandomService &random,
-    neon::ConditionEvaluator &conditions,
+    serakki::condition::Scratch &condition_scratch,
     neon::OutcomePlanner &planner,
     neon::OutcomeExecutor &executor
 ) {
@@ -97,7 +97,7 @@ Result execute(
     const std::uint32_t record_index = records.reserve();
     const auto population_mark = runtime.undo_mark();
     const auto status = serakki::contact::apply(
-        runtime, records, population_mark, source, target, *rule, random, conditions, planner, executor
+        runtime, records, population_mark, source, target, *rule, random, condition_scratch, planner, executor
     );
     if (!status) throw outcome_refusal_to_failure(status.error());
 
