@@ -1,4 +1,4 @@
-// long-file: 490 lines; applies Outcomes in plan order and carries state across Replace and Move steps.
+// long-file: 499 lines; applies Outcomes in plan order and carries state across Replace and Move steps.
 #include "outcome/executor.hpp"
 
 #include "counter-runtime/schema/counter_runtime.hpp"
@@ -10,7 +10,7 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
-#include "movement/movement.hpp"
+#include "move/fn/execute.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/planner.hpp"
 #include "placement/fn/plan.hpp"
@@ -35,6 +35,12 @@
 #include <string>
 #include <utility>
 #include <variant>
+
+namespace serakki {
+namespace move {
+struct Selection;
+} // namespace move
+} // namespace serakki
 
 namespace serakki::random {
 class RandomService;
@@ -320,8 +326,11 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     }
                     world.reset_space(tgt_slot, e.new_def.idx, records, home_uid);
                     return {};
-                } else if constexpr (std::is_same_v<T, SelectedMove>) {
-                    return move_.execute_move(world, records, e, plan.pop_mark, random, remaining_moves, *this);
+                } else if constexpr (std::is_same_v<T, serakki::move::Selection>) {
+                    return serakki::move::execute(
+                        world, records, e, plan.pop_mark, random, remaining_moves,
+                        routing_scratch_, conditions_, planner_, *this
+                    );
                 } else if constexpr (std::is_same_v<T, SelectedOrder>) {
                     if (e.is_self) {
                         const Slot s = world.items().find(e.self_id);

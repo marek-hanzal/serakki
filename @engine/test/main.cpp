@@ -11,7 +11,6 @@
 #include "kernel/clock.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
-#include "movement/movement.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/outcome_types.hpp"
 #include "outcome/planner.hpp"
@@ -237,8 +236,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     OutcomePlanner planner(cfg, conditions);
     ProductionService production(cfg, conditions, allocation);
     serakki::placement::Scratch placement;
-    MovementService movement(cfg, conditions, planner);
-    OutcomeExecutor executor(cfg, planner, production, movement, placement);
+    OutcomeExecutor executor(cfg, conditions, planner, production, placement);
 
     SelectedPlan plan;
     plan.origin = world.items().location(trigger);

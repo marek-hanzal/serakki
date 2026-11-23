@@ -29,7 +29,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Concept | Owner |
 | --- | --- |
 | Production execution, payment, Jobs | C++ [`production`](../@engine/src/production/production.hpp), [`outcome`](../@engine/src/outcome/executor.hpp) |
-| Movement, contact, drop decisions | C++ [`Movement`](../@engine/src/movement/movement.hpp) |
+| Move, contact and Drop decisions | C++ [Move](../@engine/src/move/fn/execute.hpp), [Contact](../@engine/src/contact/fn/apply.hpp) and [Drop](../@engine/src/drop/fn/classify.hpp) |
 | Detail, Line and Board projections | C++ [`GameView`](../@engine/src/projection/projection.hpp) |
 | Fixed-step simulation | C++ [`Simulation`](../@engine/src/simulation/simulation.hpp) |
 | Save codec and slot storage | [`game-persistence`](../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts) |

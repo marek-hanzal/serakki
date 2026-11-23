@@ -1,4 +1,4 @@
-// long-file: 440 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 441 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
 
 #include "runtime-undo/service/rewind_guard.hpp"
@@ -17,6 +17,7 @@
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "move/schema/selection.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -320,7 +321,7 @@ void OutcomePlanner::prepare_admitted(
                     }
                 } else if constexpr (std::is_same_v<T, MoveEff>) {
                     require_self();
-                    out.effects.emplace_back(SelectedMove{self_id, self_def, admit(b.target)});
+                    out.effects.emplace_back(serakki::move::Selection{self_id, self_def, admit(b.target)});
                 } else if constexpr (std::is_same_v<T, OrderEff>) {
                     const serakki::uid::Uid rec_uid = admit(b.recipe_uid);
                     const OrderTargetSpec spec = admit(b.target);

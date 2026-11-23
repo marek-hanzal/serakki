@@ -8,6 +8,7 @@
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
+#include "move/schema/selection.hpp"
 #include "config/config_types.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -137,12 +138,6 @@ struct SelectedItemDrop {
     serakki::board::location::Location anchor{};
 };
 
-struct SelectedMove {
-    serakki::identity::Identity owner_id = 0;
-    DefRef owner_def{};
-    std::optional<Selector> target;
-};
-
 struct OrderCandidate {
     serakki::identity::Identity id = 0;
     DefIdx def_idx = kNoDef;
@@ -168,7 +163,7 @@ using SelectedEffect = std::variant<
     SelectedSpaceNav,
     SelectedSpaceReset,
     SelectedItemDrop,
-    SelectedMove,
+    serakki::move::Selection,
     SelectedOrder>;
 
 struct OutcomeFrame {

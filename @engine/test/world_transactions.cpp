@@ -17,7 +17,6 @@
 #include "kernel/counter.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
-#include "movement/movement.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
 #include "placement/schema/scratch.hpp"
@@ -334,8 +333,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     OutcomePlanner planner(cfg, cond);
     ProductionService prod(cfg, cond, alloc);
     serakki::placement::Scratch placement;
-    MovementService move(cfg, cond, planner);
-    OutcomeExecutor exec(cfg, planner, prod, move, placement);
+    OutcomeExecutor exec(cfg, cond, planner, prod, placement);
     Simulation sim(cfg, cond, planner, exec);
     serakki::record::Records records;
 

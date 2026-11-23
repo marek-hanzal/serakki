@@ -3,6 +3,7 @@
 #include "identity/schema/identity.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "outcome/outcome_types.hpp"
+#include "routing/schema/scratch.hpp"
 
 #include <cstdint>
 #include <vector>
@@ -24,8 +25,8 @@ class Records;
 }
 
 namespace neon {
+class ConditionEvaluator;
 class Config;
-class MovementService;
 class OutcomePlanner;
 class ProductionService;
 
@@ -33,12 +34,12 @@ class OutcomeExecutor {
   public:
     OutcomeExecutor(
         const Config &cfg,
+        ConditionEvaluator &conditions,
         OutcomePlanner &planner,
         ProductionService &production,
-        MovementService &movement,
         serakki::placement::Scratch &placement_scratch
     )
-        : cfg_(cfg), planner_(planner), prod_(production), move_(movement), placement_scratch_(placement_scratch) {}
+        : cfg_(cfg), conditions_(conditions), planner_(planner), prod_(production), placement_scratch_(placement_scratch) {}
 
     OutcomeStatus attempt(
         serakki::runtime::Runtime &world,
@@ -71,14 +72,15 @@ class OutcomeExecutor {
     };
 
     const Config &cfg_;
+    ConditionEvaluator &conditions_;
     OutcomePlanner &planner_;
     ProductionService &prod_;
-    MovementService &move_;
     /*
      * The Session scratch also used by item.spawn. Plans are consumed within
      * a single Outcome.
      */
     serakki::placement::Scratch &placement_scratch_;
+    serakki::routing::Scratch routing_scratch_;
     SelectedPlan attempt_plan_;
 };
 

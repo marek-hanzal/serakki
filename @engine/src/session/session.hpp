@@ -8,7 +8,6 @@
 #include "error/failure.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
-#include "movement/movement.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
 #include "placement/schema/scratch.hpp"
@@ -99,7 +98,6 @@ class Session {
     OutcomePlanner planner_;
     ProductionService prod_;
     serakki::placement::Scratch placement_scratch_;
-    MovementService move_;
     OutcomeExecutor exec_;
     Simulation sim_;
     ProjectionService proj_;
