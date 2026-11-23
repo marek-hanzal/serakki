@@ -14,6 +14,8 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "recipe/schema/recipe.hpp"
+#include "recipe/schema/input.hpp"
 
 #include <algorithm>
 #include <array>
@@ -99,7 +101,7 @@ bool augment(Index input, Scratch &scratch) {
 
 }
 
-std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const neon::RecipeDef &recipe, Scratch &scratch) {
+std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakki::recipe::Recipe &recipe, Scratch &scratch) {
     const auto &items = runtime.items();
     scratch.sources.clear();
     scratch.candidates.clear();

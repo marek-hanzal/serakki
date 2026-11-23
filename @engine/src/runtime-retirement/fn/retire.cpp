@@ -23,6 +23,7 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <algorithm>
 #include <cstddef>

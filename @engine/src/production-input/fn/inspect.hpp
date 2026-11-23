@@ -5,8 +5,8 @@
 
 #include <vector>
 
-namespace neon {
-struct RecipeDef;
+namespace serakki::recipe {
+struct Recipe;
 }
 
 namespace serakki::runtime {
@@ -25,7 +25,7 @@ struct Scratch;
 [[nodiscard]] std::vector<Availability> inspect(
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot owner_slot,
-    const neon::RecipeDef &recipe,
+    const serakki::recipe::Recipe &recipe,
     Scratch &scratch
 );
 

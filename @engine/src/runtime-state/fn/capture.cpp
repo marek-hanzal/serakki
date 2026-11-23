@@ -19,6 +19,7 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <optional>
 #include <vector>

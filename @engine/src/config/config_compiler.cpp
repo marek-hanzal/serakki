@@ -1,4 +1,4 @@
-// long-file: 543 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 509 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -15,6 +15,8 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
+#include "recipe/fn/compile.hpp"
+#include "recipe/schema/recipe.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <algorithm>
@@ -425,51 +427,15 @@ Config Config::compile(Value cfg) {
                 bad_cfg("Initial Counter UIDs must be unique within an Item.");
         }
 
-        if (const auto prod = v.find("production"); prod && !prod->is_null()) {
-            if (const auto lines = prod->find("lines")) {
+        if (const auto production = v.find("production"); production && !production->is_null()) {
+            if (const auto lines = production->find("lines")) {
                 if (!lines->is_array()) bad_cfg("production.lines must be array.");
-                for (const auto lv : *lines) {
-                    RecipeDef r;
-                    r.uid = b.read_uid(lv.at("uid"));
-                    b.own_uid(r.uid);
-                    r.owner_item = ii;
-                    r.runtime_ms = b.read_u64(lv.at("runtimeMs"));
-                    const auto read_recipe_gate = [&](std::string_view field) {
-                        const Uid uid = b.read_opt_uid(lv, field);
-                        if (uid == 0) return kNoDef;
-                        const DefIdx index = out.find_condition(ii, uid);
-                        if (index == kNoDef) bad_cfg("Recipe gate must reference a Condition of its Item.");
-                        return index;
-                    };
-                    r.available_idx = read_recipe_gate("available");
-                    r.run_while_idx = read_recipe_gate("runWhile");
-                    r.visible_idx = read_recipe_gate("visible");
-                    if (const auto uif = lv.find("ui")) {
-                        r.simple_ui = (uif->as_string() == "simple");
-                    }
-                    const auto inp = lv.at("input");
-                    if (!inp.is_array()) bad_cfg("line.input must be array.");
-                    r.materials.reserve(inp.size());
-                    for (const auto m : inp) {
-                        if (m.at("type").as_string() != "materials")
-                            bad_cfg("Unsupported production input type.");
-                        const auto quantity = b.read_u64(m.at("quantity"));
-                        if (quantity == 0) bad_cfg("Material quantity must be positive.");
-                        const auto query = b.read_query(m.at("query"), false);
-                        if (query.selector.kind != SelectorKind::any && !query.selector.target.found())
-                            bad_cfg("Material selector definition is missing.");
-                        r.materials.push_back({
-                            .quantity = quantity,
-                            .selector_idx = query.selector.target.idx,
-                            .selector_kind = query.selector.kind,
-                            .reach = query.reach,
-                        });
-                    }
-                    r.outcome = b.compile_outcome(lv.at("outcome"), ConfigBuilder::OutcomeOwner::production, ii);
-                    const auto ridx = static_cast<DefIdx>(out.recipes_.size());
-                    out.recipe_by_uid_.insert_or_assign(r.uid, ridx);
-                    item.recipes.push_back(ridx);
-                    out.recipes_.push_back(std::move(r));
+                for (const auto line : *lines) {
+                    auto recipe = serakki::recipe::compile(line, ii, b);
+                    const auto recipe_index = static_cast<DefIdx>(out.recipes_.size());
+                    out.recipe_by_uid_.insert_or_assign(recipe.uid, recipe_index);
+                    item.recipes.push_back(recipe_index);
+                    out.recipes_.push_back(std::move(recipe));
                 }
             }
         }

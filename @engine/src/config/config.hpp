@@ -3,6 +3,7 @@
 #include "config/config_types.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "recipe/schema/recipe.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <algorithm>
@@ -27,7 +28,7 @@ class Config {
     [[nodiscard]] std::span<const ItemDef> items() const noexcept { return items_; }
     [[nodiscard]] std::span<const SpaceDef> spaces() const noexcept { return spaces_; }
     [[nodiscard]] std::span<const AtmosphereDef> atmospheres() const noexcept { return atmospheres_; }
-    [[nodiscard]] std::span<const RecipeDef> recipes() const noexcept { return recipes_; }
+    [[nodiscard]] std::span<const serakki::recipe::Recipe> recipes() const noexcept { return recipes_; }
     [[nodiscard]] serakki::uid::Uid default_playlist_uid() const noexcept { return default_playlist_uid_; }
 
     [[nodiscard]] DefIdx find_counter(serakki::uid::Uid uid) const noexcept {
@@ -58,7 +59,7 @@ class Config {
     [[nodiscard]] const ItemDef &item(DefIdx i) const noexcept { return items_[i]; }
     [[nodiscard]] const SpaceDef &space(DefIdx i) const noexcept { return spaces_[i]; }
     [[nodiscard]] const AtmosphereDef &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
-    [[nodiscard]] const RecipeDef &recipe(DefIdx i) const noexcept { return recipes_[i]; }
+    [[nodiscard]] const serakki::recipe::Recipe &recipe(DefIdx i) const noexcept { return recipes_[i]; }
     [[nodiscard]] const CondProgram &condition(DefIdx i) const noexcept { return cond_programs_[i]; }
 
     [[nodiscard]] DefIdx find_condition(DefIdx item_idx, serakki::uid::Uid cond_uid) const noexcept {
@@ -149,7 +150,7 @@ class Config {
     std::vector<ItemDef> items_;
     std::vector<SpaceDef> spaces_;
     std::vector<AtmosphereDef> atmospheres_;
-    std::vector<RecipeDef> recipes_;
+    std::vector<serakki::recipe::Recipe> recipes_;
     std::vector<CondProgram> cond_programs_;
 
     FlatMap<serakki::uid::Uid, DefIdx> counter_by_uid_;

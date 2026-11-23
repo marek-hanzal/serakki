@@ -1,12 +1,13 @@
 #include "production-input/fn/inspect.hpp"
 
-#include "config/config_types.hpp"
 #include "production-input/fn/count.hpp"
 #include "production-input/fn/match.hpp"
 #include "production-input/schema/availability.hpp"
 #include "production-input/schema/request.hpp"
 #include "production-input/schema/scratch.hpp"
 #include "slot/schema/slot.hpp"
+#include "recipe/schema/recipe.hpp"
+#include "recipe/schema/input.hpp"
 
 #include <cstdint>
 #include <vector>
@@ -16,7 +17,7 @@ namespace serakki::production::input {
 std::vector<Availability> inspect(
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot owner_slot,
-    const neon::RecipeDef &recipe,
+    const serakki::recipe::Recipe &recipe,
     Scratch &scratch
 ) {
     if (recipe.materials.size() == 1) {

@@ -11,6 +11,7 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <optional>
 

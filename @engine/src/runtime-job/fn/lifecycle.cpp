@@ -1,7 +1,5 @@
 #include "runtime/service/runtime.hpp"
-
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/flat_map.hpp"
@@ -17,6 +15,7 @@
 #include "runtime/schema/header.hpp"
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <vector>
 

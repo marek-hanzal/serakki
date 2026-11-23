@@ -1,9 +1,10 @@
 #include "production-input/fn/ready.hpp"
 
-#include "config/config_types.hpp"
 #include "production-input/fn/count.hpp"
 #include "production-input/fn/match.hpp"
 #include "slot/schema/slot.hpp"
+#include "recipe/schema/recipe.hpp"
+#include "recipe/schema/input.hpp"
 
 #include <optional>
 #include <vector>
@@ -13,7 +14,7 @@ namespace serakki::production::input {
 bool ready(
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot owner_slot,
-    const neon::RecipeDef &recipe,
+    const serakki::recipe::Recipe &recipe,
     Scratch &scratch
 ) {
     if (recipe.materials.empty()) return true;

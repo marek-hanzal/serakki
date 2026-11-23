@@ -1,4 +1,4 @@
-// long-file: 445 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 411 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "grid-position/schema/position.hpp"
@@ -300,28 +300,7 @@ struct OutcomeProgram {
     bool fast_direct_counters = false;
 };
 
-// --- Recipes, Intervals, Interactions, Items, Spaces, Atmospheres ---
-
-struct MaterialReq {
-    std::uint64_t quantity = 0;
-    /* Config binds named selectors to an Item or Group index. */
-    DefIdx selector_idx = kNoDef;
-    SelectorKind selector_kind = SelectorKind::any;
-    Reach reach = Reach::board;
-};
-
-struct RecipeDef {
-    serakki::uid::Uid uid = 0;
-    DefIdx owner_item = kNoDef;
-    std::uint64_t runtime_ms = 0;
-    /* Config binds each optional gate to a Condition of owner_item. */
-    DefIdx available_idx = kNoDef;
-    DefIdx run_while_idx = kNoDef;
-    DefIdx visible_idx = kNoDef;
-    std::vector<MaterialReq> materials;
-    std::uint32_t outcome = kNoDef;
-    bool simple_ui = false;
-};
+// --- Intervals, Interactions, Items, Spaces, Atmospheres ---
 
 struct IntervalDef {
     serakki::uid::Uid uid = 0;

@@ -4,8 +4,8 @@
 
 #include <cstdint>
 
-namespace neon {
-struct MaterialReq;
+namespace serakki::recipe {
+struct Input;
 }
 
 namespace serakki::runtime {
@@ -21,7 +21,7 @@ namespace serakki::production::input {
 [[nodiscard]] std::uint64_t count(
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot owner_slot,
-    const neon::MaterialReq &request
+    const serakki::recipe::Input &request
 );
 
 }

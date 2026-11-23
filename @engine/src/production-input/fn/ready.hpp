@@ -2,8 +2,8 @@
 
 #include "slot/schema/slot.hpp"
 
-namespace neon {
-struct RecipeDef;
+namespace serakki::recipe {
+struct Recipe;
 }
 
 namespace serakki::runtime {
@@ -22,7 +22,7 @@ struct Scratch;
 [[nodiscard]] bool ready(
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot owner_slot,
-    const neon::RecipeDef &recipe,
+    const serakki::recipe::Recipe &recipe,
     Scratch &scratch
 );
 

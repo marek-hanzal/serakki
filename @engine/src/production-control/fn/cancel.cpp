@@ -2,7 +2,6 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-reference/fn/resolve.hpp"
@@ -16,6 +15,7 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <optional>
 #include <string>

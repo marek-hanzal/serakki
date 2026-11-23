@@ -21,6 +21,8 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
+#include "recipe/schema/input.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <algorithm>
 #include <optional>

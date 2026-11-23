@@ -5,6 +5,7 @@
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "production-input/fn/reach.hpp"
+#include "recipe/schema/input.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
@@ -29,7 +30,7 @@ using neon::Reach;
 using serakki::runtime::Runtime;
 using serakki::slot::Slot;
 
-std::uint64_t count(const Runtime &runtime, Slot owner_slot, const neon::MaterialReq &request) {
+std::uint64_t count(const Runtime &runtime, Slot owner_slot, const serakki::recipe::Input &request) {
     const auto &items = runtime.items();
     const auto origin = items.location(owner_slot);
     const Slot space_slot = items.space_slot(owner_slot);

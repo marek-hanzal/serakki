@@ -17,6 +17,7 @@
 #include "condition/fn/write.hpp"
 #include "board-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <algorithm>
 #include <cstddef>

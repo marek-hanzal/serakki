@@ -20,7 +20,7 @@ namespace serakki::production::input {
 std::expected<std::span<const Claim>, Index> allocate(
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot owner_slot,
-    const neon::RecipeDef &recipe,
+    const serakki::recipe::Recipe &recipe,
     Scratch &scratch
 ) {
     scratch.claims.clear();

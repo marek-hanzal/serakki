@@ -4,7 +4,6 @@
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -18,6 +17,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <expected>
 #include <string>

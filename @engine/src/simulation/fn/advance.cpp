@@ -17,6 +17,7 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "simulation/schema/scratch.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <algorithm>
 #include <cstdint>

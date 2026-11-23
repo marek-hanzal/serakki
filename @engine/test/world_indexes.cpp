@@ -1,4 +1,4 @@
-// long-file: 413 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 414 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -45,6 +45,7 @@
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <algorithm>
 #include <array>

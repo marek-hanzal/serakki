@@ -24,6 +24,7 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
+#include "recipe/schema/recipe.hpp"
 
 #include <optional>
 #include <span>

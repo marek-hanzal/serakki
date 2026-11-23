@@ -1,12 +1,12 @@
 #include "job-state/fn/write.hpp"
 
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "recipe/schema/recipe.hpp"
 
 namespace serakki::job::state::skb3 {
 
