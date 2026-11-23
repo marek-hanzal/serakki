@@ -10,6 +10,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 | Drop kind and rejection reason codes | [C++ kind](../../@engine/src/drop/schema/kind.hpp), [C++ reason](../../@engine/src/drop/schema/reason.hpp), [shared preview and result lookup](../../@game/src/engine-worker/fn/readNativeDropKindFn.ts), [result reader](../../@game/src/engine-worker/schema/NativeDropItemResultSchema.ts) |
 | Item activation result codes and public names | [C++ result codes](../../@engine/src/skb3-activation/schema/result.hpp), [Worker result binding](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts), [Game and Studio protocol](../../@game/src/game-worker/schema/GameWorkerProtocolSchema.ts) |
 | Owned byte calls and explicit binding | [GameEngine](../../@game/src/engine-worker/type/GameEngine.ts), [EngineBinding](../../@game/src/engine-worker/type/EngineBinding.ts) |
+| C++ host controls | [Control handler](../../@engine/src/skb3-control/fn/handle.hpp) |
 | Desktop Node-API admission | [loadNativeGameEngineFx](../../@game/src/engine-worker/fx/loadNativeGameEngineFx.ts) |
 | WASM ABI, imports, memory and terminal instance lifecycle | [createWasmGameEngineFx](../../@web/src/engine-worker/fx/createWasmGameEngineFx.ts) |
 | Web browser and standalone WASM test image loading | [loadWasmGameEngineFx](../../@web/src/engine-worker/fx/loadWasmGameEngineFx.ts), [test image loader](../../@web/test/engine-worker/support/loadNodeWasmGameEngineFx.ts) |
