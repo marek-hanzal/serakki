@@ -23,7 +23,8 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "uid/schema/uid.hpp"
+#include "space/fn/current.hpp"
+#include "space/schema/current.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -44,7 +45,6 @@ using serakki::item::record::SpawnRecord;
 using serakki::slot::Slot;
 using serakki::space::record::NavigationRecord;
 using serakki::space::record::ResetRecord;
-using serakki::uid::Uid;
 
 Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, const Command &command, Scratch &scratch) {
     Delta delta{};
@@ -74,9 +74,8 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
         }
     }
 
-    const Identity space = runtime.current_space();
-    const Slot space_slot = spaces.find(space);
-    const Uid definition = space_slot != neon::kNoSlot ? runtime.config().space(spaces[space_slot].active_def).uid : 0;
+    const auto current_space = serakki::space::current(runtime);
+    const Identity space = current_space.id;
     bool initialized = false;
     bool rebuilt = false;
     const NavigationRecord *navigation = nullptr;
@@ -113,7 +112,7 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
         }
     }
 
-    delta.board_retired = command.before_space != space || command.before_definition != definition || initialized || rebuilt;
+    delta.board_retired = command.before_space != current_space || initialized || rebuilt;
     delta.reset = delta.board_retired;
 
     if (state.observation && command.sequence > state.observed_after && (navigation || rebuilt)) {
@@ -124,13 +123,14 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
                 const Slot home = spaces.find(0, home_uid);
                 delta.notice = serakki::board::view::Notice{
                     command.sequence,
-                    definition,
+                    current_space.definition_uid,
                     navigation->destroyed_def,
                     home != neon::kNoSlot && spaces[home].id == space,
                 };
             }
         }
-        if (rebuilt && !delta.notice) delta.notice = serakki::board::view::Notice{command.sequence, definition, 0, false};
+        if (rebuilt && !delta.notice)
+            delta.notice = serakki::board::view::Notice{command.sequence, current_space.definition_uid, 0, false};
     }
 
     if ((delta.reset && (state.epoch == neon::kMaxSafeInt || state.reset_revision == neon::kMaxSafeInt)) ||

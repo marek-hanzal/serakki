@@ -11,9 +11,7 @@
 #include "item-hold/schema/hold.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
-#include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "presentation/fn/apply.hpp"
@@ -27,9 +25,8 @@
 #include "skb3-command/fn/write.hpp"
 #include "skb3-command/schema/reply.hpp"
 #include "identity/schema/identity.hpp"
-#include "uid/schema/uid.hpp"
-#include "slot/schema/slot.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/current.hpp"
+#include "space/schema/current.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3/schema/reader.hpp"
@@ -56,8 +53,6 @@ using serakki::runtime::undo::Savepoint;
 using serakki::interaction::view::Invalidation;
 
 using serakki::identity::Identity;
-using serakki::uid::Uid;
-using serakki::slot::Slot;
 
 namespace {
 
@@ -93,11 +88,7 @@ void Session::command(std::string_view bytes, Writer &writer) {
         }
         const auto op = static_cast<serakki::skb3::command::Operation>(operation_code);
 
-        const Identity orig_current = runtime_.current_space();
-        const Uid orig_def = [&]() -> Uid {
-            const Slot s = runtime_.spaces().find(orig_current);
-            return s != kNoSlot ? cfg_->space(runtime_.spaces()[s].active_def).uid : 0;
-        }();
+        const auto before_space = serakki::space::current(runtime_);
         runtime_.clear_dirty();
         Savepoint sp(runtime_);
 
@@ -117,8 +108,8 @@ void Session::command(std::string_view bytes, Writer &writer) {
             (op == serakki::skb3::command::Operation::ui_interaction_start && acc && !*acc);
 
         if (!ui_read_only) {
-            if (!adv) runtime_.settle_history(orig_current);
-            serakki::record::select(runtime_, records_, orig_current, base_cursor, published_, record_scratch_);
+            if (!adv) runtime_.settle_history(before_space.id);
+            serakki::record::select(runtime_, records_, before_space.id, base_cursor, published_, record_scratch_);
         }
 
         const bool changed =
@@ -134,8 +125,7 @@ void Session::command(std::string_view bytes, Writer &writer) {
             {
                 .records = records_,
                 .published = published_,
-                .before_space = orig_current,
-                .before_definition = orig_def,
+                .before_space = before_space,
                 .base_cursor = base_cursor,
                 .sequence = seq_ + (changed ? 1U : 0U),
                 .steps = adv ? adv->steps : 0,
@@ -181,13 +171,9 @@ void Session::cleanup_interaction(std::uint64_t id) {
     const auto &gesture = interaction_.active;
     if (gesture && gesture->id == id && gesture->hold) {
         Savepoint sp(runtime_);
-        const Identity prev = runtime_.current_space();
-        const Uid prev_def = [&]() -> Uid {
-            const Slot sp_slot = runtime_.spaces().find(prev);
-            return sp_slot != kNoSlot ? cfg_->space(runtime_.spaces()[sp_slot].active_def).uid : 0;
-        }();
+        const auto before_space = serakki::space::current(runtime_);
         if (serakki::item::hold::release(runtime_, {gesture->source.id, gesture->hold})) {
-            runtime_.settle_history(prev);
+            runtime_.settle_history(before_space.id);
             if (seq_ == kMaxSafeInt)
                 throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
             serakki::record::Records empty;
@@ -197,8 +183,7 @@ void Session::cleanup_interaction(std::uint64_t id) {
                 {
                     .records = empty,
                     .published = {},
-                    .before_space = prev,
-                    .before_definition = prev_def,
+                    .before_space = before_space,
                     .base_cursor = runtime_.identity_cursor(),
                     .sequence = seq_ + 1,
                     .steps = 0,

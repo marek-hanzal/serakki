@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "uid/schema/uid.hpp"
+#include "space/schema/current.hpp"
 
 #include <cstdint>
 #include <span>
@@ -23,11 +23,8 @@ struct Command {
     /* Selected record indices in the order exposed to the host. */
     std::span<const std::uint32_t> published;
 
-    /* Current Space identity before the command. */
-    serakki::identity::Identity before_space;
-
-    /* Active definition of the current Space before the command. */
-    serakki::uid::Uid before_definition;
+    /* Selected Space before this mutation, used to detect Board replacement. */
+    serakki::space::Current before_space;
 
     /* Greatest identity already issued before the command began. */
     serakki::identity::Identity base_cursor;
