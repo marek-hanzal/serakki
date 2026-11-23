@@ -1,7 +1,6 @@
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
-import { useContext, useRef } from "react";
+import { useRef } from "react";
 import { ItemSections } from "~studio/item-authoring/constant/ItemSections";
-import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { InteractionDraftDefault } from "~studio/item-authoring/ui/InteractionDraftDefault";
 import { InteractionField } from "~studio/item-authoring/ui/InteractionField";
@@ -10,7 +9,7 @@ import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 import { StudioSelectorThumbnail } from "~studio/authoring-form/ui/StudioSelectorThumbnail";
 import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollectionOption";
 import { match } from "ts-pattern";
@@ -50,7 +49,6 @@ export const InteractionsSection = ({
 	const { value: ownerItem, editFn, selection } = useFormSession();
 	const project = useStudioProject();
 	const creation = useStudioUidCreation();
-	const panels = useContext(StudioFormPanelsContext);
 	const label = direction === "apply" ? "Apply" : "Receive";
 	const interactions = ownerItem.interactions ?? [];
 	const entries = interactions.flatMap((interaction, index) =>
@@ -85,7 +83,7 @@ export const InteractionsSection = ({
 			data-ui="StudioItemInteractionsForm"
 		>
 			{creation.error === undefined ? null : <p>{creation.error}</p>}
-			<StudioCollectionSelector
+			<StudioCollectionPanel
 				key={direction}
 				dataUi="StudioInteractionsCollection"
 				count={entries.length}
@@ -115,22 +113,14 @@ export const InteractionsSection = ({
 				itemSearchTermsFn={(index) => [
 					entries[index].interaction.uid,
 				]}
-				label={label}
-				navigationCard
-				panel={
-					panels === undefined
-						? undefined
-						: {
-								root: true,
-								initialOpen: entries.some(
-									({ index }) => index === selection.interactionIndex,
-								),
-								title: label,
-								entryTitle: `${label} rule`,
-								createLabel: `Create ${label} rule`,
-								icon: ItemSections.find(({ value }) => value === direction)?.icon,
-							}
-				}
+				content={{
+					root: true,
+					initialOpen: entries.some(({ index }) => index === selection.interactionIndex),
+					title: label,
+					entryTitle: `${label} rule`,
+					createLabel: `Create ${label} rule`,
+					icon: ItemSections.find(({ value }) => value === direction)?.icon,
+				}}
 				selectedIndex={Math.max(
 					0,
 					entries.findIndex(({ index }) => index === selection.interactionIndex),
@@ -200,7 +190,7 @@ export const InteractionsSection = ({
 						}}
 					/>
 				)}
-			</StudioCollectionSelector>
+			</StudioCollectionPanel>
 		</div>
 	);
 };

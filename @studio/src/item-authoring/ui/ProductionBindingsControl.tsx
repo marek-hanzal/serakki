@@ -1,5 +1,4 @@
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
-import { useContext } from "react";
 import { Factory } from "lucide-react";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
@@ -8,15 +7,13 @@ import { ProductionFields } from "~studio/production-authoring/ui/ProductionFiel
 import { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
 import { ProductionLineOption } from "~studio/production-authoring/ui/ProductionLineOption";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
-import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 
 /** Each Production Line owns its recipe and immutable identity; only the selected Line keeps the form selection. */
 export const ProductionBindingsControl = () => {
 	const { value: ownerItem, updateFn, selection } = useFormSession();
 	const { productionUid } = selection;
 	const creation = useStudioUidCreation();
-	const panels = useContext(StudioFormPanelsContext);
 	const productions = ownerItem.production?.lines ?? [];
 	const { issues, focusRequest } = useFormValidation([
 		"production",
@@ -39,22 +36,18 @@ export const ProductionBindingsControl = () => {
 					},
 		);
 	return (
-		<StudioCollectionSelector
+		<StudioCollectionPanel
 			dataUi="StudioProductionBindingsCollection"
-			label="Production Lines"
-			panel={
-				panels === undefined
-					? undefined
-					: {
-							initialOpen: productionUid !== undefined,
-							title: "Production",
-							openLabel: "View Production Lines",
-							openAction: "open production list",
-							entryTitle: "Production Line",
-							createLabel: "Create Production recipe",
-							icon: Factory,
-						}
-			}
+			content={{
+				initialOpen: productionUid !== undefined,
+				title: "Production",
+				openLabel: "View Production Lines",
+				openAction: "open production list",
+				entryTitle: "Production Line",
+				createLabel: "Create Production recipe",
+				icon: Factory,
+			}}
+			addChoiceTitle="Add to Production Lines"
 			count={productions.length}
 			error={creation.error ?? issues.find(({ path }) => path.length === 0)?.message}
 			focusRequest={focusRequest}
@@ -149,6 +142,6 @@ export const ProductionBindingsControl = () => {
 					</LineAuthoringContext>
 				);
 			}}
-		</StudioCollectionSelector>
+		</StudioCollectionPanel>
 	);
 };

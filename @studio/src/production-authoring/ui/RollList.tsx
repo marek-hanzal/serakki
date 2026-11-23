@@ -5,17 +5,15 @@ import type { ProductionDraft } from "~studio/production-authoring/type/Producti
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 
 import { Dice5 } from "lucide-react";
-import { useContext } from "react";
 import { useStudioItemOptionLabel } from "~studio/authoring-form/ui/useStudioItemOptionLabel";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readRequiredStudioCollectionErrorFn } from "~studio/studio-control/fn/readRequiredStudioCollectionErrorFn";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readOutcomeCollectionSummaryFn } from "~studio/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { RollControl } from "~studio/production-authoring/ui/RollControl";
-import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
 export const RollList = ({
 	path,
@@ -30,7 +28,6 @@ export const RollList = ({
 	readonly onChangeFn: (rolls: ProductionDraft.Roll[]) => void;
 	readonly value: ProductionDraft.Roll[];
 }) => {
-	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const { value: ownerItem } = useFormSession();
@@ -63,21 +60,17 @@ export const RollList = ({
 				title="Rolls"
 				variant="secondary"
 			/>
-			<StudioCollectionSelector
+			<StudioCollectionPanel
 				dataUi="StudioRollsCollection"
-				panel={
-					panelWorkspace === undefined
-						? undefined
-						: {
-								title: "Rolls",
-								entryTitle: "Roll",
-								createLabel: "Create roll",
-								openLabel: "View rolls",
-								openAction: "open outcome set rolls",
-								initialOpen: initialRollIndex !== undefined,
-								icon: Dice5,
-							}
-				}
+				content={{
+					title: "Rolls",
+					entryTitle: "Roll",
+					createLabel: "Create roll",
+					openLabel: "View rolls",
+					openAction: "open outcome set rolls",
+					initialOpen: initialRollIndex !== undefined,
+					icon: Dice5,
+				}}
 				count={value.length}
 				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,
@@ -99,7 +92,6 @@ export const RollList = ({
 						items={project.config.itemById}
 					/>
 				)}
-				label="Rolls"
 				onAddFn={() =>
 					onEditFn({
 						type: "append",
@@ -151,7 +143,7 @@ export const RollList = ({
 						}
 					/>
 				)}
-			</StudioCollectionSelector>
+			</StudioCollectionPanel>
 		</>
 	);
 };

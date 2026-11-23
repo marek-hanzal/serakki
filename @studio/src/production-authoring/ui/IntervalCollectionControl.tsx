@@ -5,7 +5,7 @@ import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationControl";
 import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 import { createIntervalFn } from "~studio/production-authoring/fn/createIntervalFn";
@@ -41,11 +41,10 @@ export const IntervalCollectionControl = ({
 	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Interval>) =>
 		onChangeFn(editStudioCollectionFn(timers, edit));
 	return (
-		<StudioCollectionSelector
+		<StudioCollectionPanel
 			key={selection.intervalUid}
 			dataUi="StudioIntervalsCollection"
-			label="Intervals"
-			panel={{
+			content={{
 				root: true,
 				title: "Intervals",
 				entryTitle: "Interval",
@@ -168,6 +167,6 @@ export const IntervalCollectionControl = ({
 					</div>
 				);
 			}}
-		</StudioCollectionSelector>
+		</StudioCollectionPanel>
 	);
 };

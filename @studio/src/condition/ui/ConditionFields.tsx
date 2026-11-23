@@ -342,6 +342,7 @@ export const ConditionFields = ({
 				</>
 			) : (
 				<StudioCollectionPanel
+					dataUi="StudioConditionRulesCollection"
 					content={{
 						title: "Rules",
 						openLabel,
@@ -354,27 +355,21 @@ export const ConditionFields = ({
 						initialOpen,
 						initialOpenToList: ruleSetUid === undefined || activeIndex === undefined,
 					}}
-					activeIndex={activeIndex}
-					selectionKey={visit}
-					rowKeys={rows.map(({ path }) => path.join("."))}
-					options={rows.map(({ node }, index) => ({
-						id: String(index),
-						terms: [],
-						label:
-							node.type === "group"
-								? node.title || "Group"
-								: readRulePresentationFn(node).label,
-					}))}
-					appendOptions={addOptions}
+					rows={{
+						activeIndex,
+						selectionKey: visit,
+						renderFn: rowsFn,
+					}}
+					count={rows.length}
+					addOptions={addOptions}
 					addChoiceTitle="Add a Rule"
 					focusRequest={focusRequest}
 					error={
 						creation.error ?? readStudioFormValidationErrorFn(validationIssues, "root")
 					}
-					onSelectFn={(index) => {
+					onEntrySelectFn={(index) => {
 						if (rows[index] !== undefined) selectFn(rows[index].node);
 					}}
-					renderRowsFn={rowsFn}
 				>
 					{fieldsFn}
 				</StudioCollectionPanel>

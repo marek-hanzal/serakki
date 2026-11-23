@@ -2,19 +2,17 @@ import type { z } from "zod";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { Flame } from "lucide-react";
-import { useContext } from "react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioSelectorThumbnail } from "~studio/authoring-form/ui/StudioSelectorThumbnail";
 import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollectionOption";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { InputControl } from "~studio/production-authoring/ui/InputControl";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
-import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
 interface InputsControlProps {
 	readonly path: ReadonlyArray<PropertyKey>;
@@ -24,7 +22,6 @@ interface InputsControlProps {
 
 /** Authors the material cohort consumed atomically at Production start. */
 export const InputsControl = ({ path, onChangeFn, value }: InputsControlProps) => {
-	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const project = useStudioProject();
 	const { focusRequest } = useFormValidation(path);
 	const replaceAtFn = (index: number, input: z.infer<typeof LineInputSchema>) => {
@@ -45,28 +42,25 @@ export const InputsControl = ({ path, onChangeFn, value }: InputsControlProps) =
 				title="Inputs"
 				variant="secondary"
 			/>
-			<StudioCollectionSelector
+			<StudioCollectionPanel
 				dataUi="StudioInputsCollection"
-				panel={
-					panelWorkspace === undefined
-						? undefined
-						: {
-								title: "Inputs",
-								openLabel: "View inputs",
-								openAction: "open line inputs",
-								afterOpenButtonFn: (openFn) => (
-									<StudioClearButton
-										data-action="clear line inputs"
-										disabled={value.length === 0}
-										onClick={() => {
-											if (openFn()) onChangeFn([]);
-										}}
-									/>
-								),
-								entryTitle: "Input",
-								createLabel: "Create input",
-							}
-				}
+				content={{
+					title: "Inputs",
+					openLabel: "View inputs",
+					openAction: "open line inputs",
+					afterOpenButtonFn: (openFn) => (
+						<StudioClearButton
+							data-action="clear line inputs"
+							disabled={value.length === 0}
+							onClick={() => {
+								if (openFn()) onChangeFn([]);
+							}}
+						/>
+					),
+					entryTitle: "Input",
+					createLabel: "Create input",
+				}}
+				addChoiceTitle="Add to Line inputs"
 				count={value.length}
 				itemLabelFn={(index) =>
 					`Material input ${index + 1} — ${readSelectorLabelFn({
@@ -82,7 +76,6 @@ export const InputsControl = ({ path, onChangeFn, value }: InputsControlProps) =
 						items: project.config.itemById,
 					}),
 				]}
-				label="Line inputs"
 				renderItemContentFn={(index, label) => (
 					<StudioCollectionOption
 						label={label}
@@ -144,7 +137,7 @@ export const InputsControl = ({ path, onChangeFn, value }: InputsControlProps) =
 						onChangeFn={(next) => replaceAtFn(index, next)}
 					/>
 				)}
-			</StudioCollectionSelector>
+			</StudioCollectionPanel>
 		</section>
 	);
 };

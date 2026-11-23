@@ -1,4 +1,4 @@
-// long-file: 469 lines; one collection panel: the open button, the list pane and the Create/Edit entry pane are portalled views of one controller visit and its row commands.
+// long-file: 471 lines; one collection editor: the open button, the list pane and the Create/Edit entry pane are portalled views of one controller visit and its row commands.
 import { Button } from "~/primitive/ui/Button";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
 import { List, Plus, type LucideIcon } from "lucide-react";
@@ -14,6 +14,7 @@ import { StudioAddChoiceOptions } from "~studio/studio-control/ui/StudioAddChoic
 import { StudioCollectionActions } from "~studio/studio-control/ui/StudioCollectionActions";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { useStudioCollectionPanelController } from "~studio/studio-control/ui/useStudioCollectionPanelController";
+import { useStudioCollectionSearch } from "~studio/studio-control/ui/useStudioCollectionSearch";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
 import { LinkButton } from "~/primitive/ui/LinkButton";
@@ -48,25 +49,56 @@ export namespace StudioCollectionPanel {
 				readonly root?: false;
 		  }
 	);
+
+	/** Rows the caller renders itself, such as a tree; it owns their selection and row actions. */
+	export interface Rows extends useStudioCollectionPanelController.Selection {
+		readonly renderFn: (
+			editFn: (index: number) => void,
+			canNavigateFn: () => boolean,
+		) => ReactNode;
+	}
 }
 
-interface StudioCollectionPanelProps
-	extends Omit<useStudioCollectionPanelController.Props, "listTitle" | "entryTitle"> {
+interface SharedProps
+	extends Pick<
+		useStudioCollectionPanelController.Props,
+		"count" | "onEntrySelectFn" | "onAddFn" | "addOptions" | "focusRequest"
+	> {
+	readonly dataUi: string;
 	readonly content: StudioCollectionPanel.Content;
-	readonly selectionKey: number | string;
-	readonly rowKeys: readonly (number | string)[];
-	readonly addChoiceTitle: string;
+	/** Names the Create entry pane and the list's create action; defaults to `Add to <title>`. */
+	readonly addChoiceTitle?: string;
 	readonly error?: string;
-	readonly onRemoveFn?: (index: number) => void;
-	readonly onMoveFn?: (from: number, to: number) => void;
-	readonly removeDisabledFn?: (index: number) => boolean;
-	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
-	readonly renderRowsFn?: (
-		editFn: (index: number) => void,
-		canNavigateFn: () => boolean,
-	) => ReactNode;
 	readonly children: (index: number) => ReactNode;
 }
+
+/** The panel lists, searches and keys the rows and owns their selection and row actions. */
+interface OwnedRowsProps
+	extends SharedProps,
+		Omit<
+			useStudioCollectionPanelController.Props,
+			| "listTitle"
+			| "entryTitle"
+			| "root"
+			| "inline"
+			| "initialOpen"
+			| "initialOpenToList"
+			| "selection"
+		>,
+		useStudioCollectionSearch.Props {
+	readonly rows?: undefined;
+	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
+}
+
+interface CallerRowsProps extends SharedProps {
+	readonly rows: StudioCollectionPanel.Rows;
+}
+
+type StudioCollectionPanelProps = OwnedRowsProps | CallerRowsProps;
+
+const renderLabelFn = (_index: number, label: string) => (
+	<span className="min-w-0 flex-1">{label}</span>
+);
 
 const MotionScrollable = motion.create(Scrollable<"div">);
 
@@ -101,37 +133,18 @@ const EntryFrame = ({
 
 /** One list presentation serves the centered root and every nested collection pane. */
 const CollectionList = ({
-	content,
-	rowKeys,
+	props,
 	addChoiceTitle,
-	onDuplicateFn,
-	onRemoveFn,
-	onMoveFn,
-	removeDisabledFn,
-	renderItemContentFn,
-	renderRowsFn,
 	controller,
-	activeIndex,
-	options,
-	canCreate,
-}: Pick<
-	StudioCollectionPanelProps,
-	| "content"
-	| "rowKeys"
-	| "addChoiceTitle"
-	| "onDuplicateFn"
-	| "onRemoveFn"
-	| "onMoveFn"
-	| "removeDisabledFn"
-	| "renderItemContentFn"
-	| "renderRowsFn"
-> & {
+	search,
+}: {
+	readonly props: StudioCollectionPanelProps;
+	readonly addChoiceTitle: string;
 	readonly controller: useStudioCollectionPanelController.Output;
-	readonly activeIndex: number | undefined;
-	readonly options: useStudioCollectionPanelController.Props["options"];
-	readonly canCreate: boolean;
-	readonly renderItemContentFn: (index: number, label: string) => ReactNode;
+	readonly search: useStudioCollectionSearch.Output;
 }) => {
+	const { content, count } = props;
+	const { activeIndex, rowKeys, canCreate } = controller;
 	const Icon = content.icon ?? List;
 	return controller.open ? (
 		<motion.section
@@ -169,7 +182,7 @@ const CollectionList = ({
 							)
 						}
 						action={
-							(options.length === 0 && renderRowsFn === undefined) ||
+							(count === 0 && props.rows === undefined) ||
 							content.createLabel === undefined ? undefined : (
 								<LinkButton
 									data-action="open collection add options"
@@ -185,12 +198,12 @@ const CollectionList = ({
 							)
 						}
 					/>
-					{options.length === 0 || renderRowsFn !== undefined ? null : (
+					{count === 0 || props.rows !== undefined ? null : (
 						<SearchInput
 							className={StudioInputClassName}
 							placeholder={`Search ${content.title.toLowerCase()}…`}
-							value={controller.query}
-							onValueChangeFn={controller.setQueryFn}
+							value={search.query}
+							onValueChangeFn={search.setQueryFn}
 						/>
 					)}
 				</div>
@@ -199,13 +212,13 @@ const CollectionList = ({
 					className="relative min-h-0 flex-1"
 					data-ui="StudioCollectionPanelList"
 				>
-					{renderRowsFn !== undefined ? (
-						renderRowsFn(controller.editFn, controller.canNavigateFn)
+					{props.rows !== undefined ? (
+						props.rows.renderFn(controller.editFn, controller.canNavigateFn)
 					) : (
 						<div className="relative grid min-w-0 auto-rows-fr gap-2">
 							{/* Rows that join the list fade in; removed rows leave at once. */}
 							<AnimatePresence initial={false}>
-								{controller.matchingOptions.map((option) => {
+								{search.matchingOptions.map((option) => {
 									const index = Number(option.id);
 									return (
 										<motion.div
@@ -241,14 +254,17 @@ const CollectionList = ({
 													className="static w-full min-w-0 items-start justify-start gap-3 rounded-none border-0 bg-transparent p-3 text-left shadow-none hover:bg-transparent active:bg-transparent after:absolute after:inset-0 after:content-['']"
 													onClick={() => controller.editFn(index)}
 												>
-													{renderItemContentFn(index, option.label)}
+													{(props.renderItemContentFn ?? renderLabelFn)(
+														index,
+														option.label,
+													)}
 												</Button>
 												<div className="relative z-10 justify-self-end">
 													<StudioCollectionActions
 														index={index}
-														count={options.length}
+														count={count}
 														onDuplicateFn={
-															onDuplicateFn === undefined
+															props.onDuplicateFn === undefined
 																? undefined
 																: () => {
 																		controller.duplicateFn(
@@ -257,12 +273,12 @@ const CollectionList = ({
 																	}
 														}
 														onRemoveFn={
-															onRemoveFn === undefined
+															props.onRemoveFn === undefined
 																? undefined
 																: () => controller.removeFn(index)
 														}
 														onMoveFn={
-															onMoveFn === undefined
+															props.onMoveFn === undefined
 																? undefined
 																: (direction) =>
 																		controller.moveFn(
@@ -271,7 +287,7 @@ const CollectionList = ({
 																		)
 														}
 														removeAvailable={
-															removeDisabledFn?.(index) !== true
+															props.removeDisabledFn?.(index) !== true
 														}
 													/>
 												</div>
@@ -282,8 +298,7 @@ const CollectionList = ({
 							</AnimatePresence>
 						</div>
 					)}
-					{renderRowsFn !== undefined ||
-					controller.matchingOptions.length !== 0 ? null : (
+					{props.rows !== undefined || search.matchingOptions.length !== 0 ? null : (
 						<motion.div
 							initial={{
 								opacity: 0,
@@ -300,15 +315,13 @@ const CollectionList = ({
 								iconTone="primary"
 								variant="flat"
 								title={
-									options.length === 0
+									count === 0
 										? `No ${content.title.toLowerCase()} yet`
 										: "No matches found"
 								}
-								description={
-									options.length === 0 ? undefined : "Try a different search."
-								}
+								description={count === 0 ? undefined : "Try a different search."}
 								action={
-									options.length === 0 && content.createLabel !== undefined ? (
+									count === 0 && content.createLabel !== undefined ? (
 										<LinkButton
 											data-action="create collection entry"
 											className="inline-flex items-center gap-2"
@@ -329,58 +342,39 @@ const CollectionList = ({
 	) : null;
 };
 
-/** The root opens a collection; its list owns row actions and the adjacent Create/Edit pane. */
-export const StudioCollectionPanel = ({
-	content,
-	selectionKey,
-	rowKeys,
-	addChoiceTitle,
-	error,
-	onDuplicateFn,
-	onRemoveFn,
-	onMoveFn,
-	removeDisabledFn,
-	renderItemContentFn = (_index, label) => <span className="min-w-0 flex-1">{label}</span>,
-	renderRowsFn,
-	children,
-	...props
-}: StudioCollectionPanelProps) => {
+/** The one collection editor: the open button, the list pane and the Create/Edit entry pane of one selection. */
+export const StudioCollectionPanel = (props: StudioCollectionPanelProps) => {
+	const {
+		dataUi,
+		content,
+		count,
+		addChoiceTitle = `Add to ${content.title}`,
+		error,
+		children,
+	} = props;
 	const controller = useStudioCollectionPanelController({
 		...props,
-		selectionKey,
+		selection: props.rows,
 		listTitle: content.title,
 		entryTitle: content.entryTitle,
-		onDuplicateFn,
-		onRemoveFn,
-		onMoveFn,
 		root: content.root === true,
 		inline: content.inline === true,
 		initialOpen: content.initialOpen,
 		initialOpenToList: content.initialOpenToList,
 	});
+	const search = useStudioCollectionSearch(props.rows === undefined ? props : undefined);
 	const Icon = content.icon ?? List;
-	const { activeIndex, options, appendOptions } = props;
+	const { activeIndex, selectionKey } = controller;
 	const entryTitle =
 		activeIndex === undefined
 			? content.entryTitle
 			: (content.entryTitleFn?.(activeIndex) ?? content.entryTitle);
-	const canCreate =
-		props.onAddFn !== undefined || (appendOptions?.some((option) => !option.disabled) ?? false);
 	const list = (
 		<CollectionList
-			content={content}
-			rowKeys={rowKeys}
+			props={props}
 			addChoiceTitle={addChoiceTitle}
-			onDuplicateFn={onDuplicateFn}
-			onRemoveFn={onRemoveFn}
-			onMoveFn={onMoveFn}
-			removeDisabledFn={removeDisabledFn}
-			renderItemContentFn={renderItemContentFn}
-			renderRowsFn={renderRowsFn}
 			controller={controller}
-			activeIndex={activeIndex}
-			options={options}
-			canCreate={canCreate}
+			search={search}
 		/>
 	);
 	const renderListLocally = isMatching(
@@ -395,13 +389,21 @@ export const StudioCollectionPanel = ({
 	)(content);
 
 	return (
-		<>
+		<section
+			className="grid min-w-0 gap-4 data-[ui-root=true]:flex data-[ui-root=true]:min-h-0 data-[ui-root=true]:flex-1 data-[ui-root=true]:flex-col"
+			{...readDataUiFn({
+				dataUi,
+				state: {
+					root: renderListLocally,
+				},
+			})}
+		>
 			{renderListLocally ? null : (
 				<div className="flex min-w-0 items-center gap-3">
 					<StudioPanelOpenButton
 						data-action={content.openAction}
 						label={content.openLabel}
-						count={options.length}
+						count={count}
 						onOpenFn={controller.openFn}
 					/>
 					{content.afterOpenButtonFn?.(controller.openFn)}
@@ -450,7 +452,7 @@ export const StudioCollectionPanel = ({
 										/>
 										{controller.creating ? (
 											<StudioAddChoiceOptions
-												options={controller.choiceOptions}
+												options={props.addOptions ?? []}
 												onChooseFn={controller.chooseFn}
 												focusShortcuts
 											/>
@@ -464,6 +466,6 @@ export const StudioCollectionPanel = ({
 						</motion.section>,
 						controller.childTarget,
 					)}
-		</>
+		</section>
 	);
 };

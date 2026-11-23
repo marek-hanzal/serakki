@@ -3,16 +3,13 @@ import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthori
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { useLineAuthoringItems } from "~studio/production-authoring/ui/useLineAuthoringItems";
 import { Markdown } from "~/primitive/ui/Markdown";
-import { match } from "ts-pattern";
-import { useContext } from "react";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { Sparkles } from "lucide-react";
 import { useStudioItemOptionLabel } from "~studio/authoring-form/ui/useStudioItemOptionLabel";
-import { StudioItemSearchThumbnail } from "~studio/authoring-form/ui/StudioItemSearchThumbnail";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readRequiredStudioCollectionErrorFn } from "~studio/studio-control/fn/readRequiredStudioCollectionErrorFn";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readOutcomePresentationFn } from "~studio/outcome/fn/readOutcomePresentationFn";
@@ -20,7 +17,6 @@ import { readOutcomeTitleFn } from "~studio/outcome/fn/readOutcomeTitleFn";
 import { OutcomeFields } from "~studio/production-authoring/ui/OutcomeFields";
 import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { readOutcomeAddOptionsFn } from "~studio/production-authoring/ui/readOutcomeAddOptionsFn";
-import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
 const outcomeTypeLabels = {
 	item: "Drop",
@@ -50,7 +46,6 @@ export const OutcomeList = ({
 	readonly onChangeFn: (outcomes: z.infer<typeof OutcomeSchema>[]) => void;
 	readonly value: z.infer<typeof OutcomeSchema>[];
 }) => {
-	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
 	const { value: ownerItem } = useFormSession();
@@ -94,29 +89,24 @@ export const OutcomeList = ({
 					variant="secondary"
 				/>
 			)}
-			<StudioCollectionSelector
+			<StudioCollectionPanel
 				dataUi="StudioOutcomesCollection"
-				panel={
-					panelWorkspace === undefined
-						? undefined
-						: {
-								title: "Outcomes",
-								...(inline
-									? {
-											inline: true as const,
-										}
-									: {
-											openLabel: "View outcomes",
-											openAction: "open outcomes",
-										}),
-								entryTitle: "Outcome",
-								entryTitleFn: (index) =>
-									`Outcome · ${outcomeTypeLabels[value[index].type]}`,
-								createLabel: "Create outcome",
-								initialOpen: initialOutcomeIndex !== undefined,
-								icon: Sparkles,
+				content={{
+					title: "Outcomes",
+					...(inline
+						? {
+								inline: true as const,
 							}
-				}
+						: {
+								openLabel: "View outcomes",
+								openAction: "open outcomes",
+							}),
+					entryTitle: "Outcome",
+					entryTitleFn: (index) => `Outcome · ${outcomeTypeLabels[value[index].type]}`,
+					createLabel: "Create outcome",
+					initialOpen: initialOutcomeIndex !== undefined,
+					icon: Sparkles,
+				}}
 				count={value.length}
 				error={readRequiredStudioCollectionErrorFn(
 					validationIssues,
@@ -126,9 +116,10 @@ export const OutcomeList = ({
 				)}
 				initialSelectedIndex={initialOutcomeIndex}
 				itemLabelFn={(index) => readOutcomeTitleFn(index, presentations[index])}
-				itemSearchTermsFn={(index) => presentations[index].searchTerms}
-				label="Outcomes"
-				itemMetaFn={(index) => presentations[index].summary}
+				itemSearchTermsFn={(index) => [
+					presentations[index].summary,
+					...presentations[index].searchTerms,
+				]}
 				renderItemContentFn={(index, label) => (
 					<OutcomeOption
 						label={label}
@@ -137,27 +128,6 @@ export const OutcomeList = ({
 						]}
 						items={items}
 						summary={presentations[index].summary}
-					/>
-				)}
-				renderSelectedItemPreviewFn={(index) => (
-					<StudioItemSearchThumbnail
-						item={
-							index === undefined
-								? undefined
-								: match(value[index])
-										.with(
-											{
-												type: "replace",
-											},
-											{
-												type: "item",
-												subject: "item",
-											},
-											({ itemUid }) => items.get(itemUid),
-										)
-										.otherwise(() => undefined)
-						}
-						selected
 					/>
 				)}
 				addOptions={addOptions}
@@ -200,7 +170,7 @@ export const OutcomeList = ({
 						}
 					/>
 				)}
-			</StudioCollectionSelector>
+			</StudioCollectionPanel>
 		</section>
 	);
 };

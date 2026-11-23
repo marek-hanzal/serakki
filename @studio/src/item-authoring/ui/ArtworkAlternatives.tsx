@@ -6,7 +6,7 @@ import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { MaterialSelector } from "~studio/material-authoring/ui/MaterialSelector";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 
 /** The ordinary collection and pickers edit one ordered list in the existing Item draft. */
 export const ArtworkAlternatives = () => {
@@ -47,13 +47,12 @@ export const ArtworkAlternatives = () => {
 		);
 
 	return (
-		<StudioCollectionSelector
+		<StudioCollectionPanel
 			dataUi="StudioArtworkAlternatives"
-			label="Variants"
 			count={alternatives.length}
 			focusRequest={focusRequest}
 			error={issues.find(({ path }) => path.length === 0)?.message}
-			panel={{
+			content={{
 				title: "Variants",
 				entryTitle: "Variant",
 				entryTitleFn: (index) => `Variant ${index + 1}`,
@@ -121,6 +120,6 @@ export const ArtworkAlternatives = () => {
 					/>
 				</div>
 			)}
-		</StudioCollectionSelector>
+		</StudioCollectionPanel>
 	);
 };

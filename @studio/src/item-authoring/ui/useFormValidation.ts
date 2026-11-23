@@ -1,7 +1,7 @@
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
-import type { useStudioCollectionSelectorController } from "~studio/studio-control/ui/useStudioCollectionSelectorController";
+import type { useStudioCollectionSelection } from "~studio/studio-control/ui/useStudioCollectionSelection";
 
 export namespace useFormValidation {
 	export interface Focus {
@@ -16,7 +16,7 @@ export namespace useFormValidation {
 		/** Present only while the latest failed Save's first issue lies at or below the path. */
 		readonly focus?: Focus;
 		/** For a collection at the path: the entry that holds that first issue. */
-		readonly focusRequest?: useStudioCollectionSelectorController.FocusRequest;
+		readonly focusRequest?: useStudioCollectionSelection.FocusRequest;
 	}
 }
 

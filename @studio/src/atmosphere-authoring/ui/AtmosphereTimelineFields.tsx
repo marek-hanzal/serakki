@@ -20,7 +20,7 @@ import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollecti
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { StudioTimeInput } from "~studio/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 
 const readIncomingGapFn = (time: number, previousTime: number) =>
 	(time - previousTime + GameClock.DayMs) % GameClock.DayMs;
@@ -173,11 +173,10 @@ export const AtmosphereTimelineFields = ({
 	};
 
 	return (
-		<StudioCollectionSelector
+		<StudioCollectionPanel
 			dataUi="AtmospherePhases"
-			label="Phases"
 			count={phases.length}
-			panel={{
+			content={{
 				root: true,
 				title: "Phases",
 				entryTitle: "Phase",
@@ -372,6 +371,6 @@ export const AtmosphereTimelineFields = ({
 					</div>
 				);
 			}}
-		</StudioCollectionSelector>
+		</StudioCollectionPanel>
 	);
 };

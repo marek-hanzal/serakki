@@ -5,15 +5,13 @@ import { readOutcomeCollectionSummaryFn } from "~studio/production-authoring/fn/
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 import { OutcomeSetControl } from "~studio/production-authoring/ui/OutcomeSetControl";
 import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { useStudioItemOptionLabel } from "~studio/authoring-form/ui/useStudioItemOptionLabel";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readRequiredStudioCollectionErrorFn } from "~studio/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { Dice5, Layers, Sparkles } from "lucide-react";
-import { useContext } from "react";
-import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import { readOutcomeRollsFn } from "~studio/outcome/fn/readOutcomeRollsFn";
 import { match } from "ts-pattern";
 
@@ -36,7 +34,6 @@ interface OutcomeSetsControlProps {
 /** Each weighted alternative authors either direct Outcomes or chance Rolls. */
 export const OutcomeSetsControl = ({ path, onChangeFn, value: sets }: OutcomeSetsControlProps) => {
 	const project = useStudioProject();
-	const panelWorkspace = useContext(StudioFormPanelsContext);
 
 	const { value: ownerItem } = useFormSession();
 	const {
@@ -56,20 +53,16 @@ export const OutcomeSetsControl = ({ path, onChangeFn, value: sets }: OutcomeSet
 		onChangeFn(editStudioCollectionFn(sets, edit));
 	return (
 		<section className="flex h-full min-h-0 flex-col gap-3">
-			<StudioCollectionSelector
+			<StudioCollectionPanel
 				dataUi="StudioOutcomeSetsCollection"
-				panel={
-					panelWorkspace === undefined
-						? undefined
-						: {
-								title: "Sets",
-								inline: true,
-								entryTitle: "Outcome set",
-								createLabel: "Create outcome set",
-								initialOpen: outcomeSetIndex !== undefined,
-								icon: Layers,
-							}
-				}
+				content={{
+					title: "Sets",
+					inline: true,
+					entryTitle: "Outcome set",
+					createLabel: "Create outcome set",
+					initialOpen: outcomeSetIndex !== undefined,
+					icon: Layers,
+				}}
 				addChoiceTitle="Create outcome set"
 				count={sets.length}
 				error={readRequiredStudioCollectionErrorFn(
@@ -104,7 +97,6 @@ export const OutcomeSetsControl = ({ path, onChangeFn, value: sets }: OutcomeSet
 						items={project.config.itemById}
 					/>
 				)}
-				label="Outcome sets"
 				addOptions={[
 					{
 						id: "sequence",
@@ -186,7 +178,7 @@ export const OutcomeSetsControl = ({ path, onChangeFn, value: sets }: OutcomeSet
 						/>
 					);
 				}}
-			</StudioCollectionSelector>
+			</StudioCollectionPanel>
 		</section>
 	);
 };

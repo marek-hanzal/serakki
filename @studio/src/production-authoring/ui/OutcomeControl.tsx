@@ -1,5 +1,4 @@
 // long-file: 305 lines; one Outcome plan control: the plan type choice, the sequence/roll/set bodies and the detail-panel trigger share Props, line selection and the plan's validation issues.
-import { useContext } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Dice5, Layers, Sparkles } from "lucide-react";
 import { match } from "ts-pattern";
@@ -13,7 +12,6 @@ import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceContr
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
-import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
 
 type PlanType = ProductionDraft.OutcomeTable["type"];
@@ -177,7 +175,6 @@ const OutcomeFields = ({
 /** The plan type choice creates or switches the plan; a direct sequence opens its list in the root pane. */
 export const OutcomeControl = (props: Props) => {
 	const { path, value, initialOpen } = props;
-	const panels = useContext(StudioFormPanelsContext);
 	const { selection } = useLineAuthoring();
 	const { issues, focus } = useFormValidation(path, PlanSegments);
 	const typeIssue = issues.find((issue) => issue.path[0] === "type");
@@ -236,70 +233,64 @@ export const OutcomeControl = (props: Props) => {
 			data-ui="OutcomeControl"
 		>
 			{planChoice}
-			{panels === undefined ? (
-				fields
-			) : (
-				<StudioFormDetailPanel
-					title="Outcomes"
-					icon={
-						planTypes.find(({ value: type }) => type === value.type)?.icon ?? Sparkles
-					}
-					selectionKey="outcomes"
-					initialOpen={
-						initialOpen === true ||
-						selection.outcomeSetIndex !== undefined ||
-						selection.outcomeRollIndex !== undefined ||
-						selection.outcomeIndex !== undefined
-					}
-					focusAttempt={focus?.attempt}
-					fill={value.type !== "roll"}
-					showHeading={value.type === "roll"}
-					triggerFn={(openFn) => (
-						<div className="grid min-w-0 gap-1">
-							<div className="flex min-w-0 items-center gap-3">
-								<StudioPanelOpenButton
-									data-action="open line outcomes"
-									label="View outcomes"
-									count={match(value)
-										.with(
-											{
-												type: "sequence",
-											},
-											({ outcome }) => outcome.length,
-										)
-										.with(
-											{
-												type: "roll",
-											},
-											({ roll }) => roll.length,
-										)
-										.with(
-											{
-												type: "roll-set",
-											},
-											({ sets }) => sets.length,
-										)
-										.exhaustive()}
-									onOpenFn={openFn}
+			<StudioFormDetailPanel
+				title="Outcomes"
+				icon={planTypes.find(({ value: type }) => type === value.type)?.icon ?? Sparkles}
+				selectionKey="outcomes"
+				initialOpen={
+					initialOpen === true ||
+					selection.outcomeSetIndex !== undefined ||
+					selection.outcomeRollIndex !== undefined ||
+					selection.outcomeIndex !== undefined
+				}
+				focusAttempt={focus?.attempt}
+				fill={value.type !== "roll"}
+				showHeading={value.type === "roll"}
+				triggerFn={(openFn) => (
+					<div className="grid min-w-0 gap-1">
+						<div className="flex min-w-0 items-center gap-3">
+							<StudioPanelOpenButton
+								data-action="open line outcomes"
+								label="View outcomes"
+								count={match(value)
+									.with(
+										{
+											type: "sequence",
+										},
+										({ outcome }) => outcome.length,
+									)
+									.with(
+										{
+											type: "roll",
+										},
+										({ roll }) => roll.length,
+									)
+									.with(
+										{
+											type: "roll-set",
+										},
+										({ sets }) => sets.length,
+									)
+									.exhaustive()}
+								onOpenFn={openFn}
+							/>
+							{props.clearable ? (
+								<StudioClearButton
+									data-action="clear line outcomes"
+									onClick={() => {
+										if (openFn()) props.onChangeFn(undefined);
+									}}
 								/>
-								{props.clearable ? (
-									<StudioClearButton
-										data-action="clear line outcomes"
-										onClick={() => {
-											if (openFn()) props.onChangeFn(undefined);
-										}}
-									/>
-								) : null}
-							</div>
-							{outcomesIssue === undefined ? null : (
-								<span className="text-xs text-danger">{outcomesIssue.message}</span>
-							)}
+							) : null}
 						</div>
-					)}
-				>
-					{() => fields}
-				</StudioFormDetailPanel>
-			)}
+						{outcomesIssue === undefined ? null : (
+							<span className="text-xs text-danger">{outcomesIssue.message}</span>
+						)}
+					</div>
+				)}
+			>
+				{() => fields}
+			</StudioFormDetailPanel>
 		</div>
 	);
 };

@@ -1,46 +1,53 @@
-// long-file: 337 lines; one collection visit: list and entry panel slots, create-choice admission, search and row commands share the panel slot and its navigation guard.
+// long-file: 367 lines; one collection visit: list and entry slots, create-choice admission and the row commands share the panel slot, its navigation guard and the selection they follow; selection state and search are their own hooks.
 import { match } from "ts-pattern";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import { StudioFormPanelScopeContext } from "~studio/studio-control/ui/StudioFormPanelScopeContext";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
-import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
-import type { useStudioCollectionSelectorController } from "~studio/studio-control/ui/useStudioCollectionSelectorController";
 import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
-import { useFuseSearch } from "~/primitive/ui/useFuseSearch";
+import { useStudioCollectionSelection } from "~studio/studio-control/ui/useStudioCollectionSelection";
 
 export namespace useStudioCollectionPanelController {
-	export interface Props {
+	/** Caller-owned selection: the caller selects entries, including the rows it inserts. */
+	export interface Selection {
 		readonly activeIndex: number | undefined;
+		/** Changes whenever the caller starts a new entry visit. */
 		readonly selectionKey: number | string;
+	}
+
+	export interface Props extends useStudioCollectionSelection.Props {
 		readonly listTitle: string;
 		readonly entryTitle: string;
-		readonly onDuplicateFn?: (index: number) => void | boolean | Promise<boolean>;
-		readonly onRemoveFn?: (index: number) => void;
-		readonly onMoveFn?: (from: number, to: number) => void;
 		readonly root?: boolean;
 		readonly inline?: boolean;
 		readonly initialOpen?: boolean;
 		readonly initialOpenToList?: boolean;
+		/** Authored identity for rows and entry visits; without it rows keep owner-local keys. */
+		readonly itemKeyFn?: (index: number) => string | number;
+		readonly selection?: Selection;
+		/** Runs when the author opens an entry from the list, after its selection. */
+		readonly onEntrySelectFn?: (index: number) => void;
 		readonly onAddFn?: () => void | boolean | Promise<boolean>;
-		readonly options: readonly StudioSearchOption[];
-		readonly appendOptions: readonly StudioAddChoiceOption[] | undefined;
-		readonly focusRequest?: useStudioCollectionSelectorController.FocusRequest;
-		readonly onSelectFn: (index: number) => void;
+		readonly addOptions?: readonly StudioAddChoiceOption[];
+		readonly onDuplicateFn?: (index: number) => void | boolean | Promise<boolean>;
+		readonly onRemoveFn?: (index: number) => void;
+		readonly onMoveFn?: (from: number, to: number) => void;
+		readonly removeDisabledFn?: (index: number) => boolean;
 	}
+
 	export interface Output {
+		readonly activeIndex: number | undefined;
+		readonly selectionKey: number | string;
+		readonly rowKeys: readonly (number | string)[];
 		readonly open: boolean;
 		readonly listScope: StudioFormPanelsContext.Slot | undefined;
 		readonly childScope: StudioFormPanelsContext.Slot | undefined;
 		readonly childOpen: boolean;
 		readonly creating: boolean;
-		readonly choiceOptions: readonly StudioAddChoiceOption[];
+		readonly canCreate: boolean;
 		readonly target: HTMLDivElement | null;
 		readonly childTarget: HTMLDivElement | null;
-		readonly matchingOptions: readonly StudioSearchOption[];
-		readonly query: string;
-		readonly setQueryFn: (query: string) => void;
 		readonly canNavigateFn: () => boolean;
 		readonly openFn: () => boolean;
 		readonly createFn: () => void;
@@ -52,24 +59,41 @@ export namespace useStudioCollectionPanelController {
 	}
 }
 
-/** Owns one collection's Create/Edit visit and admits a choice once from its current draft. */
+/** Runs `acceptFn` once the caller admits its edit; `false` leaves the collection unchanged. */
+const admitFn = (
+	result: void | boolean | Promise<boolean>,
+	acceptFn: () => void,
+): boolean | Promise<boolean> => {
+	const completeFn = (accepted: boolean | void) => {
+		if (accepted === false) return false;
+		acceptFn();
+		return true;
+	};
+	return result instanceof Promise ? result.then(completeFn) : completeFn(result);
+};
+
+/** Owns one collection's selection and Create/Edit visit; row commands admit their edit before the visit follows. */
 export const useStudioCollectionPanelController = ({
-	activeIndex,
-	selectionKey,
 	listTitle,
 	entryTitle,
-	onDuplicateFn,
-	onRemoveFn,
-	onMoveFn,
 	root = false,
 	inline = false,
 	initialOpen = false,
 	initialOpenToList = false,
+	count,
+	itemKeyFn,
+	initialSelectedIndex,
+	selectedIndex,
+	onSelectedIndexChangeFn,
+	selection: callerSelection,
+	onEntrySelectFn,
 	onAddFn,
-	options,
-	appendOptions,
+	addOptions,
+	onDuplicateFn,
+	onRemoveFn,
+	onMoveFn,
+	removeDisabledFn,
 	focusRequest,
-	onSelectFn,
 }: useStudioCollectionPanelController.Props): useStudioCollectionPanelController.Output => {
 	const router = useRouter();
 	const source = useRouterState({
@@ -80,6 +104,20 @@ export const useStudioCollectionPanelController = ({
 	const scope = useContext(StudioFormPanelScopeContext);
 	if (panels === undefined) throw new Error("Collection panels require a form panel workspace.");
 	const { active, targets, isCurrentFn, rebaseFn, navigateFn, retireFn, returnToFn } = panels;
+	const ownSelection = useStudioCollectionSelection({
+		count,
+		initialSelectedIndex,
+		selectedIndex,
+		onSelectedIndexChangeFn,
+		focusRequest: callerSelection === undefined ? focusRequest : undefined,
+	});
+	const activeIndex =
+		callerSelection === undefined ? ownSelection.activeIndex : callerSelection.activeIndex;
+	const selectionKey =
+		callerSelection?.selectionKey ??
+		(activeIndex === undefined || itemKeyFn === undefined
+			? ownSelection.selectionKey
+			: itemKeyFn(activeIndex));
 	const panelId = useId();
 	const listDepth = match({
 		inline,
@@ -134,7 +172,6 @@ export const useStudioCollectionPanelController = ({
 	const canNavigateFn = () =>
 		router.state.location === source && navigation.canNavigateFn() && isCurrentFn(scope);
 	const [creating, setCreatingFn] = useState(false);
-	const [query, setQueryFn] = useState("");
 	const chooseRef = useRef<((id: string) => void | Promise<void>) | undefined>(undefined);
 	const lastFocusAttempt = useRef<number | undefined>(undefined);
 	const open =
@@ -200,10 +237,14 @@ export const useStudioCollectionPanelController = ({
 		activeIndex,
 		navigateToFn,
 	]);
+	// Only an owned selection follows an insert; a caller-owned selection selects its own rows.
+	const insertedFn = (index: number, duplicate: boolean) => {
+		if (callerSelection === undefined) ownSelection.insertedFn(index, duplicate);
+	};
 	useLayoutEffect(() => {
 		if (!childOpen || !creating) return;
 		const acceptChoiceFn = (id: string): void | Promise<void> => {
-			const option = appendOptions?.find((option) => option.id === id);
+			const option = addOptions?.find((option) => option.id === id);
 			if (option === undefined || option.disabled) return;
 			if (
 				router.state.location !== source ||
@@ -213,20 +254,20 @@ export const useStudioCollectionPanelController = ({
 				return;
 			// One visit admits one reservation; failure leaves its choice available for retry.
 			chooseRef.current = undefined;
-			const completeFn = (accepted: boolean | void) => {
+			const completeFn = (accepted: boolean) => {
 				if (
 					router.state.location !== source ||
 					!navigation.canNavigateFn() ||
 					!isCurrentFn(child)
 				)
 					return;
-				if (accepted === false) {
+				if (!accepted) {
 					chooseRef.current = acceptChoiceFn;
 					return;
 				}
 				setCreatingFn(false);
 			};
-			const result = option.onSelectFn();
+			const result = admitFn(option.onSelectFn(), () => insertedFn(count, false));
 			return result instanceof Promise ? result.then(completeFn) : completeFn(result);
 		};
 		chooseRef.current = acceptChoiceFn;
@@ -236,43 +277,35 @@ export const useStudioCollectionPanelController = ({
 	}, [
 		childOpen,
 		creating,
-		appendOptions,
+		addOptions,
 		router,
 		source,
 		navigation,
 		child,
 		isCurrentFn,
+		insertedFn,
+		count,
 	]);
-	const candidates = useMemo(
-		() =>
-			options.map(({ id, ...option }) => ({
-				identity: id,
-				...option,
-			})),
-		[
-			options,
-		],
-	);
-	const matchingIds = useFuseSearch(candidates, query);
-	const byId = new Map(
-		options.map((option) => [
-			option.id,
-			option,
-		]),
-	);
-	const matchingOptions = matchingIds.flatMap((id) => {
-		const option = byId.get(id);
-		return option === undefined
-			? []
-			: [
-					option,
-				];
-	});
 	const chooseFn = useCallback(
 		(option: StudioAddChoiceOption) => chooseRef.current?.(option.id),
 		[],
 	);
+	// After an admitted insert the visit follows the new row unless navigation moved on.
+	const showInsertedFn = () => {
+		if (canNavigateFn() && navigateToFn("entry")) setCreatingFn(false);
+	};
 	return {
+		activeIndex,
+		selectionKey,
+		rowKeys:
+			itemKeyFn === undefined
+				? ownSelection.rowKeys
+				: Array.from(
+						{
+							length: count,
+						},
+						(_, index) => itemKeyFn(index),
+					),
 		open,
 		childOpen,
 		listScope: inline
@@ -280,57 +313,54 @@ export const useStudioCollectionPanelController = ({
 			: active.find((slot) => slot.panelId === panelId && slot.depth === listDepth),
 		childScope: child,
 		creating,
-		choiceOptions: appendOptions ?? [],
+		canCreate:
+			onAddFn !== undefined || (addOptions?.some((option) => !option.disabled) ?? false),
 		target,
 		childTarget,
-		matchingOptions,
-		query,
-		setQueryFn,
 		canNavigateFn,
 		openFn: () => canNavigateFn() && navigateToFn("list"),
 		createFn: () => {
 			if (!canNavigateFn()) return;
 			chooseRef.current = undefined;
-			if (onAddFn !== undefined) {
-				const completeFn = (accepted: boolean | void) => {
-					if (accepted === false || !canNavigateFn() || !navigateToFn("entry")) return;
-					setCreatingFn(false);
-				};
-				const result = onAddFn();
-				return result instanceof Promise ? result.then(completeFn) : completeFn(result);
-			} else if (navigateToFn("entry")) setCreatingFn(true);
+			if (onAddFn !== undefined)
+				admitFn(onAddFn(), () => {
+					insertedFn(count, false);
+					showInsertedFn();
+				});
+			else if (navigateToFn("entry")) setCreatingFn(true);
 		},
 		editFn: (index) => {
 			if (!canNavigateFn()) return;
 			if (!navigateToFn("entry")) return;
-			onSelectFn(index);
+			if (callerSelection === undefined) ownSelection.selectFn(index);
+			onEntrySelectFn?.(index);
 			setCreatingFn(false);
 		},
 		duplicateFn: (index) => {
 			if (!canNavigateFn() || onDuplicateFn === undefined) return;
-			const completeFn = (accepted: boolean | void) => {
-				if (accepted === false || !canNavigateFn() || !navigateToFn("entry")) return;
-				setCreatingFn(false);
-			};
-			const result = onDuplicateFn(index);
-			return result instanceof Promise ? result.then(completeFn) : completeFn(result);
+			admitFn(onDuplicateFn(index), () => {
+				insertedFn(index + 1, true);
+				showInsertedFn();
+			});
 		},
 		removeFn: (index) => {
-			if (!canNavigateFn() || onRemoveFn === undefined) return;
+			if (!canNavigateFn() || onRemoveFn === undefined || removeDisabledFn?.(index) === true)
+				return;
 			if (
 				index === activeIndex &&
 				child !== undefined &&
-				!navigateToFn(options.length === 1 ? "list" : "entry")
+				!navigateToFn(count === 1 ? "list" : "entry")
 			)
 				return;
 			if (index === activeIndex) setCreatingFn(false);
 			else if (child !== undefined && !rebaseFn(child)) return;
-			onRemoveFn(index);
+			ownSelection.removeFn(index, () => onRemoveFn(index));
 		},
 		moveFn: (index, direction) => {
-			if (!canNavigateFn() || onMoveFn === undefined) return;
+			const to = index + direction;
+			if (!canNavigateFn() || onMoveFn === undefined || to < 0 || to >= count) return;
 			if (child !== undefined && !rebaseFn(child)) return;
-			onMoveFn(index, index + direction);
+			ownSelection.moveFn(index, to, () => onMoveFn(index, to));
 		},
 		chooseFn,
 	};

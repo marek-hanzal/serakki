@@ -6,7 +6,7 @@ import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 
 /** Initial equipment selects catalogue identities within the one Item draft. */
 export const ItemCountersControl = ({
@@ -44,11 +44,10 @@ export const ItemCountersControl = ({
 		});
 	};
 	return (
-		<StudioCollectionSelector
+		<StudioCollectionPanel
 			dataUi="StudioItemCountersCollection"
-			label="Initial Counters"
 			count={values.length}
-			panel={{
+			content={{
 				title: "Initial Counters",
 				entryTitle: "Counter",
 				openLabel: "View initial counters",
@@ -118,6 +117,6 @@ export const ItemCountersControl = ({
 					}
 				/>
 			)}
-		</StudioCollectionSelector>
+		</StudioCollectionPanel>
 	);
 };
