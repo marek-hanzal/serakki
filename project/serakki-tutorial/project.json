@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1795428885026,
+	"revision": 1795429509862,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -33,15 +33,15 @@
 								"bloom": 0.025,
 								"board": {
 									"color": "#A9C4FF",
-									"intensity": 0.12
+									"intensity": 0.18
 								},
 								"boardOcclusionColor": "#FFFFFF",
 								"body": {
 									"strength": 0.18
 								},
 								"items": {
-									"color": "#9194BD",
-									"intensity": 0.32
+									"color": "#A9ACD6",
+									"intensity": 0.5
 								},
 								"maxBrightness": 0.9,
 								"saturation": 0.65
@@ -72,14 +72,14 @@
 								"bloom": 0,
 								"board": {
 									"color": "#7674A8",
-									"intensity": 0.2
+									"intensity": 0.24
 								},
 								"body": {
 									"strength": 0.18
 								},
 								"items": {
-									"color": "#7674A8",
-									"intensity": 0.36
+									"color": "#A6A8D8",
+									"intensity": 0.55
 								},
 								"maxBrightness": 0.9,
 								"saturation": 0.7
@@ -309,7 +309,7 @@
 								},
 								"items": {
 									"color": "#9B95C0",
-									"intensity": 0.38
+									"intensity": 0.48
 								},
 								"maxBrightness": 0.9,
 								"saturation": 0.72
@@ -340,14 +340,14 @@
 								"bloom": 0,
 								"board": {
 									"color": "#7674A8",
-									"intensity": 0.2
+									"intensity": 0.24
 								},
 								"body": {
 									"strength": 0.18
 								},
 								"items": {
-									"color": "#7674A8",
-									"intensity": 0.36
+									"color": "#A6A8D8",
+									"intensity": 0.55
 								},
 								"maxBrightness": 0.9,
 								"saturation": 0.7
