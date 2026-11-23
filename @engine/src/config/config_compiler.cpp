@@ -1,4 +1,4 @@
-// long-file: 539 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 543 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -7,7 +7,11 @@
 #include "error/failure.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/counter.hpp"
+#include "counter/constant/bound_flags.hpp"
+#include "counter/fn/admit.hpp"
+#include "counter/fn/contains.hpp"
+#include "counter/schema/bounds.hpp"
+#include "counter/schema/value.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
@@ -397,23 +401,23 @@ Config Config::compile(Value cfg) {
             for (const auto c : *cnts) {
                 const DefRef cref = b.ref_counter(b.read_uid(c.at("uid")));
                 if (!cref.found()) bad_cfg("Initial Counter definition is missing.");
-                const auto init = CounterVal::admit_integer(c.at("initial").as_integer());
-                if (!init) bad_cfg("Invalid initial counter.");
-                CounterBounds bounds{};
-                if (const auto mn = c.find("min")) {
-                    const auto mv = CounterVal::admit_integer(mn->as_integer());
-                    if (!mv) bad_cfg("Invalid counter min.");
-                    bounds.min_u = mv->units;
-                    bounds.mask |= CounterBounds::kHasMin;
+                const auto initial = serakki::counter::admit(c.at("initial").as_integer());
+                if (!initial) bad_cfg("Invalid initial counter.");
+                serakki::counter::Bounds bounds{};
+                if (const auto minimum = c.find("min")) {
+                    const auto limit = serakki::counter::admit(minimum->as_integer());
+                    if (!limit) bad_cfg("Invalid counter min.");
+                    bounds.minimum = limit->units;
+                    bounds.mask |= serakki::counter::kHasMin;
                 }
-                if (const auto mx = c.find("max")) {
-                    const auto mv = CounterVal::admit_integer(mx->as_integer());
-                    if (!mv) bad_cfg("Invalid counter max.");
-                    bounds.max_u = mv->units;
-                    bounds.mask |= CounterBounds::kHasMax;
+                if (const auto maximum = c.find("max")) {
+                    const auto limit = serakki::counter::admit(maximum->as_integer());
+                    if (!limit) bad_cfg("Invalid counter max.");
+                    bounds.maximum = limit->units;
+                    bounds.mask |= serakki::counter::kHasMax;
                 }
-                if (!bounds.admits(*init)) bad_cfg("Initial Counter value or bounds are invalid.");
-                item.initial_counters.push_back({cref, {*init, bounds}});
+                if (!serakki::counter::contains(bounds, *initial)) bad_cfg("Initial Counter value or bounds are invalid.");
+                item.initial_counters.push_back({cref, {*initial, bounds}});
             }
             const auto counter_uid = [](const InitialCounterDef &entry) { return entry.counter.uid; };
             std::ranges::sort(item.initial_counters, {}, counter_uid);

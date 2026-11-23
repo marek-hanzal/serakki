@@ -2,7 +2,7 @@
 
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
-#include "kernel/counter.hpp"
+#include "counter/schema/value.hpp"
 #include "outcome-plan/schema/counter.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"

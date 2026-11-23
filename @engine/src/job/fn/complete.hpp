@@ -7,7 +7,7 @@
 #include "counter/fn/apply.hpp"
 #include "job-handle/schema/job_handle.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/counter.hpp"
+#include "counter/schema/value.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome-plan/schema/counter.hpp"

@@ -1,4 +1,4 @@
-// long-file: 580 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
+// long-file: 581 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -7,7 +7,8 @@
 #include "clock/constant/day_ms.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/counter.hpp"
+#include "counter/fn/admit.hpp"
+#include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -134,12 +135,12 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Value cond_val) 
             CounterRangeOp cr{};
             cr.counter = cref;
             if (const auto mn = node.find("min")) {
-                const auto mv = CounterVal::admit_integer(mn->as_integer());
+                const auto mv = serakki::counter::admit(mn->as_integer());
                 if (!mv) bad_condition();
                 cr.min_v = *mv;
             }
             if (const auto mx = node.find("max")) {
-                const auto mv = CounterVal::admit_integer(mx->as_integer());
+                const auto mv = serakki::counter::admit(mx->as_integer());
                 if (!mv) bad_condition();
                 cr.max_v = *mv;
             }
@@ -316,9 +317,9 @@ std::uint32_t ConfigBuilder::compile_outcome(Value plan_val, OutcomeOwner owner,
             res.body = CounterEff{
                 outcome_operand([&] { return checked_reference(ref_counter(read_uid(ev.at("counterUid")))); }),
                 outcome_operand([&] {
-                    const auto d = CounterVal::admit_integer(ev.at("delta").as_integer());
-                    if (!d) syntax_err();
-                    return *d;
+                    const auto delta = serakki::counter::admit(ev.at("delta").as_integer());
+                    if (!delta) syntax_err();
+                    return *delta;
                 }),
             };
         } else if (t == "counter-transfer") {

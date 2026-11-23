@@ -1,4 +1,4 @@
-// long-file: 411 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 412 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -15,7 +15,7 @@
 #include "counter/fn/value.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/counter.hpp"
+#include "counter/schema/value.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
@@ -57,6 +57,7 @@
 namespace wire = serakki::skb3;
 
 using namespace neon;
+using serakki::counter::Value;
 
 using serakki::board::matches;
 using serakki::board::occupant;
@@ -343,22 +344,22 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         serakki::record::Records records;
         serakki::random::RandomService random({1, 2, 3, 4});
         serakki::simulation::advance(world, records, random, 3, simulation_scratch, outcome_scratch, input_scratch);
-        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == CounterVal{6});
+        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == Value{6});
         serakki::simulation::advance(
             world, records, random, due_step - 4, simulation_scratch, outcome_scratch, input_scratch
         );
         NEON_CHECK(world.jobs().find(job_id) == job && world.job_remaining_ms(job) == kStepMs);
-        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == CounterVal{20});
+        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == Value{20});
         serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
         NEON_CHECK(world.jobs().find(job_id) == kNoSlot && world.items().job_slot(owner) == kNoSlot);
-        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == CounterVal{17});
+        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == Value{17});
     };
 
     {
         Savepoint rejected(world);
         finish_job();
     }
-    NEON_CHECK(world.time() == start_time && serakki::counter::value(world.items(), owner, counter) == CounterVal{5});
+    NEON_CHECK(world.time() == start_time && serakki::counter::value(world.items(), owner, counter) == Value{5});
     NEON_CHECK(world.jobs().find(job_id) == job && world.items().job_slot(owner) == job);
     NEON_CHECK(world.jobs()[job].recipe_idx == recipe);
     NEON_CHECK(world.job_remaining_ms(job) == runtime_ms && world.item_timer_remaining(owner, 0) == start_timer);

@@ -7,7 +7,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter/fn/apply.hpp"
-#include "kernel/counter.hpp"
+#include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/fn/require.hpp"
 #include "outcome-plan/fn/select.hpp"

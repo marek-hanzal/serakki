@@ -1,4 +1,4 @@
-/* long-file: 328 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 331 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -48,7 +48,10 @@ struct ItemHandle;
 
 namespace neon {
 class Config;
-struct CounterVal;
+}
+
+namespace serakki::counter {
+struct Value;
 }
 
 namespace serakki::record {
@@ -209,7 +212,7 @@ class Runtime {
     serakki::identity::Identity hold_item(serakki::slot::Slot item_slot);
     void release_hold(serakki::slot::Slot item_slot);
     std::optional<std::pair<serakki::counter::state::CounterState, serakki::counter::state::CounterState>>
-    apply_counter_delta(serakki::slot::Slot item_slot, neon::DefIdx counter_idx, neon::CounterVal delta);
+    apply_counter_delta(serakki::slot::Slot item_slot, neon::DefIdx counter_idx, serakki::counter::Value delta);
     void set_or_add_counter(
         serakki::slot::Slot item_slot,
         serakki::uid::Uid uid,

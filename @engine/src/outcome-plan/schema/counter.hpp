@@ -2,7 +2,7 @@
 
 #include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/counter.hpp"
+#include "counter/schema/value.hpp"
 #include "uid/schema/uid.hpp"
 
 namespace serakki::outcome::plan {
@@ -19,7 +19,7 @@ struct Counter {
     neon::DefRef counter{};
 
     /* Amount to add under the Counter's live bounds. */
-    neon::CounterVal delta{};
+    serakki::counter::Value delta{};
 };
 
 }

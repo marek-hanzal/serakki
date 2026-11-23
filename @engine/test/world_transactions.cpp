@@ -1,4 +1,4 @@
-// long-file: 422 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 423 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -14,7 +14,8 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/counter.hpp"
+#include "counter/schema/bounds.hpp"
+#include "counter/schema/value.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "outcome/schema/scratch.hpp"
@@ -46,6 +47,8 @@ using namespace neon;
 
 using serakki::board::occupant;
 using serakki::clock::Clock;
+using serakki::counter::Bounds;
+using serakki::counter::Value;
 
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::RewindGuard;
@@ -77,14 +80,14 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
     const auto orig_c0 = w.counter_state(it0, 0);
     NEON_CHECK(orig_c0 && orig_c0->value.units == 5);
     const serakki::counter::state::CounterState transferred{
-        CounterVal{9}, CounterBounds{2, 12, orig_c0->bounds.mask}
+        Value{9}, Bounds{2, 12, orig_c0->bounds.mask}
     };
 
     {
         Savepoint sp(w);
         const serakki::runtime::undo::Mark m0 = w.undo_mark();
 
-        auto d = w.apply_counter_delta(it0, 0, CounterVal{2});
+        auto d = w.apply_counter_delta(it0, 0, Value{2});
         NEON_CHECK(d && d->second.value.units == 7 && w.items().revision(it0) != orig_rev0);
         const Identity delta_rev = w.items().revision(it0);
         const serakki::runtime::undo::Mark before_transfer = w.undo_mark();

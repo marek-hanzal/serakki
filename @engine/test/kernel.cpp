@@ -6,7 +6,12 @@
 #include "clock/fn/admit.hpp"
 #include "clock/fn/step.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/counter.hpp"
+#include "counter/constant/bound_flags.hpp"
+#include "counter/constant/max_magnitude.hpp"
+#include "counter/fn/admit.hpp"
+#include "counter/fn/adjust.hpp"
+#include "counter/schema/bounds.hpp"
+#include "counter/schema/value.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/timing_wheel.hpp"
@@ -31,6 +36,7 @@
 #include <vector>
 
 namespace wire = serakki::skb3;
+namespace counter = serakki::counter;
 
 using namespace neon;
 
@@ -167,22 +173,22 @@ static void test_clock_and_counter() {
     for (int i = 0; i < 38400; ++i) time = serakki::clock::step(*time);
     NEON_CHECK(time->milliseconds == 0);
 
-    CounterBounds b{-2, 10, CounterBounds::kHasMin | CounterBounds::kHasMax};
-    auto v = CounterVal::admit_integer(5);
-    auto d = CounterVal::admit_integer(10);
-    NEON_CHECK(v && v->units == 5 && d);
-    NEON_CHECK(!CounterVal::admit_integer(CounterVal::kMaxAbs + 1));
-    NEON_CHECK(b.apply(*v, *d).units == 10);
-    NEON_CHECK(b.apply(*v, CounterVal{-10}).units == -2);
+    constexpr counter::Bounds bounds{-2, 10, counter::kHasMin | counter::kHasMax};
+    const auto value = counter::admit(5);
+    const auto delta = counter::admit(10);
+    NEON_CHECK(value && value->units == 5 && delta);
+    NEON_CHECK(!counter::admit(counter::kMaxMagnitude + 1));
+    NEON_CHECK(counter::adjust(bounds, *value, *delta).units == 10);
+    NEON_CHECK(counter::adjust(bounds, *value, counter::Value{-10}).units == -2);
 
-    constexpr CounterVal ceiling{CounterVal::kMaxAbs};
-    constexpr CounterVal floor{-CounterVal::kMaxAbs};
-    constexpr CounterBounds only_min{-2, 0, CounterBounds::kHasMin};
-    constexpr CounterBounds only_max{0, 10, CounterBounds::kHasMax};
-    NEON_CHECK(only_min.apply(ceiling, CounterVal{1}) == ceiling);
-    NEON_CHECK(only_max.apply(floor, CounterVal{-1}) == floor);
-    constexpr CounterBounds inverted{4, 2, CounterBounds::kHasMin | CounterBounds::kHasMax};
-    NEON_CHECK(inverted.apply(*v, CounterVal{-10}).units == 2);
+    constexpr counter::Value ceiling{counter::kMaxMagnitude};
+    constexpr counter::Value floor{-counter::kMaxMagnitude};
+    constexpr counter::Bounds only_min{-2, 0, counter::kHasMin};
+    constexpr counter::Bounds only_max{0, 10, counter::kHasMax};
+    NEON_CHECK(counter::adjust(only_min, ceiling, counter::Value{1}) == ceiling);
+    NEON_CHECK(counter::adjust(only_max, floor, counter::Value{-1}) == floor);
+    constexpr counter::Bounds inverted{4, 2, counter::kHasMin | counter::kHasMax};
+    NEON_CHECK(counter::adjust(inverted, *value, counter::Value{-10}).units == 2);
 }
 
 static void test_skb3_tagged_admission() {

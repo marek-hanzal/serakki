@@ -4,7 +4,7 @@
 #include "grid-position/schema/position.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/counter.hpp"
+#include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -88,8 +88,8 @@ struct HasCounterOp {
 
 struct CounterRangeOp {
     DefRef counter{};
-    std::optional<CounterVal> min_v;
-    std::optional<CounterVal> max_v;
+    std::optional<serakki::counter::Value> min_v;
+    std::optional<serakki::counter::Value> max_v;
     bool min_inc = true;
     bool max_inc = true;
 };
@@ -200,7 +200,7 @@ struct OrderTargetSpec {
 
 struct CounterEff {
     Compiled<DefRef> counter = DefRef{};
-    Compiled<CounterVal> delta = CounterVal{};
+    Compiled<serakki::counter::Value> delta = serakki::counter::Value{};
 };
 
 struct TransferEff {

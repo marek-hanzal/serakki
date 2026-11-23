@@ -11,7 +11,11 @@
 #include "job-state/schema/job_state.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/counter.hpp"
+#include "counter/constant/bound_flags.hpp"
+#include "counter/fn/admit.hpp"
+#include "counter/fn/contains.hpp"
+#include "counter/schema/bounds.hpp"
+#include "counter/schema/value.hpp"
 #include "runtime-state/schema/state.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
@@ -33,8 +37,6 @@ namespace serakki::skb3::state {
 
 namespace {
 
-using neon::CounterBounds;
-using neon::CounterVal;
 using serakki::atmosphere::state::AtmosphereState;
 using serakki::atmosphere::state::AtmosphereTransitionState;
 using serakki::counter::state::CounterState;
@@ -98,29 +100,29 @@ State read(Reader &reader, bool &invalid_numbers) {
             for (std::size_t counter_index = 0; counter_index < counter_count; ++counter_index) {
                 const Uid counter_uid = reader::uid(reader);
                 const std::uint8_t counter_flags = reader::flags(reader, 3U);
-                const auto counter_value = CounterVal::admit_integer(reader::zigzag(reader));
-                CounterState counter_state{counter_value.value_or(CounterVal{}), {}};
+                const auto counter_value = serakki::counter::admit(reader::zigzag(reader));
+                CounterState counter_state{counter_value.value_or(serakki::counter::Value{}), {}};
                 if (!counter_value) invalid_numbers = true;
                 if (counter_flags & 1U) {
-                    const auto minimum = CounterVal::admit_integer(reader::zigzag(reader));
+                    const auto minimum = serakki::counter::admit(reader::zigzag(reader));
                     if (!minimum)
                         invalid_numbers = true;
                     else {
-                        counter_state.bounds.min_u = minimum->units;
-                        counter_state.bounds.mask |= CounterBounds::kHasMin;
+                        counter_state.bounds.minimum = minimum->units;
+                        counter_state.bounds.mask |= serakki::counter::kHasMin;
                     }
                 }
                 if (counter_flags & 2U) {
-                    const auto maximum = CounterVal::admit_integer(reader::zigzag(reader));
+                    const auto maximum = serakki::counter::admit(reader::zigzag(reader));
                     if (!maximum)
                         invalid_numbers = true;
                     else {
-                        counter_state.bounds.max_u = maximum->units;
-                        counter_state.bounds.mask |= CounterBounds::kHasMax;
+                        counter_state.bounds.maximum = maximum->units;
+                        counter_state.bounds.mask |= serakki::counter::kHasMax;
                     }
                 }
                 throw_if_read_failed();
-                if (!counter_state.bounds.admits(counter_state.value)) invalid_numbers = true;
+                if (!serakki::counter::contains(counter_state.bounds, counter_state.value)) invalid_numbers = true;
                 item.counters->push_back({counter_uid, counter_state});
             }
             std::ranges::sort(*item.counters, {}, &ItemCounterState::uid);

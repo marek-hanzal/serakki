@@ -1,4 +1,4 @@
-// long-file: 254 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 258 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -11,7 +11,9 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/counter.hpp"
+#include "counter/constant/bound_flags.hpp"
+#include "counter/schema/bounds.hpp"
+#include "counter/schema/value.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
@@ -33,6 +35,8 @@
 using namespace neon;
 
 using serakki::board::occupant;
+using serakki::counter::Bounds;
+using serakki::counter::Value;
 
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::RewindGuard;
@@ -45,7 +49,7 @@ void test_world_savepoint_model(const Config &cfg) {
         serakki::item::handle::ItemHandle handle{};
         Identity id = 0;
         Identity revision = 0;
-        std::optional<CounterVal> counter;
+        std::optional<Value> counter;
     };
     using Board = std::array<std::array<Item, 4>, 4>;
 
@@ -76,14 +80,14 @@ void test_world_savepoint_model(const Config &cfg) {
         const DefIdx item_def = cfg.find_item(2);
         constexpr serakki::uid::Uid counter_uid = 101;
         const DefIdx counter = cfg.find_counter(counter_uid);
-        constexpr CounterBounds bounds{0, 2000, CounterBounds::kHasMin | CounterBounds::kHasMax};
+        constexpr Bounds bounds{0, 2000, serakki::counter::kHasMin | serakki::counter::kHasMax};
         check(item_def != kNoDef && counter != kNoDef, "missing fixture definition");
 
         Board live{};
         for (std::size_t x = 0; x < 2; ++x) {
             const Slot slot = occupant(world.spaces()[home], x, 0);
             check(slot != kNoSlot, "missing initial Item");
-            live[0][x] = {items.handle_of(slot), items.id(slot), items.revision(slot), CounterVal{5}};
+            live[0][x] = {items.handle_of(slot), items.id(slot), items.revision(slot), Value{5}};
         }
         // Identity issuance survives both rollback and temporary rewind.
         Identity cursor = world.identity_cursor();
@@ -131,8 +135,8 @@ void test_world_savepoint_model(const Config &cfg) {
             step = 0;
             const auto from_x = random.word() % 4;
             const auto to_x = random.word() % 4;
-            const CounterVal initial{100 + static_cast<std::int32_t>(random.word() % 400)};
-            const CounterVal delta{1 + static_cast<std::int32_t>(random.word() % 75)};
+            const Value initial{100 + static_cast<std::int32_t>(random.word() % 400)};
+            const Value delta{1 + static_cast<std::int32_t>(random.word() % 75)};
             const bool commit = round % 2 != 0;
             const Board before_outer = live;
 
@@ -183,7 +187,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
                     begin_step("change Counter");
                     (void)world.apply_counter_delta(slot, counter, delta);
-                    live[2][to_x].counter = CounterVal{initial.units + delta.units};
+                    live[2][to_x].counter = Value{initial.units + delta.units};
                     live[2][to_x].revision = ++cursor;
                     check_board(live);
                     read_open_savepoints();
@@ -199,14 +203,14 @@ void test_world_savepoint_model(const Config &cfg) {
                 check_board(live);
 
                 begin_step("add Counter after rollback");
-                const CounterVal replacement{initial.units + 700};
+                const Value replacement{initial.units + 700};
                 world.set_or_add_counter(slot, counter_uid, counter, {replacement, bounds});
                 live[1][from_x].counter = replacement;
                 check_board(live);
 
                 begin_step("change initial Item Counter after rollback");
                 auto &original = live[0][0];
-                const CounterVal retained_delta{round % 4 < 2 ? 1 : -1};
+                const Value retained_delta{round % 4 < 2 ? 1 : -1};
                 (void)world.apply_counter_delta(original.handle.slot, counter, retained_delta);
                 original.counter->units += retained_delta.units;
                 original.revision = ++cursor;

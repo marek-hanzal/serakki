@@ -16,7 +16,7 @@
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/counter.hpp"
+#include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
 #include "population/fn/board.hpp"

@@ -3,7 +3,8 @@
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/counter.hpp"
+#include "counter/fn/adjust.hpp"
+#include "counter/schema/value.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -22,9 +23,9 @@
 
 namespace serakki::runtime {
 
-using neon::CounterVal;
 using neon::DefIdx;
 using neon::kNoDef;
+using serakki::counter::Value;
 using serakki::counter::state::CounterState;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
@@ -41,7 +42,7 @@ std::optional<CounterState> Runtime::counter_state(Slot item_slot, DefIdx counte
 }
 
 std::optional<std::pair<CounterState, CounterState>>
-Runtime::apply_counter_delta(Slot item_slot, DefIdx counter_idx, CounterVal delta) {
+Runtime::apply_counter_delta(Slot item_slot, DefIdx counter_idx, Value delta) {
     if (counter_idx == kNoDef) return {};
     if (counter_idx < 64 && (items_.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)
         return {};
@@ -52,7 +53,7 @@ Runtime::apply_counter_delta(Slot item_slot, DefIdx counter_idx, CounterVal delt
         if (entries[counter_index].definition_index == counter_idx) {
             const CounterState before = entries[counter_index].state;
             CounterState after = before;
-            after.value = before.bounds.apply(before.value, delta);
+            after.value = serakki::counter::adjust(before.bounds, before.value, delta);
             if (after == before) return std::pair{before, after};
             const bool record_undo = journal_.transaction_depth > 0 && !journal_.applying;
             const auto index = record_undo ? undo::Entry::checked_index(counter_index) : std::uint16_t{0};

@@ -2,7 +2,7 @@
 
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
-#include "kernel/counter.hpp"
+#include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
@@ -13,13 +13,12 @@
 
 namespace serakki::counter {
 
-using neon::CounterVal;
 using neon::DefIdx;
 using neon::kNoDef;
 using serakki::runtime::item::Items;
 using serakki::slot::Slot;
 
-std::optional<CounterVal> value(const Items &items, Slot item_slot, DefIdx counter_index) noexcept {
+std::optional<Value> value(const Items &items, Slot item_slot, DefIdx counter_index) noexcept {
     if (counter_index == kNoDef) return {};
     if (counter_index < 64 && (items.counter_mask(item_slot) & (std::uint64_t{1} << counter_index)) == 0)
         return {};
