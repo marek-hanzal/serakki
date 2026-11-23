@@ -1,6 +1,5 @@
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
-import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 
 /** One silhouette plan serves the receiving mask and its decorative contact shadow. */
 export const readSurfaceMaskShapesFn = ({
@@ -28,9 +27,7 @@ export const readSurfaceMaskShapesFn = ({
 		height: number;
 		radius: number;
 	}[] = [];
-	const cells = readSpaceCellsFn({
-		geometry,
-	});
+	const cells = geometry.topology.cells;
 	let start: number | undefined;
 	let row = 0,
 		end = 0;

@@ -3,7 +3,6 @@ import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import { match } from "ts-pattern";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 import { memo, useMemo } from "react";
-import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { createPortal } from "react-dom";
 import { Move, Paintbrush, Eraser, SquareMinus, SquarePlus, X } from "lucide-react";
@@ -105,9 +104,7 @@ const BoardGridSurface = ({
 	const enabledCells = useMemo(
 		() =>
 			new Set(
-				readSpaceCellsFn({
-					geometry,
-				}).map(positionKeyFn),
+				geometry.topology.cells.map(positionKeyFn),
 			),
 		[
 			geometry,
@@ -367,7 +364,6 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 					options={search.options}
 					searchFn={search.searchFn}
 					value={itemUid ?? 0}
-					displaySelectedLabel
 					onChangeFn={selectItemFn}
 					renderPreviewFn={(option) => (
 						<StudioItemSearchThumbnail item={search.items.get(option.id)} />

@@ -8,22 +8,24 @@ import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 import type { ItemLineInput } from "~/item-detail/type/ItemLineInput";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 
 /** Lists accepted definitions, independently of current Board availability. */
 const GroupInputMembers = ({ groupUid }: { readonly groupUid: IdSchema.Type }) => {
 	const game = useGameEngine();
 	const { translate } = useGameTranslation();
 	const { translateItemFn } = useGamePackTranslation();
-	const items = selectItemsFn({
-		items: [
-			...game.config.itemById.values(),
-		],
-		selector: {
-			type: "group",
-			groupUid,
-		},
-	});
+	const items = [
+		...game.config.itemById.values(),
+	].filter((item) =>
+		matchesItemSelectorFn({
+			item,
+			selector: {
+				type: "group",
+				groupUid,
+			},
+		}),
+	);
 	return (
 		<div
 			className="grid gap-2 border-t border-line/60 pt-3"

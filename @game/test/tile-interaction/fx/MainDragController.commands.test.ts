@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
+import type { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import {
 	item,
 	flushMicrotasks,
@@ -33,7 +33,7 @@ describe("main drag controller: commands", () => {
 				location: item.location,
 			},
 		};
-		const result: DropItemResult = {
+		const result: DropItemResultSchema.Type = {
 			kind: "interaction",
 			source,
 			target: {

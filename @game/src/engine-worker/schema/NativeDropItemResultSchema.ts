@@ -3,7 +3,6 @@ import { isMatching, P } from "ts-pattern";
 import { readNativeDropKindFn } from "~/engine-worker/fn/readNativeDropKindFn";
 import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
-import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 
 const reasonByCode: Readonly<Partial<Record<number, DropItemRejectedReason>>> = {
 	1: DropItemRejectedReason.Occupied,
@@ -41,4 +40,4 @@ export const NativeDropItemResultSchema = z.preprocess(
 				}
 			: undefined,
 	namedResult,
-) satisfies z.ZodType<DropItemResult>;
+);

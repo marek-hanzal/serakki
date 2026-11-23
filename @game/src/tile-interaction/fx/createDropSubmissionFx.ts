@@ -8,7 +8,7 @@ import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
+import type { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
@@ -114,7 +114,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 
 					const settleSwapTargetFn = (
 						swap: DropPresentation.Swap | undefined,
-						result?: DropItemResult,
+						result?: DropItemResultSchema.Type,
 					) => {
 						if (swap === undefined) return;
 						const target = swap.actor;
@@ -143,7 +143,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 						onSettledDropFn(target, swapped);
 					};
 
-					const finalizeResultFn = (result: DropItemResult) => {
+					const finalizeResultFn = (result: DropItemResultSchema.Type) => {
 						if (closed) return;
 						try {
 							if (result.kind === DropItemResultKind.Reject) onRejectedDropFn();

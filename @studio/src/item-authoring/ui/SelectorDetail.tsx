@@ -5,7 +5,7 @@ import { DetailReference } from "~studio/item-authoring/ui/DetailReference";
 import { match } from "ts-pattern";
 import { Tags } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 
 /** Presents one authored item selector in Studio detail copy. */
 export const SelectorDetail = ({
@@ -72,12 +72,14 @@ export const SelectorDetail = ({
 						</div>
 					</div>
 					<GroupMembers
-						items={selectItemsFn({
-							items: [
-								...project.config.itemById.values(),
-							],
-							selector,
-						})}
+						items={[
+							...project.config.itemById.values(),
+						].filter((item) =>
+							matchesItemSelectorFn({
+								item,
+								selector,
+							}),
+						)}
 					/>
 				</div>
 			),

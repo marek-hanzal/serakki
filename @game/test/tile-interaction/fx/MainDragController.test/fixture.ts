@@ -7,7 +7,7 @@ import { Group, Vector3 } from "three/webgpu";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { vi } from "vitest";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
+import type { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -158,7 +158,7 @@ export const mountController = ({
 	readonly beginResult?: () => Promise<{
 		accepted: boolean;
 	}>;
-	readonly dropResultFx?: (command: DropRequest) => Effect.Effect<DropItemResult, unknown>;
+	readonly dropResultFx?: (command: DropRequest) => Effect.Effect<DropItemResultSchema.Type, unknown>;
 	readonly removeResultFx?: Effect.Effect<void, unknown>;
 	readonly targetItems?: ReadonlyArray<TileActorItem>;
 } = {}) => {
@@ -267,7 +267,7 @@ export const mountController = ({
 			onPendingChangeFn: onPendingDropChange,
 		}),
 	);
-	const onDrop = vi.fn<(command: DropRequest) => Promise<DropItemResult>>(async (command) => ({
+	const onDrop = vi.fn<(command: DropRequest) => Promise<DropItemResultSchema.Type>>(async (command) => ({
 		kind: "move",
 		itemId: command.source.itemId,
 		revision: Revisions.committed,

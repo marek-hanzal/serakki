@@ -4,7 +4,7 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
-import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
+import type { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
 import {
@@ -89,8 +89,8 @@ describe("main reconciliation / drop settlement", () => {
 			}),
 		);
 		await vi.waitFor(() => expect(Effect.runSync(presenter.isSettledFx)).toBe(true));
-		let resolveDrop!: (result: DropItemResult) => void;
-		const receipt = new Promise<DropItemResult>((resolveFn) => {
+		let resolveDrop!: (result: DropItemResultSchema.Type) => void;
+		const receipt = new Promise<DropItemResultSchema.Type>((resolveFn) => {
 			resolveDrop = resolveFn;
 		});
 		const submission = Effect.runSync(

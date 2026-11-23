@@ -4,7 +4,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
-import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 const MovedActorSchema = z
 	.object({
 		itemId: RuntimeIdSchema,
@@ -75,4 +74,10 @@ export const DropItemResultSchema = z
 	.meta({
 		id: "DropItemResultSchema",
 		description: "Exact player drop result across the renderer serialization boundary.",
-	}) satisfies z.ZodType<DropItemResult>;
+	});
+
+export type DropItemResultSchema = typeof DropItemResultSchema;
+
+export namespace DropItemResultSchema {
+	export type Type = z.infer<DropItemResultSchema>;
+}

@@ -1,6 +1,6 @@
 import { Deferred, Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
+import type { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import { flushMicrotasks, item, mountController } from "./MainDragController.test/fixture";
 const submitFx = (mounted: ReturnType<typeof mountController>, interactionId = 1) =>
 	mounted.dropSubmission.submitFx({
@@ -43,7 +43,7 @@ describe("drop submission admission", () => {
 	it("lets an accepted drop settle after retirement without touching the successor scene", async () => {
 		const mounted = mountController();
 		await mounted.beginGestureFn(1);
-		const result = Effect.runSync(Deferred.make<DropItemResult>());
+		const result = Effect.runSync(Deferred.make<DropItemResultSchema.Type>());
 		mounted.onDrop.mockReturnValueOnce(Effect.runPromise(Deferred.await(result)));
 		Effect.runSync(submitFx(mounted));
 		expect(mounted.onDrop).toHaveBeenCalledOnce();
