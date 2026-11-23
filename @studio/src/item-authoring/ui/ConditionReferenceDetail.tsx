@@ -23,7 +23,7 @@ export const ConditionReferenceDetail = ({
 					label="Available"
 					value={
 						condition === undefined ? (
-							"Condition not found."
+							"Missing Condition"
 						) : (
 							<ButtonLink
 								data-action={`open condition ${conditionUid}`}

@@ -53,7 +53,7 @@ export const ProductionBindingDetail = ({
 							production.available === undefined
 								? "Always"
 								: (item.conditions.find(({ uid }) => uid === production.available)
-										?.title ?? "Condition not found.")
+										?.title ?? "Missing Condition")
 						}
 					/>
 					<Fact
@@ -62,7 +62,7 @@ export const ProductionBindingDetail = ({
 							production.runWhile === undefined
 								? "Always"
 								: (item.conditions.find(({ uid }) => uid === production.runWhile)
-										?.title ?? "Condition not found.")
+										?.title ?? "Missing Condition")
 						}
 					/>
 					<Fact
@@ -71,7 +71,7 @@ export const ProductionBindingDetail = ({
 							production.visible === undefined
 								? "Always"
 								: (item.conditions.find(({ uid }) => uid === production.visible)
-										?.title ?? "Condition not found.")
+										?.title ?? "Missing Condition")
 						}
 					/>
 				</FactList>

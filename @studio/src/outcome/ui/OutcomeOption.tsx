@@ -26,14 +26,14 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 	const atmospheres: string[] = [];
 	const orders: string[] = [];
 	const locks: string[] = [];
-	for (const { outcome, label, summary } of entries) {
+	for (const { outcome, label } of entries) {
 		match(outcome)
 			.with(
 				{
 					type: "order",
 				},
 				() => {
-					orders.push(`${label} · ${summary}`);
+					orders.push(label);
 				},
 			)
 			.with(

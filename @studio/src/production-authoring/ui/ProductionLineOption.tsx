@@ -376,7 +376,7 @@ export const ProductionLineOption = ({
 							className="flex items-center gap-1 text-xs text-subtle"
 						>
 							<ListMusic className="size-4" />
-							{project.config.music?.playlists[uid]?.title ?? "Playlist not found."}
+							{project.config.music?.playlists[uid]?.title ?? "Missing Playlist"}
 						</span>
 					))}
 					{resetDefinitions.map((uid) => (

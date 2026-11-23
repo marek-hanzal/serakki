@@ -1,4 +1,4 @@
-// long-file: 401 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
+// long-file: 425 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
 import type { z } from "zod";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -115,7 +115,7 @@ export const readOutcomePresentationFn = ({
 					)
 					.exhaustive();
 				return {
-					label: "Order",
+					label: `Order → ${production?.title || value.productionUid || "Choose a Production"}`,
 					searchTerms: [
 						"order",
 						target,
@@ -123,7 +123,7 @@ export const readOutcomePresentationFn = ({
 						value.productionUid,
 						production?.title ?? "",
 					],
-					summary: `${target} · ${production?.title || value.productionUid || "Choose a Production"} · One request`,
+					summary: `${target} · One request`,
 				};
 			},
 		)
@@ -249,13 +249,33 @@ export const readOutcomePresentationFn = ({
 				type: "playlist",
 			},
 			(value) => {
-				const label = playlists?.[value.playlistUid]?.title ?? "Playlist not found.";
+				const title = playlists?.[value.playlistUid]?.title;
+				const label = match({
+					title,
+					playlistUid: value.playlistUid,
+				})
+					.with(
+						{
+							title: P.string,
+						},
+						({ title }) => title || "Unnamed Playlist",
+					)
+					.with(
+						{
+							playlistUid: 0,
+						},
+						() => "Choose a Playlist",
+					)
+					.otherwise(() => "Missing Playlist");
 				return {
 					label,
 					searchTerms: [
-						label,
+						"playlist",
+						"music",
+						value.playlistUid,
+						title ?? "",
 					],
-					summary: "Playlist",
+					summary: "Background music for the whole Game · Persists in the save",
 				};
 			},
 		)
@@ -340,7 +360,10 @@ export const readOutcomePresentationFn = ({
 							]),
 					],
 					summary: match(value.space)
-						.with("previous", () => "Return to the last Space left · Nothing without history")
+						.with(
+							"previous",
+							() => "Return to the last Space left · Nothing without history",
+						)
 						.with(
 							{
 								type: "space",
@@ -351,7 +374,8 @@ export const readOutcomePresentationFn = ({
 							{
 								type: "inventory",
 							},
-							() => "Open this Item's Inventory · The Space initializes its first opening",
+							() =>
+								"Open this Item's Inventory · The Space initializes its first opening",
 						)
 						.exhaustive(),
 				};
