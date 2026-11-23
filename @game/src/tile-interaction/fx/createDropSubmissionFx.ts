@@ -83,9 +83,6 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 	};
 
 	return {
-		isPendingActorFx: dropPresentation.isPendingActorFx,
-		isSwapPendingFx: (actor) =>
-			dropPresentation.readSwapFx(actor).pipe(Effect.map((swap) => swap !== undefined)),
 		submitFx: Effect.fn("DropSubmission.submitFx")(
 			({ actor, commandTarget, interactionId, onReturnSettledFn, sourceItem, swapTarget }) =>
 				Effect.sync(() => {

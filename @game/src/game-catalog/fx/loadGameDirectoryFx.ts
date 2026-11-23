@@ -11,7 +11,7 @@ export namespace loadGameDirectoryFx {
 	}
 }
 
-/** Loads and revalidates the host-selected package directory before game bootstrap. */
+/** Loads and revalidates the requested package directory before game bootstrap. */
 export const loadGameDirectoryFx = Effect.fn("loadGameDirectoryFx")(function* ({
 	packageId,
 }: loadGameDirectoryFx.Props) {
@@ -43,6 +43,11 @@ export const loadGameDirectoryFx = Effect.fn("loadGameDirectoryFx")(function* ({
 	if (file === null) return yield* Effect.fail(new Error(`Game ${packageId} is not registered.`));
 	return yield* Effect.try({
 		try: (): LoadedGameDirectory => {
+			// A host answer for another package is an ordinary rejected load, before any Game exists.
+			if (file.packageId !== packageId)
+				throw new Error(
+					`GameDirectory was requested as package ${packageId}, but the host returned ${file.packageId}.`,
+				);
 			const config = GameConfigSchema.parse(file.config);
 			if (config.meta.id !== file.packageId)
 				throw new Error(

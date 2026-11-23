@@ -144,24 +144,4 @@ describe("game load failure recovery", () => {
 		expect(readTestCurrentGameFn(rendererRuntime)?.game.directory).toBe(game.directory);
 		expect(createGameFxMock).toHaveBeenCalledTimes(createCallsBeforeCleanup + 1);
 	});
-
-	it("bubbles a package identity violation from the load error page to the root fatal boundary", async () => {
-		const discard = vi.fn();
-		createGameFxMock.mockReturnValue(
-			Effect.succeed(
-				createGame({
-					createdPackageId: "package-wrong",
-					disposeWithoutSaveFx: Effect.sync(discard),
-				}),
-			),
-		);
-		const { router } = createHarness(`/action/load-game/${packageId}`);
-
-		await loadRoute(router);
-		const container = await renderRouter(router);
-
-		expect(discard).toHaveBeenCalled();
-		expect(container.querySelector('[data-ui="RootFatalErrorPage"]')).not.toBeNull();
-		expect(container.querySelector('[data-ui="ActionErrorPage"]')).toBeNull();
-	});
 });

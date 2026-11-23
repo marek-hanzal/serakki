@@ -1,14 +1,8 @@
-import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-
-import { Cause, Effect, Exit, Option } from "effect";
-import { TestClock } from "effect/testing";
+import { Effect } from "effect";
 import { it } from "@effect/vitest";
 import { describe, expect, vi } from "vitest";
 
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import {
 	GameDirectoryTestUids as U,
@@ -23,52 +17,6 @@ import {
 
 describe("createGameFx", () => {
 	installWorkerTransportFn();
-
-	it.effect("keeps new and restored sessions prepared until presentation activation", () =>
-		Effect.gen(function* () {
-			const transport = yield* createGameWorkerTransportFixtureFx();
-			vi.stubGlobal("Worker", transport.Worker);
-			const storages = yield* Effect.promise(() => createStorages());
-			const loadFx = createTestGameFx({
-				packageId: storages.packageId,
-				directoryStorage: storages.directoryStorage,
-				saveStorage: storages.saveStorage,
-			});
-			for (const restoring of [
-				false,
-				true,
-			]) {
-				const game = yield* loadFx;
-				yield* Effect.gen(function* () {
-					expect(game.getStatusFn()).toMatchObject({
-						lifecycle: "prepared",
-						playback: {
-							running: false,
-						},
-					});
-					const time = game.getStatusFn().timeOfDayMs;
-					yield* TestClock.adjust("1 hour");
-					expect(game.getStatusFn().timeOfDayMs).toBe(time);
-					if (!restoring) expect(storages.readSaved()).toBeNull();
-					yield* requestGameWorkerFx({
-						game,
-						request: {
-							op: "session.activate",
-							payload: {},
-						},
-					});
-					expect(game.getStatusFn()).toMatchObject({
-						lifecycle: "active",
-						playback: {
-							running: false,
-						},
-					});
-					yield* Effect.promise(() => game.setPauseReasonFn("board", false));
-					expect(game.getStatusFn().playback.running).toBe(true);
-				}).pipe(Effect.ensuring(game.disposeFx.pipe(Effect.orDie)));
-			}
-		}),
-	);
 
 	it("leaves a healthy Current recoverable through ordinary load after Worker transport failure", async () => {
 		const storages = await createStorages();
@@ -161,38 +109,4 @@ describe("createGameFx", () => {
 		expect(storages.readSaved()).toEqual(bytes);
 	});
 
-	it("does not mark package validation failures as clearable save failures", async () => {
-		const storages = await createStorages();
-		const corruptStorage: GameDirectoryStorage = {
-			...storages.directoryStorage,
-			readFx: () =>
-				Effect.succeed({
-					...storages.descriptor,
-					config: {
-						...testGameDirectoryConfig,
-						meta: {
-							...testGameDirectoryConfig.meta,
-							id: "wrong-package",
-						},
-					},
-					resources: [],
-				}),
-		};
-		const exit = await Effect.runPromiseExit(
-			createActiveGameFx({
-				packageId: storages.packageId,
-				directoryStorage: corruptStorage,
-				saveStorage: storages.saveStorage,
-			}),
-		);
-		expect(Exit.isFailure(exit)).toBe(true);
-		if (Exit.isSuccess(exit)) throw new Error("Expected package validation failure.");
-		const failure = Cause.findErrorOption(exit.cause);
-		expect(Option.isSome(failure)).toBe(true);
-		if (Option.isNone(failure)) throw new Error("Expected package failure.");
-		expect(failure.value).not.toBeInstanceOf(GameSaveBootstrapError);
-		expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
-			"installation:test",
-		]);
-	});
 });

@@ -25,7 +25,7 @@ Catalog descriptors are projections, never another source of filesystem identity
 
 ## Resource lifetime
 
-- A read returns at most one directory: the backend selects the user override, else the bundled one, and grants URLs only for it, captured per load. The consumer Scope ([loadGameDirectoryFx](../../@game/src/game-catalog/fx/loadGameDirectoryFx.ts)) revalidates that one file, reports its rejection reason, and retains only its grant ID until close.
+- A read returns at most one directory: the backend selects the user override, else the bundled one, and grants URLs only for it, captured per load. The consumer Scope ([loadGameDirectoryFx](../../@game/src/game-catalog/fx/loadGameDirectoryFx.ts)) revalidates that one file, rejects it when its package ID or `config.meta.id` differs from the requested package before any Game exists, reports its rejection reason, and retains only its grant ID until close. Such a rejection is an ordinary failed load the player can leave, not a lifecycle fail-stop.
 - Package IDs, consumer IDs and grants are opaque text. Numeric resource UIDs cross the query boundary as canonical JSON numbers.
 
 ## Changing this island

@@ -1,10 +1,11 @@
-// long-file: 253 lines; one bounded unknown-to-diagnostic-value converter whose helpers share one budget.
 import { type DiagnosticValueSchema } from "~/diagnostics/schema/DiagnosticValueSchema";
-import { DiagnosticValueSerializedLengthLimit } from "~/diagnostics/constant/DiagnosticValueSerializedLengthLimit";
 interface DiagnosticValueResult {
 	readonly value: DiagnosticValueSchema.Type;
 	readonly truncated: boolean;
 }
+
+/** Serialized budget of one converted value, below the diagnostic record transport limit. */
+const maxDiagnosticSerializedLength = 48 * 1_024;
 
 const maxDiagnosticScalarLength = 8_192;
 
@@ -235,15 +236,9 @@ const toDiagnosticValueAtDepthFn = (
 };
 
 /** Converts unknown failures and Effect/Pixi objects into bounded diagnostic data. */
-export const toDiagnosticValueResultFn = (
-	value: unknown,
-	serializedLengthLimit = DiagnosticValueSerializedLengthLimit,
-): DiagnosticValueResult => {
+export const toDiagnosticValueResultFn = (value: unknown): DiagnosticValueResult => {
 	const budget: DiagnosticBudget = {
-		remaining:
-			Number.isFinite(serializedLengthLimit) && serializedLengthLimit >= 2
-				? Math.min(DiagnosticValueSerializedLengthLimit, Math.floor(serializedLengthLimit))
-				: DiagnosticValueSerializedLengthLimit,
+		remaining: maxDiagnosticSerializedLength,
 		truncated: false,
 	};
 	return {

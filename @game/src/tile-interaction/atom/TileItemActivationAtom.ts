@@ -5,9 +5,8 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
 import { settleRendererCommandFailureFx } from "~/game-presentation/fx/settleRendererCommandFailureFx";
-import { toDiagnosticValueFn } from "~/diagnostics/fn/toDiagnosticValueFn";
+import { toDiagnosticValueResultFn } from "~/diagnostics/fn/toDiagnosticValueResultFn";
 import { writeDiagnosticRecordFx } from "~/diagnostics/fx/writeDiagnosticRecordFx";
-import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
@@ -67,7 +66,7 @@ export const TileItemActivationAtom = Effect.runSync(
 								action: "activate",
 								generation: command.generation,
 								ownerItemId: command.item.itemId,
-								cause: toDiagnosticValueFn(commandExit.cause),
+								cause: toDiagnosticValueResultFn(commandExit.cause).value,
 							},
 						});
 						return yield* settleRendererCommandFailureFx({
@@ -97,21 +96,6 @@ export const TileItemActivationAtom = Effect.runSync(
 						)
 							yield* command.onOpenFx;
 					}
-					yield* writeDiagnosticRecordFx({
-						category: [
-							"game",
-							"command",
-						],
-						event: "item-activation-settled",
-						level: "info",
-						sessionId: game.diagnosticSessionId,
-						data: {
-							action: "activate",
-							generation: command.generation,
-							ownerItemId: command.item.itemId,
-							result: toDiagnosticValueFn(commandExit.value),
-						},
-					});
 				}).pipe(
 					Effect.ensuring(
 						Effect.sync(() => {
@@ -146,22 +130,6 @@ export const TileItemActivationAtom = Effect.runSync(
 					]),
 				);
 				const generation = ++commandGeneration;
-				RendererRuntime.runSync(
-					writeDiagnosticRecordFx({
-						category: [
-							"game",
-							"command",
-						],
-						event: "item-activation-admitted",
-						level: "info",
-						sessionId: game.diagnosticSessionId,
-						data: {
-							action: "activate",
-							generation,
-							ownerItemId: command.item.itemId,
-						},
-					}),
-				);
 				context.set(runnerAtom, {
 					...command,
 					generation,

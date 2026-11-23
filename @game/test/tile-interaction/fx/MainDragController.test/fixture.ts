@@ -1,4 +1,4 @@
-// long-file: 671 lines; one controller harness: fake canvas, animator, surface, preview and Worker gesture ports wired into a single mounted MainDragController.
+// long-file: 673 lines; one controller harness: fake canvas, animator, surface, preview and Worker gesture ports wired into a single mounted MainDragController.
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -551,6 +551,7 @@ export const mountController = ({
 				} as unknown as SceneApplication,
 				cursorGrab,
 				dragThreshold: 6,
+				dropPresentation,
 				dropSubmission,
 				game,
 				isTravelingFx: () => Effect.succeed(false),
@@ -581,6 +582,7 @@ export const mountController = ({
 		isPoseActive,
 		canonicalItems,
 		controller,
+		dropPresentation,
 		dropSubmission,
 		dropFeedback,
 		dropTargetReads,

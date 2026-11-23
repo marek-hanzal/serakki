@@ -1,4 +1,4 @@
-// long-file: 265 lines; one load-route harness for GameLoadRouteLifecycle.test: game configs, live Worker game, router render and control helpers share the root, runtime and mock registries torn down together.
+// long-file: 258 lines; one load-route harness for GameLoadRouteLifecycle.test: game configs, live Worker game, router render and control helpers share the root, runtime and mock registries torn down together.
 import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
@@ -16,7 +16,7 @@ import { afterAll, beforeAll, expect, vi } from "vitest";
 import { routeTree } from "~/routeTree.gen";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import type { Game } from "~/installed-game/type/Game";
-import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
@@ -141,12 +141,8 @@ export const createHarness = (initialPath: string) => {
 				try: () => clearSaveMock(key),
 				catch: (cause) => cause,
 			}),
-		// The production factory owns package identity and rollback of a created Game.
 		createResourceFx: (selectedPackageId) =>
-			acquireGameEngineResourceFx({
-				packageId: selectedPackageId,
-				createGameFx: createGameFxMock,
-			}),
+			createGameFxMock(selectedPackageId).pipe(Effect.flatMap(createGameEngineResourceFx)),
 	});
 	runtimes.push(rendererRuntime);
 	const router = createRouter({

@@ -91,7 +91,7 @@ export const useBoardSurfaceController = ({
 				canRemoveItemsFn,
 				graphics,
 				onCaptureDiagnosticFn: (record) => {
-					const frame = toDiagnosticValueResultFn(record.data, 48 * 1024);
+					const frame = toDiagnosticValueResultFn(record.data);
 					RendererRuntime.runSync(
 						writeDiagnosticRecordFx({
 							...record,

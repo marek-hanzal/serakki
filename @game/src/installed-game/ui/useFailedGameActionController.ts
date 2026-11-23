@@ -3,7 +3,7 @@ import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import * as AtomRef from "effect/reactivity/AtomRef";
-import { useLayoutEffect, useMemo } from "react";
+import { useMemo } from "react";
 
 export namespace useFailedGameActionController {
 	export interface Props {
@@ -33,11 +33,9 @@ export const useFailedGameActionController = ({
 	const routePending = useRouterState({
 		select: (state) => state.status === "pending",
 	});
-	const owner = useMemo(
-		() => ({
-			active: false,
-			failure: AtomRef.make<Cause.Cause<unknown> | undefined>(undefined),
-		}),
+	// One failure visit owns its rejection; a late rejection after the visit reaches no reader.
+	const failureRef = useMemo(
+		() => AtomRef.make<Cause.Cause<unknown> | undefined>(undefined),
 		[
 			router,
 			match,
@@ -45,30 +43,17 @@ export const useFailedGameActionController = ({
 			location,
 		],
 	);
-	const failure = useAtomRef(owner.failure);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
+	const failure = useAtomRef(failureRef);
 	// A controller/render failure cannot become another failed-Game action offer.
 	if (match.error !== error) throw error;
 	if (error instanceof CriticalGameLifecycleError || Cause.isCause(error)) throw error;
 	if (failure !== undefined) throw failure;
 	const reportRejectionFn = (rejection: unknown) => {
-		if (!owner.active || router.state.location !== location) return;
-		owner.failure.set(Cause.isCause(rejection) ? rejection : Cause.fail(rejection));
+		if (router.state.location !== location) return;
+		failureRef.set(Cause.isCause(rejection) ? rejection : Cause.fail(rejection));
 	};
 	const retryFn = () => {
-		if (
-			!owner.active ||
-			router.state.location !== location ||
-			router.state.status === "pending"
-		)
-			return;
+		if (router.state.location !== location || router.state.status === "pending") return;
 		// Native invalidation replaces this exact match synchronously, retiring same-tick retry consent.
 		if (
 			!router.state.matches.some(

@@ -1,0 +1,55 @@
+#include "check.hpp"
+#include "board/fn/occupant.hpp"
+#include "board-location/schema/location.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "identity/schema/identity.hpp"
+#include "item-state/schema/item_state.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/types.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime-state/fn/capture.hpp"
+#include "runtime-state/fn/validate.hpp"
+#include "runtime-state/schema/state.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+
+#include <algorithm>
+#include <string>
+#include <string_view>
+#include <vector>
+
+using namespace neon;
+
+using serakki::identity::Identity;
+using serakki::item::state::ItemState;
+using serakki::runtime::Runtime;
+using serakki::slot::Slot;
+
+/* A restored State must never place an Item inside an Inventory it transitively owns. */
+void test_runtime_state_rejects_inventory_cycle(const Config &cfg) {
+    Runtime world(cfg);
+    world.set_time(cfg.start().time);
+    const Slot home = world.ensure_global_space(cfg.start().current_space.idx, nullptr);
+    world.set_current_space(world.spaces()[home].id);
+    const Slot owner = serakki::board::occupant(world.spaces()[home], 0, 0);
+    NEON_CHECK(owner != kNoSlot);
+    const Identity owner_id = world.items().id(owner);
+    const Slot inventory = world.ensure_inventory_space(owner_id, cfg.find_space(11), nullptr);
+    serakki::runtime::state::State state = serakki::runtime::state::capture(world);
+    serakki::runtime::state::validate(state, cfg);
+
+    const auto item = std::ranges::find(state.items, owner_id, &ItemState::id);
+    NEON_CHECK(item != state.items.end());
+    item->location.space = world.spaces()[inventory].id;
+    try {
+        serakki::runtime::state::validate(state, cfg);
+        NEON_CHECK(false);
+    } catch (const Failure &failure) {
+        NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_runtime);
+        NEON_CHECK(std::string_view(failure.what()) == "Inventory ownership contains a cycle.");
+    }
+}

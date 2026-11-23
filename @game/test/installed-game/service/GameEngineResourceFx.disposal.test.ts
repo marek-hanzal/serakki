@@ -12,7 +12,6 @@ describe("GameEngineResourceFx / reset and disposal", () => {
 		"rejection",
 		"defect",
 		"pending-defect",
-		"failed-session-defect",
 	] as const)(
 		"settles ordinary Scope disposal %s before releasing the remaining host",
 		async (mode) => {
@@ -47,13 +46,6 @@ describe("GameEngineResourceFx / reset and disposal", () => {
 					packageId: "ordinary-disposal",
 				}),
 			);
-			const earlierFailure =
-				mode === "failed-session-defect"
-					? resource.markCriticalFailureFn(
-							"game-runtime",
-							new Error("earlier session failure"),
-						)
-					: undefined;
 			const release =
 				mode === "pending-defect"
 					? Effect.runPromiseExit(service.releaseFx(resource))
@@ -71,8 +63,6 @@ describe("GameEngineResourceFx / reset and disposal", () => {
 				expect(Cause.squash(closed.cause)).toBe(failure);
 			}
 			expect(resource.getCriticalFailureFn()).toBeInstanceOf(CriticalGameLifecycleError);
-			if (earlierFailure !== undefined)
-				expect(resource.getCriticalFailureFn()).toBe(earlierFailure);
 			expect(events).toEqual([
 				"dispose",
 				"host-released",

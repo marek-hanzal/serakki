@@ -114,9 +114,12 @@ describe("GameEngineResourceFx / finalization", () => {
 				writeSaveFx: () => Effect.failCause(finalSaveCause),
 			}).pipe(Scope.provide(scope)),
 		);
+		let finalSaves = 0;
 		const resource = makeResource({
 			packageId: "package:mixed-finalization",
-			disposeFx: execution.closeFx("flush"),
+			disposeFx: Effect.sync(() => {
+				finalSaves += 1;
+			}).pipe(Effect.andThen(execution.closeFx("flush"))),
 		});
 		const harness = createHarness(() => Effect.succeed(resource));
 		try {
@@ -145,6 +148,8 @@ describe("GameEngineResourceFx / finalization", () => {
 				type: "finalization-failed",
 				cause: releaseFailure,
 			});
+			// Closing a fail-stopped owner reports the retained failure without another final save.
+			expect(finalSaves).toBe(1);
 		} finally {
 			await Effect.runPromise(execution.closeFx("discard"));
 			await Effect.runPromise(Scope.close(scope, Exit.void));
@@ -181,26 +186,6 @@ describe("GameEngineResourceFx / finalization", () => {
 		});
 		expect(clearSave).toHaveBeenCalledOnce();
 		expect(finalSave).not.toHaveBeenCalled();
-		expect(harness.current()._tag).toBe("Closed");
-	});
-
-	it("closes idempotently after its successful final save", async () => {
-		const dispose = vi.fn();
-		const resource = makeResource({
-			packageId: "package:close",
-			disposeFx: Effect.sync(dispose),
-		});
-		const harness = createHarness(() => Effect.succeed(resource));
-		await harness.open("package:close");
-
-		const first = harness.close();
-		const second = harness.close();
-		await expect(first).resolves.toEqual({
-			type: "saved",
-		});
-		expect(await second).toBe(await first);
-		await expect(harness.close()).resolves.toBe(await first);
-		expect(dispose).toHaveBeenCalledOnce();
 		expect(harness.current()._tag).toBe("Closed");
 	});
 

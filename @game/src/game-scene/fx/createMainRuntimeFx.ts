@@ -1,4 +1,4 @@
-// long-file: 653 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
+// long-file: 654 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
 import { readBoardAtmosphereFn } from "~/game-scene/fn/readBoardAtmosphereFn";
 import { readGameSceneFrameFn } from "~/game-scene/fn/readGameSceneFrameFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
@@ -371,6 +371,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				canRemoveItemsFn,
 				cursorGrab,
 				dragThreshold,
+				dropPresentation,
 				dropSubmission,
 				game,
 				isTravelingFx: presentation.isTravelingFx,

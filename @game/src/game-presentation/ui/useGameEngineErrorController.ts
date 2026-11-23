@@ -1,5 +1,5 @@
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
-import { useLayoutEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { Cause, Option } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -39,11 +39,9 @@ export const useGameEngineErrorController = ({
 	});
 	const { rendererRuntime } = match.context;
 	const service = rendererRuntime.runSync(GameEngineResourceFx);
-	const owner = useMemo(
-		() => ({
-			active: false,
-			receipt: readFailureFn(rendererRuntime.runSync(service.currentFx)),
-		}),
+	// The receipt of this exact error visit; a later failure needs its own visit.
+	const receipt = useMemo(
+		() => readFailureFn(rendererRuntime.runSync(service.currentFx)),
 		[
 			router,
 			match,
@@ -54,19 +52,10 @@ export const useGameEngineErrorController = ({
 			service,
 		],
 	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	// A presentation failure cannot authorize another discard or save cleanup.
 	if (match.error !== error) throw error;
 	if (error instanceof CriticalGameLifecycleError) throw error;
 	if (Cause.isCause(error)) throw error;
-	const receipt = owner.receipt;
 	const failure = receipt === null ? Option.none() : readExactCauseFailureFn(receipt.cause);
 	// Pre-bootstrap and cleanup rejections may leave no matching bootstrap error to discard.
 	const failedPackageId =
@@ -75,8 +64,6 @@ export const useGameEngineErrorController = ({
 			: null;
 	const canExitFn = () => {
 		if (
-			// biome-ignore lint/plugin/review-long-condition: Exit consent requires this exact mounted error visit, settled Router location and package match together before consulting its canonical receipt.
-			!owner.active ||
 			router.state.status === "pending" ||
 			router.state.location !== location ||
 			match.params.packageId !== packageId ||

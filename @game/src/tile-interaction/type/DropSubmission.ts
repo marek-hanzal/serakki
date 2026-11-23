@@ -4,8 +4,6 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 
 export interface DropSubmission {
-	readonly isPendingActorFx: (actorId: number) => Effect.Effect<boolean, never, never>;
-	readonly isSwapPendingFx: (actor: TileActor) => Effect.Effect<boolean, never, never>;
 	readonly submitFx: (request: {
 		readonly actor: TileActor;
 		readonly interactionId: number;

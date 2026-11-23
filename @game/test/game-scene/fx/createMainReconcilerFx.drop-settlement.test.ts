@@ -1,4 +1,4 @@
-// long-file: 273 lines; one parametrized drop-settlement regression: each swap and interaction variant runs the same reconciler, presenter and submission timeline.
+// long-file: 277 lines; one parametrized drop-settlement regression: each swap and interaction variant runs the same reconciler, presenter and submission timeline.
 // @vitest-environment jsdom
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -173,7 +173,9 @@ describe("main reconciliation / drop settlement", () => {
 			latest = transition(2);
 			presenter.presentFn(latest);
 			expect(targetActor.container.position).toEqual(before);
-			expect(Effect.runSync(submission.isSwapPendingFx(targetActor))).toBe(false);
+			expect(
+				Effect.runSync(harness.dropPresentation.readSwapFx(targetActor)),
+			).toBeUndefined();
 			if (consumed) expect(harness.disappears[0]?.actor).toBe(targetActor);
 			else
 				expect(harness.travels[0]).toMatchObject({
@@ -196,7 +198,9 @@ describe("main reconciliation / drop settlement", () => {
 				),
 			]);
 			presenter.presentFn(latest);
-			expect(Effect.runSync(submission.isSwapPendingFx(targetActor))).toBe(false);
+			expect(
+				Effect.runSync(harness.dropPresentation.readSwapFx(targetActor)),
+			).toBeUndefined();
 			expect(targetActor.container.position).toEqual(before);
 			expect(harness.travels[0]?.actor).toBe(targetActor);
 		}

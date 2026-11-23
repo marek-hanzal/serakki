@@ -1,9 +1,9 @@
 import { Effect, Layer } from "effect";
-import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 
 /** One renderer-scoped installed authority pins the host services for creation and finalization; every request owns a fresh Game session. */
 export const InstalledGameLayer = (
@@ -17,15 +17,15 @@ export const InstalledGameLayer = (
 			const saves = yield* GameSaveStorage;
 			return yield* createGameEngineResourceServiceFx({
 				clearSaveFx: saves.clearFx,
+				// Package identity is checked by the directory load, before a Game exists.
 				createResourceFx: (packageId) =>
-					acquireGameEngineResourceFx({
+					createGameFx({
 						packageId,
-						createGameFx: (requestedPackageId) =>
-							createGameFx({
-								packageId: requestedPackageId,
-								runRendererEffectFn,
-							}).pipe(Effect.provideContext(context)),
-					}),
+						runRendererEffectFn,
+					}).pipe(
+						Effect.provideContext(context),
+						Effect.flatMap(createGameEngineResourceFx),
+					),
 			});
 		}),
 	);

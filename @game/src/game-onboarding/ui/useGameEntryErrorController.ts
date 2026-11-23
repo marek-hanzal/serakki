@@ -1,6 +1,5 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { Cause, Effect } from "effect";
-import { useLayoutEffect, useMemo } from "react";
 import type { RootContext } from "~/routing/context/RootContext";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
@@ -30,23 +29,6 @@ export const useGameEntryErrorController = ({
 	const pending = useRouterState({
 		select: (state) => state.status === "pending",
 	});
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			error,
-			location,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	if (Cause.isCause(error) || error instanceof CriticalGameLifecycleError) throw error;
 	const state = rendererRuntime.runSync(
 		GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -55,7 +37,6 @@ export const useGameEntryErrorController = ({
 	if (state._tag === "Active") throw error;
 	return {
 		blocked: pending,
-		canExitFn: () =>
-			owner.active && router.state.status !== "pending" && router.state.location === location,
+		canExitFn: () => router.state.status !== "pending" && router.state.location === location,
 	};
 };

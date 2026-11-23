@@ -1,6 +1,5 @@
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
 import { Cause, Effect } from "effect";
-import { useLayoutEffect, useMemo } from "react";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
@@ -32,34 +31,12 @@ export const useGameSaveReturnController = ({
 		select: (state) => state.status === "pending",
 	});
 	const { gameEngineResource: resource, rendererRuntime } = match.context;
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			router,
-			match,
-			error,
-			location,
-			resource,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	resource.assertUsableFn();
 	if (error instanceof CriticalGameLifecycleError) throw error;
 	if (Cause.isCause(error)) throw error;
 	if (match.error !== error) throw error;
 	const canReturnFn = () => {
 		if (
-			// biome-ignore lint/plugin/review-long-condition: Retry may return only while the owner is active and the Router still presents the exact failed match.
-			!owner.active ||
 			router.state.status === "pending" ||
 			router.state.location !== location ||
 			resource.getCriticalFailureFn() !== null ||

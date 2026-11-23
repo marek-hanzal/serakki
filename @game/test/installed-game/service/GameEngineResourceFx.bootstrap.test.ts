@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
-import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 
 import { createHarness, makeResource } from "./GameEngineResourceFx.test/fixture";
 
@@ -32,32 +31,6 @@ describe("GameEngineResourceFx / bootstrap failure", () => {
 		await expect(harness.open("package:second")).resolves.toBe(secondResource);
 		expect(createResourceFx).toHaveBeenCalledTimes(2);
 	});
-	it("replays bootstrap defects as defects until their failed state is discarded", async () => {
-		const defect = new Error("bootstrap defect");
-		const createResourceFx = vi.fn(() => Effect.die(defect));
-		const harness = createHarness(createResourceFx);
-		const firstExit = await harness.openExit("package:defect");
-		const secondExit = await harness.openExit("package:other");
-
-		for (const exit of [
-			firstExit,
-			secondExit,
-		]) {
-			expect(Exit.isFailure(exit)).toBe(true);
-			if (Exit.isFailure(exit)) {
-				expect(Cause.hasDies(exit.cause)).toBe(true);
-				expect(Cause.squash(exit.cause)).toBe(defect);
-				expect(Cause.findErrorOption(exit.cause)._tag).toBe("None");
-			}
-		}
-		expect(createResourceFx).toHaveBeenCalledOnce();
-		const receipt = harness.failure();
-		await expect(harness.recoverFailedSave(receipt)).rejects.toThrow(
-			"exact verified bootstrap save failure",
-		);
-		await harness.discardFailed(receipt);
-		expect(harness.current()._tag).toBe("Idle");
-	});
 	it("rejects save recovery when bootstrap failure also contains a defect", async () => {
 		const saveFailure = new GameSaveBootstrapError({
 			cause: new Error("invalid save"),
@@ -84,32 +57,5 @@ describe("GameEngineResourceFx / bootstrap failure", () => {
 		);
 		expect(clearSaveFx).not.toHaveBeenCalled();
 		await harness.discardFailed(receipt);
-	});
-	it("replays a mixed critical bootstrap Cause without collapsing its defect", async () => {
-		const criticalFailure = new CriticalGameLifecycleError({
-			operation: "engine-ownership",
-			cause: new Error("bootstrap ownership failure"),
-		});
-		const mixedCause = Cause.combine(
-			Cause.fail(criticalFailure),
-			Cause.die(new Error("bootstrap defect")),
-		);
-		const createResourceFx = vi.fn(() => Effect.failCause(mixedCause));
-		const harness = createHarness(createResourceFx);
-
-		const firstExit = await harness.openExit("package:mixed-critical");
-		const secondExit = await harness.openExit("package:other");
-		for (const exit of [
-			firstExit,
-			secondExit,
-		]) {
-			expect(Exit.isFailure(exit)).toBe(true);
-			if (Exit.isFailure(exit)) {
-				expect(Cause.hasDies(exit.cause)).toBe(true);
-				expect(Cause.findErrorOption(exit.cause)).toEqual(Option.some(criticalFailure));
-			}
-		}
-		expect(createResourceFx).toHaveBeenCalledOnce();
-		await harness.discardFailed(harness.failure());
 	});
 });

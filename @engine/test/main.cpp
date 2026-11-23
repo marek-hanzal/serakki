@@ -53,6 +53,7 @@ void test_kernel();
 void test_world_transactions(const Config &cfg);
 void test_world_savepoint_model(const Config &cfg);
 void test_world_indexes(const Config &cfg);
+void test_runtime_state_rejects_inventory_cycle(const Config &cfg);
 void test_construct_rejects_invalid_config(std::span<const std::uint8_t> config);
 void test_session_checkpoint_replay(std::span<const std::uint8_t> config);
 void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config);
@@ -274,6 +275,7 @@ int main() {
     test_world_transactions(cfg);
     test_world_savepoint_model(cfg);
     test_world_indexes(cfg);
+    test_runtime_state_rejects_inventory_cycle(cfg);
     test_outcome_stops_when_inventory_origin_is_destroyed(cfg);
     test_session_checkpoint_replay(wire::writer::bytes(config));
     test_session_item_spawn_and_remove(wire::writer::bytes(config));

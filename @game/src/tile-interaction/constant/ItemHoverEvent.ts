@@ -1,7 +1,6 @@
-import type { readItemHoverKindFn } from "~/tile-interaction/fn/readItemHoverKindFn";
-
 export const ItemHoverEvent = "serakki-item-hover";
 
 export namespace ItemHoverEvent {
-	export type Detail = readItemHoverKindFn.Result | null;
+	/** Hovered Item cursor cue: `wait` while its Job runs, `action` for an available shortcut. */
+	export type Detail = "grab" | "action" | "wait" | null;
 }

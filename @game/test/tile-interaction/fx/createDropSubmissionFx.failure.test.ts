@@ -60,14 +60,14 @@ it("keeps overlapping drop settlements isolated when a later result precedes a r
 		);
 	Effect.runSync(Deferred.succeed(secondGate, undefined));
 	await flushMicrotasks();
-	expect(Effect.runSync(mounted.dropSubmission.isPendingActorFx(secondItem.id))).toBe(false);
-	expect(Effect.runSync(mounted.dropSubmission.isPendingActorFx(mounted.actor.item.id))).toBe(
+	expect(Effect.runSync(mounted.dropPresentation.isPendingActorFx(secondItem.id))).toBe(false);
+	expect(Effect.runSync(mounted.dropPresentation.isPendingActorFx(mounted.actor.item.id))).toBe(
 		true,
 	);
 	expect(mounted.onRejectedDrop).toHaveBeenCalledOnce();
 	Effect.runSync(Deferred.succeed(firstGate, undefined));
 	await flushMicrotasks();
-	expect(Effect.runSync(mounted.dropSubmission.isPendingActorFx(mounted.actor.item.id))).toBe(
+	expect(Effect.runSync(mounted.dropPresentation.isPendingActorFx(mounted.actor.item.id))).toBe(
 		false,
 	);
 	expect(mounted.onRejectedDrop).toHaveBeenCalledOnce();

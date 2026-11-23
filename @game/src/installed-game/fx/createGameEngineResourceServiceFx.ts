@@ -1,7 +1,6 @@
-// long-file: 431 lines; one serialized Game lifetime owner: every operation is a transition over the same state, FIFO queue and close/retire flags, and splitting them would scatter the single-writer invariant.
+// long-file: 422 lines; one serialized Game lifetime owner: every operation is a transition over the same state, FIFO queue and close/retire flags, and splitting them would scatter the single-writer invariant.
 import { Cause, Deferred, Effect, Exit, Option, Queue, Result } from "effect";
 import { match } from "ts-pattern";
-import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { type CriticalGameLifecycleOperation } from "~/playable-game/type/CriticalGameLifecycleOperation";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
@@ -12,7 +11,7 @@ import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage
 export namespace createGameEngineResourceServiceFx {
 	export interface Dependencies {
 		readonly clearSaveFx: (key: GameSaveStorage.Key) => Effect.Effect<void, unknown>;
-		/** Owns package-identity validation and rollback of a partially created Game. */
+		/** Creates one Game for the requested package; a failure leaves no Game behind. */
 		readonly createResourceFx: (
 			packageId: string,
 		) => Effect.Effect<InstalledGameEngineResource, unknown>;
@@ -160,15 +159,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 						if (retired) return yield* failFx(retiredMessage);
 						return exit.value;
 					}
-					const failure = Option.getOrUndefined(readExactCauseFailureFn(exit.cause));
-					if (failure instanceof CriticalGameLifecycleError)
-						state = {
-							_tag: "Broken",
-							error: failure,
-							frozen: null,
-							cause: exit.cause,
-						};
-					else if (!Cause.hasInterruptsOnly(exit.cause))
+					if (!Cause.hasInterruptsOnly(exit.cause))
 						state = {
 							_tag: "Failed",
 							failure: {

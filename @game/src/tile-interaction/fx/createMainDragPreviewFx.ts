@@ -10,7 +10,7 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
-import type { DropSubmission } from "~/tile-interaction/type/DropSubmission";
+import type { DropPresentation } from "~/tile-interaction/type/DropPresentation";
 
 type Feedback = "interaction" | "swap";
 
@@ -42,7 +42,7 @@ export namespace createMainDragPreviewFx {
 }
 
 interface Props {
-	readonly isSwapPendingFx: DropSubmission["isSwapPendingFx"];
+	readonly dropPresentation: Pick<DropPresentation, "readSwapFx">;
 	readonly game: GameEngine;
 	readonly surface: MainInteractionSurface;
 }
@@ -54,8 +54,8 @@ interface PreviewTargetProps {
 
 /** Keeps pixel feedback local and accepts semantics only for the current item interaction target. */
 export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(function* ({
+	dropPresentation,
 	game,
-	isSwapPendingFx,
 	surface,
 }: Props) {
 	const actorStore = yield* MainActorStore;
@@ -116,7 +116,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 			actor === undefined ||
 			actor === drag.actor ||
 			actor.closed ||
-			(yield* isSwapPendingFx(actor))
+			(yield* dropPresentation.readSwapFx(actor)) !== undefined
 		) {
 			yield* setTargetFx(null);
 		} else {
@@ -221,7 +221,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 			else if (
 				lifted ||
 				(yield* animator.isChannelActiveFx(actor, "swap-lift")) ||
-				(yield* isSwapPendingFx(actor))
+				(yield* dropPresentation.readSwapFx(actor)) !== undefined
 			)
 				yield* animator.setFx({
 					actor,

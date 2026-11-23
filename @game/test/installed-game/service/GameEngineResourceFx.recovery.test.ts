@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Deferred, Effect, Exit } from "effect";
-import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
-import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 
 import { createHarness, makeResource } from "./GameEngineResourceFx.test/fixture";
 
@@ -14,27 +12,7 @@ const saveFailure = new GameSaveBootstrapError({
 });
 
 describe("GameEngineResourceFx / failed-save recovery", () => {
-	it("discards mismatched creation and preserves exact failed-save recovery", async () => {
-		const mismatchDiscard = vi.fn();
-		const wrongResource = makeResource({
-			packageId: "package:wrong",
-			disposeWithoutSaveFx: Effect.sync(mismatchDiscard),
-		});
-		const mismatchCreate = vi.fn((packageId: string) =>
-			acquireGameEngineResourceFx({
-				packageId,
-				createGameFx: () => Effect.succeed(wrongResource.game),
-			}),
-		);
-		const mismatchHarness = createHarness(mismatchCreate);
-		const mismatchFailure = await mismatchHarness
-			.open("package:expected")
-			.catch((cause: unknown) => cause);
-		expect(mismatchFailure).toBeInstanceOf(CriticalGameLifecycleError);
-		expect(mismatchDiscard).toHaveBeenCalledOnce();
-		await expect(mismatchHarness.open("package:next")).rejects.toBe(mismatchFailure);
-		expect(mismatchCreate).toHaveBeenCalledOnce();
-
+	it("preserves exact failed-save recovery", async () => {
 		const recoveredResource = makeResource({
 			packageId: "package:save",
 		});

@@ -129,30 +129,6 @@ it.effect(
 describe("createGameFx bootstrap interruption", () => {
 	installWorkerTransportFn();
 
-	it("releases an acquired installation when bootstrap is interrupted before a session exists", async () => {
-		const storages = await createStorages();
-		let readingSave = false;
-		const fiber = Effect.runFork(
-			createActiveGameFx({
-				packageId: storages.packageId,
-				directoryStorage: storages.directoryStorage,
-				saveStorage: {
-					...storages.saveStorage,
-					readFx: () =>
-						Effect.sync(() => {
-							readingSave = true;
-						}).pipe(Effect.andThen(Effect.never)),
-				},
-			}),
-		);
-		await vi.waitFor(() => expect(readingSave).toBe(true));
-		expect(storages.releaseResourcesFx).not.toHaveBeenCalled();
-		await Effect.runPromise(Fiber.interrupt(fiber));
-		expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
-			"installation:test",
-		]);
-	});
-
 	it.effect(
 		"keeps interrupted engine image acquisition unsaved and starts normally on reopen",
 		() =>

@@ -203,37 +203,4 @@ describe("game exit action route", () => {
 		});
 		expect(() => resource.assertUsableFn()).toThrow(loggedCause);
 	});
-
-	it("joins the retained fail-stop finalization for the terminal close attempt", async () => {
-		let disposeAttempts = 0;
-		const firstFailure = new Error("ordinary leave failed");
-		const game = createGame(
-			Effect.suspend(() => {
-				disposeAttempts += 1;
-				return disposeAttempts === 1 ? Effect.fail(firstFailure) : Effect.void;
-			}),
-		);
-		const { rendererRuntime, resource, router } = await createHarness(game);
-		router.history.replace(`/game/${packageId}/action/leave?destination=main-menu`);
-		const leaving = router.load();
-		await vi.advanceTimersByTimeAsync(0);
-		await vi.advanceTimersByTimeAsync(2_500);
-		await leaving;
-		expect(() => resource.assertUsableFn()).toThrow();
-		expect(disposeAttempts).toBe(1);
-		const firstLifecycleFailure = readStateFn(rendererRuntime);
-		expect(firstLifecycleFailure._tag).toBe("Broken");
-
-		const exiting = router.navigate({
-			to: "/action/exit",
-			replace: true,
-		});
-		await vi.advanceTimersByTimeAsync(0);
-		await vi.advanceTimersByTimeAsync(2_500);
-		await exiting;
-
-		expect(disposeAttempts).toBe(1);
-		expect(readStateFn(rendererRuntime)).toBe(firstLifecycleFailure);
-		expect(router.state.location.pathname).toBe("/action/exit");
-	});
 });

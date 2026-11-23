@@ -1,4 +1,4 @@
-// long-file: 827 lines; one pointer-gesture state machine: press, hover, drag preview, release, Item removal and close share the single gesture slot, pointer sampler and listener lifetimes.
+// long-file: 830 lines; one pointer-gesture state machine: press, hover, drag preview, release, Item removal and close share the single gesture slot, pointer sampler and listener lifetimes.
 import { createMainDragAssistanceFx } from "~/tile-interaction/fx/createMainDragAssistanceFx";
 import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import { Cause, Effect, Exit, Option } from "effect";
@@ -19,7 +19,7 @@ import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
-import { readItemHoverKindFn } from "~/tile-interaction/fn/readItemHoverKindFn";
+import type { DropPresentation } from "~/tile-interaction/type/DropPresentation";
 
 interface Props {
 	readonly application: SceneApplication;
@@ -27,6 +27,7 @@ interface Props {
 	readonly canRemoveItemsFn: () => boolean;
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dragThreshold: number;
+	readonly dropPresentation: Pick<DropPresentation, "isPendingActorFx" | "readSwapFx">;
 	readonly dropSubmission: DropSubmission;
 	readonly game: GameEngine;
 	readonly isTravelingFx: (actor: TileActor) => Effect.Effect<boolean, never, never>;
@@ -47,6 +48,14 @@ interface ActiveDrag extends createMainDragPreviewFx.State {
 	phase: "dragging" | "pressed";
 }
 
+/** A running Job waits before either idle cue; an available shortcut previews its action. */
+const readItemHoverKindFn = (
+	item: Pick<TileActorItem, "shortcutAvailable" | "running">,
+): NonNullable<ItemHoverEvent.Detail> => {
+	if (item.running) return "wait";
+	return item.shortcutAvailable ? "action" : "grab";
+};
+
 /**
  * Owns one main-scene pointer gesture from press through activation or drop release.
  *
@@ -61,6 +70,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	canRemoveItemsFn,
 	cursorGrab,
 	dragThreshold,
+	dropPresentation,
 	dropSubmission,
 	game,
 	isTravelingFx,
@@ -119,8 +129,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	} | null = null;
 
 	const dragPreview = yield* createMainDragPreviewFx({
+		dropPresentation,
 		game,
-		isSwapPendingFx: dropSubmission.isSwapPendingFx,
 		surface,
 	});
 	const pointerSampler = yield* createPointerFrameSamplerFx({
@@ -130,7 +140,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	const isMovingFn = (actor: TileActor) =>
 		runSyncFn(isTravelingFx(actor)) ||
 		runSyncFn(animator.isChannelActiveFx(actor, "pose")) ||
-		runSyncFn(dropSubmission.isSwapPendingFx(actor));
+		runSyncFn(dropPresentation.readSwapFx(actor)) !== undefined;
 
 	const animateHoverScaleFn = (actor: TileActor, scale: number) => {
 		if (actor.closed) return;
@@ -211,7 +221,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			actor !== null &&
 				!actor.dragging &&
 				!isMovingFn(actor) &&
-				!runSyncFn(dropSubmission.isPendingActorFx(actor.item.id))
+				!runSyncFn(dropPresentation.isPendingActorFx(actor.item.id))
 				? actor
 				: null,
 			// The canonical target selects the cursor while its artwork is still settling.
@@ -254,7 +264,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			.catch(() => undefined);
 	};
 
-	const cancelDragFn = (drag: ActiveDrag) => {
+	/** `settle: false` leaves a detached actor's pose to its next owner. */
+	const cancelDragFn = (drag: ActiveDrag, settle = true) => {
 		setHoveredActorFn(null);
 		runSyncFn(clearActiveDragFx);
 		cancelGestureFn(drag);
@@ -263,7 +274,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		releaseDragPointerFn(drag.pointerId);
 		runSyncFn(surface.renderDropFeedbackFx(null, null));
 		runSyncFn(cursorGrab.finishFx(drag.actor));
-		settleActorFn(drag.actor);
+		if (settle) settleActorFn(drag.actor);
+		else drag.actor.dragging = false;
 	};
 
 	const cancelInteractionFn = () => {
@@ -284,16 +296,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		else if (actor.hoverLayer.scale.x !== 1) animateHoverScaleFn(actor, 1);
 		runSyncFn(dragPreview.detachTargetFx(actor, preservePose));
 		runSyncFn(detachActorListenersFx(actor));
-		if (activeDrag?.actor !== actor) return;
-		runSyncFn(pointerSampler.cancelFx);
-		const drag = activeDrag;
-		runSyncFn(clearActiveDragFx);
-		cancelGestureFn(drag);
-		runSyncFn(dragPreview.clearTargetFx);
-		releaseDragPointerFn(drag.pointerId);
-		runSyncFn(surface.renderDropFeedbackFx(null, null));
-		runSyncFn(cursorGrab.finishFx(actor));
-		actor.dragging = false;
+		if (activeDrag?.actor === actor) cancelDragFn(activeDrag, false);
 	};
 
 	const applyPointerMoveFn = (sample: createPointerFrameSamplerFx.Sample) => {
@@ -731,7 +734,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						runSyncFn(animator.isChannelActiveFx(actor, "swap-lift"))
 					)
 						return;
-					if (runSyncFn(dropSubmission.isPendingActorFx(actor.item.id))) return;
+					if (runSyncFn(dropPresentation.isPendingActorFx(actor.item.id))) return;
 					if (!event.isPrimary || (event.button !== 0 && event.button !== 1)) return;
 					if (event.button === 1) event.preventDefault();
 					event.stopPropagation();

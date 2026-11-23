@@ -80,6 +80,30 @@ describe("loadGameDirectoryFx", () => {
 		]);
 	});
 
+	it("rejects a host answer for another package and releases its resource session", async () => {
+		const releaseResourcesFx = vi.fn(() => Effect.void);
+		const file = createFileFn("package:returned", {
+			resourceSessionId: "mismatched-package-session",
+		});
+		await expect(
+			Effect.runPromise(
+				Effect.scoped(
+					loadGameDirectoryFx({
+						packageId: "package:requested",
+					}).pipe(
+						Effect.provideService(GameDirectoryStorage, {
+							...createStorageFn(file),
+							releaseResourcesFx,
+						}),
+					),
+				),
+			),
+		).rejects.toThrow("requested as package package:requested, but the host returned");
+		expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
+			"mismatched-package-session",
+		]);
+	});
+
 	it("retains the lease until closure and preserves defects in release Cause", async () => {
 		const packageId = "package:leased";
 		const unavailable = new Error("Release unavailable");
