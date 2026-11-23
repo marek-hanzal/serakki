@@ -27,8 +27,5 @@ export const gamesReadFn = createServerFn({
 					new Error("The game resource consumer closed during acquisition."),
 				);
 			}),
-			{
-				settle: false,
-			},
 		);
 	});

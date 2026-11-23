@@ -16,8 +16,5 @@ export const gamesListFn = createServerFn({
 				const games = yield* GameBackend;
 				return yield* games.listFx;
 			}),
-			{
-				settle: false,
-			},
 		),
 	);
