@@ -18,7 +18,8 @@
 #include "production/fn/gate.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
@@ -72,7 +73,7 @@ View build(
     Runtime &runtime, Identity space_id, serakki::condition::Scratch &conditions, serakki::production::input::Scratch &inputs
 ) {
     const auto &spaces = runtime.spaces();
-    const Slot space_slot = spaces.find(space_id);
+    const Slot space_slot = serakki::space::find(spaces, space_id);
     if (space_slot == neon::kNoSlot) {
         throw neon::Failure(
             neon::WireErrorCode::space_not_found,
@@ -82,7 +83,7 @@ View build(
     }
     const auto &items = runtime.items();
     const auto &config = runtime.config();
-    const auto &space = spaces[space_slot];
+    const auto &space = spaces.rows[space_slot];
     const auto &definition = config.spaces.entries[space.active_def];
     View view{space_id, definition.uid, definition.atmosphere.uid, {}, {}};
     view.actors.reserve(space.item_count);

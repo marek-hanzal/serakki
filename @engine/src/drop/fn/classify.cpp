@@ -12,7 +12,8 @@
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -67,7 +68,7 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
     if (!command.occupant) {
         if (items.location(source).space != command.target.space)
             return reject(Reason::invalid_target);
-        const Slot space = runtime.spaces().find(command.target.space);
+        const Slot space = serakki::space::find(runtime.spaces(), command.target.space);
         if (space == kNoSlot) {
             throw Failure(
                 WireErrorCode::space_not_found,
@@ -75,7 +76,7 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
                 "Space instance is missing."
             );
         }
-        const auto &board = runtime.spaces()[space];
+        const auto &board = runtime.spaces().rows[space];
         const Slot occupant = serakki::board::occupant(board, command.target.x, command.target.y);
         if (occupant != kNoSlot && items.id(occupant) != command.source.id)
             return reject(Reason::occupied);

@@ -19,7 +19,7 @@
 #include "random/schema/state.hpp"
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -44,12 +44,12 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
 
     const DefRef home_def = cfg.start.current_space;
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
-    const Slot owner = occupant(world.spaces()[home], 0, 0);
+    const Slot owner = occupant(world.spaces().rows[home], 0, 0);
     NEON_CHECK(owner != kNoSlot);
     const serakki::identity::Identity owner_id = world.items().id(owner);
     const Slot inventory = world.ensure_inventory_space(owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
-    const serakki::identity::Identity inventory_id = world.spaces()[inventory].id;
-    world.set_current_space(world.spaces()[home].id);
+    const serakki::identity::Identity inventory_id = world.spaces().rows[inventory].id;
+    world.set_current_space(world.spaces().rows[home].id);
     const Slot trigger = world.spawn_item(world.items().definition_index(owner), inventory, 0, 0);
 
     auto condition_scratch = serakki::condition::prepare(cfg);
@@ -69,9 +69,9 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     NEON_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, input_scratch));
     transaction.commit();
 
-    NEON_CHECK(world.spaces().find(inventory_id) == kNoSlot);
+    NEON_CHECK(serakki::space::find(world.spaces(), inventory_id) == kNoSlot);
     NEON_CHECK(world.items().find(owner_id) == kNoSlot);
-    NEON_CHECK(occupant(world.spaces()[home], 0, 0) != kNoSlot);
-    NEON_CHECK(world.current_space() == world.spaces()[home].id);
+    NEON_CHECK(occupant(world.spaces().rows[home], 0, 0) != kNoSlot);
+    NEON_CHECK(world.current_space() == world.spaces().rows[home].id);
     NEON_CHECK(world.time() == cfg.start.time);
 }

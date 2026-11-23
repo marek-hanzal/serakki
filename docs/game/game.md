@@ -7,7 +7,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 ### Space instances
 
 - A Space definition has no global/local/Inventory mode. The consuming operation selects either the shared global instance of the definition or the instance owned by one exact runtime Item identity and that definition UID.
-- Runtime and saves keep one canonical `spaces[]` registry of [`SpaceInstanceSchema`](../../@game/src/space/schema/SpaceInstanceSchema.ts) rows. [`Spaces::find`](../../@engine/src/runtime-space/fn/read.cpp) looks up the exact owner and creating-definition pair. Reset preserves that pair and the instance ID while replacing `activeDef`. Geometry comes from the active definition in the loaded configuration.
+- Runtime and saves keep one canonical `spaces[]` registry of [`SpaceInstanceSchema`](../../@game/src/space/schema/SpaceInstanceSchema.ts) rows. [`space::address::find`](../../@engine/src/space-address/fn/find.hpp) looks up the exact owner and creating-definition pair. Reset preserves that pair and the instance ID while replacing `activeDef`. Geometry comes from the active definition in the loaded configuration.
 - `currentSpace` selects presentation only.
 - New-game start initializes `start.initialSpaceUids` in order against one evolving candidate and selects `start.currentSpaceUid`; those global instances simulate from startup. Entry, transport and placement initialize a valid global destination on first admitted use inside that operation's unpublished draft; Inventory creation is lazy too. A failure publishes none of the candidate.
 - Ordinary re-entry never reapplies initial content. An initialized instance with no Items is valid; an undefined instance has no fallback dimensions or Atmosphere.

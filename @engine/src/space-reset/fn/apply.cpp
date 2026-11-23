@@ -4,7 +4,10 @@
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/reset.hpp"
 #include "outcome/outcome_types.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space-address/fn/find.hpp"
+#include "space-address/schema/key.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -35,14 +38,14 @@ neon::OutcomeStatus apply(
                 neon::SpaceRefusal{0, target.uid}, "Reset target Space definition is missing."
             });
         }
-        target_slot = spaces.find(0, target.uid);
+        target_slot = serakki::space::address::find(spaces.by_address, {0, target.uid});
         if (target_slot == neon::kNoSlot) {
             return std::unexpected(neon::OutcomeRefusal{
                 neon::SpaceRefusal{0, target.uid}, "Reset target Space is not initialized."
             });
         }
     } else {
-        target_slot = spaces.find(effect.target_space_id);
+        target_slot = serakki::space::find(spaces, effect.target_space_id);
         if (target_slot == neon::kNoSlot) return {};
     }
 

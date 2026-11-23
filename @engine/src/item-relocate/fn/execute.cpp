@@ -9,7 +9,8 @@
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -45,10 +46,10 @@ Result execute(
     if (items.hold(item_slot) != 0)
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, item}}, "Item is held.");
 
-    const Slot destination_slot = spaces.find(destination.space);
+    const Slot destination_slot = serakki::space::find(spaces, destination.space);
     Slot ancestor = destination_slot;
-    while (ancestor != kNoSlot && spaces[ancestor].owner_id != 0) {
-        const Identity owner = spaces[ancestor].owner_id;
+    while (ancestor != kNoSlot && spaces.rows[ancestor].owner_id != 0) {
+        const Identity owner = spaces.rows[ancestor].owner_id;
         if (owner == item) {
             throw Failure(
                 WireErrorCode::placement_unavailable,
@@ -66,7 +67,7 @@ Result execute(
         );
     }
 
-    const auto &board = spaces[destination_slot];
+    const auto &board = spaces.rows[destination_slot];
     const auto &definition = runtime.config().spaces.entries[board.active_def];
     const Slot occupant = serakki::board::occupant(board, destination.x, destination.y);
     if (!serakki::space::contains(definition, destination.x, destination.y) ||

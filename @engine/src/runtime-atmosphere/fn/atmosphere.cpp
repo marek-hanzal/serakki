@@ -8,7 +8,9 @@
 #include "clock/constant/day_ms.hpp"
 #include "clock/constant/game_ms_per_step.hpp"
 #include "kernel/types.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "atmosphere/fn/link.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/journal.hpp"
 #include "runtime-undo/schema/operation.hpp"
@@ -38,86 +40,6 @@ using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
-void Runtime::link_atmosphere_order(Slot space_slot) {
-    const Identity space_id = spaces_.rows[space_slot].id;
-    Slot previous_slot = spaces_.atmosphere_tail;
-    Slot next_slot = kNoSlot;
-    if (space_id < UINT32_MAX) {
-        previous_slot = spaces_.numeric_atmosphere_tail;
-        if (previous_slot != kNoSlot && spaces_.rows[previous_slot].id > space_id) {
-            next_slot = spaces_.atmosphere_head;
-            while (next_slot != kNoSlot && spaces_.rows[next_slot].id < UINT32_MAX &&
-                   spaces_.rows[next_slot].id < space_id) {
-                next_slot = spaces_.rows[next_slot].atmosphere_next;
-            }
-            previous_slot = (next_slot == kNoSlot)
-                ? spaces_.atmosphere_tail
-                : spaces_.rows[next_slot].atmosphere_prev;
-        } else {
-            next_slot = (previous_slot == kNoSlot)
-                ? spaces_.atmosphere_head
-                : spaces_.rows[previous_slot].atmosphere_next;
-        }
-        if (next_slot == kNoSlot || spaces_.rows[next_slot].id >= UINT32_MAX)
-            spaces_.numeric_atmosphere_tail = space_slot;
-    }
-    spaces_.rows[space_slot].atmosphere_prev = previous_slot;
-    spaces_.rows[space_slot].atmosphere_next = next_slot;
-    if (previous_slot == kNoSlot)
-        spaces_.atmosphere_head = space_slot;
-    else
-        spaces_.rows[previous_slot].atmosphere_next = space_slot;
-    if (next_slot == kNoSlot)
-        spaces_.atmosphere_tail = space_slot;
-    else
-        spaces_.rows[next_slot].atmosphere_prev = space_slot;
-}
-
-void Runtime::unlink_atmosphere_order(Slot space_slot) {
-    const Slot previous_slot = spaces_.rows[space_slot].atmosphere_prev;
-    const Slot next_slot = spaces_.rows[space_slot].atmosphere_next;
-    if (previous_slot == kNoSlot)
-        spaces_.atmosphere_head = next_slot;
-    else
-        spaces_.rows[previous_slot].atmosphere_next = next_slot;
-    if (next_slot == kNoSlot)
-        spaces_.atmosphere_tail = previous_slot;
-    else
-        spaces_.rows[next_slot].atmosphere_prev = previous_slot;
-    if (spaces_.numeric_atmosphere_tail == space_slot) {
-        spaces_.numeric_atmosphere_tail = (previous_slot != kNoSlot && spaces_.rows[previous_slot].id < UINT32_MAX)
-            ? previous_slot
-            : kNoSlot;
-    }
-    spaces_.rows[space_slot].atmosphere_prev = kNoSlot;
-    spaces_.rows[space_slot].atmosphere_next = kNoSlot;
-}
-
-void Runtime::link_transition_list(Slot space_slot) {
-    spaces_.rows[space_slot].transition_prev = spaces_.transition_tail;
-    spaces_.rows[space_slot].transition_next = kNoSlot;
-    if (spaces_.transition_tail == kNoSlot)
-        spaces_.transition_head = space_slot;
-    else
-        spaces_.rows[spaces_.transition_tail].transition_next = space_slot;
-    spaces_.transition_tail = space_slot;
-}
-
-void Runtime::unlink_transition_list(Slot space_slot) {
-    const Slot previous_slot = spaces_.rows[space_slot].transition_prev;
-    const Slot next_slot = spaces_.rows[space_slot].transition_next;
-    if (previous_slot == kNoSlot)
-        spaces_.transition_head = next_slot;
-    else
-        spaces_.rows[previous_slot].transition_next = next_slot;
-    if (next_slot == kNoSlot)
-        spaces_.transition_tail = previous_slot;
-    else
-        spaces_.rows[next_slot].transition_prev = previous_slot;
-    spaces_.rows[space_slot].transition_prev = kNoSlot;
-    spaces_.rows[space_slot].transition_next = kNoSlot;
-}
-
 void Runtime::install_atmosphere(
     Slot space_slot,
     DefIdx target_index,
@@ -144,11 +66,11 @@ void Runtime::install_atmosphere(
         journal_.entries.push_back(entry);
     }
 
-    if (!previous_override.present) link_atmosphere_order(space_slot);
+    if (!previous_override.present) serakki::atmosphere::link_override(spaces_, space_slot);
     if (previous_override.from_uid == 0 && next_override.from_uid != 0)
-        link_transition_list(space_slot);
+        serakki::atmosphere::link_transition(spaces_, space_slot);
     else if (previous_override.from_uid != 0 && next_override.from_uid == 0)
-        unlink_transition_list(space_slot);
+        serakki::atmosphere::unlink_transition(spaces_, space_slot);
     space.atmosphere = next_override;
     set_has_atmosphere_map(true);
 }
@@ -165,9 +87,9 @@ void Runtime::select_atmosphere(Identity space_id, Uid target_uid, serakki::time
     };
     const DefIdx target_index = serakki::atmosphere::find(config_.atmospheres, target_uid);
     if (target_index == kNoDef) throw transition_failure("missing-atmosphere");
-    const Slot space_slot = spaces_.find(space_id);
+    const Slot space_slot = serakki::space::find(spaces_, space_id);
     if (space_slot == kNoSlot) throw transition_failure("missing-space");
-    const DefRef current_atmosphere = serakki::atmosphere::effective(spaces_[space_slot], config_);
+    const DefRef current_atmosphere = serakki::atmosphere::effective(spaces_.rows[space_slot], config_);
     if (current_atmosphere.uid == 0) throw transition_failure("missing-atmosphere");
     if (current_atmosphere.uid == target_uid) return;
     if (duration_ms > serakki::clock::kDayMs)
@@ -194,8 +116,8 @@ void Runtime::clear_atmosphere(Slot space_slot) {
         entry.p.snap.idx = snapshot_index;
         journal_.entries.push_back(entry);
     }
-    if (space.atmosphere.from_uid != 0) unlink_transition_list(space_slot);
-    unlink_atmosphere_order(space_slot);
+    if (space.atmosphere.from_uid != 0) serakki::atmosphere::unlink_transition(spaces_, space_slot);
+    serakki::atmosphere::unlink_override(spaces_, space_slot);
     space.atmosphere = {};
     dirty_ = true;
 }
@@ -220,7 +142,7 @@ void Runtime::advance_atmospheres(Identity step_cutoff) {
                 spaces_.rows[space_slot].atmosphere.from_uid = 0;
                 spaces_.rows[space_slot].atmosphere.duration_ms = 0;
                 spaces_.rows[space_slot].atmosphere.elapsed_ms = 0;
-                unlink_transition_list(space_slot);
+                serakki::atmosphere::unlink_transition(spaces_, space_slot);
             } else {
                 spaces_.rows[space_slot].atmosphere.elapsed_ms = elapsed_ms;
             }

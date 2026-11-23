@@ -7,7 +7,7 @@
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "presentation/schema/state.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
 #include "runtime/service/runtime.hpp"
 #include "board-observation/fn/read.hpp"
 #include "board/fn/layout.hpp"
@@ -102,7 +102,7 @@ void handle(std::string_view bytes, Writer &output, const Context &context) try 
         const Identity space = reader::boolean(request) ? reader::safe_int(request, true) : runtime.current_space();
         reader::require_complete(request);
         reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
-        const bool found = runtime.spaces().find(space) != neon::kNoSlot;
+        const bool found = serakki::space::find(runtime.spaces(), space) != neon::kNoSlot;
         writer::boolean(output, found);
         if (found) {
             const auto view = serakki::board::view::build(runtime, space, context.conditions, context.inputs);

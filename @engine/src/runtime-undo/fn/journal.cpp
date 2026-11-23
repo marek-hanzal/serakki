@@ -1,4 +1,4 @@
-/* long-file: 450 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
+/* long-file: 451 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
 #include "runtime/service/runtime.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -14,7 +14,8 @@
 #include "runtime-item/schema/items.hpp"
 #include "job/fn/link.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "atmosphere/fn/link.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-undo/schema/counter_snapshot.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/item_snapshot.hpp"
@@ -219,11 +220,11 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
         const serakki::space::runtime::AtmosphereOverride cur = sp.atmosphere;
         const serakki::space::runtime::AtmosphereOverride target = journal_.atmospheres[entry.p.snap.idx];
         if constexpr (!kRollback) journal_.atmospheres[entry.p.snap.idx] = cur;
-        if (cur.present && !target.present) unlink_atmosphere_order(entry.slot);
-        if (cur.from_uid != 0 && target.from_uid == 0) unlink_transition_list(entry.slot);
+        if (cur.present && !target.present) serakki::atmosphere::unlink_override(spaces_, entry.slot);
+        if (cur.from_uid != 0 && target.from_uid == 0) serakki::atmosphere::unlink_transition(spaces_, entry.slot);
         sp.atmosphere = target;
-        if (!cur.present && target.present) link_atmosphere_order(entry.slot);
-        if (cur.from_uid == 0 && target.from_uid != 0) link_transition_list(entry.slot);
+        if (!cur.present && target.present) serakki::atmosphere::link_override(spaces_, entry.slot);
+        if (cur.from_uid == 0 && target.from_uid != 0) serakki::atmosphere::link_transition(spaces_, entry.slot);
         return;
     }
     case undo::Operation::create_item: {

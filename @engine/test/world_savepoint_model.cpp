@@ -1,4 +1,4 @@
-// long-file: 264 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 265 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "check.hpp"
 #include "item/fn/find.hpp"
 #include "board/fn/occupant.hpp"
@@ -24,7 +24,7 @@
 #include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
@@ -35,6 +35,7 @@
 #include <exception>
 #include <optional>
 #include <utility>
+#include <vector>
 
 using namespace neon;
 
@@ -81,7 +82,7 @@ void test_world_savepoint_model(const Config &cfg) {
         world.set_time(cfg.start.time);
         const auto home_def = cfg.start.current_space;
         const Slot home = world.ensure_global_space(home_def.idx, nullptr);
-        const Identity home_id = world.spaces()[home].id;
+        const Identity home_id = world.spaces().rows[home].id;
         world.set_current_space(home_id);
         const DefIdx item_def = serakki::item::find(cfg.items, 2);
         constexpr serakki::uid::Uid counter_uid = 101;
@@ -91,7 +92,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
         Board live{};
         for (std::size_t x = 0; x < 2; ++x) {
-            const Slot slot = occupant(world.spaces()[home], x, 0);
+            const Slot slot = occupant(world.spaces().rows[home], x, 0);
             check(slot != kNoSlot, "missing initial Item");
             live[0][x] = {items.handle_of(slot), items.id(slot), items.revision(slot), Value{5}};
         }
@@ -110,7 +111,7 @@ void test_world_savepoint_model(const Config &cfg) {
                 for (std::size_t x = 0; x < expected[y].size(); ++x) {
                     const auto &item = expected[y][x];
                     const Slot slot = item.handle.slot;
-                    check(occupant(world.spaces()[home], x, y) == slot, "Board occupancy differs");
+                    check(occupant(world.spaces().rows[home], x, y) == slot, "Board occupancy differs");
                     if (!item.handle) continue;
                     check(items.live(item.handle), "expected Item handle is dead");
                     check(items.id(slot) == item.id && items.find(item.id) == slot, "Item identity differs");

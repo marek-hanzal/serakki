@@ -2,7 +2,7 @@
 
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 

@@ -3,7 +3,8 @@
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
@@ -24,13 +25,13 @@ using serakki::identity::Identity;
 using serakki::slot::Slot;
 
 void layout(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runtime, Identity space) {
-    const Slot space_slot = runtime.spaces().find(space);
+    const Slot space_slot = serakki::space::find(runtime.spaces(), space);
     if (space_slot == kNoSlot) {
         wire::writer::boolean(writer, false);
         wire::writer::varint(writer, space);
         return;
     }
-    const auto &board = runtime.spaces()[space_slot];
+    const auto &board = runtime.spaces().rows[space_slot];
     const auto &definition = runtime.config().spaces.entries[board.active_def];
     wire::writer::boolean(writer, true);
     wire::writer::varint(writer, space);

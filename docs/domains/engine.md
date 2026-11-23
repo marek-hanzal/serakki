@@ -14,6 +14,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [SKB3 Reader](../../@engine/src/skb3-reader/fn/read.hpp) and [Writer](../../@engine/src/skb3-writer/fn/write.hpp) | Byte primitives operate on borrowed input and reusable output data. Message framing and dispatch live in `skb3-*`. Type and projection codecs live in the owning domain's `fn/` under its `skb3` namespace, as in [CounterState](../../@engine/src/counter-state/fn/read.hpp) and [Board view](../../@engine/src/board-view/fn/write.hpp). |
 | [Checkpoint reader](../../@engine/src/checkpoint/fn/read.hpp) | Decodes and validates saved state from SKB3. |
 | [Runtime restore](../../@engine/src/runtime/fn/restore.hpp) | Populates the live Runtime from validated state. |
+| [Spaces](../../@engine/src/space/schema/spaces.hpp) | Live slots, identity and address lookup, and the lists used for checkpoint, Inventory and Atmosphere traversal. [List edits](../../@engine/src/space/fn/link.hpp) serve lifecycle writes and undo. |
 | [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
 | [Runtime state capture](../../@engine/src/runtime-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
 | [Runtime state validator](../../@engine/src/runtime-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live Runtime inspection. |

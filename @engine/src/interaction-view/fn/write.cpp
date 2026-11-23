@@ -11,7 +11,7 @@
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
 #include "slot/schema/slot.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -69,7 +69,8 @@ void write(
     if (simple_mode) {
         const auto &config = world.config();
         const DefIdx src_def = world.items().definition_index(src);
-        if (const Slot sp_slot = world.spaces().find(inter.source.location.space); sp_slot != kNoSlot) {
+        if (const Slot sp_slot = serakki::space::find(world.spaces(), inter.source.location.space);
+            sp_slot != kNoSlot) {
             for (Slot s = world.first_space_item(sp_slot); s != kNoSlot; s = world.next_space_item(s)) {
                 if (s != src && world.items().hold(s) == 0 &&
                     serakki::contact::select(config, src_def, world.items().definition_index(s))) {

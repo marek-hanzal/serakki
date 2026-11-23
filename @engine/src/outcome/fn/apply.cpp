@@ -14,7 +14,8 @@
 #include "outcome/schema/scratch.hpp"
 #include "production-order/fn/apply.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "space-navigation/fn/apply.hpp"
 #include "space-reset/fn/apply.hpp"
@@ -59,14 +60,14 @@ neon::OutcomeStatus apply(
 ) {
     if (plan.effects.empty()) return {};
     const auto &spaces = runtime.spaces();
-    const auto origin_slot = spaces.find(plan.origin.space);
+    const auto origin_slot = serakki::space::find(spaces, plan.origin.space);
     if (origin_slot == neon::kNoSlot) return {};
     std::uint16_t remaining_moves = neon::kMoveAllowance;
     std::optional<serakki::item::replace::Replacement> last_replacement;
 
     for (const auto &effect : plan.effects) {
         /* Retired Space slots stay reserved until the enclosing transaction settles. */
-        if (!spaces[origin_slot].alive) break;
+        if (!spaces.rows[origin_slot].alive) break;
         auto status = std::visit(
             [&](const auto &selected) -> neon::OutcomeStatus {
                 using Effect = std::decay_t<decltype(selected)>;
@@ -84,7 +85,7 @@ neon::OutcomeStatus apply(
                     runtime.set_time(selected.time);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Atmosphere>) {
-                    if (spaces.find(selected.space) == neon::kNoSlot) return {};
+                    if (serakki::space::find(spaces, selected.space) == neon::kNoSlot) return {};
                     runtime.select_atmosphere(selected.space, selected.atmosphere_uid, selected.duration_ms);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Playlist>) {

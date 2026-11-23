@@ -4,7 +4,7 @@
 #include "kernel/types.hpp"
 #include "runtime/schema/header.hpp"
 #include "uid/schema/uid.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
 
 namespace serakki::runtime {
 
@@ -68,7 +68,7 @@ void Runtime::set_has_atmosphere_map(bool present) {
 
 void Runtime::settle_history(Identity original_current) {
     if (original_current != 0 && original_current != header_.current_space &&
-        spaces_.find(original_current) != kNoSlot) {
+        serakki::space::find(spaces_, original_current) != kNoSlot) {
         set_previous_space(original_current);
     }
 }

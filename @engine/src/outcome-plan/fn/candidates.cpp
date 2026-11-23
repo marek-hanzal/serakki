@@ -7,7 +7,7 @@
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "outcome-plan/schema/rank.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -53,7 +53,7 @@ void candidates(
     const outcome::OrderTarget &target,
     std::vector<OrderCandidate> &output
 ) {
-    const Slot space_slot = runtime.spaces().find(origin.space);
+    const Slot space_slot = serakki::space::find(runtime.spaces(), origin.space);
     if (space_slot == neon::kNoSlot) return;
 
     const auto &items = runtime.items();

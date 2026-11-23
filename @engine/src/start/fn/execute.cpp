@@ -4,7 +4,9 @@
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space-address/fn/find.hpp"
+#include "space-address/schema/key.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -26,7 +28,7 @@ using serakki::slot::Slot;
 void execute(serakki::runtime::Runtime &runtime, serakki::record::Records &records) {
     const auto &spaces = runtime.spaces();
     const auto item_count = runtime.items().count();
-    if (runtime.current_space() != 0 || item_count != 0 || spaces.count() != 0) {
+    if (runtime.current_space() != 0 || item_count != 0 || spaces.live_count != 0) {
         throw Failure(
             WireErrorCode::runtime_not_empty,
             {{FailureField::item_count, static_cast<std::uint64_t>(item_count)}},
@@ -47,14 +49,14 @@ void execute(serakki::runtime::Runtime &runtime, serakki::record::Records &recor
     }
 
     const auto home_uid = definition.current_space.uid;
-    const Slot home_slot = spaces.find(0, home_uid);
+    const Slot home_slot = serakki::space::address::find(spaces.by_address, {0, home_uid});
     if (home_slot == kNoSlot)
         throw Failure(
             WireErrorCode::space_not_found,
             {{FailureField::space_uid, home_uid}},
             "Home Space was not initialized."
         );
-    runtime.set_current_space(spaces[home_slot].id);
+    runtime.set_current_space(spaces.rows[home_slot].id);
 }
 
 }

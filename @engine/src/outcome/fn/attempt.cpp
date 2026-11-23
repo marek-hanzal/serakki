@@ -25,7 +25,7 @@
 #include "record/fn/truncate.hpp"
 #include "record/schema/mark.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -83,7 +83,7 @@ neon::OutcomeStatus attempt(
 
     /* A direct sequence can only change the Counters of one verified Self. */
     if (program.fast_direct_counters) {
-        if (runtime.spaces().find(selected.origin.space) == neon::kNoSlot) return {};
+        if (serakki::space::find(runtime.spaces(), selected.origin.space) == neon::kNoSlot) return {};
         const auto owner_slot = runtime.items().find(selected.origin_item);
         if (owner_slot == neon::kNoSlot || runtime.items().definition_index(owner_slot) != selected.owner_def.idx)
             return {};

@@ -3,7 +3,7 @@
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "config/schema/config.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -39,8 +39,8 @@ void inspect(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &wor
     bool added = true;
     while (added) {
         added = false;
-        for (Slot sp = spaces.first(); sp != kNoSlot; sp = spaces.next(sp)) {
-            if (roots.contains(spaces[sp].owner_id)) {
+        for (Slot sp = spaces.head; sp != kNoSlot; sp = spaces.rows[sp].next_space) {
+            if (roots.contains(spaces.rows[sp].owner_id)) {
                 for (Slot it = world.first_space_item(sp); it != kNoSlot; it = world.next_space_item(it)) {
                     added = roots.insert(items.id(it)).second || added;
                 }
@@ -64,12 +64,12 @@ void inspect(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &wor
     for (Slot job_slot : matched_jobs) serakki::job::state::skb3::write(writer, world, job_slot);
 
     std::vector<Slot> matched_spaces;
-    for (Slot sp = spaces.first(); sp != kNoSlot; sp = spaces.next(sp)) {
-        if (roots.contains(spaces[sp].owner_id)) matched_spaces.push_back(sp);
+    for (Slot sp = spaces.head; sp != kNoSlot; sp = spaces.rows[sp].next_space) {
+        if (roots.contains(spaces.rows[sp].owner_id)) matched_spaces.push_back(sp);
     }
     wire::writer::varint(writer, matched_spaces.size());
     for (Slot sp : matched_spaces) {
-        const auto &row = spaces[sp];
+        const auto &row = spaces.rows[sp];
         wire::writer::varint(writer, row.owner_id);
         wire::writer::varint(writer, row.creating_def);
         wire::writer::varint(writer, row.id);

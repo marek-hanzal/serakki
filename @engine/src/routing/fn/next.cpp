@@ -13,7 +13,7 @@
 #include "routing/schema/scratch.hpp"
 #include "routing/schema/step.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -71,7 +71,7 @@ std::optional<Step> next(
     const auto &items = runtime.items();
     const Slot space_slot = items.space_slot(source_slot);
     if (space_slot == kNoSlot) return {};
-    const auto &space = runtime.spaces()[space_slot];
+    const auto &space = runtime.spaces().rows[space_slot];
     const auto &config = runtime.config();
     const std::span definitions{config.items.entries};
     const auto &definition = config.spaces.entries[space.active_def];

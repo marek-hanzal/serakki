@@ -2,7 +2,7 @@
 
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
 #include "runtime/service/runtime.hpp"
 
 #include <string>
@@ -10,7 +10,7 @@
 namespace serakki::space::navigation {
 
 void select(serakki::runtime::Runtime &runtime, serakki::identity::Identity space) {
-    if (runtime.spaces().find(space) == neon::kNoSlot) {
+    if (serakki::space::find(runtime.spaces(), space) == neon::kNoSlot) {
         throw neon::Failure(
             neon::WireErrorCode::space_not_found, {{neon::FailureField::space, space}}, "Space not initialized."
         );

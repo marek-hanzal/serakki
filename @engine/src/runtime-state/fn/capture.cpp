@@ -18,7 +18,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -44,8 +44,8 @@ State capture(const Runtime &runtime) {
 
     const auto &config = runtime.config();
     const auto &spaces = runtime.spaces();
-    for (Slot space_slot = spaces.first(); space_slot != kNoSlot; space_slot = spaces.next(space_slot)) {
-        const auto &space = spaces[space_slot];
+    for (Slot space_slot = spaces.head; space_slot != kNoSlot; space_slot = spaces.rows[space_slot].next_space) {
+        const auto &space = spaces.rows[space_slot];
         state.spaces.push_back({space.id, space.owner_id, space.creating_def, config.spaces.entries[space.active_def].uid});
     }
     const auto &items = runtime.items();
@@ -62,9 +62,9 @@ State capture(const Runtime &runtime) {
     }
     if (runtime.has_atmosphere_map()) {
         state.atmospheres.emplace();
-        for (Slot space_slot = spaces.first_override(); space_slot != kNoSlot;
-             space_slot = spaces.next_override(space_slot)) {
-            const auto &space = spaces[space_slot];
+        for (Slot space_slot = spaces.atmosphere_head; space_slot != kNoSlot;
+             space_slot = spaces.rows[space_slot].atmosphere_next) {
+            const auto &space = spaces.rows[space_slot];
             std::optional<AtmosphereTransitionState> transition;
             if (space.atmosphere.from_uid != 0) {
                 transition = AtmosphereTransitionState{space.atmosphere.from_uid, space.atmosphere.duration_ms, space.atmosphere.elapsed_ms};

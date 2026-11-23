@@ -13,7 +13,8 @@
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -60,14 +61,14 @@ Result execute(
     }
 
     const Identity space_id = origin ? origin->space : runtime.current_space();
-    const Slot space_slot = runtime.spaces().find(space_id);
+    const Slot space_slot = serakki::space::find(runtime.spaces(), space_id);
     if (space_slot == kNoSlot) {
         std::vector<FailureRef> references;
         if (space_id) references.emplace_back(FailureField::space, space_id);
         throw Failure(WireErrorCode::space_not_found, std::move(references), "Space has no active Board.");
     }
 
-    const auto &space = runtime.spaces()[space_slot];
+    const auto &space = runtime.spaces().rows[space_slot];
     const auto &definition = config.spaces.entries[space.active_def];
     const Position anchor = origin
         ? Position{origin->x, origin->y}

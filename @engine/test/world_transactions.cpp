@@ -1,4 +1,4 @@
-// long-file: 437 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 445 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
 #include "space/fn/find.hpp"
 #include "item/fn/find.hpp"
@@ -36,7 +36,9 @@
 #include "identity/schema/identity.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-retirement/schema/report.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space-address/fn/find.hpp"
+#include "space-address/schema/key.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
@@ -75,11 +77,11 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
     w.set_time(cfg.start.time);
     const Slot sp10 = w.ensure_global_space(serakki::space::find(cfg.spaces, 10), nullptr);
     const Slot sp11 = w.ensure_global_space(serakki::space::find(cfg.spaces, 11), nullptr);
-    w.set_current_space(w.spaces()[sp10].id);
+    w.set_current_space(w.spaces().rows[sp10].id);
     inspect(w);
 
-    const Slot it0 = occupant(w.spaces()[sp10], 0, 0);
-    const Slot it1 = occupant(w.spaces()[sp10], 1, 0);
+    const Slot it0 = occupant(w.spaces().rows[sp10], 0, 0);
+    const Slot it1 = occupant(w.spaces().rows[sp10], 1, 0);
     NEON_CHECK(it0 != kNoSlot && it1 != kNoSlot);
     const Identity orig_rev0 = w.items().revision(it0);
     const Identity orig_rev1 = w.items().revision(it1);
@@ -104,13 +106,13 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
             NEON_CHECK(w.counter_state(it0, 0) == d->second && w.items().revision(it0) == delta_rev);
         }
         w.relocate_item(it0, sp10, 2, 2, true);
-        NEON_CHECK(occupant(w.spaces()[sp10], 2, 2) == it0 && occupant(w.spaces()[sp10], 0, 0) == kNoSlot);
+        NEON_CHECK(occupant(w.spaces().rows[sp10], 2, 2) == it0 && occupant(w.spaces().rows[sp10], 0, 0) == kNoSlot);
         const Identity before_swap = w.identity_cursor();
         w.swap_items(it0, it1);
-        NEON_CHECK(occupant(w.spaces()[sp10], 2, 2) == it1 && occupant(w.spaces()[sp10], 1, 0) == it0);
+        NEON_CHECK(occupant(w.spaces().rows[sp10], 2, 2) == it1 && occupant(w.spaces().rows[sp10], 1, 0) == it0);
         NEON_CHECK(w.items().revision(it0) == before_swap + 1 && w.items().revision(it1) == before_swap + 2);
         w.relocate_item(it1, sp11, 3, 3, true);
-        NEON_CHECK(occupant(w.spaces()[sp11], 3, 3) == it1 && w.items().space_slot(it1) == sp11);
+        NEON_CHECK(occupant(w.spaces().rows[sp11], 3, 3) == it1 && w.items().space_slot(it1) == sp11);
         const Identity draft_rev1 = w.items().revision(it1);
         const Slot spawned = w.spawn_item(0, sp10, 3, 0);
         NEON_CHECK(w.items().count() == 3);
@@ -120,11 +122,11 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
             NEON_CHECK(w.items().count() == 2);
             NEON_CHECK(w.items().revision(it0) == orig_rev0 && w.items().revision(it1) == orig_rev1);
             NEON_CHECK(w.counter_state(it0, 0) == orig_c0);
-            NEON_CHECK(occupant(w.spaces()[sp10], 0, 0) == it0 && occupant(w.spaces()[sp10], 1, 0) == it1);
+            NEON_CHECK(occupant(w.spaces().rows[sp10], 0, 0) == it0 && occupant(w.spaces().rows[sp10], 1, 0) == it1);
             inspect(w);
         }
         NEON_CHECK(w.items().count() == 3);
-        NEON_CHECK(occupant(w.spaces()[sp11], 3, 3) == it1 && occupant(w.spaces()[sp10], 3, 0) == spawned);
+        NEON_CHECK(occupant(w.spaces().rows[sp11], 3, 3) == it1 && occupant(w.spaces().rows[sp10], 3, 0) == spawned);
         NEON_CHECK(w.items().revision(it0) == before_swap + 1 && w.items().revision(it1) == draft_rev1);
         NEON_CHECK(w.counter_state(it0, 0) == transferred);
         inspect(w);
@@ -132,7 +134,7 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
     NEON_CHECK(w.items().count() == 2);
     NEON_CHECK(w.items().revision(it0) == orig_rev0 && w.items().revision(it1) == orig_rev1);
     NEON_CHECK(w.counter_state(it0, 0) == orig_c0);
-    NEON_CHECK(occupant(w.spaces()[sp10], 0, 0) == it0 && occupant(w.spaces()[sp10], 1, 0) == it1);
+    NEON_CHECK(occupant(w.spaces().rows[sp10], 0, 0) == it0 && occupant(w.spaces().rows[sp10], 1, 0) == it1);
     inspect(w);
 }
 
@@ -163,11 +165,11 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
     world.set_time(cfg.start.time);
     const DefRef home_def = cfg.start.current_space;
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
-    world.set_current_space(world.spaces()[home].id);
+    world.set_current_space(world.spaces().rows[home].id);
     world.clear_dirty();
 
-    const Slot a = occupant(world.spaces()[home], 0, 0);
-    const Slot b = occupant(world.spaces()[home], 1, 0);
+    const Slot a = occupant(world.spaces().rows[home], 0, 0);
+    const Slot b = occupant(world.spaces().rows[home], 1, 0);
     NEON_CHECK(a != kNoSlot && b != kNoSlot);
     const Identity rev_a = world.items().revision(a);
     const Identity rev_b = world.items().revision(b);
@@ -187,7 +189,7 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
     }
     NEON_CHECK(world.identity_cursor() == kMaxSafeInt);
     NEON_CHECK(world.items().revision(a) == rev_a && world.items().revision(b) == rev_b);
-    NEON_CHECK(occupant(world.spaces()[home], 0, 0) == a && occupant(world.spaces()[home], 1, 0) == b);
+    NEON_CHECK(occupant(world.spaces().rows[home], 0, 0) == a && occupant(world.spaces().rows[home], 1, 0) == b);
     NEON_CHECK(draft_untouched);
     inspect(world);
 }
@@ -199,18 +201,21 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
     const DefIdx remote_def = serakki::space::find(cfg.spaces, 11);
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
     const Slot remote = world.ensure_global_space(remote_def, nullptr);
-    world.set_current_space(world.spaces()[home].id);
+    world.set_current_space(world.spaces().rows[home].id);
     const DefIdx item_def = serakki::item::find(cfg.items, 1);
     const Slot original = world.spawn_item(item_def, remote, 63, 3);
     const Identity original_id = world.items().id(original);
     world.clear_dirty();
 
     const auto check_original_board = [&] {
-        NEON_CHECK(world.spaces().find(0, 11) == remote);
-        const auto &board = world.spaces()[remote];
+        NEON_CHECK(serakki::space::address::find(world.spaces().by_address, {0, 11}) == remote);
+        const auto &board = world.spaces().rows[remote];
         NEON_CHECK(board.active_def == remote_def && board.width == 64 && board.height == 4);
         NEON_CHECK(board.item_count == 1 && board.empty_count == 254);
-        NEON_CHECK(world.items().find(original_id) == original && occupant(world.spaces()[remote], 63, 3) == original);
+        NEON_CHECK(
+            world.items().find(original_id) == original &&
+            occupant(world.spaces().rows[remote], 63, 3) == original
+        );
         NEON_CHECK(board.cell_defs.back() == item_def && board.occupied_rows[3] == (std::uint64_t{1} << 63));
         inspect(world);
     };
@@ -221,12 +226,15 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
         const serakki::runtime::undo::Mark before = world.undo_mark();
         serakki::record::Records records;
         world.reset_space(remote, home_def.idx, records, home_def.uid);
-        const Slot first = occupant(world.spaces()[remote], 0, 0);
-        const Slot second = occupant(world.spaces()[remote], 1, 0);
+        const Slot first = occupant(world.spaces().rows[remote], 0, 0);
+        const Slot second = occupant(world.spaces().rows[remote], 1, 0);
         NEON_CHECK(first != kNoSlot && second != kNoSlot && first != second);
         const auto check_reset_board = [&] {
-            NEON_CHECK(world.spaces().find(0, 11) == remote && world.spaces().find(0, home_def.uid) == home);
-            const auto &board = world.spaces()[remote];
+            NEON_CHECK(
+                serakki::space::address::find(world.spaces().by_address, {0, 11}) == remote &&
+                serakki::space::address::find(world.spaces().by_address, {0, home_def.uid}) == home
+            );
+            const auto &board = world.spaces().rows[remote];
             NEON_CHECK(board.active_def == home_def.idx && board.width == 4 && board.height == 4);
             NEON_CHECK(board.item_count == 2 && board.empty_count == 14);
             NEON_CHECK(board.cells[0] == first && board.cells[1] == second);
@@ -248,7 +256,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
 
     Savepoint next(world);
     const Slot added = world.spawn_item(item_def, remote, 62, 3);
-    NEON_CHECK(occupant(world.spaces()[remote], 62, 3) == added && world.spaces()[remote].empty_count == 253);
+    NEON_CHECK(occupant(world.spaces().rows[remote], 62, 3) == added && world.spaces().rows[remote].empty_count == 253);
     NEON_CHECK(world.items().id(added) > reset_cursor && world.items().revision(added) > reset_cursor);
     next.commit();
     inspect(world);
@@ -260,8 +268,8 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
     const DefIdx sp10_def = serakki::space::find(cfg.spaces, 10);
     const DefIdx sp11_def = serakki::space::find(cfg.spaces, 11);
     const Slot home = world.ensure_global_space(sp10_def, nullptr);
-    world.set_current_space(world.spaces()[home].id);
-    const Slot existing = occupant(world.spaces()[home], 0, 0);
+    world.set_current_space(world.spaces().rows[home].id);
+    const Slot existing = occupant(world.spaces().rows[home], 0, 0);
     NEON_CHECK(existing != kNoSlot);
     (void)world.ensure_inventory_space(world.items().id(existing), sp11_def, nullptr);
     inspect(world);
@@ -285,7 +293,7 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
             {
                 RewindGuard g2(world, m0);
                 NEON_CHECK(world.items().count() == 2);
-                NEON_CHECK(world.spaces().count() == 2);
+                NEON_CHECK(world.spaces().live_count == 2);
             }
             NEON_CHECK(world.items().count() == 4);
         }
@@ -324,7 +332,7 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
         inspect(world);
     }
     NEON_CHECK(world.items().count() == 2);
-    NEON_CHECK(world.spaces().count() == 2);
+    NEON_CHECK(world.spaces().live_count == 2);
     inspect(world);
 }
 
@@ -332,9 +340,9 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     Runtime world(cfg);
     world.set_time(cfg.start.time);
     const Slot home = world.ensure_global_space(serakki::space::find(cfg.spaces, 10), nullptr);
-    world.set_current_space(world.spaces()[home].id);
-    const Slot it0 = occupant(world.spaces()[home], 0, 0);
-    const Slot it1 = occupant(world.spaces()[home], 1, 0);
+    world.set_current_space(world.spaces().rows[home].id);
+    const Slot it0 = occupant(world.spaces().rows[home], 0, 0);
+    const Slot it1 = occupant(world.spaces().rows[home], 1, 0);
     NEON_CHECK(it0 != kNoSlot && it1 != kNoSlot);
     const Clock start_time = world.time();
     const auto start_c0 = serakki::counter::value(world.items(), it0, 0);
@@ -382,10 +390,10 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
     const DefIdx sp10_def = serakki::space::find(cfg.spaces, 10);
     const DefIdx sp11_def = serakki::space::find(cfg.spaces, 11);
     const Slot home = world.ensure_global_space(sp10_def, nullptr);
-    world.set_current_space(world.spaces()[home].id);
+    world.set_current_space(world.spaces().rows[home].id);
 
-    const Slot root = occupant(world.spaces()[home], 0, 0);
-    const Slot bystander = occupant(world.spaces()[home], 1, 0);
+    const Slot root = occupant(world.spaces().rows[home], 0, 0);
+    const Slot bystander = occupant(world.spaces().rows[home], 1, 0);
     const Slot root_inv_a = world.ensure_inventory_space(world.items().id(root), sp11_def, nullptr);
     const Slot root_inv_b = world.ensure_inventory_space(world.items().id(root), sp10_def, nullptr);
     const Slot bystander_inv = world.ensure_inventory_space(world.items().id(bystander), sp11_def, nullptr);
@@ -404,24 +412,24 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
         // root + child_a + 2 initial items in root_inv_b + grandchild = 5 retired items
         NEON_CHECK(rep.items.size() == 5);
         NEON_CHECK(rep.items[0].id == root_id);
-        NEON_CHECK(world.spaces().find(world.spaces()[bystander_inv].id) == bystander_inv);
-        NEON_CHECK(world.spaces().find(bystander_id, 11) == bystander_inv);
-        NEON_CHECK(world.spaces().find(root_id, 11) == kNoSlot);
+        NEON_CHECK(serakki::space::find(world.spaces(), world.spaces().rows[bystander_inv].id) == bystander_inv);
+        NEON_CHECK(serakki::space::address::find(world.spaces().by_address, {bystander_id, 11}) == bystander_inv);
+        NEON_CHECK(serakki::space::address::find(world.spaces().by_address, {root_id, 11}) == kNoSlot);
         inspect(world);
         {
             RewindGuard g(world, before);
-            NEON_CHECK(world.spaces().find(root_id, 11) == root_inv_a);
-            NEON_CHECK(world.spaces().first_owned(world.items().id(root)) == root_inv_a);
-            NEON_CHECK(world.spaces().next_owned(root_inv_a) == root_inv_b);
-            NEON_CHECK(world.spaces().next_owned(root_inv_b) == kNoSlot);
+            NEON_CHECK(serakki::space::address::find(world.spaces().by_address, {root_id, 11}) == root_inv_a);
+            NEON_CHECK(serakki::space::first_owned(world.spaces(), world.items().id(root)) == root_inv_a);
+            NEON_CHECK(world.spaces().rows[root_inv_a].owner_next == root_inv_b);
+            NEON_CHECK(world.spaces().rows[root_inv_b].owner_next == kNoSlot);
             inspect(world);
         }
-        NEON_CHECK(world.spaces().find(root_id, 11) == kNoSlot);
+        NEON_CHECK(serakki::space::address::find(world.spaces().by_address, {root_id, 11}) == kNoSlot);
         inspect(world);
     }
-    NEON_CHECK(world.spaces().find(root_id, 11) == root_inv_a);
-    NEON_CHECK(world.spaces().first_owned(world.items().id(root)) == root_inv_a);
-    NEON_CHECK(world.spaces().next_owned(root_inv_a) == root_inv_b);
+    NEON_CHECK(serakki::space::address::find(world.spaces().by_address, {root_id, 11}) == root_inv_a);
+    NEON_CHECK(serakki::space::first_owned(world.spaces(), world.items().id(root)) == root_inv_a);
+    NEON_CHECK(world.spaces().rows[root_inv_a].owner_next == root_inv_b);
     inspect(world);
 }
 

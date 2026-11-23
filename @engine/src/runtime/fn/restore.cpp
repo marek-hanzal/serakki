@@ -23,7 +23,6 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-state/schema/space_state.hpp"
-#include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
@@ -57,7 +56,7 @@ void restore(Runtime &runtime, const state::State &state) {
 
     for (const auto &item_state : state.items) {
         const DefIdx item_definition_index = serakki::item::find(config.items, item_state.def_uid);
-        const Slot space_slot = runtime.spaces().find(item_state.location.space);
+        const Slot space_slot = serakki::space::find(runtime.spaces(), item_state.location.space);
         serakki::item::runtime::Counters counters;
         if (item_state.counters) {
             counters.reserve(static_cast<std::uint32_t>(item_state.counters->size()));
@@ -104,7 +103,7 @@ void restore(Runtime &runtime, const state::State &state) {
 
     if (state.atmospheres) {
         for (const auto &atmosphere_state : *state.atmospheres) {
-            const Slot space_slot = runtime.spaces().find(atmosphere_state.space_id);
+            const Slot space_slot = serakki::space::find(runtime.spaces(), atmosphere_state.space_id);
             const DefIdx target_index = serakki::atmosphere::find(config.atmospheres, atmosphere_state.target_uid);
             if (space_slot != kNoSlot && target_index != kNoDef) {
                 runtime.install_atmosphere(space_slot, target_index, atmosphere_state.transition);

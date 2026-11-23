@@ -8,7 +8,7 @@
 #include "runtime-index/schema/population.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime/schema/live_count.hpp"
@@ -64,7 +64,7 @@ const Config &Runtime::config() const noexcept {
     return config_;
 }
 
-const space::Spaces &Runtime::spaces() const noexcept {
+const serakki::space::Spaces &Runtime::spaces() const noexcept {
     return spaces_;
 }
 

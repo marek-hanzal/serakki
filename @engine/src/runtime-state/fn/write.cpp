@@ -14,7 +14,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "skb3-writer/fn/write.hpp"
@@ -43,9 +43,9 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runti
     if (runtime.playlist_uid()) wire::writer::varint(writer, runtime.playlist_uid());
 
     const auto &spaces = runtime.spaces();
-    wire::writer::varint(writer, spaces.count());
-    for (Slot space_slot = spaces.first(); space_slot != neon::kNoSlot; space_slot = spaces.next(space_slot)) {
-        const auto &space = spaces[space_slot];
+    wire::writer::varint(writer, spaces.live_count);
+    for (Slot space_slot = spaces.head; space_slot != neon::kNoSlot; space_slot = spaces.rows[space_slot].next_space) {
+        const auto &space = spaces.rows[space_slot];
         wire::writer::varint(writer, space.id);
         wire::writer::varint(writer, space.owner_id);
         wire::writer::varint(writer, space.creating_def);
@@ -66,14 +66,14 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runti
 
     if (runtime.has_atmosphere_map()) {
         std::size_t override_count = 0;
-        for (Slot space_slot = spaces.first_override(); space_slot != neon::kNoSlot;
-             space_slot = spaces.next_override(space_slot)) {
+        for (Slot space_slot = spaces.atmosphere_head; space_slot != neon::kNoSlot;
+             space_slot = spaces.rows[space_slot].atmosphere_next) {
             ++override_count;
         }
         wire::writer::varint(writer, override_count);
-        for (Slot space_slot = spaces.first_override(); space_slot != neon::kNoSlot;
-             space_slot = spaces.next_override(space_slot)) {
-            const auto &space = spaces[space_slot];
+        for (Slot space_slot = spaces.atmosphere_head; space_slot != neon::kNoSlot;
+             space_slot = spaces.rows[space_slot].atmosphere_next) {
+            const auto &space = spaces.rows[space_slot];
             const auto &atmosphere = space.atmosphere;
             wire::writer::varint(writer, space.id);
             wire::writer::varint(writer, runtime.config().atmospheres.entries[atmosphere.target_idx].uid);

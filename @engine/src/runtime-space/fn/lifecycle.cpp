@@ -6,8 +6,11 @@
 #include "kernel/types.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-space/schema/inventory_list.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/inventory_list.hpp"
+#include "space-address/fn/find.hpp"
+#include "space/fn/link.hpp"
+#include "atmosphere/fn/link.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/journal.hpp"
 #include "runtime-undo/schema/operation.hpp"
@@ -81,10 +84,10 @@ Slot Runtime::import_space(Identity id, Identity owner_id, Uid creating_def, Def
     sp.cell_defs.assign(ncells, kNoDef);
     sp.empty_count = static_cast<std::uint32_t>(def.enabled_cells.size());
 
-    spaces_.link_order(slot, spaces_.tail, kNoSlot);
+    serakki::space::link(spaces_, slot, spaces_.tail, kNoSlot);
     if (owner_id != 0) {
         const auto *list = spaces_.by_owner.find(owner_id);
-        spaces_.link_owned(slot, list ? list->tail : kNoSlot, kNoSlot);
+        serakki::space::link_owned(spaces_, slot, list ? list->tail : kNoSlot, kNoSlot);
     }
     spaces_.by_id.insert_or_assign(id, slot);
     serakki::space::address::insert_or_assign(spaces_.by_address, {owner_id, creating_def}, slot);
@@ -113,7 +116,7 @@ void Runtime::populate_space_initial(Slot space_slot) {
 
 Slot Runtime::ensure_global_space(DefIdx def_idx, serakki::record::Records *records) {
     const Uid uid = config_.spaces.entries[def_idx].uid;
-    const Slot existing = spaces_.find(0, uid);
+    const Slot existing = serakki::space::address::find(spaces_.by_address, {0, uid});
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(0, uid, def_idx);
     populate_space_initial(s);
@@ -123,7 +126,7 @@ Slot Runtime::ensure_global_space(DefIdx def_idx, serakki::record::Records *reco
 
 Slot Runtime::ensure_inventory_space(Identity owner_id, DefIdx def_idx, serakki::record::Records *records) {
     const Uid uid = config_.spaces.entries[def_idx].uid;
-    const Slot existing = spaces_.find(owner_id, uid);
+    const Slot existing = serakki::space::address::find(spaces_.by_address, {owner_id, uid});
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(owner_id, uid, def_idx);
     populate_space_initial(s);
@@ -154,12 +157,12 @@ undo::SpaceSnapshot Runtime::snapshot_space_for_undo(Slot space_slot) const {
 
 void Runtime::destroy_space_leaf(Slot space_slot, bool defer_free) {
     auto &sp = spaces_.rows[space_slot];
-    if (sp.atmosphere.from_uid != 0) unlink_transition_list(space_slot);
-    if (sp.atmosphere.present) unlink_atmosphere_order(space_slot);
+    if (sp.atmosphere.from_uid != 0) serakki::atmosphere::unlink_transition(spaces_, space_slot);
+    if (sp.atmosphere.present) serakki::atmosphere::unlink_override(spaces_, space_slot);
     spaces_.by_id.erase(sp.id);
     serakki::space::address::erase(spaces_.by_address, {sp.owner_id, sp.creating_def});
-    spaces_.unlink_owned(space_slot);
-    spaces_.unlink_order(space_slot);
+    serakki::space::unlink_owned(spaces_, space_slot);
+    serakki::space::unlink(spaces_, space_slot);
     sp.alive = false;
     sp.atmosphere = {};
     --spaces_.live_count;
@@ -183,13 +186,13 @@ void Runtime::restore_space_from_snap(const undo::SpaceSnapshot &snap) {
     sp.count_by_item.assign(config_.items.entries.size(), 0);
     sp.count_by_group.assign(config_.groups.uids.size(), 0);
     rebuild_space_grid(snap.slot);
-    spaces_.link_order(snap.slot, snap.prev_space, snap.next_space);
-    spaces_.link_owned(snap.slot, snap.owner_prev, snap.owner_next);
+    serakki::space::link(spaces_, snap.slot, snap.prev_space, snap.next_space);
+    serakki::space::link_owned(spaces_, snap.slot, snap.owner_prev, snap.owner_next);
     spaces_.by_id.insert_or_assign(sp.id, snap.slot);
     serakki::space::address::insert_or_assign(spaces_.by_address, {sp.owner_id, sp.creating_def}, snap.slot);
     sp.atmosphere = snap.atmosphere;
-    if (sp.atmosphere.present) link_atmosphere_order(snap.slot);
-    if (sp.atmosphere.from_uid != 0) link_transition_list(snap.slot);
+    if (sp.atmosphere.present) serakki::atmosphere::link_override(spaces_, snap.slot);
+    if (sp.atmosphere.from_uid != 0) serakki::atmosphere::link_transition(spaces_, snap.slot);
     ++spaces_.live_count;
 }
 

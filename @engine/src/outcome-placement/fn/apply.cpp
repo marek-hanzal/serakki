@@ -17,7 +17,7 @@
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -57,9 +57,9 @@ bool contains_owner_in_ancestry(const Runtime &runtime, Identity self_id, Slot s
     std::uint32_t depth = 0;
     const auto &spaces = runtime.spaces();
     const auto &items = runtime.items();
-    while (space_slot != kNoSlot && spaces[space_slot].owner_id != 0) {
-        if (++depth > spaces.count()) throw std::logic_error("Inventory containment cycle.");
-        const Identity owner_id = spaces[space_slot].owner_id;
+    while (space_slot != kNoSlot && spaces.rows[space_slot].owner_id != 0) {
+        if (++depth > spaces.live_count) throw std::logic_error("Inventory containment cycle.");
+        const Identity owner_id = spaces.rows[space_slot].owner_id;
         if (owner_id == self_id) return true;
         const Slot owner_slot = items.find(owner_id);
         if (owner_slot == kNoSlot) throw std::logic_error("Inventory owner missing.");
@@ -105,7 +105,7 @@ neon::OutcomeStatus apply(
     if (effect.is_self && contains_owner_in_ancestry(runtime, effect.self_id, target.space_slot))
         return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::self_inventory}, "self-inventory"});
 
-    const auto &destination = runtime.spaces()[target.space_slot];
+    const auto &destination = runtime.spaces().rows[target.space_slot];
     const std::optional<Position> ignored_location =
         effect.is_self && items.space_slot(self_slot) == target.space_slot
             ? std::optional<Position>{items.location(self_slot)}

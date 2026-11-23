@@ -9,7 +9,7 @@
 #include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-state/fn/capture.hpp"
 #include "runtime-state/fn/validate.hpp"
 #include "runtime-state/schema/state.hpp"
@@ -38,8 +38,8 @@ void test_runtime_state_rejects_inventory_cycle(const Config &cfg) {
     Runtime world(cfg);
     world.set_time(cfg.start.time);
     const Slot home = world.ensure_global_space(cfg.start.current_space.idx, nullptr);
-    world.set_current_space(world.spaces()[home].id);
-    const Slot owner = serakki::board::occupant(world.spaces()[home], 0, 0);
+    world.set_current_space(world.spaces().rows[home].id);
+    const Slot owner = serakki::board::occupant(world.spaces().rows[home], 0, 0);
     NEON_CHECK(owner != kNoSlot);
     const Identity owner_id = world.items().id(owner);
     const Slot inventory = world.ensure_inventory_space(owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
@@ -48,7 +48,7 @@ void test_runtime_state_rejects_inventory_cycle(const Config &cfg) {
 
     const auto item = std::ranges::find(state.items, owner_id, &ItemState::id);
     NEON_CHECK(item != state.items.end());
-    item->location.space = world.spaces()[inventory].id;
+    item->location.space = world.spaces().rows[inventory].id;
     try {
         serakki::runtime::state::validate(state, cfg);
         NEON_CHECK(false);

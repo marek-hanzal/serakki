@@ -7,7 +7,7 @@
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "job/fn/find.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
@@ -104,7 +104,7 @@ void select(
 
     const Identity final_space = runtime.current_space();
     if (before_space != final_space) {
-        if (runtime.spaces().find(before_space) != kNoSlot) destroyed_def = 0;
+        if (serakki::space::find(runtime.spaces(), before_space) != kNoSlot) destroyed_def = 0;
         published.push_back(append(records, NavigationRecord{before_space, final_space, destroyed_def}));
     }
 }

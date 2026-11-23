@@ -14,7 +14,7 @@
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-item/schema/order_key.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_count.hpp"

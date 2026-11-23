@@ -13,7 +13,7 @@
 #include "location/schema/coordinate.hpp"
 #include "location/schema/location.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-step/schema/phase.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/item_snapshot.hpp"

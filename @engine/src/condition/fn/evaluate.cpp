@@ -1,4 +1,4 @@
-// long-file: 397 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 412 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "condition/fn/evaluate.hpp"
 
 #include "atmosphere/fn/effective.hpp"
@@ -36,7 +36,10 @@
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space-address/fn/find.hpp"
+#include "space-address/schema/key.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "runtime/service/runtime.hpp"
@@ -158,7 +161,7 @@ Result execute(
                 if (self_slot != kNoSlot && items.location(self_slot).space == context.origin->space) {
                     cached_origin_space = items.space_slot(self_slot);
                 } else {
-                    cached_origin_space = spaces.find(context.origin->space);
+                    cached_origin_space = serakki::space::find(spaces, context.origin->space);
                 }
             }
         }
@@ -171,7 +174,9 @@ Result execute(
             if (origin_checked) continue;
             if (!context.origin) reject(condition_uid, context.author.uid, "missing-origin", witness);
             const auto check_origin = [&] {
-                const Slot space_slot = same_snapshot ? resolve_origin_space() : spaces.find(context.origin->space);
+                const Slot space_slot = same_snapshot
+                    ? resolve_origin_space()
+                    : serakki::space::find(spaces, context.origin->space);
                 if (space_slot == kNoSlot) {
                     std::vector<FailureRef> references;
                     if (context.origin->space) references.emplace_back(FailureField::space, context.origin->space);
@@ -179,7 +184,7 @@ Result execute(
                         WireErrorCode::space_not_found, std::move(references), "Condition origin Space is missing."
                     );
                 }
-                const auto &definition = config.spaces.entries[spaces[space_slot].active_def];
+                const auto &definition = config.spaces.entries[spaces.rows[space_slot].active_def];
                 if (!serakki::space::contains(definition, context.origin->x, context.origin->y))
                     reject(condition_uid, context.author.uid, "invalid-origin", witness);
             };
@@ -276,9 +281,13 @@ Result execute(
                 if (range.query.reach == Reach::world) {
                     return serakki::population::world(runtime.population(), items.count(), range.query.selector);
                 }
-                const Slot space_slot = same_snapshot ? resolve_origin_space() : spaces.find(origin.space);
+                const Slot space_slot = same_snapshot
+                    ? resolve_origin_space()
+                    : serakki::space::find(spaces, origin.space);
                 if (space_slot == kNoSlot) return 0;
-                return serakki::population::board(spaces[space_slot], config, range.query, {origin.x, origin.y}, stop_at);
+                return serakki::population::board(
+                    spaces.rows[space_slot], config, range.query, {origin.x, origin.y}, stop_at
+                );
             };
             const std::uint64_t count = same_snapshot ? read_population()
                                                       : with_mark(context.population_mark, read_population);
@@ -287,16 +296,22 @@ Result execute(
         case Operation::pattern: {
             const auto &rule = std::get<Pattern>(operand);
             const auto matches_pattern = [&] {
-                const Slot space_slot = same_snapshot ? resolve_origin_space() : spaces.find(context.origin->space);
-                return pattern(rule, *context.origin, space_slot == kNoSlot ? nullptr : &spaces[space_slot], config);
+                const Slot space_slot = same_snapshot
+                    ? resolve_origin_space()
+                    : serakki::space::find(spaces, context.origin->space);
+                return pattern(
+                    rule, *context.origin, space_slot == kNoSlot ? nullptr : &spaces.rows[space_slot], config
+                );
             };
             return same_snapshot ? matches_pattern() : with_mark(context.population_mark, matches_pattern);
         }
         case Operation::in_space: {
             const auto &rule = std::get<InSpace>(operand);
             const auto matches_space = [&] {
-                const Slot space_slot = same_snapshot ? resolve_origin_space() : spaces.find(context.origin->space);
-                return space_slot != kNoSlot && spaces[space_slot].active_def == rule.space.idx;
+                const Slot space_slot = same_snapshot
+                    ? resolve_origin_space()
+                    : serakki::space::find(spaces, context.origin->space);
+                return space_slot != kNoSlot && spaces.rows[space_slot].active_def == rule.space.idx;
             };
             return same_snapshot ? matches_space() : with_mark(context.context_mark, matches_space);
         }
@@ -308,10 +323,10 @@ Result execute(
              */
             const auto matches_phase = [&] {
                 const Slot space_slot = rule.named_space.uid != 0
-                    ? spaces.find(0, rule.named_space.uid)
-                    : (same_snapshot ? resolve_origin_space() : spaces.find(context.origin->space));
+                    ? serakki::space::address::find(spaces.by_address, {0, rule.named_space.uid})
+                    : (same_snapshot ? resolve_origin_space() : serakki::space::find(spaces, context.origin->space));
                 if (space_slot == kNoSlot) return false;
-                if (serakki::atmosphere::effective(spaces[space_slot], config).uid != rule.atmosphere.uid)
+                if (serakki::atmosphere::effective(spaces.rows[space_slot], config).uid != rule.atmosphere.uid)
                     return false;
                 return rule.phase.uid == 0 ||
                        serakki::atmosphere::phase(config.atmospheres.entries[rule.atmosphere.idx], population_clock) ==

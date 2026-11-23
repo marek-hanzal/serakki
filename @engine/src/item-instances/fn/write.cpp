@@ -3,7 +3,7 @@
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
 #include "slot/schema/slot.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
@@ -67,7 +67,7 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world
         std::ranges::sort(found, {}, &Ordered::order);
         for (const auto &o : found) accept(o.slot);
     } else if (filter.space) {
-        if (const Slot sp = world.spaces().find(*filter.space); sp != kNoSlot) {
+        if (const Slot sp = serakki::space::find(world.spaces(), *filter.space); sp != kNoSlot) {
             for (Slot s = world.first_space_item(sp); s != kNoSlot; s = world.next_space_item(s)) accept(s);
         }
     } else {

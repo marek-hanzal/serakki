@@ -18,7 +18,10 @@
 #include "presentation/schema/state.hpp"
 #include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space-address/fn/find.hpp"
+#include "space-address/schema/key.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -65,9 +68,9 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
         }
         if (removed) {
             const auto &location = removed->location;
-            const Slot space_slot = spaces.find(location.space);
+            const Slot space_slot = serakki::space::find(spaces, location.space);
             const Slot successor = space_slot != neon::kNoSlot
-                ? serakki::board::occupant(spaces[space_slot], location.x, location.y)
+                ? serakki::board::occupant(spaces.rows[space_slot], location.x, location.y)
                 : neon::kNoSlot;
             delta.subject = successor != neon::kNoSlot
                 ? serakki::detail::subject::Subject{items.id(successor), {}, 0}
@@ -121,12 +124,12 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
             delta.navigation = Navigation{command.sequence, initialized};
             if (navigation->destroyed_def != 0) {
                 const auto home_uid = runtime.config().start.current_space.uid;
-                const Slot home = spaces.find(0, home_uid);
+                const Slot home = serakki::space::address::find(spaces.by_address, {0, home_uid});
                 delta.notice = serakki::board::view::Notice{
                     command.sequence,
                     current_space.definition_uid,
                     navigation->destroyed_def,
-                    home != neon::kNoSlot && spaces[home].id == space,
+                    home != neon::kNoSlot && spaces.rows[home].id == space,
                 };
             }
         }

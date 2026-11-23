@@ -7,7 +7,8 @@
 #include "outcome/outcome_types.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-destination/fn/ensure.hpp"
@@ -16,6 +17,7 @@
 
 #include <expected>
 #include <utility>
+#include <vector>
 
 namespace serakki::space::navigation {
 
@@ -30,7 +32,7 @@ neon::OutcomeStatus apply(
     switch (destination.kind) {
     case serakki::space::destination::Kind::previous:
         if (destination.captured_space == 0) return {};
-        target_slot = spaces.find(destination.captured_space);
+        target_slot = serakki::space::find(spaces, destination.captured_space);
         break;
     case serakki::space::destination::Kind::global:
     case serakki::space::destination::Kind::inventory: {
@@ -46,7 +48,7 @@ neon::OutcomeStatus apply(
 
     if (target_slot == neon::kNoSlot) return {};
     const auto current_space = runtime.current_space();
-    const auto target_space = spaces[target_slot].id;
+    const auto target_space = spaces.rows[target_slot].id;
     if (current_space == target_space) return {};
     runtime.set_current_space(target_space);
     serakki::record::append(records, serakki::space::record::NavigationRecord{current_space, target_space, 0});

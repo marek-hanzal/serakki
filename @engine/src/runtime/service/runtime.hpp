@@ -1,4 +1,4 @@
-/* long-file: 331 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 327 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -18,7 +18,7 @@
 #include "runtime-item/schema/order_key.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime-retirement/schema/report.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-undo/schema/item_snapshot.hpp"
 #include "runtime-undo/schema/job_snapshot.hpp"
 #include "runtime-undo/schema/journal.hpp"
@@ -114,7 +114,7 @@ class Runtime {
     void finish_step();
 
     /* Space access and lifecycle */
-    [[nodiscard]] const space::Spaces &spaces() const noexcept;
+    [[nodiscard]] const serakki::space::Spaces &spaces() const noexcept;
 
     serakki::slot::Slot import_space(
         serakki::identity::Identity id, serakki::identity::Identity owner_id, serakki::uid::Uid creating_def,
@@ -285,10 +285,6 @@ class Runtime {
     void dec_pop_counts(serakki::slot::Slot space_slot, neon::DefIdx def_idx) noexcept;
     void rebuild_space_grid(serakki::slot::Slot space_slot);
 
-    void link_atmosphere_order(serakki::slot::Slot space_slot);
-    void unlink_atmosphere_order(serakki::slot::Slot space_slot);
-    void link_transition_list(serakki::slot::Slot space_slot);
-    void unlink_transition_list(serakki::slot::Slot space_slot);
     void clear_atmosphere(serakki::slot::Slot space_slot);
 
     /*
@@ -319,7 +315,7 @@ class Runtime {
     item::OrderKey next_order_key_ = 1;
     bool dirty_ = false;
 
-    space::Spaces spaces_;
+    serakki::space::Spaces spaces_;
     item::Items items_;
     index::Population population_;
     serakki::job::Jobs jobs_;

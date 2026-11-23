@@ -3,7 +3,7 @@
 #include "group/schema/membership.hpp"
 #include "kernel/types.hpp"
 #include "runtime-index/schema/population.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "item/schema/definition.hpp"

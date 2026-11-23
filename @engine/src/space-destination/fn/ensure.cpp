@@ -5,7 +5,9 @@
 #include "outcome/fn/held.hpp"
 #include "outcome/outcome_types.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space-address/fn/find.hpp"
+#include "space-address/schema/key.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -32,7 +34,7 @@ std::expected<serakki::slot::Slot, neon::OutcomeRefusal> ensure(
     const auto &items = runtime.items();
     const auto owner_slot = items.find(owner_id);
     if (owner_slot == neon::kNoSlot) return neon::kNoSlot;
-    const auto existing = runtime.spaces().find(owner_id, definition.uid);
+    const auto existing = serakki::space::address::find(runtime.spaces().by_address, {owner_id, definition.uid});
     if (existing != neon::kNoSlot) return existing;
     if (items.hold(owner_slot) != 0)
         return std::unexpected(serakki::outcome::held(owner_id));

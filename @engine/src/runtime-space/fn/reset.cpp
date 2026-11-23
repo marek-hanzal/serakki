@@ -9,7 +9,7 @@
 #include "runtime-item/schema/order_key.hpp"
 #include "runtime-retirement/schema/aborted_job.hpp"
 #include "runtime-retirement/schema/report.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/operation.hpp"
 #include "slot/schema/slot.hpp"

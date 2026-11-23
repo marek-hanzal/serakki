@@ -29,6 +29,7 @@
 #include "record/fn/truncate.hpp"
 #include "record/schema/mark.hpp"
 #include "record/schema/records.hpp"
+#include "space/fn/find.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -110,7 +111,7 @@ Result execute_command(
             const Slot source = plan.source_slot;
             const BoardLocation previous = items.location(source);
             const Uid source_uid = runtime.item_uid(source);
-            const Slot destination = runtime.spaces().find(command.target.space);
+            const Slot destination = serakki::space::find(runtime.spaces(), command.target.space);
             runtime.relocate_item(source, destination, command.target.x, command.target.y, true);
             serakki::record::append(
                 records, PlaceRecord{command.source.id, source_uid, previous, command.target, command.source.id}

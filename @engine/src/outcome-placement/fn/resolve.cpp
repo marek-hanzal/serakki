@@ -10,7 +10,8 @@
 #include "outcome-plan/schema/placement.hpp"
 #include "outcome/outcome_types.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/fn/find.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-destination/fn/ensure.hpp"
@@ -47,7 +48,7 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
 
     const auto &spaces = runtime.spaces();
     if (!effect.dest) {
-        const Slot space_slot = spaces.find(effect.anchor.space);
+        const Slot space_slot = serakki::space::find(spaces, effect.anchor.space);
         if (space_slot == kNoSlot) return std::nullopt;
         return Target{space_slot, effect.anchor};
     }
@@ -57,9 +58,9 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
     Slot space_slot = kNoSlot;
     switch (destination.kind) {
     case DestinationKind::parent: {
-        const Slot inventory_slot = spaces.find(destination.captured_space);
-        const Slot owner_slot = inventory_slot != kNoSlot && spaces[inventory_slot].owner_id != 0
-            ? items.find(spaces[inventory_slot].owner_id)
+        const Slot inventory_slot = serakki::space::find(spaces, destination.captured_space);
+        const Slot owner_slot = inventory_slot != kNoSlot && spaces.rows[inventory_slot].owner_id != 0
+            ? items.find(spaces.rows[inventory_slot].owner_id)
             : kNoSlot;
         if (owner_slot == kNoSlot)
             return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_owner}, "missing-owner"});
@@ -67,7 +68,7 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
     }
     case DestinationKind::previous:
         if (destination.captured_space != 0)
-            space_slot = spaces.find(destination.captured_space);
+            space_slot = serakki::space::find(spaces, destination.captured_space);
         if (space_slot == kNoSlot)
             return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_previous}, "missing-previous"});
         break;
@@ -90,7 +91,7 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
     }
     }
 
-    const auto &definition = runtime.config().spaces.entries[spaces[space_slot].active_def];
+    const auto &definition = runtime.config().spaces.entries[spaces.rows[space_slot].active_def];
     return Target{space_slot, {definition.width / 2U, definition.height / 2U}};
 }
 

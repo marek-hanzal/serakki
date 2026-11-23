@@ -4,7 +4,6 @@
 #include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
-#include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -29,7 +28,7 @@ void execute(
     if (definition == neon::kNoDef)
         throw Failure(WireErrorCode::space_not_found, {{FailureField::space_uid, definition_uid}}, "Space def missing.");
 
-    const serakki::slot::Slot space_slot = runtime.spaces().find(space);
+    const serakki::slot::Slot space_slot = serakki::space::find(runtime.spaces(), space);
     if (space_slot == neon::kNoSlot)
         throw Failure(WireErrorCode::space_not_found, {{FailureField::space, space}}, "Space missing.");
 

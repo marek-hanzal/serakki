@@ -10,7 +10,7 @@
 #include "production-input/schema/scratch.hpp"
 #include "production-input/schema/source.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "runtime-space/schema/spaces.hpp"
+#include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -115,7 +115,7 @@ std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakk
     const auto origin = items.location(owner_slot);
     const Slot space_slot = items.space_slot(owner_slot);
     if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
-    const auto &space = runtime.spaces()[space_slot];
+    const auto &space = runtime.spaces().rows[space_slot];
     const std::span definitions{runtime.config().items.entries};
 
     /*
