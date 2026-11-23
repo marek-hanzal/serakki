@@ -1,6 +1,5 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -81,24 +80,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 			(message): message is View =>
 				message.kind === "view" && message.frame.viewRevision === 1,
 		);
-		const observedBoard = match(observed)
-			.with(
-				{
-					mode: "snapshot",
-				},
-				({ board }) => board,
-			)
-			.with(
-				{
-					board: {
-						kind: "replace",
-						value: P.select(),
-					},
-				},
-				(board) => board,
-			)
-			.otherwise(() => null);
-		expect(observedBoard?.actors).toContainEqual(material);
+		expect(observed.board?.actors).toContainEqual(material);
 		const boardOrigin = {
 			kind: "board",
 			boardEpoch: board.boardEpoch,
@@ -210,9 +192,8 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 		const { frame: paid } = await fixture.waitFn(
 			(message): message is View =>
 				message.kind === "view" &&
-				message.frame.mode === "update" &&
-				message.frame.board?.kind === "patch" &&
-				message.frame.board.actors?.remove.includes(material.id) === true,
+				message.frame.board !== null &&
+				!message.frame.board.actors.some(({ id }) => id === material.id),
 		);
 		expect(paid.hints.filter(({ kind }) => kind === "material-consumed")).toEqual([
 			{

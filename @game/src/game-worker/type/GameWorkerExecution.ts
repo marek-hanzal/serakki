@@ -23,8 +23,6 @@ export interface GameWorkerExecution {
 	/** Joins fatal producers/commands and retires interaction ownership after the first failure. */
 	readonly quiesceFx: Effect.Effect<void, unknown>;
 	readonly setSelectionFn: (selection: GameWorkerProtocolSchema.ViewSelection) => number;
-	/** Rebaselines backend facts/navigation after the common publisher loses its acknowledged base. */
-	readonly resetProjectionFn: () => void;
 	readonly readProjectionFx: (
 		previousBoard: GameViewSchema.Board | null,
 	) => Effect.Effect<GameWorkerExecution.Projection | null, unknown>;

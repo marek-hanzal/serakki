@@ -22,12 +22,12 @@ Admission, projection credit, interaction identity and shutdown share one sessio
 1. Add the request and result variants to [`GameWorkerProtocolSchema`](../../@game/src/game-worker/schema/GameWorkerProtocolSchema.ts); its comment on the request union names what each existing operation means.
 2. Implement it on [`GameWorkerExecution`](../../@game/src/game-worker/type/GameWorkerExecution.ts) in `createEngineWorkerExecutionFx`. A new engine operation also follows [engine-worker](engine-worker.md#changing-this-island).
 3. In `createGameWorkerServerFx`, add a pinned read to `queryFn`; everything else is mutation work with a protected commit phase.
-4. In `createGameWorkerClientFx`, choose the settlement class: `isControlFn` (lifecycle or coalesced control, outside the admission budget), the `needsObservationFn` exclusions (resolves on its canonical reply) or the default ordinary mutation (resolves after its applied view).
+4. In `createGameWorkerClientFx`, choose the settlement class: [`isGameWorkerControlFn`](../../@game/src/game-worker/fn/isGameWorkerControlFn.ts) (lifecycle or coalesced control, outside the admission budget), the `needsObservationFn` exclusions (resolves on its canonical reply) or the default ordinary mutation (resolves after its applied view).
 5. Prove it in [`test/game-worker`](../../@game/test/game-worker) over real MessageChannel cloning; in-process transport does not prove browser or Electron packaging.
 
 ## Changing this island
 
-- **Frame shape:** `createGameViewFrameFn`, `applyGameViewFrameFn`, the client cache and [Game Scene](game-scene.md) consumers.
+- **Frame shape:** the protocol frame, `createGameWorkerPublicationFx`, [`adoptGameViewFrameFn`](../../@game/src/game-worker/fn/adoptGameViewFrameFn.ts) and the reference-comparing consumers: Board actor hydration ([createBoardActorHydratorFx](../../@game/src/tile-presentation/fx/createBoardActorHydratorFx.ts)) and the Detail selector ([useItemDetailSceneController](../../@game/src/item-detail/ui/useItemDetailSceneController.ts)).
 - **Pacing or pause:** `createEngineWorkerExecutionFx` and pause-reason callers.
 - Not affected: gameplay rules (C++), authored config, save encoding (host-owned) and scene rendering.
 
@@ -58,12 +58,12 @@ Every envelope has `protocol: 1` and an opaque `sessionId`; each load, restore o
 
 - Projection is dirty-driven and capped by `GameWorkerLimits`, independently of simulation cadence. At most one frame is unacknowledged; newer commits replace the pending endpoint.
 - ACK follows application to the host cache, before display listeners and independently of React, Three.js or rAF. Missing display frames cannot stall the engine.
-- The first frame is a snapshot. Later frames are semantic patches against the acknowledged base and Board epoch: actor additions/updates/removals, replaced Detail/interaction values, or a Board replacement when order changes.
+- Every frame is a complete view snapshot. The client adopts it without losing the object identity of unchanged parts, which reference-comparing consumers rely on.
 - World time, simulation step and through-sequence come from one pinned commit. Control status has its own revision so a delayed frame cannot undo pause, failure or close.
-- An invalid delta requests a fresh snapshot without ACKing corrupt data; a late ACK cannot revive the old baseline.
+- The engine diffs Board facts against the last sent Board, which is the acknowledged one because no frame is read while another is in flight. An ACK for any other publication is ignored.
 - Cosmetic hints are bounded and may be dropped or rebased. Board, terminal Detail, interaction invalidation and command results are not cosmetic.
 - The Worker validates every incoming message against the full protocol; the renderer trusts frame contents on the private port.
-- The navigation notice is one latest receipt that survives coalescing and resync. Board observation starts after the current commit, so offscreen history is never replayed. The shell admits a notice only from a frame whose `boardObservationRevision` covers its current observation.
+- The navigation notice is one latest receipt that survives coalescing. Board observation starts after the current commit, so offscreen history is never replayed. The shell admits a notice only from a frame whose `boardObservationRevision` covers its current observation.
 - Assistance comes from the current host preference and is never saved; changing it dirties projection without replacing an interaction.
 
 ## Time and lifecycle

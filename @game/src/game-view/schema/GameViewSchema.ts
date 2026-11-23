@@ -1,4 +1,4 @@
-// long-file: 340 lines; one Game view contract: board, detail, interaction and hint schemas compose GameViewSchema, and its publication fields reuse the same interaction shape and hint budget.
+// long-file: 338 lines; one Game view contract: board, detail, interaction and hint schemas compose GameViewSchema, and its publication fields reuse the same interaction shape and hint budget.
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { isMatching, P } from "ts-pattern";
@@ -296,7 +296,6 @@ export namespace GameViewSchema {
 	export type Actor = z.infer<typeof actorSchema>;
 	export type Environment = z.infer<typeof environmentSchema>;
 	export type Board = z.infer<typeof boardSchema>;
-	export type NavigationNotice = z.infer<typeof navigationNoticeSchema>;
 	export type Detail = z.infer<typeof detailSchema>;
 	export type DetailLine = z.infer<typeof lineSchema>;
 	export type DetailInput = z.infer<typeof inputSchema>;

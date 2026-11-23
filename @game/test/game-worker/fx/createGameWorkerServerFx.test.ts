@@ -439,9 +439,7 @@ describe("createGameWorkerServerFx", () => {
 					outcome: {
 						kind: "ok",
 						receipt: {
-							writeId: "invalid-receipt",
-							slot: "current",
-							savedAtUnixMs: "invalid",
+							slot: "invalid",
 						},
 					},
 				});

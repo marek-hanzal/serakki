@@ -1,4 +1,4 @@
-// long-file: 411 lines; two publication-credit scenarios, each needing its complete frame and ACK sequence.
+// long-file: 378 lines; two publication-credit scenarios, each needing its complete frame and ACK sequence.
 import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
@@ -99,15 +99,8 @@ describe("Worker publication credit", () => {
 			| Effect.Success<ReturnType<typeof createGameWorkerPublicationFx>>
 			| undefined;
 		const environmentFn = (frame: GameWorkerProtocolSchema.Frame | undefined) => {
-			if (frame === undefined || frame.board === null || frame.board === undefined)
-				throw new Error("Missing Board.");
-			if (frame.mode === "snapshot") return frame.board.environment;
-			const value =
-				frame.board.kind === "replace"
-					? frame.board.value.environment
-					: frame.board.environment;
-			if (value === undefined) throw new Error("Missing environment.");
-			return value;
+			if (frame === undefined || frame.board === null) throw new Error("Missing Board.");
+			return frame.board.environment;
 		};
 		try {
 			await Effect.runPromise(frontFx(30));
@@ -194,7 +187,7 @@ describe("Worker publication credit", () => {
 			publication.dirtyFn();
 			await vi.waitFor(() => expect(frames).toHaveLength(4));
 			expect(frames[3].throughSequence).toBe(unchanged);
-			expect(frames[3].board).toBeUndefined();
+			expect(frames[3].board).toEqual(frames[2].board);
 			publication.acknowledgeFn(frames[3].publicationId);
 			await Effect.runPromise(
 				commandFx({
@@ -208,12 +201,9 @@ describe("Worker publication credit", () => {
 			await vi.waitFor(() => expect(frames).toHaveLength(5));
 			expect(frames[4].throughSequence).toBeGreaterThan(unchanged);
 			expect(frames[4].board).toMatchObject({
-				kind: "replace",
-				value: {
-					boardEpoch: previousEpoch + 1,
-					navigationNotice: {
-						reason: "rebuilt",
-					},
+				boardEpoch: previousEpoch + 1,
+				navigationNotice: {
+					reason: "rebuilt",
 				},
 			});
 			expect(failures).toEqual([]);
@@ -223,7 +213,7 @@ describe("Worker publication credit", () => {
 		}
 	});
 
-	it("coalesces simulation, preserves terminal Detail, and resync retires a bad frame without accepting its late ACK", async () => {
+	it("coalesces simulation, preserves terminal Detail and ignores a stale ACK", async () => {
 		const fixture = await Effect.runPromise(
 			createGameWorkerServerFixtureFx({
 				autoAck: false,
@@ -335,8 +325,6 @@ describe("Worker publication credit", () => {
 			acknowledgeFn(selected.frame.publicationId);
 			const terminal = await nextViewFn(selected.frame.publicationId);
 			expect(terminal.frame).toMatchObject({
-				mode: "update",
-				basePublicationId: selected.frame.publicationId,
 				simulationStep: 6000,
 				detail: {
 					target: {
@@ -348,26 +336,8 @@ describe("Worker publication credit", () => {
 			expect(terminal.frame.throughSequence).toBeGreaterThanOrEqual(
 				advanced.settledThroughSequence,
 			);
-			fixture.receiveFn({
-				...fixture.header,
-				kind: "view-resync",
-				failedPublicationId: terminal.frame.publicationId,
-			});
+			// A repeated ACK of an older frame cannot release the credit of the frame in flight.
 			acknowledgeFn(selected.frame.publicationId);
-			const resynced = await nextViewFn(terminal.frame.publicationId);
-			expect(resynced.frame).toMatchObject({
-				mode: "snapshot",
-				presentation: "reset",
-				simulationStep: 6000,
-				hints: [],
-				detail: {
-					target: {
-						kind: "removed",
-						itemId: spawned.value.itemId,
-					},
-				},
-			});
-			acknowledgeFn(terminal.frame.publicationId);
 			await fixture.requestFn({
 				op: "world.setTime",
 				payload: {
@@ -378,13 +348,19 @@ describe("Worker publication credit", () => {
 				op: "board.read",
 				payload: {},
 			});
-			expect(fixture.messages.filter((message) => message.kind === "view")).toHaveLength(4);
-			acknowledgeFn(resynced.frame.publicationId);
-			const final = await nextViewFn(resynced.frame.publicationId);
+			expect(fixture.messages.filter((message) => message.kind === "view")).toHaveLength(3);
+			acknowledgeFn(terminal.frame.publicationId);
+			const final = await nextViewFn(terminal.frame.publicationId);
 			expect(final.frame).toMatchObject({
-				mode: "update",
-				basePublicationId: resynced.frame.publicationId,
-				session: 23_456,
+				session: {
+					timeOfDayMs: 23_456,
+				},
+				detail: {
+					target: {
+						kind: "removed",
+						itemId: spawned.value.itemId,
+					},
+				},
 			});
 			const times = fixture.messages.flatMap((message, index) =>
 				message.kind === "view"

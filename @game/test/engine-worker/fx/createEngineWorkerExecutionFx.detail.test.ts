@@ -1,4 +1,4 @@
-// long-file: 367 lines; one native Detail projection owner; its fixture already lives in createEngineWorkerExecutionFx.detail.test/.
+// long-file: 366 lines; one native Detail projection owner; its fixture already lives in createEngineWorkerExecutionFx.detail.test/.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -359,7 +359,6 @@ it("follows replacements between publications and retains the exact terminal sub
 						(line) => !line.enabled && !line.controls.canCancel && !line.playReady,
 					),
 				).toBe(true);
-				fixture.execution.resetProjectionFn();
 				expect((yield* readDetailFx(fixture.execution)).target).toEqual(detail.target);
 			}),
 		),

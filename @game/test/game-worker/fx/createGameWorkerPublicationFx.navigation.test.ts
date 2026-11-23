@@ -7,7 +7,7 @@ import {
 	inventoryCheckpointFn,
 	InventoryTestUids as U,
 } from "~test/space/support/inventoryTestConfig";
-import { applyGameViewFrameFn } from "~/game-worker/fn/applyGameViewFrameFn";
+import { adoptGameViewFrameFn } from "~/game-worker/fn/adoptGameViewFrameFn";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
 type View = Extract<
@@ -17,7 +17,7 @@ type View = Extract<
 	}
 >;
 
-it("coalesces live navigation cues and notices across held ACKs while silencing resync and retired Board observations", async () => {
+it("coalesces live navigation cues and notices across held ACKs while silencing retired Board observations", async () => {
 	const checkpoint = inventoryCheckpointFn();
 	const first = checkpoint.state.items[0]!;
 	const second = checkpoint.state.items[1]!;
@@ -32,12 +32,10 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 			(message): message is View =>
 				message.kind === "view" && message.frame.publicationId > applied.publicationId,
 		);
-		const next = applyGameViewFrameFn({
+		applied = adoptGameViewFrameFn({
 			previous: applied,
 			frame: message.frame,
 		});
-		if (next.kind !== "applied") throw new Error("Unexpected publication resync.");
-		applied = next.value;
 		return message.frame;
 	};
 	const acknowledgeFn = () =>
@@ -155,27 +153,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		expect(applied.liveCurrentSpaceChanged).toEqual(evacuated.liveCurrentSpaceChanged);
 		expect(initial.liveCurrentSpaceChanged).toBeNull();
 		expect(observed.liveCurrentSpaceChanged).toBeNull();
-		fixture.receiveFn({
-			...fixture.header,
-			kind: "view-resync",
-			failedPublicationId: applied.publicationId,
-		});
-		expect(await nextFrameFn()).toMatchObject({
-			mode: "snapshot",
-			liveCurrentSpaceChanged: null,
-		});
-		expect(boardFn().navigationNotice).toEqual(receipt);
 		await enterFn(second.id);
-		// Resync retires the sent cue, but cannot erase a newer unpublished live navigation.
-		fixture.receiveFn({
-			...fixture.header,
-			kind: "view-resync",
-			failedPublicationId: applied.publicationId,
-		});
-		expect(await nextFrameFn()).toMatchObject({
-			mode: "snapshot",
-			liveCurrentSpaceChanged: null,
-		});
 		acknowledgeFn();
 		const entered = await nextFrameFn();
 		expect(entered.liveCurrentSpaceChanged?.sequence).toBeGreaterThan(receipt.sequence);
@@ -201,10 +179,8 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		acknowledgeFn();
 		const reobserved = await nextFrameFn();
 		expect(reobserved).toMatchObject({
-			mode: "update",
 			liveCurrentSpaceChanged: null,
 			board: {
-				kind: "patch",
 				navigationNotice: null,
 			},
 		});

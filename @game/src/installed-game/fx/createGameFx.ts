@@ -1,7 +1,7 @@
 import { bindInstalledGamePreferencesFx } from "~/installed-game/fx/bindInstalledGamePreferencesFx";
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { Clock, Effect, Exit, Scope } from "effect";
+import { Effect, Exit, Scope } from "effect";
 import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -38,7 +38,6 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		});
 		const saveStorage = yield* GameSaveStorage;
 		const preferences = yield* PlayerPreferences;
-		const clock = yield* Clock.Clock;
 		const saveKey = {
 			packageId: loaded.descriptor.packageId,
 		};
@@ -96,15 +95,9 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 							request.slot,
 						)
 						.pipe(
-							Effect.flatMap(() =>
-								identityFx.pipe(
-									Effect.map((writeId) => ({
-										writeId,
-										slot: request.slot,
-										savedAtUnixMs: clock.currentTimeMillisUnsafe(),
-									})),
-								),
-							),
+							Effect.as({
+								slot: request.slot,
+							}),
 						),
 				),
 		}).pipe(

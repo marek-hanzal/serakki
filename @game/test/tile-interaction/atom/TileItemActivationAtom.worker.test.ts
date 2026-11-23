@@ -72,9 +72,7 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 					Effect.runSync(Deferred.succeed(saving, undefined));
 					await Effect.runPromise(Deferred.await(release));
 					return {
-						writeId: "held-save",
 						slot: request.slot,
-						savedAtUnixMs: 0,
 					};
 				},
 			}).pipe(Scope.provide(scope)),

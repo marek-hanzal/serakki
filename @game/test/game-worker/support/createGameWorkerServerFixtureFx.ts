@@ -48,9 +48,7 @@ export const createGameWorkerServerFixtureFx = Effect.fnUntraced(function* ({
 			outcome: {
 				kind: "ok",
 				receipt: {
-					writeId: `write:${write.hostRequestId}`,
 					slot: write.payload.slot,
-					savedAtUnixMs: clock.currentTimeMillisUnsafe(),
 				},
 			},
 		});

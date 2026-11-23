@@ -1,4 +1,4 @@
-// long-file: 765 lines; one execution closure: native World lifetime, tick pacing, save settlement, finite command admission and first-failure freeze share the native handle, context, save mutex and lifecycle flags.
+// long-file: 760 lines; one execution closure: native World lifetime, tick pacing, save settlement, finite command admission and first-failure freeze share the native handle, context, save mutex and lifecycle flags.
 import { Cause, Clock, Effect, FiberSet, Option, Semaphore } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { isMatching, match, P } from "ts-pattern";
@@ -710,11 +710,6 @@ export const createEngineWorkerExecutionFx = (
 				context = readContextFn();
 				notifyFn();
 				return result.viewRevision;
-			},
-			resetProjectionFn: () => {
-				controlFn("publication.reset");
-				context = readContextFn();
-				notifyFn();
 			},
 			readProjectionFx: (previousBoard) =>
 				Effect.try(() => {

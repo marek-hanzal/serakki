@@ -31,7 +31,7 @@ it("baselines applied receipts, expires each new notice once and clears navigati
 			disposeWithoutSaveFx: Effect.void,
 		}),
 	);
-	const publishFn = (navigationNotice: GameViewSchema.NavigationNotice | null) =>
+	const publishFn = (navigationNotice: GameViewSchema.Board["navigationNotice"]) =>
 		fixture.publishViewFn(
 			{
 				board: {
@@ -50,7 +50,7 @@ it("baselines applied receipts, expires each new notice once and clears navigati
 			},
 			"reset",
 		);
-	const receiptFn = (sequence: number): GameViewSchema.NavigationNotice => ({
+	const receiptFn = (sequence: number): NonNullable<GameViewSchema.Board["navigationNotice"]> => ({
 		sequence,
 		reason: "destroyed",
 		destroyedSpaceUid: U.room,

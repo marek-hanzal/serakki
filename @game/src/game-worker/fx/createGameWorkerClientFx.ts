@@ -1,4 +1,4 @@
-// long-file: 904 lines; one session client: request settlement, view/playback pumps, pause reasons, host writes, observers and close share one transport, pending-request map and lifecycle flags.
+// long-file: 886 lines; one session client: request settlement, view/playback pumps, pause reasons, host writes, observers and close share one transport, pending-request map and lifecycle flags.
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
@@ -11,7 +11,7 @@ import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerError
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
-import { applyGameViewFrameFn } from "~/game-worker/fn/applyGameViewFrameFn";
+import { adoptGameViewFrameFn } from "~/game-worker/fn/adoptGameViewFrameFn";
 
 export namespace createGameWorkerClientFx {
 	export interface Props {
@@ -406,26 +406,10 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	};
 	const acceptFrameFn = (frame: GameWorkerProtocolSchema.Frame) => {
 		if (view !== undefined && frame.publicationId <= view.publicationId) return;
-		const applied = applyGameViewFrameFn({
+		view = adoptGameViewFrameFn({
 			previous: view,
 			frame,
 		});
-		if (
-			isMatching(
-				{
-					kind: "resync",
-				},
-				applied,
-			)
-		) {
-			postFn({
-				...header,
-				kind: "view-resync",
-				failedPublicationId: applied.failedPublicationId,
-			});
-			return;
-		}
-		view = applied.value;
 		status = view.session;
 		applyControlFn(
 			control !== undefined && control.statusRevision > view.session.statusRevision

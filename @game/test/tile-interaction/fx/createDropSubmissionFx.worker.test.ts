@@ -54,9 +54,7 @@ it.each([
 						Deferred.doneUnsafe(entered, Effect.void);
 						await Effect.runPromise(Deferred.await(release));
 						return {
-							writeId: "held-save",
 							slot: request.slot,
-							savedAtUnixMs: 0,
 						};
 					},
 				}).pipe(Scope.provide(scope)),

@@ -1,4 +1,4 @@
-// long-file: 1083 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
+// long-file: 1017 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
@@ -548,14 +548,13 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 ]);
 
+// The Worker reads only the slot the host wrote; storage identity and timestamps stay host-owned.
 const hostSaveReceiptSchema = z
 	.object({
-		writeId: OpaqueIdSchema,
 		slot: z.enum([
 			"current",
 			"manual",
 		]),
-		savedAtUnixMs: z.number().finite(),
 	})
 	.strict();
 const boardReadSchema = z.discriminatedUnion("kind", [
@@ -836,67 +835,25 @@ const headerFields = {
 	protocol: z.literal(1),
 	sessionId: OpaqueIdSchema,
 };
-const boardPatchSchema = z.discriminatedUnion("kind", [
-	z
-		.object({
-			kind: z.literal("replace"),
-			value: GameViewSchema.shape.board.unwrap(),
-		})
-		.strict(),
-	z
-		.object({
-			kind: z.literal("patch"),
-			boardEpoch: counterSchema,
-			actors: z
-				.object({
-					upsert: GameViewSchema.shape.board.unwrap().shape.actors,
-					remove: z.array(RuntimeIdSchema),
-				})
-				.strict()
-				.optional(),
-			environment: GameViewSchema.shape.board.unwrap().shape.environment.optional(),
-			navigationNotice: GameViewSchema.shape.board.unwrap().shape.navigationNotice.optional(),
-		})
-		.strict(),
-]);
-const frameFields = {
-	publicationId: counterSchema,
-	viewRevision: counterSchema,
-	throughSequence: counterSchema,
-	simulationStep: counterSchema,
-	presentation: z.enum([
-		"continue",
-		"reset",
-	]),
-	liveCurrentSpaceChanged: EnginePublicationSchema.shape.liveCurrentSpaceChanged,
-	hints: GameViewSchema.shape.hints,
-};
-const frameSchema = z.discriminatedUnion("mode", [
-	z
-		.object({
-			...frameFields,
-			mode: z.literal("snapshot"),
-			session: sessionSchema,
-			board: GameViewSchema.shape.board,
-			detail: GameViewSchema.shape.detail,
-			interaction: GameViewSchema.shape.interaction,
-		})
-		.strict(),
-	z
-		.object({
-			...frameFields,
-			mode: z.literal("update"),
-			basePublicationId: counterSchema,
-			session: z.union([
-				sessionSchema,
-				GameTimeSchema,
-			]),
-			board: boardPatchSchema.nullable().optional(),
-			detail: GameViewSchema.shape.detail.optional(),
-			interaction: GameViewSchema.shape.interaction.optional(),
-		})
-		.strict(),
-]);
+// Every frame is one complete view snapshot; the client adopts it with identity reuse.
+const frameSchema = z
+	.object({
+		publicationId: counterSchema,
+		viewRevision: counterSchema,
+		throughSequence: counterSchema,
+		simulationStep: counterSchema,
+		presentation: z.enum([
+			"continue",
+			"reset",
+		]),
+		liveCurrentSpaceChanged: EnginePublicationSchema.shape.liveCurrentSpaceChanged,
+		session: sessionSchema,
+		board: GameViewSchema.shape.board,
+		detail: GameViewSchema.shape.detail,
+		interaction: GameViewSchema.shape.interaction,
+		hints: GameViewSchema.shape.hints,
+	})
+	.strict();
 const viewMessage = z.strictObject({
 	...headerFields,
 	kind: z.literal("view"),
@@ -912,32 +869,17 @@ const publishedDetail = z
 	.nullable();
 // Only the private Worker port supplies these projections. Frame routing and credit still use the full contract.
 export const GameWorkerPublishedViewSchema = viewMessage.extend({
-	frame: z.discriminatedUnion("mode", [
-		frameSchema.options[0].extend({
-			...GameViewPublicationFields,
-			board: z
-				.custom<GameViewSchema.Board>(
-					isMatching({
-						actors: P.array(),
-					}),
-				)
-				.nullable(),
-			detail: publishedDetail,
-		}),
-		frameSchema.options[1].extend({
-			hints: GameViewPublicationFields.hints,
-			interaction: GameViewPublicationFields.interaction.optional(),
-			board: z
-				.custom<z.infer<typeof boardPatchSchema>>(
-					isMatching({
-						kind: P.union("replace", "patch"),
-					}),
-				)
-				.nullable()
-				.optional(),
-			detail: publishedDetail.optional(),
-		}),
-	]),
+	frame: frameSchema.extend({
+		...GameViewPublicationFields,
+		board: z
+			.custom<GameViewSchema.Board>(
+				isMatching({
+					actors: P.array(),
+				}),
+			)
+			.nullable(),
+		detail: publishedDetail,
+	}),
 });
 const interactionTargetSchema = z
 	.object({
@@ -1009,13 +951,6 @@ export const GameWorkerProtocolSchema = z
 		z
 			.object({
 				...headerFields,
-				kind: z.literal("view-resync"),
-				failedPublicationId: counterSchema,
-			})
-			.strict(),
-		z
-			.object({
-				...headerFields,
 				kind: z.literal("interaction-target"),
 				payload: interactionTargetSchema,
 			})
@@ -1076,7 +1011,6 @@ export namespace GameWorkerProtocolSchema {
 	export type BoardItem = z.infer<typeof boardItemSchema>;
 	export type InteractionTarget = z.infer<typeof interactionTargetSchema>;
 	export type Frame = z.infer<typeof frameSchema>;
-	export type BoardPatch = z.infer<typeof boardPatchSchema>;
 
 	export type HostSave = z.infer<typeof hostSaveSchema>;
 	export type HostSaveReceipt = z.infer<typeof hostSaveReceiptSchema>;

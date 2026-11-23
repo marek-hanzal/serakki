@@ -1,4 +1,4 @@
-// long-file: 641 lines; createGameWorkerClientFx scenarios share one intercepting-Worker fixture that holds, corrupts or rejects replies, plus gate and scope cleanup; each case pins one ordering or settlement rule.
+// long-file: 588 lines; createGameWorkerClientFx scenarios share one intercepting-Worker fixture that holds or rejects replies, plus gate and scope cleanup; each case pins one ordering or settlement rule.
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -27,7 +27,6 @@ const gateFn = () => {
 const fixtureFn = async (
 	props: Partial<Pick<createGameWorkerClientFx.Props, "saveFn">> & {
 		holdViews?: () => boolean;
-		corruptNextView?: () => boolean;
 		holdMutationReplies?: () => boolean;
 		rejectNextViewSelection?: () => boolean;
 	} = {},
@@ -72,20 +71,6 @@ const fixtureFn = async (
 				}
 				if (message.kind !== "view") return;
 				if (props.holdViews?.()) event.stopImmediatePropagation();
-				else if (props.corruptNextView?.() && message.frame.mode === "update") {
-					event.stopImmediatePropagation();
-					this.dispatchEvent(
-						new MessageEvent("message", {
-							data: {
-								...message,
-								frame: {
-									...message.frame,
-									basePublicationId: 999_999,
-								},
-							},
-						}),
-					);
-				}
 			});
 		}
 	}
@@ -333,9 +318,7 @@ it("cancels a queued mutation behind a protected host save without cancelling th
 			admitted.resolveFn();
 			await writing.promise;
 			return {
-				writeId: "save",
 				slot: request.slot,
-				savedAtUnixMs: 0,
 			};
 		},
 	});
@@ -371,9 +354,7 @@ it("drains an accepted host write after the Worker transport dies before allowin
 			admitted.resolveFn();
 			await writing.promise;
 			return {
-				writeId: "save",
 				slot: request.slot,
-				savedAtUnixMs: 0,
 			};
 		},
 	});
@@ -407,35 +388,6 @@ it("drains an accepted host write after the Worker transport dies before allowin
 	expect(closed).toBe(true);
 });
 
-it("requests a fresh snapshot after a corrupt delta without acknowledging the rejected publication", async () => {
-	let corrupt = false;
-	const { client, worker } = await fixtureFn({
-		corruptNextView: () => {
-			const value = corrupt;
-			corrupt = false;
-			return value;
-		},
-	});
-	corrupt = true;
-	await client.requestFn({
-		op: "world.setTime",
-		payload: {
-			timeOfDayMs: 12_345,
-		},
-	});
-	const sent = worker.toWorker.map((message) => GameWorkerProtocolSchema.parse(message));
-	const resync = sent.find((message) => message.kind === "view-resync");
-	if (resync?.kind !== "view-resync") throw new Error("Missing resync request.");
-	expect(
-		sent.some(
-			(message) =>
-				message.kind === "view-ack" && message.publicationId === resync.failedPublicationId,
-		),
-	).toBe(false);
-	expect(client.getViewFn().session.timeOfDayMs).toBe(12_345);
-	expect(client.getViewFn().presentation).toBe("reset");
-});
-
 it("drains accepted storage when transport dies during an already pending close", async () => {
 	const admitted = gateFn();
 	const writing = gateFn();
@@ -444,9 +396,7 @@ it("drains accepted storage when transport dies during an already pending close"
 			admitted.resolveFn();
 			await writing.promise;
 			return {
-				writeId: "save",
 				slot: request.slot,
-				savedAtUnixMs: 0,
 			};
 		},
 	});
