@@ -32,7 +32,6 @@ const ProjectUpdatedAt = ({ updatedAtMs }: { readonly updatedAtMs: number }) => 
 interface YourProjectsListProps {
 	readonly openingProjectId?: string;
 	readonly blocked: boolean;
-	readonly readBlockedFn?: () => boolean;
 	readonly projects: ReadonlyArray<ProjectCandidateSchema.Type>;
 	readonly onDeleteProjectFn?: (
 		candidate: Extract<
@@ -48,12 +47,10 @@ interface YourProjectsListProps {
 const CatalogOpenLink = ({
 	children,
 	blocked,
-	readBlockedFn,
 	id,
 }: {
 	readonly children: ReactNode;
 	readonly blocked: boolean;
-	readonly readBlockedFn?: () => boolean;
 	readonly id: string;
 }) => (
 	<LinkButtonLink
@@ -65,7 +62,7 @@ const CatalogOpenLink = ({
 		preload={false}
 		disabled={blocked}
 		onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-			if (blocked || readBlockedFn?.()) event.preventDefault();
+			if (blocked) event.preventDefault();
 		}}
 		className="absolute inset-0 flex flex-col rounded-[inherit] text-foreground hover:text-foreground hover:no-underline"
 		data-ui="YourProjectsCardOpen"
@@ -77,7 +74,6 @@ const CatalogOpenLink = ({
 export const YourProjectsList = ({
 	openingProjectId,
 	blocked,
-	readBlockedFn,
 	projects,
 	onDeleteProjectFn,
 	onDismissInvalidProjectFn,
@@ -153,7 +149,6 @@ export const YourProjectsList = ({
 						<CatalogOpenLink
 							id={candidate.project.projectId}
 							blocked={blocked}
-							readBlockedFn={readBlockedFn}
 						>
 							<div className="absolute inset-0">
 								<GamePreview

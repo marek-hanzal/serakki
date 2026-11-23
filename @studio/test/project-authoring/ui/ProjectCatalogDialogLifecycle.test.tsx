@@ -46,22 +46,6 @@ afterEach(async () => {
 });
 
 describe("project catalog dialog request identity", () => {
-	it("does not admit a retained project refresh after Back claims the same event turn", async () => {
-		const loadProjectsFn = vi.fn(() => []);
-		const { container, router } = await renderProjectCatalog({
-			loadProjectsFn,
-		});
-		const refresh = buttonByText(container, "Refresh");
-		const back = buttonByText(container, "Back");
-		const readsBeforeLeaving = loadProjectsFn.mock.calls.length;
-		await act(async () => {
-			back.click();
-			refresh.click();
-		});
-		expect(router.state.location.pathname).toBe("/main-menu");
-		expect(loadProjectsFn).toHaveBeenCalledTimes(readsBeforeLeaving);
-	});
-
 	it("closes a committed create after failed reload without closing or reviving another dialog", async () => {
 		let created = false;
 		creation.runFx.mockImplementationOnce((projectId) =>

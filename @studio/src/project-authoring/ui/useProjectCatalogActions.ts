@@ -1,27 +1,69 @@
 import { Cause, Effect, Fiber, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { useCallback, useContext, useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
 import { ProjectCatalogAtom } from "~studio/project-authoring/atom/ProjectCatalogAtom";
 import { ProjectCatalogCommandAtom } from "~studio/project-authoring/atom/ProjectCatalogCommandAtom";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
-import { useProjectCatalogDialogsController } from "~studio/project-authoring/ui/useProjectCatalogDialogsController";
+
+type ValidProject = Extract<
+	ProjectCandidateSchema.Type,
+	{
+		readonly type: "valid";
+	}
+>;
+type Dialog = (
+	| {
+			readonly type: "create";
+			/** Seeded once per opened dialog. */
+			readonly initialProjectId: string;
+	  }
+	| {
+			readonly type: "delete";
+			readonly candidate: ValidProject;
+	  }
+) & {
+	/** A dialog stays open until its own submitted request succeeds. */
+	readonly openedAt: ProjectCatalogCommandAtom.Request | undefined;
+};
+
+const isDialogOpenFn = (dialog: Dialog | null, state: ProjectCatalogCommandAtom.State) =>
+	dialog !== null &&
+	(state.request === dialog.openedAt ||
+		(state.request?.identity === dialog &&
+			(state.result.waiting ||
+				!AsyncResult.isSuccess(state.result) ||
+				state.result.value !== dialog)));
 
 export namespace useProjectCatalogActions {
 	export interface Output {
 		readonly blocked: boolean;
-		readonly readBlockedFn: () => boolean;
 		readonly projects: ReadonlyArray<ProjectCandidateSchema.Type>;
 		readonly errors: ReadonlyArray<unknown>;
-		readonly dialogs: useProjectCatalogDialogsController.Output;
+		readonly createDialog: {
+			readonly error?: unknown;
+			readonly initialProjectId: string;
+			readonly pending: boolean;
+			readonly onCancelFn: () => void;
+			readonly onCreateFn: (projectId: string) => void;
+		} | null;
+		readonly deleteDialog: {
+			readonly candidate: ValidProject;
+			readonly error?: unknown;
+			readonly pending: boolean;
+			readonly onCancelFn: () => void;
+			readonly onConfirmFn: () => void;
+		} | null;
+		readonly openCreateFn: () => void;
+		readonly openDeleteFn: (candidate: ValidProject) => void;
 		readonly requestMainMenuFn: () => void;
 		readonly refreshFn: () => void;
 		readonly importJsonDirectoryFn?: () => void;
@@ -30,15 +72,14 @@ export namespace useProjectCatalogActions {
 	}
 }
 
-const isFatalFn = (result: AsyncResult.AsyncResult<unknown, unknown>) =>
-	AsyncResult.isFailure(result) && Option.isNone(readExactCauseFailureFn(result.cause));
-
-/** Binds the process-owned catalog workflow to one mounted launcher panel visit. */
+/**
+ * Binds the catalog panel to the process-owned catalog workflow. ProjectCatalogCommandAtom is the
+ * only command admission: it runs one mutation and reread at a time, so the panel only renders it.
+ */
 export const useProjectCatalogActions = (): useProjectCatalogActions.Output => {
 	const host = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioProjectHost)),
 	);
-	const registry = useContext(RegistryContext);
 	const router = useRouter();
 	const routePending = useRouterState({
 		select: (state) => state.status === "pending",
@@ -57,69 +98,20 @@ export const useProjectCatalogActions = (): useProjectCatalogActions.Output => {
 	const [navigation, runNavigationFn] = useAtom(navigationAtom);
 	const [state, runCommandFn] = useAtom(ProjectCatalogCommandAtom);
 	const catalog = useAtomValue(ProjectCatalogAtom);
+	const [dialog, setDialogFn] = useState<Dialog | null>(null);
 	const snapshot = Option.getOrUndefined(AsyncResult.value(catalog));
-	const catalogError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(catalog));
 	const interrupted =
 		AsyncResult.isFailure(state.result) && Cause.hasInterruptsOnly(state.result.cause);
-	const mountedRef = useRef(false);
-	useLayoutEffect(() => {
-		mountedRef.current = true;
-		return () => {
-			mountedRef.current = false;
-		};
-	}, []);
-
-	// Reads live state so a request admitted earlier in the same event turn closes later ones.
-	const admitsFn = useCallback(() => {
-		if (!mountedRef.current || router.state.status === "pending") return false;
-		if (registry.get(navigationAtom).waiting) return false;
-		const command = registry.get(ProjectCatalogCommandAtom).result;
-		const current = registry.get(ProjectCatalogAtom);
-		return !command.waiting && !current.waiting && !isFatalFn(command) && !isFatalFn(current);
-	}, [
-		registry,
-		router,
-		navigationAtom,
-	]);
-	const createProjectFn = useCallback(
-		(projectId: string, identity: object) =>
-			runCommandFn({
-				action: "create",
-				projectId,
-				identity,
-			}),
-		[
-			runCommandFn,
-		],
-	);
-	const deleteProjectFn = (projectId: string, identity: object) =>
-		runCommandFn({
-			action: "delete-project",
-			projectId,
-			identity,
-		});
 	const error = interrupted
 		? undefined
 		: RendererRuntime.runSync(readSettledAsyncResultErrorFx(state.result));
-	const dialogs = useProjectCatalogDialogsController({
-		error,
-		admitsFn,
-		createProjectFn,
-		deleteProjectFn,
-	});
-	const admitsPanelFn = () => admitsFn() && !dialogs.readOpenFn();
-	const admitsInvalidRowFn = (root: string) => {
-		if (!admitsPanelFn() || snapshot === undefined) return false;
-		// A rendered row grants consent only for that canonical publication, including after panel round trips.
-		const live = Option.getOrUndefined(AsyncResult.value(registry.get(ProjectCatalogAtom)));
-		return (
-			live === snapshot &&
-			snapshot.projects.some(
-				(candidate) => candidate.type === "invalid" && candidate.root === root,
-			)
-		);
+	const open = isDialogOpenFn(dialog, state);
+	const ownsRequest = dialog !== null && state.request?.identity === dialog;
+	const pending = ownsRequest && (state.result.waiting || interrupted);
+	const dialogError = ownsRequest ? error : undefined;
+	const closeDialogFn = () => {
+		if (!pending) setDialogFn(null);
 	};
-
 	return {
 		blocked:
 			state.result.waiting ||
@@ -127,59 +119,89 @@ export const useProjectCatalogActions = (): useProjectCatalogActions.Output => {
 			catalog.waiting ||
 			routePending ||
 			navigation.waiting ||
-			dialogs.open,
-		readBlockedFn: () => !admitsPanelFn(),
+			open,
 		projects: snapshot?.projects ?? [],
 		errors: [
 			error,
-			catalogError,
+			RendererRuntime.runSync(readSettledAsyncResultErrorFx(catalog)),
 			RendererRuntime.runSync(readSettledAsyncResultErrorFx(navigation)),
 		],
-		dialogs,
-		requestMainMenuFn: () => {
-			if (admitsPanelFn())
-				runNavigationFn(
-					Effect.tryPromise(() =>
-						router.navigate({
-							to: "/main-menu",
-						}),
-					).pipe(Effect.asVoid),
-				);
-		},
-		refreshFn: () => {
-			if (admitsPanelFn())
-				runCommandFn({
-					action: "refresh",
-				});
-		},
+		createDialog:
+			open && dialog?.type === "create"
+				? {
+						error: dialogError,
+						initialProjectId: dialog.initialProjectId,
+						pending,
+						onCancelFn: closeDialogFn,
+						onCreateFn: (projectId) =>
+							runCommandFn({
+								action: "create",
+								projectId,
+								identity: dialog,
+							}),
+					}
+				: null,
+		deleteDialog:
+			open && dialog?.type === "delete"
+				? {
+						candidate: dialog.candidate,
+						error: dialogError,
+						pending,
+						onCancelFn: closeDialogFn,
+						onConfirmFn: () =>
+							runCommandFn({
+								action: "delete-project",
+								projectId: dialog.candidate.project.projectId,
+								identity: dialog,
+							}),
+					}
+				: null,
+		openCreateFn: () =>
+			setDialogFn({
+				type: "create",
+				initialProjectId: `project-${RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx))}`,
+				openedAt: state.request,
+			}),
+		openDeleteFn: (candidate) =>
+			setDialogFn({
+				type: "delete",
+				candidate,
+				openedAt: state.request,
+			}),
+		requestMainMenuFn: () =>
+			runNavigationFn(
+				Effect.tryPromise(() =>
+					router.navigate({
+						to: "/main-menu",
+					}),
+				).pipe(Effect.asVoid),
+			),
+		refreshFn: () =>
+			runCommandFn({
+				action: "refresh",
+			}),
 		importJsonDirectoryFn:
 			host === undefined
 				? undefined
-				: () => {
-						if (admitsPanelFn())
-							runCommandFn({
-								action: "import-json",
-							});
-					},
+				: () =>
+						runCommandFn({
+							action: "import-json",
+						}),
 		dismissInvalidProjectFn:
 			host === undefined
 				? undefined
-				: (root) => {
-						if (admitsInvalidRowFn(root))
-							runCommandFn({
-								action: "dismiss-invalid-project",
-								root,
-							});
-					},
+				: (root) =>
+						runCommandFn({
+							action: "dismiss-invalid-project",
+							root,
+						}),
 		openProjectFolderFn:
 			host === undefined
 				? undefined
-				: (root) => {
-						if (admitsInvalidRowFn(root))
-							runCommandFn({
-								action: "open-project-folder",
-								root,
-							});
-					},
+				: (root) =>
+						runCommandFn({
+							action: "open-project-folder",
+							root,
+						}),
 	};
 };

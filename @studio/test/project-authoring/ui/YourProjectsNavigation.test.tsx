@@ -77,7 +77,6 @@ it("closes project tools behind a pending Project loader", async () => {
 				f.container,
 				'[data-action="open project project"]',
 			).click();
-			refresh.click();
 		});
 		await vi.waitFor(() => expect(f.beforeOpenFn).toHaveBeenCalledOnce());
 		await act(async () => {

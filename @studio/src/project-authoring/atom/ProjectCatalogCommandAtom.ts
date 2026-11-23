@@ -44,6 +44,22 @@ export namespace ProjectCatalogCommandAtom {
 	}
 }
 
+const requireHostFx = (operation: ProjectRepositoryError["operation"], message: string) =>
+	Effect.serviceOption(StudioProjectHost).pipe(
+		Effect.flatMap(
+			Option.match({
+				onNone: () =>
+					Effect.fail(
+						new ProjectRepositoryError({
+							operation,
+							message,
+						}),
+					),
+				onSome: Effect.succeed,
+			}),
+		),
+	);
+
 const RequestAtom = Atom.make<ProjectCatalogCommandAtom.Request | undefined>(undefined).pipe(
 	Atom.keepAlive,
 );
@@ -64,71 +80,46 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 				{
 					action: "delete-project",
 				},
-				({ projectId }) =>
-					Effect.gen(function* () {
-						yield* repository.deleteProjectFx(projectId);
-						return true;
-					}),
+				({ projectId }) => repository.deleteProjectFx(projectId).pipe(Effect.as(true)),
 			)
 			.with(
 				{
 					action: "dismiss-invalid-project",
 				},
 				({ root }) =>
-					Effect.gen(function* () {
-						const host = Option.getOrUndefined(
-							yield* Effect.serviceOption(StudioProjectHost),
-						);
-						yield* host?.dismissInvalidProjectFx(root) ??
-							Effect.fail(
-								new ProjectRepositoryError({
-									operation: "dismiss-invalid-project",
-									message:
-										"Removing blocked projects is unavailable in this Studio.",
-								}),
-							);
-						return true;
-					}),
+					requireHostFx(
+						"dismiss-invalid-project",
+						"Removing blocked projects is unavailable in this Studio.",
+					).pipe(
+						Effect.flatMap((host) => host.dismissInvalidProjectFx(root)),
+						Effect.as(true),
+					),
 			)
 			.with(
 				{
 					action: "import-json",
 				},
 				() =>
-					Effect.gen(function* () {
-						const host = Option.getOrUndefined(
-							yield* Effect.serviceOption(StudioProjectHost),
-						);
-						const project = yield* host?.importJsonDirectoryFx ??
-							Effect.fail(
-								new ProjectRepositoryError({
-									operation: "import-json-directory",
-									message:
-										"Importing project source is unavailable in this Studio.",
-								}),
-							);
-						return project !== null;
-					}),
+					requireHostFx(
+						"import-json-directory",
+						"Importing project source is unavailable in this Studio.",
+					).pipe(
+						Effect.flatMap((host) => host.importJsonDirectoryFx),
+						Effect.map((project) => project !== null),
+					),
 			)
 			.with(
 				{
 					action: "open-project-folder",
 				},
 				({ root }) =>
-					Effect.gen(function* () {
-						const host = Option.getOrUndefined(
-							yield* Effect.serviceOption(StudioProjectHost),
-						);
-						yield* host?.openProjectDirectoryFx(root) ??
-							Effect.fail(
-								new ProjectRepositoryError({
-									operation: "open-project-directory",
-									message:
-										"Opening project folders is unavailable in this Studio.",
-								}),
-							);
-						return false;
-					}),
+					requireHostFx(
+						"open-project-directory",
+						"Opening project folders is unavailable in this Studio.",
+					).pipe(
+						Effect.flatMap((host) => host.openProjectDirectoryFx(root)),
+						Effect.as(false),
+					),
 			)
 			.exhaustive();
 		if (reload) {
@@ -158,7 +149,11 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 	);
 }).pipe(Atom.keepAlive);
 
-/** Owns mutation → canonical reread → settlement, independently of the initiating route. */
+/**
+ * Owns mutation → canonical reread → settlement, independently of the initiating route. Its writer
+ * is the catalog's only command admission: nothing starts while a command or catalog read runs or
+ * after a fatal failure.
+ */
 export const ProjectCatalogCommandAtom = Atom.writable(
 	(get): ProjectCatalogCommandAtom.State => ({
 		request: get(RequestAtom),

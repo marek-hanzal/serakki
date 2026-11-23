@@ -14,7 +14,6 @@ import { LauncherLogo } from "~/launcher/ui/LauncherLogo";
 /** Studio's catalog retains project cards and source-owned file operations. */
 export const YourProjects = () => {
 	const actions = useProjectCatalogActions();
-	const dialogs = actions.dialogs;
 	const matchRouteFn = useMatchRoute();
 	const opening = matchRouteFn({
 		to: "/studio/$projectId",
@@ -28,24 +27,24 @@ export const YourProjects = () => {
 			page="catalog"
 			foregroundOverlay={
 				<div className="pointer-events-auto">
-					{dialogs.createDialog === null ? null : (
+					{actions.createDialog === null ? null : (
 						<ProjectIdDialogForm
-							key={dialogs.createDialog.initialProjectId}
-							error={dialogs.createDialog.error}
-							initialProjectId={dialogs.createDialog.initialProjectId}
-							pending={dialogs.createDialog.pending}
-							onCancelFn={dialogs.createDialog.onCancelFn}
-							onSubmitFn={dialogs.createDialog.onCreateFn}
+							key={actions.createDialog.initialProjectId}
+							error={actions.createDialog.error}
+							initialProjectId={actions.createDialog.initialProjectId}
+							pending={actions.createDialog.pending}
+							onCancelFn={actions.createDialog.onCancelFn}
+							onSubmitFn={actions.createDialog.onCreateFn}
 						/>
 					)}
-					{dialogs.deleteDialog === null ? null : (
+					{actions.deleteDialog === null ? null : (
 						<ProjectDeleteDialog
-							error={dialogs.deleteDialog.error}
-							ownership={dialogs.deleteDialog.candidate.ownership}
-							pending={dialogs.deleteDialog.pending}
-							project={dialogs.deleteDialog.candidate.project}
-							onCancelFn={dialogs.deleteDialog.onCancelFn}
-							onConfirmFn={dialogs.deleteDialog.onConfirmFn}
+							error={actions.deleteDialog.error}
+							ownership={actions.deleteDialog.candidate.ownership}
+							pending={actions.deleteDialog.pending}
+							project={actions.deleteDialog.candidate.project}
+							onCancelFn={actions.deleteDialog.onCancelFn}
+							onConfirmFn={actions.deleteDialog.onConfirmFn}
 						/>
 					)}
 				</div>
@@ -90,7 +89,7 @@ export const YourProjects = () => {
 							data-action="create project"
 							disabled={blocked}
 							className="min-h-9 gap-2 px-3 py-2 text-sm shadow-none"
-							onClick={dialogs.openCreateFn}
+							onClick={actions.openCreateFn}
 						>
 							<FilePlus2 className="size-4" />
 							Make a new game
@@ -133,10 +132,9 @@ export const YourProjects = () => {
 				>
 					<YourProjectsList
 						blocked={blocked}
-						readBlockedFn={actions.readBlockedFn}
 						projects={actions.projects}
 						openingProjectId={opening ? opening.projectId : undefined}
-						onDeleteProjectFn={dialogs.openDeleteFn}
+						onDeleteProjectFn={actions.openDeleteFn}
 						onDismissInvalidProjectFn={actions.dismissInvalidProjectFn}
 						onOpenProjectFolderFn={actions.openProjectFolderFn}
 					/>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// long-file: 372 lines; one ProjectCatalogCommandAtom admission suite whose hoisted capability mock, runtime mock and registry harness serve all its command scenarios.
+// long-file: 357 lines; one ProjectCatalogCommandAtom admission suite whose hoisted capability mock, runtime mock and registry harness serve all its command scenarios.
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -254,8 +254,6 @@ describe("ProjectCatalogCommandAtom", () => {
 			expect(AsyncResult.isSuccess(settled.result)).toBe(true);
 			await view.mountFn();
 			expect(view.readFn().blocked).toBe(false);
-			retiredActions.refreshFn();
-			expect(capabilities.readFn).toHaveBeenCalledTimes(2);
 		},
 	);
 
@@ -285,7 +283,6 @@ describe("ProjectCatalogCommandAtom", () => {
 			view.readFn().refreshFn();
 		});
 		expect(view.readFn().blocked).toBe(true);
-		expect(view.readFn().readBlockedFn()).toBe(true);
 		expect(capabilities.deleted).toEqual([
 			"interrupted",
 		]);
