@@ -7,6 +7,7 @@
 #include "definition/schema/def_ref.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
+#include "selector/fn/matches.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
 
@@ -15,6 +16,7 @@
 #include <bit>
 #include <cstdint>
 #include <cstdlib>
+#include <span>
 #include <vector>
 
 namespace serakki::population {
@@ -49,15 +51,16 @@ PopulationCount board(
     const PopulationCount total = space_total();
     if (reach == Reach::board || total == 0) return total;
 
+    const auto definitions = config.items();
     if (reach == Reach::self) {
         if (position.x >= space.width || position.y >= space.height) return 0;
         const DefIdx definition = space.cell_defs[static_cast<std::size_t>(position.y) * space.width + position.x];
-        return (definition != kNoDef && config.matches(definition, selector)) ? 1 : 0;
+        return (definition != kNoDef && serakki::selector::matches(definitions, definition, selector)) ? 1 : 0;
     }
     if (reach == Reach::away) {
         if (position.x >= space.width || position.y >= space.height) return total;
         const DefIdx definition = space.cell_defs[static_cast<std::size_t>(position.y) * space.width + position.x];
-        return total - ((definition != kNoDef && config.matches(definition, selector)) ? 1 : 0);
+        return total - ((definition != kNoDef && serakki::selector::matches(definitions, definition, selector)) ? 1 : 0);
     }
 
     /* Bitboard Chebyshev neighborhood: close (1), near-close (1..2), near (2). */
@@ -111,7 +114,7 @@ PopulationCount board(
             while (occupied) {
                 const int column = std::countr_zero(occupied);
                 occupied &= occupied - 1;
-                if (config.matches(row_definitions[column], selector)) {
+                if (serakki::selector::matches(definitions, row_definitions[column], selector)) {
                     if (++count >= stop_at) return count;
                 }
             }

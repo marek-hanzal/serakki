@@ -8,6 +8,7 @@
 #include "contact/schema/rule.hpp"
 #include "kernel/types.hpp"
 #include "item/schema/definition.hpp"
+#include "selector/fn/matches.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -17,17 +18,18 @@
 namespace serakki::contact {
 
 Match detail::scan(const neon::Config &config, neon::DefIdx source, neon::DefIdx target) noexcept {
+    const auto definitions = config.items();
     const auto &source_rules = config.item(source).interactions;
     for (std::uint32_t rule_index = 0; rule_index < source_rules.size(); ++rule_index) {
         const auto &rule = source_rules[rule_index];
-        if (rule.on == Direction::apply && config.matches(target, rule.selector)) {
+        if (rule.on == Direction::apply && serakki::selector::matches(definitions, target, rule.selector)) {
             return {Match::Kind::apply, rule_index};
         }
     }
     const auto &target_rules = config.item(target).interactions;
     for (std::uint32_t rule_index = 0; rule_index < target_rules.size(); ++rule_index) {
         const auto &rule = target_rules[rule_index];
-        if (rule.on == Direction::receive && config.matches(source, rule.selector)) {
+        if (rule.on == Direction::receive && serakki::selector::matches(definitions, source, rule.selector)) {
             return {Match::Kind::receive, rule_index};
         }
     }

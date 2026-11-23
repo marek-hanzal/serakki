@@ -2,6 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
+#include "selector/fn/matches.hpp"
 #include "kernel/types.hpp"
 #include "production-input/fn/reach.hpp"
 #include "production-input/schema/index.hpp"
@@ -26,6 +27,7 @@
 #include <numeric>
 #include <optional>
 #include <stdexcept>
+#include <span>
 #include <tuple>
 #include <vector>
 
@@ -112,7 +114,7 @@ std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakk
     const Slot space_slot = items.space_slot(owner_slot);
     if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
     const auto &space = runtime.spaces()[space_slot];
-    const auto &config = runtime.config();
+    const auto definitions = runtime.config().items();
 
     /*
      * Inputs limited to nearby cells can collect every candidate from a
@@ -181,7 +183,7 @@ std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakk
         for (std::uint32_t source_index = 0; source_index < scratch.sources.size(); ++source_index) {
             const auto &source = scratch.sources[source_index];
             if (within_reach(material.reach, source.distance) &&
-                config.matches_bound(source.definition, material.selector_kind, material.selector_idx)) {
+                serakki::selector::matches(definitions, source.definition, material.selector_kind, material.selector_idx)) {
                 scratch.candidates.push_back(source_index);
             }
         }

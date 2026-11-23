@@ -1,4 +1,4 @@
-// long-file: 424 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 428 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -13,6 +13,7 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
+#include "selector/fn/matches.hpp"
 #include "counter/fn/value.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "clock/schema/clock.hpp"
@@ -123,8 +124,11 @@ static void check_board_indexes(const Runtime &world) {
             ++by_item[item_def];
             ++total_by_item[item_def];
             NEON_CHECK(item_def == first_item || item_def == second_item);
-            NEON_CHECK(cfg.matches_bound(item_def, serakki::selector::Kind::group, shared_group));
-            NEON_CHECK(cfg.matches_bound(item_def, serakki::selector::Kind::group, extra_group) == (item_def == second_item));
+            NEON_CHECK(serakki::selector::matches(cfg.items(), item_def, serakki::selector::Kind::group, shared_group));
+            NEON_CHECK(
+                serakki::selector::matches(cfg.items(), item_def, serakki::selector::Kind::group, extra_group) ==
+                (item_def == second_item)
+            );
             ++by_group[shared_group];
             ++total_by_group[shared_group];
             if (item_def == second_item) {

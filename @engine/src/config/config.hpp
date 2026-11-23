@@ -4,16 +4,12 @@
 #include "condition/schema/catalog.hpp"
 #include "condition/schema/program.hpp"
 #include "contact/schema/index.hpp"
-#include "item-group/fn/contains.hpp"
-#include "item-group/schema/membership.hpp"
 #include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "playlist/schema/catalog.hpp"
 #include "recipe/schema/recipe.hpp"
-#include "selector/schema/kind.hpp"
-#include "selector/schema/selector.hpp"
 #include "space/schema/definition.hpp"
 #include "start/schema/definition.hpp"
 #include "uid/schema/uid.hpp"
@@ -80,24 +76,6 @@ class Config {
         const auto *p = recipe_by_uid_.find(recipe_uid);
         if (!p) return kNoDef;
         return recipes_[*p].owner_item == item_idx ? *p : kNoDef;
-    }
-
-    /* A named selector supplies an admitted index into its definition catalog. */
-    [[nodiscard]] bool matches_bound(DefIdx item_idx, serakki::selector::Kind kind, DefIdx selector_idx) const noexcept {
-        switch (kind) {
-        case serakki::selector::Kind::any:
-            return true;
-        case serakki::selector::Kind::item:
-            return selector_idx == item_idx;
-        case serakki::selector::Kind::group:
-            return serakki::item::group::contains(items_[item_idx].groups, selector_idx);
-        }
-        return false;
-    }
-
-    [[nodiscard]] bool matches(DefIdx item_idx, const serakki::selector::Selector &sel) const noexcept {
-        if (sel.kind == serakki::selector::Kind::any) return true;
-        return sel.target.found() && matches_bound(item_idx, sel.kind, sel.target.idx);
     }
 
     [[nodiscard]] std::uint32_t total_interval_slots() const noexcept {

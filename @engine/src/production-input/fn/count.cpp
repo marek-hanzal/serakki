@@ -2,6 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
+#include "selector/fn/matches.hpp"
 #include "kernel/types.hpp"
 #include "production-input/fn/reach.hpp"
 #include "recipe/schema/input.hpp"
@@ -16,6 +17,7 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
+#include <span>
 #include <stdexcept>
 
 /*
@@ -36,11 +38,13 @@ std::uint64_t count(const Runtime &runtime, Slot owner_slot, const serakki::reci
     const Slot space_slot = items.space_slot(owner_slot);
     if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
     const auto &space = runtime.spaces()[space_slot];
-    const auto &config = runtime.config();
+    const auto definitions = runtime.config().items();
 
     auto eligible = [&](Slot item_slot) noexcept {
         return item_slot != owner_slot && items.hold(item_slot) == 0 &&
-               config.matches_bound(items.definition_index(item_slot), request.selector_kind, request.selector_idx);
+               serakki::selector::matches(
+                   definitions, items.definition_index(item_slot), request.selector_kind, request.selector_idx
+               );
     };
 
     const Reach reach = request.reach;
