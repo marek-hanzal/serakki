@@ -1,4 +1,4 @@
-// long-file: 607 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 609 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "skb3-command/schema/operation.hpp"
@@ -35,7 +35,7 @@
 #include "skb3-origin/fn/read.hpp"
 #include "skb3-receive/fn/read.hpp"
 #include "session/presentation.hpp"
-#include "simulation/simulation.hpp"
+#include "simulation/fn/advance.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -430,7 +430,9 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         const std::uint64_t steps = wire::reader::safe_int(r, false);
         require_wire_complete(r);
         if (steps > 6000) bad_msg("Simulation advancement exceeds 6000 steps.");
-        sim_.advance(runtime_, records_, candidate_rng, steps);
+        serakki::simulation::advance(
+            runtime_, records_, candidate_rng, steps, simulation_scratch_, outcome_scratch_, prod_
+        );
         return serakki::command::result::AdvanceResult{steps, steps * kStepMs};
     }
     case Operation::interaction_drop: {

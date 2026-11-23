@@ -22,7 +22,8 @@
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
 #include "production/production.hpp"
-#include "simulation/simulation.hpp"
+#include "simulation/fn/advance.hpp"
+#include "simulation/schema/scratch.hpp"
 #include "runtime-index/fn/validate.hpp"
 #include "runtime-state/fn/capture.hpp"
 #include "runtime-state/fn/validate.hpp"
@@ -334,14 +335,14 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     ProductionService prod(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
     serakki::outcome::Scratch outcome_scratch{condition_scratch, plan_scratch, placement};
-    Simulation sim(cfg, outcome_scratch, prod);
+    serakki::simulation::Scratch simulation_scratch;
     serakki::record::Records records;
 
     std::int32_t expected_after_15 = 0;
     {
         Savepoint tx(world);
         RandomService rng({1, 2, 3, 4});
-        sim.advance(world, records, rng, 15);
+        serakki::simulation::advance(world, records, rng, 15, simulation_scratch, outcome_scratch, prod);
         NEON_CHECK(world.time() != start_time);
         const auto c_mid = serakki::counter::value(world.items(), it0, 0);
         NEON_CHECK(c_mid && c_mid->units > start_c0->units);
@@ -357,7 +358,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
         Savepoint tx(world);
         RandomService rng({1, 2, 3, 4});
         records.clear();
-        sim.advance(world, records, rng, 15);
+        serakki::simulation::advance(world, records, rng, 15, simulation_scratch, outcome_scratch, prod);
         const auto c_re = serakki::counter::value(world.items(), it0, 0);
         NEON_CHECK(c_re && c_re->units == expected_after_15);
         tx.commit();

@@ -9,7 +9,7 @@
 | C++ Production input | Disjoint material allocation and input readiness | [allocation](../../@engine/src/production-input/fn/allocate.hpp), [inspection](../../@engine/src/production-input/fn/inspect.hpp) |
 | C++ Conditions | Pinned availability, continuation and deciding references | [evaluate](../../@engine/src/condition/fn/evaluate.hpp) |
 | C++ Outcomes | Ordered selection, RNG and atomic application | [selection](../../@engine/src/outcome-plan/fn/select.hpp), [application](../../@engine/src/outcome/fn/apply.hpp) |
-| C++ Simulation | Paid Job credit/completion, step-start timers and navigation | [simulation](../../@engine/src/simulation/simulation.hpp) |
+| C++ Simulation | Paid Job credit/completion, step-start timers and navigation | [simulation](../../@engine/src/simulation/fn/advance.hpp) |
 | `production-job` | Portable already-paid Job value | [JobSchema](../../@game/src/production-job/schema/JobSchema.ts) |
 | `item-schedule` | Portable per-Interval phase receipt | [ScheduleStateSchema](../../@game/src/item-schedule/schema/ScheduleStateSchema.ts) |
 | `item-detail` | Value-only presentation contracts and bound UI | [ItemLineReference](../../@game/src/item-detail/type/ItemLineReference.ts), [ItemLineInput](../../@game/src/item-detail/type/ItemLineInput.ts) |
@@ -33,7 +33,7 @@ World, admission, persistence and host boundaries belong to [engine](engine.md),
 ## Changing this island
 
 - Start, payment and cancellation enter through Session. Production owns typed start refusals, and input allocation identifies the first shortage. [Session](../../@engine/src/session/session.hpp), [production](../../@engine/src/production/production.hpp), [allocation](../../@engine/src/production-input/fn/allocate.hpp)
-- **Job lifecycle or step order:** C++ [simulation](../../@engine/src/simulation/simulation.hpp) and the Runtime's [phase writers](../../@engine/src/runtime-step/fn/step.cpp).
+- **Job lifecycle or step order:** C++ [Job completion](../../@engine/src/job/fn/complete.hpp), [simulation](../../@engine/src/simulation/fn/advance.hpp) and the Runtime's [phase writers](../../@engine/src/runtime-step/fn/step.cpp).
 - **New persisted state:** follow [Adding persisted World state](engine.md#adding-persisted-world-state).
 - **New events:** [extending.md §3](../engineering/extending.md#3-new-committed-event).
 - **Player Stop (cancel Job):** `useItemLineWorkController` sends `production.cancelJob` → [engine-worker execution](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts) maps it to SKB3 `production.cancelJob` / `ui.production.cancelJob` ([Skb3.ts](../../@game/src/engine-worker/constant/Skb3.ts)) → `Session::cancel_job` in [`session_commands.cpp`](../../@engine/src/session/session_commands.cpp).

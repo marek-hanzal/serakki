@@ -31,7 +31,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Production execution, payment, Jobs | C++ [`production`](../@engine/src/production/production.hpp), [`outcome`](../@engine/src/outcome/fn/apply.hpp) |
 | Move, contact and Drop decisions | C++ [Move](../@engine/src/move/fn/execute.hpp), [Contact](../@engine/src/contact/fn/apply.hpp) and [Drop](../@engine/src/drop/fn/classify.hpp) |
 | Detail, Line and Board projections | C++ [`GameView`](../@engine/src/projection/projection.hpp) |
-| Fixed-step simulation | C++ [`Simulation`](../@engine/src/simulation/simulation.hpp) |
+| Fixed-step simulation | C++ [`simulation::advance`](../@engine/src/simulation/fn/advance.hpp) |
 | Save codec and slot storage | [`game-persistence`](../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts) |
 | Autosave timer and save settlement | [`createEngineWorkerExecutionFx`](../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts); interval set by [`createGameFx`](../@game/src/installed-game/fx/createGameFx.ts) |
 | Application version, writer stamp | [`release`](../@game/src/release/constant/SerakkiAppVersion.ts) |

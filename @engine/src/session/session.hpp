@@ -15,7 +15,7 @@
 #include "production/production.hpp"
 #include "projection/projection.hpp"
 #include "session/presentation.hpp"
-#include "simulation/simulation.hpp"
+#include "simulation/schema/scratch.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -99,7 +99,7 @@ class Session {
     ProductionService prod_;
     serakki::placement::Scratch placement_scratch_;
     serakki::outcome::Scratch outcome_scratch_;
-    Simulation sim_;
+    serakki::simulation::Scratch simulation_scratch_;
     ProjectionService proj_;
     Presentation pres_;
 
