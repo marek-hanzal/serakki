@@ -23,7 +23,6 @@ it("locks delayed Board edits while the native Form's accepted Save settles", as
 		expect(f.replaceConfigFn).toHaveBeenCalledOnce();
 		expect(f.readFn().controller.isSaving).toBe(true);
 		await act(async () => {
-			old.board.changeCellsFn([]);
 			old.board.setInitializedFn(false);
 		});
 		expect(f.readFn().controller.form.state.values).toBe(before);

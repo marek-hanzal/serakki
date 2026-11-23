@@ -1,7 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import type { ProjectFormDestination } from "~studio/project-authoring/type/ProjectFormDestination";
 import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 
 export namespace useProjectFormNavigation {
@@ -11,7 +10,7 @@ export namespace useProjectFormNavigation {
 	}
 	export interface Output {
 		readonly canActFn: () => boolean;
-		readonly onInvalidDestinationFn: (destination: ProjectFormDestination) => Promise<void>;
+		readonly onInvalidSectionFn: (sectionId: ProjectSectionId) => Promise<void>;
 		readonly onSavedFn: () => Promise<void>;
 		readonly discardFn: () => Promise<void>;
 	}
@@ -26,8 +25,8 @@ export const useProjectFormNavigation = ({
 		projectId,
 		identity: `project:${sectionId}`,
 	});
-	const onInvalidDestinationFn = useCallback(
-		({ sectionId: nextSectionId }: ProjectFormDestination) =>
+	const onInvalidSectionFn = useCallback(
+		(nextSectionId: ProjectSectionId) =>
 			navigation.navigateFn(
 				router.buildLocation({
 					to: "/studio/$projectId/project/form/$sectionId",
@@ -82,7 +81,7 @@ export const useProjectFormNavigation = ({
 	);
 	return {
 		canActFn: navigation.canActFn,
-		onInvalidDestinationFn,
+		onInvalidSectionFn,
 		onSavedFn,
 		discardFn,
 	};

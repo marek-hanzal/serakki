@@ -11,15 +11,6 @@ export const readProjectFormValuesFn = (
 	defaultSpaceSize: {
 		...project.config.meta.defaultSpaceSize,
 	},
-	spaces: project.config.spaces.map(({ topology: _topology, ...space }) => ({
-		...space,
-		mask: space.mask.map((position) => ({
-			...position,
-		})),
-		board: space.board.map((cell) => ({
-			...cell,
-		})),
-	})),
 	start: {
 		timeOfDayMs: project.config.start.timeOfDayMs,
 		currentSpaceUid: project.config.start.currentSpaceUid,

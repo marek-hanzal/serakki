@@ -11,7 +11,7 @@ import { ProjectGeneralSection } from "~studio/project-authoring/ui/ProjectGener
 import { ProjectBoardSection } from "~studio/project-authoring/ui/ProjectBoardSection";
 
 describe("project section form session", () => {
-	it("retains a named Space draft across selection changes and saves it with the project", async () => {
+	it("retains a Project draft across sections and saves the startup choice with it", async () => {
 		state.project = {
 			...boardSpaceProject,
 			config: prepareGameConfigFn({
@@ -73,47 +73,24 @@ describe("project section form session", () => {
 		state.sectionId = "board";
 		state.section = <ProjectBoardSection />;
 		await act(async () => root.render(createElement(StudioProjectForm)));
-		const spaceInput = container.querySelector<HTMLSelectElement>('select[data-label="Space"]');
-		if (spaceInput === null) throw new Error("Missing named Space selector.");
-		const selectSpaceFn = async (uid: number) =>
-			act(async () => {
-				spaceInput.value = String(uid);
-				spaceInput.dispatchEvent(
-					new Event("change", {
-						bubbles: true,
-					}),
-				);
-			});
-		expect(spaceInput.value).toBe(String(U.initial));
-		const readGridCells = () =>
-			container.querySelector<HTMLElement>('[data-ui="StudioBoardGrid"]')?.dataset.cells;
-		expect(readGridCells()).toBe("101:0:0");
-		await selectSpaceFn(U.second);
-		expect(readGridCells()).toBe("101:1:1");
-
-		const gridButton = container.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioBoardGrid"]',
+		const startInput = container.querySelector<HTMLSelectElement>(
+			'select[data-label="Starting Space"]',
 		);
-		if (gridButton === null) throw new Error("Missing test grid action.");
-		await act(async () => gridButton.click());
-		expect(readGridCells()).toBe("101:0:1");
-		await selectSpaceFn(U.initial);
-		await selectSpaceFn(U.second);
-		expect(readGridCells()).toBe("101:0:1");
-
+		if (startInput === null) throw new Error("Missing Starting Space selector.");
+		expect(startInput.value).toBe(String(U.initial));
+		await act(async () => {
+			startInput.value = String(U.second);
+			startInput.dispatchEvent(
+				new Event("change", {
+					bubbles: true,
+				}),
+			);
+		});
 		await saveFocusedFormFn();
 		expect(state.saveConfig).toHaveBeenCalledOnce();
 		const saved = state.saveConfig.mock.calls[0]![0].config;
 		expect(saved.start.timeOfDayMs).toBe(21_600_000);
-		expect(
-			saved.spaces?.find((entry: { uid: number }) => entry.uid === U.second)?.board,
-		).toEqual([
-			{
-				itemUid: U.water,
-				x: 0,
-				y: 1,
-			},
-		]);
+		expect(saved.start.currentSpaceUid).toBe(U.second);
 		expect(saved.start.initialSpaceUids.filter((uid: number) => uid === U.second)).toHaveLength(
 			1,
 		);

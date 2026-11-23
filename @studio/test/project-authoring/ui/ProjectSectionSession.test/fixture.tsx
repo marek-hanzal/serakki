@@ -208,12 +208,6 @@ export const state = (() => {
 	};
 })();
 
-interface TestStartGridCell {
-	readonly itemUid: number;
-	readonly x: number;
-	readonly y: number;
-}
-
 const sectionRouter = {
 	buildLocation: (options: object) => options,
 	state: {
@@ -248,41 +242,6 @@ vi.mock("~studio/project-authoring/fx/readProjectFx", () => ({
 vi.mock("~studio/authoring-form/ui/ResourceAutocompleteField", () => ({
 	ResourceAutocompleteField: ({ label }: { readonly label: string }) =>
 		createElement("span", null, label),
-}));
-
-vi.mock("~studio/board-authoring/ui/BoardGrid", () => ({
-	BoardGrid: ({
-		cells,
-		invalidCells = [],
-		onCellsChangeFn,
-		width,
-	}: {
-		readonly cells: ReadonlyArray<TestStartGridCell>;
-		readonly invalidCells?: ReadonlyArray<{
-			readonly x: number;
-			readonly y: number;
-		}>;
-		readonly onCellsChangeFn: (cells: ReadonlyArray<TestStartGridCell>) => void;
-		readonly width: number;
-	}) =>
-		createElement(
-			"button",
-			{
-				"data-cells": cells.map(({ itemUid, x, y }) => `${itemUid}:${x}:${y}`).join("|"),
-				"data-invalid-cells": invalidCells.map(({ x, y }) => `${x}:${y}`).join("|"),
-				"data-ui": "StudioBoardGrid",
-				"data-width": width,
-				onClick: () =>
-					onCellsChangeFn(
-						cells.map((cell) => ({
-							...cell,
-							x: 0,
-						})),
-					),
-				type: "button",
-			},
-			"Edit selected space",
-		),
 }));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

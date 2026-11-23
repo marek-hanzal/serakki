@@ -1,4 +1,3 @@
-import { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
 import { useProjectBoardController } from "~studio/project-authoring/ui/useProjectBoardController";
 import { SpaceSelector } from "~studio/space-authoring/ui/SpaceSelector";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
@@ -7,7 +6,6 @@ interface ProjectBoardSectionProps extends useProjectBoardController.Props {}
 export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 	const {
 		selectedSpace,
-		space,
 		spaces,
 		initialized,
 		currentSpaceUid,
@@ -15,9 +13,6 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 		selectSpaceFn,
 		setInitializedFn,
 		setCurrentSpaceFn,
-		changeCellsFn,
-		paintMaskFn,
-		sourceRevision,
 	} = useProjectBoardController(props);
 	return (
 		<div
@@ -58,19 +53,6 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 					onChangeFn={(value) => setInitializedFn(value === "yes")}
 				/>
 			</div>
-			{space === undefined ? null : (
-				<BoardGrid
-					key={space.uid}
-					cells={space.board}
-					height={space.height}
-					width={space.width}
-					mask={space.mask}
-					sourceRevision={sourceRevision}
-					mode="edit"
-					onCellsChangeFn={changeCellsFn}
-					onMaskPaintFn={paintMaskFn}
-				/>
-			)}
 		</div>
 	);
 };

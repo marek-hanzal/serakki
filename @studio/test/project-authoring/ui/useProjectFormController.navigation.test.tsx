@@ -87,7 +87,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 		component: () => {
 			controller = useProjectFormController({
 				canActFn: () => true,
-				onInvalidDestinationFn: () => undefined,
+				onInvalidSectionFn: () => undefined,
 			});
 			return <Outlet />;
 		},

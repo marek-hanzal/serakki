@@ -39,7 +39,7 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 			<>
 				<Markdown>
 					{
-						"Choose the **Starting Space** and the global Spaces to **Initialize at startup**. Those instances begin simulating immediately, even before the player visits them. Other global instances initialize on their first successful use. Inventory instances initialize through the owning Item's first interaction.\n\nThe Board preview edits the same named Space definition as the Spaces catalogue. Save keeps those edits and the startup selection together. Space definitions themselves have no global or Inventory mode."
+						"Choose the **Starting Space** and the global Spaces to **Initialize at startup**. Those instances begin simulating immediately, even before the player visits them. Other global instances initialize on their first successful use. Inventory instances initialize through the owning Item's first interaction.\n\nSpace definitions, including their starting cells, are edited in **Spaces** and have no global or Inventory mode."
 					}
 				</Markdown>
 				<Markdown>

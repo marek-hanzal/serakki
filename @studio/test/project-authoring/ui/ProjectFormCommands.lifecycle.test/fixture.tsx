@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { mountIdentityRenameFn } from "../useProjectIdentityRenameController.test/fixture";
-import { act, useState } from "react";
+import { act } from "react";
 import { ProjectFormContext } from "~studio/project-authoring/ui/ProjectFormContext";
 import { useProjectFormController } from "~studio/project-authoring/ui/useProjectFormController";
 import { useProjectFormNavigation } from "~studio/project-authoring/ui/useProjectFormNavigation";
@@ -14,22 +14,11 @@ export const mountProjectFormFn = async () => {
 	let controller: useProjectFormController.Output | undefined;
 	let navigation: useProjectFormNavigation.Output | undefined;
 	let board: useProjectBoardController.Output | undefined;
-	let setBoardSpaceFn: ((space: number) => void) | undefined;
-	const BoardProbe = ({ space }: { readonly space: number }) => {
+	const BoardProbe = () => {
 		board = useProjectBoardController({
-			initialSpace: space,
+			initialSpace: U.initial,
 		});
 		return null;
-	};
-	const BoardHost = () => {
-		const [space, changeSpaceFn] = useState<number>(U.initial);
-		setBoardSpaceFn = changeSpaceFn;
-		return (
-			<BoardProbe
-				key={space}
-				space={space}
-			/>
-		);
 	};
 	const Probe = ({
 		projectId,
@@ -44,12 +33,12 @@ export const mountProjectFormFn = async () => {
 		});
 		controller = useProjectFormController({
 			canActFn: navigation.canActFn,
-			onInvalidDestinationFn: navigation.onInvalidDestinationFn,
+			onInvalidSectionFn: navigation.onInvalidSectionFn,
 			onSavedFn: navigation.onSavedFn,
 		});
 		return (
 			<ProjectFormContext value={controller}>
-				<BoardHost />
+				<BoardProbe />
 			</ProjectFormContext>
 		);
 	};
@@ -80,9 +69,5 @@ export const mountProjectFormFn = async () => {
 	return {
 		...f,
 		readFn,
-		remountBoardFn: async (space: number) => {
-			if (setBoardSpaceFn === undefined) throw new Error("Board not mounted.");
-			await act(async () => setBoardSpaceFn?.(space));
-		},
 	};
 };

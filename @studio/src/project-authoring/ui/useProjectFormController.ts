@@ -1,4 +1,4 @@
-// long-file: 408 lines; one Project form draft session: source capture, admitted Save with its one-shot invalid-field reveal, discard and unsaved-change registration share one native Form lifetime.
+// long-file: 343 lines; one Project form draft session: source capture, admitted Save with its one-shot invalid-field reveal, discard and unsaved-change registration share one native Form lifetime.
 import { P } from "ts-pattern";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
@@ -11,22 +11,19 @@ import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { createProjectFormSchema } from "~studio/project-authoring/schema/createProjectFormSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { type ProjectFormSchema } from "~studio/project-authoring/schema/ProjectFormSchema";
+import { ProjectFormSchema } from "~studio/project-authoring/schema/ProjectFormSchema";
 import { applyProjectFormDraftFn } from "~studio/project-authoring/fn/applyProjectFormDraftFn";
 import { readProjectFormValuesFn } from "~studio/project-authoring/fn/readProjectFormValuesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { StudioForm } from "~studio/authoring-form/ui/StudioForm";
 import { useAuthoringFormValidation } from "~studio/authoring-form/ui/useAuthoringFormValidation";
 import { validateAuthoringFormFn } from "~studio/authoring-form/ui/validateAuthoringFormFn";
 import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
-import { readProjectFormDestinationForPathFn } from "~studio/project-authoring/fn/readProjectFormDestinationForPathFn";
-import { readProjectFormValidationLocationFn } from "~studio/project-authoring/fn/readProjectFormValidationLocationFn";
-import { type ProjectFormDestination } from "~studio/project-authoring/type/ProjectFormDestination";
+import { readProjectSectionForPathFn } from "~studio/project-authoring/fn/readProjectSectionForPathFn";
+import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { revealStudioInvalidFieldFx } from "~studio/studio-control/fx/revealStudioInvalidFieldFx";
@@ -42,9 +39,7 @@ const createSaveProjectConfigCommandAtomFn = (projectId: string) =>
 export namespace useProjectFormController {
 	export interface Props {
 		readonly canActFn: () => boolean;
-		readonly onInvalidDestinationFn: (
-			destination: ProjectFormDestination,
-		) => void | Promise<void>;
+		readonly onInvalidSectionFn: (sectionId: ProjectSectionId) => void | Promise<void>;
 		readonly onSavedFn?: () => void | Promise<void>;
 	}
 
@@ -54,7 +49,7 @@ export namespace useProjectFormController {
 
 export const useProjectFormController = ({
 	canActFn,
-	onInvalidDestinationFn,
+	onInvalidSectionFn,
 	onSavedFn,
 }: useProjectFormController.Props) => {
 	const navigation = useStudioShellNavigation();
@@ -93,13 +88,6 @@ export const useProjectFormController = ({
 			baseline,
 		],
 	);
-	const schema = useMemo(
-		() => createProjectFormSchema(project, baseline),
-		[
-			project,
-			baseline,
-		],
-	);
 	// A replacement form owns fresh command state; durable writes keep their own lifetime.
 	const saveConfigAtom = useMemo(
 		() => createSaveProjectConfigCommandAtomFn(project.projectId),
@@ -116,7 +104,7 @@ export const useProjectFormController = ({
 		defaultValues: baseline,
 		validationLogic: validateAuthoringFormFn,
 		validators: {
-			onDynamic: schema,
+			onDynamic: ProjectFormSchema,
 		},
 		// The initiating capture must survive TanStack's awaited validation before write admission.
 		onSubmitMeta: {
@@ -127,7 +115,7 @@ export const useProjectFormController = ({
 		},
 		onSubmit: async ({ formApi, value, meta: submission }) => {
 			if (!submission.isCurrentFn()) return;
-			const parsed = schema.parse(value);
+			const parsed = ProjectFormSchema.parse(value);
 			const attempt = await session.saveWithConfirmationFn({
 				canAdmitFn: submission.canAdmitFn,
 				source: {
@@ -143,19 +131,11 @@ export const useProjectFormController = ({
 						value: fresh,
 					};
 				},
-				writeFn: ({ token, value: fresh }) => {
-					const draft = applyProjectFormDraftFn(fresh, parsed, baseline);
-					if (draft.missingSpaceUids.length > 0)
-						throw new ProjectOperationError({
-							reason: "invalid-config",
-							message:
-								"An edited space or initial space was deleted while you were editing. Your draft has not been saved.",
-						});
-					return saveConfigFn({
-						config: draft.config,
+				writeFn: ({ token, value: fresh }) =>
+					saveConfigFn({
+						config: applyProjectFormDraftFn(fresh, parsed, baseline),
 						expectedRevision: token,
-					});
-				},
+					}),
 			});
 			if (!attempt.saved) return;
 			// Persistence survives the draft; completion UI belongs only to its original session.
@@ -169,10 +149,6 @@ export const useProjectFormController = ({
 			);
 		},
 	});
-	const [boardReveal, setBoardRevealFn] = useState<{
-		readonly form: typeof form;
-		readonly space: number;
-	}>();
 	const currentFormRef = useRef<typeof form>(undefined);
 	useLayoutEffect(() => {
 		// Retained callbacks may admit work only for their still-committed native Form.
@@ -184,7 +160,7 @@ export const useProjectFormController = ({
 		form,
 	]);
 	useLayoutEffect(() => {
-		// Observe the native authoring owner, including Board's direct setFieldValue calls.
+		// Observe the native authoring owner, including the Board's direct setFieldValue calls.
 		// This captures only the original source; native Form remains the sole draft-value owner.
 		const subscription = form.store.subscribe((state) => {
 			setDraftSourceFn((captured) => {
@@ -196,13 +172,6 @@ export const useProjectFormController = ({
 	}, [
 		form,
 		source,
-	]);
-	// Errors from the last Save also expire when the project-relative schema changes.
-	useLayoutEffect(() => {
-		void form.validate("change");
-	}, [
-		form,
-		schema,
 	]);
 	const dirty = useStore(form.store, (state) => !state.isDefaultValue);
 	const submitting = useStore(form.store, (state) => state.isSubmitting);
@@ -217,7 +186,6 @@ export const useProjectFormController = ({
 	});
 
 	const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
-	const currentValues = useStore(form.store, (state) => state.values);
 	const validationErrors = useStore(form.store, (state) => state.errorMap.onDynamic);
 	const validationIssues = useAuthoringFormValidation({
 		errors: validationErrors,
@@ -258,27 +226,20 @@ export const useProjectFormController = ({
 						!navigation.canNavigateFn()
 					)
 						return false;
-					const destination = readProjectFormDestinationForPathFn(issue.path, values);
-					// Each admitted failed Save is a new reveal intent; live diagnostics never move the user's Space.
-					if (destination.space !== undefined)
-						setBoardRevealFn({
-							form,
-							space: destination.space,
-						});
-					await onInvalidDestinationFn(destination);
+					const sectionId = readProjectSectionForPathFn(issue.path);
+					await onInvalidSectionFn(sectionId);
 					RendererRuntime.runFork(
 						revealStudioInvalidFieldFx({
 							readRootFn: () => rootRef.current,
 							isCurrentFn: (root) =>
 								isValidationCurrentFn() &&
 								navigation.canNavigateFn() &&
-								root.dataset.uiProjectSection === destination.sectionId,
+								root.dataset.uiProjectSection === sectionId,
 						}),
 					);
 				}
 			}
 			if (submission.succeeded) {
-				setBoardRevealFn(undefined);
 				setDraftSourceFn(undefined);
 				session.settleFn(session.expectedTokenRef.current);
 				if (submission.notify) await onSavedFn?.();
@@ -290,7 +251,7 @@ export const useProjectFormController = ({
 			form,
 			canActFn,
 			navigation.canNavigateFn,
-			onInvalidDestinationFn,
+			onInvalidSectionFn,
 			onSavedFn,
 			submitting,
 			session.captureFn,
@@ -321,7 +282,6 @@ export const useProjectFormController = ({
 		if (currentFormRef.current !== form) return;
 		session.resetFn();
 		form.reset(canonicalValues);
-		setBoardRevealFn(undefined);
 		setDraftSourceFn(undefined);
 	}, [
 		canonicalValues,
@@ -332,7 +292,7 @@ export const useProjectFormController = ({
 		discardFn,
 		id: `project:${project.projectId}`,
 		isDirtyFn: session.isDirtyFn,
-		isValidFn: () => schema.safeParse(form.state.values).success,
+		isValidFn: () => ProjectFormSchema.safeParse(form.state.values).success,
 		route: {
 			paths: [
 				"/studio/$projectId/project/form",
@@ -346,17 +306,13 @@ export const useProjectFormController = ({
 		},
 		saveFn: saveDraftFn,
 	});
-	const firstValidationIssue = validationIssues[0];
 	const commandError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveResult));
 	const error =
 		session.error ??
 		(isStudioWriteConflictFn(commandError) ? undefined : commandError) ??
-		(firstValidationIssue === undefined
-			? undefined
-			: `${readProjectFormValidationLocationFn(firstValidationIssue.path, currentValues)}: ${firstValidationIssue.message}`);
+		validationIssues[0]?.message;
 	return useMemo(
 		() => ({
-			boardReveal: boardReveal?.form === form ? boardReveal : undefined,
 			rootRef,
 			canonicalValues,
 			canEditFn,
@@ -371,7 +327,6 @@ export const useProjectFormController = ({
 			validationIssues,
 		}),
 		[
-			boardReveal,
 			canonicalValues,
 			canEditFn,
 			session.confirmation,

@@ -35,7 +35,7 @@ describe("project section form session", () => {
 		const Probe = () => {
 			controller = useProjectFormController({
 				canActFn: () => true,
-				onInvalidDestinationFn: () => undefined,
+				onInvalidSectionFn: () => undefined,
 				onSavedFn,
 			});
 			return null;
@@ -80,7 +80,7 @@ describe("project section form session", () => {
 		}
 	});
 
-	it("pins a direct Board edit before a same-turn canonical publication and confirms its original token", async () => {
+	it("pins a direct startup edit before a same-turn canonical publication and confirms its original token", async () => {
 		const original = {
 			...boardSpaceProject,
 			revision: 1,
@@ -103,10 +103,8 @@ describe("project section form session", () => {
 		};
 		await act(async () => renderFn());
 		const initialForm = readSessionFn().form;
-		const edit = container.querySelector<HTMLButtonElement>('[data-ui="StudioBoardGrid"]');
-		if (edit === null) throw new Error("Missing Board edit.");
 		await act(async () => {
-			edit.click();
+			initialForm.setFieldValue("start.currentSpaceUid", U.second);
 			state.project = {
 				...original,
 				revision: 2,
@@ -124,10 +122,7 @@ describe("project section form session", () => {
 			renderFn();
 		});
 		expect(readSessionFn().form).toBe(initialForm);
-		expect(
-			readSessionFn().form.state.values.spaces.find(({ uid }) => uid === U.second)?.board[0]
-				?.x,
-		).toBe(0);
+		expect(readSessionFn().form.state.values.start.currentSpaceUid).toBe(U.second);
 		state.saveConfig.mockImplementation(async ({ config }) => {
 			state.project = {
 				...state.project!,
@@ -159,9 +154,6 @@ describe("project section form session", () => {
 				},
 			},
 		});
-		expect(
-			state.saveConfig.mock.calls[0]?.[0].config.spaces?.find(({ uid }) => uid === U.second)
-				?.board[0]?.x,
-		).toBe(0);
+		expect(state.saveConfig.mock.calls[0]?.[0].config.start.currentSpaceUid).toBe(U.second);
 	});
 });
