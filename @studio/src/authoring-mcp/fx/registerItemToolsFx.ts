@@ -313,7 +313,7 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Preview safe deletion: {token,itemUid,references:[{path,forceDeletable,message}]} plus forceCleanup (what force removes) or forceDeleteError when references exist. Empty references means safe. Read immediately before delete_item and copy its token.",
+				"Preview safe deletion: {token,itemUid,references:[{path,message}]} plus forceCleanup (a list of what force removes) or forceDeleteError when references exist. Empty references means safe. Read immediately before delete_item and copy its token.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemDeleteImpactInputSchema),
 		},
 		async ({ itemUid }) =>

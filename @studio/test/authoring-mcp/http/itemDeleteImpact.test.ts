@@ -58,7 +58,6 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 		references: [
 			{
 				path,
-				forceDeletable: true,
 				message,
 			},
 		],

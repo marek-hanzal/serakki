@@ -70,12 +70,6 @@ export const createLine = ({
 		outcome,
 	});
 
-export const createExpiryLine = (outcome: z.infer<typeof OutcomePlanSchema>, uid: IdSchema.Type) =>
-	createLine({
-		uid,
-		outcome,
-	});
-
 export const createProducerItem = ({
 	lines,
 	interval,

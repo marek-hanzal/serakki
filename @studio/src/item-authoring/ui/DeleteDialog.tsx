@@ -1,53 +1,8 @@
 import { StudioDeleteDialog } from "~studio/authoring-shell/ui/StudioDeleteDialog";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { Markdown } from "~/primitive/ui/Markdown";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { forceDeleteFx } from "~studio/item-authoring/fx/forceDeleteFx";
-
-const readItemTitleFn = (project: ProjectPayloadSchema.Type, itemUid: number) =>
-	project.config.itemById.get(itemUid)?.title || itemUid;
-
-const ForceDeleteImpactList = ({
-	impact,
-	project,
-}: {
-	readonly impact: forceDeleteFx.Impact;
-	readonly project: ProjectPayloadSchema.Type;
-}) => {
-	const entries: string[] = [];
-	for (const { title, count } of impact.removedSpaceEntries)
-		entries.push(`Remove ${count} entries · Space ${title}`);
-	for (const { ownerItemUid, ruleNumber } of impact.removedInteractionRules)
-		entries.push(
-			`Remove interaction rule ${ruleNumber} from ${readItemTitleFn(project, ownerItemUid)}`,
-		);
-	for (const { ownerItemUid, ruleNumber, branch } of impact.removedInteractionBranches)
-		entries.push(
-			`Remove ${branch === "dragged" ? "Dragged" : "Target"} Outputs from interaction rule ${ruleNumber} on ${readItemTitleFn(project, ownerItemUid)}`,
-		);
-	for (const { ownerItemUid, title } of impact.removedLines)
-		entries.push(
-			`Remove Line “${title}” and its uses from ${readItemTitleFn(project, ownerItemUid)}`,
-		);
-	for (const ownerItemUid of impact.clearedIntervalOutputs)
-		entries.push(`Clear Interval Outputs on ${readItemTitleFn(project, ownerItemUid)}`);
-
-	return (
-		<div className="mt-4 rounded-xl border border-line bg-surface/70 p-4">
-			<p className="text-sm font-semibold">This will also:</p>
-			<Scrollable
-				as="ul"
-				className="mt-2 grid max-h-52 list-disc gap-1.5 pl-5 text-sm leading-5 text-muted"
-			>
-				{entries.map((entry, index) => (
-					<li key={`${entry}:${index}`}>{entry}</li>
-				))}
-			</Scrollable>
-		</div>
-	);
-};
 
 export const DeleteDialog = ({
 	error,
@@ -55,16 +10,14 @@ export const DeleteDialog = ({
 	impact,
 	item,
 	pending,
-	project,
 	onCancelFn,
 	onConfirmFn,
 }: {
 	readonly error: unknown;
 	readonly force: boolean;
-	readonly impact: forceDeleteFx.Impact;
+	readonly impact: readonly string[];
 	readonly item: ItemSchema.Type;
 	readonly pending: boolean;
-	readonly project: ProjectPayloadSchema.Type;
 	readonly onCancelFn: () => void;
 	readonly onConfirmFn: () => void;
 }) => (
@@ -88,10 +41,17 @@ export const DeleteDialog = ({
 		}
 	>
 		{force ? (
-			<ForceDeleteImpactList
-				impact={impact}
-				project={project}
-			/>
+			<div className="mt-4 rounded-xl border border-line bg-surface/70 p-4">
+				<p className="text-sm font-semibold">This will also:</p>
+				<Scrollable
+					as="ul"
+					className="mt-2 grid max-h-52 list-disc gap-1.5 pl-5 text-sm leading-5 text-muted"
+				>
+					{impact.map((entry, index) => (
+						<li key={`${entry}:${index}`}>{entry}</li>
+					))}
+				</Scrollable>
+			</div>
 		) : null}
 		<div className="mt-2 text-sm text-muted">
 			<Markdown>

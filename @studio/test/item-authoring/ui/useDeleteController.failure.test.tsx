@@ -67,10 +67,7 @@ it("keeps a local Rule-blocked preview mounted without admitting Safe or Force d
 	});
 	expect(readFn().forceImpact).toBeUndefined();
 	expect(
-		readFn().blockers.some(
-			({ path, forceDeletable }) =>
-				path[0] === "items" && path[1] === String(stone.uid) && !forceDeletable,
-		),
+		readFn().blockers.some(({ path }) => path[0] === "items" && path[1] === String(stone.uid)),
 	).toBe(true);
 	await act(async () => readFn().openFn(false));
 	await act(async () => readFn().openFn(true));

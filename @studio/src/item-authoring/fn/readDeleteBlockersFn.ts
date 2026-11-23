@@ -8,7 +8,6 @@ export namespace readDeleteBlockersFn {
 	export interface Blocker {
 		readonly message: string;
 		readonly path: ReadonlyArray<string | number>;
-		readonly forceDeletable: boolean;
 	}
 
 	export interface Props {
@@ -54,61 +53,10 @@ export const readDeleteBlockersFn = ({
 			)
 			.otherwise(() => undefined);
 		if (reference === undefined) return [];
-		// A missing index 2 also denotes a non-Board Space use; retain indexed access on short paths.
-		const spacePath: Readonly<Record<number, string | number | undefined>> = reference.path;
 		return [
 			{
 				message: reference.message.replace(`missing item ${itemUid}`, "this item"),
 				path: reference.path,
-				forceDeletable: match({
-					reference: reference.reference,
-					path: reference.path,
-					spacePath,
-				})
-					.with(
-						{
-							path: [
-								...P.array(),
-								"target",
-								"itemUid",
-							],
-						},
-						{
-							path: [
-								"items",
-								P.string,
-								"interval",
-								P.number,
-								"outcome",
-								P.number,
-								...P.array(),
-							],
-						},
-						() => false,
-					)
-					.with(
-						{
-							spacePath: {
-								0: "spaces",
-								2: P.optional(P.not("board")),
-							},
-						},
-						{
-							reference: DiagnosticRecordEntityEnumSchema.enum.Group,
-						},
-						{
-							path: [
-								"items",
-								P.string,
-								"conditions",
-								P.number,
-								"root",
-								...P.array(),
-							],
-						},
-						() => false,
-					)
-					.otherwise(() => true),
 			},
 		];
 	});

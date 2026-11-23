@@ -40,6 +40,6 @@ A scalar field is a one-field `patch`, e.g. `patch: { description }`, with the t
 
 ## Item deletion and force cleanup
 
-- Preview with `item_delete_impact` immediately before `delete_item`. `force: true` also removes cleanable references (recipes, interaction plans, selector rules, Space placements); fix references with `forceDeletable: false` first, then preview again.
+- Preview with `item_delete_impact` immediately before `delete_item`. `force: true` also removes cleanable references (recipes, Intervals, interaction plans, selector rules, Space placements) as listed in `forceCleanup`; when `forceDeleteError` names references force cannot remove, fix those first, then preview again.
 
 **Pitfall:** Rules on other Items that query the deleted Item (including Pattern cells) block even force deletion; edit those Conditions first. Force deletion that would leave an Action Item without its single recipe rejects; change its `ui`/`trigger` first.

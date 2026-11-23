@@ -1,26 +1,17 @@
-// long-file: 388 lines; one force-delete owner: each scenario pins one cleanup or refusal family, and the bulk is literal Item fixtures.
+// long-file: 278 lines; one force-delete owner: one cleanup scenario across every removable family and two refusal families; the bulk is literal Item fixtures.
 const U = {
 	oil: 102,
 	producer: 103,
 	partner: 104,
-	clock: 105,
-	clockExpiry: 6101,
-	clockSafe: 6102,
-	clockInterval: 6103,
-	clockLifetime: 6104,
-	clockRecipe: 6105,
-	clockProduction: 6106,
+	mover: 105,
 	waterLine: 6107,
 	oilLine: 6108,
+	moveLine: 6109,
 	interval: 6201,
-	phase: 6202,
-	clockInteraction: 6301,
-	retainedInteraction: 6302,
 	oilInteraction: 6303,
 	mixed: 6304,
 	waterNearby: 6401,
 } as const;
-import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import {
 	StudioTestUids as S,
 	studioTestConfig,
@@ -36,7 +27,6 @@ import { admitProjectConfigFx } from "~studio/project-authoring/fx/admitProjectC
 
 import {
 	createLine,
-	createExpiryLine,
 	createOutput,
 	createProducerItem,
 	createSimpleItem,
@@ -49,131 +39,6 @@ const waterOutput = createOutput([
 ]);
 
 describe("forceDeleteFx", () => {
-	it("clears every consumer binding when its referenced definition is force-deleted, retaining the owner", () => {
-		const clock = {
-			...createProducerItem({
-				uid: U.clock,
-				lines: [
-					createExpiryLine(waterOutput, U.clockExpiry),
-					createLine({
-						uid: U.clockSafe,
-					}),
-				],
-			}),
-			interactions: [
-				{
-					uid: U.clockInteraction,
-					on: "receive",
-					selector: {
-						type: "any",
-					},
-					dragged: InteractionBranchSchema.parse(waterOutput),
-					receiver: InteractionBranchSchema.parse(waterOutput),
-				},
-				{
-					uid: U.retainedInteraction,
-					on: "apply",
-					selector: {
-						type: "any",
-					},
-					dragged: {
-						type: "sequence",
-						outcome: [
-							{
-								type: "time",
-								timeOfDayMs: 43_200_000,
-							},
-						],
-					},
-				},
-			],
-			interval: [
-				{
-					uid: U.interval,
-					intervalMs: 1000,
-					...(createExpiryLine(waterOutput, U.clockInterval).outcome ?? {
-						type: "sequence",
-						outcome: [],
-					}),
-				},
-				{
-					uid: U.phase,
-					intervalMs: 1000,
-					...(createExpiryLine(waterOutput, U.clockLifetime).outcome ?? {
-						type: "sequence",
-						outcome: [],
-					}),
-				},
-			],
-			production: {
-				lines: [
-					{
-						...createExpiryLine(waterOutput, U.clockRecipe),
-						uid: U.clockProduction,
-						runtimeMs: 1000,
-						ui: "default",
-					},
-				],
-			},
-		};
-		const config = GameConfigSchema.parse({
-			...studioTestConfig,
-			items: {
-				...studioTestConfig.items,
-				[U.clock]: clock,
-			},
-		});
-		const previous = {
-			config: prepareGameConfigFn(config),
-			resources: studioTestResources,
-		};
-		const result = Effect.runSync(
-			forceDeleteFx({
-				config: previous.config,
-				itemUid: S.water,
-			}).pipe(
-				Effect.tap(({ config }) =>
-					admitProjectConfigFx({
-						config,
-						previous,
-						operation: "delete-item",
-					}),
-				),
-			),
-		);
-		expect(result.config.itemById.get(U.clock)).toMatchObject({
-			interactions: [
-				{
-					uid: U.clockInteraction,
-					on: "receive",
-					selector: {
-						type: "any",
-					},
-				},
-				{
-					uid: U.retainedInteraction,
-					on: "apply",
-					selector: {
-						type: "any",
-					},
-					dragged: {
-						type: "sequence",
-						outcome: [
-							{
-								type: "time",
-								timeOfDayMs: 43_200_000,
-							},
-						],
-					},
-				},
-			],
-			interval: undefined,
-			production: {
-				lines: [],
-			},
-		});
-	});
-
 	it("removes every directly referencing structure and keeps unrelated authoring intact", () => {
 		const oil = createSimpleItem({
 			uid: U.oil,
@@ -282,11 +147,23 @@ describe("forceDeleteFx", () => {
 			},
 		});
 
+		const previous = {
+			config: prepareGameConfigFn(config),
+			resources: studioTestResources,
+		};
 		const result = Effect.runSync(
 			forceDeleteFx({
-				config: prepareGameConfigFn(config),
+				config: previous.config,
 				itemUid: S.water,
-			}),
+			}).pipe(
+				Effect.tap(({ config }) =>
+					admitProjectConfigFx({
+						config,
+						previous,
+						operation: "delete-item",
+					}),
+				),
+			),
 		);
 
 		expect(result.config.itemById.get(S.water)).toBeUndefined();
@@ -314,38 +191,15 @@ describe("forceDeleteFx", () => {
 				],
 			},
 		});
-		expect(result.impact).toEqual({
-			removedSpaceEntries: [
-				{
-					spaceUid: S.initial,
-					title: "Initial",
-					count: 1,
-				},
-			],
-			removedLines: [
-				{
-					ownerItemUid: U.producer,
-					lineUid: U.waterLine,
-					title: "water-line",
-				},
-			],
-			removedInteractionRules: [
-				{
-					ownerItemUid: U.oil,
-					ruleNumber: 1,
-				},
-			],
-			removedInteractionBranches: [
-				{
-					ownerItemUid: U.partner,
-					ruleNumber: 1,
-					branch: "dragged",
-				},
-			],
-			clearedIntervalOutputs: [
-				U.partner,
-			],
-		});
+		expect(new Set(result.impact)).toEqual(
+			new Set([
+				"Remove 1 entries · Space Initial",
+				"Remove Line “water-line” and its uses from Test Item",
+				"Remove interaction rule 1 from oil",
+				"Remove Dragged Outcomes from interaction rule 1 on partner",
+				"Remove Interval 1 from partner",
+			]),
+		);
 	});
 
 	it("refuses to clean an Item referenced by a Condition Rule", async () => {
@@ -383,6 +237,42 @@ describe("forceDeleteFx", () => {
 				itemUid: S.water,
 			}).pipe(Effect.flip),
 		);
-		expect(failure.message).toContain("force delete does not remove Condition Rules");
+		expect(failure.message).toContain('"conditions",0,"root"');
+	});
+
+	it("refuses to clean an Item that a Move outcome targets", async () => {
+		const config = GameConfigSchema.parse({
+			...studioTestConfig,
+			items: {
+				...studioTestConfig.items,
+				[U.mover]: createProducerItem({
+					uid: U.mover,
+					lines: [
+						createLine({
+							uid: U.moveLine,
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "move",
+										target: {
+											type: "item",
+											itemUid: S.water,
+										},
+									},
+								],
+							},
+						}),
+					],
+				}),
+			},
+		});
+		const failure = await Effect.runPromise(
+			forceDeleteFx({
+				config: prepareGameConfigFn(config),
+				itemUid: S.water,
+			}).pipe(Effect.flip),
+		);
+		expect(failure.message).toContain('"target","itemUid"');
 	});
 });

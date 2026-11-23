@@ -146,7 +146,6 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 					impact={controller.forceImpact}
 					item={item}
 					pending={controller.deleting}
-					project={controller.project}
 					onCancelFn={controller.cancelFn}
 					onConfirmFn={() => void controller.confirmFn()}
 				/>

@@ -31,7 +31,8 @@ export namespace useDeleteController {
 		readonly confirming: "safe" | "force" | null;
 		readonly deleting: boolean;
 		readonly error: unknown;
-		readonly forceImpact: forceDeleteFx.Impact | undefined;
+		/** What force delete also removes; absent while a protected reference forbids it. */
+		readonly forceImpact: readonly string[] | undefined;
 		readonly openFn: (force: boolean) => void;
 		readonly project: ProjectPayloadSchema.Type;
 	}
@@ -104,25 +105,24 @@ export const useDeleteController = ({
 	);
 	const forceImpact = useMemo(
 		() =>
-			blockers.some((blocker) => !blocker.forceDeletable)
-				? undefined
-				: RendererRuntime.runSync(
-						forceDeleteFx({
-							config: project.config,
-							itemUid: item.uid,
-						}).pipe(
-							Effect.map(({ impact }) => impact),
-							Effect.catchTag("StudioProjectRepositoryError", () =>
-								Effect.succeed(undefined),
-							),
-						),
+			RendererRuntime.runSync(
+				forceDeleteFx({
+					config: project.config,
+					itemUid: item.uid,
+				}).pipe(
+					Effect.map(({ impact }) => impact),
+					Effect.catchTag("StudioProjectRepositoryError", () =>
+						Effect.succeed(undefined),
 					),
+				),
+			),
 		[
-			blockers,
 			item.uid,
 			project.config,
 		],
 	);
+	const admitsFn = (confirming: "safe" | "force") =>
+		confirming === "safe" ? blockers.length === 0 : forceImpact !== undefined;
 	const openFn = useCallback(
 		(force: boolean) => {
 			if (
@@ -132,8 +132,7 @@ export const useDeleteController = ({
 				state.result.waiting
 			)
 				return;
-			if (!force && blockers.length > 0) return;
-			if (force && forceImpact === undefined) return;
+			if (!admitsFn(force ? "force" : "safe")) return;
 			owner.state.set({
 				confirming: force ? "force" : "safe",
 				result: AsyncResult.initial(),
@@ -166,8 +165,7 @@ export const useDeleteController = ({
 			state.result.waiting
 		)
 			return;
-		if (state.confirming === "safe" && blockers.length > 0) return;
-		if (state.confirming === "force" && forceImpact === undefined) return;
+		if (!admitsFn(state.confirming)) return;
 		const pending = {
 			confirming: state.confirming,
 			result: AsyncResult.initial<void, unknown>(true),
