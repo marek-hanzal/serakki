@@ -25,6 +25,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Space destination](../../@engine/src/space-destination/fn/ensure.hpp) | Finds or initializes a Global or Inventory Space for navigation and placement. |
 | [Space navigation](../../@engine/src/space-navigation/fn/apply.hpp) | Applies a selected destination to the current Space. |
 | [Space reset](../../@engine/src/space-reset/fn/apply.hpp) | Resolves the live target and rebuilds its Board with the selected definition. |
+| [Remove](../../@engine/src/item-remove/fn/apply.hpp) | Retires the captured Self and its Inventory tree in the owning Outcome. |
 | [Replace](../../@engine/src/item-replace/fn/apply.hpp) and [Counter Transfer](../../@engine/src/counter-transfer/fn/apply.hpp) | Replaces Self and lets later effects in the same Outcome copy its captured Counter state to the successor. |
 | [Production](../../@engine/src/production/production.hpp) | Admits Job start and consumes the selected material Items. |
 | [Production input](../../@engine/src/production-input/fn/allocate.hpp) | Matches distinct Board Items to a Recipe's inputs for payment and readiness. |

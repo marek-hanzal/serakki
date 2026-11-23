@@ -1,0 +1,33 @@
+#pragma once
+
+#include "kernel/types.hpp"
+#include "outcome/outcome_types.hpp"
+
+namespace serakki::outcome::plan {
+struct Remove;
+}
+
+namespace serakki::record {
+class Records;
+}
+
+namespace serakki::runtime {
+class Runtime;
+}
+
+namespace serakki::item::remove {
+
+/*
+ * Retires the captured Self and its Inventory tree in the caller's
+ * transaction. A retired Self or one with a changed definition is skipped.
+ * A hold refuses the attempt before retirement. The caller settles the
+ * tree's removal and Self's disappearance with the other Outcome effects.
+ */
+[[nodiscard]] neon::OutcomeStatus apply(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::outcome::plan::Remove &effect,
+    neon::DefIdx expected_definition
+);
+
+}

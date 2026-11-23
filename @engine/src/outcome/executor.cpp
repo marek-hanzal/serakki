@@ -1,4 +1,3 @@
-// long-file: 252 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
 #include "outcome/executor.hpp"
 
 #include "counter-transfer/fn/apply.hpp"
@@ -10,6 +9,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
+#include "item-remove/fn/apply.hpp"
 #include "item-replace/fn/apply.hpp"
 #include "item-replace/schema/replacement.hpp"
 #include "kernel/counter.hpp"
@@ -74,9 +74,7 @@ using serakki::runtime::Runtime;
 using serakki::runtime::undo::Savepoint;
 
 using serakki::counter::record::CounterChangeRecord;
-using serakki::item::record::DisappearRecord;
 
-using BoardLocation = serakki::board::location::Location;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
 using serakki::random::RandomService;
@@ -170,7 +168,6 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
     const auto &spaces = world.spaces();
     const Slot origin_slot = spaces.find(plan.origin.space);
     if (origin_slot == kNoSlot) return {};
-    const Uid home_uid = cfg_.start().current_space.uid;
     std::optional<serakki::item::replace::Replacement> last_replacement;
 
     for (const auto &effect : plan.effects) {
@@ -211,14 +208,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     world.set_playlist(e.playlist.uid);
                     return {};
                 } else if constexpr (std::is_same_v<T, outcome_plan::Remove>) {
-                    const Slot s = world.items().find(e.owner_id);
-                    if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
-                    if (world.items().hold(s) != 0) return std::unexpected(held(e.owner_id));
-                    const BoardLocation loc = world.items().location(s);
-                    const Uid uid = world.item_uid(s);
-                    records.append_item_retirement(world.retire_item_tree(s, home_uid));
-                    records.append(DisappearRecord{e.owner_id, uid, loc, 0, true});
-                    return {};
+                    return serakki::item::remove::apply(world, records, e, plan.owner_def.idx);
                 } else if constexpr (std::is_same_v<T, outcome_plan::Replace>) {
                     auto replacement = serakki::item::replace::apply(world, records, e, plan.owner_def.idx);
                     if (!replacement) return std::unexpected(std::move(replacement.error()));
