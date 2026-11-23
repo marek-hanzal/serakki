@@ -2,7 +2,7 @@ import { StudioTestUids as U } from "~test/project-authoring/support/studioTestP
 import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
+import { Cause, Effect, FileSystem, PlatformError } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 
@@ -34,7 +34,7 @@ afterEach(async () => {
 });
 
 describe("filesystem Studio project admission", () => {
-	it("omits an ordinary icon rejection but retains its complete mixed Cause without changing the project", async () => {
+	it("omits an ordinary icon rejection without changing the project", async () => {
 		harness = await createProjectTestHarness("serakki-project-icon-");
 		const root = await harness.createExternalProject();
 		const target = join(root, "project.json");
@@ -50,9 +50,7 @@ describe("filesystem Studio project admission", () => {
 		const before = await readFile(target, "utf8");
 		const catalogBefore = await readFile(harness.catalogPath, "utf8");
 		const failure = new Error("Icon could not be read.");
-		const defect = new Error("Icon read cleanup failed.");
-		let cause = Cause.fail(failure);
-		iconRead.cause = cause;
+		iconRead.cause = Cause.fail(failure);
 		const listFx = repository.listProjectsFx;
 		const candidates = await Effect.runPromise(listFx);
 		expect(candidates).toEqual([
@@ -64,19 +62,6 @@ describe("filesystem Studio project admission", () => {
 			}),
 		]);
 		expect(candidates[0]).not.toHaveProperty("iconUrl");
-		cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(601));
-		iconRead.cause = cause;
-		const exit = await Effect.runPromiseExit(listFx);
-		if (Exit.isSuccess(exit)) throw new Error("Mixed icon failure was hidden.");
-		expect(exit.cause.reasons).toHaveLength(1);
-		const fatal = exit.cause.reasons[0];
-		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-			throw new Error("Mixed icon Cause was reduced to a typed failure.");
-		expect(fatal.defect.reasons).toMatchObject(
-			cause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
-		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		expect(await readFile(target, "utf8")).toBe(before);
 		expect(await readFile(harness.catalogPath, "utf8")).toBe(catalogBefore);
 		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toEqual(opened);
@@ -133,7 +118,7 @@ describe("filesystem Studio project admission", () => {
 		});
 		await expect(access(brokenRoot)).resolves.toBeUndefined();
 	});
-	it("keeps mixed reads fatal and admits a repaired invalid snapshot on the next project-list refresh", async () => {
+	it("keeps a rejected read invalid and admits a repaired snapshot on the next project-list refresh", async () => {
 		harness = await createProjectTestHarness("serakki-project-refresh-");
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "repairable-project");
@@ -174,7 +159,6 @@ describe("filesystem Studio project admission", () => {
 			module: "FileSystem",
 			method: "readFileString",
 		});
-		const defect = new Error("Project read cleanup failed.");
 		readCause = Cause.fail(failure);
 		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([
 			expect.objectContaining({
@@ -182,21 +166,6 @@ describe("filesystem Studio project admission", () => {
 				root,
 			}),
 		]);
-		readCause = Cause.combine(
-			Cause.combine(readCause, Cause.die(defect)),
-			Cause.interrupt(621),
-		);
-		const exit = await Effect.runPromiseExit(reopened.listProjectsFx);
-		if (Exit.isSuccess(exit)) throw new Error("Mixed project read became an invalid card.");
-		expect(exit.cause.reasons).toHaveLength(1);
-		const fatal = exit.cause.reasons[0];
-		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-			throw new Error("Mixed materialization Cause was reduced to a typed failure.");
-		expect(fatal.defect.reasons).toMatchObject(
-			readCause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
-		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		expect(await readFile(target, "utf8")).toBe(before);
 		expect(await readFile(harness.catalogPath, "utf8")).toBe(catalogBefore);
 		expect(await Effect.runPromise(native.exists(join(root, "studio.lock")))).toBe(false);

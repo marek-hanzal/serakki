@@ -1,5 +1,6 @@
-// long-file: 419 lines; one native repository composition: staging root, autosave and the publication permit and tokens wrap the shared memory core; operation families live in their create*OperationsFx owners.
-import { Cause, Context, Effect, Exit, FileSystem, Path, Semaphore } from "effect";
+// long-file: 416 lines; one native repository composition: staging root, autosave and the publication permit and tokens wrap the shared memory core; operation families live in their create*OperationsFx owners.
+import { Context, Effect, Exit, FileSystem, Path, Semaphore } from "effect";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 import { match, P } from "ts-pattern";
 
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
@@ -410,10 +411,6 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 		(stagingRoot, exit) => (Exit.isFailure(exit) ? removeStagingFx(stagingRoot) : Effect.void),
 	).pipe(
 		// Native startup may recover one typed failure; a cleanup sibling must survive that recovery.
-		Effect.catchCause((cause) =>
-			cause.reasons.length > 1 && Cause.hasFails(cause)
-				? Effect.die(cause)
-				: Effect.failCause(cause),
-		),
+		Effect.catchCause((cause) => recoverExactCauseFailureFx(cause, Effect.fail)),
 	);
 });

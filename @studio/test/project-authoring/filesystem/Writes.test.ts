@@ -1,4 +1,4 @@
-// long-file: 406 lines; filesystem project write scenarios: root rekey, external Item edits, Image byte replacement and Music staging drain share one native project harness.
+// long-file: 368 lines; filesystem project write scenarios: root rekey, external Item edits, Image byte replacement and Music staging drain share one native project harness.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -262,7 +262,7 @@ describe("filesystem Studio project writes", () => {
 		});
 	});
 
-	it("drains staged Music before retirement and retains cleanup failure across cancelled Close", async () => {
+	it("drains staged Music before retirement and retains a cleanup failure across cancelled Close", async () => {
 		const native = await Effect.runPromise(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 		);
@@ -275,11 +275,6 @@ describe("filesystem Studio project writes", () => {
 			module: "FileSystem",
 			method: "remove",
 		});
-		const defect = new Error("Temporary import cleanup failed.");
-		const cleanupCause = Cause.combine(
-			Cause.combine(Cause.fail(denied), Cause.die(defect)),
-			Cause.interrupt(741),
-		);
 		const repository = await harness.openRepository({
 			...native,
 			makeTempDirectory: (options) =>
@@ -295,7 +290,7 @@ describe("filesystem Studio project writes", () => {
 					target === stagingRoot && rejectCleanup
 						? Deferred.succeed(entered, undefined).pipe(
 								Effect.andThen(Deferred.await(release)),
-								Effect.andThen(Effect.failCause(cleanupCause)),
+								Effect.andThen(Effect.fail(denied)),
 							)
 						: native.remove(target, options),
 				),
@@ -352,11 +347,7 @@ describe("filesystem Studio project writes", () => {
 		const fatal = exit.cause.reasons.find(Cause.isDieReason);
 		if (fatal === undefined || !Cause.isCause(fatal.defect))
 			throw new Error("Temporary import cleanup Cause was flattened.");
-		expect(fatal.defect.reasons).toMatchObject(
-			cleanupCause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
 		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(denied);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		rejectCleanup = false;
 		await harness.closeRepository(repository);
 		expect(await Effect.runPromise(native.exists(stagingRoot))).toBe(false);

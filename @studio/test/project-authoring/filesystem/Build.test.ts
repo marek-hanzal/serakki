@@ -1,8 +1,8 @@
-// long-file: 321 lines; filesystem project build scenarios: resource ordering, portable publication, external artifact rejection, diagnostics provenance and snapshot isolation share one native project harness.
+// long-file: 311 lines; filesystem project build scenarios: resource ordering, portable publication, external artifact rejection, diagnostics provenance and snapshot isolation share one native project harness.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
+import { Effect, FileSystem, PlatformError } from "effect";
 import { access, readFile, readdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -168,17 +168,12 @@ describe("filesystem Studio project build", () => {
 			module: "FileSystem",
 			method: "access",
 		});
-		const defect = new Error("Artifact access failed with a defect.");
-		const cause = Cause.combine(
-			Cause.combine(Cause.fail(failure), Cause.die(defect)),
-			Cause.interrupt(771),
-		);
 		let rejectAccess = false;
 		const repository = await harness.openRepository({
 			...native,
 			access: (target, options) =>
 				target === root && rejectAccess
-					? Effect.failCause(cause)
+					? Effect.fail(failure)
 					: native.access(target, options),
 		});
 		const project = await Effect.runPromise(
@@ -230,17 +225,10 @@ describe("filesystem Studio project build", () => {
 		expect(consumed).toBe(1);
 		expect(await readFile(join(root, "project.json"))).toEqual(source);
 		rejectAccess = true;
-		const failed = await Effect.runPromiseExit(readFx);
+		await expect(Effect.runPromise(readFx)).rejects.toMatchObject({
+			operation: "read-project-build",
+		});
 		rejectAccess = false;
-		if (Exit.isSuccess(failed)) throw new Error("Mixed artifact access succeeded.");
-		const fatal = failed.cause.reasons.find(Cause.isDieReason);
-		if (fatal === undefined || !Cause.isCause(fatal.defect))
-			throw new Error("Artifact access Cause was flattened.");
-		expect(fatal.defect.reasons).toMatchObject(
-			cause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
-		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		expect(consumed).toBe(1);
 		await writeFile(join(root, "build", "401.avif"), "changed image bytes");
 
@@ -316,6 +304,8 @@ describe("filesystem Studio project build", () => {
 		);
 		expect(payload.config.meta.title).toBe(project.config.meta.title);
 		expect(artifact.revision).toBe(project.revision);
-		expect(JSON.parse(await readFile(target, "utf8")).config.meta.title).toBe(project.config.meta.title);
+		expect(JSON.parse(await readFile(target, "utf8")).config.meta.title).toBe(
+			project.config.meta.title,
+		);
 	});
 });

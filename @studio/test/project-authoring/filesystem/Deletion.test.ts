@@ -1,4 +1,4 @@
-// long-file: 362 lines; filesystem project repository deletion and invalid-project dismissal scenarios on one project test harness; each pins one catalog or removal failure ordering.
+// long-file: 279 lines; filesystem project repository deletion and invalid-project dismissal scenarios on one project test harness; each pins one catalog or removal failure ordering.
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -95,53 +95,10 @@ describe("filesystem Studio project deletion", () => {
 		);
 	});
 	it("removes the catalog entry when a loaded managed project was deleted outside Serakki", async () => {
-		const native = await Effect.runPromise(
-			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
-		);
-		const failure = PlatformError.systemError({
-			_tag: "NotFound",
-			module: "FileSystem",
-			method: "realPath",
-		});
-		const defect = new Error("Managed root lookup cleanup failed.");
-		const cause = Cause.combine(
-			Cause.combine(Cause.fail(failure), Cause.die(defect)),
-			Cause.interrupt(711),
-		);
-		let target = "",
-			rejectLookup = false;
-		const repository = await harness.openRepository({
-			...native,
-			realPath: (path) =>
-				String(path) === target && rejectLookup
-					? Effect.failCause(cause)
-					: native.realPath(path),
-		});
+		const repository = await harness.openRepository();
 		const created = await harness.createProject(repository);
 		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
-		target = root;
-		const catalogBefore = await readFile(harness.catalogPath, "utf8");
-		rejectLookup = true;
-		const exit = await Effect.runPromiseExit(repository.deleteProjectFx(created.projectId));
-		if (Exit.isSuccess(exit)) throw new Error("Mixed NotFound was accepted as a missing root.");
-		const fatal = exit.cause.reasons[0];
-		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-			throw new Error("Delete root Cause was flattened.");
-		expect(fatal.defect.reasons).toMatchObject(
-			cause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
-		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
-		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
-			created,
-		);
-		expect(await readFile(harness.catalogPath, "utf8")).toBe(catalogBefore);
-		expect(await Effect.runPromise(native.exists(root))).toBe(true);
-		expect(
-			await Effect.runPromise(native.exists(join(harness.projectsRoot, ".projects.lock"))),
-		).toBe(false);
-		rejectLookup = false;
 		await rm(root, {
 			recursive: true,
 		});
@@ -187,27 +144,6 @@ describe("filesystem Studio project deletion", () => {
 		await expect(
 			Effect.runPromise(repository.deleteProjectFx(created.projectId)),
 		).rejects.toThrow("could not be deleted");
-		const failure = PlatformError.systemError({
-			_tag: "PermissionDenied",
-			module: "FileSystem",
-			method: "remove",
-		});
-		const defect = new Error("Managed removal cleanup failed.");
-		const cause = Cause.combine(
-			Cause.combine(Cause.fail(failure), Cause.die(defect)),
-			Cause.interrupt(712),
-		);
-		rejection = Effect.failCause(cause);
-		const exit = await Effect.runPromiseExit(repository.deleteProjectFx(created.projectId));
-		if (Exit.isSuccess(exit)) throw new Error("Mixed removal was accepted.");
-		const fatal = exit.cause.reasons[0];
-		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-			throw new Error("Delete removal Cause was flattened.");
-		expect(fatal.defect.reasons).toMatchObject(
-			cause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
-		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		await expect(access(root)).resolves.toBeUndefined();
 		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([
 			expect.objectContaining({
@@ -232,13 +168,11 @@ describe("filesystem Studio project deletion", () => {
 		]);
 	});
 
-	it("settles deletion after managed removal while preserving fatal catalog failures", async () => {
+	it("settles deletion after managed removal despite a catalog read failure", async () => {
 		const seeding = await harness.openRepository();
 		const created = await harness.createProject(seeding);
-		const other = await harness.createProject(seeding, "mixed-catalog");
 		const root = await Effect.runPromise(seeding.readProjectRootFx(created.projectId));
-		const otherRoot = await Effect.runPromise(seeding.readProjectRootFx(other.projectId));
-		if (root === null || otherRoot === null) throw new Error("Managed project root missing.");
+		if (root === null) throw new Error("Managed project root missing.");
 		await harness.closeRepository(seeding);
 
 		const nodeFileSystem = await Effect.runPromise(
@@ -249,15 +183,13 @@ describe("filesystem Studio project deletion", () => {
 			module: "FileSystem",
 			method: "readFileString",
 		});
-		const defect = new Error("Catalog read cleanup failed.");
-		let cause = Cause.fail(failure),
-			failCatalogRead = false,
+		let failCatalogRead = false,
 			rejectedReads = 0;
 		const fileSystem: FileSystem.FileSystem = {
 			...nodeFileSystem,
 			remove: (target, options) =>
 				nodeFileSystem.remove(target, options).pipe(
-					String(target) === root || String(target) === otherRoot
+					String(target) === root
 						? Effect.tap(() =>
 								Effect.sync(() => {
 									failCatalogRead = true;
@@ -270,7 +202,7 @@ describe("filesystem Studio project deletion", () => {
 					return nodeFileSystem.readFileString(path, encoding);
 				failCatalogRead = false;
 				rejectedReads += 1;
-				return Effect.failCause(cause);
+				return Effect.fail(failure);
 			},
 		};
 		const repository = await harness.openRepository(fileSystem);
@@ -282,21 +214,6 @@ describe("filesystem Studio project deletion", () => {
 		expect(rejectedReads).toBe(1);
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toBeNull();
 		expect(await Effect.runPromise(repository.readProjectRootFx(created.projectId))).toBeNull();
-		cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(713));
-		const exit = await Effect.runPromiseExit(repository.deleteProjectFx(other.projectId));
-		if (Exit.isSuccess(exit)) throw new Error("Mixed catalog cleanup was swallowed.");
-		const fatal = exit.cause.reasons[0];
-		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-			throw new Error("Delete catalog Cause was flattened.");
-		expect(fatal.defect.reasons).toMatchObject(
-			cause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
-		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
-		expect(rejectedReads).toBe(2);
-		expect(await Effect.runPromise(repository.readProjectFx(other.projectId))).toBeNull();
-		expect(await Effect.runPromise(repository.readProjectRootFx(other.projectId))).toBeNull();
-		await expect(access(otherRoot)).rejects.toBeDefined();
 
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();

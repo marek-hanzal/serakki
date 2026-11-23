@@ -1,4 +1,4 @@
-// long-file: 647 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
+// long-file: 642 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
 import { match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
@@ -6,7 +6,6 @@ import {
 	Effect,
 	Exit,
 	FileSystem,
-	Option,
 	Path,
 	PlatformError,
 	type Semaphore,
@@ -33,7 +32,6 @@ import { addGitignoreRulesFn } from "~studio/project-authoring/fn/addGitignoreRu
 import { createProjectPathsFx } from "~studio/project-authoring/fx/createProjectPathsFx";
 import type { ProjectCatalog } from "~studio/project-authoring/type/ProjectCatalog";
 import { readProjectFilesFx } from "~studio/project-authoring/fx/readProjectFilesFx";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 
@@ -581,21 +579,19 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 													recursive: true,
 												}),
 									),
-									Effect.catchCause((cause) => {
-										const failure = readExactCauseFailureFn(cause);
-										return Option.isSome(failure) &&
-											PlatformError.isPlatformError(failure.value) &&
-											failure.value.reason._tag === "NotFound"
-											? Effect.void
-											: Effect.failCause(cause);
-									}),
+									Effect.catchCause((cause) =>
+										recoverExactCauseFailureFx(cause, (failure) =>
+											PlatformError.isPlatformError(failure) &&
+											failure.reason._tag === "NotFound"
+												? Effect.void
+												: Effect.fail(failure),
+										),
+									),
 								);
 								// Once the root is gone, retire memory even if catalog cleanup fails or the caller leaves.
 								yield* catalog.removeFx(state.catalog.root).pipe(
 									Effect.catchCause((cause) =>
-										Option.isSome(readExactCauseFailureFn(cause))
-											? Effect.void
-											: Effect.failCause(cause),
+										recoverExactCauseFailureFx(cause, () => Effect.void),
 									),
 									Effect.ensuring(removeStateFx),
 								);

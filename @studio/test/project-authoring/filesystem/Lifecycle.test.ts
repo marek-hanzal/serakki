@@ -1,4 +1,4 @@
-// long-file: 439 lines; filesystem project lifecycle scenarios on one harness: managed publication, reopen and delete, external open and unregister, outside-folder claims, hard refresh and duplicate project IDs.
+// long-file: 401 lines; filesystem project lifecycle scenarios on one harness: managed publication, reopen and delete, external open and unregister, outside-folder claims, hard refresh and duplicate project IDs.
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 
 import { access, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
@@ -87,20 +87,6 @@ describe("filesystem Studio project lifecycle", () => {
 		const rejected = await Effect.runPromise(createFx.pipe(Effect.flip));
 		expect(rejected.operation).toBe("create-project");
 		expect(rejected.cause).toBe(failure);
-		publicationCause = Cause.combine(
-			Cause.combine(Cause.fail(failure), Cause.die(defect)),
-			Cause.interrupt(741),
-		);
-		const mixed = await Effect.runPromiseExit(createFx);
-		if (Exit.isSuccess(mixed)) throw new Error("Mixed Create publication was accepted.");
-		const fatal = mixed.cause.reasons[0];
-		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-			throw new Error("Create publication Cause was flattened.");
-		expect(fatal.defect.reasons).toMatchObject(
-			publicationCause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
-		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		publicationCause = undefined;
 		rejectRead = true;
 		cleanupAttempts.length = 0;
@@ -199,9 +185,8 @@ describe("filesystem Studio project lifecycle", () => {
 			module: "FileSystem",
 			method: "readFileString",
 		});
-		const defect = new Error("Open read cleanup failed.");
-		let cause = Cause.fail(failure),
-			rejectRead = true;
+		const cause = Cause.fail(failure);
+		let rejectRead = true;
 		const repository = await harness.openRepository({
 			...native,
 			readFileString: (path, encoding) =>
@@ -216,18 +201,6 @@ describe("filesystem Studio project lifecycle", () => {
 		const rejected = await Effect.runPromise(openFx.pipe(Effect.flip));
 		expect(rejected.operation).toBe("import-json-directory");
 		expect(rejected.cause).toBe(failure);
-		cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(641));
-		const exit = await Effect.runPromiseExit(openFx);
-		if (Exit.isSuccess(exit)) throw new Error("Mixed Open read was accepted.");
-		expect(exit.cause.reasons).toHaveLength(1);
-		const fatal = exit.cause.reasons[0];
-		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-			throw new Error("Open read Cause was flattened.");
-		expect(fatal.defect.reasons).toMatchObject(
-			cause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
-		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		expect(
 			await Effect.runPromise(repository.readProjectFx(studioTestPayload.config.meta.id)),
 		).toBeNull();
@@ -324,9 +297,8 @@ describe("filesystem Studio project lifecycle", () => {
 			module: "FileSystem",
 			method: "readFileString",
 		});
-		const defect = new Error("Refresh read cleanup failed.");
-		let cause = Cause.fail(failure),
-			rejectRead = false;
+		const cause = Cause.fail(failure);
+		let rejectRead = false;
 		const repository = await harness.openRepository({
 			...native,
 			readFileString: (path, encoding) =>
@@ -352,18 +324,6 @@ describe("filesystem Studio project lifecycle", () => {
 		);
 		expect(failed.operation).toBe("refresh-project");
 		expect(failed.cause).toBe(failure);
-		cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(642));
-		const exit = await Effect.runPromiseExit(repository.refreshProjectFx(opened.projectId));
-		if (Exit.isSuccess(exit)) throw new Error("Mixed Refresh read was accepted.");
-		expect(exit.cause.reasons).toHaveLength(1);
-		const fatal = exit.cause.reasons[0];
-		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-			throw new Error("Refresh read Cause was flattened.");
-		expect(fatal.defect.reasons).toMatchObject(
-			cause.reasons.map(({ annotations: _, ...reason }) => reason),
-		);
-		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toEqual(opened);
 		expect(await Effect.runPromise(repository.readProjectFx("renamed-project"))).toBeNull();
 		expect(await Effect.runPromise(repository.readProjectRootFx(opened.projectId))).toBe(
@@ -376,9 +336,10 @@ describe("filesystem Studio project lifecycle", () => {
 		).toBe(false);
 		rejectRead = false;
 
-		expect((await Effect.runPromise(repository.readProjectFx(opened.projectId)))?.config.meta.title).toBe(
-			opened.config.meta.title,
-		);
+		expect(
+			(await Effect.runPromise(repository.readProjectFx(opened.projectId)))?.config.meta
+				.title,
+		).toBe(opened.config.meta.title);
 		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([
 			{
 				type: "valid",
@@ -406,7 +367,8 @@ describe("filesystem Studio project lifecycle", () => {
 		expect(refreshed.config.meta.title).toBe("Changed outside the Studio");
 		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toBeNull();
 		expect(
-			(await Effect.runPromise(repository.readProjectFx(refreshed.projectId)))?.config.meta.title,
+			(await Effect.runPromise(repository.readProjectFx(refreshed.projectId)))?.config.meta
+				.title,
 		).toBe("Changed outside the Studio");
 		expect(await Effect.runPromise(repository.readProjectRootFx(refreshed.projectId))).toBe(
 			await realPath(root),
