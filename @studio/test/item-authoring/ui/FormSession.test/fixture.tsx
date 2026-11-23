@@ -1,4 +1,4 @@
-// long-file: 522 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
+// long-file: 523 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -17,6 +17,7 @@ import { afterAll, beforeAll, afterEach, beforeEach, vi } from "vitest";
 import { Form } from "~studio/item-authoring/ui/Form";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
+import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
 
 export const U = {
 	water: 101,
@@ -421,7 +422,7 @@ export const render = async (
 	children: ReactNode,
 	newItem = false,
 	enableCapability?: OptionalCapability,
-	productionUid?: number,
+	deepLink: Pick<FormSelection, "productionUid" | "outcomeIndex"> = {},
 ) => {
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -445,9 +446,9 @@ export const render = async (
 							: {}
 					}
 					selection={{
+						...deepLink,
 						interactionIndex,
 						conditionUid,
-						productionUid,
 					}}
 					sectionId={sectionId}
 					enableCapability={enableCapability}

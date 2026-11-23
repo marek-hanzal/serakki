@@ -5,18 +5,16 @@ import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { ProductionFields } from "~studio/production-authoring/ui/ProductionFields";
+import { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
 import { ProductionLineOption } from "~studio/production-authoring/ui/ProductionLineOption";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
-/** Each Production Line owns its recipe and immutable identity. */
+/** Each Production Line owns its recipe and immutable identity; only the selected Line keeps the form selection. */
 export const ProductionBindingsControl = () => {
-	const {
-		value: ownerItem,
-		updateFn,
-		selection: { productionUid },
-	} = useFormSession();
+	const { value: ownerItem, updateFn, selection } = useFormSession();
+	const { productionUid } = selection;
 	const creation = useStudioUidCreation();
 	const panels = useContext(StudioFormPanelsContext);
 	const productions = ownerItem.production?.lines ?? [];
@@ -123,26 +121,32 @@ export const ProductionBindingsControl = () => {
 			{(index) => {
 				const line = productions[index];
 				return (
-					<ProductionFields
-						path={[
-							"production",
-							"lines",
-							index,
-						]}
-						line={line}
-						onChangeFn={(change) =>
-							updateLinesFn((lines) =>
-								lines.map((entry) =>
-									entry.uid === line.uid
-										? {
-												...entry,
-												...change,
-											}
-										: entry,
-								),
-							)
-						}
-					/>
+					<LineAuthoringContext
+						value={{
+							selection: productionUid === line.uid ? selection : {},
+						}}
+					>
+						<ProductionFields
+							path={[
+								"production",
+								"lines",
+								index,
+							]}
+							line={line}
+							onChangeFn={(change) =>
+								updateLinesFn((lines) =>
+									lines.map((entry) =>
+										entry.uid === line.uid
+											? {
+													...entry,
+													...change,
+												}
+											: entry,
+									),
+								)
+							}
+						/>
+					</LineAuthoringContext>
 				);
 			}}
 		</StudioCollectionSelector>

@@ -151,7 +151,8 @@ export const IntervalCollectionControl = ({
 									...path,
 									index,
 								]}
-								optional
+								clearable
+								required
 								value={timer.type === undefined ? undefined : timer}
 								initialOpen={timerSelection.outcomeIndex !== undefined}
 								onChangeFn={(plan) =>

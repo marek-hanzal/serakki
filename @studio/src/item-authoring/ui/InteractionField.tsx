@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
@@ -27,35 +26,7 @@ const BranchAction = ({
 }) => {
 	const authoring = useLineAuthoring();
 	const value = interaction[branch];
-	const branchAuthoring = useMemo(
-		() => ({
-			...authoring,
-			interaction: {
-				rule: interaction,
-				branch,
-			},
-			selection: {
-				...authoring.selection,
-				outcomeIndex:
-					authoring.selection.interactionBranch === branch
-						? authoring.selection.outcomeIndex
-						: undefined,
-				outcomeSetIndex:
-					authoring.selection.interactionBranch === branch
-						? authoring.selection.outcomeSetIndex
-						: undefined,
-				outcomeRollIndex:
-					authoring.selection.interactionBranch === branch
-						? authoring.selection.outcomeRollIndex
-						: undefined,
-			},
-		}),
-		[
-			authoring,
-			interaction,
-			branch,
-		],
-	);
+	const selected = authoring.selection.interactionBranch === branch;
 	const { issues } = useFormValidation(path);
 	const dragged = branch === "dragged";
 	return (
@@ -76,7 +47,23 @@ const BranchAction = ({
 					)
 				}
 			/>
-			<LineAuthoringContext value={branchAuthoring}>
+			<LineAuthoringContext
+				value={{
+					...authoring,
+					interaction: {
+						rule: interaction,
+						branch,
+					},
+					selection: {
+						...authoring.selection,
+						outcomeIndex: selected ? authoring.selection.outcomeIndex : undefined,
+						outcomeSetIndex: selected ? authoring.selection.outcomeSetIndex : undefined,
+						outcomeRollIndex: selected
+							? authoring.selection.outcomeRollIndex
+							: undefined,
+					},
+				}}
+			>
 				{value === undefined ? null : (
 					<ConditionControl
 						label="Available"
@@ -94,9 +81,10 @@ const BranchAction = ({
 				)}
 				<OutcomeControl
 					path={path}
-					optional
+					clearable
+					required={false}
 					value={value}
-					initialOpen={authoring.selection.interactionBranch === branch}
+					initialOpen={selected}
 					onChangeFn={(plan) =>
 						onChangeFn(
 							plan === undefined

@@ -1,4 +1,4 @@
-// long-file: 291 lines; one Outcome plan control: the plan type choice, the sequence/roll/set bodies and the detail-panel trigger share Props, line selection and validation issues.
+// long-file: 305 lines; one Outcome plan control: the plan type choice, the sequence/roll/set bodies and the detail-panel trigger share Props, line selection and the plan's validation issues.
 import { useContext } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Dice5, Layers, Sparkles } from "lucide-react";
@@ -19,21 +19,32 @@ import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpen
 type PlanType = ProductionDraft.OutcomeTable["type"];
 
 type Props = {
+	/** The plan's path; an Interval or Interaction branch plan shares that object with its owner's own fields. */
 	readonly path: ReadonlyArray<PropertyKey>;
 	readonly initialOpen?: boolean;
 } & (
 	| {
-			readonly optional?: false;
+			readonly clearable?: false;
 			readonly value: ProductionDraft.OutcomeTable;
 			readonly onChangeFn: (value: ProductionDraft.OutcomeTable) => void;
 	  }
 	| {
-			/** The owner may have no plan; Clear removes it. */
-			readonly optional: true;
+			/** The draft may hold no plan; Clear removes it. */
+			readonly clearable: true;
+			/** Whether the owner's schema rejects a missing plan; Save then reports it on the plan choice. */
+			readonly required: boolean;
 			readonly value: ProductionDraft.OutcomeTable | undefined;
 			readonly onChangeFn: (value: ProductionDraft.OutcomeTable | undefined) => void;
 	  }
 );
+
+/** The plan's own fields; an owner's other fields (period, gate) report their issues themselves. */
+const PlanSegments = [
+	"type",
+	"outcome",
+	"roll",
+	"sets",
+];
 
 const planTypes = [
 	{
@@ -168,12 +179,15 @@ export const OutcomeControl = (props: Props) => {
 	const { path, value, initialOpen } = props;
 	const panels = useContext(StudioFormPanelsContext);
 	const { selection } = useLineAuthoring();
-	const { issues, focus } = useFormValidation(path);
+	const { issues, focus } = useFormValidation(path, PlanSegments);
+	const typeIssue = issues.find((issue) => issue.path[0] === "type");
+	const outcomesIssue = issues.find((issue) => issue.path[0] !== "type");
 	const planChoice = (
 		<StudioChoiceControl
 			label="Outcome plan"
 			description="Changing the plan type starts an empty plan."
-			required={props.optional !== true}
+			required={props.clearable !== true || props.required}
+			error={typeIssue?.message}
 			value={value?.type}
 			options={planTypes}
 			onChangeFn={(type) => {
@@ -268,7 +282,7 @@ export const OutcomeControl = (props: Props) => {
 										.exhaustive()}
 									onOpenFn={openFn}
 								/>
-								{props.optional ? (
+								{props.clearable ? (
 									<StudioClearButton
 										data-action="clear line outcomes"
 										onClick={() => {
@@ -277,8 +291,8 @@ export const OutcomeControl = (props: Props) => {
 									/>
 								) : null}
 							</div>
-							{issues[0] === undefined ? null : (
-								<span className="text-xs text-danger">{issues[0].message}</span>
+							{outcomesIssue === undefined ? null : (
+								<span className="text-xs text-danger">{outcomesIssue.message}</span>
 							)}
 						</div>
 					)}

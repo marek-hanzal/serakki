@@ -90,6 +90,15 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 		if (button === null) throw new Error(`Missing ${selector}.`);
 		await act(async () => button.click());
 	};
+	// Clear keeps the Interval but its plan stays required: Save reports the missing type on the plan choice.
+	await act(async () => {
+		await state.unsavedSession?.saveFn();
+	});
+	expect(state.saveItem).not.toHaveBeenCalled();
+	const planChoice = container.querySelector(
+		'[data-ui="IntervalFields"] [data-ui="StudioChoiceControl"]',
+	);
+	expect(planChoice?.querySelector(".text-danger")?.textContent).toBeTruthy();
 	await clickFn('[data-action="choose outcome plan"]');
 	await clickFn('[data-action="select outcome plan sequence"]');
 	expect(session?.value.interval?.[0]).toMatchObject({
@@ -151,4 +160,57 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 			},
 		],
 	});
+});
+
+it("keeps an Interval period issue on the period instead of the Outcome plan", async () => {
+	const Probe = () => {
+		const authoring = useFormSession();
+		return (
+			<IntervalCollectionControl
+				path={[
+					"interval",
+				]}
+				value={authoring.value.interval}
+				onChangeFn={(interval) =>
+					authoring.editFn({
+						interval,
+					})
+				}
+			/>
+		);
+	};
+	setFixtureItem(
+		ItemSchema.parse({
+			...item,
+			interval: [
+				{
+					uid: U.growth,
+					intervalMs: 3000,
+					type: "sequence",
+					outcome: [],
+				},
+			],
+		}),
+	);
+	const { container, renderSection } = await render(<Probe />);
+	await renderSection(<Probe />, "interval");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="edit every 3 s"]')!.click(),
+	);
+	const period = container.querySelector<HTMLInputElement>(
+		'[data-ui="IntervalFields"] [data-ui="StudioDurationControlInput"]',
+	);
+	if (period === null) throw new Error("Missing Interval period.");
+	await changeInput(period, "00:00");
+	await act(async () => {
+		await state.unsavedSession?.saveFn();
+	});
+	expect(state.saveItem).not.toHaveBeenCalled();
+	expect(period.dataset.uiInvalid).toBe("true");
+	const plan = container.querySelector('[data-ui="IntervalFields"] [data-ui="OutcomeControl"]');
+	expect(plan).not.toBeNull();
+	expect(plan?.querySelector(".text-danger")).toBeNull();
+	expect(
+		document.querySelector('[data-ui="StudioFormDetailPanel"][data-ui-title="Outcomes"]'),
+	).toBeNull();
 });

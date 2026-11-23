@@ -1,4 +1,4 @@
-// long-file: 283 lines; one Save settlement regression: a failed Save and a canonically deleted Item both keep the draft until Save or leave settles.
+// long-file: 285 lines; one Save settlement regression: a failed Save and a canonically deleted Item both keep the draft until Save or leave settles.
 // @vitest-environment jsdom
 import {
 	changeInput,
@@ -62,12 +62,9 @@ describe("item section form session", () => {
 			},
 		});
 		setFixtureItem(configured);
-		const { container, renderSection } = await render(
-			<Probe />,
-			false,
-			undefined,
-			U.production,
-		);
+		const { container, renderSection } = await render(<Probe />, false, undefined, {
+			productionUid: U.production,
+		});
 		await renderSection(<Probe />, "production");
 		const title = container.querySelector<HTMLInputElement>('input[name="production.title"]')!;
 		expect(title.value).toBe("Original");

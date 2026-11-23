@@ -1,4 +1,4 @@
-// long-file: 412 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
+// long-file: 413 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
 import type { z } from "zod";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";

@@ -1,4 +1,4 @@
-// long-file: 420 lines; one catalog-entry draft: local edits, the failed-Save record with its live validation, the exclusive save/delete commit and leave-guard registration share one draft session.
+// long-file: 421 lines; one catalog-entry draft: local edits, the failed-Save record with its live validation, the exclusive save/delete commit and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useMemo, useState } from "react";

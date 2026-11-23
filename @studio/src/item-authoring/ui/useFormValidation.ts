@@ -24,18 +24,25 @@ export namespace useFormValidation {
  * Reads one Item form control's validation at its schema path. Each parent passes its child the
  * exact path and nested controls extend it, so draft values need no distinct object identities.
  * Only the latest failed Save's first issue requests focus, and an edit retires it, so typing
- * never moves focus. `undefined` stands for a value the draft does not hold.
+ * never moves focus. `undefined` stands for a value the draft does not hold. `segments`, when
+ * given, keeps only issues and focus whose first relative segment it lists, so a control that
+ * owns part of a shared object never claims its siblings' fields.
  */
 export const useFormValidation = (
 	path: ReadonlyArray<PropertyKey> | undefined,
+	segments?: ReadonlyArray<PropertyKey>,
 ): useFormValidation.Output => {
 	const { validationIssues, submission } = useFormSession();
 	if (path === undefined)
 		return {
 			issues: [],
 		};
-	const issues = readStudioFormValidationIssuesFn(validationIssues, path);
-	const [first] = readStudioFormValidationIssuesFn(submission.issues.slice(0, 1), path);
+	const readFn = (source: ReadonlyArray<StudioFormValidationIssue>) =>
+		readStudioFormValidationIssuesFn(source, path).filter(
+			(issue) => segments === undefined || segments.includes(issue.path[0]),
+		);
+	const issues = readFn(validationIssues);
+	const [first] = readFn(submission.issues.slice(0, 1));
 	if (first === undefined)
 		return {
 			issues,
