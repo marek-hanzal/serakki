@@ -1,4 +1,4 @@
-// long-file: 373 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
+// long-file: 372 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-query/schema/operation.hpp"
@@ -76,9 +76,8 @@ static serakki::skb3::Writer command(Session &session, serakki::skb3::command::O
     wire::writer::begin(w, serakki::skb3::message::Kind::command);
     wire::writer::varint(w, static_cast<std::uint64_t>(op));
     write_payload(w);
-    session.execute_command(as_wire_string(w));
     serakki::skb3::Writer reply;
-    session.write_command_reply(reply);
+    session.command(as_wire_string(w), reply);
     return reply;
 }
 

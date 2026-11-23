@@ -1,4 +1,4 @@
-// long-file: 276 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
+// long-file: 275 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
 #include "skb3-message/schema/kind.hpp"
 #include <node_api.h>
@@ -202,8 +202,7 @@ napi_value NAPI_CDECL js_command(napi_env env, napi_callback_info info) noexcept
         const Args args(env, info);
         auto &h = unwrap_holder(env, args.recv);
         auto &s = h.require();
-        s.execute_command(read_bytes(env, args));
-        s.write_command_reply(h.writer);
+        s.command(read_bytes(env, args), h.writer);
         return copy_out(env, h.writer);
     });
 }

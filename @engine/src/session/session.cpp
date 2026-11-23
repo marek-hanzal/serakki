@@ -1,4 +1,4 @@
-// long-file: 278 lines; owns Session startup and the transaction boundary for commands.
+// long-file: 276 lines; owns Session startup and the transaction boundary for commands.
 #include "session/session.hpp"
 
 #include "interaction-view/schema/invalidation.hpp"
@@ -32,6 +32,7 @@
 #include "presentation/schema/state.hpp"
 #include "record/fn/select.hpp"
 #include "command-result/schema/advance.hpp"
+#include "command-result/schema/result.hpp"
 #include "skb3-command/fn/write.hpp"
 #include "skb3-command/schema/reply.hpp"
 #include "runtime/fn/restore.hpp"
@@ -45,6 +46,7 @@
 #include "item-reference/schema/board.hpp"
 
 #include <array>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -124,12 +126,9 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
     bad_msg("Invalid Engine input.");
 }
 
-void Session::execute_command(std::string_view bytes) {
+void Session::command(std::string_view bytes, Writer &writer) {
     records_.clear();
     published_.clear();
-    failure_.reset();
-    result_ = std::monostate{};
-    last_op_ = 0;
     const Identity base_cursor = runtime_.identity_cursor();
     cand_simple_mode_ = simple_mode_;
     interaction_pending_.retire.reset();
@@ -137,17 +136,19 @@ void Session::execute_command(std::string_view bytes) {
 
     auto r = wire::reader::open(bytes);
     wire::reader::header(r, serakki::skb3::message::Kind::command);
-    const std::uint64_t raw_op = wire::reader::varint(r);
+    const std::uint64_t operation_code = wire::reader::varint(r);
     if (r.failed) wire::reader::require_complete(r);
-    last_op_ = raw_op;
 
+    serakki::command::result::CommandResult result;
+    std::optional<Failure> failure;
     try {
-        if (raw_op == 0 || raw_op > static_cast<std::uint64_t>(serakki::skb3::command::Operation::ui_interaction_execute)) {
+        if (operation_code == 0 ||
+            operation_code > static_cast<std::uint64_t>(serakki::skb3::command::Operation::ui_interaction_execute)) {
             require_wire_complete(r);
-            if (raw_op > 255) bad_msg("Operation code must be an unsigned byte.");
+            if (operation_code > 255) bad_msg("Operation code must be an unsigned byte.");
             throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
         }
-        const auto op = static_cast<serakki::skb3::command::Operation>(raw_op);
+        const auto op = static_cast<serakki::skb3::command::Operation>(operation_code);
 
         RandomService candidate_rng = rng_;
         const Identity orig_current = runtime_.current_space();
@@ -158,8 +159,8 @@ void Session::execute_command(std::string_view bytes) {
         runtime_.clear_dirty();
         Savepoint sp(runtime_);
 
-        result_ = dispatch_command(op, r, candidate_rng);
-        const auto *adv = std::get_if<serakki::command::result::AdvanceResult>(&result_);
+        result = dispatch_command(op, r, candidate_rng);
+        const auto *adv = std::get_if<serakki::command::result::AdvanceResult>(&result);
 
         auto &gesture = interaction_.active;
         if (gesture && gesture->hold &&
@@ -167,8 +168,8 @@ void Session::execute_command(std::string_view bytes) {
             (void)serakki::item::hold::release(runtime_, {gesture->source.id, gesture->hold});
         }
 
-        const auto *act = std::get_if<serakki::item::activate::Result>(&result_);
-        const auto *acc = std::get_if<bool>(&result_);
+        const auto *act = std::get_if<serakki::item::activate::Result>(&result);
+        const auto *acc = std::get_if<bool>(&result);
         const bool ui_read_only =
             (op == serakki::skb3::command::Operation::ui_item_activate && act && *act != serakki::item::activate::Result::accepted) ||
             (op == serakki::skb3::command::Operation::ui_interaction_start && acc && !*acc);
@@ -216,18 +217,22 @@ void Session::execute_command(std::string_view bytes) {
     } catch (const WireInvalidMessage &) {
         bad_msg("Malformed SKB3 command.");
     } catch (const Failure &f) {
-        failure_ = f;
+        failure = f;
     } catch (const std::invalid_argument &) {
-        failure_.emplace(WireErrorCode::invalid_message, "Invalid numeric command value.");
+        failure.emplace(WireErrorCode::invalid_message, "Invalid numeric command value.");
     } catch (const std::overflow_error &) {
-        failure_.emplace(WireErrorCode::invalid_runtime, "Runtime identity cursor exhausted.");
+        failure.emplace(WireErrorCode::invalid_runtime, "Runtime identity cursor exhausted.");
     }
 
-    if (failure_) {
+    if (failure) {
         published_.clear();
         records_.clear();
     }
     if (interaction_pending_.retire) cleanup_interaction(*interaction_pending_.retire);
+    serakki::skb3::command::write(
+        writer,
+        {operation_code, seq_, runtime_, records_, published_, result, failure ? &*failure : nullptr}
+    );
 }
 
 void Session::cleanup_interaction(std::uint64_t id) {
@@ -266,13 +271,6 @@ void Session::cleanup_interaction(std::uint64_t id) {
         }
     }
     serakki::interaction::retire(interaction_, id);
-}
-
-void Session::write_command_reply(Writer &writer) const {
-    serakki::skb3::command::write(
-        writer,
-        {last_op_, seq_, runtime_, records_, published_, result_, failure_ ? &*failure_ : nullptr}
-    );
 }
 
 } // namespace neon

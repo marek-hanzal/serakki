@@ -154,8 +154,7 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
         auto &engine = *session.engine;
         switch (operation) {
         case 1:
-            engine.execute_command(input);
-            engine.write_command_reply(session.writer);
+            engine.command(input, session.writer);
             break;
         case 2:
             engine.handle_query(input, session.writer);

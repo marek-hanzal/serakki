@@ -6,7 +6,6 @@
 #include "condition/schema/scratch.hpp"
 #include "command-result/schema/result.hpp"
 #include "config/config.hpp"
-#include "error/failure.hpp"
 #include "random/service/random_service.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "outcome-plan/schema/scratch.hpp"
@@ -21,7 +20,6 @@
 
 #include <cstdint>
 #include <memory>
-#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -48,8 +46,11 @@ class Session {
   public:
     static std::unique_ptr<Session> create(std::string_view bytes);
 
-    void execute_command(std::string_view bytes);
-    void write_command_reply(serakki::skb3::Writer &w) const;
+    /*
+     * Settles one SKB3 command, then writes its reply once the transaction
+     * and any gesture cleanup have finished. The caller owns the writer.
+     */
+    void command(std::string_view bytes, serakki::skb3::Writer &writer);
     void handle_query(std::string_view bytes, serakki::skb3::Writer &w);
     void handle_control(std::string_view bytes, serakki::skb3::Writer &w);
     void inspect(serakki::skb3::Writer &writer) const;
@@ -102,9 +103,6 @@ class Session {
     serakki::record::Records records_;
     std::vector<std::uint32_t> published_;
     serakki::record::Scratch record_scratch_;
-    std::uint64_t last_op_ = 0;
-    serakki::command::result::CommandResult result_{};
-    std::optional<Failure> failure_;
     serakki::interaction::Pending interaction_pending_;
 };
 
