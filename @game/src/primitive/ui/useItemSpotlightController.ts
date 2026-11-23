@@ -1,4 +1,4 @@
-// long-file: 319 lines; one Spotlight session: query, fuzzy results, virtual cursor, selection and focus return share one lifecycle.
+// long-file: 298 lines; one Spotlight session: query, fuzzy results, virtual cursor, selection and open autofocus share one lifecycle.
 import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import { Effect } from "effect";
 import {
@@ -7,7 +7,6 @@ import {
 	type RefObject,
 	useCallback,
 	useEffect,
-	useEffectEvent,
 	useLayoutEffect,
 	useMemo,
 	useRef,
@@ -33,7 +32,6 @@ export namespace useItemSpotlightController {
 	}
 
 	export interface Props {
-		readonly canRestoreFocusFn?: () => boolean;
 		readonly onCloseFn: () => void;
 		readonly onQueryChangeFn?: (query: string) => void;
 		readonly onSelectItemFn: (itemUid: IdSchema.Type) => void;
@@ -68,9 +66,8 @@ export namespace useItemSpotlightController {
 	}
 }
 
-/** Owns query, selection, open autofocus, Escape close, and focus return for one item Spotlight. */
+/** Owns query, selection, open autofocus and Escape close for one item Spotlight. */
 export const useItemSpotlightController = ({
-	canRestoreFocusFn,
 	onCloseFn,
 	onQueryChangeFn,
 	onSelectItemFn,
@@ -263,38 +260,20 @@ export const useItemSpotlightController = ({
 		onCloseFn();
 	};
 
-	const canReturnFocusFn = useEffectEvent(() => canRestoreFocusFn?.() !== false);
 	useEffect(() => {
 		const picker = pickerRef.current;
 		const input = inputRef.current;
 		if (picker === null || input === null) return;
 		const document = picker.ownerDocument;
-		const previousFocus =
-			document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		const foreground = Effect.runSync(readTopOverlayFx(document));
 		if (
 			(foreground === undefined || foreground.contains(picker)) &&
-			!picker.contains(previousFocus) &&
+			!picker.contains(document.activeElement) &&
 			!input.matches(":disabled") &&
 			input.closest("[hidden], [inert]") === null
 		)
 			input.focus();
-		return () => {
-			const current = document.activeElement;
-			if (current !== document.body && !picker.contains(current)) return;
-			const remaining = Effect.runSync(readTopOverlayFx(document, picker));
-			if (remaining !== undefined && !remaining.contains(previousFocus)) return;
-			if (
-				// biome-ignore lint/plugin/review-long-condition: Focus return requires the same saved node to remain connected, usable and outside the closing picker.
-				canReturnFocusFn() &&
-				previousFocus?.isConnected === true &&
-				!picker.contains(previousFocus) &&
-				!previousFocus.matches(":disabled") &&
-				previousFocus.closest("[hidden], [inert]") === null
-			)
-				previousFocus.focus();
-		};
-		// One mount owns its opener; passive cleanup lets parent layout guards retire before focus returns.
+		// One mount owns its open autofocus.
 	}, []);
 
 	return {

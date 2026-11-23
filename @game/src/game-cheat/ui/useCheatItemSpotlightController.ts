@@ -1,10 +1,9 @@
-// long-file: 281 lines; one Spotlight controller whose phase, hotkey, focus restore and spawn command bind one surface.
+// long-file: 284 lines; one Spotlight controller whose catalog, phase, hotkey, preemption and spawn command bind one surface.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { Effect, Exit } from "effect";
 import { RegistryContext, useAtom } from "@effect/atom-react";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
@@ -15,7 +14,8 @@ import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { CheatItemSpawnCommandAtom } from "~/game-cheat/atom/CheatItemSpawnCommandAtom";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
-import { readCheatItemCatalogFx } from "~/game-cheat/fx/readCheatItemCatalogFx";
+import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
+import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMaterialNotFoundError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 
 const errorMessageFn = (error: unknown) =>
@@ -45,7 +45,6 @@ export namespace useCheatItemSpotlightController {
 	}
 
 	export interface Output {
-		readonly canRestoreFocusFn: () => boolean;
 		readonly closeFn: () => void;
 		readonly items: ReadonlyArray<Item>;
 		readonly open: boolean;
@@ -71,17 +70,31 @@ export const useCheatItemSpotlightController = ({
 		subscribeFn: subscribeDetailFn,
 		isCurrentFn: isDetailCurrentFn,
 	} = useItemDetailControl();
-	const items = useMemo(() => {
-		const exit = Effect.runSyncExit(readCheatItemCatalogFx(game.config));
-		if (Exit.isFailure(exit)) throw exit.cause;
-		return exit.value.map(({ itemUid, sourceResourceUid, title }) => ({
-			itemUid,
-			sourceUrl: game.getResourceUrlFn(sourceResourceUid),
-			title,
-		}));
-	}, [
-		game,
-	]);
+	// The immutable Board-spawnable catalog, ordered by title and then UID.
+	const items = useMemo(
+		() =>
+			Array.from(game.config.itemById.values(), (item) => {
+				const material = readArtworkMaterialFn({
+					materials: game.config.materials,
+					uid: item.artwork.materialUid,
+				});
+				if (material === undefined)
+					throw new ArtworkMaterialNotFoundError({
+						materialUid: item.artwork.materialUid,
+					});
+				return {
+					itemUid: item.uid,
+					sourceUrl: game.getResourceUrlFn(material.artworkUid),
+					title: item.title,
+				};
+			}).sort(
+				(first, second) =>
+					first.title.localeCompare(second.title) || first.itemUid - second.itemUid,
+			),
+		[
+			game,
+		],
+	);
 	// Metadata wrappers retain this session and its spawn Atom. Only an actual replacement retires
 	// its draft and callbacks; an accepted Worker spawn keeps its own settlement.
 	const owner = useMemo(
@@ -116,21 +129,6 @@ export const useCheatItemSpotlightController = ({
 		],
 	);
 	const phase = useSyncExternalStore(subscribeFn, readPhaseFn, readPhaseFn);
-	const canRestoreFocusFn = useCallback(
-		() =>
-			owner.active &&
-			!game.presentation.isRetiredFn() &&
-			isDetailCurrentFn() &&
-			!isMenuBlockedFn() &&
-			readDetailPhaseFn() === "closed",
-		[
-			owner,
-			isDetailCurrentFn,
-			isMenuBlockedFn,
-			game.presentation,
-			readDetailPhaseFn,
-		],
-	);
 	const canUseCheatsFn = useCallback(
 		() =>
 			owner.active &&
@@ -144,10 +142,16 @@ export const useCheatItemSpotlightController = ({
 		],
 	);
 	const canOpenFn = useCallback(
-		() => canRestoreFocusFn() && canUseCheatsFn(),
+		() =>
+			canUseCheatsFn() &&
+			isDetailCurrentFn() &&
+			!isMenuBlockedFn() &&
+			readDetailPhaseFn() === "closed",
 		[
-			canRestoreFocusFn,
 			canUseCheatsFn,
+			isDetailCurrentFn,
+			isMenuBlockedFn,
+			readDetailPhaseFn,
 		],
 	);
 	const closeFn = useCallback(() => {
@@ -269,7 +273,6 @@ export const useCheatItemSpotlightController = ({
 		.exhaustive();
 
 	return {
-		canRestoreFocusFn,
 		closeFn,
 		items,
 		open: phase === "open",

@@ -1,4 +1,4 @@
-// long-file: 338 lines; one CheatItemSpotlight render harness: hoisted worker and catalog mocks, engine fixtures, provider tree and DOM helpers share one mock state, registry set and root list.
+// long-file: 279 lines; one CheatItemSpotlight render harness: hoisted worker mock, engine fixtures, provider tree and DOM helpers share one mock state, registry set and root list.
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
@@ -27,33 +27,9 @@ import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const state = vi.hoisted(() => {
-	let complete: (() => void) | undefined;
-	let mode: "pending" | "success" = "success";
-	let failure: unknown;
-	return {
-		get failure() {
-			return failure;
-		},
-		set failure(next: unknown) {
-			failure = next;
-		},
-		get complete() {
-			return complete;
-		},
-		set complete(next: (() => void) | undefined) {
-			complete = next;
-		},
-		get mode() {
-			return mode;
-		},
-		set mode(next: "pending" | "success") {
-			mode = next;
-		},
-		interrupted: vi.fn(),
-		spawn: vi.fn(),
-	};
-});
+const state = vi.hoisted(() => ({
+	spawn: vi.fn(),
+}));
 
 export const spotlightState = state;
 
@@ -70,38 +46,10 @@ vi.mock("~/game-worker/fx/requestGameWorkerFx", async () => {
 				};
 			};
 		}) =>
-			Effect.suspend(() => {
+			Effect.sync(() => {
 				if (request.op !== "item.spawn") throw new Error("Unexpected Worker operation.");
 				state.spawn(request.payload.itemUid);
-				if (state.failure !== undefined) return Effect.fail(state.failure);
-				if (state.mode === "success") return Effect.void;
-				return Effect.callback<void>((resume) => {
-					state.complete = () => {
-						state.complete = undefined;
-						state.mode = "success";
-						resume(Effect.void);
-					};
-					return Effect.sync(state.interrupted);
-				});
 			}),
-	};
-});
-vi.mock("~/game-cheat/fx/readCheatItemCatalogFx", async () => {
-	const { Effect } = await import("effect");
-	return {
-		readCheatItemCatalogFx: () =>
-			Effect.succeed([
-				{
-					itemUid: 201,
-					sourceResourceUid: U.waterArtwork,
-					title: "Alpha",
-				},
-				{
-					itemUid: 202,
-					sourceResourceUid: U.waterArtwork,
-					title: "Beta",
-				},
-			]),
 	};
 });
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -168,10 +116,6 @@ export const beforeEachSpotlightTest = () => {
 	});
 	registries.push(registry);
 	registry.set(CheatAvailabilityAtom, true);
-	state.complete = undefined;
-	state.failure = undefined;
-	state.interrupted.mockReset();
-	state.mode = "success";
 	state.spawn.mockReset();
 };
 
@@ -192,14 +136,12 @@ export interface RenderSpotlightProps {
 	readonly alwaysAvailable?: boolean;
 	readonly game?: GameEngine;
 	readonly language?: GameLanguageSchema.Type;
-	readonly onBeforeOpenFn?: () => void;
 }
 
 export const renderSpotlight = async ({
 	alwaysAvailable,
 	game,
 	language = "en",
-	onBeforeOpenFn,
 }: RenderSpotlightProps = {}) => {
 	let mountedGame = game ?? (await createGame());
 	let mountedLanguage = language;
@@ -275,7 +217,6 @@ export const renderSpotlight = async ({
 											? createElement(CheatItemSpotlight, {
 													alwaysAvailable,
 													game: mountedGame,
-													onBeforeOpenFn,
 												})
 											: null,
 									),

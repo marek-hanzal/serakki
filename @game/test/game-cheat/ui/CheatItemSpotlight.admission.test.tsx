@@ -45,16 +45,12 @@ it.each([
 	"load",
 	"retirement",
 ] as const)(
-	"preempts open Spotlight synchronously under %s without admitting a retained selection or stealing focus",
+	"preempts open Spotlight synchronously under %s without admitting a retained selection",
 	async (higher) => {
 		const { game, container, readMenu, readDetail } = await renderSpotlight({
 			alwaysAvailable: higher === "retirement",
 		});
 		const itemId = 1;
-		const origin = document.createElement("button");
-		const higherFocus = document.createElement("button");
-		document.body.append(origin, higherFocus);
-		origin.focus();
 		await toggleSpotlight();
 		const selectFn = retained.selectFn;
 		if (selectFn === undefined) throw new Error("Missing selection callback.");
@@ -71,17 +67,15 @@ it.each([
 					),
 				).toBe(true);
 			}
-			higherFocus.focus();
 			selectFn(201);
 		});
 		expect(spotlightState.spawn).not.toHaveBeenCalled();
 		expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
-		expect(document.activeElement).toBe(higherFocus);
 		await toggleSpotlight();
 		expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
 		if (higher === "detail") {
 			await act(async () =>
-				higherFocus.dispatchEvent(
+				document.body.dispatchEvent(
 					new KeyboardEvent("keydown", {
 						key: "Escape",
 						bubbles: true,
@@ -118,10 +112,6 @@ it("preserves localized search and exact selection across language and metadata 
 		language: "cs",
 	});
 	vi.useFakeTimers();
-	const origin = document.createElement("button");
-	document.body.append(origin);
-	origin.focus();
-	const restoreFn = vi.spyOn(origin, "focus");
 	await toggleSpotlight();
 	await changeSearchQuery(readSearchInput(container), "Hruška");
 	await act(async () => vi.advanceTimersByTime(250));
@@ -148,7 +138,6 @@ it("preserves localized search and exact selection across language and metadata 
 	const successor = await createGame();
 	await render(true, successor);
 	expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
-	expect(restoreFn).not.toHaveBeenCalled();
 	await toggleSpotlight();
 	expect(readSearchInput(container).value).toBe("");
 	await act(async () => {
