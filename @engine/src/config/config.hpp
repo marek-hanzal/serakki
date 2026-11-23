@@ -5,6 +5,7 @@
 #include "contact/schema/index.hpp"
 #include "counter/schema/catalog.hpp"
 #include "group/schema/catalog.hpp"
+#include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -33,7 +34,7 @@ class Config {
     [[nodiscard]] const serakki::start::Definition &start() const noexcept { return start_; }
     [[nodiscard]] const serakki::counter::Catalog &counters() const noexcept { return counters_; }
     [[nodiscard]] const serakki::group::Catalog &groups() const noexcept { return groups_; }
-    [[nodiscard]] std::span<const serakki::item::Definition> items() const noexcept { return items_; }
+    [[nodiscard]] std::span<const serakki::item::Definition> items() const noexcept { return items_.entries; }
     [[nodiscard]] std::span<const serakki::space::Definition> spaces() const noexcept { return spaces_; }
     [[nodiscard]] const serakki::atmosphere::Catalog &atmospheres() const noexcept { return atmospheres_; }
     [[nodiscard]] const serakki::recipe::Catalog &recipes() const noexcept { return recipes_; }
@@ -43,14 +44,14 @@ class Config {
     [[nodiscard]] const serakki::outcome::Catalog &outcomes() const noexcept { return outcomes_; }
 
     [[nodiscard]] DefIdx find_item(serakki::uid::Uid uid) const noexcept {
-        const auto *p = item_by_uid_.find(uid);
-        return p ? *p : kNoDef;
+        const auto *index = items_.by_uid.find(uid);
+        return index ? *index : kNoDef;
     }
     [[nodiscard]] DefIdx find_space(serakki::uid::Uid uid) const noexcept {
         const auto *p = space_by_uid_.find(uid);
         return p ? *p : kNoDef;
     }
-    [[nodiscard]] const serakki::item::Definition &item(DefIdx i) const noexcept { return items_[i]; }
+    [[nodiscard]] const serakki::item::Definition &item(DefIdx i) const noexcept { return items_.entries[i]; }
     [[nodiscard]] const serakki::space::Definition &space(DefIdx i) const noexcept { return spaces_[i]; }
 
     [[nodiscard]] std::uint32_t total_interval_slots() const noexcept {
@@ -65,12 +66,11 @@ class Config {
     serakki::counter::Catalog counters_;
     serakki::group::Catalog groups_;
 
-    std::vector<serakki::item::Definition> items_;
+    serakki::item::Catalog items_;
     std::vector<serakki::space::Definition> spaces_;
     serakki::atmosphere::Catalog atmospheres_;
     serakki::recipe::Catalog recipes_;
 
-    FlatMap<serakki::uid::Uid, DefIdx> item_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> space_by_uid_;
 
     serakki::condition::Catalog conditions_;

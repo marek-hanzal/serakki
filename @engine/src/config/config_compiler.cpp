@@ -14,6 +14,8 @@
 #include "interval/fn/compile.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/fn/compile.hpp"
+#include "item/fn/declare.hpp"
+#include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -100,24 +102,7 @@ Config Config::compile(Value cfg) {
         out.playlists_ = serakki::playlist::compile(*music, b);
     }
 
-    const auto items_obj = cfg.at("items");
-    if (!items_obj.is_object()) bad_cfg("items must be object.");
-    out.items_.reserve(items_obj.size());
-    out.item_by_uid_.reserve(items_obj.size());
-    std::vector<Value> item_vals;
-    item_vals.reserve(items_obj.size());
-    for (const auto entry : items_obj) {
-        const Uid key_uid = b.read_uid_key(entry.key());
-        const Uid body_uid = b.read_uid(entry.at("uid"));
-        if (key_uid != body_uid) bad_cfg("Item record key must equal item.uid.");
-        b.own_uid(body_uid);
-        serakki::item::Definition definition;
-        definition.uid = body_uid;
-        definition.idx = static_cast<DefIdx>(out.items_.size());
-        out.item_by_uid_.insert_or_assign(definition.uid, definition.idx);
-        out.items_.push_back(std::move(definition));
-        item_vals.push_back(entry);
-    }
+    const auto item_values = serakki::item::declare(cfg.at("items"), out.items_, b);
 
     const auto spaces = cfg.at("spaces");
     if (!spaces.is_array()) bad_cfg("spaces must be array.");
@@ -141,23 +126,25 @@ Config Config::compile(Value cfg) {
         serakki::space::compile(space_values[space_index], out.spaces_[space_index], b);
     }
 
-    for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
-        if (const auto conditions = item_vals[item_index].find("conditions"))
+    for (DefIdx item_index = 0; item_index < out.items_.entries.size(); ++item_index) {
+        if (const auto conditions = item_values[item_index].find("conditions"))
             serakki::condition::compile(*conditions, item_index, out.conditions_, b);
     }
 
     /* Rule groups share the project UID pool with the remaining definitions. */
     b.owned_uids.insert(b.rule_group_uids.begin(), b.rule_group_uids.end());
 
-    for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
-        serakki::item::compile(item_vals[item_index], out.items_[item_index], out.recipes_, out.outcomes_, b);
+    for (DefIdx item_index = 0; item_index < out.items_.entries.size(); ++item_index) {
+        serakki::item::compile(
+            item_values[item_index], out.items_.entries[item_index], out.recipes_, out.outcomes_, b
+        );
     }
 
     /* Interval Order targets need the complete Recipe catalog. */
-    for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
-        const auto intervals = item_vals[item_index].find("interval");
+    for (DefIdx item_index = 0; item_index < out.items_.entries.size(); ++item_index) {
+        const auto intervals = item_values[item_index].find("interval");
         if (!intervals) continue;
-        out.items_[item_index].intervals = serakki::interval::compile(*intervals, item_index, out.outcomes_, b);
+        out.items_.entries[item_index].intervals = serakki::interval::compile(*intervals, item_index, out.outcomes_, b);
         out.total_interval_slots_ = std::max(out.total_interval_slots_, intervals->size());
     }
 

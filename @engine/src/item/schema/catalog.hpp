@@ -1,0 +1,24 @@
+#pragma once
+
+#include "item/schema/definition.hpp"
+#include "kernel/flat_map.hpp"
+#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <vector>
+
+namespace serakki::item {
+
+/*
+ * Project Item definitions and their dense indices. Construct registers
+ * every UID before Space layouts and Conditions can bind references.
+ */
+struct Catalog {
+    /* Definitions in declaration order. Later phases fill the same slots. */
+    std::vector<Definition> entries;
+
+    /* Authored Item UID to its index in entries. */
+    neon::FlatMap<uid::Uid, neon::DefIdx> by_uid;
+};
+
+}
