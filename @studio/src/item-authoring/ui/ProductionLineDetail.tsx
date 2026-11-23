@@ -1,16 +1,18 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/primitive/ui/Markdown";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
+import { StudioResourceThumbnail } from "~studio/authoring-form/ui/StudioResourceThumbnail";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
-
 import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
-
+import { FactList } from "~studio/studio-control/ui/FactList";
+import { Fact } from "~studio/studio-control/ui/Fact";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { ProductionEditLink } from "~studio/production-authoring/ui/ProductionEditLink";
 import { OutcomeDetail } from "~studio/item-authoring/ui/OutcomeDetail";
 import { ProductionLineInputs } from "~studio/item-authoring/ui/ProductionLineInputs";
 
-/** Composes authored Line identity, requirements and outcomes without runtime state. */
+/** Presents one saved Production Line: its settings, inputs and outcomes, without runtime state. */
 export const ProductionLineDetail = ({
 	item,
 	line,
@@ -18,33 +20,57 @@ export const ProductionLineDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly line: ProductionLineSchema.Type;
 }) => {
-	const selfItemUid = item.uid;
+	const conditionTitleFn = (uid: number | undefined) =>
+		uid === undefined
+			? "Always"
+			: (item.conditions.find((condition) => condition.uid === uid)?.title ??
+				"Missing Condition");
 	return (
-		<StudioRootCard
-			dataUi="StudioProductionLineDetail"
-			data-line-uid={line.uid}
-		>
-			<div className="flex flex-wrap items-start justify-between gap-4">
-				<div className="min-w-0 flex-1">
-					<div className="flex flex-wrap items-center gap-2">
-						<h3 className="text-lg font-semibold leading-tight text-foreground">
-							<ProductionEditLink
-								dataUi="StudioProductionLineDetailEditLink"
-								itemUid={item.uid}
-								productionUid={line.uid}
-							>
-								{line.title}
-								<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />
-							</ProductionEditLink>
-						</h3>
-					</div>
-					{line.description === undefined ? null : (
-						<p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-							{line.description}
-						</p>
+		<StudioRootCard dataUi="StudioProductionLineDetail">
+			<div className="min-w-0">
+				<h3 className="flex min-w-0 items-center gap-2 text-lg font-semibold leading-tight text-foreground">
+					{line.artwork === undefined ? null : (
+						<StudioResourceThumbnail
+							resourceUid={line.artwork}
+							size="sm"
+						/>
 					)}
-				</div>
+					<ProductionEditLink
+						itemUid={item.uid}
+						productionUid={line.uid}
+					>
+						{line.title}
+						<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />
+					</ProductionEditLink>
+				</h3>
+				{line.description === undefined ? null : (
+					<p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+						{line.description}
+					</p>
+				)}
 			</div>
+			<FactList>
+				<Fact
+					label="Duration"
+					value={formatDurationFn(line.runtimeMs)}
+				/>
+				<Fact
+					label="Interface"
+					value={line.ui === "simple" ? "Simple" : "Detailed"}
+				/>
+				<Fact
+					label="Available"
+					value={conditionTitleFn(line.available)}
+				/>
+				<Fact
+					label="Run while"
+					value={conditionTitleFn(line.runWhile)}
+				/>
+				<Fact
+					label="Visible"
+					value={conditionTitleFn(line.visible)}
+				/>
+			</FactList>
 			<div className="grid min-w-0 grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] gap-x-4">
 				<section className="flex min-w-0 flex-col">
 					<h4 className="flex items-center gap-1 border-b border-line pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
@@ -63,14 +89,11 @@ export const ProductionLineDetail = ({
 						<ProductionLineInputs input={line.input} />
 					</div>
 				</section>
-				<div
-					className="grid place-items-center text-muted"
-					data-ui="StudioProductionLineFlowChevron"
-				>
+				<div className="grid place-items-center text-muted">
 					<ChevronRight className="size-5" />
 				</div>
 				<OutcomeDetail
-					selfItemUid={selfItemUid}
+					selfItemUid={item.uid}
 					item={item}
 					emptyLabel="No outcome"
 					description={

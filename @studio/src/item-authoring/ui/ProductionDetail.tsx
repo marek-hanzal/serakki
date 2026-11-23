@@ -3,7 +3,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
-import { ProductionBindingDetail } from "~studio/item-authoring/ui/ProductionBindingDetail";
+import { ProductionLineDetail } from "~studio/item-authoring/ui/ProductionLineDetail";
 import { readCapabilityRelatedTermsFn } from "~studio/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { ProductionLineOption } from "~studio/production-authoring/ui/ProductionLineOption";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
@@ -87,9 +87,9 @@ export const ProductionDetail = ({
 				}}
 			>
 				{(index) => (
-					<ProductionBindingDetail
+					<ProductionLineDetail
 						item={item}
-						production={production.lines[index]}
+						line={production.lines[index]}
 					/>
 				)}
 			</StudioCollectionSelector>

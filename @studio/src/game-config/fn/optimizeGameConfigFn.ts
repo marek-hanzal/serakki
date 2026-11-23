@@ -1,7 +1,7 @@
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { optimizeItemFn } from "~studio/item-authoring/fn/optimizeItemFn";
+import { optimizeItemFn } from "~studio/game-config/fn/optimizeItemFn";
 
-/** Build output shares Studio's safe simplifications without rewriting its source definitions. */
+/** Build output applies safe Item simplifications without rewriting the source definitions. */
 export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigSchema.Type => {
 	const entries = Object.entries(config.items).map(
 		([uid, item]) =>

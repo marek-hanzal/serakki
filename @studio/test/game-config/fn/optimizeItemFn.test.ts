@@ -14,7 +14,7 @@ import { InteractionBranchSchema } from "~/item-apply-receive/schema/Interaction
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { optimizeItemFn } from "~studio/item-authoring/fn/optimizeItemFn";
+import { optimizeItemFn } from "~studio/game-config/fn/optimizeItemFn";
 
 const move = {
 	type: "move",

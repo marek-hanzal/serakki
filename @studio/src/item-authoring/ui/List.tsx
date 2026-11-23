@@ -1,4 +1,3 @@
-import { OptimizeItems } from "~studio/item-authoring/ui/OptimizeItems";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
@@ -112,7 +111,6 @@ export const List = ({
 			}
 			secondaryNavigation={
 				<StudioSectionBar
-					actions={<OptimizeItems project={project} />}
 					help={
 						<StudioPageHelp
 							title="Items"

@@ -1,5 +1,4 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { useItemNotFoundDiagnostic } from "~studio/item-authoring/ui/useItemNotFoundDiagnostic";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
@@ -9,11 +8,6 @@ import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage"
 /** Presents one missing canonical item route without duplicating navigation chrome. */
 export const NotFound = ({ uid }: { readonly uid: number }) => {
 	const project = useStudioProject();
-
-	useItemNotFoundDiagnostic({
-		project,
-		uid,
-	});
 	return (
 		<StudioSectionPage
 			header={

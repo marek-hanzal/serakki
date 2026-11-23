@@ -6,9 +6,8 @@ import { ArtworkDetail } from "~studio/item-authoring/ui/ArtworkDetail";
 import { TimerDetail } from "~studio/item-authoring/ui/TimerDetail";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { InteractionsCollectionDetail } from "~studio/item-authoring/ui/InteractionsCollectionDetail";
-import { getRouteApi, useRouter } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { useStudioCatalogNavigation } from "~studio/authoring-shell/ui/useStudioCatalogNavigation";
+import { getRouteApi } from "@tanstack/react-router";
+import { useInteractionIndexNavigation } from "~studio/item-authoring/ui/useInteractionIndexNavigation";
 import { DeleteSection } from "~studio/item-authoring/ui/DeleteSection";
 import { IdentityDetail } from "~studio/item-authoring/ui/IdentityDetail";
 import { GroupsDetail } from "~studio/item-authoring/ui/GroupsDetail";
@@ -17,27 +16,16 @@ import { ProductionDetail } from "~studio/item-authoring/ui/ProductionDetail";
 import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 
-const routeId = "/_app/studio/$projectId/items/$itemUid/detail/$sectionId";
-const route = getRouteApi(routeId);
+const route = getRouteApi("/_app/studio/$projectId/items/$itemUid/detail/$sectionId");
 
 export const DetailSectionRoute = createClientOnlyFn(() => {
 	const { projectId, itemUid, sectionId } = route.useParams();
 	const search = route.useSearch();
-	const router = useRouter();
-	const routeParams = useMemo(
-		() => ({
-			itemUid,
-			sectionId,
-		}),
-		[
-			itemUid,
-			sectionId,
-		],
-	);
-	const navigation = useStudioCatalogNavigation({
-		routeId,
+	const selectInteractionFn = useInteractionIndexNavigation({
+		mode: "detail",
 		projectId,
-		routeParams,
+		itemUid,
+		sectionId,
 	});
 	const item = useStudioProject().config.itemById.get(itemUid);
 	const section = readSectionIdFn(sectionId);
@@ -93,18 +81,7 @@ export const DetailSectionRoute = createClientOnlyFn(() => {
 				item={item}
 				direction={direction}
 				selectedIndex={search.interaction}
-				onSelectedIndexChangeFn={(interaction) =>
-					navigation.replaceFn(() =>
-						router.buildLocation({
-							from: "/studio/$projectId/items/$itemUid/detail/$sectionId",
-							to: ".",
-							search: (current) => ({
-								...current,
-								interaction,
-							}),
-						}),
-					)
-				}
+				onSelectedIndexChangeFn={selectInteractionFn}
 			/>
 		))
 		.with("delete", () => {
