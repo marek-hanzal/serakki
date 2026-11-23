@@ -1,6 +1,7 @@
 import { CliError, Command, Flag } from "effect/cli";
 import { Console, Effect, FileSystem, Path } from "effect";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 const readPackBytesFn = (project: ProjectPayloadSchema.Type) =>
@@ -14,7 +15,8 @@ const nameFailureFn = (subject: string) => (cause: unknown) =>
 
 /**
  * Studio's native repository owns Optimize, revision and persistence; a private catalog opens the
- * portable directory without registering it with any Studio.
+ * portable directory without registering it with any Studio. One image worker batch serves every
+ * resource instead of each Optimize starting its own.
  */
 const optimizeProjectFx = Effect.fn("optimizeProjectFx")(function* (root: string) {
 	const fileSystem = yield* FileSystem.FileSystem;
@@ -52,7 +54,7 @@ const optimizeProjectFx = Effect.fn("optimizeProjectFx")(function* (root: string
 	yield* Console.log(
 		`Optimized ${root}: checked ${visuals.length}; replaced ${replaced}; packs ${readPackBytesFn(opened)} → ${readPackBytesFn(project)} bytes.`,
 	);
-}, Effect.scoped);
+}, withNodeImageProcessingFx, Effect.scoped);
 
 export const ProjectOptimizeCommand = Command.make(
 	"optimize",
