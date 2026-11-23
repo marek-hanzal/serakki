@@ -2,9 +2,6 @@
 
 #include "board-view/schema/notice.hpp"
 #include "detail-subject/schema/subject.hpp"
-#include "interaction-view/schema/invalidation.hpp"
-#include "interaction-view/schema/target.hpp"
-#include "interaction-view/schema/view.hpp"
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
@@ -17,7 +14,6 @@
 #include <span>
 #include <variant>
 #include <vector>
-#include <utility>
 
 namespace serakki {
 namespace board {
@@ -105,7 +101,6 @@ class Presentation {
     struct Delta {
         std::uint64_t steps = 0;
         std::optional<serakki::detail::subject::Subject> subject;
-        std::optional<serakki::interaction::view::Invalidation> invalidation;
         std::optional<LiveNavigation> navigation;
         std::optional<serakki::board::view::Notice> notice;
         bool board_retired = false;
@@ -123,19 +118,10 @@ class Presentation {
     [[nodiscard]] std::optional<LiveNavigation> navigation() const noexcept {
         return navigation_baseline_ ? std::nullopt : navigation_;
     }
-    [[nodiscard]] const std::optional<serakki::interaction::view::View> &interaction() const noexcept {
-        return interaction_;
-    }
     [[nodiscard]] bool has_board_facts() const noexcept { return observation_.has_value() && !facts_.empty(); }
     [[nodiscard]] bool pending() const noexcept {
         return reset_ || navigation_.has_value() || !facts_.empty();
     }
-    [[nodiscard]] bool is_retired(std::uint64_t id) const noexcept {
-        return retired_.has_value() && id <= *retired_;
-    }
-
-    [[nodiscard]] serakki::interaction::view::Invalidation check_invalidation(const serakki::runtime::Runtime &world) const noexcept;
-
     [[nodiscard]] Delta prepare_delta(
         const serakki::runtime::Runtime &world,
         serakki::identity::Identity before_cur,
@@ -157,9 +143,6 @@ class Presentation {
         serakki::identity::Identity target,
         std::uint64_t cur_seq
     );
-    void set_target(std::uint64_t id, std::uint64_t rev, std::optional<serakki::interaction::view::Target> tgt);
-    void started_interaction(serakki::interaction::view::View inter) noexcept { interaction_ = std::move(inter); }
-    void retire_interaction(std::uint64_t id) noexcept;
     void consume(
         std::uint64_t through_seq,
         std::uint64_t rev,
@@ -188,8 +171,6 @@ class Presentation {
     std::uint64_t observed_after_ = 0;
     std::optional<std::uint64_t> watch_;
     serakki::detail::subject::Subject subject_{};
-    std::optional<serakki::interaction::view::View> interaction_;
-    std::optional<std::uint64_t> retired_;
     std::uint64_t epoch_ = 0;
     std::uint64_t steps_ = 0;
     std::uint64_t reset_revision_ = 0;

@@ -12,7 +12,6 @@
 #include "skb3-interaction-view/fn/write.hpp"
 #include "skb3-publication/schema/reply.hpp"
 #include "board-view/schema/view.hpp"
-#include "interaction-view/schema/view.hpp"
 #include "skb3-writer/fn/write.hpp"
 
 #include <cstdint>
@@ -50,8 +49,8 @@ void write(Writer &writer, const Reply &reply) {
         detail::write(writer, runtime, *watch_id, presentation.watched_subject(), reply.conditions, reply.inputs);
     }
 
-    if (const auto &interaction = presentation.interaction()) {
-        interaction::view::write(writer, runtime, *interaction, reply.simple_mode);
+    if (reply.interaction) {
+        interaction::view::write(writer, runtime, *reply.interaction, reply.simple_mode);
     } else {
         writer::boolean(writer, false);
     }

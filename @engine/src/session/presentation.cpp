@@ -1,9 +1,7 @@
-// long-file: 423 lines; owns Presentation lifetime and applies command Records to its pending view and audio facts.
+// long-file: 390 lines; owns the pending publication from command Records through host consumption.
 #include "session/presentation.hpp"
 #include "board-view/schema/notice.hpp"
 #include "detail-subject/schema/subject.hpp"
-#include "interaction-view/schema/invalidation.hpp"
-#include "interaction-view/schema/target.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "error/failure.hpp"
@@ -59,18 +57,6 @@ Uid cur_space_def_uid(const Runtime &w) noexcept {
 
 } // namespace
 
-serakki::interaction::view::Invalidation Presentation::check_invalidation(const Runtime &world) const noexcept {
-    if (!interaction_ || interaction_->invalidated != serakki::interaction::view::Invalidation::none)
-        return serakki::interaction::view::Invalidation::none;
-    const auto &v = *interaction_;
-    const Slot s = world.items().find(v.source.id);
-    if (s == kNoSlot || world.item_uid(s) != v.source.def_uid)
-        return serakki::interaction::view::Invalidation::unavailable;
-    if (world.items().location(s) != v.source.location) return serakki::interaction::view::Invalidation::moved;
-    return (v.hold && world.items().hold(s) != v.hold) ? serakki::interaction::view::Invalidation::unavailable
-                                                    : serakki::interaction::view::Invalidation::none;
-}
-
 Presentation::Delta Presentation::prepare_delta(
     const Runtime &world,
     Identity before_cur,
@@ -84,8 +70,6 @@ Presentation::Delta Presentation::prepare_delta(
 ) const {
     Delta delta{};
     delta.steps = steps;
-    const auto inv = check_invalidation(world);
-    if (inv != serakki::interaction::view::Invalidation::none) delta.invalidation = inv;
 
     if (watch_ && !subject_.removed && world.items().find(subject_.item_id) == kNoSlot) {
         const serakki::item::state::ItemState *removed = nullptr;
@@ -348,10 +332,6 @@ Presentation::Delta Presentation::prepare_delta(
 void Presentation::apply_delta(Delta delta) noexcept {
     steps_ += delta.steps;
     if (delta.subject) subject_ = std::move(*delta.subject);
-    if (delta.invalidation && interaction_) {
-        interaction_->invalidated = *delta.invalidation;
-        interaction_->hold = 0;
-    }
     if (delta.navigation || delta.notice) notice_ = delta.notice;
     if (delta.navigation) navigation_ = delta.navigation;
     if (delta.board_retired) ++epoch_;
@@ -382,19 +362,6 @@ void Presentation::set_selection(
     revision_ = rev;
     observation_ = obs;
     watch_ = watch;
-}
-
-void Presentation::set_target(std::uint64_t id, std::uint64_t rev, std::optional<serakki::interaction::view::Target> tgt) {
-    if (!interaction_ || interaction_->id != id ||
-        interaction_->invalidated != serakki::interaction::view::Invalidation::none || rev <= interaction_->target_rev)
-        return;
-    interaction_->target_rev = rev;
-    interaction_->target = std::move(tgt);
-}
-
-void Presentation::retire_interaction(std::uint64_t id) noexcept {
-    retired_ = retired_ ? std::max(*retired_, id) : id;
-    if (interaction_ && interaction_->id == id) interaction_.reset();
 }
 
 void Presentation::consume(

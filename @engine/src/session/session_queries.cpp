@@ -1,5 +1,8 @@
-// long-file: 275 lines; routes read-only queries, presentation controls and explicit inspection for one Session.
+// long-file: 281 lines; routes read-only queries, presentation controls and explicit inspection for one Session.
 #include "interaction-view/schema/target.hpp"
+#include "interaction-view/schema/view.hpp"
+#include "interaction/fn/target.hpp"
+#include "interaction/schema/state.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-query/schema/operation.hpp"
 #include "skb3-control/schema/operation.hpp"
@@ -102,9 +105,12 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         return;
     }
     case QueryOperation::publication_read: {
-        const auto prev = serakki::skb3::board::observation::read(r);
+        const auto previous = serakki::skb3::board::observation::read(r);
+        const auto &gesture = interaction_.active;
         serakki::skb3::publication::write(
-            w, {pres_, runtime_, condition_scratch_, input_scratch_, prev ? &*prev : nullptr, seq_, simple_mode_}
+            w,
+            {pres_, runtime_, condition_scratch_, input_scratch_, previous ? &*previous : nullptr,
+             gesture ? &*gesture : nullptr, seq_, simple_mode_}
         );
         return;
     }
@@ -218,12 +224,12 @@ void Session::handle_control(std::string_view bytes, Writer &w) try {
         return;
     }
     case ControlOperation::interaction_target: {
-        const std::uint64_t id = wire::reader::safe_int(r, false);
-        const std::uint64_t rev = wire::reader::safe_int(r, false);
-        std::optional<serakki::interaction::view::Target> tgt;
-        if (wire::reader::boolean(r)) tgt = serakki::skb3::drop::read_target(r);
+        const std::uint64_t interaction_id = wire::reader::safe_int(r, false);
+        const std::uint64_t revision = wire::reader::safe_int(r, false);
+        std::optional<serakki::interaction::view::Target> destination;
+        if (wire::reader::boolean(r)) destination = serakki::skb3::drop::read_target(r);
         wire::reader::require_complete(r);
-        pres_.set_target(id, rev, std::move(tgt));
+        serakki::interaction::target(interaction_.active, interaction_id, revision, std::move(destination));
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::control, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );

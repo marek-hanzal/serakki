@@ -1,7 +1,11 @@
-// long-file: 332 lines; owns Session startup and command settlement, including Record selection at the transaction boundary.
+// long-file: 338 lines; owns Session startup and command settlement, including Record selection at the transaction boundary.
 #include "session/session.hpp"
 
 #include "interaction-view/schema/invalidation.hpp"
+#include "interaction-view/schema/view.hpp"
+#include "interaction/fn/invalidation.hpp"
+#include "interaction/fn/retire.hpp"
+#include "interaction/schema/state.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-activation/schema/result.hpp"
@@ -49,6 +53,7 @@ using serakki::skb3::Reader;
 using serakki::skb3::Writer;
 
 using serakki::runtime::undo::Savepoint;
+using serakki::interaction::view::Invalidation;
 
 using serakki::counter::record::CounterChangeRecord;
 using serakki::item::record::DisappearRecord;
@@ -196,8 +201,8 @@ void Session::execute_command(std::string_view bytes) {
     last_op_ = 0;
     cmd_base_cursor_ = runtime_.identity_cursor();
     cand_simple_mode_ = simple_mode_;
-    retire_ui_.reset();
-    start_ui_.reset();
+    interaction_to_retire_.reset();
+    interaction_to_start_.reset();
 
     auto r = wire::reader::open(bytes);
     wire::reader::header(r, serakki::skb3::message::Kind::command);
@@ -225,12 +230,12 @@ void Session::execute_command(std::string_view bytes) {
         result_ = dispatch_command(op, r, candidate_rng);
         const auto *adv = std::get_if<serakki::command::result::AdvanceResult>(&result_);
 
-        if (pres_.check_invalidation(runtime_) != serakki::interaction::view::Invalidation::none) {
-            if (const auto &lease = pres_.interaction(); lease && lease->hold) {
-                if (const Slot s = runtime_.items().find(lease->source.id);
-                    s != kNoSlot && runtime_.items().hold(s) == lease->hold) {
-                    runtime_.release_hold(s);
-                }
+        auto &gesture = interaction_.active;
+        if (gesture && gesture->hold &&
+            serakki::interaction::invalidation(runtime_, *gesture) != Invalidation::none) {
+            if (const Slot source_slot = runtime_.items().find(gesture->source.id);
+                source_slot != kNoSlot && runtime_.items().hold(source_slot) == gesture->hold) {
+                runtime_.release_hold(source_slot);
             }
         }
 
@@ -250,6 +255,8 @@ void Session::execute_command(std::string_view bytes) {
         if (changed && seq_ == kMaxSafeInt)
             throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
 
+        /* The published reason uses the settled source and hold. */
+        const auto invalidation = gesture ? serakki::interaction::invalidation(runtime_, *gesture) : Invalidation::none;
         auto delta = pres_.prepare_delta(
             runtime_,
             orig_current,
@@ -267,9 +274,13 @@ void Session::execute_command(std::string_view bytes) {
         rng_ = candidate_rng;
         simple_mode_ = cand_simple_mode_;
         pres_.apply_delta(std::move(delta));
-        if (start_ui_) {
-            pres_.started_interaction(*start_ui_);
-            retire_ui_.reset();
+        if (invalidation != Invalidation::none) {
+            gesture->invalidated = invalidation;
+            gesture->hold = 0;
+        }
+        if (interaction_to_start_) {
+            gesture = *interaction_to_start_;
+            interaction_to_retire_.reset();
         }
     } catch (const WireInvalidMessage &) {
         bad_msg("Malformed SKB3 command.");
@@ -285,21 +296,21 @@ void Session::execute_command(std::string_view bytes) {
         published_.clear();
         records_.clear();
     }
-    if (retire_ui_) cleanup_interaction(*retire_ui_);
+    if (interaction_to_retire_) cleanup_interaction(*interaction_to_retire_);
 }
 
 void Session::cleanup_interaction(std::uint64_t id) {
-    const auto lease = pres_.interaction();
-    if (lease && lease->id == id && lease->hold) {
+    const auto &gesture = interaction_.active;
+    if (gesture && gesture->id == id && gesture->hold) {
         Savepoint sp(runtime_);
         const Identity prev = runtime_.current_space();
         const Uid prev_def = [&]() -> Uid {
             const Slot sp_slot = runtime_.spaces().find(prev);
             return sp_slot != kNoSlot ? cfg_->space(runtime_.spaces()[sp_slot].active_def).uid : 0;
         }();
-        const Slot s = runtime_.items().find(lease->source.id);
-        if (s != kNoSlot && runtime_.items().hold(s) == lease->hold) {
-            runtime_.release_hold(s);
+        const Slot source_slot = runtime_.items().find(gesture->source.id);
+        if (source_slot != kNoSlot && runtime_.items().hold(source_slot) == gesture->hold) {
+            runtime_.release_hold(source_slot);
             runtime_.settle_history(prev);
             if (seq_ == kMaxSafeInt)
                 throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
@@ -314,7 +325,7 @@ void Session::cleanup_interaction(std::uint64_t id) {
             sp.commit();
         }
     }
-    pres_.retire_interaction(id);
+    serakki::interaction::retire(interaction_, id);
 }
 
 void Session::write_command_reply(Writer &writer) const {

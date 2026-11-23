@@ -22,6 +22,10 @@ namespace serakki::production::input {
 struct Scratch;
 }
 
+namespace serakki::interaction::view {
+struct View;
+}
+
 namespace serakki::runtime {
 class Runtime;
 }
@@ -42,6 +46,9 @@ struct Reply {
     /* Session buffer for checking Recipe material readiness. */
     serakki::production::input::Scratch &inputs;
     const serakki::board::observation::Board *previous;
+
+    /* Committed gesture view borrowed from the Session for this read. */
+    const serakki::interaction::view::View *interaction;
     std::uint64_t sequence;
     bool simple_mode;
 };
