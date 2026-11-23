@@ -9,7 +9,7 @@
 #include "production/fn/gate.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "item/schema/definition.hpp"
@@ -18,36 +18,37 @@
 
 #include <optional>
 #include <vector>
+#include <memory>
 
 namespace serakki::production::control {
 
 bool enabled(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     neon::DefIdx recipe_index,
     std::optional<serakki::identity::Identity> job_id,
     serakki::condition::Scratch &scratch
 ) {
-    const auto &items = runtime.items();
-    const auto &config = runtime.config();
+    const auto &items = session.items;
+    const auto &config = *session.config;
     const auto &item = config.items.entries[items.definitions[owner_slot]];
     const auto ui = item.ui;
     if (ui == serakki::item::Ui::detail) return false;
     const auto &recipe = config.recipes.entries[recipe_index];
     if (recipe.owner_item != item.idx || (job_id && ui != serakki::item::Ui::production) ||
-        !gate(runtime, owner_slot, recipe.visible_idx, scratch).active) {
+        !gate(session, owner_slot, recipe.visible_idx, scratch).active) {
         return false;
     }
     const auto job_slot = items.job_slots[owner_slot];
     if (job_id &&
-        (job_slot == neon::kNoSlot || runtime.jobs().rows[job_slot].id != *job_id ||
-         runtime.jobs().rows[job_slot].recipe_idx != recipe_index)) {
+        (job_slot == neon::kNoSlot || session.jobs.rows[job_slot].id != *job_id ||
+         session.jobs.rows[job_slot].recipe_idx != recipe_index)) {
         return false;
     }
     if (items.holds[owner_slot] != 0) return false;
-    const bool paid = job_slot != neon::kNoSlot && runtime.jobs().rows[job_slot].recipe_idx == recipe_index;
-    return (paid || gate(runtime, owner_slot, recipe.available_idx, scratch).active) &&
-           gate(runtime, owner_slot, recipe.run_while_idx, scratch).active;
+    const bool paid = job_slot != neon::kNoSlot && session.jobs.rows[job_slot].recipe_idx == recipe_index;
+    return (paid || gate(session, owner_slot, recipe.available_idx, scratch).active) &&
+           gate(session, owner_slot, recipe.run_while_idx, scratch).active;
 }
 
 }

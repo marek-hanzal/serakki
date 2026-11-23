@@ -17,8 +17,8 @@ namespace serakki::config {
 
 /*
  * One Session's compiled project. Construct binds authored references to
- * indices in these catalogs. Runtime borrows the Config for its lifetime
- * so live rows can keep indices instead of resolving authored UIDs again.
+ * indices in these immutable catalogs. The Session owns them so its
+ * live rows can use compiled indices for the lifetime of the game.
  */
 struct Config {
     /* Starting clock and the ordered list of Global Spaces to initialize. */

@@ -6,8 +6,8 @@ namespace serakki::interaction::view {
 struct View;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::interaction {
@@ -18,7 +18,7 @@ namespace serakki::interaction {
  * A published invalidation stays terminal until the gesture is retired.
  */
 [[nodiscard]] view::Invalidation invalidation(
-    const serakki::runtime::Runtime &runtime, const view::View &gesture
+    const serakki::session::Session &session, const view::View &gesture
 ) noexcept;
 
 }

@@ -7,7 +7,7 @@
 namespace serakki::item::handle {
 
 /*
- * Reference to an Item for deferred work within its owning Runtime.
+ * Reference to an Item for deferred work within its owning Session.
  * Simulation collects the Items with due Intervals before running them.
  * An earlier Interval can retire an Item before its turn, so handle::live
  * checks the captured generation against the current occupant.
@@ -19,7 +19,7 @@ struct ItemHandle {
     serakki::slot::Slot slot = neon::kNoSlot;
 
     /*
-     * Generation captured when the Item occupied this slot. Runtime
+     * Generation captured when the Item occupied this slot. Session
      * increments it on reuse so deferred work can skip a new occupant.
      */
     Generation generation = 0;

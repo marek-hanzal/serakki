@@ -3,7 +3,7 @@
 #include "skb3-message/schema/kind.hpp"
 #include "drop/schema/result.hpp"
 #include "record/schema/records.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "skb3-command/schema/reply.hpp"
 #include "drop/fn/write.hpp"
 #include "skb3-event/fn/write.hpp"
@@ -62,7 +62,7 @@ namespace serakki::skb3::command {
 
 void write(Writer &writer, const Reply &reply) {
     serakki::skb3::reply::begin(
-        writer, message::Kind::command, reply.operation, reply.sequence, reply.runtime.identity_cursor()
+        writer, message::Kind::command, reply.operation, reply.sequence, reply.session.identity_cursor
     );
     writer::varint(writer, reply.published.size());
     for (std::uint32_t record_index : reply.published) {
@@ -82,7 +82,7 @@ void write(Writer &writer, const Reply &reply) {
                 } else if constexpr (std::is_same_v<T, serakki::command::result::AdvanceResult>) {
                     writer::varint(writer, e.simulated_ms);
                 } else if constexpr (std::is_same_v<T, serakki::item::spawn::Result>) {
-                    serakki::item::state::skb3::write(writer, reply.runtime, e.item_slot, true);
+                    serakki::item::state::skb3::write(writer, reply.session, e.item_slot, true);
                 } else if constexpr (std::is_same_v<T, serakki::item::remove::Result>) {
                     serakki::item::state::skb3::write(writer, reply.records.captures[e.capture]);
                 } else if constexpr (std::is_same_v<T, serakki::job::state::JobState>) {

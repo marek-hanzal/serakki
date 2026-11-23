@@ -6,7 +6,7 @@ namespace serakki::clock {
 
 /*
  * The world's shared time of day. Conditions and daily Atmosphere phases
- * read this value from the same Runtime or its pinned snapshot.
+ * read this value from the same Session or its pinned snapshot.
  */
 struct Clock {
     /* Whole game milliseconds since midnight, with zero at midnight. */

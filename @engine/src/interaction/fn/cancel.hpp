@@ -2,8 +2,8 @@
 
 #include <cstdint>
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::interaction {
@@ -16,6 +16,6 @@ struct State;
  * gesture in the caller's transaction. Session finalizes retirement
  * after that transaction settles.
  */
-void cancel(serakki::runtime::Runtime &runtime, const State &state, Pending &pending, std::uint64_t interaction_id);
+void cancel(serakki::session::Session &session, const State &state, Pending &pending, std::uint64_t interaction_id);
 
 }

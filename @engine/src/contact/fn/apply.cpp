@@ -1,5 +1,6 @@
+#include "item/fn/revise.hpp"
+#include "undo/fn/journal.hpp"
 #include "contact/fn/apply.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
@@ -25,9 +26,9 @@
 #include "record/schema/mark.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime-undo/schema/mark.hpp"
-#include "runtime-undo/service/savepoint.hpp"
-#include "runtime/service/runtime.hpp"
+#include "undo/schema/mark.hpp"
+#include "undo/service/savepoint.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
@@ -39,6 +40,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace serakki::contact {
 
@@ -52,13 +54,13 @@ using neon::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
 using serakki::record::Records;
-using serakki::runtime::Runtime;
-using serakki::runtime::undo::Mark;
-using serakki::runtime::undo::Savepoint;
+using serakki::session::Session;
+using serakki::undo::Mark;
+using serakki::undo::Savepoint;
 using serakki::slot::Slot;
 
 OutcomeStatus apply(
-    Runtime &runtime,
+    Session &session,
     Records &records,
     Mark population_mark,
     Slot source_slot,
@@ -68,14 +70,14 @@ OutcomeStatus apply(
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const Identity source_id = items.ids[source_slot];
     const Identity target_id = items.ids[target_slot];
     if (items.holds[source_slot] != 0) return std::unexpected(serakki::outcome::held(source_id));
     if (items.holds[target_slot] != 0) return std::unexpected(serakki::outcome::held(target_id));
 
-    const auto &config = runtime.config();
-    const Mark context_mark = runtime.undo_mark();
+    const auto &config = *session.config;
+    const Mark context_mark = serakki::undo::mark(session.journal);
     const Slot rule_owner = rule.on == Direction::apply ? source_slot : target_slot;
     const DefIdx owner_def = items.definitions[rule_owner];
     const Identity owner_id = items.ids[rule_owner];
@@ -100,7 +102,7 @@ OutcomeStatus apply(
         const BoardLocation origin = receiver ? target_location : source_location;
 
         serakki::condition::Context context{
-            runtime,
+            session,
             population_mark,
             context_mark,
             context_mark,
@@ -135,10 +137,10 @@ OutcomeStatus apply(
     if (auto status = prepare_branch(!receiver_first); !status) return status;
 
     const auto record_mark = serakki::record::mark(records);
-    Savepoint savepoint(runtime);
+    Savepoint savepoint(session);
     try {
         if (const Slot live_owner = serakki::item::find(items, owner_id); live_owner != kNoSlot) {
-            (void)runtime.revise_item(live_owner);
+            (void)serakki::item::revise(session, live_owner);
         }
         for (std::size_t branch_index = 0; branch_index < branch_count; ++branch_index) {
             const Branch &branch = branches[branch_index];
@@ -150,7 +152,7 @@ OutcomeStatus apply(
                     "Selected interaction is unavailable.",
                 });
             }
-            if (auto status = serakki::outcome::apply(runtime, records, branch.plan, random, scratch, inputs); !status) {
+            if (auto status = serakki::outcome::apply(session, records, branch.plan, random, scratch, inputs); !status) {
                 serakki::record::truncate(records, record_mark);
                 return status;
             }

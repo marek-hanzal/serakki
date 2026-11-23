@@ -24,7 +24,7 @@ Trace `space-reset` for a command record and a reference, or `counter-transfer` 
 8. [Outcome compilation](../../@engine/src/outcome/fn/compile.cpp) lowers the authored tag and resolves references at their admission boundary.
 9. [Outcome Plan schema](../../@engine/src/outcome-plan/schema/effect.hpp) — an effect value when selection captures data for application.
 10. [Outcome selection](../../@engine/src/outcome-plan/fn/select.cpp) — resolve the effect and its pinned inputs.
-11. [Outcome application](../../@engine/src/outcome/fn/apply.cpp) dispatches the step to its [Runtime writer](../domains/engine.md#ownership).
+11. [Outcome application](../../@engine/src/outcome/fn/apply.cpp) dispatches the step to its [domain writer](../domains/engine.md#ownership).
 12. If the operation produces an observable result, add its record and event as described in [recipe 3](#3-new-committed-event).
 13. Persisted state — only if the Outcome adds canonical World data: follow recipe 5.
 14. Prove the behavior at its owner in `@engine/test/` or `@game/test/outcome/`.
@@ -57,7 +57,7 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 Trace [`ResetRecord`](../../@engine/src/space-record/schema/reset_record.hpp) → [`Tag::space_reset`](../../@engine/src/skb3-event/schema/tag.hpp) → `space:reset`. See the [binary boundary map](../domains/engine-worker.md#changing-this-island).
 
 1. Define the struct in `@engine/src/<domain>-record/schema/` and add it to [`Record`](../../@engine/src/record/schema/record.hpp).
-2. Append the Record at the operation's writer, as in [Space reset](../../@engine/src/runtime-space/fn/reset.cpp).
+2. Append the Record at the operation's writer, as in [Space reset](../../@engine/src/space-reset/fn/replace.cpp).
 3. Select records for publication through [`record::select`](../../@engine/src/record/fn/select.hpp) during [command settlement](../../@engine/src/session/fn/command.cpp).
 4. Document the event in the [wire specification](../skb3.md#event-committed-command-facts), assign its [tag](../../@engine/src/skb3-event/schema/tag.hpp), and encode it in the [event writer](../../@engine/src/skb3-event/fn/write.cpp).
 5. `@game/src/engine-worker/constant/Skb3.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.
@@ -134,7 +134,7 @@ Owners and invariants: [authoring-mcp.md](../domains/authoring-mcp.md).
 
 ## 9. New per-step behavior
 
-1. Use the Runtime's [phase writers](../../@engine/src/runtime-step/fn/step.cpp).
+1. Use the simulation's [phase writers](../../@engine/src/simulation/fn/step.cpp).
 2. Run the phase from [`simulation::advance`](../../@engine/src/simulation/fn/advance.cpp) in fixed-step order.
 3. Document the new order in [game.md "Step phases"](../game/game.md#step-phases) (cross-owner gameplay order).
 4. Prove the changed phase at its owner and run content C1–C3 if authored config changes.

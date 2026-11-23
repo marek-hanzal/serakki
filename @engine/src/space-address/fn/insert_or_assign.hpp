@@ -15,7 +15,7 @@ namespace serakki::space::address {
 /*
  * Associates an address with a slot. Returns true for a new address and
  * false when replacing an existing entry. State validation uses the result
- * to reject duplicate addresses before those Spaces can enter the Runtime.
+ * to reject duplicate addresses before those Spaces can enter the Session.
  */
 inline bool insert_or_assign(Index &index, Key key, serakki::slot::Slot slot) {
     if ((index.count + 1) * 10 >= index.buckets.size() * 7) {

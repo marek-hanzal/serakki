@@ -22,30 +22,55 @@
 #include "random/schema/state.hpp"
 #include "record/schema/records.hpp"
 #include "record/schema/scratch.hpp"
-#include "runtime/service/runtime.hpp"
+#include "identity/schema/identity.hpp"
+#include "interval/schema/schedule.hpp"
+#include "item/schema/items.hpp"
+#include "item/schema/order_key.hpp"
+#include "job/schema/jobs.hpp"
+#include "population/schema/population.hpp"
+#include "session/schema/header.hpp"
+#include "slot/schema/slot_vector.hpp"
+#include "space/schema/spaces.hpp"
+#include "undo/schema/journal.hpp"
 #include "simulation/schema/scratch.hpp"
 
 #include <cstdint>
 #include <memory>
 #include <vector>
 
-namespace serakki::config {
-struct Config;
-}
-
 namespace serakki::session {
 
 /*
  * Root of one engine instance. The host owns it at a stable address.
- * Field order keeps Config alive for Runtime and shared buffers alive
- * for the Outcome workspace that borrows them.
+ * Field order lets the Outcome workspace borrow the buffers it reuses.
+ * Semantic writers keep live values, indexes and journal entries in sync.
  */
 struct Session {
     /* Compiled definitions shared by live gameplay and all projections. */
     const std::unique_ptr<const config::Config> config;
 
-    /* Live Spaces, Items and Jobs, with their indexes and undo journal. */
-    runtime::Runtime runtime;
+    /* Scalar gameplay and phase state captured together by undo. */
+    Header header{};
+
+    /* Issued identities survive rollback. Item order keys define traversal across Spaces. */
+    identity::Identity identity_cursor = 0;
+    item::OrderKey next_order_key = 1;
+
+    /* Tracks whether gameplay changed in the current draft. */
+    bool dirty = false;
+
+    /* Live slots, population counts and timing indexes. */
+    space::Spaces spaces;
+    item::Items items;
+    population::Population population;
+    job::Jobs jobs;
+    interval::Schedule intervals;
+
+    /* Slot buffer reused by the Job and Interval timing wheels. */
+    slot::SlotVector scratch_wheel;
+
+    /* Mutations and side snapshots for rollback and pinned reads. */
+    undo::Journal journal;
 
     /* Reusable Condition reads shared by commands and queries. */
     condition::Scratch condition_scratch;
@@ -73,9 +98,9 @@ struct Session {
     interaction::State interaction{};
 
     /* Committed random stream. A rejected Draft discards its own draws. */
-    random::State random;
+    random::State random{};
 
-    /* Orders committed Runtime writes, published records and RNG changes. */
+    /* Orders committed gameplay writes, published records and RNG changes. */
     std::uint64_t sequence = 0;
 
     /* Active host preference copied into each command Draft. */

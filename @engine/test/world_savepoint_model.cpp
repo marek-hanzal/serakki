@@ -1,10 +1,18 @@
-// long-file: 271 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 282 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+#include "clock/fn/set.hpp"
+#include "counter/fn/edit.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "item/fn/move.hpp"
+#include "retirement/fn/retire.hpp"
+#include "space-navigation/fn/history.hpp"
+#include "space/fn/lifecycle.hpp"
+#include "undo/fn/journal.hpp"
 #include "check.hpp"
 #include "item/fn/find.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "runtime-undo/service/savepoint.hpp"
-#include "runtime-undo/service/rewind_guard.hpp"
+#include "undo/service/savepoint.hpp"
+#include "undo/service/rewind_guard.hpp"
 #include "config/schema/config.hpp"
 #include "counter/fn/find.hpp"
 #include "counter/fn/has.hpp"
@@ -18,7 +26,8 @@
 #include "random/fn/word.hpp"
 #include "random/schema/state.hpp"
 #include "kernel/types.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/fn/create.hpp"
+#include "session/schema/session.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
@@ -31,6 +40,7 @@
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
 
+#include <memory>
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -47,9 +57,9 @@ using serakki::board::occupant;
 using serakki::counter::Bounds;
 using serakki::counter::Value;
 
-using serakki::runtime::Runtime;
-using serakki::runtime::undo::RewindGuard;
-using serakki::runtime::undo::Savepoint;
+using serakki::session::Session;
+using serakki::undo::RewindGuard;
+using serakki::undo::Savepoint;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
@@ -79,13 +89,14 @@ void test_world_savepoint_model(const Config &cfg) {
     };
 
     try {
-        Runtime world(cfg);
-        const auto &items = world.items();
-        world.set_time(cfg.start.time);
+        auto world_owner = serakki::session::create(std::make_unique<const Config>(cfg), {{1, 2, 3, 4}});
+        auto &world = *world_owner;
+        const auto &items = world.items;
+        serakki::clock::set(world, cfg.start.time);
         const auto home_def = cfg.start.current_space;
-        const Slot home = world.ensure_global_space(home_def.idx, nullptr);
-        const Identity home_id = world.spaces().rows[home].id;
-        world.set_current_space(home_id);
+        const Slot home = serakki::space::ensure_global(world, home_def.idx, nullptr);
+        const Identity home_id = world.spaces.rows[home].id;
+        serakki::space::navigation::set_current(world, home_id);
         const DefIdx item_def = serakki::item::find(cfg.items, 2);
         constexpr serakki::uid::Uid counter_uid = 101;
         const DefIdx counter = serakki::counter::find(cfg.counters, counter_uid);
@@ -94,13 +105,13 @@ void test_world_savepoint_model(const Config &cfg) {
 
         Board live{};
         for (std::size_t x = 0; x < 2; ++x) {
-            const Slot slot = occupant(world.spaces().rows[home], x, 0);
+            const Slot slot = occupant(world.spaces.rows[home], x, 0);
             check(slot != kNoSlot, "missing initial Item");
             const auto handle = serakki::item::handle::capture(items, slot);
             live[0][x] = {handle, items.ids[slot], items.revisions[slot], Value{5}};
         }
         // Identity issuance survives both rollback and temporary rewind.
-        Identity cursor = world.identity_cursor();
+        Identity cursor = world.identity_cursor;
         Item created{};
         Item previous{};
         const auto check_absent = [&](const Item &item) {
@@ -114,7 +125,7 @@ void test_world_savepoint_model(const Config &cfg) {
                 for (std::size_t x = 0; x < expected[y].size(); ++x) {
                     const auto &item = expected[y][x];
                     const Slot slot = item.handle.slot;
-                    check(occupant(world.spaces().rows[home], x, y) == slot, "Board occupancy differs");
+                    check(occupant(world.spaces.rows[home], x, y) == slot, "Board occupancy differs");
                     if (!item.handle) continue;
                     check(serakki::item::handle::live(items, item.handle), "expected Item handle is dead");
                     check(
@@ -132,14 +143,14 @@ void test_world_savepoint_model(const Config &cfg) {
                 }
             }
             check(items.live_count == population, "Item count differs");
-            check(world.identity_cursor() == cursor, "identity cursor differs");
+            check(world.identity_cursor == cursor, "identity cursor differs");
             if (created.handle && !created_visible) check_absent(created);
             if (previous.handle) check_absent(previous);
         };
         check_board(live);
 
         const auto spawn = [&](std::size_t x) {
-            const Slot slot = world.spawn_item(item_def, home, x, 1);
+            const Slot slot = serakki::item::create(world, item_def, home, x, 1);
             check(slot != kNoSlot && slot < items.ids.size(), "spawn returned an invalid Item slot");
             return Item{serakki::item::handle::capture(items, slot), ++cursor, ++cursor, {}};
         };
@@ -155,7 +166,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
             {
                 Savepoint outer(world);
-                const auto outer_mark = world.undo_mark();
+                const auto outer_mark = serakki::undo::mark(world.journal);
                 begin_step("spawn");
                 created = spawn(from_x);
                 const Slot slot = created.handle.slot;
@@ -167,7 +178,7 @@ void test_world_savepoint_model(const Config &cfg) {
                 const Board before_inner = live;
                 {
                     Savepoint inner(world);
-                    const auto inner_mark = world.undo_mark();
+                    const auto inner_mark = serakki::undo::mark(world.journal);
                     const auto read_open_savepoints = [&] {
                         for (int pass = 0; pass < 3; ++pass) {
                             begin_step("rewind to inner");
@@ -188,25 +199,25 @@ void test_world_savepoint_model(const Config &cfg) {
                     };
 
                     begin_step("add Counter");
-                    world.set_or_add_counter(slot, counter_uid, counter, {initial, bounds});
+                    serakki::counter::set(world, slot, counter_uid, counter, {initial, bounds});
                     live[1][from_x].counter = initial;
                     check_board(live);
 
                     begin_step("relocate");
-                    world.relocate_item(slot, home, to_x, 2, true);
+                    serakki::item::move(world, slot, home, to_x, 2, true);
                     std::swap(live[1][from_x], live[2][to_x]);
                     live[2][to_x].revision = ++cursor;
                     check_board(live);
 
                     begin_step("change Counter");
-                    (void)world.apply_counter_delta(slot, counter, delta);
+                    (void)serakki::counter::change(world, slot, counter, delta);
                     live[2][to_x].counter = Value{initial.units + delta.units};
                     live[2][to_x].revision = ++cursor;
                     check_board(live);
                     read_open_savepoints();
 
                     begin_step("retire in inner savepoint");
-                    (void)world.retire_item_tree(slot, home_def.uid);
+                    (void)serakki::retirement::retire(world, slot, home_def.uid);
                     live[2][to_x] = {};
                     check_board(live);
                     read_open_savepoints();
@@ -217,14 +228,14 @@ void test_world_savepoint_model(const Config &cfg) {
 
                 begin_step("add Counter after rollback");
                 const Value replacement{initial.units + 700};
-                world.set_or_add_counter(slot, counter_uid, counter, {replacement, bounds});
+                serakki::counter::set(world, slot, counter_uid, counter, {replacement, bounds});
                 live[1][from_x].counter = replacement;
                 check_board(live);
 
                 begin_step("change initial Item Counter after rollback");
                 auto &original = live[0][0];
                 const Value retained_delta{round % 4 < 2 ? 1 : -1};
-                (void)world.apply_counter_delta(original.handle.slot, counter, retained_delta);
+                (void)serakki::counter::change(world, original.handle.slot, counter, retained_delta);
                 original.counter->units += retained_delta.units;
                 original.revision = ++cursor;
                 check_board(live);
@@ -239,7 +250,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
                 if (commit) {
                     begin_step("retire before commit");
-                    (void)world.retire_item_tree(slot, home_def.uid);
+                    (void)serakki::retirement::retire(world, slot, home_def.uid);
                     live[1][from_x] = {};
                     check_board(live);
                     begin_step("commit outer");

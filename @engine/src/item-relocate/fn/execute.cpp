@@ -1,5 +1,7 @@
+#include "item/fn/definition_uid.hpp"
+#include "item/fn/move.hpp"
+#include "item/fn/revise.hpp"
 #include "item-relocate/fn/execute.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
 #include "config/schema/config.hpp"
@@ -12,7 +14,7 @@
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/contains.hpp"
@@ -22,6 +24,7 @@
 
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace serakki::item::relocate {
 
@@ -34,13 +37,13 @@ using serakki::slot::Slot;
 using serakki::uid::Uid;
 
 Result execute(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     Identity item,
     serakki::board::location::Location destination
 ) {
-    const auto &items = runtime.items();
-    const auto &spaces = runtime.spaces();
+    const auto &items = session.items;
+    const auto &spaces = session.spaces;
     const Slot item_slot = serakki::item::find(items, item);
     if (item_slot == kNoSlot)
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, item}}, "Item does not exist.");
@@ -69,7 +72,7 @@ Result execute(
     }
 
     const auto &board = spaces.rows[destination_slot];
-    const auto &definition = runtime.config().spaces.entries[board.active_def];
+    const auto &definition = session.config->spaces.entries[board.active_def];
     const Slot occupant = serakki::board::occupant(board, destination.x, destination.y);
     if (!serakki::space::contains(definition, destination.x, destination.y) ||
         (occupant != kNoSlot && occupant != item_slot)) {
@@ -77,11 +80,11 @@ Result execute(
     }
 
     const auto previous = items.locations[item_slot];
-    const Uid definition_uid = runtime.item_uid(item_slot);
+    const Uid definition_uid = serakki::item::definition_uid(session.items, session.config->items, item_slot);
     if (previous == destination)
-        (void)runtime.revise_item(item_slot);
+        (void)serakki::item::revise(session, item_slot);
     else
-        runtime.relocate_item(item_slot, destination_slot, destination.x, destination.y, true);
+        serakki::item::move(session, item_slot, destination_slot, destination.x, destination.y, true);
     serakki::record::append(
         records, serakki::item::record::PlaceRecord{item, definition_uid, previous, destination, item}
     );

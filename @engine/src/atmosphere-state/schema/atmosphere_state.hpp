@@ -15,13 +15,13 @@ namespace serakki::atmosphere::state {
  * background and time-of-day phases.
  *
  * Checkpoints store that selection by Space identity. During restore,
- * runtime::restore resolves the Space and the selected Atmosphere and reinstalls
+ * session::restore resolves the Space and the selected Atmosphere and reinstalls
  * any unfinished visual blend. Each instance keeps its own override across
  * navigation. Reset clears it and returns the Space to its definition's default.
  */
 struct AtmosphereState {
     /**
-     * Runtime identity of the Space receiving the override. Two Inventories
+     * Session identity of the Space receiving the override. Two Inventories
      * of the same Space definition can therefore have different selections.
      */
     identity::Identity space_id = 0;

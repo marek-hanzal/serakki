@@ -4,8 +4,8 @@ namespace serakki::skb3 {
 struct Writer;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 namespace serakki::item::instances {
 struct Filter;
@@ -14,10 +14,10 @@ struct Filter;
 namespace serakki::item::instances::skb3 {
 
 /*
- * Streams matching Items in Runtime order, including their live Interval
+ * Streams matching Items in Session order, including their live Interval
  * phase when scheduled. Reports missing requested identities separately
  * from Items excluded by the definition or Space filters.
  */
-void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world, const serakki::item::instances::Filter &filter);
+void write(serakki::skb3::Writer &writer, const serakki::session::Session &session, const serakki::item::instances::Filter &filter);
 
 }

@@ -18,13 +18,13 @@
 namespace serakki::production::input {
 
 std::expected<std::span<const Claim>, Index> allocate(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     const serakki::recipe::Recipe &recipe,
     Scratch &scratch
 ) {
     scratch.claims.clear();
-    if (const auto shortage = match(runtime, owner_slot, recipe, scratch)) return std::unexpected(*shortage);
+    if (const auto shortage = match(session, owner_slot, recipe, scratch)) return std::unexpected(*shortage);
 
     scratch.claims.reserve(scratch.sources.size());
     for (Index input = 0; input < scratch.requests.size(); ++input) {

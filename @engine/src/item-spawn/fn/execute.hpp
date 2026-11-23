@@ -17,8 +17,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::item::spawn {
@@ -31,7 +31,7 @@ struct Result;
  * The caller owns the transaction, candidate random state, and scratch.
  */
 [[nodiscard]] Result execute(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::uid::Uid item_uid,
     const std::optional<serakki::board::location::Location> &origin,

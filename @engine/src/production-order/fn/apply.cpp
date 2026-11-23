@@ -14,7 +14,7 @@
 #include "production/schema/start_refusal.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
@@ -24,19 +24,20 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace serakki::production::order {
 
 neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Order &order,
     const serakki::outcome::plan::Plan &plan,
     serakki::condition::Scratch &condition_scratch,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
-    const auto &config = runtime.config();
+    const auto &items = session.items;
+    const auto &config = *session.config;
 
     if (order.is_self) {
         const auto owner_slot = serakki::item::find(items, order.self_id);
@@ -47,10 +48,10 @@ neon::OutcomeStatus apply(
             throw neon::Failure(neon::WireErrorCode::order_reference, "Order recipe missing.");
         }
         const serakki::condition::Context context{
-            runtime, plan.population_mark, plan.self_mark, plan.context_mark, owner_slot, order.self_id, plan.origin,
+            session, plan.population_mark, plan.self_mark, plan.context_mark, owner_slot, order.self_id, plan.origin,
             {config.items.entries[definition_index].uid, definition_index},
         };
-        if (!serakki::production::start(runtime, records, owner_slot, recipe_index, context, condition_scratch, inputs)) {
+        if (!serakki::production::start(session, records, owner_slot, recipe_index, context, condition_scratch, inputs)) {
             return std::unexpected(neon::OutcomeRefusal{neon::OrderRefusal{}, "order-unavailable"});
         }
         return {};
@@ -68,11 +69,11 @@ neon::OutcomeStatus apply(
          * Its live slot supplies the Job owner and the origin for payment.
          */
         const serakki::condition::Context context{
-            runtime, plan.population_mark, plan.population_mark, plan.population_mark,
+            session, plan.population_mark, plan.population_mark, plan.population_mark,
             neon::kNoSlot, candidate.id, candidate.location,
             {config.items.entries[candidate.definition_index].uid, candidate.definition_index},
         };
-        if (serakki::production::start(runtime, records, owner_slot, recipe_index, context, condition_scratch, inputs))
+        if (serakki::production::start(session, records, owner_slot, recipe_index, context, condition_scratch, inputs))
             return {};
     }
 

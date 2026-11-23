@@ -5,8 +5,8 @@
 #include <cstdint>
 #include <vector>
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::record {
@@ -15,7 +15,7 @@ struct Records;
 struct Scratch;
 
 /*
- * Selects the command records that describe the settled Runtime, in their
+ * Selects the command records that describe the settled Session, in their
  * original order. The pre-command identity cursor distinguishes entities
  * created during the command. A Job started and ended in the same command
  * keeps its start. Intermediate navigations are replaced by one appended
@@ -24,7 +24,7 @@ struct Scratch;
  * Replaces published with indices into records for presentation and SKB3.
  */
 void select(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     Records &records,
     serakki::identity::Identity before_space,
     serakki::identity::Identity base_cursor,

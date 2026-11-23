@@ -1,4 +1,4 @@
-// long-file: 332 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
+// long-file: 333 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
 #include "outcome-plan/fn/select.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -42,8 +42,8 @@
 #include "random/fn/below.hpp"
 #include "random/fn/integer.hpp"
 #include "item/schema/items.hpp"
-#include "runtime-undo/service/rewind_guard.hpp"
-#include "runtime/service/runtime.hpp"
+#include "undo/service/rewind_guard.hpp"
+#include "session/schema/session.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
@@ -58,6 +58,7 @@
 #include <utility>
 #include <variant>
 #include <vector>
+#include <memory>
 
 namespace serakki::outcome {
 struct Atmosphere;
@@ -84,7 +85,7 @@ using neon::FailureField;
 using neon::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
-using serakki::runtime::undo::RewindGuard;
+using serakki::undo::RewindGuard;
 using serakki::uid::Uid;
 
 void select(
@@ -103,16 +104,16 @@ void select(
     plan.context_mark = condition.context_mark;
     plan.origin = condition.origin.value_or(BoardLocation{});
 
-    auto &runtime = condition.runtime;
-    const auto &config = runtime.config();
+    auto &session = condition.session;
+    const auto &config = *session.config;
     const auto &catalog = config.outcomes;
 
     /* Capture Self from its own snapshot before evaluating any branch. */
     Identity self_id = 0;
     DefRef self_def{};
     if (condition.self_slot != neon::kNoSlot) {
-        RewindGuard rewind(runtime, condition.self_mark);
-        const auto &items = runtime.items();
+        RewindGuard rewind(session, condition.self_mark);
+        const auto &items = session.items;
         self_id = items.ids[condition.self_slot];
         if (self_id != 0) {
             const DefIdx index = items.definitions[condition.self_slot];
@@ -264,8 +265,8 @@ void select(
                                 "The selected Item has no referenced Production."
                             );
                         }
-                        RewindGuard rewind(runtime, condition.population_mark);
-                        candidates(runtime, origin, target, plan.order_candidates);
+                        RewindGuard rewind(session, condition.population_mark);
+                        candidates(session, origin, target, plan.order_candidates);
                     }
                     order.candidate_count = static_cast<std::uint32_t>(plan.order_candidates.size()) - order.candidate_begin;
                     plan.effects.emplace_back(order);

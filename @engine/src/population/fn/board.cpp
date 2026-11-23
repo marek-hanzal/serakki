@@ -2,7 +2,7 @@
 
 #include "config/schema/config.hpp"
 #include "kernel/types.hpp"
-#include "runtime-index/schema/population_count.hpp"
+#include "population/schema/population_count.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "query/schema/query.hpp"
@@ -26,7 +26,7 @@ namespace serakki::population {
 using neon::DefIdx;
 using serakki::query::Reach;
 using neon::kNoDef;
-using serakki::runtime::index::PopulationCount;
+using serakki::population::PopulationCount;
 
 PopulationCount board(
     const serakki::space::runtime::SpaceRuntime &space,

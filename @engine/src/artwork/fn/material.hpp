@@ -7,8 +7,8 @@ namespace serakki::condition {
 struct Scratch;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::artwork {
@@ -18,7 +18,7 @@ namespace serakki::artwork {
  * alternative in authored order wins, with the base material as the default.
  */
 [[nodiscard]] serakki::uid::Uid material(
-    serakki::runtime::Runtime &runtime, serakki::slot::Slot item_slot, serakki::condition::Scratch &scratch
+    serakki::session::Session &session, serakki::slot::Slot item_slot, serakki::condition::Scratch &scratch
 );
 
 }

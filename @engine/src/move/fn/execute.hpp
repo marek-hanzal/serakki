@@ -1,7 +1,7 @@
 #pragma once
 
 #include "outcome/outcome_types.hpp"
-#include "runtime-undo/schema/mark.hpp"
+#include "undo/schema/mark.hpp"
 
 #include <cstdint>
 
@@ -21,8 +21,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::move {
@@ -37,10 +37,10 @@ struct Selection;
  * are reserved before the contact's effects.
  */
 [[nodiscard]] neon::OutcomeStatus execute(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const Selection &selection,
-    serakki::runtime::undo::Mark population_mark,
+    serakki::undo::Mark population_mark,
     serakki::random::State &random,
     std::uint16_t &remaining_moves,
     serakki::outcome::Scratch &scratch,

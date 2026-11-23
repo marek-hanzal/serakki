@@ -9,7 +9,7 @@ namespace serakki::interaction {
 
 /*
  * Gesture changes staged by one command. Session settles them alongside
- * the Runtime transaction so a tentative hold and its view agree.
+ * the Session transaction so a tentative hold and its view agree.
  */
 struct Pending {
     /*

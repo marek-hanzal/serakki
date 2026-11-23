@@ -12,11 +12,11 @@ namespace serakki::item::record {
  * preparing placement and contact hints.
  */
 struct SwapRecord {
-    /* Runtime identity and definition UID of the dragged Item. */
+    /* Session identity and definition UID of the dragged Item. */
     serakki::identity::Identity source = 0;
     serakki::uid::Uid source_uid = 0;
 
-    /* Runtime identity and definition UID of the previous target occupant. */
+    /* Session identity and definition UID of the previous target occupant. */
     serakki::identity::Identity target = 0;
     serakki::uid::Uid target_uid = 0;
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "job/fn/lifecycle.hpp"
+#include "undo/fn/journal.hpp"
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
@@ -27,8 +29,8 @@
 #include "record/schema/records.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime-undo/service/savepoint.hpp"
-#include "runtime/service/runtime.hpp"
+#include "undo/service/savepoint.hpp"
+#include "session/schema/session.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
@@ -39,6 +41,7 @@
 #include <span>
 #include <variant>
 #include <vector>
+#include <memory>
 
 namespace serakki::production::input {
 struct Scratch;
@@ -61,7 +64,7 @@ namespace serakki::job {
  * definition is visible to the Tick loop for inlining.
  */
 inline void complete(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::random::State &random,
     serakki::job::handle::JobHandle handle,
@@ -69,14 +72,14 @@ inline void complete(
     serakki::outcome::Scratch &outcomes,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const auto job_slot = handle.slot;
-    const auto &job = runtime.jobs().rows[job_slot];
+    const auto &job = session.jobs.rows[job_slot];
     if (!job.alive || job.id != handle.id) return;
     const auto owner_slot = job.owner_slot;
     if (items.holds[owner_slot] != 0) return;
 
-    const auto &config = runtime.config();
+    const auto &config = *session.config;
     const auto owner_id = items.ids[owner_slot];
     const auto definition_index = items.definitions[owner_slot];
     const auto origin = items.locations[owner_slot];
@@ -86,7 +89,7 @@ inline void complete(
     const auto &program = catalog.programs[recipe.outcome];
     using serakki::job::record::JobRecord;
     if (program.fast_direct_counters) {
-        runtime.erase_job(job_slot);
+        serakki::job::erase(session, job_slot);
         serakki::record::append(
             records, JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid}
         );
@@ -97,25 +100,25 @@ inline void complete(
              )) {
             const auto &adjustment = std::get<serakki::outcome::Counter>(effect.operation);
             serakki::counter::apply(
-                runtime, records, owner_slot, {owner_id, owner_uid, *adjustment.counter, *adjustment.delta}
+                session, records, owner_slot, {owner_id, owner_uid, *adjustment.counter, *adjustment.delta}
             );
         }
         return;
     }
 
-    const auto mark = runtime.undo_mark();
+    const auto mark = serakki::undo::mark(session.journal);
     const serakki::condition::Context context{
-        runtime, mark, mark, mark, owner_slot, owner_id, origin, {owner_uid, definition_index},
+        session, mark, mark, mark, owner_slot, owner_id, origin, {owner_uid, definition_index},
     };
     const serakki::outcome::plan::Context plan_context{context, origin, 0};
     const auto record_mark = serakki::record::mark(records);
     try {
         serakki::outcome::plan::select(program, plan_context, random, outcomes.condition, outcomes.selection, plan);
 
-        serakki::runtime::undo::Savepoint savepoint(runtime);
+        serakki::undo::Savepoint savepoint(session);
         const auto completion = serakki::record::reserve(records);
-        runtime.erase_job(job_slot);
-        if (!serakki::outcome::apply(runtime, records, plan, random, outcomes, inputs)) {
+        serakki::job::erase(session, job_slot);
+        if (!serakki::outcome::apply(session, records, plan, random, outcomes, inputs)) {
             serakki::record::truncate(records, record_mark);
             return;
         }

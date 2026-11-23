@@ -7,8 +7,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::space::reset {
@@ -19,7 +19,7 @@ namespace serakki::space::reset {
  * and records their removal in the caller's transaction.
  */
 void execute(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::identity::Identity space,
     serakki::uid::Uid definition_uid

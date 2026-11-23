@@ -10,8 +10,8 @@ namespace serakki::presentation {
 struct State;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::presentation::skb3 {
@@ -23,7 +23,7 @@ namespace serakki::presentation::skb3 {
  */
 void context(
     serakki::skb3::Writer &writer,
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     const serakki::presentation::State &presentation,
     std::uint64_t sequence
 );

@@ -1,6 +1,6 @@
-// long-file: 417 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 419 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+#include "undo/fn/journal.hpp"
 #include "condition/fn/evaluate.hpp"
-
 #include "atmosphere/fn/effective.hpp"
 #include "atmosphere/fn/phase.hpp"
 #include "atmosphere/schema/catalog.hpp"
@@ -41,9 +41,9 @@
 #include "space-address/fn/find.hpp"
 #include "space-address/schema/key.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime-undo/schema/mark.hpp"
-#include "runtime-undo/service/rewind_guard.hpp"
-#include "runtime/service/runtime.hpp"
+#include "undo/schema/mark.hpp"
+#include "undo/service/rewind_guard.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/contains.hpp"
@@ -53,6 +53,7 @@
 #include "query/schema/reach.hpp"
 #include "space/schema/catalog.hpp"
 #include "space/schema/definition.hpp"
+#include "session/schema/header.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -62,6 +63,7 @@
 #include <utility>
 #include <variant>
 #include <vector>
+#include <memory>
 
 namespace serakki::condition {
 
@@ -79,9 +81,9 @@ using serakki::query::Reach;
 using neon::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
-using serakki::runtime::Runtime;
-using serakki::runtime::undo::Mark;
-using serakki::runtime::undo::RewindGuard;
+using serakki::session::Session;
+using serakki::undo::Mark;
+using serakki::undo::RewindGuard;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
@@ -109,14 +111,14 @@ Result execute(
     const serakki::config::Config &config, const Program *program, Uid condition_uid,
     const Context &context, Scratch &scratch, bool explain
 ) {
-    Runtime &runtime = context.runtime;
-    const auto &items = runtime.items();
-    const auto &spaces = runtime.spaces();
+    Session &session = context.session;
+    const auto &items = session.items;
+    const auto &spaces = session.spaces;
     const bool same_snapshot =
         context.population_mark == context.context_mark && context.context_mark == context.self_mark;
 
     const auto with_mark = [&](Mark mark, auto &&read) -> decltype(auto) {
-        RewindGuard guard(runtime, mark);
+        RewindGuard guard(session, mark);
         return read();
     };
 
@@ -124,7 +126,7 @@ Result execute(
      * A shared mark covers the entire evaluation with one rewind. Different
      * marks rewind only the reads that need their respective snapshots.
      */
-    RewindGuard outer_guard(runtime, same_snapshot ? context.population_mark : runtime.undo_mark());
+    RewindGuard outer_guard(session, same_snapshot ? context.population_mark : serakki::undo::mark(session.journal));
 
     Slot self_slot = context.self_slot;
     Mark self_mark = context.self_mark;
@@ -249,8 +251,8 @@ Result execute(
         }
     }
 
-    const Clock population_clock = same_snapshot ? runtime.time()
-                                                : with_mark(context.population_mark, [&] { return runtime.time(); });
+    const Clock population_clock = same_snapshot ? session.header.time
+                                                : with_mark(context.population_mark, [&] { return session.header.time; });
     const auto evaluate_rule = [&](const Instruction &instruction) -> bool {
         const auto &operand = catalog.operands[instruction.operand];
         switch (instruction.operation) {
@@ -284,7 +286,7 @@ Result execute(
             const BoardLocation origin = context.origin.value_or(BoardLocation{});
             const auto read_population = [&]() -> std::uint64_t {
                 if (range.query.reach == Reach::world) {
-                    return serakki::population::world(runtime.population(), items.live_count, range.query.selector);
+                    return serakki::population::world(session.population, items.live_count, range.query.selector);
                 }
                 const Slot space_slot = same_snapshot
                     ? resolve_origin_space()
@@ -402,14 +404,14 @@ Result execute(
 }
 
 Result evaluate(DefRef reference, const Context &context, Scratch &scratch, bool explain) {
-    const auto &config = context.runtime.config();
+    const auto &config = *context.session.config;
     const Program *program = reference.found() ? &config.conditions.programs[reference.idx] : nullptr;
     if (program && (program->owner_item != context.author.idx || program->uid != reference.uid)) program = nullptr;
     return execute(config, program, reference.uid, context, scratch, explain);
 }
 
 Result evaluate(DefIdx index, const Context &context, Scratch &scratch, bool explain) {
-    const auto &config = context.runtime.config();
+    const auto &config = *context.session.config;
     const auto &program = config.conditions.programs[index];
     return execute(config, &program, program.uid, context, scratch, explain);
 }

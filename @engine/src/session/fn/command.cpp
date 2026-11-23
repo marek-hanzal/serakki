@@ -1,5 +1,5 @@
+#include "space-navigation/fn/history.hpp"
 #include "session/fn/command.hpp"
-
 #include "session/schema/session.hpp"
 #include "skb3-command/fn/dispatch.hpp"
 #include "skb3-command/fn/require_complete.hpp"
@@ -15,7 +15,7 @@
 #include "item-hold/schema/hold.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
-#include "runtime-undo/service/savepoint.hpp"
+#include "undo/service/savepoint.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "presentation/fn/apply.hpp"
@@ -38,7 +38,6 @@
 #include "item-reference/schema/board.hpp"
 #include "random/schema/state.hpp"
 #include "record/schema/records.hpp"
-#include "runtime/service/runtime.hpp"
 
 #include <array>
 #include <optional>
@@ -60,7 +59,7 @@ using neon::WireErrorCode;
 using neon::kMaxSafeInt;
 using serakki::identity::Identity;
 using serakki::interaction::view::Invalidation;
-using serakki::runtime::undo::Savepoint;
+using serakki::undo::Savepoint;
 using skb3::Writer;
 
 namespace {
@@ -72,21 +71,21 @@ namespace {
 void cleanup_interaction(Session &session, Identity id) {
     const auto &gesture = session.interaction.active;
     if (gesture && gesture->id == id && gesture->hold) {
-        Savepoint transaction(session.runtime);
-        const auto before_space = serakki::space::current(session.runtime);
-        if (serakki::item::hold::release(session.runtime, {gesture->source.id, gesture->hold})) {
-            session.runtime.settle_history(before_space.id);
+        Savepoint transaction(session);
+        const auto before_space = serakki::space::current(session);
+        if (serakki::item::hold::release(session, {gesture->source.id, gesture->hold})) {
+            serakki::space::navigation::settle(session, before_space.id);
             if (session.sequence == kMaxSafeInt)
                 throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
             serakki::record::Records empty;
             auto delta = serakki::presentation::prepare(
                 session.presentation,
-                session.runtime,
+                session,
                 {
                     .records = empty,
                     .published = {},
                     .before_space = before_space,
-                    .base_cursor = session.runtime.identity_cursor(),
+                    .base_cursor = session.identity_cursor,
                     .sequence = session.sequence + 1,
                     .steps = 0,
                 },
@@ -107,7 +106,7 @@ void cleanup_interaction(Session &session, Identity id) {
 void command(Session &session, std::string_view bytes, Writer &writer) {
     serakki::record::clear(session.records);
     session.published_records.clear();
-    const Identity base_cursor = session.runtime.identity_cursor();
+    const Identity base_cursor = session.identity_cursor;
 
     auto input = wire::reader::open(bytes);
     wire::reader::header(input, serakki::skb3::message::Kind::command);
@@ -126,17 +125,17 @@ void command(Session &session, std::string_view bytes, Writer &writer) {
         }
         const auto operation = static_cast<serakki::skb3::command::Operation>(operation_code);
 
-        const auto before_space = serakki::space::current(session.runtime);
-        session.runtime.clear_dirty();
-        Savepoint transaction(session.runtime);
+        const auto before_space = serakki::space::current(session);
+        session.dirty = false;
+        Savepoint transaction(session);
 
         result = wire::command::dispatch(session, operation, input, draft);
         const auto *advance = std::get_if<serakki::command::result::AdvanceResult>(&result);
 
         auto &gesture = session.interaction.active;
         if (gesture && gesture->hold &&
-            serakki::interaction::invalidation(session.runtime, *gesture) != Invalidation::none) {
-            (void)serakki::item::hold::release(session.runtime, {gesture->source.id, gesture->hold});
+            serakki::interaction::invalidation(session, *gesture) != Invalidation::none) {
+            (void)serakki::item::hold::release(session, {gesture->source.id, gesture->hold});
         }
 
         const auto *activation = std::get_if<serakki::item::activate::Result>(&result);
@@ -147,9 +146,9 @@ void command(Session &session, std::string_view bytes, Writer &writer) {
             (operation == wire::command::Operation::ui_interaction_start && accepted && !*accepted);
 
         if (!ui_read_only) {
-            if (!advance) session.runtime.settle_history(before_space.id);
+            if (!advance) serakki::space::navigation::settle(session, before_space.id);
             serakki::record::select(
-                session.runtime,
+                session,
                 session.records,
                 before_space.id,
                 base_cursor,
@@ -158,18 +157,18 @@ void command(Session &session, std::string_view bytes, Writer &writer) {
             );
         }
 
-        const bool changed = session.runtime.dirty() || !session.published_records.empty() ||
+        const bool changed = session.dirty || !session.published_records.empty() ||
                              draft.random.words != session.random.words;
         if (changed && session.sequence == kMaxSafeInt)
             throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
 
         /* The published reason uses the settled source and hold. */
         const auto invalidation = gesture
-            ? serakki::interaction::invalidation(session.runtime, *gesture)
+            ? serakki::interaction::invalidation(session, *gesture)
             : Invalidation::none;
         auto delta = serakki::presentation::prepare(
             session.presentation,
-            session.runtime,
+            session,
             {
                 .records = session.records,
                 .published = session.published_records,
@@ -214,7 +213,7 @@ void command(Session &session, std::string_view bytes, Writer &writer) {
         {
             .operation = operation_code,
             .sequence = session.sequence,
-            .runtime = session.runtime,
+            .session = session,
             .records = session.records,
             .published = session.published_records,
             .result = result,

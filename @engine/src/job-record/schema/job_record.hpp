@@ -26,7 +26,7 @@ struct JobRecord {
     /* Space occupied by the owner when the transition happened. */
     serakki::identity::Identity space = 0;
 
-    /* Runtime identities of the run and the Item doing the work. */
+    /* Session identities of the run and the Item doing the work. */
     serakki::identity::Identity job = 0;
     serakki::identity::Identity owner = 0;
 

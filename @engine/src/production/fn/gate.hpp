@@ -8,8 +8,8 @@ namespace serakki::condition {
 struct Scratch;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production {
@@ -19,7 +19,7 @@ namespace serakki::production {
  * open. Detail and Studio can request the blocking rule for display.
  */
 [[nodiscard]] serakki::condition::Result gate(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     neon::DefIdx condition_index,
     serakki::condition::Scratch &scratch,

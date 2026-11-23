@@ -13,7 +13,7 @@
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-destination/fn/ensure.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -26,6 +26,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <memory>
 
 namespace serakki::outcome::placement {
 
@@ -37,17 +38,17 @@ using neon::OutcomeRefusal;
 using serakki::slot::Slot;
 
 std::expected<std::optional<Target>, OutcomeRefusal> resolve(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect
 ) {
     if (effect.target) {
-        auto space = serakki::space::destination::ensure(runtime, records, effect.target->space, 0);
+        auto space = serakki::space::destination::ensure(session, records, effect.target->space, 0);
         if (!space) return std::unexpected(std::move(space.error()));
         return Target{*space, {effect.target->x, effect.target->y}};
     }
 
-    const auto &spaces = runtime.spaces();
+    const auto &spaces = session.spaces;
     if (!effect.dest) {
         const Slot space_slot = serakki::space::find(spaces, effect.anchor.space);
         if (space_slot == kNoSlot) return std::nullopt;
@@ -55,7 +56,7 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
     }
 
     const auto &destination = *effect.dest;
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     Slot space_slot = kNoSlot;
     switch (destination.kind) {
     case DestinationKind::parent: {
@@ -74,14 +75,14 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
             return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_previous}, "missing-previous"});
         break;
     case DestinationKind::global: {
-        auto space = serakki::space::destination::ensure(runtime, records, destination.space, 0);
+        auto space = serakki::space::destination::ensure(session, records, destination.space, 0);
         if (!space) return std::unexpected(std::move(space.error()));
         space_slot = *space;
         break;
     }
     case DestinationKind::inventory: {
         if (serakki::item::find(items, destination.owner_id) != kNoSlot) {
-            auto space = serakki::space::destination::ensure(runtime, records, destination.space, destination.owner_id);
+            auto space = serakki::space::destination::ensure(session, records, destination.space, destination.owner_id);
             if (!space) return std::unexpected(std::move(space.error()));
             if (*space != kNoSlot) {
                 space_slot = *space;
@@ -92,7 +93,7 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
     }
     }
 
-    const auto &definition = runtime.config().spaces.entries[spaces.rows[space_slot].active_def];
+    const auto &definition = session.config->spaces.entries[spaces.rows[space_slot].active_def];
     return Target{space_slot, {definition.width / 2U, definition.height / 2U}};
 }
 

@@ -21,8 +21,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::job {
@@ -33,7 +33,7 @@ namespace serakki::job {
  * The caller owns the savepoint and publication.
  */
 [[nodiscard]] state::JobState start(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::slot::Slot owner_slot,
     neon::DefIdx recipe_index,
@@ -47,7 +47,7 @@ namespace serakki::job {
  * UID before admitting payment. The caller owns the savepoint and publication.
  */
 [[nodiscard]] state::JobState start(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::identity::Identity owner_id,
     serakki::uid::Uid recipe_uid,

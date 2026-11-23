@@ -1,7 +1,7 @@
 #pragma once
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::item::hold {
@@ -13,6 +13,6 @@ struct Hold;
  * The return value tells the caller whether a write needs settlement.
  * The caller owns the transaction and publication.
  */
-[[nodiscard]] bool release(serakki::runtime::Runtime &runtime, Hold hold);
+[[nodiscard]] bool release(serakki::session::Session &session, Hold hold);
 
 }

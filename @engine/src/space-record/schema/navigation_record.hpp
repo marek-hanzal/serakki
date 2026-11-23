@@ -12,7 +12,7 @@ namespace serakki::space::record {
  * forced by removal of the original Space.
  */
 struct NavigationRecord {
-    /* Runtime Space identities before and after the transition. */
+    /* Session Space identities before and after the transition. */
     serakki::identity::Identity previous = 0;
     serakki::identity::Identity current = 0;
 

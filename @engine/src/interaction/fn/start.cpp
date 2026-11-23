@@ -16,7 +16,7 @@
 namespace serakki::interaction {
 
 bool start(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     const State &state,
     Pending &pending,
     std::uint64_t interaction_id,
@@ -32,7 +32,7 @@ bool start(
     }
 
     pending.retire = interaction_id;
-    const auto hold = serakki::item::hold::acquire(runtime, source);
+    const auto hold = serakki::item::hold::acquire(session, source);
     if (!hold) return false;
     pending.start = view::View{
         .id = interaction_id,

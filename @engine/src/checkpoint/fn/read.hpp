@@ -17,7 +17,7 @@ namespace serakki::checkpoint::skb3 {
 /*
  * Admits one complete saved checkpoint after the reader has reached its
  * body. The compiled Config resolves definitions and the identity cursor
- * bounds every issued identity restored into Runtime.
+ * bounds every issued identity restored into Session.
  */
 serakki::checkpoint::Checkpoint read(serakki::skb3::Reader &reader, const serakki::config::Config &config);
 

@@ -1,4 +1,17 @@
-// long-file: 452 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 476 lines; verifies Session indexes across rewind, rollback and slot reuse.
+#include "atmosphere/fn/override.hpp"
+#include "clock/fn/set.hpp"
+#include "interval/fn/schedule.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "item/fn/move.hpp"
+#include "job/fn/lifecycle.hpp"
+#include "job/fn/schedule.hpp"
+#include "retirement/fn/retire.hpp"
+#include "space-navigation/fn/history.hpp"
+#include "space-reset/fn/replace.hpp"
+#include "space/fn/lifecycle.hpp"
+#include "undo/fn/journal.hpp"
+#include "undo/fn/reconcile.hpp"
 #include "check.hpp"
 #include "space/fn/find.hpp"
 #include "item/fn/find.hpp"
@@ -9,8 +22,8 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/contains.hpp"
 #include "space/schema/definition.hpp"
-#include "runtime-undo/service/savepoint.hpp"
-#include "runtime-undo/service/rewind_guard.hpp"
+#include "undo/service/savepoint.hpp"
+#include "undo/service/rewind_guard.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/fn/find.hpp"
 #include "condition/fn/prepare.hpp"
@@ -36,14 +49,15 @@
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
 #include "production-input/schema/scratch.hpp"
-#include "runtime-state/fn/write.hpp"
+#include "session-state/fn/write.hpp"
 #include "simulation/fn/advance.hpp"
 #include "simulation/schema/scratch.hpp"
 #include "record/fn/clear.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-state/fn/capture.hpp"
-#include "runtime-state/schema/state.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session-state/fn/capture.hpp"
+#include "session-state/schema/state.hpp"
+#include "session/fn/create.hpp"
+#include "session/schema/session.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
@@ -69,7 +83,9 @@
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
 #include "space/schema/catalog.hpp"
+#include "session/schema/header.hpp"
 
+#include <memory>
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -91,16 +107,16 @@ using serakki::selector::Selector;
 using serakki::board::matches;
 using serakki::board::occupant;
 
-using serakki::runtime::Runtime;
-using serakki::runtime::undo::RewindGuard;
-using serakki::runtime::undo::Savepoint;
+using serakki::session::Session;
+using serakki::undo::RewindGuard;
+using serakki::undo::Savepoint;
 using serakki::job::record::JobRecord;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
-static void check_board_indexes(const Runtime &world) {
-    const auto &items = world.items();
-    const auto &cfg = world.config();
+static void check_board_indexes(const Session &world) {
+    const auto &items = world.items;
+    const auto &cfg = *world.config;
     const auto &groups = cfg.groups;
     /* The authored fixture places both Items in Group 81 and only Item 2 in Group 82. */
     const DefIdx first_item = serakki::item::find(cfg.items, 1);
@@ -111,7 +127,7 @@ static void check_board_indexes(const Runtime &world) {
     std::vector<std::uint32_t> total_by_item(cfg.items.entries.size());
     std::vector<std::uint32_t> total_by_group(groups.uids.size());
     std::size_t indexed_items = 0;
-    for (const auto &board : world.spaces().rows) {
+    for (const auto &board : world.spaces.rows) {
         if (!board.alive) continue;
         const auto &def = cfg.spaces.entries[board.active_def];
         NEON_CHECK(board.width == def.width && board.height == def.height);
@@ -164,29 +180,30 @@ static void check_board_indexes(const Runtime &world) {
     NEON_CHECK(indexed_items == items.live_count);
     for (DefIdx def = 0; def < total_by_item.size(); ++def) {
         const Selector sel{serakki::selector::Kind::item, {cfg.items.entries[def].uid, def}};
-        NEON_CHECK(serakki::population::world(world.population(), items.live_count, sel) == total_by_item[def]);
+        NEON_CHECK(serakki::population::world(world.population, items.live_count, sel) == total_by_item[def]);
     }
     for (DefIdx group = 0; group < total_by_group.size(); ++group) {
         const Selector sel{serakki::selector::Kind::group, {groups.uids[group], group}};
-        NEON_CHECK(serakki::population::world(world.population(), items.live_count, sel) == total_by_group[group]);
+        NEON_CHECK(serakki::population::world(world.population, items.live_count, sel) == total_by_group[group]);
     }
 }
 
 static void test_board_indexes_and_reused_slots(const Config &cfg) {
-    Runtime world(cfg);
-    const auto &items = world.items();
-    const auto &spaces = world.spaces();
-    const Slot home = world.ensure_global_space(serakki::space::find(cfg.spaces, 10), nullptr);
+    auto world_owner = serakki::session::create(std::make_unique<const Config>(cfg), {{1, 2, 3, 4}});
+    auto &world = *world_owner;
+    const auto &items = world.items;
+    const auto &spaces = world.spaces;
+    const Slot home = serakki::space::ensure_global(world, serakki::space::find(cfg.spaces, 10), nullptr);
     const DefIdx remote_def = serakki::space::find(cfg.spaces, 11);
-    const Slot remote = world.ensure_global_space(remote_def, nullptr);
-    world.set_current_space(world.spaces().rows[home].id);
+    const Slot remote = serakki::space::ensure_global(world, remote_def, nullptr);
+    serakki::space::navigation::set_current(world, world.spaces.rows[home].id);
     const Slot mover = occupant(spaces.rows[home], 0, 0);
     const Slot retired = occupant(spaces.rows[home], 1, 0);
     NEON_CHECK(mover != kNoSlot && retired != kNoSlot);
     const Identity retired_id = items.ids[retired];
     const Identity mover_rev = items.revisions[mover];
     const DefIdx other_def = serakki::item::find(cfg.items, 2);
-    const Slot other = world.spawn_item(other_def, remote, 63, 3);
+    const Slot other = serakki::item::create(world, other_def, remote, 63, 3);
     {
         const auto &remote_board = spaces.rows[remote];
         const Selector any{};
@@ -204,13 +221,13 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         NEON_CHECK(!matches(remote_board, cfg, 63, remote_board.height, any));
     }
     const auto item_slots = items.ids.size();
-    const auto space_slots = world.spaces().rows.size();
+    const auto space_slots = world.spaces.rows.size();
     /*
      * Compare the state bytes in the checkpoint. Identity issuance during
      * the draft survives rollback.
      */
     serakki::skb3::Writer original_state;
-    serakki::runtime::state::skb3::write(original_state, world, false);
+    serakki::session::state::skb3::write(original_state, world, false);
     serakki::item::handle::ItemHandle discarded{};
     Slot discarded_inventory = kNoSlot;
 
@@ -218,9 +235,9 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         NEON_CHECK(occupant(spaces.rows[home], 0, 0) == mover && items.revisions[mover] == mover_rev);
         NEON_CHECK(occupant(spaces.rows[home], 1, 0) == retired && serakki::item::find(items, retired_id) == retired);
         NEON_CHECK(occupant(spaces.rows[remote], 63, 3) == other);
-        NEON_CHECK(items.live_count == 3 && world.spaces().live_count == 2);
+        NEON_CHECK(items.live_count == 3 && world.spaces.live_count == 2);
         serakki::skb3::Writer restored_state;
-        serakki::runtime::state::skb3::write(restored_state, world, false);
+        serakki::session::state::skb3::write(restored_state, world, false);
         NEON_CHECK(std::ranges::equal(wire::writer::bytes(restored_state), wire::writer::bytes(original_state)));
         check_board_indexes(world);
     };
@@ -230,15 +247,15 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         Identity discarded_space_id = 0;
         {
             Savepoint transaction(world);
-            const auto before = world.undo_mark();
-            world.relocate_item(mover, remote, 62, 3, true);
-            world.swap_items(mover, other);
-            (void)world.retire_item_tree(retired, cfg.spaces.entries[world.spaces().rows[home].active_def].uid);
-            const Slot provisional = world.spawn_item(other_def, home, 1, 0);
+            const auto before = serakki::undo::mark(world.journal);
+            serakki::item::move(world, mover, remote, 62, 3, true);
+            serakki::item::swap(world, mover, other);
+            (void)serakki::retirement::retire(world, retired, cfg.spaces.entries[world.spaces.rows[home].active_def].uid);
+            const Slot provisional = serakki::item::create(world, other_def, home, 1, 0);
             discarded = serakki::item::handle::capture(items, provisional);
             discarded_id = items.ids[provisional];
-            discarded_inventory = world.ensure_inventory_space(discarded_id, remote_def, nullptr);
-            discarded_space_id = world.spaces().rows[discarded_inventory].id;
+            discarded_inventory = serakki::space::ensure_inventory(world, discarded_id, remote_def, nullptr);
+            discarded_space_id = world.spaces.rows[discarded_inventory].id;
 
             NEON_CHECK(occupant(spaces.rows[remote], 63, 3) == mover);
             NEON_CHECK(occupant(spaces.rows[home], 1, 0) == provisional &&
@@ -250,7 +267,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
             }
             NEON_CHECK(
                 serakki::item::handle::live(items, discarded) &&
-                serakki::space::find(world.spaces(), discarded_space_id) == discarded_inventory
+                serakki::space::find(world.spaces, discarded_space_id) == discarded_inventory
             );
             check_board_indexes(world);
         }
@@ -258,16 +275,16 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         check_original();
         NEON_CHECK(!serakki::item::handle::live(items, discarded) &&
                    serakki::item::find(items, discarded_id) == kNoSlot);
-        NEON_CHECK(serakki::space::find(world.spaces(), discarded_space_id) == kNoSlot);
-        NEON_CHECK(items.ids.size() == item_slots + 1 && world.spaces().rows.size() == space_slots + 1);
+        NEON_CHECK(serakki::space::find(world.spaces, discarded_space_id) == kNoSlot);
+        NEON_CHECK(items.ids.size() == item_slots + 1 && world.spaces.rows.size() == space_slots + 1);
     }
 
     Savepoint accepted(world);
-    const Slot first = world.spawn_item(other_def, home, 2, 0);
-    const Slot second = world.spawn_item(other_def, home, 3, 0);
+    const Slot first = serakki::item::create(world, other_def, home, 2, 0);
+    const Slot second = serakki::item::create(world, other_def, home, 3, 0);
     NEON_CHECK(first == discarded.slot && !serakki::item::handle::live(items, discarded) && first != second);
-    const Slot first_inventory = world.ensure_inventory_space(items.ids[first], remote_def, nullptr);
-    const Slot second_inventory = world.ensure_inventory_space(items.ids[second], remote_def, nullptr);
+    const Slot first_inventory = serakki::space::ensure_inventory(world, items.ids[first], remote_def, nullptr);
+    const Slot second_inventory = serakki::space::ensure_inventory(world, items.ids[second], remote_def, nullptr);
     NEON_CHECK(first_inventory == discarded_inventory && first_inventory != second_inventory);
     accepted.commit();
     const auto first_handle = serakki::item::handle::capture(items, first);
@@ -276,25 +293,26 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
 }
 
 static void test_population_at_pinned_mark(const Config &cfg) {
-    Runtime runtime(cfg);
+    auto runtime_owner = serakki::session::create(std::make_unique<const Config>(cfg), {{1, 2, 3, 4}});
+    auto &runtime = *runtime_owner;
     Savepoint draft(runtime);
-    const auto before_space = runtime.undo_mark();
-    const Slot remote = runtime.ensure_global_space(serakki::space::find(cfg.spaces, 11), nullptr);
+    const auto before_space = serakki::undo::mark(runtime.journal);
+    const Slot remote = serakki::space::ensure_global(runtime, serakki::space::find(cfg.spaces, 11), nullptr);
     const DefIdx item_definition = serakki::item::find(cfg.items, 2);
-    runtime.spawn_item(item_definition, remote, 0, 0);
-    runtime.spawn_item(item_definition, remote, 1, 0);
-    const auto after_spawn = runtime.undo_mark();
-    const Identity origin_space = runtime.spaces().rows[remote].id;
+    serakki::item::create(runtime, item_definition, remote, 0, 0);
+    serakki::item::create(runtime, item_definition, remote, 1, 0);
+    const auto after_spawn = serakki::undo::mark(runtime.journal);
+    const Identity origin_space = runtime.spaces.rows[remote].id;
     const DefRef item{2, item_definition};
 
     const serakki::query::Query adjacent_items{{serakki::selector::Kind::item, item}, Reach::adjacent};
-    NEON_CHECK(serakki::population::board(runtime.spaces().rows[remote], cfg, adjacent_items, {0, 1}, 1) == 1);
-    NEON_CHECK(serakki::population::board(runtime.spaces().rows[remote], cfg, adjacent_items, {0, 1}, 2) == 2);
+    NEON_CHECK(serakki::population::board(runtime.spaces.rows[remote], cfg, adjacent_items, {0, 1}, 1) == 1);
+    NEON_CHECK(serakki::population::board(runtime.spaces.rows[remote], cfg, adjacent_items, {0, 1}, 2) == 2);
 
     auto condition_scratch = serakki::condition::prepare(cfg);
     const DefRef condition{401, serakki::condition::find(cfg.conditions, item_definition, 401)};
     serakki::condition::Context context{
-        .runtime = runtime,
+        .session = runtime,
         .population_mark = before_space,
         .context_mark = after_spawn,
         .self_mark = after_spawn,
@@ -303,28 +321,29 @@ static void test_population_at_pinned_mark(const Config &cfg) {
     };
     /* The origin exists in context. Its pinned population is zero before Space creation. */
     NEON_CHECK(serakki::condition::evaluate(condition, context, condition_scratch).active);
-    NEON_CHECK(runtime.undo_mark() == after_spawn && serakki::space::find(runtime.spaces(), origin_space) == remote);
+    NEON_CHECK(serakki::undo::mark(runtime.journal) == after_spawn && serakki::space::find(runtime.spaces, origin_space) == remote);
     context.population_mark = after_spawn;
     NEON_CHECK(!serakki::condition::evaluate(condition, context, condition_scratch).active);
 }
 
 static void test_override_checkpoint_order(const Config &cfg) {
-    Runtime runtime(cfg);
+    auto runtime_owner = serakki::session::create(std::make_unique<const Config>(cfg), {{1, 2, 3, 4}});
+    auto &runtime = *runtime_owner;
     const DefIdx remote_def = serakki::space::find(cfg.spaces, 11);
-    const Slot remote = runtime.ensure_global_space(remote_def, nullptr);
-    const Slot home = runtime.ensure_global_space(serakki::space::find(cfg.spaces, 10), nullptr);
-    const Identity home_id = runtime.spaces().rows[home].id;
-    const Identity remote_id = runtime.spaces().rows[remote].id;
-    runtime.set_current_space(home_id);
+    const Slot remote = serakki::space::ensure_global(runtime, remote_def, nullptr);
+    const Slot home = serakki::space::ensure_global(runtime, serakki::space::find(cfg.spaces, 10), nullptr);
+    const Identity home_id = runtime.spaces.rows[home].id;
+    const Identity remote_id = runtime.spaces.rows[remote].id;
+    serakki::space::navigation::set_current(runtime, home_id);
 
     constexpr serakki::uid::Uid atmosphere_uid = 30;
     const DefIdx atmosphere = serakki::atmosphere::find(cfg.atmospheres, atmosphere_uid);
     /* Install the higher ID first to distinguish checkpoint order from insertion order. */
-    runtime.install_atmosphere(home, atmosphere, std::nullopt);
-    runtime.install_atmosphere(remote, atmosphere, std::nullopt);
+    serakki::atmosphere::install(runtime, home, atmosphere, std::nullopt);
+    serakki::atmosphere::install(runtime, remote, atmosphere, std::nullopt);
 
     const auto check_overrides = [&](std::span<const Identity> expected_ids) {
-        const auto state = serakki::runtime::state::capture(runtime);
+        const auto state = serakki::session::state::capture(runtime);
         NEON_CHECK(state.atmospheres && state.atmospheres->size() == expected_ids.size());
         serakki::skb3::Writer expected_overrides;
         wire::writer::varint(expected_overrides, expected_ids.size());
@@ -335,7 +354,7 @@ static void test_override_checkpoint_order(const Config &cfg) {
             wire::writer::boolean(expected_overrides, false);
         }
         serakki::skb3::Writer encoded;
-        serakki::runtime::state::skb3::write(encoded, runtime, false);
+        serakki::session::state::skb3::write(encoded, runtime, false);
         const auto expected_bytes = wire::writer::bytes(expected_overrides);
         NEON_CHECK(wire::writer::bytes(encoded).size() >= expected_bytes.size());
         NEON_CHECK(std::ranges::equal(wire::writer::bytes(encoded).last(expected_bytes.size()), expected_bytes));
@@ -346,31 +365,32 @@ static void test_override_checkpoint_order(const Config &cfg) {
     {
         Savepoint draft(runtime);
         serakki::record::Records records;
-        runtime.reset_space(remote, remote_def, records, 10);
+        serakki::space::reset::replace(runtime, remote, remote_def, records, 10);
         check_overrides(std::array{home_id});
     }
     check_overrides(order);
 }
 
 static void test_far_job_and_interval_after_rollback(const Config &cfg) {
-    Runtime world(cfg);
-    world.set_time(cfg.start.time);
-    const Slot home = world.ensure_global_space(serakki::space::find(cfg.spaces, 10), nullptr);
-    world.set_current_space(world.spaces().rows[home].id);
-    const Slot owner = occupant(world.spaces().rows[home], 0, 0);
+    auto world_owner = serakki::session::create(std::make_unique<const Config>(cfg), {{1, 2, 3, 4}});
+    auto &world = *world_owner;
+    serakki::clock::set(world, cfg.start.time);
+    const Slot home = serakki::space::ensure_global(world, serakki::space::find(cfg.spaces, 10), nullptr);
+    serakki::space::navigation::set_current(world, world.spaces.rows[home].id);
+    const Slot owner = occupant(world.spaces.rows[home], 0, 0);
     NEON_CHECK(owner != kNoSlot);
-    const Identity owner_id = world.items().ids[owner];
-    const DefIdx owner_def = world.items().definitions[owner];
+    const Identity owner_id = world.items.ids[owner];
+    const DefIdx owner_def = world.items.definitions[owner];
     const DefIdx recipe = serakki::recipe::find(cfg.recipes, owner_def, 301);
     NEON_CHECK(recipe != kNoDef);
     const auto runtime_ms = cfg.recipes.entries[recipe].runtime_ms;
     const auto due_step = runtime_ms / kStepMs;
     NEON_CHECK(due_step > serakki::timing::wheel::kRingSize && runtime_ms % kStepMs == 0);
-    const Slot job = world.create_job(owner, recipe);
-    const auto job_id = world.jobs().rows[job].id;
+    const Slot job = serakki::job::create(world, owner, recipe);
+    const auto job_id = world.jobs.rows[job].id;
     const DefIdx counter = serakki::counter::find(cfg.counters, 101);
-    const auto start_time = world.time();
-    const auto start_timer = world.item_timer_remaining(owner, 0);
+    const auto start_time = world.header.time;
+    const auto start_timer = serakki::interval::remaining(world.items, world.header, owner, 0);
 
     auto condition_scratch = serakki::condition::prepare(cfg);
     serakki::production::input::Scratch input_scratch;
@@ -383,64 +403,68 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         serakki::record::Records records;
         serakki::random::State random{.words = {1, 2, 3, 4}};
         serakki::simulation::advance(world, records, random, 3, simulation_scratch, outcome_scratch, input_scratch);
-        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == Value{6});
+        NEON_CHECK(serakki::counter::value(world.items, owner, counter) == Value{6});
         serakki::simulation::advance(
             world, records, random, due_step - 4, simulation_scratch, outcome_scratch, input_scratch
         );
-        NEON_CHECK(serakki::job::find(world.jobs(), job_id) == job && world.job_remaining_ms(job) == kStepMs);
-        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == Value{20});
+        NEON_CHECK(serakki::job::find(world.jobs, job_id) == job && serakki::job::remaining(
+            world.jobs, world.header.job_timeline_ms, job
+        ) == kStepMs);
+        NEON_CHECK(serakki::counter::value(world.items, owner, counter) == Value{20});
         serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
-        NEON_CHECK(serakki::job::find(world.jobs(), job_id) == kNoSlot && world.items().job_slots[owner] == kNoSlot);
-        NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == Value{17});
+        NEON_CHECK(serakki::job::find(world.jobs, job_id) == kNoSlot && world.items.job_slots[owner] == kNoSlot);
+        NEON_CHECK(serakki::counter::value(world.items, owner, counter) == Value{17});
     };
 
     {
         Savepoint rejected(world);
         finish_job();
     }
-    NEON_CHECK(world.time() == start_time && serakki::counter::value(world.items(), owner, counter) == Value{5});
-    NEON_CHECK(serakki::job::find(world.jobs(), job_id) == job && world.items().job_slots[owner] == job);
-    NEON_CHECK(world.jobs().rows[job].recipe_idx == recipe);
-    NEON_CHECK(world.job_remaining_ms(job) == runtime_ms && world.item_timer_remaining(owner, 0) == start_timer);
+    NEON_CHECK(world.header.time == start_time && serakki::counter::value(world.items, owner, counter) == Value{5});
+    NEON_CHECK(serakki::job::find(world.jobs, job_id) == job && world.items.job_slots[owner] == job);
+    NEON_CHECK(world.jobs.rows[job].recipe_idx == recipe);
+    NEON_CHECK(serakki::job::remaining(
+        world.jobs, world.header.job_timeline_ms, job
+    ) == runtime_ms && serakki::interval::remaining(world.items, world.header, owner, 0) == start_timer);
 
     Savepoint retry(world);
     finish_job();
     retry.commit();
-    const Slot retiring_job = world.create_job(owner, recipe);
-    const Identity retiring_job_id = world.jobs().rows[retiring_job].id;
-    (void)world.retire_item_tree(owner, cfg.start.current_space.uid);
-    NEON_CHECK(serakki::job::find(world.jobs(), retiring_job_id) == kNoSlot);
-    const Slot replacement = world.spawn_item(owner_def, home, 0, 0);
-    const Identity replacement_id = world.items().ids[replacement];
-    NEON_CHECK(replacement == owner && replacement_id != owner_id && world.items().job_slots[replacement] == kNoSlot);
+    const Slot retiring_job = serakki::job::create(world, owner, recipe);
+    const Identity retiring_job_id = world.jobs.rows[retiring_job].id;
+    (void)serakki::retirement::retire(world, owner, cfg.start.current_space.uid);
+    NEON_CHECK(serakki::job::find(world.jobs, retiring_job_id) == kNoSlot);
+    const Slot replacement = serakki::item::create(world, owner_def, home, 0, 0);
+    const Identity replacement_id = world.items.ids[replacement];
+    NEON_CHECK(replacement == owner && replacement_id != owner_id && world.items.job_slots[replacement] == kNoSlot);
     Savepoint reuse(world);
-    const auto before_job = world.undo_mark();
-    const Slot new_job = world.create_job(replacement, recipe);
-    const Identity new_job_id = world.jobs().rows[new_job].id;
-    NEON_CHECK(new_job == job && new_job_id != job_id && serakki::job::find(world.jobs(), job_id) == kNoSlot);
+    const auto before_job = serakki::undo::mark(world.journal);
+    const Slot new_job = serakki::job::create(world, replacement, recipe);
+    const Identity new_job_id = world.jobs.rows[new_job].id;
+    NEON_CHECK(new_job == job && new_job_id != job_id && serakki::job::find(world.jobs, job_id) == kNoSlot);
     {
         RewindGuard pin(world, before_job);
-        NEON_CHECK(world.jobs().head == kNoSlot && serakki::job::find(world.jobs(), new_job_id) == kNoSlot);
-        NEON_CHECK(world.items().job_slots[replacement] == kNoSlot && world.deferred_free_total() == 0);
+        NEON_CHECK(world.jobs.head == kNoSlot && serakki::job::find(world.jobs, new_job_id) == kNoSlot);
+        NEON_CHECK(world.items.job_slots[replacement] == kNoSlot && serakki::undo::deferred(world) == 0);
     }
-    NEON_CHECK(world.jobs().head == new_job && serakki::job::find(world.jobs(), new_job_id) == new_job);
-    NEON_CHECK(world.items().job_slots[replacement] == new_job);
-    NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
+    NEON_CHECK(world.jobs.head == new_job && serakki::job::find(world.jobs, new_job_id) == new_job);
+    NEON_CHECK(world.items.job_slots[replacement] == new_job);
+    NEON_CHECK(serakki::job::remaining(world.jobs, world.header.job_timeline_ms, new_job) == runtime_ms);
 
     serakki::record::Records records;
     serakki::random::State random{.words = {1, 2, 3, 4}};
     serakki::simulation::advance(
         world, records, random, due_step - 1, simulation_scratch, outcome_scratch, input_scratch
     );
-    NEON_CHECK(world.job_remaining_ms(new_job) == kStepMs);
+    NEON_CHECK(serakki::job::remaining(world.jobs, world.header.job_timeline_ms, new_job) == kStepMs);
     serakki::record::clear(records);
     serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
     NEON_CHECK(records.entries.size() > 0);
     const auto *completion = std::get_if<JobRecord>(&records.entries[0]);
     NEON_CHECK(completion && completion->kind == JobRecord::Kind::completed && completion->job == new_job_id);
     NEON_CHECK(completion->owner == replacement_id);
-    NEON_CHECK(serakki::job::find(world.jobs(), new_job_id) == kNoSlot &&
-               world.items().job_slots[replacement] == kNoSlot);
+    NEON_CHECK(serakki::job::find(world.jobs, new_job_id) == kNoSlot &&
+               world.items.job_slots[replacement] == kNoSlot);
     reuse.commit();
 }
 

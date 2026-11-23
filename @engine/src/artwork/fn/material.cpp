@@ -7,24 +7,25 @@
 #include "condition/schema/result.hpp"
 #include "config/schema/config.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
 
 #include <vector>
+#include <memory>
 
 namespace serakki::artwork {
 
 serakki::uid::Uid material(
-    serakki::runtime::Runtime &runtime, serakki::slot::Slot item_slot, serakki::condition::Scratch &scratch
+    serakki::session::Session &session, serakki::slot::Slot item_slot, serakki::condition::Scratch &scratch
 ) {
-    const auto &item = runtime.config().items.entries[runtime.items().definitions[item_slot]];
+    const auto &item = session.config->items.entries[session.items.definitions[item_slot]];
     const auto &artwork = item.artwork;
     for (const auto &alternative : artwork.alternatives) {
         if (serakki::condition::evaluate(
-                alternative.condition_index, serakki::condition::live(runtime, item_slot), scratch
+                alternative.condition_index, serakki::condition::live(session, item_slot), scratch
             ).active)
             return alternative.material_uid;
     }

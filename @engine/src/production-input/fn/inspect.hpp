@@ -9,8 +9,8 @@ namespace serakki::recipe {
 struct Recipe;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production::input {
@@ -23,7 +23,7 @@ struct Scratch;
  * assignment is possible.
  */
 [[nodiscard]] std::vector<Availability> inspect(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     const serakki::recipe::Recipe &recipe,
     Scratch &scratch

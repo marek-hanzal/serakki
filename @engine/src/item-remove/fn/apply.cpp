@@ -1,5 +1,6 @@
+#include "item/fn/definition_uid.hpp"
+#include "retirement/fn/retire.hpp"
 #include "item-remove/fn/apply.hpp"
-
 #include "config/schema/config.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/remove.hpp"
@@ -10,23 +11,24 @@
 #include "record/schema/records.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
 #include "board-location/schema/location.hpp"
 
 #include <expected>
 #include <vector>
+#include <memory>
 
 namespace serakki::item::remove {
 
 neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Remove &effect,
     neon::DefIdx expected_definition
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const auto owner_slot = serakki::item::find(items, effect.owner_id);
     if (owner_slot == neon::kNoSlot || items.definitions[owner_slot] != expected_definition)
         return {};
@@ -34,9 +36,9 @@ neon::OutcomeStatus apply(
         return std::unexpected(serakki::outcome::held(effect.owner_id));
 
     const auto location = items.locations[owner_slot];
-    const auto item_uid = runtime.item_uid(owner_slot);
-    const auto home_uid = runtime.config().start.current_space.uid;
-    serakki::record::append_retirement(records, runtime.retire_item_tree(owner_slot, home_uid));
+    const auto item_uid = serakki::item::definition_uid(session.items, session.config->items, owner_slot);
+    const auto home_uid = session.config->start.current_space.uid;
+    serakki::record::append_retirement(records, serakki::retirement::retire(session, owner_slot, home_uid));
     serakki::record::append(
         records, serakki::item::record::DisappearRecord{effect.owner_id, item_uid, location, 0, true}
     );

@@ -1,8 +1,8 @@
 #include "population/fn/world.hpp"
 
-#include "runtime-index/schema/population.hpp"
-#include "runtime-index/schema/population_count.hpp"
-#include "runtime/schema/live_count.hpp"
+#include "population/schema/population.hpp"
+#include "population/schema/population_count.hpp"
+#include "slot/schema/live_count.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
@@ -11,9 +11,9 @@
 
 namespace serakki::population {
 
-serakki::runtime::index::PopulationCount world(
-    const serakki::runtime::index::Population &population,
-    serakki::runtime::LiveCount item_count,
+serakki::population::PopulationCount world(
+    const serakki::population::Population &population,
+    serakki::slot::LiveCount item_count,
     const serakki::selector::Selector &selector
 ) noexcept {
     switch (selector.kind) {

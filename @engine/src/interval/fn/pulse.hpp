@@ -1,5 +1,6 @@
 #pragma once
 
+#include "undo/fn/journal.hpp"
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
@@ -7,7 +8,7 @@
 #include "outcome-plan/schema/context.hpp"
 #include "outcome/fn/attempt.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "interval/schema/definition.hpp"
@@ -17,6 +18,7 @@
 
 #include <optional>
 #include <vector>
+#include <memory>
 
 namespace serakki::production::input {
 struct Scratch;
@@ -43,7 +45,7 @@ namespace serakki::interval {
  * for inlining.
  */
 inline void pulse(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::random::State &random,
     serakki::slot::Slot owner_slot,
@@ -51,17 +53,17 @@ inline void pulse(
     serakki::outcome::Scratch &outcomes,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const auto definition_index = items.definitions[owner_slot];
-    const auto &definition = runtime.config().items.entries[definition_index];
+    const auto &definition = session.config->items.entries[definition_index];
     const auto origin = items.locations[owner_slot];
-    const auto mark = runtime.undo_mark();
+    const auto mark = serakki::undo::mark(session.journal);
     const serakki::condition::Context context{
-        runtime, mark, mark, mark, owner_slot, items.ids[owner_slot], origin, {definition.uid, definition_index},
+        session, mark, mark, mark, owner_slot, items.ids[owner_slot], origin, {definition.uid, definition_index},
     };
     const serakki::outcome::plan::Context plan_context{context, origin, 0};
     (void)serakki::outcome::attempt(
-        runtime, records, definition.intervals.authored[interval_index].outcome, plan_context, random, outcomes, inputs
+        session, records, definition.intervals.authored[interval_index].outcome, plan_context, random, outcomes, inputs
     );
 }
 

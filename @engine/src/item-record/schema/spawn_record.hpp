@@ -12,7 +12,7 @@ namespace serakki::item::record {
  * the spawn. The origin can anchor a placement animation.
  */
 struct SpawnRecord {
-    /* Runtime identity assigned to the new Item and its definition UID. */
+    /* Session identity assigned to the new Item and its definition UID. */
     serakki::identity::Identity item = 0;
     serakki::uid::Uid item_uid = 0;
 

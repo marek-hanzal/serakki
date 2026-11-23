@@ -10,7 +10,7 @@ namespace serakki::item::instances {
 
 /*
  * Selects live Item instances. Explicit identities report missing Items
- * and collapse duplicates. Matches use Runtime order.
+ * and collapse duplicates. Matches use Session order.
  */
 struct Filter {
     /* The exact Space whose live Items can match, when supplied. */
@@ -20,7 +20,7 @@ struct Filter {
     std::optional<serakki::uid::Uid> definition;
     std::vector<serakki::uid::Uid> definitions;
 
-    /* Runtime Item identities requested by the caller, or an empty list for traversal. */
+    /* Session Item identities requested by the caller, or an empty list for traversal. */
     std::vector<serakki::identity::Identity> items;
 };
 

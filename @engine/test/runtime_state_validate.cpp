@@ -1,3 +1,6 @@
+#include "clock/fn/set.hpp"
+#include "space-navigation/fn/history.hpp"
+#include "space/fn/lifecycle.hpp"
 #include "check.hpp"
 #include "space/fn/find.hpp"
 #include "board/fn/occupant.hpp"
@@ -10,15 +13,18 @@
 #include "kernel/types.hpp"
 #include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime-state/fn/capture.hpp"
-#include "runtime-state/fn/validate.hpp"
-#include "runtime-state/schema/state.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session-state/fn/capture.hpp"
+#include "session-state/fn/validate.hpp"
+#include "session-state/schema/state.hpp"
+#include "session/fn/create.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
+#include "random/schema/state.hpp"
 
+#include <memory>
 #include <algorithm>
 #include <string>
 #include <string_view>
@@ -30,27 +36,28 @@ using serakki::config::Config;
 
 using serakki::identity::Identity;
 using serakki::item::state::ItemState;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 
 /* A restored State must never place an Item inside an Inventory it transitively owns. */
 void test_runtime_state_rejects_inventory_cycle(const Config &cfg) {
-    Runtime world(cfg);
-    world.set_time(cfg.start.time);
-    const Slot home = world.ensure_global_space(cfg.start.current_space.idx, nullptr);
-    world.set_current_space(world.spaces().rows[home].id);
-    const Slot owner = serakki::board::occupant(world.spaces().rows[home], 0, 0);
+    auto world_owner = serakki::session::create(std::make_unique<const Config>(cfg), {{1, 2, 3, 4}});
+    auto &world = *world_owner;
+    serakki::clock::set(world, cfg.start.time);
+    const Slot home = serakki::space::ensure_global(world, cfg.start.current_space.idx, nullptr);
+    serakki::space::navigation::set_current(world, world.spaces.rows[home].id);
+    const Slot owner = serakki::board::occupant(world.spaces.rows[home], 0, 0);
     NEON_CHECK(owner != kNoSlot);
-    const Identity owner_id = world.items().ids[owner];
-    const Slot inventory = world.ensure_inventory_space(owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
-    serakki::runtime::state::State state = serakki::runtime::state::capture(world);
-    serakki::runtime::state::validate(state, cfg);
+    const Identity owner_id = world.items.ids[owner];
+    const Slot inventory = serakki::space::ensure_inventory(world, owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
+    serakki::session::state::State state = serakki::session::state::capture(world);
+    serakki::session::state::validate(state, cfg);
 
     const auto item = std::ranges::find(state.items, owner_id, &ItemState::id);
     NEON_CHECK(item != state.items.end());
-    item->location.space = world.spaces().rows[inventory].id;
+    item->location.space = world.spaces.rows[inventory].id;
     try {
-        serakki::runtime::state::validate(state, cfg);
+        serakki::session::state::validate(state, cfg);
         NEON_CHECK(false);
     } catch (const Failure &failure) {
         NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_runtime);

@@ -7,8 +7,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::job {
@@ -19,7 +19,7 @@ namespace serakki::job {
  * refuses cancellation before the Job changes.
  */
 void cancel(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::slot::Slot job_slot
 );
@@ -30,7 +30,7 @@ void cancel(
  * and cancellation within the caller's transaction.
  */
 [[nodiscard]] bool cancel(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::identity::Identity owner_id,
     serakki::identity::Identity job_id

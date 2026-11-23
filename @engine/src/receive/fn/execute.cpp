@@ -1,5 +1,7 @@
+#include "item-state/fn/capture.hpp"
+#include "item/fn/definition_uid.hpp"
+#include "undo/fn/journal.hpp"
 #include "receive/fn/execute.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "contact/fn/apply.hpp"
 #include "contact/fn/select.hpp"
@@ -18,14 +20,16 @@
 #include "record/schema/records.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
+#include "config/schema/config.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace serakki::receive {
 
@@ -40,7 +44,7 @@ using serakki::slot::Slot;
 using serakki::uid::Uid;
 
 Result execute(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const Command &command,
     serakki::random::State &random,
@@ -50,7 +54,7 @@ Result execute(
     if (command.source == command.target)
         throw Failure(WireErrorCode::interaction_same_item, "Interaction requires distinct Items.");
 
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     auto require_participant = [&](Identity id) -> Slot {
         const Slot slot = serakki::item::find(items, id);
         if (slot == kNoSlot) {
@@ -82,25 +86,29 @@ Result execute(
     if (items.holds[target] != 0) throw serakki::outcome::failure(serakki::outcome::held(command.target));
 
     const auto *rule = serakki::contact::select(
-        runtime.config(), items.definitions[source], items.definitions[target]
+        *session.config, items.definitions[source], items.definitions[target]
     );
     if (!rule) throw Failure(WireErrorCode::interaction_rule_not_found, "No interaction rule matches.");
 
     Result result{};
-    result.source_before = serakki::record::store_capture(records, runtime.read_item_state(source, true));
-    result.target_before = serakki::record::store_capture(records, runtime.read_item_state(target, true));
+    result.source_before = serakki::record::store_capture(records, serakki::item::state::capture(
+        session.items, session.config->items, session.header, source, true
+    ));
+    result.target_before = serakki::record::store_capture(records, serakki::item::state::capture(
+        session.items, session.config->items, session.header, target, true
+    ));
     const BoardLocation source_location = items.locations[source];
-    const Uid source_uid = runtime.item_uid(source);
-    const Uid target_uid = runtime.item_uid(target);
+    const Uid source_uid = serakki::item::definition_uid(session.items, session.config->items, source);
+    const Uid target_uid = serakki::item::definition_uid(session.items, session.config->items, target);
 
     /*
      * Reserve the parent record first so it is published before records
      * made by its branches.
      */
     const std::uint32_t record_index = serakki::record::reserve(records);
-    const auto population_mark = runtime.undo_mark();
+    const auto population_mark = serakki::undo::mark(session.journal);
     const auto status = serakki::contact::apply(
-        runtime, records, population_mark, source, target, *rule, random, scratch, inputs
+        session, records, population_mark, source, target, *rule, random, scratch, inputs
     );
     if (!status) throw serakki::outcome::failure(status.error());
 
@@ -117,9 +125,13 @@ Result execute(
     };
     serakki::record::fill(records, record_index, result.interaction);
     if (const Slot live = serakki::item::find(items, command.source); live != kNoSlot)
-        result.source_after = serakki::record::store_capture(records, runtime.read_item_state(live, true));
+        result.source_after = serakki::record::store_capture(records, serakki::item::state::capture(
+            session.items, session.config->items, session.header, live, true
+        ));
     if (const Slot live = serakki::item::find(items, command.target); live != kNoSlot)
-        result.target_after = serakki::record::store_capture(records, runtime.read_item_state(live, true));
+        result.target_after = serakki::record::store_capture(records, serakki::item::state::capture(
+            session.items, session.config->items, session.header, live, true
+        ));
     return result;
 }
 

@@ -16,8 +16,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::outcome::plan {
@@ -30,11 +30,11 @@ struct Scratch;
 
 /*
  * Selects an Outcome from the context's pinned reads, then applies it with
- * one savepoint for Runtime and a matching mark for Records. A direct
+ * one savepoint for Session and a matching mark for Records. A direct
  * Counter sequence can write to its verified Self without that savepoint.
  */
 [[nodiscard]] neon::OutcomeStatus attempt(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     std::uint32_t program_idx,
     const serakki::outcome::plan::Context &context,

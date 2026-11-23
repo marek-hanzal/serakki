@@ -15,7 +15,7 @@ namespace serakki::job::handle {
  */
 struct JobHandle {
     /**
-     * Runtime identity of the captured run. It distinguishes successive runs
+     * Session identity of the captured run. It distinguishes successive runs
      * even when the World reuses the same Job slot.
      */
     identity::Identity id = 0;

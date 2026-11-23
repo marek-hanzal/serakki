@@ -1,5 +1,5 @@
+#include "item/fn/definition_uid.hpp"
 #include "record/fn/select.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "kernel/types.hpp"
 #include "record/schema/scratch.hpp"
@@ -9,14 +9,17 @@
 #include "item/schema/items.hpp"
 #include "job/fn/find.hpp"
 #include "space/fn/find.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
+#include "config/schema/config.hpp"
+#include "session/schema/header.hpp"
 
 #include <cstddef>
 #include <stdexcept>
 #include <type_traits>
 #include <variant>
+#include <memory>
 
 namespace serakki::record {
 
@@ -27,21 +30,21 @@ using serakki::item::record::PlaceRecord;
 using serakki::item::record::RemoveRecord;
 using serakki::item::record::SpawnRecord;
 using serakki::job::record::JobRecord;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 using serakki::space::record::NavigationRecord;
 using serakki::uid::Uid;
 using neon::kNoSlot;
 
 void select(
-    const Runtime &runtime,
+    const Session &session,
     Records &records,
     Identity before_space,
     Identity base_cursor,
     std::vector<std::uint32_t> &published,
     Scratch &scratch
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     published.clear();
     const std::size_t count = records.entries.size();
 
@@ -62,7 +65,7 @@ void select(
     auto before_member = [&](Identity id) noexcept { return id != 0 && id <= base_cursor; };
     auto final_member = [&](Identity id) noexcept { return serakki::item::find(items, id) != kNoSlot; };
     auto retained_start = [&](Identity id) noexcept {
-        if (serakki::job::find(runtime.jobs(), id) != kNoSlot) return true;
+        if (serakki::job::find(session.jobs, id) != kNoSlot) return true;
         if (id <= base_cursor) return false;
         const std::uint64_t offset = id - base_cursor - 1;
         const auto word = static_cast<std::size_t>(offset / 64);
@@ -86,7 +89,9 @@ void select(
                            (!entry.successor || !final_member(entry.successor));
                 } else if constexpr (std::is_same_v<Entry, PlaceRecord> || std::is_same_v<Entry, SpawnRecord>) {
                     const Slot slot = serakki::item::find(items, entry.item);
-                    return slot != kNoSlot && runtime.item_uid(slot) == entry.item_uid &&
+                    return slot != kNoSlot && serakki::item::definition_uid(
+                        session.items, session.config->items, slot
+                    ) == entry.item_uid &&
                            items.locations[slot] == entry.location;
                 } else if constexpr (std::is_same_v<Entry, JobRecord>) {
                     return entry.kind != JobRecord::Kind::started || retained_start(entry.job);
@@ -103,9 +108,9 @@ void select(
         if (keep) published.push_back(static_cast<std::uint32_t>(index));
     }
 
-    const Identity final_space = runtime.current_space();
+    const Identity final_space = session.header.current_space;
     if (before_space != final_space) {
-        if (serakki::space::find(runtime.spaces(), before_space) != kNoSlot) destroyed_def = 0;
+        if (serakki::space::find(session.spaces, before_space) != kNoSlot) destroyed_def = 0;
         published.push_back(append(records, NavigationRecord{before_space, final_space, destroyed_def}));
     }
 }

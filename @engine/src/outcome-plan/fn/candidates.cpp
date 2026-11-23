@@ -8,10 +8,12 @@
 #include "outcome-plan/schema/rank.hpp"
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "query/schema/reach.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "space/schema/spaces.hpp"
 
 #include <algorithm>
 #include <compare>
@@ -48,17 +50,17 @@ bool matches(serakki::query::Reach reach, serakki::location::Coordinate distance
 }
 
 void candidates(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     const BoardLocation &origin,
     const outcome::OrderTarget &target,
     std::vector<OrderCandidate> &output
 ) {
-    const Slot space_slot = serakki::space::find(runtime.spaces(), origin.space);
+    const Slot space_slot = serakki::space::find(session.spaces, origin.space);
     if (space_slot == neon::kNoSlot) return;
 
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     std::vector<Rank> ranked;
-    for (Slot slot = runtime.first_space_item(space_slot); slot != neon::kNoSlot; slot = runtime.next_space_item(slot)) {
+    for (Slot slot = session.spaces.rows[space_slot].item_head; slot != neon::kNoSlot; slot = session.items.next_in_space[slot]) {
         if (items.definitions[slot] != target.item.idx) continue;
         const BoardLocation location = items.locations[slot];
         if (target.reach != serakki::query::Reach::world && origin.space != location.space) continue;

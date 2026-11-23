@@ -13,14 +13,14 @@ namespace serakki::timing::wheel {
 
 /*
  * Indexes deadlines for one simulation timeline. Jobs schedule their own
- * slots. Intervals schedule each owning Item at its next pulse. Runtime
+ * slots. Intervals schedule each owning Item at its next pulse. Session
  * reconciles this index with the authoritative deadlines after undo.
  */
 struct Wheel {
     /* Ring buckets, followed by the overdue and far-future buckets. */
     std::vector<slot::SlotVector> buckets = std::vector<slot::SlotVector>(kRingSize + 2);
 
-    /* Direct lookup by Runtime slot, including slots with no deadline. */
+    /* Direct lookup by Session slot, including slots with no deadline. */
     std::vector<Locator> locators;
 
     /* A set bit marks a nonempty ring bucket so a large time jump can skip empty buckets. */

@@ -18,8 +18,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::simulation {
@@ -33,7 +33,7 @@ struct Scratch;
  * during the step waits for a later cohort.
  */
 void advance(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::random::State &random,
     std::uint64_t steps,

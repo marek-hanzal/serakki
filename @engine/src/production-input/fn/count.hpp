@@ -8,8 +8,8 @@ namespace serakki::recipe {
 struct Input;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production::input {
@@ -19,7 +19,7 @@ namespace serakki::production::input {
  * readiness fast path uses this when there are no competing selectors.
  */
 [[nodiscard]] std::uint64_t count(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     const serakki::recipe::Input &request
 );

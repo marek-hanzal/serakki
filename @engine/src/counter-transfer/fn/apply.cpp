@@ -1,3 +1,4 @@
+#include "counter/fn/edit.hpp"
 #include "counter-transfer/fn/apply.hpp"
 
 #include "counter-runtime/schema/counter_runtime.hpp"
@@ -9,7 +10,7 @@
 #include "outcome/outcome_types.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "definition/schema/def_ref.hpp"
 
 #include <expected>
@@ -19,13 +20,13 @@
 namespace serakki::counter::transfer {
 
 neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     const serakki::outcome::plan::Transfer &effect,
     const std::optional<serakki::item::replace::Replacement> &replacement
 ) {
     if (!replacement || replacement->source_id != effect.owner_id) return {};
 
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const auto successor_slot = serakki::item::find(items, replacement->successor_id);
     if (successor_slot == neon::kNoSlot) return {};
     if (items.holds[successor_slot] != 0)
@@ -33,7 +34,7 @@ neon::OutcomeStatus apply(
 
     for (const auto &counter : replacement->source_counters) {
         if (counter.definition_index != effect.counter.idx) continue;
-        runtime.set_or_add_counter(successor_slot, effect.counter.uid, effect.counter.idx, counter.state);
+        serakki::counter::set(session, successor_slot, effect.counter.uid, effect.counter.idx, counter.state);
         break;
     }
     return {};

@@ -8,8 +8,8 @@ namespace serakki::skb3 {
 struct Writer;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::checkpoint::skb3 {
@@ -21,7 +21,7 @@ namespace serakki::checkpoint::skb3 {
  */
 void write(
     serakki::skb3::Writer &writer,
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     std::uint64_t sequence,
     const serakki::random::State::Words &random_words
 );

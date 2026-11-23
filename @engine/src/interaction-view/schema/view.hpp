@@ -17,7 +17,7 @@ struct View {
     /* Host ID that routes target updates and terminal commands. */
     std::uint64_t id = 0;
 
-    /* Exact Runtime hold reserving the source, cleared on invalidation. */
+    /* Exact Session hold reserving the source, cleared on invalidation. */
     serakki::identity::Identity hold = 0;
 
     /* Item identity, definition and Board location captured at start. */

@@ -1,5 +1,7 @@
+#include "item/fn/definition_uid.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "retirement/fn/retire.hpp"
 #include "item-replace/fn/apply.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
@@ -13,7 +15,7 @@
 #include "record/schema/records.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
 #include "kernel/small_vec.hpp"
@@ -22,16 +24,17 @@
 #include <optional>
 #include <utility>
 #include <vector>
+#include <memory>
 
 namespace serakki::item::replace {
 
 std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Replace &effect,
     neon::DefIdx expected_definition
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const auto source_slot = serakki::item::find(items, effect.owner_id);
     if (source_slot == neon::kNoSlot || items.definitions[source_slot] != expected_definition)
         return std::nullopt;
@@ -40,13 +43,13 @@ std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
 
     const auto location = items.locations[source_slot];
     const auto space_slot = items.space_slots[source_slot];
-    const auto source_uid = runtime.item_uid(source_slot);
+    const auto source_uid = serakki::item::definition_uid(session.items, session.config->items, source_slot);
     const auto &counters = items.counter_entries[source_slot];
     std::vector<serakki::counter::runtime::CounterRuntime> captured(counters.begin(), counters.end());
 
-    const auto home_uid = runtime.config().start.current_space.uid;
-    auto retirement = runtime.retire_item_tree(source_slot, home_uid);
-    const auto successor_slot = runtime.spawn_item(effect.next_item.idx, space_slot, location.x, location.y);
+    const auto home_uid = session.config->start.current_space.uid;
+    auto retirement = serakki::retirement::retire(session, source_slot, home_uid);
+    const auto successor_slot = serakki::item::create(session, effect.next_item.idx, space_slot, location.x, location.y);
     const auto successor_id = items.ids[successor_slot];
 
     serakki::record::append_retirement(records, std::move(retirement));

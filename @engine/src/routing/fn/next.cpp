@@ -1,4 +1,4 @@
-// long-file: 308 lines; one step search shares Board geometry and tie order across Wander, adjacent targets and BFS.
+// long-file: 309 lines; one step search shares Board geometry and tie order across Wander, adjacent targets and BFS.
 #include "routing/fn/next.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -14,7 +14,7 @@
 #include "routing/schema/step.hpp"
 #include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/contains.hpp"
@@ -32,6 +32,7 @@
 #include <optional>
 #include <span>
 #include <vector>
+#include <memory>
 
 namespace serakki::routing {
 
@@ -39,7 +40,7 @@ using neon::DefIdx;
 using neon::kNoDef;
 using neon::kNoSlot;
 using serakki::selector::Selector;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 
 namespace {
@@ -62,17 +63,17 @@ inline serakki::grid::Position unpack_cell(std::uint16_t cell) noexcept {
 }
 
 std::optional<Step> next(
-    const Runtime &runtime,
+    const Session &session,
     Slot source_slot,
     const std::optional<Selector> &target,
     serakki::random::State &random,
     Scratch &scratch
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const Slot space_slot = items.space_slots[source_slot];
     if (space_slot == kNoSlot) return {};
-    const auto &space = runtime.spaces().rows[space_slot];
-    const auto &config = runtime.config();
+    const auto &space = session.spaces.rows[space_slot];
+    const auto &config = *session.config;
     const std::span definitions{config.items.entries};
     const auto &definition = config.spaces.entries[space.active_def];
     const serakki::board::location::Location origin = items.locations[source_slot];
@@ -203,7 +204,7 @@ std::optional<Step> next(
     bool has_target = false;
     if (selector.kind == serakki::selector::Kind::item) {
         const DefIdx target_def = selector.target.idx;
-        for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
+        for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = session.items.next_in_space[item_slot]) {
             if (item_slot == source_slot || items.definitions[item_slot] != target_def || items.holds[item_slot] != 0)
                 continue;
             const auto location = items.locations[item_slot];
@@ -214,7 +215,7 @@ std::optional<Step> next(
             }
         }
     } else {
-        for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
+        for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = session.items.next_in_space[item_slot]) {
             if (item_slot == source_slot || items.holds[item_slot] != 0) continue;
             if (!serakki::selector::matches(definitions, items.definitions[item_slot], selector)) continue;
             const auto location = items.locations[item_slot];

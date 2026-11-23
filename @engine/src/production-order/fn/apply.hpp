@@ -19,8 +19,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production::order {
@@ -34,7 +34,7 @@ namespace serakki::production::order {
  * back its effects.
  */
 [[nodiscard]] neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Order &order,
     const serakki::outcome::plan::Plan &plan,

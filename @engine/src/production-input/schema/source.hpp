@@ -14,12 +14,12 @@ namespace serakki::production::input {
  */
 struct Source {
     /*
-     * Runtime slot for the eventual payment claim.
+     * Session slot for the eventual payment claim.
      */
     serakki::slot::Slot slot = neon::kNoSlot;
 
     /*
-     * Runtime identity used to break ties and identify the payment.
+     * Session identity used to break ties and identify the payment.
      */
     serakki::identity::Identity id = 0;
 

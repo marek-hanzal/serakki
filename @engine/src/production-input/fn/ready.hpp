@@ -6,8 +6,8 @@ namespace serakki::recipe {
 struct Recipe;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production::input {
@@ -20,7 +20,7 @@ struct Scratch;
  * a disjoint assignment.
  */
 [[nodiscard]] bool ready(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     const serakki::recipe::Recipe &recipe,
     Scratch &scratch

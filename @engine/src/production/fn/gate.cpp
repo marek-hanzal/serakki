@@ -10,14 +10,14 @@
 namespace serakki::production {
 
 serakki::condition::Result gate(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     neon::DefIdx condition_index,
     serakki::condition::Scratch &scratch,
     bool explain
 ) {
     if (condition_index == neon::kNoDef) return {true, 0, {}, false};
-    return serakki::condition::evaluate(condition_index, serakki::condition::live(runtime, owner_slot), scratch, explain);
+    return serakki::condition::evaluate(condition_index, serakki::condition::live(session, owner_slot), scratch, explain);
 }
 
 }

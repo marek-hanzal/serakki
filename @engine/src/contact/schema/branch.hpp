@@ -13,7 +13,7 @@ namespace serakki::contact {
  */
 struct Branch {
     /*
-     * Outcomes selected before either side changes the Runtime.
+     * Outcomes selected before either side changes the Session.
      */
     serakki::outcome::plan::Plan plan;
 

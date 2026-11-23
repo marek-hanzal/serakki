@@ -13,8 +13,8 @@ namespace serakki::random {
 struct State;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::routing {
@@ -31,7 +31,7 @@ struct Scratch;
  * A missing result means no legal step. Scratch can be reused after the call.
  */
 [[nodiscard]] std::optional<Step> next(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot source_slot,
     const std::optional<serakki::selector::Selector> &target,
     serakki::random::State &random,

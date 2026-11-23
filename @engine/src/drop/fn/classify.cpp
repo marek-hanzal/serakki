@@ -1,5 +1,5 @@
+#include "item/fn/definition_uid.hpp"
 #include "drop/fn/classify.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
 #include "config/schema/config.hpp"
@@ -15,7 +15,7 @@
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/contains.hpp"
@@ -24,6 +24,7 @@
 
 #include <type_traits>
 #include <vector>
+#include <memory>
 
 namespace serakki::drop {
 
@@ -31,7 +32,7 @@ using neon::Failure;
 using neon::FailureField;
 using neon::kNoSlot;
 using neon::WireErrorCode;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 
 namespace {
@@ -42,11 +43,11 @@ namespace {
  * if the observed revision no longer matches.
  */
 template <typename DropCommand>
-Plan classify_command(const Runtime &runtime, const DropCommand &command) {
+Plan classify_command(const Session &session, const DropCommand &command) {
     constexpr bool exact = std::is_same_v<DropCommand, ExactCommand>;
     auto reject = [](Reason reason) -> Plan { return {Kind::reject, reason, kNoSlot, kNoSlot, {}}; };
 
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const Slot source = serakki::item::find(items, command.source.id);
     if (command.hold && (source == kNoSlot || items.holds[source] != command.hold))
         return reject(Reason::stale_source);
@@ -59,7 +60,9 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
     if constexpr (exact) {
         if (items.revisions[source] != command.source.revision) return reject(Reason::stale_source);
     } else {
-        if (runtime.item_uid(source) != command.source.def_uid) return reject(Reason::stale_source);
+        if (serakki::item::definition_uid(
+            session.items, session.config->items, source
+        ) != command.source.def_uid) return reject(Reason::stale_source);
     }
     if (items.holds[source] != 0 && items.holds[source] != command.hold)
         return reject(Reason::blocked);
@@ -69,7 +72,7 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
     if (!command.occupant) {
         if (items.locations[source].space != command.target.space)
             return reject(Reason::invalid_target);
-        const Slot space = serakki::space::find(runtime.spaces(), command.target.space);
+        const Slot space = serakki::space::find(session.spaces, command.target.space);
         if (space == kNoSlot) {
             throw Failure(
                 WireErrorCode::space_not_found,
@@ -77,11 +80,11 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
                 "Space instance is missing."
             );
         }
-        const auto &board = runtime.spaces().rows[space];
+        const auto &board = session.spaces.rows[space];
         const Slot occupant = serakki::board::occupant(board, command.target.x, command.target.y);
         if (occupant != kNoSlot && items.ids[occupant] != command.source.id)
             return reject(Reason::occupied);
-        if (!serakki::space::contains(runtime.config().spaces.entries[board.active_def], command.target.x, command.target.y))
+        if (!serakki::space::contains(session.config->spaces.entries[board.active_def], command.target.x, command.target.y))
             return reject(Reason::invalid_target);
         return {Kind::move, {}, source, kNoSlot, {}};
     }
@@ -91,26 +94,28 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
     if constexpr (exact) {
         if (items.revisions[target] != command.occupant->revision) return reject(Reason::stale_target);
     } else {
-        if (runtime.item_uid(target) != command.occupant->def_uid) return reject(Reason::stale_target);
+        if (serakki::item::definition_uid(
+            session.items, session.config->items, target
+        ) != command.occupant->def_uid) return reject(Reason::stale_target);
     }
     if (items.holds[target] != 0) return reject(Reason::blocked);
     if (items.locations[target] != command.target) return reject(Reason::stale_target);
     if (items.locations[source].space != command.target.space)
         return reject(Reason::invalid_target);
     const auto *contact = serakki::contact::select(
-        runtime.config(), items.definitions[source], items.definitions[target]
+        *session.config, items.definitions[source], items.definitions[target]
     );
     return {contact ? Kind::interaction : Kind::swap, {}, source, target, contact};
 }
 
 }
 
-Plan classify(const Runtime &runtime, const SemanticCommand &command) {
-    return classify_command(runtime, command);
+Plan classify(const Session &session, const SemanticCommand &command) {
+    return classify_command(session, command);
 }
 
-Plan classify(const Runtime &runtime, const ExactCommand &command) {
-    return classify_command(runtime, command);
+Plan classify(const Session &session, const ExactCommand &command) {
+    return classify_command(session, command);
 }
 
 }

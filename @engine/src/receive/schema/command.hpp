@@ -10,7 +10,7 @@ namespace serakki::receive {
  */
 struct Command {
     /*
-     * Runtime identity of the source Item, which acts as Dragged Self.
+     * Session identity of the source Item, which acts as Dragged Self.
      */
     serakki::identity::Identity source = 0;
 
@@ -20,7 +20,7 @@ struct Command {
     serakki::identity::Identity source_revision = 0;
 
     /*
-     * Runtime identity of the target Item, which acts as Target Self.
+     * Session identity of the target Item, which acts as Target Self.
      */
     serakki::identity::Identity target = 0;
 

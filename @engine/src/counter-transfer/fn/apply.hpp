@@ -12,8 +12,8 @@ namespace serakki::outcome::plan {
 struct Transfer;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::counter::transfer {
@@ -24,7 +24,7 @@ namespace serakki::counter::transfer {
  * a no-op. A hold on the matching live successor refuses the effect.
  */
 [[nodiscard]] neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     const serakki::outcome::plan::Transfer &effect,
     const std::optional<serakki::item::replace::Replacement> &replacement
 );

@@ -9,7 +9,7 @@ namespace serakki::interaction::view {
 
 /*
  * The Board cell and occupant the host targets. Preview and settlement
- * can compare that observation with current Runtime.
+ * can compare that observation with current Session.
  */
 struct Target {
     serakki::board::location::Location location{};

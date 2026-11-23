@@ -9,9 +9,10 @@
 #include "outcome-plan/fn/require.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome-plan/schema/destination.hpp"
-#include "runtime-undo/service/rewind_guard.hpp"
-#include "runtime/service/runtime.hpp"
+#include "undo/service/rewind_guard.hpp"
+#include "session/schema/session.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "session/schema/header.hpp"
 
 #include <string>
 
@@ -22,9 +23,9 @@ Destination destination(const outcome::Destination &spec, const Context &context
     resolved.kind = spec.kind;
     switch (spec.kind) {
     case serakki::space::destination::Kind::previous: {
-        auto &runtime = context.condition.runtime;
-        serakki::runtime::undo::RewindGuard rewind(runtime, context.condition.population_mark);
-        resolved.captured_space = runtime.previous_space();
+        auto &session = context.condition.session;
+        serakki::undo::RewindGuard rewind(session, context.condition.population_mark);
+        resolved.captured_space = session.header.previous_space;
         break;
     }
     case serakki::space::destination::Kind::parent:

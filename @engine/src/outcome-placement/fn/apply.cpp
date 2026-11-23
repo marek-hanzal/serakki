@@ -1,5 +1,8 @@
+#include "item/fn/definition_uid.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "item/fn/move.hpp"
+#include "item/fn/revise.hpp"
 #include "outcome-placement/fn/apply.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "space-destination/schema/kind.hpp"
@@ -19,7 +22,7 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -34,6 +37,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <memory>
 
 namespace serakki::outcome::placement {
 
@@ -45,7 +49,7 @@ using neon::OutcomeRefusal;
 using BoardLocation = serakki::board::location::Location;
 using serakki::grid::Position;
 using serakki::identity::Identity;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 
 namespace {
@@ -54,10 +58,10 @@ namespace {
  * A relocation must leave every owner in the destination's Inventory
  * ancestry outside the subtree rooted at Self.
  */
-bool contains_owner_in_ancestry(const Runtime &runtime, Identity self_id, Slot space_slot) {
+bool contains_owner_in_ancestry(const Session &session, Identity self_id, Slot space_slot) {
     std::uint32_t depth = 0;
-    const auto &spaces = runtime.spaces();
-    const auto &items = runtime.items();
+    const auto &spaces = session.spaces;
+    const auto &items = session.items;
     while (space_slot != kNoSlot && spaces.rows[space_slot].owner_id != 0) {
         if (++depth > spaces.live_count) throw std::logic_error("Inventory containment cycle.");
         const Identity owner_id = spaces.rows[space_slot].owner_id;
@@ -72,14 +76,14 @@ bool contains_owner_in_ancestry(const Runtime &runtime, Identity self_id, Slot s
 }
 
 neon::OutcomeStatus apply(
-    Runtime &runtime,
+    Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect,
     neon::DefIdx expected_definition,
     serakki::random::State &random,
     serakki::placement::Scratch &scratch
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     Slot self_slot = kNoSlot;
     if (effect.is_self) {
         self_slot = serakki::item::find(items, effect.self_id);
@@ -91,7 +95,7 @@ neon::OutcomeStatus apply(
         return {};
     }
 
-    auto resolved = resolve(runtime, records, effect);
+    auto resolved = resolve(session, records, effect);
     if (!resolved) return std::unexpected(std::move(resolved.error()));
     if (!*resolved) return {};
     const auto &target = **resolved;
@@ -103,16 +107,16 @@ neon::OutcomeStatus apply(
             "Drop Item definition is missing."
         );
     }
-    if (effect.is_self && contains_owner_in_ancestry(runtime, effect.self_id, target.space_slot))
+    if (effect.is_self && contains_owner_in_ancestry(session, effect.self_id, target.space_slot))
         return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::self_inventory}, "self-inventory"});
 
-    const auto &destination = runtime.spaces().rows[target.space_slot];
+    const auto &destination = session.spaces.rows[target.space_slot];
     const std::optional<Position> ignored_location =
         effect.is_self && items.space_slots[self_slot] == target.space_slot
             ? std::optional<Position>{items.locations[self_slot]}
             : std::nullopt;
     const auto cells = serakki::placement::plan(
-        destination, runtime.config().spaces.entries[destination.active_def], target.anchor, effect.placement,
+        destination, session.config->spaces.entries[destination.active_def], target.anchor, effect.placement,
         effect.quantity, ignored_location, random, scratch
     );
     if (!cells) {
@@ -125,18 +129,18 @@ neon::OutcomeStatus apply(
         const Position cell = (*cells)[0];
         const BoardLocation previous = items.locations[self_slot];
         const BoardLocation next{cell, space_id};
-        const auto uid = runtime.item_uid(self_slot);
+        const auto uid = serakki::item::definition_uid(session.items, session.config->items, self_slot);
         if (previous == next) {
-            (void)runtime.revise_item(self_slot);
+            (void)serakki::item::revise(session, self_slot);
         } else {
-            runtime.relocate_item(self_slot, target.space_slot, cell.x, cell.y, true);
+            serakki::item::move(session, self_slot, target.space_slot, cell.x, cell.y, true);
         }
         serakki::record::append(
             records, serakki::item::record::PlaceRecord{effect.self_id, uid, previous, next, effect.self_id}
         );
     } else {
         for (const Position cell : *cells) {
-            const Slot spawned = runtime.spawn_item(effect.item.idx, target.space_slot, cell.x, cell.y);
+            const Slot spawned = serakki::item::create(session, effect.item.idx, target.space_slot, cell.x, cell.y);
             serakki::record::append(records, serakki::item::record::SpawnRecord{
                 items.ids[spawned], effect.item.uid, effect.origin_item, {cell, space_id}
             });

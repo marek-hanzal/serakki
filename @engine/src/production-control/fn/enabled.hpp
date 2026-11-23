@@ -10,8 +10,8 @@ namespace serakki::condition {
 struct Scratch;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production::control {
@@ -22,7 +22,7 @@ namespace serakki::production::control {
  * Available gate closes, provided the other gates admit the control.
  */
 [[nodiscard]] bool enabled(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     neon::DefIdx recipe_index,
     std::optional<serakki::identity::Identity> job_id,

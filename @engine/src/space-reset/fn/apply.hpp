@@ -10,8 +10,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::space::reset {
@@ -23,7 +23,7 @@ namespace serakki::space::reset {
  * captured Space identity and skips a retired Space.
  */
 [[nodiscard]] neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Reset &effect
 );

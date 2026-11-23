@@ -12,7 +12,7 @@ namespace serakki::counter::record {
  * later step changes the Counter again.
  */
 struct CounterChangeRecord {
-    /* Runtime Item identity and the Item and Counter definition UIDs. */
+    /* Session Item identity and the Item and Counter definition UIDs. */
     serakki::identity::Identity item = 0;
     serakki::uid::Uid item_uid = 0;
     serakki::uid::Uid counter_uid = 0;

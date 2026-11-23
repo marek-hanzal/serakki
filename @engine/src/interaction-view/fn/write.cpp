@@ -1,5 +1,5 @@
+#include "item/fn/definition_uid.hpp"
 #include "interaction-view/fn/write.hpp"
-
 #include "contact/fn/select.hpp"
 #include "drop/fn/classify.hpp"
 #include "drop/schema/plan.hpp"
@@ -9,7 +9,7 @@
 #include "interaction-view/schema/view.hpp"
 #include "item-reference/schema/board.hpp"
 #include "kernel/types.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
@@ -18,10 +18,14 @@
 #include "board-location/schema/location.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "config/schema/config.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "space/schema/spaces.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <vector>
+#include <memory>
 
 namespace serakki::interaction::view::skb3 {
 
@@ -36,7 +40,7 @@ using serakki::interaction::view::Invalidation;
 
 void write(
     serakki::skb3::Writer &writer,
-    const serakki::runtime::Runtime &world,
+    const serakki::session::Session &session,
     const serakki::interaction::view::View &inter,
     bool simple_mode
 ) {
@@ -47,8 +51,8 @@ void write(
         wire::writer::u8(writer, inter.invalidated == serakki::interaction::view::Invalidation::moved ? 0U : 1U);
         return;
     }
-    const Slot src = serakki::item::find(world.items(), inter.source.id);
-    if (src == kNoSlot || world.item_uid(src) != inter.source.def_uid) {
+    const Slot src = serakki::item::find(session.items, inter.source.id);
+    if (src == kNoSlot || serakki::item::definition_uid(session.items, session.config->items, src) != inter.source.def_uid) {
         wire::writer::boolean(writer, false);
         return;
     }
@@ -60,7 +64,7 @@ void write(
     wire::writer::boolean(writer, inter.target.has_value());
     if (inter.target) {
         const auto plan = serakki::drop::classify(
-            world,
+            session,
             serakki::drop::SemanticCommand{inter.hold, inter.source, inter.target->location, inter.target->occupant}
         );
         wire::writer::u8(writer, static_cast<std::uint8_t>(plan.kind));
@@ -68,14 +72,14 @@ void write(
     wire::writer::boolean(writer, simple_mode);
     std::vector<Identity> candidates;
     if (simple_mode) {
-        const auto &config = world.config();
-        const DefIdx src_def = world.items().definitions[src];
-        if (const Slot sp_slot = serakki::space::find(world.spaces(), inter.source.location.space);
+        const auto &config = *session.config;
+        const DefIdx src_def = session.items.definitions[src];
+        if (const Slot sp_slot = serakki::space::find(session.spaces, inter.source.location.space);
             sp_slot != kNoSlot) {
-            for (Slot s = world.first_space_item(sp_slot); s != kNoSlot; s = world.next_space_item(s)) {
-                if (s != src && world.items().holds[s] == 0 &&
-                    serakki::contact::select(config, src_def, world.items().definitions[s])) {
-                    candidates.push_back(world.items().ids[s]);
+            for (Slot s = session.spaces.rows[sp_slot].item_head; s != kNoSlot; s = session.items.next_in_space[s]) {
+                if (s != src && session.items.holds[s] == 0 &&
+                    serakki::contact::select(config, src_def, session.items.definitions[s])) {
+                    candidates.push_back(session.items.ids[s]);
                 }
             }
         }

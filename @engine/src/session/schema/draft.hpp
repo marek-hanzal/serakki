@@ -7,7 +7,7 @@ namespace serakki::session {
 
 /*
  * Tentative state for one command. Random draws, preferences and gesture
- * starts take effect when the Runtime savepoint commits. A requested
+ * starts take effect when the Session savepoint commits. A requested
  * retirement is also available after rollback, when a restored hold may
  * still need to be released.
  */

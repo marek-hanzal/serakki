@@ -17,13 +17,13 @@ namespace serakki::item {
 
 /*
  * Compiled authored data shared by every spawned instance of an Item.
- * Runtime instances refer to this definition by its dense index.
+ * Session instances refer to this definition by its dense index.
  */
 struct Definition {
     /* Authored identity used by saves, commands and projections. */
     uid::Uid uid = 0;
 
-    /* Position in the compiled Item catalog, used by bound selectors and Runtime instances. */
+    /* Position in the compiled Item catalog, used by bound selectors and Session instances. */
     neon::DefIdx idx = neon::kNoDef;
 
     /* Detail presentation and the Production controls it offers. */

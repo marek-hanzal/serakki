@@ -8,7 +8,7 @@
 namespace serakki::timing::wheel {
 
 /*
- * Reverse index from one Runtime slot to its scheduled deadline. A writer
+ * Reverse index from one Session slot to its scheduled deadline. A writer
  * uses the two indices to move or erase the entry without searching a bucket.
  */
 struct Locator {

@@ -20,7 +20,7 @@ struct Scratch;
 
 /*
  * Replaces the Plan's effects and candidates using the pinned Context.
- * The program belongs to the Context Runtime's Config. The caller handles
+ * The program belongs to the Context Session's Config. The caller handles
  * its outer availability gate. Selection checks branch and effect gates
  * and consumes random draws in authored order before any effect writes.
  */

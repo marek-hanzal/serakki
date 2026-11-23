@@ -7,9 +7,9 @@
 #include "job-state/schema/job_state.hpp"
 #include "random/fn/valid.hpp"
 #include "random/schema/state.hpp"
-#include "runtime-state/fn/validate.hpp"
-#include "runtime-state/schema/state.hpp"
-#include "runtime-state/fn/read.hpp"
+#include "session-state/fn/validate.hpp"
+#include "session-state/schema/state.hpp"
+#include "session-state/fn/read.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
@@ -40,13 +40,13 @@ serakki::checkpoint::Checkpoint read(serakki::skb3::Reader &reader, const serakk
     }
 
     bool has_invalid_numeric_value = random_word_out_of_range || !serakki::random::valid(random_words);
-    auto runtime_state = serakki::runtime::state::skb3::read(reader, has_invalid_numeric_value);
+    auto runtime_state = serakki::session::state::skb3::read(reader, has_invalid_numeric_value);
     wire::reader::require_complete(reader);
     if (has_invalid_numeric_value) {
         throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
     }
 
-    runtime::state::validate(runtime_state, config);
+    session::state::validate(runtime_state, config);
     auto check_issued_identity = [&](Identity identity) {
         if (identity == 0 || identity > identity_cursor) {
             throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");

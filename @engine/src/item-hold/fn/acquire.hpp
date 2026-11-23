@@ -8,8 +8,8 @@ namespace serakki::item::reference {
 struct Board;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::item::hold {
@@ -20,7 +20,7 @@ namespace serakki::item::hold {
  * caller owns the transaction and publication.
  */
 [[nodiscard]] std::optional<Hold> acquire(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     const serakki::item::reference::Board &item_reference
 );
 

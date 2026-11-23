@@ -8,8 +8,8 @@ namespace serakki::skb3 {
 struct Writer;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::interaction::view::skb3 {
@@ -21,7 +21,7 @@ namespace serakki::interaction::view::skb3 {
  */
 void write(
     serakki::skb3::Writer &writer,
-    const serakki::runtime::Runtime &world,
+    const serakki::session::Session &session,
     const serakki::interaction::view::View &inter,
     bool simple_mode
 );

@@ -11,8 +11,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::item::remove {
@@ -24,7 +24,7 @@ namespace serakki::item::remove {
  * tree's removal and Self's disappearance with the other Outcome effects.
  */
 [[nodiscard]] neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Remove &effect,
     neon::DefIdx expected_definition

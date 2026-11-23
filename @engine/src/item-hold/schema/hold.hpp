@@ -10,7 +10,7 @@ namespace serakki::item::hold {
  */
 struct Hold {
     /*
-     * Runtime identity of the Item whose actions the hold constrains.
+     * Session identity of the Item whose actions the hold constrains.
      */
     serakki::identity::Identity item_id = 0;
 

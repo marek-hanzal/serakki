@@ -15,8 +15,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::item::replace {
@@ -29,7 +29,7 @@ namespace serakki::item::replace {
  * Counters for later Transfer.
  */
 [[nodiscard]] std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Replace &effect,
     neon::DefIdx expected_definition

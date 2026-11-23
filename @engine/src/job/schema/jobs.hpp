@@ -4,7 +4,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
-#include "runtime/schema/live_count.hpp"
+#include "slot/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
 #include "timing-wheel/schema/wheel.hpp"
@@ -34,7 +34,7 @@ struct Jobs {
     slot::Slot conditional_tail = neon::kNoSlot;
 
     /* Occupied slots and the lookup from active Job identity to slot. */
-    serakki::runtime::LiveCount live_count = 0;
+    serakki::slot::LiveCount live_count = 0;
     neon::FlatMap<identity::Identity, slot::Slot> by_id;
 
     /* Deadline schedule and slots queued for repair during journal traversal. */

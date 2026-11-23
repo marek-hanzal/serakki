@@ -1,5 +1,5 @@
+#include "job/fn/schedule.hpp"
 #include "job/fn/start.hpp"
-
 #include "condition/fn/evaluate.hpp"
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
@@ -17,19 +17,21 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "session/schema/header.hpp"
 
 #include <expected>
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace serakki::job {
 
 state::JobState start(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::slot::Slot owner_slot,
     neon::DefIdx recipe_index,
@@ -37,8 +39,8 @@ state::JobState start(
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto context = serakki::condition::live(runtime, owner_slot);
-    const auto &config = runtime.config();
+    const auto context = serakki::condition::live(session, owner_slot);
+    const auto &config = *session.config;
     if (require_visible) {
         const auto visible_index = config.recipes.entries[recipe_index].visible_idx;
         if (visible_index != neon::kNoDef && !serakki::condition::evaluate(visible_index, context, conditions).active)
@@ -46,29 +48,29 @@ state::JobState start(
     }
 
     const auto started = serakki::production::start(
-        runtime, records, owner_slot, recipe_index, context, conditions, inputs
+        session, records, owner_slot, recipe_index, context, conditions, inputs
     );
     if (!started) throw serakki::production::failure(started.error());
 
-    const auto &job = runtime.jobs().rows[*started];
+    const auto &job = session.jobs.rows[*started];
     return {
         .id = job.id,
-        .owner = runtime.items().ids[owner_slot],
+        .owner = session.items.ids[owner_slot],
         .recipe = config.recipes.entries[job.recipe_idx].uid,
         .duration_ms = job.duration_ms,
-        .remaining_ms = runtime.job_remaining_ms(*started),
+        .remaining_ms = serakki::job::remaining(session.jobs, session.header.job_timeline_ms, *started),
     };
 }
 
 state::JobState start(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::identity::Identity owner_id,
     serakki::uid::Uid recipe_uid,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const auto owner_slot = serakki::item::find(items, owner_id);
     if (owner_slot == neon::kNoSlot)
         throw neon::Failure(
@@ -76,7 +78,7 @@ state::JobState start(
         );
 
     const auto recipe_index = serakki::recipe::find(
-        runtime.config().recipes, items.definitions[owner_slot], recipe_uid
+        session.config->recipes, items.definitions[owner_slot], recipe_uid
     );
     if (recipe_index == neon::kNoDef)
         throw neon::Failure(
@@ -85,7 +87,7 @@ state::JobState start(
             "Production recipe missing."
         );
 
-    return start(runtime, records, owner_slot, recipe_index, false, conditions, inputs);
+    return start(session, records, owner_slot, recipe_index, false, conditions, inputs);
 }
 
 }

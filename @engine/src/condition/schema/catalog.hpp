@@ -16,7 +16,7 @@ namespace serakki::condition {
 
 /*
  * All Conditions admitted for a Config. Authored UIDs bind references at
- * Construct. Runtime reads by dense program index and uses shared tables
+ * Construct. Session reads by dense program index and uses shared tables
  * to keep each program small and its instruction walk contiguous.
  */
 struct Catalog {

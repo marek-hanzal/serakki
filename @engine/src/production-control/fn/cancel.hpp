@@ -14,8 +14,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production::control {
@@ -27,7 +27,7 @@ namespace serakki::production::control {
  * control. Job cancellation runs inside the caller's transaction.
  */
 [[nodiscard]] bool cancel(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::item::reference::Board &owner,
     serakki::identity::Identity job_id,

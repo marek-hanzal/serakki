@@ -1,5 +1,5 @@
+#include "item/fn/definition_uid.hpp"
 #include "interaction/fn/invalidation.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
@@ -7,21 +7,25 @@
 #include "kernel/types.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
+#include "config/schema/config.hpp"
 
 #include <vector>
+#include <memory>
 
 namespace serakki::interaction {
 
 view::Invalidation invalidation(
-    const serakki::runtime::Runtime &runtime, const view::View &gesture
+    const serakki::session::Session &session, const view::View &gesture
 ) noexcept {
     using view::Invalidation;
     if (gesture.invalidated != Invalidation::none) return Invalidation::none;
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const serakki::slot::Slot source_slot = serakki::item::find(items, gesture.source.id);
-    if (source_slot == neon::kNoSlot || runtime.item_uid(source_slot) != gesture.source.def_uid)
+    if (source_slot == neon::kNoSlot || serakki::item::definition_uid(
+        session.items, session.config->items, source_slot
+    ) != gesture.source.def_uid)
         return Invalidation::unavailable;
     if (items.locations[source_slot] != gesture.source.location) return Invalidation::moved;
     if (gesture.hold && items.holds[source_slot] != gesture.hold) return Invalidation::unavailable;

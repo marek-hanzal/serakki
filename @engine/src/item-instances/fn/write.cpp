@@ -1,7 +1,8 @@
+#include "interval/fn/schedule.hpp"
+#include "item/fn/definition_uid.hpp"
 #include "item-instances/fn/write.hpp"
-
 #include "kernel/types.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
@@ -17,6 +18,8 @@
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "space/schema/spaces.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -25,6 +28,7 @@
 #include <unordered_set>
 #include <vector>
 #include <utility>
+#include <memory>
 
 namespace serakki::item::instances::skb3 {
 
@@ -36,14 +40,14 @@ using serakki::slot::Slot;
 
 using serakki::uid::Uid;
 
-void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world, const serakki::item::instances::Filter &filter) {
-    const auto &items = world.items();
+void write(serakki::skb3::Writer &writer, const serakki::session::Session &session, const serakki::item::instances::Filter &filter) {
+    const auto &items = session.items;
     std::unordered_set<Uid> def_set(filter.definitions.begin(), filter.definitions.end());
     std::vector<Slot> matched;
     std::vector<Identity> missing;
 
     auto accept = [&](Slot s) {
-        const Uid uid = world.item_uid(s);
+        const Uid uid = serakki::item::definition_uid(session.items, session.config->items, s);
         if ((filter.definition && *filter.definition != uid) || (!def_set.empty() && !def_set.contains(uid))) return;
         matched.push_back(s);
     };
@@ -68,8 +72,8 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world
         std::ranges::sort(found, {}, &Ordered::order);
         for (const auto &o : found) accept(o.slot);
     } else if (filter.space) {
-        if (const Slot sp = serakki::space::find(world.spaces(), *filter.space); sp != kNoSlot) {
-            for (Slot s = world.first_space_item(sp); s != kNoSlot; s = world.next_space_item(s)) accept(s);
+        if (const Slot sp = serakki::space::find(session.spaces, *filter.space); sp != kNoSlot) {
+            for (Slot s = session.spaces.rows[sp].item_head; s != kNoSlot; s = session.items.next_in_space[s]) accept(s);
         }
     } else {
         for (Slot item_slot = items.head; item_slot != kNoSlot; item_slot = items.next_in_order[item_slot]) {
@@ -81,17 +85,17 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world
     for (Slot s : matched) {
         wire::writer::varint(writer, items.ids[s]);
         wire::writer::varint(writer, items.revisions[s]);
-        wire::writer::varint(writer, world.item_uid(s));
+        wire::writer::varint(writer, serakki::item::definition_uid(session.items, session.config->items, s));
         serakki::board::location::skb3::write(writer, items.locations[s]);
         const bool has_schedule = items.schedule_present[s];
         wire::writer::boolean(writer, has_schedule);
         if (has_schedule) {
-            const auto &intervals = world.config().items.entries[items.definitions[s]].intervals;
+            const auto &intervals = session.config->items.entries[items.definitions[s]].intervals;
             wire::writer::varint(writer, intervals.by_uid.size());
             for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
                 const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
                 wire::writer::varint(writer, interval.uid);
-                wire::writer::varint(writer, world.item_timer_remaining(s, receipt_slot));
+                wire::writer::varint(writer, serakki::interval::remaining(session.items, session.header, s, receipt_slot));
             }
         }
     }

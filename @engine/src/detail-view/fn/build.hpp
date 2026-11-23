@@ -16,8 +16,8 @@ namespace serakki::production::input {
 struct Scratch;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::detail::view {
@@ -28,7 +28,7 @@ namespace serakki::detail::view {
  * A watch without a subject has no Detail.
  */
 [[nodiscard]] std::optional<View> build(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     const serakki::detail::subject::Subject &subject,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs

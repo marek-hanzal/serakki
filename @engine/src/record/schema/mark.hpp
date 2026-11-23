@@ -5,7 +5,7 @@
 namespace serakki::record {
 
 /*
- * A position inside one command. An Outcome keeps it with its Runtime
+ * A position inside one command. An Outcome keeps it with its Session
  * savepoint so rolling back mutations also drops their unpublished facts.
  */
 struct Mark {

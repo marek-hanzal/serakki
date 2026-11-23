@@ -12,10 +12,10 @@
 
 namespace serakki::interaction {
 
-void cancel(serakki::runtime::Runtime &runtime, const State &state, Pending &pending, std::uint64_t interaction_id) {
+void cancel(serakki::session::Session &session, const State &state, Pending &pending, std::uint64_t interaction_id) {
     pending.retire = interaction_id;
     if (const auto &gesture = state.active; gesture && gesture->id == interaction_id && gesture->hold) {
-        (void)serakki::item::hold::release(runtime, {gesture->source.id, gesture->hold});
+        (void)serakki::item::hold::release(session, {gesture->source.id, gesture->hold});
     }
 }
 

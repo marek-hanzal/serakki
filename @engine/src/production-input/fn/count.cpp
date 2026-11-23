@@ -8,7 +8,7 @@
 #include "recipe/schema/input.hpp"
 #include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "query/schema/reach.hpp"
@@ -22,6 +22,7 @@
 #include <span>
 #include <stdexcept>
 #include <vector>
+#include <memory>
 
 /*
  * The integer abs overload comes from cstdlib.
@@ -32,16 +33,16 @@ namespace serakki::production::input {
 
 using neon::kNoSlot;
 using serakki::query::Reach;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 
-std::uint64_t count(const Runtime &runtime, Slot owner_slot, const serakki::recipe::Input &request) {
-    const auto &items = runtime.items();
+std::uint64_t count(const Session &session, Slot owner_slot, const serakki::recipe::Input &request) {
+    const auto &items = session.items;
     const auto origin = items.locations[owner_slot];
     const Slot space_slot = items.space_slots[owner_slot];
     if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
-    const auto &space = runtime.spaces().rows[space_slot];
-    const std::span definitions{runtime.config().items.entries};
+    const auto &space = session.spaces.rows[space_slot];
+    const std::span definitions{session.config->items.entries};
 
     auto eligible = [&](Slot item_slot) noexcept {
         return item_slot != owner_slot && items.holds[item_slot] == 0 &&
@@ -53,7 +54,7 @@ std::uint64_t count(const Runtime &runtime, Slot owner_slot, const serakki::reci
     const Reach reach = request.reach;
     std::uint64_t available = 0;
     if (reach == Reach::board || reach == Reach::away) {
-        for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
+        for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = session.items.next_in_space[item_slot]) {
             if (!eligible(item_slot)) continue;
             if (reach != Reach::board && !within_reach(reach, distance(origin, items.locations[item_slot]))) continue;
             if (++available == request.quantity) return available;

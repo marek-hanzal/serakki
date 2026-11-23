@@ -8,36 +8,38 @@
 #include "job-state/schema/job_state.hpp"
 #include "job/fn/start.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
+#include "session/schema/header.hpp"
 
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace serakki::item::activate {
 
 serakki::job::state::JobState board(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::item::reference::Reference &item_reference,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const serakki::slot::Slot owner_slot = serakki::item::reference::resolve(runtime, item_reference);
-    if (item_reference.location.space != runtime.current_space()) {
+    const serakki::slot::Slot owner_slot = serakki::item::reference::resolve(session, item_reference);
+    if (item_reference.location.space != session.header.current_space) {
         throw neon::Failure(
             neon::WireErrorCode::board_item_reference_conflict,
             {{neon::FailureField::item_id, item_reference.item}},
             "Item not in active Space."
         );
     }
-    const auto &definition = runtime.config().items.entries[runtime.items().definitions[owner_slot]];
+    const auto &definition = session.config->items.entries[session.items.definitions[owner_slot]];
     if (definition.recipes.size() != 1) {
         throw neon::Failure(neon::WireErrorCode::action_line_unavailable, "Action requires exactly one recipe.");
     }
-    return serakki::job::start(runtime, records, owner_slot, definition.recipes.front(), true, conditions, inputs);
+    return serakki::job::start(session, records, owner_slot, definition.recipes.front(), true, conditions, inputs);
 }
 
 }

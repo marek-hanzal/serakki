@@ -4,8 +4,8 @@
 #include "record/fn/append.hpp"
 #include "record/fn/store_capture.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-retirement/schema/aborted_job.hpp"
-#include "runtime-retirement/schema/report.hpp"
+#include "retirement/schema/aborted_job.hpp"
+#include "retirement/schema/report.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -18,7 +18,7 @@ using serakki::item::record::RemoveRecord;
 using serakki::job::record::JobRecord;
 using serakki::space::record::NavigationRecord;
 
-std::optional<std::uint32_t> append_retirement(Records &records, serakki::runtime::retirement::Report &&report) {
+std::optional<std::uint32_t> append_retirement(Records &records, serakki::retirement::Report &&report) {
     if (report.items.empty()) return std::nullopt;
 
     const auto root_id = report.items.front().id;

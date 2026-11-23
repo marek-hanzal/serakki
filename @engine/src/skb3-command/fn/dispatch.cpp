@@ -1,6 +1,6 @@
-// long-file: 346 lines; decodes SKB3 command payloads and routes them inside the Session transaction.
+// long-file: 345 lines; decodes SKB3 command payloads and routes them inside the Session transaction.
+#include "clock/fn/set.hpp"
 #include "skb3-command/fn/dispatch.hpp"
-
 #include "interaction/fn/cancel.hpp"
 #include "interaction/fn/drop.hpp"
 #include "interaction/fn/start.hpp"
@@ -44,7 +44,6 @@
 #include "space-navigation/fn/select.hpp"
 #include "space-reset/fn/execute.hpp"
 #include "start/fn/execute.hpp"
-#include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
@@ -114,7 +113,7 @@ CommandResult dispatch_ui(Session &session, Operation operation, Reader &input, 
         check_ui_origin(origin);
         if (item_reference.exact) invalid_message("UI activation requires semantic identity.");
         return serakki::item::activate::ui(
-            session.runtime, session.records, item_reference, session.condition_scratch, session.input_scratch
+            session, session.records, item_reference, session.condition_scratch, session.input_scratch
         );
     }
     case Operation::ui_production_start: {
@@ -124,7 +123,7 @@ CommandResult dispatch_ui(Session &session, Operation operation, Reader &input, 
         require_complete(input);
         check_production_control_origin(origin);
         return serakki::production::control::start(
-            session.runtime, session.records, owner, recipe_uid, session.condition_scratch, session.input_scratch
+            session, session.records, owner, recipe_uid, session.condition_scratch, session.input_scratch
         );
     }
     case Operation::ui_production_cancel_job: {
@@ -134,7 +133,7 @@ CommandResult dispatch_ui(Session &session, Operation operation, Reader &input, 
         require_complete(input);
         check_production_control_origin(origin);
         return serakki::production::control::cancel(
-            session.runtime, session.records, owner, job_id, session.condition_scratch
+            session, session.records, owner, job_id, session.condition_scratch
         );
     }
     case Operation::ui_interaction_start: {
@@ -145,7 +144,7 @@ CommandResult dispatch_ui(Session &session, Operation operation, Reader &input, 
         check_ui_origin(origin);
         if (ref.exact) invalid_message("Interaction start requires semantic identity.");
         return serakki::interaction::start(
-            session.runtime,
+            session,
             session.interaction,
             draft.interaction,
             interaction_id,
@@ -155,7 +154,7 @@ CommandResult dispatch_ui(Session &session, Operation operation, Reader &input, 
     case Operation::ui_interaction_cancel: {
         const std::uint64_t interaction_id = wire::reader::safe_int(input, false);
         require_complete(input);
-        serakki::interaction::cancel(session.runtime, session.interaction, draft.interaction, interaction_id);
+        serakki::interaction::cancel(session, session.interaction, draft.interaction, interaction_id);
         return std::monostate{};
     }
     case Operation::ui_interaction_execute: {
@@ -179,7 +178,7 @@ CommandResult dispatch_ui(Session &session, Operation operation, Reader &input, 
             require_complete(input);
         }
         return serakki::drop::execute(
-            session.runtime, session.records, command, draft.random, session.outcome_scratch, session.input_scratch
+            session, session.records, command, draft.random, session.outcome_scratch, session.input_scratch
         );
     }
     default:
@@ -210,12 +209,12 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
         require_complete(input);
         const auto time = serakki::clock::admit(time_of_day_ms);
         if (!time) throw Failure(WireErrorCode::invalid_runtime, "World time out of range.");
-        session.runtime.set_time(*time);
+        serakki::clock::set(session, *time);
         return std::monostate{};
     }
     case Operation::game_start: {
         require_complete(input);
-        serakki::start::execute(session.runtime, session.records);
+        serakki::start::execute(session, session.records);
         return std::monostate{};
     }
     case Operation::item_spawn: {
@@ -224,7 +223,7 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
         if (wire::reader::boolean(input)) origin = serakki::board::location::skb3::read(input);
         require_complete(input);
         return serakki::item::spawn::execute(
-            session.runtime, session.records, item_uid, origin, draft.random, session.placement_scratch
+            session, session.records, item_uid, origin, draft.random, session.placement_scratch
         );
     }
     case Operation::interaction_hold: {
@@ -234,7 +233,7 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
             .location = serakki::board::location::skb3::read(input),
         };
         require_complete(input);
-        return serakki::item::hold::acquire(session.runtime, item_reference);
+        return serakki::item::hold::acquire(session, item_reference);
     }
     case Operation::interaction_release: {
         const serakki::item::hold::Hold hold{
@@ -242,7 +241,7 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
             .hold_id = wire::reader::safe_int(input, true),
         };
         require_complete(input);
-        (void)serakki::item::hold::release(session.runtime, hold);
+        (void)serakki::item::hold::release(session, hold);
         return std::monostate{};
     }
     case Operation::item_remove: {
@@ -251,25 +250,25 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
         require_complete(input);
         if ((origin != Origin::tool && origin != Origin::board_ui) || (origin == Origin::tool) != ref.exact)
             invalid_message("Removal reference does not match origin.");
-        return serakki::item::remove::execute(session.runtime, session.records, ref);
+        return serakki::item::remove::execute(session, session.records, ref);
     }
     case Operation::space_select: {
         const Identity space = wire::reader::safe_int(input, true);
         require_complete(input);
-        serakki::space::navigation::select(session.runtime, space);
+        serakki::space::navigation::select(session, space);
         return std::monostate{};
     }
     case Operation::item_relocate: {
         const Identity item = wire::reader::safe_int(input, true);
         const BoardLocation destination = serakki::board::location::skb3::read(input);
         require_complete(input);
-        return serakki::item::relocate::execute(session.runtime, session.records, item, destination);
+        return serakki::item::relocate::execute(session, session.records, item, destination);
     }
     case Operation::space_reset: {
         const Identity space = wire::reader::safe_int(input, true);
         const Uid definition_uid = wire::reader::uid(input);
         require_complete(input);
-        serakki::space::reset::execute(session.runtime, session.records, space, definition_uid);
+        serakki::space::reset::execute(session, session.records, space, definition_uid);
         return std::monostate{};
     }
     case Operation::production_start: {
@@ -279,7 +278,7 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
         require_complete(input);
         check_non_ui_origin(origin);
         return serakki::job::start(
-            session.runtime, session.records, owner_id, recipe_uid, session.condition_scratch, session.input_scratch
+            session, session.records, owner_id, recipe_uid, session.condition_scratch, session.input_scratch
         );
     }
     case Operation::item_activate: {
@@ -289,7 +288,7 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
         check_non_ui_origin(origin);
         if (item_reference.exact) invalid_message("Activation requires Board reference.");
         return serakki::item::activate::board(
-            session.runtime, session.records, item_reference, session.condition_scratch, session.input_scratch
+            session, session.records, item_reference, session.condition_scratch, session.input_scratch
         );
     }
     case Operation::production_cancel_job: {
@@ -298,14 +297,14 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
         const Identity job_id = wire::reader::safe_int(input, true);
         require_complete(input);
         check_non_ui_origin(origin);
-        return serakki::job::cancel(session.runtime, session.records, owner_id, job_id);
+        return serakki::job::cancel(session, session.records, owner_id, job_id);
     }
     case Operation::simulation_advance: {
         const std::uint64_t steps = wire::reader::safe_int(input, false);
         require_complete(input);
         if (steps > 6000) invalid_message("Simulation advancement exceeds 6000 steps.");
         serakki::simulation::advance(
-            session.runtime,
+            session,
             session.records,
             draft.random,
             steps,
@@ -328,14 +327,14 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
         }
         require_complete(input);
         return serakki::drop::execute(
-            session.runtime, session.records, command, draft.random, session.outcome_scratch, session.input_scratch
+            session, session.records, command, draft.random, session.outcome_scratch, session.input_scratch
         );
     }
     case Operation::internal_apply_receive: {
         const auto command = serakki::receive::skb3::read(input);
         require_complete(input);
         return serakki::receive::execute(
-            session.runtime, session.records, command, draft.random, session.outcome_scratch, session.input_scratch
+            session, session.records, command, draft.random, session.outcome_scratch, session.input_scratch
         );
     }
     }

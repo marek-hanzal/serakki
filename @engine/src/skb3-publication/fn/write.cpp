@@ -6,7 +6,7 @@
 #include "presentation-hint/fn/select.hpp"
 #include "presentation-hint/schema/observation.hpp"
 #include "board-view/fn/build.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "presentation/schema/navigation.hpp"
 #include "presentation/schema/state.hpp"
 #include "board-view/fn/write.hpp"
@@ -16,6 +16,7 @@
 #include "skb3-publication/schema/reply.hpp"
 #include "board-view/schema/view.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "session/schema/header.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -26,7 +27,7 @@ namespace serakki::skb3::publication {
 
 void write(Writer &writer, const Reply &reply) {
     const auto &presentation = reply.presentation;
-    auto &runtime = reply.runtime;
+    auto &runtime = reply.session;
     writer::begin(writer, serakki::skb3::message::Kind::query);
     writer::varint(writer, static_cast<std::uint64_t>(serakki::skb3::query::Operation::publication_read));
     writer::varint(writer, reply.sequence);
@@ -44,7 +45,7 @@ void write(Writer &writer, const Reply &reply) {
     }
 
     const auto board = presentation.observation
-        ? std::optional{serakki::board::view::build(runtime, runtime.current_space(), reply.conditions, reply.inputs)}
+        ? std::optional{serakki::board::view::build(runtime, runtime.header.current_space, reply.conditions, reply.inputs)}
         : std::nullopt;
     writer::boolean(writer, board.has_value());
     if (board) serakki::board::view::skb3::write(writer, *board, presentation.epoch, presentation.notice);
@@ -63,7 +64,7 @@ void write(Writer &writer, const Reply &reply) {
 
     const auto hints = serakki::presentation::hint::select(
         presentation.facts,
-        runtime.items(),
+        runtime.items,
         {
             .board = board ? &*board : nullptr,
             .previous = reply.previous,

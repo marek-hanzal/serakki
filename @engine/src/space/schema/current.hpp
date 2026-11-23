@@ -10,7 +10,7 @@ namespace serakki::space {
  * time of observation. Reset can change the definition under the same ID.
  */
 struct Current {
-    /* Runtime identity of the selected Space, or zero before selection. */
+    /* Session identity of the selected Space, or zero before selection. */
     serakki::identity::Identity id = 0;
 
     /* UID of the active definition, or zero if no live Space resolves. */

@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "random/schema/state.hpp"
-#include "runtime-state/schema/state.hpp"
+#include "session-state/schema/state.hpp"
 
 #include <cstdint>
 
@@ -11,14 +11,14 @@ namespace serakki::checkpoint {
 /**
  * Saved values needed to resume a Session. The readers check the metadata
  * and validate the gameplay state against the loaded Config. Session uses
- * the validated checkpoint to rebuild its Runtime and resume its cursors.
+ * the validated checkpoint to rebuild its Session and resume its cursors.
  */
 struct Checkpoint {
     /**
      * Captured Spaces, Items, Jobs and other gameplay values. Restore uses
-     * these values and the loaded Config to rebuild the live Runtime.
+     * these values and the loaded Config to rebuild the live Session.
      */
-    runtime::state::State state;
+    session::state::State state;
 
     /**
      * Highest runtime identity issued at capture, including identities from

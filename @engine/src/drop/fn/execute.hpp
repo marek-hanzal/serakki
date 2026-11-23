@@ -19,8 +19,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::drop {
@@ -31,7 +31,7 @@ namespace serakki::drop {
  * Records for publication and returns the references needed by the reply.
  */
 [[nodiscard]] Result execute(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const Command &command,
     serakki::random::State &random,

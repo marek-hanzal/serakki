@@ -1,5 +1,6 @@
+#include "item/fn/definition_uid.hpp"
+#include "job/fn/schedule.hpp"
 #include "detail-view/fn/build.hpp"
-
 #include "item/fn/find.hpp"
 #include "artwork/schema/definition.hpp"
 #include "condition/schema/result.hpp"
@@ -20,7 +21,7 @@
 #include "production/fn/gate.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 #include "recipe/schema/input.hpp"
@@ -28,17 +29,19 @@
 #include "item/schema/definition.hpp"
 #include "item/schema/ui.hpp"
 #include "item/schema/catalog.hpp"
+#include "session/schema/header.hpp"
 
 #include <algorithm>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
+#include <memory>
 
 namespace serakki::detail::view {
 
 using serakki::identity::Identity;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 
 namespace {
@@ -49,7 +52,7 @@ namespace {
  * precedence in the blocking hint for unpaid work.
  */
 Line build_line(
-    Runtime &runtime,
+    Session &session,
     const serakki::item::Definition &item,
     neon::DefIdx recipe_index,
     Slot owner_slot,
@@ -57,23 +60,23 @@ Line build_line(
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &recipe = runtime.config().recipes.entries[recipe_index];
-    const bool paid = active_job && runtime.jobs().rows[*active_job].recipe_idx == recipe_index;
+    const auto &recipe = session.config->recipes.entries[recipe_index];
+    const bool paid = active_job && session.jobs.rows[*active_job].recipe_idx == recipe_index;
     serakki::condition::Result visible{true, 0, {}, false};
     serakki::condition::Result available{false, 0, {}, false};
     serakki::condition::Result run_while{false, 0, {}, false};
     std::optional<std::vector<serakki::production::input::Availability>> readiness;
 
     if (owner_slot != neon::kNoSlot) {
-        visible = serakki::production::gate(runtime, owner_slot, recipe.visible_idx, conditions);
-        available = serakki::production::gate(runtime, owner_slot, recipe.available_idx, conditions, true);
-        run_while = serakki::production::gate(runtime, owner_slot, recipe.run_while_idx, conditions, true);
+        visible = serakki::production::gate(session, owner_slot, recipe.visible_idx, conditions);
+        available = serakki::production::gate(session, owner_slot, recipe.available_idx, conditions, true);
+        run_while = serakki::production::gate(session, owner_slot, recipe.run_while_idx, conditions, true);
         if (visible.active || item.ui != serakki::item::Ui::production) {
-            readiness = serakki::production::input::inspect(runtime, owner_slot, recipe, inputs);
+            readiness = serakki::production::input::inspect(session, owner_slot, recipe, inputs);
         }
     }
 
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const bool enabled = owner_slot != neon::kNoSlot && (paid || available.active) && run_while.active;
     const bool controllable = owner_slot != neon::kNoSlot && items.holds[owner_slot] == 0 && visible.active && enabled;
     const bool materials_ready =
@@ -85,8 +88,8 @@ Line build_line(
 
     std::optional<Work> work;
     if (visible.active && paid) {
-        const auto &job = runtime.jobs().rows[*active_job];
-        work = Work{job.id, runtime.job_remaining_ms(*active_job), job.duration_ms};
+        const auto &job = session.jobs.rows[*active_job];
+        work = Work{job.id, serakki::job::remaining(session.jobs, session.header.job_timeline_ms, *active_job), job.duration_ms};
     }
 
     return {
@@ -109,19 +112,21 @@ Line build_line(
 }
 
 std::optional<View> build(
-    Runtime &runtime,
+    Session &session,
     const serakki::detail::subject::Subject &subject,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const Slot live_slot = subject.removed ? neon::kNoSlot : serakki::item::find(items, subject.item_id);
     if (live_slot == neon::kNoSlot && !subject.removed) return std::nullopt;
 
-    const auto &config = runtime.config();
+    const auto &config = *session.config;
     const auto *retired = subject.removed ? &*subject.removed : nullptr;
     const Identity id = live_slot != neon::kNoSlot ? items.ids[live_slot] : retired->id;
-    const serakki::uid::Uid definition_uid = live_slot != neon::kNoSlot ? runtime.item_uid(live_slot) : retired->def_uid;
+    const serakki::uid::Uid definition_uid = live_slot != neon::kNoSlot ? serakki::item::definition_uid(
+        session.items, session.config->items, live_slot
+    ) : retired->def_uid;
     const auto definition_index = serakki::item::find(config.items, definition_uid);
     if (definition_index == neon::kNoDef) {
         throw neon::Failure(
@@ -140,7 +145,7 @@ std::optional<View> build(
     if (item.ui == serakki::item::Ui::production || is_action) {
         lines.reserve(item.recipes.size());
         for (const auto recipe_index : item.recipes) {
-            lines.push_back(build_line(runtime, item, recipe_index, live_slot, active_job, conditions, inputs));
+            lines.push_back(build_line(session, item, recipe_index, live_slot, active_job, conditions, inputs));
         }
     }
     const bool displayed = std::ranges::any_of(lines, &Line::visible);

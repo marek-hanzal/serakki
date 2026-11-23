@@ -3,7 +3,7 @@
 #include "identity/schema/identity.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
-#include "runtime/schema/live_count.hpp"
+#include "slot/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
 #include "space-address/schema/index.hpp"
@@ -29,7 +29,7 @@ struct Spaces {
     /* Traversal endpoints and count of the live Spaces written to checkpoints. */
     slot::Slot head = neon::kNoSlot;
     slot::Slot tail = neon::kNoSlot;
-    serakki::runtime::LiveCount live_count = 0;
+    serakki::slot::LiveCount live_count = 0;
 
     /*
      * Override order follows Game's map keys. IDs below UINT32_MAX are

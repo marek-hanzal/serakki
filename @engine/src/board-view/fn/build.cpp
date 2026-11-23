@@ -1,5 +1,6 @@
+#include "item/fn/definition_uid.hpp"
+#include "job/fn/schedule.hpp"
 #include "board-view/fn/build.hpp"
-
 #include "artwork/fn/material.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "board-location/schema/location.hpp"
@@ -20,7 +21,7 @@
 #include "job/schema/jobs.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -31,15 +32,17 @@
 #include "item/schema/trigger.hpp"
 #include "item/schema/catalog.hpp"
 #include "space/schema/catalog.hpp"
+#include "session/schema/header.hpp"
 
 #include <optional>
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace serakki::board::view {
 
 using serakki::identity::Identity;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 
 namespace {
@@ -49,20 +52,20 @@ namespace {
  * triggers expose Detail, while a paid or held Item has no start shortcut.
  */
 bool shortcut(
-    Runtime &runtime,
+    Session &session,
     Slot item_slot,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
-    const auto &config = runtime.config();
+    const auto &items = session.items;
+    const auto &config = *session.config;
     const auto &item = config.items.entries[items.definitions[item_slot]];
     if (item.trigger == serakki::item::Trigger::open) return false;
     const auto &recipe = config.recipes.entries[item.recipes.front()];
-    const auto available = serakki::production::gate(runtime, item_slot, recipe.available_idx, conditions);
-    const auto run_while = serakki::production::gate(runtime, item_slot, recipe.run_while_idx, conditions);
-    const bool materials_ready = serakki::production::input::ready(runtime, item_slot, recipe, inputs);
-    const auto visible = serakki::production::gate(runtime, item_slot, recipe.visible_idx, conditions);
+    const auto available = serakki::production::gate(session, item_slot, recipe.available_idx, conditions);
+    const auto run_while = serakki::production::gate(session, item_slot, recipe.run_while_idx, conditions);
+    const bool materials_ready = serakki::production::input::ready(session, item_slot, recipe, inputs);
+    const auto visible = serakki::production::gate(session, item_slot, recipe.visible_idx, conditions);
     return visible.active && available.active && run_while.active && items.holds[item_slot] == 0 &&
            items.job_slots[item_slot] == neon::kNoSlot && materials_ready;
 }
@@ -70,9 +73,9 @@ bool shortcut(
 }
 
 View build(
-    Runtime &runtime, Identity space_id, serakki::condition::Scratch &conditions, serakki::production::input::Scratch &inputs
+    Session &session, Identity space_id, serakki::condition::Scratch &conditions, serakki::production::input::Scratch &inputs
 ) {
-    const auto &spaces = runtime.spaces();
+    const auto &spaces = session.spaces;
     const Slot space_slot = serakki::space::find(spaces, space_id);
     if (space_slot == neon::kNoSlot) {
         throw neon::Failure(
@@ -81,27 +84,29 @@ View build(
             "Board Space is missing."
         );
     }
-    const auto &items = runtime.items();
-    const auto &config = runtime.config();
+    const auto &items = session.items;
+    const auto &config = *session.config;
     const auto &space = spaces.rows[space_slot];
     const auto &definition = config.spaces.entries[space.active_def];
     View view{space_id, definition.uid, definition.atmosphere.uid, {}, {}};
     view.actors.reserve(space.item_count);
 
-    for (Slot item_slot = space.item_head; item_slot != neon::kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
-        Actor actor{items.ids[item_slot], runtime.item_uid(item_slot), 0, items.locations[item_slot]};
+    for (Slot item_slot = space.item_head; item_slot != neon::kNoSlot; item_slot = session.items.next_in_space[item_slot]) {
+        Actor actor{items.ids[item_slot], serakki::item::definition_uid(
+            session.items, session.config->items, item_slot
+        ), 0, items.locations[item_slot]};
         if (const Slot job_slot = items.job_slots[item_slot]; job_slot != neon::kNoSlot) {
-            const auto &job = runtime.jobs().rows[job_slot];
+            const auto &job = session.jobs.rows[job_slot];
             actor.running = serakki::production::gate(
-                runtime, item_slot, config.recipes.entries[job.recipe_idx].run_while_idx, conditions
+                session, item_slot, config.recipes.entries[job.recipe_idx].run_while_idx, conditions
             ).active && job.duration_ms > 0;
             if (job.duration_ms > 0) {
-                actor.remaining_ms = runtime.job_remaining_ms(job_slot);
+                actor.remaining_ms = serakki::job::remaining(session.jobs, session.header.job_timeline_ms, job_slot);
                 actor.duration_ms = job.duration_ms;
             }
         }
-        actor.material_uid = serakki::artwork::material(runtime, item_slot, conditions);
-        actor.shortcut = shortcut(runtime, item_slot, conditions, inputs);
+        actor.material_uid = serakki::artwork::material(session, item_slot, conditions);
+        actor.shortcut = shortcut(session, item_slot, conditions, inputs);
         view.actors.push_back(actor);
     }
 

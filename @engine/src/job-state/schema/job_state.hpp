@@ -13,19 +13,19 @@ namespace serakki::job::state {
  * required materials and assigns it an identity and work time.
  *
  * Checkpoint admission and live-world validation check that the owner and
- * its line resolve in the candidate world. On restore, runtime::restore
+ * its line resolve in the candidate world. On restore, session::restore
  * resolves those references and World schedules the paid run from its
  * remaining work.
  */
 struct JobState {
     /**
-     * Runtime identity of this run. It distinguishes successive runs of the
+     * Session identity of this run. It distinguishes successive runs of the
      * same line on the same Item.
      */
     identity::Identity id = 0;
 
     /**
-     * Runtime identity of the Item doing the work. Restore binds the Job to
+     * Session identity of the Item doing the work. Restore binds the Job to
      * this exact Item instance.
      */
     identity::Identity owner = 0;

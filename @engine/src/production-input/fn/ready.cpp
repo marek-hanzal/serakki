@@ -12,7 +12,7 @@
 namespace serakki::production::input {
 
 bool ready(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     const serakki::recipe::Recipe &recipe,
     Scratch &scratch
@@ -20,9 +20,9 @@ bool ready(
     if (recipe.materials.empty()) return true;
     if (recipe.materials.size() == 1) {
         const auto &material = recipe.materials.front();
-        return count(runtime, owner_slot, material) == material.quantity;
+        return count(session, owner_slot, material) == material.quantity;
     }
-    return !match(runtime, owner_slot, recipe, scratch).has_value();
+    return !match(session, owner_slot, recipe, scratch).has_value();
 }
 
 }

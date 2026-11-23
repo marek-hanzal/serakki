@@ -6,8 +6,8 @@ namespace serakki::skb3 {
 struct Writer;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 namespace serakki::condition {
 struct Scratch;
@@ -26,7 +26,7 @@ namespace serakki::production::skb3 {
  */
 void status(
     serakki::skb3::Writer &writer,
-    serakki::runtime::Runtime &world,
+    serakki::session::Session &session,
     serakki::identity::Identity owner_id,
     serakki::condition::Scratch &condition_scratch,
     serakki::production::input::Scratch &input_scratch

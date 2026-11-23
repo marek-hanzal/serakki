@@ -1,7 +1,7 @@
+#include "item/fn/definition_uid.hpp"
 #include "board/fn/layout.hpp"
-
 #include "kernel/types.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
@@ -13,8 +13,10 @@
 #include "skb3-writer/fn/write.hpp"
 #include "space/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
+#include "session/schema/header.hpp"
 
 #include <vector>
+#include <memory>
 
 namespace serakki::board::skb3 {
 
@@ -24,19 +26,19 @@ using neon::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
-void layout(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runtime, Identity space) {
-    const Slot space_slot = serakki::space::find(runtime.spaces(), space);
+void layout(serakki::skb3::Writer &writer, const serakki::session::Session &session, Identity space) {
+    const Slot space_slot = serakki::space::find(session.spaces, space);
     if (space_slot == kNoSlot) {
         wire::writer::boolean(writer, false);
         wire::writer::varint(writer, space);
         return;
     }
-    const auto &board = runtime.spaces().rows[space_slot];
-    const auto &definition = runtime.config().spaces.entries[board.active_def];
+    const auto &board = session.spaces.rows[space_slot];
+    const auto &definition = session.config->spaces.entries[board.active_def];
     wire::writer::boolean(writer, true);
     wire::writer::varint(writer, space);
     wire::writer::varint(writer, definition.uid);
-    wire::writer::boolean(writer, space == runtime.current_space());
+    wire::writer::boolean(writer, space == session.header.current_space);
     wire::writer::varint(writer, definition.width);
     wire::writer::varint(writer, definition.height);
     wire::writer::varint(writer, definition.disabled_mask.size());
@@ -45,10 +47,10 @@ void layout(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runt
         wire::writer::varint(writer, cell.y);
     }
     wire::writer::varint(writer, board.item_count);
-    for (Slot item_slot = board.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
-        const auto location = runtime.items().locations[item_slot];
-        wire::writer::varint(writer, runtime.items().ids[item_slot]);
-        wire::writer::varint(writer, runtime.item_uid(item_slot));
+    for (Slot item_slot = board.item_head; item_slot != kNoSlot; item_slot = session.items.next_in_space[item_slot]) {
+        const auto location = session.items.locations[item_slot];
+        wire::writer::varint(writer, session.items.ids[item_slot]);
+        wire::writer::varint(writer, serakki::item::definition_uid(session.items, session.config->items, item_slot));
         wire::writer::varint(writer, location.x);
         wire::writer::varint(writer, location.y);
     }

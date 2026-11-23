@@ -8,8 +8,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::item::remove {
@@ -23,7 +23,7 @@ struct Result;
  * The caller owns the transaction and publication.
  */
 [[nodiscard]] Result execute(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::item::reference::Reference &item_reference
 );

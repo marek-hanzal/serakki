@@ -15,7 +15,7 @@ struct ConsumeRecord {
     /* Space where the material was before payment. */
     serakki::identity::Identity space = 0;
 
-    /* Runtime identities of the consumed material and the Item paying for Production. */
+    /* Session identities of the consumed material and the Item paying for Production. */
     serakki::identity::Identity source = 0;
     serakki::identity::Identity consumer = 0;
 

@@ -1,5 +1,7 @@
+#include "item/fn/definition_uid.hpp"
+#include "item/fn/move.hpp"
+#include "undo/fn/journal.hpp"
 #include "drop/fn/execute.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "contact/fn/apply.hpp"
 #include "contact/schema/direction.hpp"
@@ -32,15 +34,17 @@
 #include "space/fn/find.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
+#include "config/schema/config.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <utility>
 #include <variant>
 #include <vector>
+#include <memory>
 
 namespace serakki::drop {
 
@@ -54,7 +58,7 @@ using serakki::item::record::InteractionRecord;
 using serakki::item::record::PlaceRecord;
 using serakki::item::record::SwapRecord;
 using serakki::record::Records;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
@@ -68,12 +72,14 @@ InteractedActor actor_result(
     Identity id,
     Identity previous_revision,
     BoardLocation previous_location,
-    const Runtime &runtime
+    const Session &session
 ) {
     InteractedActor result{id, previous_revision, previous_location, {}};
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     if (const Slot live = serakki::item::find(items, id); live != kNoSlot) {
-        result.current = CurrentActor{id, runtime.item_uid(live), items.revisions[live], items.locations[live]};
+        result.current = CurrentActor{id, serakki::item::definition_uid(
+            session.items, session.config->items, live
+        ), items.revisions[live], items.locations[live]};
     }
     return result;
 }
@@ -84,23 +90,23 @@ InteractedActor actor_result(
  */
 template <typename DropCommand>
 Result execute_command(
-    Runtime &runtime,
+    Session &session,
     Records &records,
     const DropCommand &command,
     serakki::random::State &random,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const Identity target_id = command.occupant ? command.occupant->id : 0;
     const serakki::item::hold::Hold hold{command.source.id, command.hold};
-    if (hold.hold_id && !serakki::item::hold::release(runtime, hold)) {
+    if (hold.hold_id && !serakki::item::hold::release(session, hold)) {
         return Rejected{Reason::stale_source, command.source.id, target_id};
     }
 
     DropCommand unheld_command = command;
     unheld_command.hold = 0;
-    const Plan plan = classify(runtime, unheld_command);
+    const Plan plan = classify(session, unheld_command);
 
     const auto record_mark = serakki::record::mark(records);
     try {
@@ -112,9 +118,9 @@ Result execute_command(
         case Kind::move: {
             const Slot source = plan.source_slot;
             const BoardLocation previous = items.locations[source];
-            const Uid source_uid = runtime.item_uid(source);
-            const Slot destination = serakki::space::find(runtime.spaces(), command.target.space);
-            runtime.relocate_item(source, destination, command.target.x, command.target.y, true);
+            const Uid source_uid = serakki::item::definition_uid(session.items, session.config->items, source);
+            const Slot destination = serakki::space::find(session.spaces, command.target.space);
+            serakki::item::move(session, source, destination, command.target.x, command.target.y, true);
             serakki::record::append(
                 records, PlaceRecord{command.source.id, source_uid, previous, command.target, command.source.id}
             );
@@ -125,10 +131,10 @@ Result execute_command(
             const Slot target = plan.target_slot;
             const BoardLocation source_previous = items.locations[source];
             const BoardLocation target_previous = items.locations[target];
-            const Uid source_uid = runtime.item_uid(source);
-            const Uid target_uid = runtime.item_uid(target);
+            const Uid source_uid = serakki::item::definition_uid(session.items, session.config->items, source);
+            const Uid target_uid = serakki::item::definition_uid(session.items, session.config->items, target);
             const Identity target_identity = items.ids[target];
-            runtime.swap_items(source, target);
+            serakki::item::swap(session, source, target);
             serakki::record::append(records, SwapRecord{
                 command.source.id, source_uid, target_identity, target_uid, source_previous, target_previous,
             });
@@ -145,13 +151,13 @@ Result execute_command(
             const Identity target_revision = items.revisions[target];
             const BoardLocation source_location = items.locations[source];
             const BoardLocation target_location = items.locations[target];
-            const Uid source_uid = runtime.item_uid(source);
-            const Uid target_uid = runtime.item_uid(target);
+            const Uid source_uid = serakki::item::definition_uid(session.items, session.config->items, source);
+            const Uid target_uid = serakki::item::definition_uid(session.items, session.config->items, target);
 
             const std::uint32_t contact_record = serakki::record::reserve(records);
-            const auto population_mark = runtime.undo_mark();
+            const auto population_mark = serakki::undo::mark(session.journal);
             const auto status = serakki::contact::apply(
-                runtime, records, population_mark, source, target, *plan.contact, random, scratch, inputs
+                session, records, population_mark, source, target, *plan.contact, random, scratch, inputs
             );
             if (!status) {
                 serakki::record::truncate(records, record_mark);
@@ -176,8 +182,8 @@ Result execute_command(
             return Interacted{
                 plan.contact->uid,
                 plan.contact->on,
-                actor_result(command.source.id, source_revision, source_location, runtime),
-                {actor_result(target_identity, target_revision, target_location, runtime), target_uid},
+                actor_result(command.source.id, source_revision, source_location, session),
+                {actor_result(target_identity, target_revision, target_location, session), target_uid},
             };
         }
         }
@@ -205,7 +211,7 @@ Result execute_command(
 }
 
 Result execute(
-    Runtime &runtime,
+    Session &session,
     Records &records,
     const Command &command,
     serakki::random::State &random,
@@ -214,7 +220,7 @@ Result execute(
 ) {
     return std::visit(
         [&](const auto &intent) {
-            return execute_command(runtime, records, intent, random, scratch, inputs);
+            return execute_command(session, records, intent, random, scratch, inputs);
         },
         command
     );

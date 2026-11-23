@@ -7,7 +7,7 @@ namespace serakki::selector {
 
 /*
  * Selects Item definitions by Item UID, Group membership or no definition
- * filter. Runtime callers apply their own eligibility and location rules.
+ * filter. Session callers apply their own eligibility and location rules.
  */
 struct Selector {
     /* Determines the catalog addressed by target. */

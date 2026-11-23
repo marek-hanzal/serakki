@@ -12,7 +12,7 @@ namespace serakki::item::record {
  * The prior location and origin let presentation reconstruct the motion.
  */
 struct PlaceRecord {
-    /* Runtime identity and definition UID used to recognize the placed Item. */
+    /* Session identity and definition UID used to recognize the placed Item. */
     serakki::identity::Identity item = 0;
     serakki::uid::Uid item_uid = 0;
 

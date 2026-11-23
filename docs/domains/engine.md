@@ -1,25 +1,25 @@
 # C++ engine
 
-Each [`@engine`](../../@engine/README.md) instance is rooted in a [Session](../../@engine/src/session/schema/session.hpp) that owns its [Runtime](../../@engine/src/runtime/service/runtime.hpp). The [Node-API addon](../../@napi/README.md) and the [WASM reactor](#wasm-reactor) host the core. [Engine Worker](engine-worker.md) owns the SKB3 boundary ([`docs/skb3.md`](../skb3.md)) and its TypeScript side.
+Each [`@engine`](../../@engine/README.md) instance is rooted in a [Session](../../@engine/src/session/schema/session.hpp). The [Node-API addon](../../@napi/README.md) and the [WASM reactor](#wasm-reactor) host the core. [Engine Worker](engine-worker.md) owns the SKB3 boundary ([`docs/skb3.md`](../skb3.md)) and its TypeScript side.
 
 ## Ownership
 
-Source follows the repository's [domain layout](../../AGENTS.md#architecture). C++ uses concrete structs, RAII and closed variants. Schemas use one header per type in `src/<domain>/schema/`, including `src/<domain>-state/schema/` for state types. Runtime owns canonical rows, derived indexes and schedules. Its methods live in the owning domains' `fn/` directories. Nested savepoints record draft mutations in the [undo journal](../../@engine/src/runtime-undo/schema/journal.hpp). A pinned read temporarily rewinds the journal and replays it before handing control back to the writer.
+Source follows the repository's [domain layout](../../AGENTS.md#architecture). C++ uses concrete structs, RAII and closed variants. Schemas use one header per type in `src/<domain>/schema/`, including `src/<domain>-state/schema/` for state types. Session owns live gameplay data and the storage used to execute and publish commands. Domain functions take the stores they use. Operations that coordinate gameplay writes across domains take the Session. Nested savepoints record draft mutations in the [undo journal](../../@engine/src/undo/schema/journal.hpp). A pinned read temporarily rewinds the journal and replays it before handing control back to the writer.
 
 | Owner | Responsibility |
 | --- | --- |
-| [Config](../../@engine/src/config/schema/config.hpp) | Session owns the compiled catalogs and Runtime borrows them read-only. [Compilation](../../@engine/src/config/fn/compile.cpp) orders the domain phases that register definitions and bind references during Construct. |
+| [Config](../../@engine/src/config/schema/config.hpp) | Immutable compiled catalogs. [Compilation](../../@engine/src/config/fn/compile.cpp) orders the domain phases that register definitions and bind references during Construct. |
 | [Selector](../../@engine/src/selector/fn/read.hpp) and [Query](../../@engine/src/query/fn/read.hpp) | Selector binds Item and Group UIDs to definition indices and [matches Item definitions](../../@engine/src/selector/fn/matches.hpp). Query adds a search scope. The consumer owns the admission policy for unresolved references. |
 | [SKB3 Tree](../../@engine/src/skb3-tree/schema/tree.hpp) | Stores the hierarchy of tagged values that Config compilation traverses. |
 | [SKB3 Reader](../../@engine/src/skb3-reader/fn/read.hpp) and [Writer](../../@engine/src/skb3-writer/fn/write.hpp) | Byte primitives operate on borrowed input and reusable output data. Message framing and dispatch live in `skb3-*`. Type and projection codecs live in the owning domain's `fn/` under its `skb3` namespace, as in [CounterState](../../@engine/src/counter-state/fn/read.hpp) and [Board view](../../@engine/src/board-view/fn/write.hpp). |
 | [Checkpoint reader](../../@engine/src/checkpoint/fn/read.hpp) | Decodes and validates saved state from SKB3. |
-| [Runtime restore](../../@engine/src/runtime/fn/restore.hpp) | Populates the live Runtime from validated state. |
+| [Session restore](../../@engine/src/session/fn/restore.hpp) | Populates an empty Session from validated state. |
 | [Spaces](../../@engine/src/space/schema/spaces.hpp) | Live slots, identity and address lookup, and the lists used for checkpoint, Inventory and Atmosphere traversal. [List edits](../../@engine/src/space/fn/link.hpp) serve lifecycle writes and undo. |
 | [Items](../../@engine/src/item/schema/items.hpp) | Live Item columns and their identity and traversal indexes. [List edits](../../@engine/src/item/fn/link.hpp) preserve checkpoint order and [handle checks](../../@engine/src/item-handle/fn/live.hpp) qualify deferred Interval work. |
 | [Board index](../../@engine/src/board-index/fn/edit.hpp) | Maintains occupied cells, definition lookups, row bits and capacity from the active layout and live Item locations. Lifecycle writes and journal replay use the same operations. |
-| [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
-| [Runtime state capture](../../@engine/src/runtime-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
-| [Runtime state validator](../../@engine/src/runtime-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live Runtime inspection. |
+| [Session index validator](../../@engine/src/session-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
+| [State capture](../../@engine/src/session-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
+| [State validator](../../@engine/src/session-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live inspection. |
 | [Move](../../@engine/src/move/fn/execute.hpp) | Applies one Move Outcome using Routing and Contact. |
 | [Drop](../../@engine/src/drop/fn/execute.hpp) | Classifies and settles Board gestures and exact Drops. |
 | [Contact](../../@engine/src/contact/fn/apply.hpp) | Applies both sides of an Apply/Receive rule in one transaction. |
@@ -28,7 +28,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Placement](../../@engine/src/placement/fn/plan.hpp) | Finds free Board cells for spawns and Outcome drops. |
 | [Outcome placement](../../@engine/src/outcome-placement/fn/apply.hpp) | Resolves a live target, plans its cells, and places Self or spawns Items. |
 | [Space destination](../../@engine/src/space-destination/fn/ensure.hpp) | Finds or initializes a Global or Inventory Space for navigation and placement. |
-| [Start](../../@engine/src/start/fn/compile.hpp) | Admits the starting clock and Global Spaces. [Execution](../../@engine/src/start/fn/execute.hpp) initializes those Spaces on an empty Runtime and selects Home. |
+| [Start](../../@engine/src/start/fn/compile.hpp) | Admits the starting clock and Global Spaces. [Execution](../../@engine/src/start/fn/execute.hpp) initializes those Spaces and selects Home. |
 | [Space navigation](../../@engine/src/space-navigation/fn/apply.hpp) | Applies an Outcome destination or [selects an initialized Space](../../@engine/src/space-navigation/fn/select.hpp) by identity. |
 | [Item relocation](../../@engine/src/item-relocate/fn/execute.hpp) | Places an unheld Item at an exact Board cell with a new revision. |
 | [Item spawn](../../@engine/src/item-spawn/fn/execute.hpp) | Admits an explicit spawn and records the Item's planned Board placement. |
@@ -42,10 +42,10 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Jobs](../../@engine/src/job/schema/jobs.hpp) | Live Job slots and their identity, traversal and deadline indexes. [List edits](../../@engine/src/job/fn/link.hpp) serve lifecycle writes and journal traversal. |
 | [Production input](../../@engine/src/production-input/fn/allocate.hpp) | Matches distinct Board Items to a Recipe's inputs for payment and readiness. |
 | [Production Order](../../@engine/src/production-order/fn/apply.hpp) | Starts a Recipe on captured Self or the first available live producer from an Outcome plan. |
-| [Outcome](../../@engine/src/outcome/fn/attempt.hpp) | [Selection](../../@engine/src/outcome-plan/fn/select.hpp) from pinned snapshots, followed by [application](../../@engine/src/outcome/fn/apply.hpp) through Runtime writers. |
+| [Outcome](../../@engine/src/outcome/fn/attempt.hpp) | [Selection](../../@engine/src/outcome-plan/fn/select.hpp) from pinned snapshots, followed by [application](../../@engine/src/outcome/fn/apply.hpp) through domain writers. |
 | [Condition](../../@engine/src/condition/fn/evaluate.hpp) | Reads pinned snapshots, evaluates compiled rules, and selects the authored rule that explains a blocked gate. |
 | [Simulation](../../@engine/src/simulation/fn/advance.hpp) | Fixed-step phase order, including [Job completion](../../@engine/src/job/fn/complete.hpp) and [Interval pulses](../../@engine/src/interval/fn/pulse.hpp). |
-| [Timing wheel](../../@engine/src/timing-wheel/schema/wheel.hpp) | Indexes deadlines for Jobs without Run while and the next Interval per Item. [Undo reconciliation](../../@engine/src/runtime-undo/fn/reconcile.cpp) repairs the index from authoritative deadlines. |
+| [Timing wheel](../../@engine/src/timing-wheel/schema/wheel.hpp) | Indexes deadlines for Jobs without Run while and the next Interval per Item. [Undo reconciliation](../../@engine/src/undo/fn/reconcile.cpp) repairs the index from authoritative deadlines. |
 | [Board](../../@engine/src/board-view/fn/build.hpp) and [Detail](../../@engine/src/detail-view/fn/build.hpp) | Views of live Items and work. [Production status](../../@engine/src/production/fn/status.hpp) shares the live [Recipe gate](../../@engine/src/production/fn/gate.hpp) evaluation. |
 | [Interaction](../../@engine/src/interaction/schema/state.hpp) | Active host gesture and retirement boundary. [Start](../../@engine/src/interaction/fn/start.hpp), [cancel](../../@engine/src/interaction/fn/cancel.hpp) and [Drop](../../@engine/src/interaction/fn/drop.hpp) stage [changes](../../@engine/src/interaction/schema/pending.hpp) for the Session transaction and cleanup. |
 | [Presentation facts](../../@engine/src/presentation-fact/schema/fact.hpp) | Pending animation and audio facts from settled records. [Hint selection](../../@engine/src/presentation-hint/fn/select.hpp) matches them to the current observation. |
@@ -79,7 +79,7 @@ flowchart LR
 - The [Group catalog](../../@engine/src/group/schema/catalog.hpp) assigns the bit positions used by [Item memberships](../../@engine/src/group/schema/membership.hpp). Group selectors bind to those positions at Construct and population updates visit an Item's set bits.
 - [Space declaration](../../@engine/src/space/fn/declare.hpp) prepares the catalog before Start binds its initial Spaces. [Layout compilation](../../@engine/src/space/fn/compile.hpp) fills those slots. World populates each layout in authored order at initialization and reset, maintaining the Board index throughout the transaction.
 - The [Atmosphere catalog](../../@engine/src/atmosphere/schema/catalog.hpp) supplies indices to Space defaults, Conditions, and live overrides. [UID lookup](../../@engine/src/atmosphere/fn/find.hpp) binds authored references and saved transitions to that catalog.
-- The [Counter catalog](../../@engine/src/counter/schema/catalog.hpp) supplies indices to compiled Conditions, Initial Counters and Outcomes. Checkpoint admission and Runtime restore use the same [UID lookup](../../@engine/src/counter/fn/find.hpp).
+- The [Counter catalog](../../@engine/src/counter/schema/catalog.hpp) supplies indices to compiled Conditions, Initial Counters and Outcomes. Checkpoint admission and Session restore use the same [UID lookup](../../@engine/src/counter/fn/find.hpp).
 - The [playlist catalog](../../@engine/src/playlist/schema/catalog.hpp) admits the default, all Playlist Outcome choices and saved selections. Compiled Outcomes carry the admitted UID into application.
 - Config admits every Item's [authored Intervals](../../@engine/src/interval/fn/compile.hpp) after the Recipe catalog is available, including Items absent from the start layout. Checkpoints store the remaining phase per Item. Each pulse evaluates its available Condition against the live World.
 - One world RNG is copied into the outer command; accepted nested blocked attempts keep their draws and a failed command discards the candidate. Identity issuance never rolls back; restoring equal final values does not erase an accepted write.
@@ -93,9 +93,9 @@ flowchart LR
 
 A new canonical World record (like a Job, hold or schedule) touches, in order:
 
-1. Rows and writers in [Runtime](../../@engine/src/runtime/service/runtime.hpp) and any required [undo entries](../../@engine/src/runtime-undo/schema/entry.hpp).
-2. [`runtime::state::State`](../../@engine/src/runtime-state/schema/state.hpp), [live state capture](../../@engine/src/runtime-state/fn/capture.cpp), [state validation](../../@engine/src/runtime-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read.cpp) and [Runtime restore](../../@engine/src/runtime/fn/restore.cpp).
-3. [SKB3 State serialization](../../@engine/src/runtime-state/fn/write.cpp) for checkpoints and world inspection.
+1. Live fields owned by the [Session](../../@engine/src/session/schema/session.hpp), their domain writers and any required [undo entries](../../@engine/src/undo/schema/entry.hpp).
+2. [`session::state::State`](../../@engine/src/session-state/schema/state.hpp), [live state capture](../../@engine/src/session-state/fn/capture.cpp), [state validation](../../@engine/src/session-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read.cpp) and [Session restore](../../@engine/src/session/fn/restore.cpp).
+3. [SKB3 State serialization](../../@engine/src/session-state/fn/write.cpp) for checkpoints and world inspection.
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).
 

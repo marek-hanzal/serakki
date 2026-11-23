@@ -12,7 +12,7 @@ namespace serakki::board::location {
  */
 struct Location : serakki::location::Location {
     /**
-     * Runtime identity of the initialized Space whose Board contains the cell.
+     * Session identity of the initialized Space whose Board contains the cell.
      * The default zero marks a location whose Space has yet to be resolved.
      */
     identity::Identity space = 0;

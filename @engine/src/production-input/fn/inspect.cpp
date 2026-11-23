@@ -15,17 +15,17 @@
 namespace serakki::production::input {
 
 std::vector<Availability> inspect(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     const serakki::recipe::Recipe &recipe,
     Scratch &scratch
 ) {
     if (recipe.materials.size() == 1) {
         const auto &material = recipe.materials.front();
-        const std::uint64_t available = count(runtime, owner_slot, material);
+        const std::uint64_t available = count(session, owner_slot, material);
         return {{available, material.quantity - available, available == material.quantity}};
     }
-    (void)match(runtime, owner_slot, recipe, scratch);
+    (void)match(session, owner_slot, recipe, scratch);
     std::vector<Availability> availability;
     availability.reserve(scratch.requests.size());
     for (const auto &request : scratch.requests) {

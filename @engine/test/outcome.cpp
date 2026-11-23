@@ -1,3 +1,7 @@
+#include "clock/fn/set.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "space-navigation/fn/history.hpp"
+#include "space/fn/lifecycle.hpp"
 #include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
 #include "check.hpp"
@@ -21,13 +25,16 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime-undo/service/savepoint.hpp"
-#include "runtime/service/runtime.hpp"
+#include "undo/service/savepoint.hpp"
+#include "session/fn/create.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/find.hpp"
 #include "start/schema/definition.hpp"
+#include "session/schema/header.hpp"
 
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -35,23 +42,24 @@ using neon::DefRef;
 using neon::kNoSlot;
 using serakki::board::occupant;
 using serakki::config::Config;
-using serakki::runtime::Runtime;
-using serakki::runtime::undo::Savepoint;
+using serakki::session::Session;
+using serakki::undo::Savepoint;
 using serakki::slot::Slot;
 
 void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
-    Runtime world(cfg);
-    world.set_time(cfg.start.time);
+    auto world_owner = serakki::session::create(std::make_unique<const Config>(cfg), {{1, 2, 3, 4}});
+    auto &world = *world_owner;
+    serakki::clock::set(world, cfg.start.time);
 
     const DefRef home_def = cfg.start.current_space;
-    const Slot home = world.ensure_global_space(home_def.idx, nullptr);
-    const Slot owner = occupant(world.spaces().rows[home], 0, 0);
+    const Slot home = serakki::space::ensure_global(world, home_def.idx, nullptr);
+    const Slot owner = occupant(world.spaces.rows[home], 0, 0);
     NEON_CHECK(owner != kNoSlot);
-    const serakki::identity::Identity owner_id = world.items().ids[owner];
-    const Slot inventory = world.ensure_inventory_space(owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
-    const serakki::identity::Identity inventory_id = world.spaces().rows[inventory].id;
-    world.set_current_space(world.spaces().rows[home].id);
-    const Slot trigger = world.spawn_item(world.items().definitions[owner], inventory, 0, 0);
+    const serakki::identity::Identity owner_id = world.items.ids[owner];
+    const Slot inventory = serakki::space::ensure_inventory(world, owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
+    const serakki::identity::Identity inventory_id = world.spaces.rows[inventory].id;
+    serakki::space::navigation::set_current(world, world.spaces.rows[home].id);
+    const Slot trigger = serakki::item::create(world, world.items.definitions[owner], inventory, 0, 0);
 
     auto condition_scratch = serakki::condition::prepare(cfg);
     serakki::production::input::Scratch input_scratch;
@@ -60,7 +68,7 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     serakki::outcome::Scratch outcome_scratch{condition_scratch, plan_scratch, placement};
 
     serakki::outcome::plan::Plan plan;
-    plan.origin = world.items().locations[trigger];
+    plan.origin = world.items.locations[trigger];
     plan.effects.emplace_back(serakki::outcome::plan::Reset{home_def, 0, home_def});
     plan.effects.emplace_back(serakki::outcome::plan::Time{*serakki::clock::admit(21'600'000)});
 
@@ -70,9 +78,9 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     NEON_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, input_scratch));
     transaction.commit();
 
-    NEON_CHECK(serakki::space::find(world.spaces(), inventory_id) == kNoSlot);
-    NEON_CHECK(serakki::item::find(world.items(), owner_id) == kNoSlot);
-    NEON_CHECK(occupant(world.spaces().rows[home], 0, 0) != kNoSlot);
-    NEON_CHECK(world.current_space() == world.spaces().rows[home].id);
-    NEON_CHECK(world.time() == cfg.start.time);
+    NEON_CHECK(serakki::space::find(world.spaces, inventory_id) == kNoSlot);
+    NEON_CHECK(serakki::item::find(world.items, owner_id) == kNoSlot);
+    NEON_CHECK(occupant(world.spaces.rows[home], 0, 0) != kNoSlot);
+    NEON_CHECK(world.header.current_space == world.spaces.rows[home].id);
+    NEON_CHECK(world.header.time == cfg.start.time);
 }

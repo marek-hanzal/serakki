@@ -11,7 +11,7 @@
 #include "production-input/schema/source.hpp"
 #include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -32,6 +32,7 @@
 #include <span>
 #include <tuple>
 #include <vector>
+#include <memory>
 
 /*
  * The integer abs overload comes from cstdlib.
@@ -42,7 +43,7 @@ namespace serakki::production::input {
 
 using neon::kNoSlot;
 using serakki::query::Reach;
-using serakki::runtime::Runtime;
+using serakki::session::Session;
 using serakki::slot::Slot;
 
 namespace {
@@ -105,8 +106,8 @@ bool augment(Index input, Scratch &scratch) {
 
 }
 
-std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakki::recipe::Recipe &recipe, Scratch &scratch) {
-    const auto &items = runtime.items();
+std::optional<Index> match(const Session &session, Slot owner_slot, const serakki::recipe::Recipe &recipe, Scratch &scratch) {
+    const auto &items = session.items;
     scratch.sources.clear();
     scratch.candidates.clear();
     scratch.requests.assign(recipe.materials.size(), {});
@@ -115,8 +116,8 @@ std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakk
     const auto origin = items.locations[owner_slot];
     const Slot space_slot = items.space_slots[owner_slot];
     if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
-    const auto &space = runtime.spaces().rows[space_slot];
-    const std::span definitions{runtime.config().items.entries};
+    const auto &space = session.spaces.rows[space_slot];
+    const std::span definitions{session.config->items.entries};
 
     /*
      * Inputs limited to nearby cells can collect every candidate from a
@@ -159,7 +160,7 @@ std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakk
         }
     } else if (max_radius > 0) {
         scratch.sources.reserve(space.item_count);
-        for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
+        for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = session.items.next_in_space[item_slot]) {
             if (item_slot == owner_slot || items.holds[item_slot] != 0) continue;
             const auto location = items.locations[item_slot];
             scratch.sources.push_back({

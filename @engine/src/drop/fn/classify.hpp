@@ -2,8 +2,8 @@
 
 #include "drop/schema/plan.hpp"
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::drop {
@@ -17,7 +17,7 @@ struct SemanticCommand;
  * Preview reads the decision, while execution uses the resolved slots and
  * rule from the same classifier after releasing its hold.
  */
-[[nodiscard]] Plan classify(const serakki::runtime::Runtime &runtime, const SemanticCommand &command);
-[[nodiscard]] Plan classify(const serakki::runtime::Runtime &runtime, const ExactCommand &command);
+[[nodiscard]] Plan classify(const serakki::session::Session &session, const SemanticCommand &command);
+[[nodiscard]] Plan classify(const serakki::session::Session &session, const ExactCommand &command);
 
 }

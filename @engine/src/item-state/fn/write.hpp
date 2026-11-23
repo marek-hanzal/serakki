@@ -10,8 +10,8 @@ namespace serakki::item::state {
 struct ItemState;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::item::state::skb3 {
@@ -26,14 +26,14 @@ namespace serakki::item::state::skb3 {
 void write(serakki::skb3::Writer &writer, const serakki::item::state::ItemState &item);
 
 /*
- * Appends the same StateItem layout directly from a live Runtime slot,
+ * Appends the same StateItem layout directly from a live Session slot,
  * including current Counter values and the time remaining on each Interval.
  * Command and Studio replies can include the active interaction hold.
  * Durable checkpoints omit it by passing false for include_hold.
  */
 void write(
     serakki::skb3::Writer &writer,
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot item_slot,
     bool include_hold = true
 );

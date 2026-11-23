@@ -1,5 +1,5 @@
+#include "job/fn/schedule.hpp"
 #include "detail-view/fn/write.hpp"
-
 #include "artwork/fn/material.hpp"
 #include "detail-view/fn/build.hpp"
 #include "detail-subject/schema/subject.hpp"
@@ -12,7 +12,7 @@
 #include "kernel/types.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "counter-state/fn/write.hpp"
 #include "job/fn/status.hpp"
 #include "condition/fn/write.hpp"
@@ -24,6 +24,7 @@
 #include "skb3-writer/fn/write.hpp"
 #include "board-location/schema/location.hpp"
 #include "kernel/small_vec.hpp"
+#include "session/schema/header.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -71,13 +72,13 @@ void write_line(serakki::skb3::Writer &writer, const serakki::detail::view::Line
 
 void write(
     serakki::skb3::Writer &writer,
-    serakki::runtime::Runtime &world,
+    serakki::session::Session &session,
     std::uint64_t watch_id,
     const serakki::detail::subject::Subject &subject,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto view = serakki::detail::view::build(world, subject, conditions, inputs);
+    const auto view = serakki::detail::view::build(session, subject, conditions, inputs);
     if (!view) {
         wire::writer::varint(writer, watch_id);
         wire::writer::u8(writer, 0);
@@ -97,16 +98,16 @@ void write(
     wire::writer::varint(writer, id);
     wire::writer::varint(writer, def_uid);
     if (live != kNoSlot)
-        serakki::board::location::skb3::write(writer, world.items().locations[live]);
+        serakki::board::location::skb3::write(writer, session.items.locations[live]);
     else
         wire::writer::varint(writer, subject.removed_at);
 
     wire::writer::varint(
-        writer, live != kNoSlot ? serakki::artwork::material(world, live, conditions) : view->default_material
+        writer, live != kNoSlot ? serakki::artwork::material(session, live, conditions) : view->default_material
     );
 
     if (live != kNoSlot) {
-        const auto &counters = world.items().counter_entries[live];
+        const auto &counters = session.items.counter_entries[live];
         wire::writer::varint(writer, counters.size());
         for (const auto &counter : counters) {
             wire::writer::varint(writer, counter.uid);
@@ -134,9 +135,9 @@ void write(
     }
     wire::writer::boolean(writer, active_job.has_value());
     if (active_job) {
-        const auto &jb = world.jobs().rows[*active_job];
+        const auto &jb = session.jobs.rows[*active_job];
         wire::writer::varint(writer, jb.id);
-        wire::writer::varint(writer, world.job_remaining_ms(*active_job));
+        wire::writer::varint(writer, serakki::job::remaining(session.jobs, session.header.job_timeline_ms, *active_job));
         wire::writer::varint(writer, jb.duration_ms);
     }
 }

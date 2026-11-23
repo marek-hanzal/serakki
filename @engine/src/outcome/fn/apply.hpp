@@ -14,8 +14,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::outcome::plan {
@@ -32,7 +32,7 @@ struct Scratch;
  * the last Replace lineage belong to this plan's application.
  */
 [[nodiscard]] neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Plan &plan,
     serakki::random::State &random,

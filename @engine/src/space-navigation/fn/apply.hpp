@@ -10,8 +10,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::space::navigation {
@@ -23,7 +23,7 @@ namespace serakki::space::navigation {
  * appends a Navigation Record for command settlement.
  */
 [[nodiscard]] neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Navigation &effect
 );

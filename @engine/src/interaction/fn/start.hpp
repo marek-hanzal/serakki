@@ -6,8 +6,8 @@ namespace serakki::item::reference {
 struct Board;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::interaction {
@@ -22,7 +22,7 @@ struct State;
  * the prepared view only after committing its hold.
  */
 [[nodiscard]] bool start(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     const State &state,
     Pending &pending,
     std::uint64_t interaction_id,

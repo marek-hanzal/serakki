@@ -10,8 +10,8 @@ namespace serakki::board::location {
 struct Location;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::outcome::plan {
@@ -24,7 +24,7 @@ struct OrderCandidate;
  * row, column and identity.
  */
 void candidates(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     const serakki::board::location::Location &origin,
     const outcome::OrderTarget &target,
     std::vector<OrderCandidate> &output

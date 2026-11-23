@@ -9,7 +9,7 @@ namespace serakki::outcome::plan {
 
 /* Applies a signed Counter delta to the exact Self captured during selection. */
 struct Counter {
-    /* Identity checked against the live Runtime before writing. */
+    /* Identity checked against the live Session before writing. */
     serakki::identity::Identity owner_id = 0;
 
     /* Item definition UID carried by the change Record. */

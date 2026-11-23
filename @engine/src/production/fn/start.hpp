@@ -19,8 +19,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production {
@@ -32,7 +32,7 @@ namespace serakki::production {
  * slot after payment or the prioritized refusal before any writes.
  */
 [[nodiscard]] std::expected<serakki::slot::Slot, StartRefusal> start(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::slot::Slot owner_slot,
     neon::DefIdx recipe_index,

@@ -20,18 +20,18 @@ namespace serakki::production::input {
 struct Scratch;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::skb3::query {
 
 /*
  * The settled Session state and reusable buffers borrowed for one query.
- * Runtime permits temporary rewind for projections of pinned Conditions.
+ * Session permits temporary rewind for projections of pinned Conditions.
  */
 struct Context {
-    serakki::runtime::Runtime &runtime;
+    serakki::session::Session &session;
 
     /* Observation, pending facts and Detail watch used by host projections. */
     const serakki::presentation::State &presentation;

@@ -1,7 +1,7 @@
+#include "job/fn/schedule.hpp"
 #include "production/fn/status.hpp"
-
 #include "kernel/types.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
@@ -22,12 +22,14 @@
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
 #include "board-location/schema/location.hpp"
+#include "session/schema/header.hpp"
 
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 #include <string>
+#include <memory>
 
 namespace serakki::production::skb3 {
 
@@ -44,27 +46,27 @@ using neon::WireErrorCode;
 
 void status(
     serakki::skb3::Writer &writer,
-    serakki::runtime::Runtime &world,
+    serakki::session::Session &session,
     serakki::identity::Identity owner_id,
     serakki::condition::Scratch &condition_scratch,
     serakki::production::input::Scratch &input_scratch
 ) {
-    const Slot owner = serakki::item::find(world.items(), owner_id);
+    const Slot owner = serakki::item::find(session.items, owner_id);
     if (owner == kNoSlot) {
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Production owner is missing.");
     }
-    const auto &item = world.config().items.entries[world.items().definitions[owner]];
-    const Slot active = world.items().job_slots[owner];
+    const auto &item = session.config->items.entries[session.items.definitions[owner]];
+    const Slot active = session.items.job_slots[owner];
 
     wire::writer::varint(writer, owner_id);
     wire::writer::varint(writer, item.uid);
-    serakki::board::location::skb3::write(writer, world.items().locations[owner]);
+    serakki::board::location::skb3::write(writer, session.items.locations[owner]);
     wire::writer::varint(writer, active != kNoSlot ? 1U : 0U);
     if (active != kNoSlot) {
-        const auto &jb = world.jobs().rows[active];
-        const auto &recipe = world.config().recipes.entries[jb.recipe_idx];
-        const auto run = serakki::production::gate(world, owner, recipe.run_while_idx, condition_scratch, true);
-        const std::uint64_t rem = world.job_remaining_ms(active);
+        const auto &jb = session.jobs.rows[active];
+        const auto &recipe = session.config->recipes.entries[jb.recipe_idx];
+        const auto run = serakki::production::gate(session, owner, recipe.run_while_idx, condition_scratch, true);
+        const std::uint64_t rem = serakki::job::remaining(session.jobs, session.header.job_timeline_ms, active);
         wire::writer::varint(writer, jb.id);
         wire::writer::varint(writer, recipe.uid);
         wire::writer::varint(writer, jb.duration_ms);
@@ -77,16 +79,16 @@ void status(
 
     wire::writer::varint(writer, item.recipes.size());
     for (DefIdx ridx : item.recipes) {
-        const auto &line = world.config().recipes.entries[ridx];
-        const auto avail = serakki::production::gate(world, owner, line.available_idx, condition_scratch, true);
-        const auto run = serakki::production::gate(world, owner, line.run_while_idx, condition_scratch, true);
-        const auto inputs = serakki::production::input::inspect(world, owner, line, input_scratch);
-        const auto shown = serakki::production::gate(world, owner, line.visible_idx, condition_scratch);
+        const auto &line = session.config->recipes.entries[ridx];
+        const auto avail = serakki::production::gate(session, owner, line.available_idx, condition_scratch, true);
+        const auto run = serakki::production::gate(session, owner, line.run_while_idx, condition_scratch, true);
+        const auto inputs = serakki::production::input::inspect(session, owner, line, input_scratch);
+        const auto shown = serakki::production::gate(session, owner, line.visible_idx, condition_scratch);
         const auto missing = static_cast<std::size_t>(
             std::ranges::count(inputs, false, &serakki::production::input::Availability::ready)
         );
         const std::size_t rule_cnt = (avail.active ? 0U : 1U) + (run.active ? 0U : 1U);
-        const bool enabled = world.items().holds[owner] == 0 && avail.active && run.active;
+        const bool enabled = session.items.holds[owner] == 0 && avail.active && run.active;
         const bool allowed = enabled && missing == 0 && active == kNoSlot;
 
         wire::writer::varint(writer, line.uid);

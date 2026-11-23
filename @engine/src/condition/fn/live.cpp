@@ -1,10 +1,10 @@
+#include "undo/fn/journal.hpp"
 #include "condition/fn/live.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
@@ -12,22 +12,23 @@
 
 #include <optional>
 #include <vector>
+#include <memory>
 
 namespace serakki::condition {
 
-Context live(serakki::runtime::Runtime &runtime, serakki::slot::Slot owner_slot) {
-    const auto &items = runtime.items();
+Context live(serakki::session::Session &session, serakki::slot::Slot owner_slot) {
+    const auto &items = session.items;
     const auto definition_index = items.definitions[owner_slot];
-    const auto mark = runtime.undo_mark();
+    const auto mark = serakki::undo::mark(session.journal);
     return {
-        runtime,
+        session,
         mark,
         mark,
         mark,
         owner_slot,
         items.ids[owner_slot],
         items.locations[owner_slot],
-        {runtime.config().items.entries[definition_index].uid, definition_index},
+        {session.config->items.entries[definition_index].uid, definition_index},
     };
 }
 

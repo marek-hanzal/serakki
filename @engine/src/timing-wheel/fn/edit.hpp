@@ -36,7 +36,7 @@ inline void remove(Wheel &wheel, slot::Slot slot, std::uint16_t bucket_index) no
 
 namespace serakki::timing::wheel {
 
-/* Grows the reverse index so a newly allocated Runtime slot can be scheduled. */
+/* Grows the reverse index so a newly allocated Session slot can be scheduled. */
 [[nodiscard]] inline Locator &ensure_locator(Wheel &wheel, slot::Slot slot) {
     if (slot >= wheel.locators.size()) wheel.locators.resize(static_cast<std::size_t>(slot) + 1);
     return wheel.locators[slot];
@@ -44,7 +44,7 @@ namespace serakki::timing::wheel {
 
 inline void rekey(Wheel &wheel, slot::Slot slot, time::Milliseconds deadline_ms);
 
-/* Registers a deadline for a Runtime slot or updates a deadline already on the wheel. */
+/* Registers a deadline for a Session slot or updates a deadline already on the wheel. */
 inline void insert(Wheel &wheel, slot::Slot slot, time::Milliseconds deadline_ms) {
     auto &locator = ensure_locator(wheel, slot);
     if (locator.bucket != kAbsentBucket) {

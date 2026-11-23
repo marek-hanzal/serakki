@@ -1,5 +1,6 @@
+#include "interval/fn/schedule.hpp"
+#include "item/fn/definition_uid.hpp"
 #include "item-state/fn/write.hpp"
-
 #include "item-state/schema/item_state.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
@@ -9,7 +10,7 @@
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_interval_state.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "counter-state/fn/write.hpp"
 #include "board-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
@@ -22,6 +23,7 @@
 #include <cstdint>
 #include <optional>
 #include <vector>
+#include <memory>
 
 namespace serakki::item::state::skb3 {
 
@@ -55,11 +57,11 @@ void write(serakki::skb3::Writer &writer, const serakki::item::state::ItemState 
 
 void write(
     serakki::skb3::Writer &writer,
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot item_slot,
     bool include_hold
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const serakki::identity::Identity hold_id = include_hold ? items.holds[item_slot] : 0;
     const bool has_counters = items.has_counters[item_slot];
     const bool has_schedule = items.schedule_present[item_slot];
@@ -70,7 +72,7 @@ void write(
     );
     wire::writer::u8(writer, flags);
     if (hold_id) wire::writer::varint(writer, hold_id);
-    wire::writer::varint(writer, runtime.item_uid(item_slot));
+    wire::writer::varint(writer, serakki::item::definition_uid(session.items, session.config->items, item_slot));
     serakki::board::location::skb3::write(writer, items.locations[item_slot]);
     if (has_counters) {
         const auto &counters = items.counter_entries[item_slot];
@@ -81,12 +83,12 @@ void write(
         }
     }
     if (has_schedule) {
-        const auto &intervals = runtime.config().items.entries[items.definitions[item_slot]].intervals;
+        const auto &intervals = session.config->items.entries[items.definitions[item_slot]].intervals;
         wire::writer::varint(writer, intervals.by_uid.size());
         for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
             const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
             wire::writer::varint(writer, interval.uid);
-            wire::writer::varint(writer, runtime.item_timer_remaining(item_slot, receipt_slot));
+            wire::writer::varint(writer, serakki::interval::remaining(session.items, session.header, item_slot, receipt_slot));
         }
     }
 }

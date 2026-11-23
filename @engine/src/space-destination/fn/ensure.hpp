@@ -14,8 +14,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::space::destination {
@@ -28,7 +28,7 @@ namespace serakki::space::destination {
  * its Record inside the caller's transaction.
  */
 [[nodiscard]] std::expected<serakki::slot::Slot, neon::OutcomeRefusal> ensure(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     neon::DefRef definition,
     serakki::identity::Identity owner_id

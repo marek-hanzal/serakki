@@ -9,8 +9,8 @@ namespace serakki::recipe {
 struct Recipe;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production::input {
@@ -24,7 +24,7 @@ struct Scratch;
  * the first incomplete input in authored order.
  */
 [[nodiscard]] std::optional<Index> match(
-    const serakki::runtime::Runtime &runtime,
+    const serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
     const serakki::recipe::Recipe &recipe,
     Scratch &scratch

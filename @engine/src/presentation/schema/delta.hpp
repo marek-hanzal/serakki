@@ -13,7 +13,7 @@ namespace serakki::presentation {
 
 /*
  * Staged presentation changes for one command. Session publishes them
- * after the Runtime transaction commits.
+ * after the Session transaction commits.
  */
 struct Delta {
     /* Number of simulation steps to add to the presentation clock. */

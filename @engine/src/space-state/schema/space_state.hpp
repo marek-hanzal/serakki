@@ -11,19 +11,19 @@ namespace serakki::space::state {
  *
  * Checkpoint admission and live-world validation use this record to check
  * the Space's address and the Item locations that refer to it. During restore,
- * runtime::restore creates the Board layout from active_def. Item records store
+ * session::restore creates the Board layout from active_def. Item records store
  * the Space ID and cell coordinates. Importing those records rebuilds Board
  * occupancy.
  */
 struct SpaceState {
     /**
-     * Runtime identity of this place. World uses it in its current and previous
+     * Session identity of this place. World uses it in its current and previous
      * Space references and in each resident Item's location.
      */
     identity::Identity id = 0;
 
     /**
-     * Runtime identity of the Item whose Inventory this is. Zero denotes the
+     * Session identity of the Item whose Inventory this is. Zero denotes the
      * shared global instance of the creating definition.
      */
     identity::Identity owner = 0;

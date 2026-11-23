@@ -1,5 +1,6 @@
+#include "item/fn/definition_uid.hpp"
+#include "item/fn/move.hpp"
 #include "move/fn/execute.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "contact/fn/apply.hpp"
 #include "contact/fn/select.hpp"
@@ -22,17 +23,19 @@
 #include "routing/schema/step.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime-undo/schema/mark.hpp"
-#include "runtime/service/runtime.hpp"
+#include "undo/schema/mark.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "config/schema/config.hpp"
 
 #include <cstdint>
 #include <expected>
 #include <optional>
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace serakki::move {
 
@@ -47,13 +50,13 @@ using serakki::item::record::InteractionRecord;
 using serakki::item::record::MoveRecord;
 using serakki::item::record::PlaceRecord;
 using serakki::record::Records;
-using serakki::runtime::Runtime;
-using serakki::runtime::undo::Mark;
+using serakki::session::Session;
+using serakki::undo::Mark;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
 OutcomeStatus execute(
-    Runtime &runtime,
+    Session &session,
     Records &records,
     const Selection &selection,
     Mark population_mark,
@@ -62,7 +65,7 @@ OutcomeStatus execute(
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const Slot source = serakki::item::find(items, selection.owner_id);
     if (source == kNoSlot || items.definitions[source] != selection.owner_def.idx) return {};
     if (items.holds[source] != 0) return std::unexpected(serakki::outcome::held(selection.owner_id));
@@ -70,13 +73,13 @@ OutcomeStatus execute(
     --remaining_moves;
 
     const BoardLocation previous = items.locations[source];
-    const auto step = serakki::routing::next(runtime, source, selection.target, random, scratch.routing);
+    const auto step = serakki::routing::next(session, source, selection.target, random, scratch.routing);
     if (!step) return std::unexpected(OutcomeRefusal{MoveRefusal{MoveBlockReason::no_route}, "no-route"});
 
     const BoardLocation destination{step->cell, previous.space};
     if (step->contact_slot == kNoSlot) {
         const Slot space = items.space_slots[source];
-        runtime.relocate_item(source, space, destination.x, destination.y, true);
+        serakki::item::move(session, source, space, destination.x, destination.y, true);
         serakki::record::append(
             records, MoveRecord{selection.owner_id, selection.owner_def.uid, previous, destination}
         );
@@ -88,10 +91,10 @@ OutcomeStatus execute(
 
     const Slot target = step->contact_slot;
     const Identity target_id = items.ids[target];
-    const Uid target_uid = runtime.item_uid(target);
+    const Uid target_uid = serakki::item::definition_uid(session.items, session.config->items, target);
     const BoardLocation target_location = items.locations[target];
     const auto *contact = serakki::contact::select(
-        runtime.config(), items.definitions[source], items.definitions[target]
+        *session.config, items.definitions[source], items.definitions[target]
     );
     if (!contact) {
         return std::unexpected(
@@ -103,7 +106,7 @@ OutcomeStatus execute(
     const std::uint32_t move_record = serakki::record::reserve(records);
     const std::uint32_t contact_record = serakki::record::reserve(records);
     auto status = serakki::contact::apply(
-        runtime, records, population_mark, source, target, *contact, random, scratch, inputs
+        session, records, population_mark, source, target, *contact, random, scratch, inputs
     );
     if (!status) {
         serakki::record::truncate(records, record_mark);

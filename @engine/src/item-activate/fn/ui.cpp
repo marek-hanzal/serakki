@@ -1,5 +1,5 @@
+#include "item/fn/definition_uid.hpp"
 #include "item-activate/fn/ui.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/fn/live.hpp"
@@ -16,7 +16,7 @@
 #include "production/schema/start_refusal.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "item/schema/definition.hpp"
@@ -25,34 +25,37 @@
 
 #include <expected>
 #include <vector>
+#include <memory>
 
 namespace serakki::item::activate {
 
 Result ui(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::item::reference::Reference &item_reference,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &items = runtime.items();
+    const auto &items = session.items;
     const serakki::slot::Slot owner_slot = serakki::item::find(items, item_reference.item);
-    if (owner_slot == neon::kNoSlot || runtime.item_uid(owner_slot) != item_reference.definition ||
+    if (owner_slot == neon::kNoSlot || serakki::item::definition_uid(
+        session.items, session.config->items, owner_slot
+    ) != item_reference.definition ||
         items.locations[owner_slot] != item_reference.location) {
         return Result::stale;
     }
 
-    const auto &config = runtime.config();
+    const auto &config = *session.config;
     const auto &definition = config.items.entries[items.definitions[owner_slot]];
     if (definition.trigger == Trigger::open) return Result::open_detail;
 
     const neon::DefIdx recipe_index = definition.recipes.front();
-    const auto context = serakki::condition::live(runtime, owner_slot);
+    const auto context = serakki::condition::live(session, owner_slot);
     const neon::DefIdx visible_index = config.recipes.entries[recipe_index].visible_idx;
     if (visible_index != neon::kNoDef && !serakki::condition::evaluate(visible_index, context, conditions).active)
         return Result::open_detail;
 
-    const auto started = serakki::production::start(runtime, records, owner_slot, recipe_index, context, conditions, inputs);
+    const auto started = serakki::production::start(session, records, owner_slot, recipe_index, context, conditions, inputs);
     if (started) return Result::accepted;
     if (started.error().block == serakki::production::StartBlock::held)
         throw serakki::production::failure(started.error());

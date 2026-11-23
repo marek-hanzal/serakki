@@ -1,5 +1,5 @@
+#include "space-reset/fn/replace.hpp"
 #include "space-reset/fn/apply.hpp"
-
 #include "config/schema/config.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/reset.hpp"
@@ -8,18 +8,19 @@
 #include "space-address/fn/find.hpp"
 #include "space-address/schema/key.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
 
 #include <expected>
 #include <string>
+#include <memory>
 
 namespace serakki::space::reset {
 
 neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Reset &effect
 ) {
@@ -29,7 +30,7 @@ neon::OutcomeStatus apply(
         });
     }
 
-    const auto &spaces = runtime.spaces();
+    const auto &spaces = session.spaces;
     const auto &target = effect.target_global_def;
     serakki::slot::Slot target_slot = neon::kNoSlot;
     if (target.uid != 0) {
@@ -49,7 +50,7 @@ neon::OutcomeStatus apply(
         if (target_slot == neon::kNoSlot) return {};
     }
 
-    runtime.reset_space(target_slot, effect.new_def.idx, records, runtime.config().start.current_space.uid);
+    serakki::space::reset::replace(session, target_slot, effect.new_def.idx, records, session.config->start.current_space.uid);
     return {};
 }
 

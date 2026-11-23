@@ -17,7 +17,7 @@ void query(Session &session, std::string_view bytes, skb3::Writer &writer) {
         bytes,
         writer,
         {
-            .runtime = session.runtime,
+            .session = session,
             .presentation = session.presentation,
             .interaction = active ? &*active : nullptr,
             .conditions = session.condition_scratch,

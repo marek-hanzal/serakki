@@ -23,7 +23,7 @@
 #include "space-address/fn/find.hpp"
 #include "space-address/schema/key.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/current.hpp"
@@ -37,6 +37,7 @@
 #include <string>
 #include <variant>
 #include <vector>
+#include <memory>
 
 namespace serakki::presentation {
 
@@ -51,11 +52,11 @@ using serakki::slot::Slot;
 using serakki::space::record::NavigationRecord;
 using serakki::space::record::ResetRecord;
 
-Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, const Command &command, Scratch &scratch) {
+Delta prepare(const State &state, const serakki::session::Session &session, const Command &command, Scratch &scratch) {
     Delta delta{};
     delta.steps = command.steps;
-    const auto &items = runtime.items();
-    const auto &spaces = runtime.spaces();
+    const auto &items = session.items;
+    const auto &spaces = session.spaces;
     const auto &subject = state.subject;
     const auto &records = command.records;
 
@@ -79,7 +80,7 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
         }
     }
 
-    const auto current_space = serakki::space::current(runtime);
+    const auto current_space = serakki::space::current(session);
     const Identity space = current_space.id;
     bool initialized = false;
     bool rebuilt = false;
@@ -124,7 +125,7 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
         if (navigation) {
             delta.navigation = Navigation{command.sequence, initialized};
             if (navigation->destroyed_def != 0) {
-                const auto home_uid = runtime.config().start.current_space.uid;
+                const auto home_uid = session.config->start.current_space.uid;
                 const Slot home = serakki::space::address::find(spaces.by_address, {0, home_uid});
                 delta.notice = serakki::board::view::Notice{
                     command.sequence,

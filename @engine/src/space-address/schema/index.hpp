@@ -8,7 +8,7 @@
 namespace serakki::space::address {
 
 /*
- * Space lookup by owner and creating definition. The live Runtime maps
+ * Space lookup by owner and creating definition. The live Session maps
  * addresses to slots. State validation uses a temporary index to enforce
  * unique addresses before restore.
  */

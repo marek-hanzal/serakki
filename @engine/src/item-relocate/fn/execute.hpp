@@ -10,8 +10,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::item::relocate {
@@ -25,7 +25,7 @@ struct Result;
  * The caller owns the transaction and publication.
  */
 Result execute(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::identity::Identity item,
     serakki::board::location::Location destination

@@ -9,7 +9,7 @@
 #include "item/schema/order_key.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
-#include "runtime/schema/live_count.hpp"
+#include "slot/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
 
@@ -67,7 +67,7 @@ struct Items {
     /* Live Item traversal endpoints, count and identity lookup. */
     slot::Slot head = neon::kNoSlot;
     slot::Slot tail = neon::kNoSlot;
-    serakki::runtime::LiveCount live_count = 0;
+    serakki::slot::LiveCount live_count = 0;
     neon::FlatMap<identity::Identity, slot::Slot> by_id;
 };
 

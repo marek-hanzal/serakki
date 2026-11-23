@@ -37,7 +37,7 @@ struct Plan {
     serakki::slot::Slot target_slot = neon::kNoSlot;
 
     /*
-     * Matched rule borrowed from the Runtime's Config for a contact.
+     * Matched rule borrowed from the Session's Config for a contact.
      */
     const serakki::contact::Rule *contact = nullptr;
 };

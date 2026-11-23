@@ -12,7 +12,7 @@ namespace serakki::item::record {
  * presentation identify the step separately from any settled placement.
  */
 struct MoveRecord {
-    /* Runtime identity and definition UID of the Item executing Move. */
+    /* Session identity and definition UID of the Item executing Move. */
     serakki::identity::Identity item = 0;
     serakki::uid::Uid item_uid = 0;
 

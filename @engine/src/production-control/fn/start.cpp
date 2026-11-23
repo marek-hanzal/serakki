@@ -12,18 +12,19 @@
 #include "kernel/types.hpp"
 #include "production-control/fn/enabled.hpp"
 #include "item/schema/items.hpp"
-#include "runtime/service/runtime.hpp"
+#include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <optional>
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace serakki::production::control {
 
 serakki::job::state::JobState start(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::item::reference::Board &owner,
     serakki::uid::Uid recipe_uid,
@@ -31,11 +32,11 @@ serakki::job::state::JobState start(
     serakki::production::input::Scratch &inputs
 ) {
     const serakki::slot::Slot owner_slot =
-        serakki::item::reference::resolve(runtime, {owner.id, 0, owner.def_uid, owner.location, false});
+        serakki::item::reference::resolve(session, {owner.id, 0, owner.def_uid, owner.location, false});
     const auto recipe_index = serakki::recipe::find(
-        runtime.config().recipes, runtime.items().definitions[owner_slot], recipe_uid
+        session.config->recipes, session.items.definitions[owner_slot], recipe_uid
     );
-    if (recipe_index == neon::kNoDef || !enabled(runtime, owner_slot, recipe_index, std::nullopt, conditions)) {
+    if (recipe_index == neon::kNoDef || !enabled(session, owner_slot, recipe_index, std::nullopt, conditions)) {
         throw neon::Failure(
             neon::WireErrorCode::control_unavailable,
             {{neon::FailureField::item_id, owner.id}, {neon::FailureField::production_uid, recipe_uid}},
@@ -43,7 +44,7 @@ serakki::job::state::JobState start(
         );
     }
 
-    return serakki::job::start(runtime, records, owner_slot, recipe_index, false, conditions, inputs);
+    return serakki::job::start(session, records, owner_slot, recipe_index, false, conditions, inputs);
 }
 
 }

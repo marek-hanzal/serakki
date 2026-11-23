@@ -11,18 +11,18 @@ namespace serakki::production::input {
 struct Scratch;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::board::view {
 
 /*
  * Builds one live Board in Item order. Each actor gets its current Job
- * progress, material and shortcut availability from the same Runtime.
+ * progress, material and shortcut availability from the same Session.
  */
 [[nodiscard]] View build(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::identity::Identity space_id,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs

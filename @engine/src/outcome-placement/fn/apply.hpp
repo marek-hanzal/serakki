@@ -19,8 +19,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::outcome::placement {
@@ -32,7 +32,7 @@ namespace serakki::outcome::placement {
  * Space initialization, placement writes and Records with the Outcome.
  */
 [[nodiscard]] neon::OutcomeStatus apply(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect,
     neon::DefIdx expected_definition,

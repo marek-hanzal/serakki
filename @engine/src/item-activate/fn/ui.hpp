@@ -18,8 +18,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::item::activate {
@@ -31,7 +31,7 @@ namespace serakki::item::activate {
  * unavailability. The caller owns the transaction and publication.
  */
 [[nodiscard]] Result ui(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::item::reference::Reference &item_reference,
     serakki::condition::Scratch &conditions,

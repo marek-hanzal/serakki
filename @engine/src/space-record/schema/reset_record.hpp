@@ -11,7 +11,7 @@ namespace serakki::space::record {
  * lets Session publish the corresponding event.
  */
 struct ResetRecord {
-    /* Runtime Space identity. An existing Space keeps this through reset. */
+    /* Session Space identity. An existing Space keeps this through reset. */
     serakki::identity::Identity space = 0;
 
     /* UID of the active definition whose Board layout and initial Items apply. */

@@ -22,8 +22,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::production::control {
@@ -34,7 +34,7 @@ namespace serakki::production::control {
  * Job start performs payment inside the caller's transaction.
  */
 [[nodiscard]] serakki::job::state::JobState start(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::item::reference::Board &owner,
     serakki::uid::Uid recipe_uid,

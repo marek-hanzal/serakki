@@ -26,20 +26,20 @@ namespace serakki::interaction::view {
 struct View;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::skb3::publication {
 
 /*
  * The settled Session and the host's previous observation for one
- * publication read. Projection can consult Runtime with temporary read
+ * publication read. Projection can consult Session with temporary read
  * fences. The previous Board constrains which incremental hints apply.
  */
 struct Reply {
     const serakki::presentation::State &presentation;
-    serakki::runtime::Runtime &runtime;
+    serakki::session::Session &session;
     /* Session buffer for Condition gates and their blocking witnesses. */
     serakki::condition::Scratch &conditions;
 

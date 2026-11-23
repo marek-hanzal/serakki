@@ -1,0 +1,116 @@
+#include "counter/fn/edit.hpp"
+#include "identity/fn/issue.hpp"
+#include "session/schema/session.hpp"
+
+#include "counter-runtime/schema/counter_runtime.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "identity/schema/identity.hpp"
+#include "counter/fn/adjust.hpp"
+#include "counter/schema/value.hpp"
+#include "kernel/small_vec.hpp"
+#include "kernel/types.hpp"
+#include "item/schema/items.hpp"
+#include "undo/schema/counter_snapshot.hpp"
+#include "undo/schema/entry.hpp"
+#include "undo/schema/journal.hpp"
+#include "undo/schema/operation.hpp"
+#include "undo/schema/snapshot_index.hpp"
+#include "slot/schema/slot.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <cstdint>
+#include <optional>
+#include <utility>
+#include <vector>
+
+namespace serakki::counter {
+
+using neon::DefIdx;
+using neon::kNoDef;
+using serakki::counter::Value;
+using serakki::counter::state::CounterState;
+using serakki::identity::Identity;
+using serakki::slot::Slot;
+using serakki::uid::Uid;
+
+std::optional<CounterState> current(const serakki::item::Items &items, Slot item_slot, DefIdx counter_idx) noexcept {
+    if (counter_idx == kNoDef) return {};
+    if (counter_idx < 64 && (items.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)
+        return {};
+    for (const auto &counter : items.counter_entries[item_slot]) {
+        if (counter.definition_index == counter_idx) return counter.state;
+    }
+    return {};
+}
+
+std::optional<std::pair<CounterState, CounterState>>
+change(serakki::session::Session &session, Slot item_slot, DefIdx counter_idx, Value delta) {
+    if (counter_idx == kNoDef) return {};
+    if (counter_idx < 64 && (session.items.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)
+        return {};
+    auto &counters = session.items.counter_entries[item_slot];
+    const std::uint32_t count = counters.size();
+    serakki::counter::runtime::CounterRuntime *entries = counters.data();
+    for (std::uint32_t counter_index = 0; counter_index < count; ++counter_index) {
+        if (entries[counter_index].definition_index == counter_idx) {
+            const CounterState before = entries[counter_index].state;
+            CounterState after = before;
+            after.value = serakki::counter::adjust(before.bounds, before.value, delta);
+            if (after == before) return std::pair{before, after};
+            const bool record_undo = session.journal.transaction_depth > 0 && !session.journal.applying;
+            const auto index = record_undo ? undo::Entry::checked_index(counter_index) : std::uint16_t{0};
+            const Identity revision = serakki::identity::issue(session.identity_cursor);
+            if (record_undo) {
+                session.journal.entries.push_back({
+                    .op = undo::Operation::item_counter_set,
+                    .flags = 1U,
+                    .aux16 = index,
+                    .slot = item_slot,
+                    .p = {before, session.items.revisions[item_slot]},
+                });
+            }
+            entries[counter_index].state = after;
+            session.items.revisions[item_slot] = revision;
+            session.dirty = true;
+            return std::pair{before, after};
+        }
+    }
+    return {};
+}
+
+void set(serakki::session::Session &session, Slot item_slot, Uid uid, DefIdx counter_idx, CounterState state) {
+    auto &counters = session.items.counter_entries[item_slot];
+    std::uint32_t position = 0;
+    while (position < counters.size() && counters[position].uid < uid) ++position;
+    if (position < counters.size() && counters[position].uid == uid) {
+        if (counters[position].state == state) return;
+        if (session.journal.transaction_depth > 0 && !session.journal.applying) {
+            session.journal.entries.push_back({
+                .op = undo::Operation::item_counter_set,
+                .aux16 = undo::Entry::checked_index(position),
+                .slot = item_slot,
+                .p = {counters[position].state, 0},
+            });
+        }
+        counters[position].state = state;
+        session.dirty = true;
+        return;
+    }
+    const bool old_has = session.items.has_counters[item_slot] != 0;
+    if (session.journal.transaction_depth > 0 && !session.journal.applying) {
+        undo::Entry entry{};
+        entry.op = undo::Operation::item_counter_add;
+        entry.aux16 = undo::Entry::checked_index(position);
+        entry.slot = item_slot;
+        entry.p.snap.idx = static_cast<undo::SnapshotIndex>(session.journal.counter_adds.size());
+        session.journal.counter_adds.push_back({uid, counter_idx, state, false, old_has});
+        session.journal.entries.push_back(entry);
+    }
+    counters.insert_at(position, serakki::counter::runtime::CounterRuntime{uid, counter_idx, state});
+    if (counter_idx != kNoDef && counter_idx < 64)
+        session.items.counter_masks[item_slot] |= (std::uint64_t{1} << counter_idx);
+    session.items.has_counters[item_slot] = 1;
+    session.dirty = true;
+}
+
+}

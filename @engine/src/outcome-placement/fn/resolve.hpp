@@ -14,8 +14,8 @@ namespace serakki::record {
 struct Records;
 }
 
-namespace serakki::runtime {
-class Runtime;
+namespace serakki::session {
+struct Session;
 }
 
 namespace serakki::outcome::placement {
@@ -27,7 +27,7 @@ namespace serakki::outcome::placement {
  * cell or named destination can initialize a Space inside the transaction.
  */
 [[nodiscard]] std::expected<std::optional<Target>, neon::OutcomeRefusal> resolve(
-    serakki::runtime::Runtime &runtime,
+    serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect
 );
