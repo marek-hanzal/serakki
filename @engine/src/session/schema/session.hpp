@@ -1,5 +1,8 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
+#include "flat-map/schema/entry.hpp"
+
 #include "board-view/schema/notice.hpp"
 #include "condition/schema/scratch.hpp"
 #include "config/schema/config.hpp"

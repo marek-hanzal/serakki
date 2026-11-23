@@ -13,7 +13,8 @@
 #include "counter/schema/value.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "error/failure.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
@@ -43,12 +44,12 @@ Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) 
     if (!value::is_array(authored)) invalid("counters must be array.");
 
     Catalog catalog;
-    catalog.by_uid.reserve(value::size(authored));
+    flat_map::reserve(catalog.by_uid, value::size(authored));
     for (const auto entry : authored) {
         const uid::Uid counter_uid = uid::read(value::at(entry, "uid"));
         config::claim(builder, counter_uid);
-        const auto index = static_cast<neon::DefIdx>(catalog.by_uid.size());
-        catalog.by_uid.insert_or_assign(counter_uid, index);
+        const auto index = static_cast<neon::DefIdx>(catalog.by_uid.entry_count);
+        flat_map::insert_or_assign(catalog.by_uid, counter_uid, index);
     }
     return catalog;
 }

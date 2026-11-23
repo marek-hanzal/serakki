@@ -8,7 +8,7 @@
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
 #include "error/failure.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
@@ -66,11 +66,11 @@ Catalog compile(skb3::value::Value authored, Builder &builder) {
 
     Catalog catalog;
     catalog.entries.reserve(value::size(authored));
-    catalog.by_uid.reserve(value::size(authored));
+    flat_map::reserve(catalog.by_uid, value::size(authored));
     for (const auto entry : authored) {
         const auto index = static_cast<neon::DefIdx>(catalog.entries.size());
         auto definition = read(entry, builder);
-        catalog.by_uid.insert_or_assign(definition.uid, index);
+        flat_map::insert_or_assign(catalog.by_uid, definition.uid, index);
         catalog.entries.push_back(std::move(definition));
     }
     return catalog;

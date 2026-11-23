@@ -16,7 +16,7 @@
 #include "identity/schema/identity.hpp"
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
@@ -115,7 +115,7 @@ Slot insert(
     session.items.timer_dirty[item_slot] = 0;
     session.items.deadlines[item_slot] = std::move(timer_deadlines);
 
-    session.items.by_id.insert_or_assign(id, item_slot);
+    flat_map::insert_or_assign(session.items.by_id, id, item_slot);
     serakki::item::link(session.items, item_slot, session.items.tail, kNoSlot);
     if (space_slot != kNoSlot) {
         serakki::item::link_space(session.items, session.spaces, item_slot, space_slot, session.spaces.rows[space_slot].item_tail, kNoSlot);
@@ -206,7 +206,7 @@ void erase(serakki::session::Session &session, Slot item_slot, bool defer_free) 
     serakki::population::decrement(session.population, session.spaces, session.config->items, session.items.space_slots[item_slot], session.items.definitions[item_slot]);
     serakki::item::unlink_space(session.items, session.spaces, item_slot);
     serakki::item::unlink(session.items, item_slot);
-    session.items.by_id.erase(session.items.ids[item_slot]);
+    flat_map::erase(session.items.by_id, session.items.ids[item_slot]);
     session.items.ids[item_slot] = 0;
     session.items.holds[item_slot] = 0;
     session.items.job_slots[item_slot] = kNoSlot;
@@ -245,7 +245,7 @@ void restore(serakki::session::Session &session, const undo::ItemSnapshot &snaps
     session.items.schedule_present[item_slot] = snapshot.has_schedule ? 1 : 0;
     session.items.deadlines[item_slot] = snapshot.timer_deadlines;
 
-    session.items.by_id.insert_or_assign(snapshot.id, item_slot);
+    flat_map::insert_or_assign(session.items.by_id, snapshot.id, item_slot);
     serakki::item::link(session.items, item_slot, snapshot.world_prev, snapshot.world_next);
     if (snapshot.space_slot != kNoSlot) {
         serakki::item::link_space(session.items, session.spaces, item_slot, snapshot.space_slot, snapshot.space_prev, snapshot.space_next);

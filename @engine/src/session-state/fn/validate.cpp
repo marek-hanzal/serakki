@@ -1,4 +1,4 @@
-/* long-file: 286 lines; one validator checks identities, references and gameplay invariants across the same Session snapshot. */
+/* long-file: 287 lines; one validator checks identities, references and gameplay invariants across the same Session snapshot. */
 #include "session-state/fn/validate.hpp"
 
 #include "space/fn/find.hpp"
@@ -20,7 +20,9 @@
 #include "counter/fn/contains.hpp"
 #include "counter/fn/find.hpp"
 #include "counter/schema/value.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
+#include "flat-map/fn/find.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
 #include "playlist/schema/catalog.hpp"
 #include "recipe/fn/find.hpp"
@@ -65,7 +67,6 @@ using neon::CounterIssue;
 using neon::DefIdx;
 using neon::Failure;
 using neon::FailureField;
-using neon::FlatMap;
 using neon::JobReferenceIssue;
 using neon::JobTimeIssue;
 using neon::LocationIssue;
@@ -102,15 +103,15 @@ struct LocHash {
 } // namespace
 
 void validate(const State &state, const Config &config) {
-    FlatMap<Identity, RoleEntry> roles;
-    roles.reserve(state.items.size() * 2 + state.spaces.size() + state.jobs.size() + 8);
+    flat_map::Map<Identity, RoleEntry> roles;
+    flat_map::reserve(roles, state.items.size() * 2 + state.spaces.size() + state.jobs.size() + 8);
 
     auto own = [&](Identity id, Role r, std::size_t idx) {
-        if (id == 0 || id > kMaxSafeInt || !roles.try_emplace(id, RoleEntry{r, static_cast<std::uint32_t>(idx)}))
+        if (id == 0 || id > kMaxSafeInt || !flat_map::try_emplace(roles, id, RoleEntry{r, static_cast<std::uint32_t>(idx)}))
             malformed("Live runtime identities must be unique positive safe integers.");
     };
     auto find_role = [&](Identity id, Role expected) -> std::optional<std::uint32_t> {
-        const auto *p = roles.find(id);
+        const auto *p = flat_map::find(roles, id);
         if (!p || p->role != expected) return {};
         return p->idx;
     };

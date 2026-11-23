@@ -6,7 +6,7 @@
 #include "condition/schema/prerequisite.hpp"
 #include "condition/schema/probe.hpp"
 #include "condition/schema/program.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -24,7 +24,7 @@ struct Catalog {
     std::vector<Program> programs;
 
     /* Maps an authored Condition UID to its program index. */
-    neon::FlatMap<uid::Uid, neon::DefIdx> by_uid;
+    serakki::flat_map::Map<uid::Uid, neon::DefIdx> by_uid;
 
     /* The concatenated instruction trees. Branch addresses are absolute here. */
     std::vector<Instruction> code;

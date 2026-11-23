@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/find.hpp"
 #include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
 #include "space/schema/catalog.hpp"
@@ -16,7 +16,7 @@ struct Spaces;
  * Returns kNoDef when the UID has no definition in this project.
  */
 [[nodiscard]] inline neon::DefIdx find(const Catalog &catalog, uid::Uid space_uid) noexcept {
-    const auto *index = catalog.by_uid.find(space_uid);
+    const auto *index = flat_map::find(catalog.by_uid, space_uid);
     return index ? *index : neon::kNoDef;
 }
 

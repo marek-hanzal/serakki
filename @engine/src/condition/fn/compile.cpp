@@ -33,7 +33,7 @@
 #include "counter/schema/value.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "error/failure.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
 #include "query/fn/read.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
@@ -315,7 +315,7 @@ void compile(Value conditions, DefIdx owner_item, Catalog &catalog, Builder &bui
         const Uid uid = uid::read(value::at(condition, "uid"));
         config::claim(builder, uid);
         const auto index = static_cast<DefIdx>(catalog.programs.size());
-        catalog.by_uid.insert_or_assign(uid, index);
+        flat_map::insert_or_assign(catalog.by_uid, uid, index);
         catalog.programs.push_back(compile(condition, uid, owner_item, catalog, builder));
     }
 }

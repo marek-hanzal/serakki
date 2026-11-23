@@ -2,7 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/schema/map.hpp"
 
 #include <vector>
 
@@ -19,7 +19,7 @@ struct Scratch {
     std::vector<serakki::identity::Identity> moved_items;
 
     /* Resolved pre-command cells for the required Item identities. */
-    neon::FlatMap<serakki::identity::Identity, serakki::board::location::Location> old_locations;
+    serakki::flat_map::Map<serakki::identity::Identity, serakki::board::location::Location> old_locations;
 };
 
 }

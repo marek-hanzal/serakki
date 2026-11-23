@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/find.hpp"
 #include "kernel/types.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -17,7 +17,7 @@ namespace serakki::recipe {
 [[nodiscard]] inline neon::DefIdx find(
     const Catalog &catalog, neon::DefIdx owner_item, uid::Uid authored_uid
 ) noexcept {
-    const auto *index = catalog.by_uid.find(authored_uid);
+    const auto *index = flat_map::find(catalog.by_uid, authored_uid);
     if (!index) return neon::kNoDef;
     return catalog.entries[*index].owner_item == owner_item ? *index : neon::kNoDef;
 }

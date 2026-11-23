@@ -13,7 +13,9 @@
 #include "counter/fn/adjust.hpp"
 #include "counter/schema/bounds.hpp"
 #include "counter/schema/value.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
+#include "flat-map/fn/find.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/small_vec.hpp"
 #include "timing-wheel/fn/collect.hpp"
 #include "timing-wheel/fn/edit.hpp"
@@ -41,30 +43,31 @@
 #include <vector>
 
 namespace wire = serakki::skb3;
+namespace flat_map = serakki::flat_map;
 namespace counter = serakki::counter;
 
 using namespace neon;
 
 static void test_flat_map() {
-    FlatMap<std::uint64_t, std::uint32_t> m;
-    for (std::uint64_t i = 1; i <= 2000; ++i) {
-        NEON_CHECK(m.insert_or_assign(i * 17, static_cast<std::uint32_t>(i)));
+    flat_map::Map<std::uint64_t, std::uint32_t> map;
+    for (std::uint64_t index = 1; index <= 2000; ++index) {
+        NEON_CHECK(flat_map::insert_or_assign(map, index * 17, static_cast<std::uint32_t>(index)));
     }
-    NEON_CHECK(m.size() == 2000);
-    for (std::uint64_t i = 1; i <= 2000; ++i) {
-        auto *p = m.find(i * 17);
-        NEON_CHECK(p && *p == i);
+    NEON_CHECK(map.entry_count == 2000);
+    for (std::uint64_t index = 1; index <= 2000; ++index) {
+        auto *value = flat_map::find(map, index * 17);
+        NEON_CHECK(value && *value == index);
     }
-    for (std::uint64_t i = 1; i <= 2000; i += 2) {
-        NEON_CHECK(m.erase(i * 17));
+    for (std::uint64_t index = 1; index <= 2000; index += 2) {
+        NEON_CHECK(flat_map::erase(map, index * 17));
     }
-    NEON_CHECK(m.size() == 1000);
-    for (std::uint64_t i = 1; i <= 2000; ++i) {
-        auto *p = m.find(i * 17);
-        if (i % 2 == 1)
-            NEON_CHECK(p == nullptr);
+    NEON_CHECK(map.entry_count == 1000);
+    for (std::uint64_t index = 1; index <= 2000; ++index) {
+        auto *value = flat_map::find(map, index * 17);
+        if (index % 2 == 1)
+            NEON_CHECK(value == nullptr);
         else
-            NEON_CHECK(p && *p == i);
+            NEON_CHECK(value && *value == index);
     }
 }
 

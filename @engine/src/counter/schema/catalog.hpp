@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/flat_map.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -13,7 +13,7 @@ namespace serakki::counter {
  */
 struct Catalog {
     /* Authored Counter UID to its dense definition index. */
-    neon::FlatMap<uid::Uid, neon::DefIdx> by_uid;
+    serakki::flat_map::Map<uid::Uid, neon::DefIdx> by_uid;
 };
 
 }

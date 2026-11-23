@@ -7,7 +7,7 @@
 #include "recipe/schema/catalog.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
 #include "timing-wheel/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "item/schema/items.hpp"
@@ -64,7 +64,7 @@ Slot insert(
     run.conditional = conditional;
     run.alive = true;
 
-    session.jobs.by_id.insert_or_assign(id, job_slot);
+    flat_map::insert_or_assign(session.jobs.by_id, id, job_slot);
     if (owner_slot != kNoSlot && session.items.job_slots[owner_slot] == kNoSlot) session.items.job_slots[owner_slot] = job_slot;
     serakki::job::link(session.jobs, job_slot, session.jobs.tail, kNoSlot);
     if (conditional)
@@ -106,7 +106,7 @@ undo::JobSnapshot snapshot(const serakki::job::Jobs &jobs, Slot job_slot) noexce
 
 void detach(serakki::session::Session &session, Slot job_slot) {
     auto &run = session.jobs.rows[job_slot];
-    session.jobs.by_id.erase(run.id);
+    flat_map::erase(session.jobs.by_id, run.id);
     if (run.owner_slot != kNoSlot && session.items.job_slots[run.owner_slot] == job_slot) session.items.job_slots[run.owner_slot] = kNoSlot;
     serakki::job::unlink(session.jobs, job_slot);
     if (run.conditional)

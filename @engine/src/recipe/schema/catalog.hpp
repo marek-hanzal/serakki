@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/flat_map.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "uid/schema/uid.hpp"
@@ -18,7 +18,7 @@ struct Catalog {
     std::vector<Recipe> entries;
 
     /* Maps a project-wide Recipe UID to its index in entries. */
-    neon::FlatMap<uid::Uid, neon::DefIdx> by_uid;
+    serakki::flat_map::Map<uid::Uid, neon::DefIdx> by_uid;
 };
 
 }

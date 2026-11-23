@@ -14,7 +14,7 @@
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
 #include "kernel/small_vec.hpp"
 #include "timing-wheel/fn/edit.hpp"
 #include "kernel/types.hpp"
@@ -435,7 +435,7 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
         j.deadline_ms = snapshot.deadline_ms;
         j.conditional = snapshot.conditional;
         j.alive = true;
-        session.jobs.by_id.insert_or_assign(j.id, s);
+        flat_map::insert_or_assign(session.jobs.by_id, j.id, s);
         if (j.owner_slot != kNoSlot) session.items.job_slots[j.owner_slot] = s;
         serakki::job::link(session.jobs, s, snapshot.prev, snapshot.next);
         if (j.conditional)

@@ -7,7 +7,7 @@
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
 #include "item/schema/order_key.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
 #include "slot/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
@@ -68,7 +68,7 @@ struct Items {
     slot::Slot head = neon::kNoSlot;
     slot::Slot tail = neon::kNoSlot;
     serakki::slot::LiveCount live_count = 0;
-    neon::FlatMap<identity::Identity, slot::Slot> by_id;
+    serakki::flat_map::Map<identity::Identity, slot::Slot> by_id;
 };
 
 }

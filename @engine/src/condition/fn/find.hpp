@@ -2,7 +2,7 @@
 
 #include "condition/schema/catalog.hpp"
 #include "condition/schema/program.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/find.hpp"
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -15,7 +15,7 @@ namespace serakki::condition {
  * selection. A missing UID returns kNoDef so selection can handle it.
  */
 [[nodiscard]] inline neon::DefIdx find(const Catalog &catalog, uid::Uid condition_uid) noexcept {
-    const auto *index = catalog.by_uid.find(condition_uid);
+    const auto *index = flat_map::find(catalog.by_uid, condition_uid);
     return index ? *index : neon::kNoDef;
 }
 

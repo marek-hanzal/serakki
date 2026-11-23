@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
 #include "slot/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
@@ -44,13 +44,13 @@ struct Spaces {
     slot::Slot transition_tail = neon::kNoSlot;
 
     /* Looks up an initialized Space by its issued identity. */
-    neon::FlatMap<identity::Identity, slot::Slot> by_id;
+    serakki::flat_map::Map<identity::Identity, slot::Slot> by_id;
 
     /* Uses owner and creating definition as the address, including after reset. */
     address::Index by_address;
 
     /* Gives each Item its ordered list of initialized Inventories. */
-    neon::FlatMap<identity::Identity, InventoryList> by_owner;
+    serakki::flat_map::Map<identity::Identity, InventoryList> by_owner;
 };
 
 }

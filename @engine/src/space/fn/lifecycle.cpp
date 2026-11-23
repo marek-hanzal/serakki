@@ -9,7 +9,8 @@
 #include "config/schema/config.hpp"
 #include "group/schema/catalog.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
+#include "flat-map/fn/find.hpp"
 #include "kernel/types.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
@@ -89,10 +90,10 @@ Slot insert(
 
     serakki::space::link(session.spaces, slot, session.spaces.tail, kNoSlot);
     if (owner_id != 0) {
-        const auto *list = session.spaces.by_owner.find(owner_id);
+        const auto *list = flat_map::find(session.spaces.by_owner, owner_id);
         serakki::space::link_owned(session.spaces, slot, list ? list->tail : kNoSlot, kNoSlot);
     }
-    session.spaces.by_id.insert_or_assign(id, slot);
+    flat_map::insert_or_assign(session.spaces.by_id, id, slot);
     serakki::space::address::insert_or_assign(session.spaces.by_address, {owner_id, creating_def}, slot);
     ++session.spaces.live_count;
     return slot;
@@ -172,7 +173,7 @@ void erase(serakki::session::Session &session, Slot space_slot, bool defer_free)
     auto &sp = session.spaces.rows[space_slot];
     if (sp.atmosphere.from_uid != 0) serakki::atmosphere::unlink_transition(session.spaces, space_slot);
     if (sp.atmosphere.present) serakki::atmosphere::unlink_override(session.spaces, space_slot);
-    session.spaces.by_id.erase(sp.id);
+    flat_map::erase(session.spaces.by_id, sp.id);
     serakki::space::address::erase(session.spaces.by_address, {sp.owner_id, sp.creating_def});
     serakki::space::unlink_owned(session.spaces, space_slot);
     serakki::space::unlink(session.spaces, space_slot);
@@ -201,7 +202,7 @@ void restore(serakki::session::Session &session, const undo::SpaceSnapshot &snap
     serakki::board::index::rebuild(session.spaces, session.items, session.config->spaces, snap.slot);
     serakki::space::link(session.spaces, snap.slot, snap.prev_space, snap.next_space);
     serakki::space::link_owned(session.spaces, snap.slot, snap.owner_prev, snap.owner_next);
-    session.spaces.by_id.insert_or_assign(sp.id, snap.slot);
+    flat_map::insert_or_assign(session.spaces.by_id, sp.id, snap.slot);
     serakki::space::address::insert_or_assign(session.spaces.by_address, {sp.owner_id, sp.creating_def}, snap.slot);
     sp.atmosphere = snap.atmosphere;
     if (sp.atmosphere.present) serakki::atmosphere::link_override(session.spaces, snap.slot);

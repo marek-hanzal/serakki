@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
 #include "slot/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
@@ -35,7 +35,7 @@ struct Jobs {
 
     /* Occupied slots and the lookup from active Job identity to slot. */
     serakki::slot::LiveCount live_count = 0;
-    neon::FlatMap<identity::Identity, slot::Slot> by_id;
+    serakki::flat_map::Map<identity::Identity, slot::Slot> by_id;
 
     /* Deadline schedule and slots queued for repair during journal traversal. */
     timing::wheel::Wheel wheel;

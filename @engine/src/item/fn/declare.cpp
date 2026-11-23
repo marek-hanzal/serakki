@@ -5,7 +5,7 @@
 #include "error/failure.hpp"
 #include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
@@ -27,7 +27,7 @@ std::vector<skb3::value::Value> declare(
     if (!value::is_object(authored)) throw neon::Failure(neon::WireErrorCode::invalid_message, "items must be object.");
 
     catalog.entries.reserve(value::size(authored));
-    catalog.by_uid.reserve(value::size(authored));
+    flat_map::reserve(catalog.by_uid, value::size(authored));
     std::vector<skb3::value::Value> values;
     values.reserve(value::size(authored));
     for (const auto entry : authored) {
@@ -40,7 +40,7 @@ std::vector<skb3::value::Value> declare(
         Definition definition;
         definition.uid = item_uid;
         definition.idx = static_cast<neon::DefIdx>(catalog.entries.size());
-        catalog.by_uid.insert_or_assign(item_uid, definition.idx);
+        flat_map::insert_or_assign(catalog.by_uid, item_uid, definition.idx);
         catalog.entries.push_back(std::move(definition));
         values.push_back(entry);
     }

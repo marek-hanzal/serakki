@@ -4,7 +4,9 @@
 #include "detail-subject/schema/subject.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
+#include "flat-map/fn/find.hpp"
+#include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
 #include "presentation-fact/constant/limit.hpp"
 #include "presentation-fact/schema/audio.hpp"
@@ -73,17 +75,17 @@ namespace {
  */
 void resolve_origins(const Items &items, const serakki::record::Records &records, Scratch &scratch) {
     auto &old_locations = scratch.old_locations;
-    old_locations.clear();
+    flat_map::clear(old_locations);
     auto &origins = scratch.origins;
     if (origins.empty()) return;
     std::ranges::sort(origins);
     origins.erase(std::ranges::unique(origins).begin(), origins.end());
-    old_locations.reserve(origins.size());
+    flat_map::reserve(old_locations, origins.size());
     const auto record_first = [&](Identity id, BoardLocation location) {
-        if (std::ranges::binary_search(origins, id)) (void)old_locations.try_emplace(id, location);
+        if (std::ranges::binary_search(origins, id)) (void)flat_map::try_emplace(old_locations, id, location);
     };
     const std::size_t record_count = records.entries.size();
-    for (std::size_t index = 0; index < record_count && old_locations.size() < origins.size(); ++index) {
+    for (std::size_t index = 0; index < record_count && old_locations.entry_count < origins.size(); ++index) {
         const auto &record = records.entries[index];
         if (std::holds_alternative<CounterChangeRecord>(record)) continue;
         if (const auto *move = std::get_if<MoveRecord>(&record)) {
@@ -98,11 +100,11 @@ void resolve_origins(const Items &items, const serakki::record::Records &records
             record_first(capture.id, capture.location);
         }
     }
-    if (old_locations.size() < origins.size()) {
+    if (old_locations.entry_count < origins.size()) {
         for (Identity id : origins) {
-            if (old_locations.find(id)) continue;
+            if (flat_map::find(old_locations, id)) continue;
             if (const Slot slot = serakki::item::find(items, id); slot != neon::kNoSlot) {
-                old_locations.insert_or_assign(id, items.locations[slot]);
+                flat_map::insert_or_assign(old_locations, id, items.locations[slot]);
             }
         }
     }
@@ -114,7 +116,7 @@ void collect(const State &state, const Items &items, Identity space, const Comma
     resolve_origins(items, command.records, scratch);
     const auto old_location = [&](Identity id) -> std::optional<BoardLocation> {
         if (id == 0 || id > command.base_cursor) return {};
-        if (const auto *location = scratch.old_locations.find(id)) return *location;
+        if (const auto *location = flat_map::find(scratch.old_locations, id)) return *location;
         return {};
     };
 

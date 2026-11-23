@@ -1,7 +1,8 @@
 #include "space/fn/link.hpp"
 
 #include "identity/schema/identity.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/fn/edit.hpp"
+#include "flat-map/fn/find.hpp"
 #include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -49,9 +50,9 @@ void link_owned(Spaces &spaces, Slot space_slot, Slot previous_slot, Slot next_s
     if (owner == 0) return;
     spaces.rows[space_slot].owner_prev = previous_slot;
     spaces.rows[space_slot].owner_next = next_slot;
-    auto *list = spaces.by_owner.find(owner);
+    auto *list = flat_map::find(spaces.by_owner, owner);
     if (!list) {
-        spaces.by_owner.insert_or_assign(owner, InventoryList{space_slot, space_slot});
+        flat_map::insert_or_assign(spaces.by_owner, owner, InventoryList{space_slot, space_slot});
         return;
     }
     if (previous_slot == kNoSlot)
@@ -69,7 +70,7 @@ void unlink_owned(Spaces &spaces, Slot space_slot) {
     if (owner == 0) return;
     const Slot previous_slot = spaces.rows[space_slot].owner_prev;
     const Slot next_slot = spaces.rows[space_slot].owner_next;
-    if (auto *list = spaces.by_owner.find(owner)) {
+    if (auto *list = flat_map::find(spaces.by_owner, owner)) {
         if (previous_slot == kNoSlot)
             list->head = next_slot;
         else
@@ -78,7 +79,7 @@ void unlink_owned(Spaces &spaces, Slot space_slot) {
             list->tail = previous_slot;
         else
             spaces.rows[next_slot].owner_prev = previous_slot;
-        if (list->head == kNoSlot) spaces.by_owner.erase(owner);
+        if (list->head == kNoSlot) flat_map::erase(spaces.by_owner, owner);
     }
     spaces.rows[space_slot].owner_prev = kNoSlot;
     spaces.rows[space_slot].owner_next = kNoSlot;

@@ -14,7 +14,7 @@
 #include "item/schema/items.hpp"
 #include "space/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
-#include "kernel/flat_map.hpp"
+#include "flat-map/schema/map.hpp"
 #include "space/schema/inventory_list.hpp"
 
 #include <cstddef>
@@ -64,7 +64,7 @@ void validate(const serakki::session::Session &session) {
     }
     if (counted_spaces != spaces.live_count)
         throw std::logic_error("Space count mismatch.");
-    if (expected_spaces_by_owner.size() != spaces.by_owner.size())
+    if (expected_spaces_by_owner.size() != spaces.by_owner.entry_count)
         throw std::logic_error("Owned space index owner count mismatch.");
     for (const auto &[owner_id, expected_space_slots] : expected_spaces_by_owner) {
         std::size_t owner_space_index = 0;

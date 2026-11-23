@@ -1,5 +1,8 @@
 #include "session/fn/create.hpp"
 
+#include "flat-map/schema/entry.hpp"
+#include "space/schema/inventory_list.hpp"
+
 #include "checkpoint/schema/checkpoint.hpp"
 #include "clock/schema/clock.hpp"
 #include "condition/fn/prepare.hpp"
