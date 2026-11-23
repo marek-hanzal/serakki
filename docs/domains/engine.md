@@ -23,6 +23,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Placement](../../@engine/src/placement/fn/plan.hpp) | Finds free Board cells for spawns and Outcome drops. |
 | [Outcome placement](../../@engine/src/outcome-placement/fn/apply.hpp) | Resolves a live target, plans its cells, and places Self or spawns Items. |
 | [Space destination](../../@engine/src/space-destination/fn/ensure.hpp) | Finds or initializes a Global or Inventory Space for navigation and placement. |
+| [Game start](../../@engine/src/game-start/fn/execute.hpp) | Initializes the configured Global Spaces on an empty Runtime and selects Home. |
 | [Space navigation](../../@engine/src/space-navigation/fn/apply.hpp) | Applies an Outcome destination or [selects an initialized Space](../../@engine/src/space-navigation/fn/select.hpp) by identity. |
 | [Item relocation](../../@engine/src/item-relocate/fn/execute.hpp) | Places an unheld Item at an exact Board cell with a new revision. |
 | [Item spawn](../../@engine/src/item-spawn/fn/execute.hpp) | Admits an explicit spawn and records the Item's planned Board placement. |

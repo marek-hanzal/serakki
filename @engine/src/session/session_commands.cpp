@@ -1,11 +1,10 @@
-// long-file: 506 lines; routes commands and admits their operation-specific references in transaction order.
+// long-file: 481 lines; routes commands and admits their operation-specific references in transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-activation/schema/result.hpp"
 #include "session/session.hpp"
-#include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
@@ -18,6 +17,7 @@
 #include "drop/schema/semantic_command.hpp"
 #include "drop/schema/semantic_occupant.hpp"
 #include "error/failure.hpp"
+#include "game-start/fn/execute.hpp"
 #include "item-relocate/fn/execute.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "item-remove/fn/execute.hpp"
@@ -51,7 +51,6 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "runtime-space/schema/spaces.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "command-result/schema/advance.hpp"
@@ -174,31 +173,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
     }
     case Operation::game_start: {
         require_wire_complete(r);
-        if (runtime_.current_space() != 0 || items.count() != 0 || runtime_.spaces().count() != 0) {
-            throw Failure(
-                WireErrorCode::runtime_not_empty,
-                {{FailureField::item_count, static_cast<std::uint64_t>(items.count())}},
-                "The Game runtime is already initialized."
-            );
-        }
-        for (const DefRef &sp_ref : cfg_->start().initial_spaces) {
-            if (!sp_ref.found()) {
-                throw Failure(
-                    WireErrorCode::space_not_found,
-                    {{FailureField::space_uid, sp_ref.uid}},
-                    "Initial Space definition is missing."
-                );
-            }
-            (void)runtime_.ensure_global_space(sp_ref.idx, &records_);
-        }
-        const Slot home = runtime_.spaces().find(0, cfg_->start().current_space.uid);
-        if (home == kNoSlot)
-            throw Failure(
-                WireErrorCode::space_not_found,
-                {{FailureField::space_uid, cfg_->start().current_space.uid}},
-                "Home Space was not initialized."
-            );
-        runtime_.set_current_space(runtime_.spaces()[home].id);
+        serakki::game::start::execute(runtime_, records_);
         return std::monostate{};
     }
     case Operation::item_spawn: {
