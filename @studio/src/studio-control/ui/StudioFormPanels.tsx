@@ -8,13 +8,11 @@ import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 const PanelSlot = ({
 	depth,
 	active,
-	visible,
 	kind,
 	setTargetFn,
 }: {
 	readonly depth: number;
 	readonly active: boolean;
-	readonly visible: boolean;
 	readonly kind: StudioFormPanelsContext.Slot["kind"];
 	readonly setTargetFn: useStudioFormPanelsController.Output["setTargetFn"];
 }) => {
@@ -29,12 +27,11 @@ const PanelSlot = ({
 		<Scrollable
 			axis={kind === "list" ? "none" : "vertical"}
 			inert={!active}
-			className="flex h-full w-1/2 shrink-0 flex-col overflow-x-hidden border-l border-line px-6 py-6 data-[ui-visible=false]:pointer-events-none data-[ui-visible=false]:opacity-0"
+			className="flex h-full w-1/2 shrink-0 flex-col overflow-x-hidden border-l border-line px-6 py-6 data-[ui-active=false]:pointer-events-none data-[ui-active=false]:opacity-0"
 			{...readDataUiFn({
 				dataUi: "StudioFormPanel",
 				state: {
 					depth,
-					visible,
 					active,
 					kind,
 				},
@@ -54,8 +51,7 @@ const PanelSlot = ({
  * One half-width root and as many adjacent nested panels as the current edit path needs, on one
  * flat rail with no depth limit. The newest two panes stay in view; breadcrumbs show the latest
  * four steps and ancestor navigation truncates the visit path without changing the draft.
- * Structural edits renew visit admission before indexed callbacks run. An exiting pane keeps its
- * physical width until fades and return scrolling settle.
+ * Structural edits renew visit admission before indexed callbacks run. A closed pane leaves at once.
  */
 export const StudioFormPanels = ({
 	children,
@@ -65,23 +61,20 @@ export const StudioFormPanels = ({
 	readonly title: string;
 	readonly rootList?: boolean;
 }>) => {
-	const { context, railRef, deepestDepth, retainedDepth, setTargetFn } =
-		useStudioFormPanelsController({
-			title,
-		});
-	const visibleDepth = Math.max(deepestDepth, retainedDepth);
+	const { context, railRef, deepestDepth, setTargetFn } = useStudioFormPanelsController({
+		title,
+	});
 	return (
 		<StudioFormPanelsContext value={context}>
 			<Scrollable
-				axis={visibleDepth > 1 ? "horizontal" : "none"}
+				axis={deepestDepth > 1 ? "horizontal" : "none"}
 				ref={railRef}
 				fade="none"
 				className="flex h-full min-h-0 w-full flex-1 overflow-hidden"
 				{...readDataUiFn({
 					dataUi: "StudioFormPanels",
 					state: {
-						open: visibleDepth > 0,
-						returning: visibleDepth > deepestDepth,
+						open: deepestDepth > 0,
 					},
 				})}
 			>
@@ -104,19 +97,17 @@ export const StudioFormPanels = ({
 				</Scrollable>
 				{Array.from(
 					{
-						length: Math.max(1, visibleDepth),
+						length: Math.max(1, deepestDepth),
 					},
 					(_, index) => {
 						const depth = index + 1;
 						const active = context.active.find((slot) => slot.depth === depth);
-						const exiting = context.exiting.find((slot) => slot.depth === depth);
 						return (
 							<PanelSlot
 								key={depth}
 								depth={depth}
 								active={active !== undefined}
-								visible={active !== undefined || exiting !== undefined}
-								kind={active?.kind ?? exiting?.kind ?? "entry"}
+								kind={active?.kind ?? "entry"}
 								setTargetFn={setTargetFn}
 							/>
 						);

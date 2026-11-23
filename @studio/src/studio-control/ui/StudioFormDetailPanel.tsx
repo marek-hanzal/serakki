@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { createPortal } from "react-dom";
 import { StudioFormPanelScopeContext } from "~studio/studio-control/ui/StudioFormPanelScopeContext";
 import { StudioFormPanelBreadcrumbs } from "~studio/studio-control/ui/StudioFormPanelBreadcrumbs";
@@ -39,57 +39,50 @@ export const StudioFormDetailPanel = ({
 	return (
 		<>
 			{triggerFn(controller.openFn)}
-			{controller.visible && controller.target !== undefined
-				? createPortal(
-						<AnimatePresence onExitComplete={controller.completeFn}>
-							{controller.scope === undefined ? null : (
-								<motion.section
-									key={selectionKey}
-									initial={{
-										opacity: 0,
-									}}
-									animate={{
-										opacity: 1,
-									}}
-									exit={{
-										opacity: 0,
-									}}
-									transition={{
-										duration: 0.3,
-									}}
-									className="col-start-1 row-start-1 min-w-0 data-[ui-fill=true]:h-full data-[ui-fill=true]:min-h-0"
-									data-ui-fill={fill}
-									data-ui="StudioFormDetailPanel"
-									data-ui-title={title}
-								>
-									<StudioPanelControls
-										scope={controller.scope}
-										className="grid min-w-0 content-start gap-4 border-0 p-0 data-[ui-fill=true]:h-full data-[ui-fill=true]:min-h-0 data-[ui-fill=true]:grid-rows-[minmax(0,1fr)] data-[ui-fill=true]:data-[ui-heading=true]:grid-rows-[auto_minmax(0,1fr)]"
-										data-ui-fill={fill}
-										data-ui-heading={showHeading}
-									>
-										<StudioFormPanelScopeContext value={controller.scope}>
-											{showHeading ? (
-												<FormSectionDivider
-													title={title}
-													icon={icon}
-													action={action}
-													afterTitle={
-														<StudioFormPanelBreadcrumbs
-															scope={controller.scope}
-														/>
-													}
+			{controller.scope === undefined || controller.target === undefined
+				? null
+				: createPortal(
+						<motion.section
+							key={selectionKey}
+							initial={{
+								opacity: 0,
+							}}
+							animate={{
+								opacity: 1,
+							}}
+							transition={{
+								duration: 0.3,
+							}}
+							className="col-start-1 row-start-1 min-w-0 data-[ui-fill=true]:h-full data-[ui-fill=true]:min-h-0"
+							data-ui-fill={fill}
+							data-ui="StudioFormDetailPanel"
+							data-ui-title={title}
+						>
+							<StudioPanelControls
+								scope={controller.scope}
+								className="grid min-w-0 content-start gap-4 border-0 p-0 data-[ui-fill=true]:h-full data-[ui-fill=true]:min-h-0 data-[ui-fill=true]:grid-rows-[minmax(0,1fr)] data-[ui-fill=true]:data-[ui-heading=true]:grid-rows-[auto_minmax(0,1fr)]"
+								data-ui-fill={fill}
+								data-ui-heading={showHeading}
+							>
+								<StudioFormPanelScopeContext value={controller.scope}>
+									{showHeading ? (
+										<FormSectionDivider
+											title={title}
+											icon={icon}
+											action={action}
+											afterTitle={
+												<StudioFormPanelBreadcrumbs
+													scope={controller.scope}
 												/>
-											) : null}
-											{children(controller.openFn)}
-										</StudioFormPanelScopeContext>
-									</StudioPanelControls>
-								</motion.section>
-							)}
-						</AnimatePresence>,
+											}
+										/>
+									) : null}
+									{children(controller.openFn)}
+								</StudioFormPanelScopeContext>
+							</StudioPanelControls>
+						</motion.section>,
 						controller.target,
-					)
-				: null}
+					)}
 		</>
 	);
 };

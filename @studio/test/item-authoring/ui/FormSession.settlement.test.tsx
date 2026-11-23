@@ -190,7 +190,7 @@ describe("item section form session", () => {
 				.click(),
 		);
 		const rootCrumb = container.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="return to production"]',
+			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"] [data-action="return to production"]',
 		)!;
 		await act(async () => rootCrumb.click());
 		expect(session!.value.production?.lines[1]?.title).toBe("Changed before save");

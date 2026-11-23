@@ -14,7 +14,6 @@ export namespace StudioFormPanelsContext {
 	export interface Value {
 		readonly title: string;
 		readonly active: readonly Slot[];
-		readonly exiting: readonly Slot[];
 		readonly targets: ReadonlyMap<number, HTMLDivElement>;
 		readonly isCurrentFn: (slot: Slot | undefined) => boolean;
 		readonly navigateFn: (
@@ -30,7 +29,6 @@ export namespace StudioFormPanelsContext {
 		readonly returnToFn: (origin: Slot, target: Slot | undefined) => void;
 		readonly rebaseFn: (origin: Slot) => boolean;
 		readonly retireFn: (panelId: string) => void;
-		readonly completeExitFn: (panelId: string, depth: number) => void;
 	}
 }
 

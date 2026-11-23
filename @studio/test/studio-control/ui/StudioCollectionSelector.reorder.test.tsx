@@ -182,7 +182,7 @@ it("keeps the edited input when another row crosses or leaves it, and retires a 
 	const buttonFn = (selector: string) => {
 		const button = host.querySelector<HTMLButtonElement>(
 			selector === "[data-nested]"
-				? '[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-nested]'
+				? '[data-ui="StudioCollectionEntryFrame"] [data-nested]'
 				: selector,
 		);
 		if (button === null) throw new Error(`Missing ${selector}`);
@@ -230,7 +230,6 @@ it("keeps the edited input when another row crosses or leaves it, and retires a 
 		expect(editedNode.textContent).toBe("edited:1");
 		expect(rowFn(0)).toBe(siblingRow);
 		expect(rowFn(1)).toBe(editedRow);
-		const removedRowAction = rowActionFn(0, "StudioCollectionRemove");
 		await act(async () => rowActionFn(0, "StudioCollectionRemove").click());
 		expect(current).toEqual([
 			"edited",
@@ -239,23 +238,16 @@ it("keeps the edited input when another row crosses or leaves it, and retires a 
 		expect(buttonFn("[data-nested]")).toBe(editedNode);
 		expect(rowFn(0)).toBe(editedRow);
 		expect(rowFn(1)).toBe(lastRow);
-		expect(siblingRow.isConnected).toBe(true);
-		expect(siblingRow.disabled).toBe(true);
-		await act(async () => removedRowAction.click());
-		expect(current).toEqual([
-			"edited",
-			"last",
-		]);
+		expect(siblingRow.isConnected).toBe(false);
 		await act(async () => rowActionFn(1, "StudioCollectionDuplicate").click());
 		expect(current).toEqual([
 			"edited",
 			"last",
 			"last",
 		]);
-		expect(editedNode.closest("fieldset")?.disabled).toBe(true);
+		expect(editedNode.isConnected).toBe(false);
 		expect(rowFn(1)).toBe(lastRow);
 		expect(rowFn(2)).not.toBe(lastRow);
-		await act(async () => editedNode.click());
 		expect(buttonFn("[data-nested]").textContent).toBe("last:0");
 		const duplicateEditor = buttonFn("[data-nested]");
 		await act(async () => rowActionFn(2, "StudioCollectionRemove").click());
@@ -264,20 +256,15 @@ it("keeps the edited input when another row crosses or leaves it, and retires a 
 			"last",
 		]);
 		expect(buttonFn("[data-nested]")).not.toBe(duplicateEditor);
-		expect(duplicateEditor.closest("fieldset")?.disabled).toBe(true);
+		expect(duplicateEditor.isConnected).toBe(false);
 		expect(buttonFn("[data-nested]").textContent).toBe("last:0");
 		await act(async () => rowActionFn(1, "StudioCollectionRemove").click());
 		await act(async () => buttonFn('[data-action="edit edited"]').click());
 		const lastEditor = buttonFn("[data-nested]");
 		await act(async () => rowActionFn(0, "StudioCollectionRemove").click());
 		expect(current).toEqual([]);
-		expect(lastEditor.isConnected).toBe(true);
-		expect(lastEditor.closest("fieldset")?.disabled).toBe(true);
-		expect(
-			host.querySelector('[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"]'),
-		).toBeNull();
-		await act(async () => lastEditor.click());
-		expect(current).toEqual([]);
+		expect(lastEditor.isConnected).toBe(false);
+		expect(host.querySelector('[data-ui="StudioCollectionEntryFrame"]')).toBeNull();
 	} finally {
 		await act(async () => root.unmount());
 		host.remove();

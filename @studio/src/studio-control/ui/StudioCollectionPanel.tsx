@@ -1,9 +1,9 @@
-// long-file: 516 lines; one collection panel: the open button, the list pane and the Create/Edit entry pane are portalled views of one controller visit and its row commands.
+// long-file: 456 lines; one collection panel: the open button, the list pane and the Create/Edit entry pane are portalled views of one controller visit and its row commands.
 import { Button } from "~/primitive/ui/Button";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
 import { List, Plus, type LucideIcon } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
-import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { motion } from "motion/react";
 import "./studio-form-panels.css";
 import { createPortal } from "react-dom";
 import { isMatching, P } from "ts-pattern";
@@ -70,45 +70,34 @@ interface StudioCollectionPanelProps
 
 const MotionScrollable = motion.create(Scrollable<"div">);
 
-/** Retired form content may fade, but its controls and portalled events cannot mutate the draft. */
+/** Each entry visit fades in; a retired visit leaves at once and its controls cannot mutate the draft. */
 const EntryFrame = ({
 	children,
 	scope,
 }: PropsWithChildren<{
 	readonly scope: StudioFormPanelsContext.Slot | undefined;
-}>) => {
-	const present = useIsPresent();
-	return (
-		<motion.div
-			initial={{
-				opacity: 0,
-			}}
-			animate={{
-				opacity: 1,
-			}}
-			exit={{
-				opacity: 0,
-			}}
-			transition={{
-				duration: 0.3,
-			}}
-			className="col-start-1 row-start-1 min-w-0"
-			{...readDataUiFn({
-				dataUi: "StudioCollectionEntryFrame",
-				state: {
-					present,
-				},
-			})}
+}>) => (
+	<motion.div
+		initial={{
+			opacity: 0,
+		}}
+		animate={{
+			opacity: 1,
+		}}
+		transition={{
+			duration: 0.3,
+		}}
+		className="col-start-1 row-start-1 min-w-0"
+		data-ui="StudioCollectionEntryFrame"
+	>
+		<StudioPanelControls
+			scope={scope}
+			className="grid min-w-0 content-start gap-4 border-0 p-0"
 		>
-			<StudioPanelControls
-				scope={scope}
-				className="grid min-w-0 content-start gap-4 border-0 p-0"
-			>
-				{children}
-			</StudioPanelControls>
-		</motion.div>
-	);
-};
+			{children}
+		</StudioPanelControls>
+	</motion.div>
+);
 
 /** One list presentation serves the centered root and every nested collection pane. */
 const CollectionList = ({
@@ -144,222 +133,187 @@ const CollectionList = ({
 	readonly renderItemContentFn: (index: number, label: string) => ReactNode;
 }) => {
 	const Icon = content.icon ?? List;
-	return (
-		<AnimatePresence
-			initial={content.root !== true}
-			onExitComplete={controller.completeListExitFn}
+	return controller.open ? (
+		<motion.section
+			initial={
+				content.root === true
+					? false
+					: {
+							opacity: 0,
+						}
+			}
+			animate={{
+				opacity: 1,
+			}}
+			transition={{
+				duration: 0.3,
+			}}
+			className="col-start-1 row-start-1 h-full min-h-0 min-w-0"
+			data-ui="StudioCollectionPanel"
+			data-ui-title={content.title}
 		>
-			{controller.open ? (
-				<motion.section
-					initial={{
-						opacity: 0,
-					}}
-					animate={{
-						opacity: 1,
-					}}
-					exit={{
-						opacity: 0,
-					}}
-					transition={{
-						duration: 0.3,
-					}}
-					className="col-start-1 row-start-1 h-full min-h-0 min-w-0"
-					data-ui="StudioCollectionPanel"
-					data-ui-title={content.title}
+			<StudioPanelControls
+				scope={controller.listScope}
+				className="flex h-full min-h-0 min-w-0 flex-col gap-4 border-0 p-0"
+			>
+				<div
+					className="grid shrink-0 gap-4"
+					data-ui="StudioCollectionPanelHeader"
 				>
-					<StudioPanelControls
-						scope={controller.listScope}
-						className="flex h-full min-h-0 min-w-0 flex-col gap-4 border-0 p-0"
-					>
-						<div
-							className="grid shrink-0 gap-4"
-							data-ui="StudioCollectionPanelHeader"
+					<FormSectionDivider
+						title={content.title}
+						icon={Icon}
+						afterTitle={
+							content.root === true ? undefined : (
+								<StudioFormPanelBreadcrumbs scope={controller.listScope} />
+							)
+						}
+						action={
+							(options.length === 0 && renderRowsFn === undefined) ||
+							content.createLabel === undefined ? undefined : (
+								<LinkButton
+									data-action="open collection add options"
+									data-ui="StudioCollectionAdd"
+									title={addChoiceTitle}
+									className="flex h-7 items-center justify-center gap-2 whitespace-nowrap no-underline"
+									disabled={!canCreate}
+									onClick={controller.createFn}
+								>
+									<Plus className="size-5" />
+									{content.createLabel}
+								</LinkButton>
+							)
+						}
+					/>
+					{options.length === 0 || renderRowsFn !== undefined ? null : (
+						<SearchInput
+							className={StudioInputClassName}
+							placeholder={`Search ${content.title.toLowerCase()}…`}
+							value={controller.query}
+							onValueChangeFn={controller.setQueryFn}
+						/>
+					)}
+				</div>
+				<MotionScrollable
+					layoutScroll
+					className="relative min-h-0 flex-1"
+					data-ui="StudioCollectionPanelList"
+				>
+					{renderRowsFn !== undefined ? (
+						renderRowsFn(controller.editFn, controller.canNavigateFn)
+					) : (
+						<div className="relative grid min-w-0 auto-rows-fr gap-2">
+							{controller.matchingOptions.map((option) => {
+								const index = Number(option.id);
+								return (
+									<motion.div
+										key={rowKeys[index]}
+										layout="position"
+										transition={{
+											duration: 0.25,
+										}}
+										className="min-w-0"
+									>
+										<StudioPanelControls
+											scope={controller.listScope}
+											className="relative grid h-full min-w-0 grid-rows-[minmax(0,1fr)_auto] rounded-lg border border-line p-0 transition-colors hover:border-line-strong hover:bg-surface-raised active:bg-surface-raised data-[ui-selected=true]:border-accent data-[ui-selected=true]:bg-selection"
+											{...readDataUiFn({
+												dataUi: "StudioCollectionPanelOption",
+												state: {
+													index,
+													selected: index === activeIndex,
+												},
+											})}
+										>
+											{/* The edit hit area spans the card; row actions stay above it. */}
+											<Button
+												data-action={`edit ${option.label.toLowerCase()}`}
+												className="static w-full min-w-0 items-start justify-start gap-3 rounded-none border-0 bg-transparent p-3 text-left shadow-none hover:bg-transparent active:bg-transparent after:absolute after:inset-0 after:content-['']"
+												onClick={() => controller.editFn(index)}
+											>
+												{renderItemContentFn(index, option.label)}
+											</Button>
+											<div className="relative z-10 justify-self-end">
+												<StudioCollectionActions
+													index={index}
+													count={options.length}
+													onDuplicateFn={
+														onDuplicateFn === undefined
+															? undefined
+															: () => {
+																	controller.duplicateFn(index);
+																}
+													}
+													onRemoveFn={
+														onRemoveFn === undefined
+															? undefined
+															: () => controller.removeFn(index)
+													}
+													onMoveFn={
+														onMoveFn === undefined
+															? undefined
+															: (direction) =>
+																	controller.moveFn(
+																		index,
+																		direction,
+																	)
+													}
+													removeAvailable={
+														removeDisabledFn?.(index) !== true
+													}
+												/>
+											</div>
+										</StudioPanelControls>
+									</motion.div>
+								);
+							})}
+						</div>
+					)}
+					{renderRowsFn !== undefined ||
+					controller.matchingOptions.length !== 0 ? null : (
+						<motion.div
+							initial={{
+								opacity: 0,
+							}}
+							animate={{
+								opacity: 1,
+							}}
+							transition={{
+								duration: 0.25,
+							}}
 						>
-							<FormSectionDivider
-								title={content.title}
+							<Status
 								icon={Icon}
-								afterTitle={
-									content.root === true ? undefined : (
-										<StudioFormPanelBreadcrumbs scope={controller.listScope} />
-									)
+								iconTone="primary"
+								variant="flat"
+								title={
+									options.length === 0
+										? `No ${content.title.toLowerCase()} yet`
+										: "No matches found"
+								}
+								description={
+									options.length === 0 ? undefined : "Try a different search."
 								}
 								action={
-									(options.length === 0 && renderRowsFn === undefined) ||
-									content.createLabel === undefined ? undefined : (
+									options.length === 0 && content.createLabel !== undefined ? (
 										<LinkButton
-											data-action="open collection add options"
-											data-ui="StudioCollectionAdd"
-											title={addChoiceTitle}
-											className="flex h-7 items-center justify-center gap-2 whitespace-nowrap no-underline"
+											data-action="create collection entry"
+											className="inline-flex items-center gap-2"
 											disabled={!canCreate}
 											onClick={controller.createFn}
 										>
-											<Plus className="size-5" />
+											<Plus className="size-4" />
 											{content.createLabel}
 										</LinkButton>
-									)
+									) : undefined
 								}
 							/>
-							{options.length === 0 || renderRowsFn !== undefined ? null : (
-								<SearchInput
-									className={StudioInputClassName}
-									placeholder={`Search ${content.title.toLowerCase()}…`}
-									value={controller.query}
-									onValueChangeFn={controller.setQueryFn}
-								/>
-							)}
-						</div>
-						<MotionScrollable
-							layoutScroll
-							className="relative min-h-0 flex-1"
-							data-ui="StudioCollectionPanelList"
-						>
-							{renderRowsFn !== undefined ? (
-								renderRowsFn(controller.editFn, controller.canNavigateFn)
-							) : (
-								<div className="relative grid min-w-0 auto-rows-fr gap-2">
-									<AnimatePresence
-										initial={false}
-										mode="popLayout"
-									>
-										{controller.matchingOptions.map((option) => {
-											const index = Number(option.id);
-											return (
-												<motion.div
-													key={rowKeys[index]}
-													layout="position"
-													initial={{
-														opacity: 0,
-														y: 8,
-													}}
-													animate={{
-														opacity: 1,
-														y: 0,
-													}}
-													exit={{
-														opacity: 0,
-														y: -8,
-													}}
-													transition={{
-														duration: 0.25,
-													}}
-													className="min-w-0"
-												>
-													<StudioPanelControls
-														scope={controller.listScope}
-														className="relative grid h-full min-w-0 grid-rows-[minmax(0,1fr)_auto] rounded-lg border border-line p-0 transition-colors hover:border-line-strong hover:bg-surface-raised active:bg-surface-raised data-[ui-selected=true]:border-accent data-[ui-selected=true]:bg-selection"
-														{...readDataUiFn({
-															dataUi: "StudioCollectionPanelOption",
-															state: {
-																index,
-																selected: index === activeIndex,
-															},
-														})}
-													>
-														{/* The edit hit area spans the card; row actions stay above it. */}
-														<Button
-															data-action={`edit ${option.label.toLowerCase()}`}
-															className="static w-full min-w-0 items-start justify-start gap-3 rounded-none border-0 bg-transparent p-3 text-left shadow-none hover:bg-transparent active:bg-transparent after:absolute after:inset-0 after:content-['']"
-															onClick={() => controller.editFn(index)}
-														>
-															{renderItemContentFn(
-																index,
-																option.label,
-															)}
-														</Button>
-														<div className="relative z-10 justify-self-end">
-															<StudioCollectionActions
-																index={index}
-																count={options.length}
-																onDuplicateFn={
-																	onDuplicateFn === undefined
-																		? undefined
-																		: () => {
-																				controller.duplicateFn(
-																					index,
-																				);
-																			}
-																}
-																onRemoveFn={
-																	onRemoveFn === undefined
-																		? undefined
-																		: () =>
-																				controller.removeFn(
-																					index,
-																				)
-																}
-																onMoveFn={
-																	onMoveFn === undefined
-																		? undefined
-																		: (direction) =>
-																				controller.moveFn(
-																					index,
-																					direction,
-																				)
-																}
-																removeAvailable={
-																	removeDisabledFn?.(index) !==
-																	true
-																}
-															/>
-														</div>
-													</StudioPanelControls>
-												</motion.div>
-											);
-										})}
-									</AnimatePresence>
-								</div>
-							)}
-							{renderRowsFn !== undefined ||
-							controller.matchingOptions.length !== 0 ? null : (
-								<motion.div
-									initial={{
-										opacity: 0,
-									}}
-									animate={{
-										opacity: 1,
-									}}
-									transition={{
-										duration: 0.25,
-									}}
-								>
-									<Status
-										icon={Icon}
-										iconTone="primary"
-										variant="flat"
-										title={
-											options.length === 0
-												? `No ${content.title.toLowerCase()} yet`
-												: "No matches found"
-										}
-										description={
-											options.length === 0
-												? undefined
-												: "Try a different search."
-										}
-										action={
-											options.length === 0 &&
-											content.createLabel !== undefined ? (
-												<LinkButton
-													data-action="create collection entry"
-													className="inline-flex items-center gap-2"
-													disabled={!canCreate}
-													onClick={controller.createFn}
-												>
-													<Plus className="size-4" />
-													{content.createLabel}
-												</LinkButton>
-											) : undefined
-										}
-									/>
-								</motion.div>
-							)}
-						</MotionScrollable>
-					</StudioPanelControls>
-				</motion.section>
-			) : null}
-		</AnimatePresence>
-	);
+						</motion.div>
+					)}
+				</MotionScrollable>
+			</StudioPanelControls>
+		</motion.section>
+	) : null;
 };
 
 /** The root opens a collection; its list owns row actions and the adjacent Create/Edit pane. */
@@ -444,10 +398,10 @@ export const StudioCollectionPanel = ({
 				<span className="mt-1.5 text-xs text-danger">{error}</span>
 			)}
 			{renderListLocally ? list : null}
-			{!renderListLocally && controller.listVisible && controller.target !== null
+			{!renderListLocally && controller.open && controller.target !== null
 				? createPortal(list, controller.target)
 				: null}
-			{!controller.childVisible || controller.childTarget === null
+			{!controller.childOpen || controller.childTarget === null
 				? null
 				: createPortal(
 						<motion.section
@@ -464,48 +418,36 @@ export const StudioCollectionPanel = ({
 							data-ui="StudioCollectionEntryPanel"
 							data-ui-title={content.entryTitle}
 						>
-							<AnimatePresence
-								initial={false}
-								onExitComplete={controller.completeExitFn}
-							>
-								{controller.childOpen &&
-								(controller.creating || activeIndex !== undefined) ? (
-									<EntryFrame
-										scope={controller.childScope}
-										key={
-											controller.creating ? "create" : `edit-${selectionKey}`
-										}
-									>
-										<StudioFormPanelScopeContext value={controller.childScope}>
-											<FormSectionDivider
-												title={
-													controller.creating
-														? addChoiceTitle
-														: entryTitle
-												}
-												icon={controller.creating ? Plus : Icon}
-												afterTitle={
-													<StudioFormPanelBreadcrumbs
-														scope={controller.childScope}
-													/>
-												}
-											/>
-											{controller.creating ? (
-												<StudioAddChoiceOptions
-													options={controller.choiceOptions}
-													onChooseFn={controller.chooseFn}
-													focusShortcuts
+							{controller.creating || activeIndex !== undefined ? (
+								<EntryFrame
+									scope={controller.childScope}
+									key={controller.creating ? "create" : `edit-${selectionKey}`}
+								>
+									<StudioFormPanelScopeContext value={controller.childScope}>
+										<FormSectionDivider
+											title={
+												controller.creating ? addChoiceTitle : entryTitle
+											}
+											icon={controller.creating ? Plus : Icon}
+											afterTitle={
+												<StudioFormPanelBreadcrumbs
+													scope={controller.childScope}
 												/>
-											) : null}
-											{!controller.creating && activeIndex !== undefined ? (
-												<div key={selectionKey}>
-													{children(activeIndex)}
-												</div>
-											) : null}
-										</StudioFormPanelScopeContext>
-									</EntryFrame>
-								) : null}
-							</AnimatePresence>
+											}
+										/>
+										{controller.creating ? (
+											<StudioAddChoiceOptions
+												options={controller.choiceOptions}
+												onChooseFn={controller.chooseFn}
+												focusShortcuts
+											/>
+										) : null}
+										{!controller.creating && activeIndex !== undefined ? (
+											<div key={selectionKey}>{children(activeIndex)}</div>
+										) : null}
+									</StudioFormPanelScopeContext>
+								</EntryFrame>
+							) : null}
 						</motion.section>,
 						controller.childTarget,
 					)}

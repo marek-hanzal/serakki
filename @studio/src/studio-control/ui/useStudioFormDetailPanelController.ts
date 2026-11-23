@@ -14,9 +14,7 @@ export namespace useStudioFormDetailPanelController {
 	export interface Output {
 		readonly scope: StudioFormPanelsContext.Slot | undefined;
 		readonly openFn: () => boolean;
-		readonly completeFn: () => void;
 		readonly target: HTMLDivElement | undefined;
-		readonly visible: boolean;
 	}
 }
 
@@ -37,7 +35,7 @@ export const useStudioFormDetailPanelController = ({
 	const navigation = useStudioShellNavigation();
 	const id = useId();
 	const depth = (parent?.depth ?? 0) + 1;
-	const { navigateFn, isCurrentFn, retireFn, completeExitFn } = panels;
+	const { navigateFn, isCurrentFn, retireFn } = panels;
 	const openFn = useCallback(() => {
 		if (router.state.location !== source || !navigation.canNavigateFn() || !isCurrentFn(parent))
 			return false;
@@ -91,19 +89,9 @@ export const useStudioFormDetailPanelController = ({
 			id,
 		],
 	);
-	const completeFn = useCallback(
-		() => completeExitFn(id, depth),
-		[
-			completeExitFn,
-			id,
-			depth,
-		],
-	);
 	return {
 		scope,
 		openFn,
-		completeFn,
 		target: panels.targets.get(depth),
-		visible: scope !== undefined || panels.exiting.some((slot) => slot.panelId === id),
 	};
 };

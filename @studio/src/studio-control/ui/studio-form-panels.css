@@ -12,12 +12,3 @@ body:has([data-ui="StudioShell"])
 	) {
 	scrollbar-gutter: auto;
 }
-
-body:has([data-ui="StudioShell"]) [data-ui="StudioFormPanels"][data-ui-returning="true"] {
-	scrollbar-width: none;
-}
-
-body:has([data-ui="StudioShell"])
-	[data-ui="StudioFormPanels"][data-ui-returning="true"]::-webkit-scrollbar {
-	display: none;
-}

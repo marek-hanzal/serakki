@@ -1,4 +1,4 @@
-// long-file: 382 lines; one collection visit: list and entry panel slots, create-choice admission, search and row commands share the panel slot and its navigation guard.
+// long-file: 337 lines; one collection visit: list and entry panel slots, create-choice admission, search and row commands share the panel slot and its navigation guard.
 import { match } from "ts-pattern";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
@@ -31,13 +31,9 @@ export namespace useStudioCollectionPanelController {
 	}
 	export interface Output {
 		readonly open: boolean;
-		readonly listVisible: boolean;
-		readonly completeListExitFn: () => void;
 		readonly listScope: StudioFormPanelsContext.Slot | undefined;
 		readonly childScope: StudioFormPanelsContext.Slot | undefined;
 		readonly childOpen: boolean;
-		readonly childVisible: boolean;
-		readonly completeExitFn: () => void;
 		readonly creating: boolean;
 		readonly choiceOptions: readonly StudioAddChoiceOption[];
 		readonly target: HTMLDivElement | null;
@@ -83,17 +79,7 @@ export const useStudioCollectionPanelController = ({
 	const panels = useContext(StudioFormPanelsContext);
 	const scope = useContext(StudioFormPanelScopeContext);
 	if (panels === undefined) throw new Error("Collection panels require a form panel workspace.");
-	const {
-		active,
-		exiting,
-		targets,
-		isCurrentFn,
-		rebaseFn,
-		navigateFn,
-		retireFn,
-		completeExitFn: completePanelExitFn,
-		returnToFn,
-	} = panels;
+	const { active, targets, isCurrentFn, rebaseFn, navigateFn, retireFn, returnToFn } = panels;
 	const panelId = useId();
 	const listDepth = match({
 		inline,
@@ -257,22 +243,6 @@ export const useStudioCollectionPanelController = ({
 		child,
 		isCurrentFn,
 	]);
-	const completeExitFn = useCallback(
-		() => completePanelExitFn(panelId, childDepth),
-		[
-			completePanelExitFn,
-			panelId,
-			childDepth,
-		],
-	);
-	const completeListExitFn = useCallback(
-		() => completePanelExitFn(panelId, listDepth),
-		[
-			completePanelExitFn,
-			panelId,
-			listDepth,
-		],
-	);
 	const candidates = useMemo(
 		() =>
 			options.map(({ id, ...option }) => ({
@@ -305,17 +275,10 @@ export const useStudioCollectionPanelController = ({
 	return {
 		open,
 		childOpen,
-		listVisible:
-			open || exiting.some((slot) => slot.panelId === panelId && slot.depth === listDepth),
-		completeListExitFn,
 		listScope: inline
 			? scope
 			: active.find((slot) => slot.panelId === panelId && slot.depth === listDepth),
 		childScope: child,
-		childVisible:
-			childOpen ||
-			exiting.some((slot) => slot.panelId === panelId && slot.depth === childDepth),
-		completeExitFn,
 		creating,
 		choiceOptions: appendOptions ?? [],
 		target,

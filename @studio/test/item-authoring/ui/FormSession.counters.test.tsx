@@ -123,7 +123,7 @@ describe("item section form session", () => {
 		const countersPanel = '[data-ui="StudioCollectionPanel"][data-ui-title="Initial Counters"]';
 		const editorFn = () =>
 			container.querySelector<HTMLInputElement>(
-				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] input[name$="-initial"]',
+				'[data-ui="StudioCollectionEntryFrame"] input[name$="-initial"]',
 			)?.name;
 		await clickFn('[data-action="open item initial counters"]');
 		await clickFn(`${countersPanel} [data-ui="StudioCollectionAdd"]`);
