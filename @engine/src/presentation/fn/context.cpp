@@ -1,7 +1,6 @@
 #include "presentation/fn/context.hpp"
 
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
@@ -14,6 +13,7 @@
 #include "detail-subject/schema/subject.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "space/schema/definition.hpp"
 
 #include <cstdint>
 #include <optional>

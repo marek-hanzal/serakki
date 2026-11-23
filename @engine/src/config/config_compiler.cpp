@@ -1,4 +1,4 @@
-// long-file: 449 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 397 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -19,14 +19,14 @@
 #include "interval/schema/definitions.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
-#include "location/schema/location.hpp"
 #include "recipe/fn/compile.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "space/fn/compile.hpp"
+#include "space/schema/definition.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 
 #include <algorithm>
-#include <array>
 #include <charconv>
 #include <cstddef>
 #include <cstdint>
@@ -217,20 +217,20 @@ Config Config::compile(Value cfg) {
         item_vals.push_back(entry);
     }
 
-    const auto spaces_arr = cfg.at("spaces");
-    if (!spaces_arr.is_array()) bad_cfg("spaces must be array.");
-    out.spaces_.reserve(spaces_arr.size());
-    out.space_by_uid_.reserve(spaces_arr.size());
-    std::vector<Value> space_vals;
-    space_vals.reserve(spaces_arr.size());
-    for (const auto entry : spaces_arr) {
-        SpaceDef def;
-        def.uid = b.read_uid(entry.at("uid"));
-        b.own_uid(def.uid);
-        def.idx = static_cast<DefIdx>(out.spaces_.size());
-        out.space_by_uid_.insert_or_assign(def.uid, def.idx);
-        out.spaces_.push_back(std::move(def));
-        space_vals.push_back(entry);
+    const auto spaces = cfg.at("spaces");
+    if (!spaces.is_array()) bad_cfg("spaces must be array.");
+    out.spaces_.reserve(spaces.size());
+    out.space_by_uid_.reserve(spaces.size());
+    std::vector<Value> space_values;
+    space_values.reserve(spaces.size());
+    for (const auto entry : spaces) {
+        serakki::space::Definition definition;
+        definition.uid = b.read_uid(entry.at("uid"));
+        b.own_uid(definition.uid);
+        definition.index = static_cast<DefIdx>(out.spaces_.size());
+        out.space_by_uid_.insert_or_assign(definition.uid, definition.index);
+        out.spaces_.push_back(std::move(definition));
+        space_values.push_back(entry);
     }
 
     {
@@ -256,60 +256,8 @@ Config Config::compile(Value cfg) {
         }
     }
 
-    for (DefIdx si = 0; si < out.spaces_.size(); ++si) {
-        auto &sp = out.spaces_[si];
-        const auto v = space_vals[si];
-        const auto w = b.read_u64(v.at("width"));
-        const auto h = b.read_u64(v.at("height"));
-        if (w < 1 || w > kMaxBoardDim || h < 1 || h > kMaxBoardDim)
-            bad_cfg("Space dimensions out of bounds.");
-        sp.width = static_cast<std::uint8_t>(w);
-        sp.height = static_cast<std::uint8_t>(h);
-        const std::uint64_t row_mask = w == 64 ? ~std::uint64_t{0} : ((std::uint64_t{1} << w) - 1);
-        for (std::uint8_t y = 0; y < sp.height; ++y) sp.enabled_rows[y] = row_mask;
-
-        if (const auto mask = v.find("mask")) {
-            if (!mask->is_array()) bad_cfg("space.mask must be array.");
-            sp.disabled_mask.reserve(mask->size());
-            for (const auto cell : *mask) {
-                const auto x = b.read_u64(cell.at("x"));
-                const auto y = b.read_u64(cell.at("y"));
-                if (x >= sp.width || y >= sp.height) bad_cfg("Disabled mask cell out of bounds.");
-                if ((sp.enabled_rows[y] & (std::uint64_t{1} << x)) == 0)
-                    bad_cfg("Duplicate disabled mask cell.");
-                sp.enabled_rows[y] &= ~(std::uint64_t{1} << x);
-                sp.disabled_mask.push_back({x, y});
-            }
-        }
-        for (std::uint8_t y = 0; y < sp.height; ++y) {
-            for (std::uint8_t x = 0; x < sp.width; ++x) {
-                if (sp.enabled_rows[y] & (std::uint64_t{1} << x)) sp.enabled_cells.push_back({x, y});
-            }
-        }
-        if (sp.enabled_cells.empty()) bad_cfg("Space must have at least one enabled cell.");
-
-        const Uid atmo_uid = b.read_opt_uid(v, "atmosphereUid", true);
-        if (atmo_uid != 0) {
-            sp.atmosphere = b.ref_atmo(atmo_uid);
-            if (!sp.atmosphere.found()) bad_cfg("Space Atmosphere definition is missing.");
-        }
-
-        if (const auto board = v.find("board")) {
-            if (!board->is_array()) bad_cfg("space.board must be array.");
-            std::array<std::uint64_t, 64> occ{};
-            sp.initial_board.reserve(board->size());
-            for (const auto entry : *board) {
-                const auto x = b.read_u64(entry.at("x"));
-                const auto y = b.read_u64(entry.at("y"));
-                const DefIdx item_idx = out.find_item(b.read_uid(entry.at("itemUid")));
-                if (item_idx == kNoDef) bad_cfg("Initial Board Item definition is missing.");
-                if (!sp.contains(x, y)) bad_cfg("Initial Board cell is outside the enabled layout.");
-                const std::uint64_t bit = std::uint64_t{1} << x;
-                if (occ[y] & bit) bad_cfg("Initial Board cell is occupied more than once.");
-                occ[y] |= bit;
-                sp.initial_board.push_back({item_idx, x, y});
-            }
-        }
+    for (DefIdx space_index = 0; space_index < out.spaces_.size(); ++space_index) {
+        serakki::space::compile(space_values[space_index], out.spaces_[space_index], b);
     }
 
     for (DefIdx ii = 0; ii < out.items_.size(); ++ii) {

@@ -1,4 +1,4 @@
-// long-file: 299 lines; one step search shares Board geometry and tie order across Wander, adjacent targets and BFS.
+// long-file: 301 lines; one step search shares Board geometry and tie order across Wander, adjacent targets and BFS.
 #include "routing/fn/next.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -15,6 +15,8 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/contains.hpp"
+#include "space/schema/definition.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
@@ -68,7 +70,7 @@ std::optional<Step> next(
     const auto &config = runtime.config();
     const auto &definition = config.space(space.active_def);
     const serakki::board::location::Location origin = items.location(source_slot);
-    if (!definition.contains(origin.x, origin.y)) return {};
+    if (!serakki::space::contains(definition, origin.x, origin.y)) return {};
 
     const DefIdx source_def = items.definition_index(source_slot);
     const int origin_x = static_cast<int>(origin.x);

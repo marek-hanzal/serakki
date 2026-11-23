@@ -1,11 +1,11 @@
 #include "space/fn/current.hpp"
 
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "space/schema/definition.hpp"
 
 namespace serakki::space {
 

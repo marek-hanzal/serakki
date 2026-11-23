@@ -1,9 +1,11 @@
-// long-file: 421 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 423 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/contains.hpp"
+#include "space/schema/definition.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "condition/fn/evaluate.hpp"
@@ -109,7 +111,7 @@ static void check_board_indexes(const Runtime &world) {
             const auto loc = items.location(item);
             if (loc.space != board.id) continue;
 
-            NEON_CHECK(items.find(id) == item && def.contains(loc.x, loc.y));
+            NEON_CHECK(items.find(id) == item && serakki::space::contains(def, loc.x, loc.y));
             const auto item_def = items.definition_index(item);
             const auto cell = loc.y * def.width + loc.x;
             NEON_CHECK(cells[cell] == kNoSlot);

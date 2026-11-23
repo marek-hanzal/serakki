@@ -17,6 +17,7 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
+#include "space/schema/definition.hpp"
 
 #include <optional>
 #include <span>

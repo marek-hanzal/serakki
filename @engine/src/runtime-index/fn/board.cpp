@@ -1,12 +1,12 @@
 #include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "space/schema/definition.hpp"
 
 #include <array>
 #include <cstddef>

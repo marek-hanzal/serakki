@@ -20,6 +20,7 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "space/schema/definition.hpp"
 
 #include <optional>
 #include <vector>

@@ -24,6 +24,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "space/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstddef>

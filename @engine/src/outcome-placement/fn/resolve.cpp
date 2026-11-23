@@ -15,6 +15,7 @@
 #include "space-destination/fn/ensure.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "space/schema/definition.hpp"
 
 #include <expected>
 #include <optional>

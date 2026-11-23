@@ -16,6 +16,7 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "space/schema/definition.hpp"
 
 #include <cstddef>
 #include <cstdint>

@@ -6,13 +6,13 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "item-state/fn/write.hpp"
 #include "job-state/fn/write.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "space/schema/definition.hpp"
 
 #include <unordered_set>
 #include <vector>

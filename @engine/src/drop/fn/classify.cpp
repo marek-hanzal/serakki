@@ -3,7 +3,6 @@
 #include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "contact/fn/select.hpp"
 #include "drop/schema/exact_command.hpp"
 #include "drop/schema/kind.hpp"
@@ -17,6 +16,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/contains.hpp"
 
 #include <type_traits>
 
@@ -76,7 +76,7 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
         const Slot occupant = serakki::board::occupant(board, command.target.x, command.target.y);
         if (occupant != kNoSlot && items.id(occupant) != command.source.id)
             return reject(Reason::occupied);
-        if (!runtime.config().space(board.active_def).contains(command.target.x, command.target.y))
+        if (!serakki::space::contains(runtime.config().space(board.active_def), command.target.x, command.target.y))
             return reject(Reason::invalid_target);
         return {Kind::move, {}, source, kNoSlot, {}};
     }

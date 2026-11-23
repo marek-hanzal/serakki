@@ -6,6 +6,7 @@
 #include "recipe/schema/recipe.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
+#include "space/schema/definition.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 
@@ -29,7 +30,7 @@ class Config {
     [[nodiscard]] std::span<const serakki::uid::Uid> counter_uids() const noexcept { return counter_uids_; }
     [[nodiscard]] std::span<const serakki::uid::Uid> group_uids() const noexcept { return group_uids_; }
     [[nodiscard]] std::span<const ItemDef> items() const noexcept { return items_; }
-    [[nodiscard]] std::span<const SpaceDef> spaces() const noexcept { return spaces_; }
+    [[nodiscard]] std::span<const serakki::space::Definition> spaces() const noexcept { return spaces_; }
     [[nodiscard]] std::span<const AtmosphereDef> atmospheres() const noexcept { return atmospheres_; }
     [[nodiscard]] std::span<const serakki::recipe::Recipe> recipes() const noexcept { return recipes_; }
     [[nodiscard]] serakki::uid::Uid default_playlist_uid() const noexcept { return default_playlist_uid_; }
@@ -60,7 +61,7 @@ class Config {
     }
 
     [[nodiscard]] const ItemDef &item(DefIdx i) const noexcept { return items_[i]; }
-    [[nodiscard]] const SpaceDef &space(DefIdx i) const noexcept { return spaces_[i]; }
+    [[nodiscard]] const serakki::space::Definition &space(DefIdx i) const noexcept { return spaces_[i]; }
     [[nodiscard]] const AtmosphereDef &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
     [[nodiscard]] const serakki::recipe::Recipe &recipe(DefIdx i) const noexcept { return recipes_[i]; }
     [[nodiscard]] const CondProgram &condition(DefIdx i) const noexcept { return cond_programs_[i]; }
@@ -151,7 +152,7 @@ class Config {
     serakki::uid::Uid default_playlist_uid_ = 0;
 
     std::vector<ItemDef> items_;
-    std::vector<SpaceDef> spaces_;
+    std::vector<serakki::space::Definition> spaces_;
     std::vector<AtmosphereDef> atmospheres_;
     std::vector<serakki::recipe::Recipe> recipes_;
     std::vector<CondProgram> cond_programs_;

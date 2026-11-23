@@ -1,7 +1,6 @@
-// long-file: 363 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 339 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
-#include "grid-position/schema/position.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
@@ -14,7 +13,6 @@
 #include "selector/schema/selector.hpp"
 #include "uid/schema/uid.hpp"
 
-#include <array>
 #include <cstdint>
 #include <expected>
 #include <optional>
@@ -275,7 +273,7 @@ struct OutcomeProgram {
     bool fast_direct_counters = false;
 };
 
-// --- Items, Spaces, Atmospheres ---
+// --- Items, Atmospheres, Game start ---
 
 enum class ItemUi : std::uint8_t { detail, action, production };
 enum class ItemTrigger : std::uint8_t { open, action };
@@ -310,28 +308,6 @@ struct ItemDef {
     std::vector<DefIdx> recipes;
     serakki::interval::Definitions intervals;
     std::vector<serakki::contact::Rule> interactions;
-};
-
-struct InitialBoardItem {
-    DefIdx item_idx = kNoDef;
-    std::uint64_t x = 0;
-    std::uint64_t y = 0;
-};
-
-struct SpaceDef {
-    serakki::uid::Uid uid = 0;
-    DefIdx idx = kNoDef;
-    std::uint8_t width = 0;
-    std::uint8_t height = 0;
-    std::array<std::uint64_t, 64> enabled_rows{};
-    std::vector<serakki::grid::Position> enabled_cells;
-    std::vector<serakki::grid::Position> disabled_mask;
-    std::vector<InitialBoardItem> initial_board;
-    DefRef atmosphere{};
-
-    [[nodiscard]] bool contains(std::uint64_t x, std::uint64_t y) const noexcept {
-        return x < width && y < height && ((enabled_rows[y] & (std::uint64_t{1} << x)) != 0);
-    }
 };
 
 struct AtmoPhaseDef {

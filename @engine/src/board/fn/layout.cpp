@@ -7,10 +7,10 @@
 #include "slot/schema/slot.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "location/schema/location.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "space/schema/definition.hpp"
 
 #include <vector>
 

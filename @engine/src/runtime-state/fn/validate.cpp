@@ -1,4 +1,4 @@
-/* long-file: 273 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+/* long-file: 274 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
 #include "runtime-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -26,6 +26,7 @@
 #include "space-address/schema/index.hpp"
 #include "space-address/schema/key.hpp"
 #include "space-state/schema/space_state.hpp"
+#include "space/fn/contains.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "interval/schema/definition.hpp"
@@ -261,7 +262,7 @@ void validate(const State &state, const Config &config) {
         const auto sp_idx = find_role(it.location.space, Role::space);
         if (!sp_idx) malformed("Item Space is not initialized.");
         const DefIdx sdef = config.find_space(state.spaces[*sp_idx].active_def);
-        if (sdef == kNoDef || !config.space(sdef).contains(it.location.x, it.location.y))
+        if (sdef == kNoDef || !serakki::space::contains(config.space(sdef), it.location.x, it.location.y))
             issues.emplace_back(LocationIssue{it.id, it.location});
     }
     std::ranges::sort(conflicts, {}, &Conflict::first);

@@ -6,6 +6,8 @@
 #include "placement/schema/scratch.hpp"
 #include "random/fn/integer.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/contains.hpp"
+#include "space/schema/definition.hpp"
 
 #include <algorithm>
 #include <array>
@@ -86,7 +88,7 @@ void collect_nearest(
 
 std::optional<std::span<const Position>> plan(
     const serakki::space::runtime::SpaceRuntime &space,
-    const neon::SpaceDef &definition,
+    const serakki::space::Definition &definition,
     Position anchor,
     neon::PlacementKind kind,
     std::uint64_t quantity,
@@ -100,7 +102,7 @@ std::optional<std::span<const Position>> plan(
     if (quantity == 0) return std::span<const Position>{};
 
     const std::uint64_t free_count = space.empty_count +
-        (ignored_location && definition.contains(ignored_location->x, ignored_location->y) ? 1ULL : 0ULL);
+        (ignored_location && serakki::space::contains(definition, ignored_location->x, ignored_location->y) ? 1ULL : 0ULL);
     if (quantity > free_count) return std::nullopt;
 
     for (std::uint8_t y = 0; y < definition.height; ++y) {

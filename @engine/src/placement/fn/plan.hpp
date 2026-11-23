@@ -8,11 +8,14 @@
 
 namespace neon {
 enum class PlacementKind : std::uint8_t;
-struct SpaceDef;
 }
 
 namespace serakki::random {
 struct State;
+}
+
+namespace serakki::space {
+struct Definition;
 }
 
 namespace serakki::space::runtime {
@@ -34,7 +37,7 @@ struct Scratch;
  */
 [[nodiscard]] std::optional<std::span<const serakki::grid::Position>> plan(
     const serakki::space::runtime::SpaceRuntime &space,
-    const neon::SpaceDef &definition,
+    const serakki::space::Definition &definition,
     serakki::grid::Position anchor,
     neon::PlacementKind kind,
     std::uint64_t quantity,

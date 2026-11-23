@@ -3,7 +3,6 @@
 #include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "kernel/types.hpp"
@@ -14,6 +13,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/contains.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <string>
@@ -66,7 +66,8 @@ Result execute(
     const auto &board = spaces[destination_slot];
     const auto &definition = runtime.config().space(board.active_def);
     const Slot occupant = serakki::board::occupant(board, destination.x, destination.y);
-    if (!definition.contains(destination.x, destination.y) || (occupant != kNoSlot && occupant != item_slot)) {
+    if (!serakki::space::contains(definition, destination.x, destination.y) ||
+        (occupant != kNoSlot && occupant != item_slot)) {
         throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
     }
 

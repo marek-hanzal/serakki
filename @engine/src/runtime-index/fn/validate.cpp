@@ -1,9 +1,8 @@
 #include "runtime-index/fn/validate.hpp"
-#include "board/fn/occupant.hpp"
 
+#include "board/fn/occupant.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
@@ -12,6 +11,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "space/schema/definition.hpp"
 
 #include <cstddef>
 #include <cstdint>

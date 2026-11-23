@@ -1,7 +1,5 @@
 #include "runtime/service/runtime.hpp"
-
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/types.hpp"
 #include "record/fn/append.hpp"
@@ -17,6 +15,7 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
+#include "space/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstddef>

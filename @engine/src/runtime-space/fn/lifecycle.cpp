@@ -1,6 +1,5 @@
 #include "runtime/service/runtime.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -19,6 +18,8 @@
 #include "space-address/schema/key.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "space/schema/definition.hpp"
+#include "space/schema/placement.hpp"
 #include "uid/schema/uid.hpp"
 #include "runtime-item/schema/items.hpp"
 
@@ -101,9 +102,9 @@ Slot Runtime::create_space(Identity owner_id, Uid creating_def, DefIdx active_de
 }
 
 void Runtime::populate_space_initial(Slot space_slot) {
-    const auto &def = config_.space(spaces_.rows[space_slot].active_def);
-    for (const auto &entry : def.initial_board) {
-        (void)spawn_item(entry.item_idx, space_slot, entry.x, entry.y);
+    const auto &definition = config_.space(spaces_.rows[space_slot].active_def);
+    for (const auto &placement : definition.initial_board) {
+        (void)spawn_item(placement.item_index, space_slot, placement.x, placement.y);
     }
 }
 

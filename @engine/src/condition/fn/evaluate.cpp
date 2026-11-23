@@ -1,4 +1,4 @@
-// long-file: 383 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 384 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "condition/fn/evaluate.hpp"
 
 #include "atmosphere/fn/effective.hpp"
@@ -28,6 +28,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/contains.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "query/schema/query.hpp"
@@ -170,7 +171,7 @@ Result execute(
                     );
                 }
                 const auto &definition = config.space(spaces[space_slot].active_def);
-                if (!definition.contains(context.origin->x, context.origin->y))
+                if (!serakki::space::contains(definition, context.origin->x, context.origin->y))
                     reject(condition_uid, context.author.uid, "invalid-origin", witness);
             };
             if (same_snapshot)
