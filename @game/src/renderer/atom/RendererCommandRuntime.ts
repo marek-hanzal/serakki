@@ -5,15 +5,11 @@ import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 const runtime = Atom.runtime(Layer.effectContext(RendererRuntime.contextEffect));
 
-export namespace RendererCommandRuntime {
-	export interface Options {
-		readonly concurrent?: boolean;
-	}
-}
-
 const commandFn = <A, E, Arg = void>(
 	commandFx: (arg: Arg, get: Atom.FnContext) => Effect.Effect<A, E, unknown>,
-	options?: RendererCommandRuntime.Options,
+	options?: {
+		readonly concurrent?: boolean;
+	},
 ) =>
 	runtime.fn((arg: Arg, get) => {
 		const command = RendererRuntime.runAtomCommandFx(Effect.suspend(() => commandFx(arg, get)));

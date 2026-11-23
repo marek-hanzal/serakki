@@ -52,6 +52,7 @@ export const createStudioTestRouterFx = Effect.fn("createStudioTestRouterFx")(fu
 	yield* createDocumentRouteSessionFx({
 		context,
 		router,
+		retireCommandsFx: Effect.void,
 	});
 	return router;
 });

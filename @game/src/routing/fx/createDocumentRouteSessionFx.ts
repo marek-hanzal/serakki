@@ -1,14 +1,12 @@
 import type { AnyRouter } from "@tanstack/react-router";
 import { Effect, Exit, Cause } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import type { RootContext } from "~/routing/context/RootContext";
 
 export namespace createDocumentRouteSessionFx {
 	export interface Props {
 		readonly context: Pick<RootContext, "rendererRuntime">;
 		readonly router: AnyRouter;
-		readonly retireCommandsFx?: Effect.Effect<void>;
+		readonly retireCommandsFx: Effect.Effect<void>;
 	}
 }
 
@@ -16,21 +14,8 @@ export namespace createDocumentRouteSessionFx {
 export const createDocumentRouteSessionFx = Effect.fn("createDocumentRouteSessionFx")(function* ({
 	context,
 	router,
-	retireCommandsFx = Effect.void,
+	retireCommandsFx,
 }: createDocumentRouteSessionFx.Props) {
-	yield* Effect.promise(() =>
-		context.rendererRuntime.runPromise(
-			Effect.gen(function* () {
-				const registry = yield* AtomRegistry.AtomRegistry;
-				if (registry !== RendererAtomRegistry)
-					return yield* Effect.die(
-						new Error(
-							"Document routes must use the document's renderer Atom registry.",
-						),
-					);
-			}),
-		),
-	);
 	const controller = new AbortController();
 	const pending = new Set<Promise<unknown>>();
 	const trackFn = <Value>(promise: Promise<Value>) => {

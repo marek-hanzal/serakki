@@ -3,7 +3,7 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { routeTree } from "~/routeTree.gen";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { resolveRouteViewTransitionTypesFx } from "~/routing/fx/resolveRouteViewTransitionTypesFx";
-import { Deferred, Effect, Layer, Scope } from "effect";
+import { Deferred, Effect, Exit, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~/client/service/BackendConnection";
 
@@ -139,7 +139,7 @@ it.each([
 	});
 	const bootstrap = RendererRuntime.runPromiseExit(
 		bootstrapRendererFx(router, window.serakki.lifecycle).pipe(
-			Effect.provideService(Scope.Scope, RendererRuntime.scope),
+			Effect.provideService(Scope.Scope, router.options.context.documentScope),
 		),
 	);
 	try {
@@ -173,6 +173,7 @@ it.each([
 	} finally {
 		completeAdmissionFn?.();
 		Effect.runSync(Deferred.succeed(retiring, undefined));
+		await Effect.runPromise(Scope.close(router.options.context.documentScope, Exit.void));
 		await RendererRuntime.dispose();
 		router.history.destroy();
 		reportFailure.mockRestore();

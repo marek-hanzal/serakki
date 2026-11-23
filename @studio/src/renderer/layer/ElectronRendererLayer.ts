@@ -2,8 +2,6 @@ import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransport
 import { createElectronGameWorkerTransportFx } from "~/game-worker/fx/createElectronGameWorkerTransportFx";
 import { Effect, Layer } from "effect";
 import { DeveloperMode } from "~/renderer/service/DeveloperMode";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { HttpBackendLayer } from "~studio/renderer/layer/HttpBackendLayer";
 import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { createStudioConnectionFx } from "~studio/client/fx/createStudioConnectionFx";
@@ -48,7 +46,6 @@ const NativeHostLayer = Layer.mergeAll(
 		DeveloperMode,
 		Effect.promise(() => window.serakkiStudio.development.readFn()),
 	),
-	Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 	Layer.effect(
 		RendererLifecycle,
 		createRendererLifecycleFx(() => window.serakkiStudio.lifecycle),

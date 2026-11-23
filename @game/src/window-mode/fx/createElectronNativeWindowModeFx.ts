@@ -1,7 +1,6 @@
 import { Effect, Semaphore } from "effect";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
-import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 
 /** Captures one host's mode-request admission and scopes native mode-change subscriptions. */
 export const createElectronNativeWindowModeFx = Effect.fn("createElectronNativeWindowModeFx")(
@@ -22,10 +21,8 @@ export const createElectronNativeWindowModeFx = Effect.fn("createElectronNativeW
 				subscribeFx: (listenerFn) =>
 					Effect.acquireRelease(
 						Effect.try({
-							try: () =>
-								getApiFn().onModeChangedFn((candidate) =>
-									listenerFn(WindowModeSchema.parse(candidate)),
-								),
+							// Main publishes only the mode it parsed and applied.
+							try: () => getApiFn().onModeChangedFn(listenerFn),
 							catch: (cause) => cause,
 						}),
 						(unsubscribeFn) => Effect.sync(unsubscribeFn),

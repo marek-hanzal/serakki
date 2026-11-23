@@ -10,7 +10,5 @@ export const preferencesReadFn = createServerFn({
 		localApplicationMiddleware,
 	])
 	.handler(({ context }) =>
-		runLocalRequestFn(context.localRequest, context.localRequest.local.preferences.readFx, {
-			settle: false,
-		}),
+		runLocalRequestFn(context.localRequest, context.localRequest.local.preferences.readFx),
 	);

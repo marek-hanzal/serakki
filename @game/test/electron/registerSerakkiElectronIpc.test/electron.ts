@@ -31,7 +31,6 @@ const electronHarness = vi.hoisted(() => {
 		relaunch,
 		exit,
 		appListeners,
-		powerListeners,
 		browserWindow,
 		handlers,
 		openPath,

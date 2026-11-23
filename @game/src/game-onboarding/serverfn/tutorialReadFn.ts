@@ -27,8 +27,5 @@ export const tutorialReadFn = createServerFn({
 					new Error("The tutorial resource consumer closed during acquisition."),
 				);
 			}),
-			{
-				settle: false,
-			},
 		),
 	);

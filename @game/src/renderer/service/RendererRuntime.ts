@@ -1,28 +1,18 @@
-import {
-	Context,
-	Deferred,
-	Effect,
-	Exit,
-	Fiber,
-	Layer,
-	ManagedRuntime,
-	Option,
-	Scope,
-} from "effect";
+import { Context, Deferred, Effect, Exit, Fiber, Layer, ManagedRuntime, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
-import { RendererHostAlreadyInstalledError } from "~/renderer/error/RendererHostAlreadyInstalledError";
-import { RendererHostUnavailableError } from "~/renderer/error/RendererHostUnavailableError";
 
 let selectedRuntime: ManagedRuntime.ManagedRuntime<unknown, never> | undefined;
 let commandLeases: Scope.Closeable | undefined;
 let commandRetirementFiber: Fiber.Fiber<void, never> | undefined;
 let disposalFiber: Fiber.Fiber<void, never> | undefined;
+// Host admission belongs to the process entrypoint, before feature execution starts.
+const hostUnavailableFx = Effect.suspend(() =>
+	Effect.die(new Error("Serakki renderer host has not been installed.")),
+);
 const readSelectedRuntimeFx = Effect.suspend(() =>
-	selectedRuntime === undefined
-		? Effect.die(new RendererHostUnavailableError())
-		: Effect.succeed(selectedRuntime),
+	selectedRuntime === undefined ? hostUnavailableFx : Effect.succeed(selectedRuntime),
 );
 const disposeFx = readSelectedRuntimeFx.pipe(
 	Effect.flatMap((runtime) =>
@@ -62,28 +52,14 @@ export const RendererRuntime = Object.freeze({
 	isInstalledFn: () => selectedRuntime !== undefined,
 	installFx: <Services>(hostLayer: Layer.Layer<Services, never, AtomRegistry.AtomRegistry>) =>
 		Effect.suspend(() => {
-			if (selectedRuntime !== undefined) {
-				return Effect.fail(new RendererHostAlreadyInstalledError());
-			}
+			// A process never replaces dependencies beneath already captured callbacks or fibers.
+			if (selectedRuntime !== undefined)
+				return Effect.die(new Error("Serakki renderer host has already been installed."));
 			selectedRuntime = ManagedRuntime.make(
 				Layer.fromBuild((memoMap, scope) =>
 					Layer.buildWithMemoMap(hostLayer, memoMap, scope).pipe(
 						Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 						Effect.flatMap((context) => {
-							const suppliedRegistry = Context.getOption(
-								context,
-								AtomRegistry.AtomRegistry,
-							);
-							if (
-								Option.isSome(suppliedRegistry) &&
-								suppliedRegistry.value !== RendererAtomRegistry
-							) {
-								return Effect.die(
-									new Error(
-										"The renderer host must use the process Atom registry.",
-									),
-								);
-							}
 							// ManagedRuntime joins its fibers before closing this Layer Scope.
 							// Atom resources must then retire before the host services they borrow.
 							commandLeases = Scope.forkUnsafe(scope, "parallel");
@@ -160,14 +136,11 @@ export const RendererRuntime = Object.freeze({
 				);
 			}),
 		),
-	get scope() {
-		return Effect.runSync(readSelectedRuntimeFx).scope;
-	},
 	runSync: <A, E, Requirements>(effect: Effect.Effect<A, E, Requirements>) =>
 		Effect.runSync(readSelectedRuntimeFx).runSync(effect),
 	runSyncExit: <A, E, Requirements>(effect: Effect.Effect<A, E, Requirements>) =>
 		selectedRuntime === undefined
-			? Effect.runSyncExit(Effect.die(new RendererHostUnavailableError()))
+			? Effect.runSyncExit(hostUnavailableFx)
 			: selectedRuntime.runSyncExit(effect),
 	runFork: <A, E, Requirements>(
 		effect: Effect.Effect<A, E, Requirements>,
@@ -182,7 +155,7 @@ export const RendererRuntime = Object.freeze({
 		options?: Effect.RunOptions,
 	) =>
 		selectedRuntime === undefined
-			? Effect.runPromiseExit(Effect.die(new RendererHostUnavailableError()))
+			? Effect.runPromiseExit(hostUnavailableFx)
 			: selectedRuntime.runPromiseExit(effect, options),
 	retireCommandsFx,
 	disposeEffect: disposeFx,

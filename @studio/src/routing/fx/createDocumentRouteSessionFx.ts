@@ -11,7 +11,7 @@ import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoar
 export const createDocumentRouteSessionFx = Effect.fn("createDocumentRouteSessionFx")(function* ({
 	context,
 	router,
-	retireCommandsFx = Effect.void,
+	retireCommandsFx,
 }: createGameDocumentRouteSessionFx.Props) {
 	const owner = yield* Effect.promise(() =>
 		context.rendererRuntime.runPromise(

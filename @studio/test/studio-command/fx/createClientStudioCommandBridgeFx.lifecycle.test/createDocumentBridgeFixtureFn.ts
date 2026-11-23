@@ -130,6 +130,7 @@ export const createDocumentBridgeFixtureFn = async (outcome: "success" | "failur
 		createDocumentRouteSessionFx({
 			context,
 			router,
+			retireCommandsFx: Effect.void,
 		}).pipe(Effect.provideService(Scope.Scope, context.documentScope)),
 	);
 	await Effect.runPromise(
