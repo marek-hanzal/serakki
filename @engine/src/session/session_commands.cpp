@@ -1,4 +1,4 @@
-// long-file: 399 lines; routes commands and admits their operation-specific references in transaction order.
+// long-file: 395 lines; routes commands and admits their operation-specific references in transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
@@ -15,6 +15,9 @@
 #include "game-start/fn/execute.hpp"
 #include "item-activate/fn/board.hpp"
 #include "item-activate/fn/ui.hpp"
+#include "item-hold/fn/acquire.hpp"
+#include "item-hold/fn/release.hpp"
+#include "item-hold/schema/hold.hpp"
 #include "item-relocate/fn/execute.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "item-remove/fn/execute.hpp"
@@ -49,7 +52,6 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "command-result/schema/advance.hpp"
-#include "command-result/schema/hold.hpp"
 #include "command-result/schema/result.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "skb3-origin/schema/kind.hpp"
@@ -145,22 +147,21 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         );
     }
     case Operation::interaction_hold: {
-        const Identity item = wire::reader::safe_int(r, true);
-        const Uid uid = wire::reader::uid(r);
-        const BoardLocation loc = wire::location::read(r);
+        const serakki::item::reference::Board item_reference{
+            .id = wire::reader::safe_int(r, true),
+            .def_uid = wire::reader::uid(r),
+            .location = wire::location::read(r),
+        };
         require_wire_complete(r);
-        const Slot s = items.find(item);
-        if (s == kNoSlot || runtime_.item_uid(s) != uid || items.location(s) != loc || items.hold(s) != 0)
-            return std::optional<serakki::command::result::HoldResult>{std::nullopt};
-        return std::optional<serakki::command::result::HoldResult>{serakki::command::result::HoldResult{item, runtime_.hold_item(s)}};
+        return serakki::item::hold::acquire(runtime_, item_reference);
     }
     case Operation::interaction_release: {
-        const Identity id = wire::reader::safe_int(r, true);
-        const Identity hold = wire::reader::safe_int(r, true);
+        const serakki::item::hold::Hold hold{
+            .item_id = wire::reader::safe_int(r, true),
+            .hold_id = wire::reader::safe_int(r, true),
+        };
         require_wire_complete(r);
-        if (const Slot s = items.find(id); s != kNoSlot && items.hold(s) == hold) {
-            runtime_.release_hold(s);
-        }
+        (void)serakki::item::hold::release(runtime_, hold);
         return std::monostate{};
     }
     case Operation::item_remove: {
@@ -339,13 +340,11 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             );
         }
         interaction_to_retire_ = id;
-        const Slot owner = items.find(ref.item);
-        if (owner == kNoSlot || runtime_.item_uid(owner) != ref.definition || items.location(owner) != ref.location ||
-            items.hold(owner) != 0)
-            return false;
-        const Identity hold = runtime_.hold_item(owner);
+        const serakki::item::reference::Board source{ref.item, ref.definition, ref.location};
+        const auto hold = serakki::item::hold::acquire(runtime_, source);
+        if (!hold) return false;
         interaction_to_start_ = serakki::interaction::view::View{
-            id, hold, {ref.item, ref.definition, ref.location}, 0, {}, serakki::interaction::view::Invalidation::none
+            id, hold->hold_id, source, 0, {}, serakki::interaction::view::Invalidation::none
         };
         return true;
     }
@@ -354,10 +353,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
         require_wire_complete(r);
         interaction_to_retire_ = id;
         if (const auto &gesture = interaction_.active; gesture && gesture->id == id && gesture->hold) {
-            if (const Slot source_slot = items.find(gesture->source.id);
-                source_slot != kNoSlot && items.hold(source_slot) == gesture->hold) {
-                runtime_.release_hold(source_slot);
-            }
+            (void)serakki::item::hold::release(runtime_, {gesture->source.id, gesture->hold});
         }
         return std::monostate{};
     }

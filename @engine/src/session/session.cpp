@@ -1,4 +1,4 @@
-// long-file: 281 lines; owns Session startup and the transaction boundary for commands.
+// long-file: 277 lines; owns Session startup and the transaction boundary for commands.
 #include "session/session.hpp"
 
 #include "interaction-view/schema/invalidation.hpp"
@@ -7,6 +7,8 @@
 #include "interaction/fn/retire.hpp"
 #include "interaction/schema/state.hpp"
 #include "item-activate/schema/result.hpp"
+#include "item-hold/fn/release.hpp"
+#include "item-hold/schema/hold.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -36,7 +38,6 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
-#include "runtime-item/schema/items.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3/schema/reader.hpp"
@@ -162,10 +163,7 @@ void Session::execute_command(std::string_view bytes) {
         auto &gesture = interaction_.active;
         if (gesture && gesture->hold &&
             serakki::interaction::invalidation(runtime_, *gesture) != Invalidation::none) {
-            if (const Slot source_slot = runtime_.items().find(gesture->source.id);
-                source_slot != kNoSlot && runtime_.items().hold(source_slot) == gesture->hold) {
-                runtime_.release_hold(source_slot);
-            }
+            (void)serakki::item::hold::release(runtime_, {gesture->source.id, gesture->hold});
         }
 
         const auto *act = std::get_if<serakki::item::activate::Result>(&result_);
@@ -240,9 +238,7 @@ void Session::cleanup_interaction(std::uint64_t id) {
             const Slot sp_slot = runtime_.spaces().find(prev);
             return sp_slot != kNoSlot ? cfg_->space(runtime_.spaces()[sp_slot].active_def).uid : 0;
         }();
-        const Slot source_slot = runtime_.items().find(gesture->source.id);
-        if (source_slot != kNoSlot && runtime_.items().hold(source_slot) == gesture->hold) {
-            runtime_.release_hold(source_slot);
+        if (serakki::item::hold::release(runtime_, {gesture->source.id, gesture->hold})) {
             runtime_.settle_history(prev);
             if (seq_ == kMaxSafeInt)
                 throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");

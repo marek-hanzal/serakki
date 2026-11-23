@@ -18,6 +18,8 @@
 #include "drop/schema/swapped.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
+#include "item-hold/fn/release.hpp"
+#include "item-hold/schema/hold.hpp"
 #include "kernel/types.hpp"
 #include "record/service/records.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -82,12 +84,9 @@ Result execute_command(
 ) {
     const auto &items = runtime.items();
     const Identity target_id = command.occupant ? command.occupant->id : 0;
-    if (command.hold) {
-        const Slot source = items.find(command.source.id);
-        if (source == kNoSlot || items.hold(source) != command.hold) {
-            return Rejected{Reason::stale_source, command.source.id, target_id};
-        }
-        runtime.release_hold(source);
+    const serakki::item::hold::Hold hold{command.source.id, command.hold};
+    if (hold.hold_id && !serakki::item::hold::release(runtime, hold)) {
+        return Rejected{Reason::stale_source, command.source.id, target_id};
     }
 
     DropCommand unheld_command = command;

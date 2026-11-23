@@ -37,6 +37,10 @@ namespace serakki::item::activate {
 enum class Result : std::uint8_t;
 }
 
+namespace serakki::item::hold {
+struct Hold;
+}
+
 namespace serakki::job::state {
 struct JobState;
 }
@@ -49,7 +53,6 @@ struct Result;
 namespace command {
 namespace result {
 struct AdvanceResult;
-struct HoldResult;
 }  // namespace result
 }  // namespace command
 }  // namespace serakki
@@ -83,11 +86,11 @@ void write(Writer &writer, const Reply &reply) {
                     serakki::skb3::item::state::write(writer, reply.records.capture(e.capture));
                 } else if constexpr (std::is_same_v<T, serakki::job::state::JobState>) {
                     serakki::skb3::job::state::write(writer, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
-                } else if constexpr (std::is_same_v<T, std::optional<serakki::command::result::HoldResult>>) {
+                } else if constexpr (std::is_same_v<T, std::optional<serakki::item::hold::Hold>>) {
                     writer::boolean(writer, e.has_value());
                     if (e) {
-                        writer::varint(writer, e->item);
-                        writer::varint(writer, e->hold);
+                        writer::varint(writer, e->item_id);
+                        writer::varint(writer, e->hold_id);
                     }
                 } else if constexpr (std::is_same_v<T, serakki::item::relocate::Result>) {
                     writer::varint(writer, e.item);

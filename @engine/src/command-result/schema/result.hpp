@@ -1,9 +1,9 @@
 #pragma once
 
 #include "command-result/schema/advance.hpp"
-#include "command-result/schema/hold.hpp"
 #include "drop/schema/result.hpp"
 #include "item-activate/schema/result.hpp"
+#include "item-hold/schema/hold.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "item-remove/schema/result.hpp"
 #include "item-spawn/schema/result.hpp"
@@ -25,7 +25,7 @@ using CommandResult = std::variant<
     serakki::item::spawn::Result,
     serakki::item::remove::Result,
     serakki::job::state::JobState,
-    std::optional<HoldResult>,
+    std::optional<serakki::item::hold::Hold>,
     serakki::item::relocate::Result,
     serakki::drop::Result,
     serakki::receive::Result,

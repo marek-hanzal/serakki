@@ -28,6 +28,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Item relocation](../../@engine/src/item-relocate/fn/execute.hpp) | Places an unheld Item at an exact Board cell with a new revision. |
 | [Item spawn](../../@engine/src/item-spawn/fn/execute.hpp) | Admits an explicit spawn and records the Item's planned Board placement. |
 | [Item activation](../../@engine/src/item-activate/fn/ui.hpp) | Settles the authored trigger against a live Board reference. [Board Action](../../@engine/src/item-activate/fn/board.hpp) requires exactly one Recipe and starts it when visible. |
+| [Item hold](../../@engine/src/item-hold/fn/acquire.hpp) | Acquires a temporary hold on a matching Item. [Release](../../@engine/src/item-hold/fn/release.hpp) serves the explicit command, gesture cleanup and Drop. |
 | [Space reset](../../@engine/src/space-reset/fn/apply.hpp) | Rebuilds a target Board with the selected definition. [Exact reset](../../@engine/src/space-reset/fn/execute.hpp) takes a live identity and definition UID. |
 | [Remove](../../@engine/src/item-remove/fn/execute.hpp) | Retires a referenced Item in the active Space and its owned Inventory tree. [Outcome Remove](../../@engine/src/item-remove/fn/apply.hpp) operates on captured Self. |
 | [Counter write](../../@engine/src/counter/fn/apply.hpp) | Applies a selected delta to an admitted Item slot and records the changed value. |
