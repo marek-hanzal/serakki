@@ -106,11 +106,10 @@ The session and canvas remain mounted; the native window mode stays independent.
 
 `artwork/`, `image/`, `music/` and `sfx/` contain ordinary portable resource
 bodies. Board cursors are application-owned, so captures always show the current
-ones. Wordmark PNG masters remain under
-[`.pr/brand`](../../.pr/brand/README.md); imported logo Images here are derivatives.
-The library includes both official wordmarks as portable AVIF derivatives and the
-canonical **Silverwood Sugar Circuit B** Music source already used by Mini. Full
-Serakki’s logo is unassigned; the copied Mini global playlist remains unchanged.
+ones. Wordmark PNG masters live only under
+[`.pr/brand`](../../.pr/brand/README.md); compositions read them directly.
+The library includes the canonical **Silverwood Sugar Circuit B** Music source
+already used by Mini; the copied Mini global playlist remains unchanged.
 The three illustration plates are Images owned here and available for Steam
 composition:
 
@@ -214,7 +213,7 @@ Archaeologist's authored Default is Trace The Little Western Observatory; the Pr
 
 #### Sources and delivery
 
-Screenshot Spaces remain editable starting layouts. The project README lists them and the media sources. Wordmark PNG masters live in `.pr/brand/`; portable AVIF derivatives are here. Channel copy and delivery records live under `.pr/` and `.steam/`. Keep raw recordings in a persistent archive outside Git and generated outputs under `.out/`. Build uses the ignored project `build/` directory.
+Screenshot Spaces remain editable starting layouts. The project README lists them and the media sources. Wordmark PNG masters live in `.pr/brand/`. Channel copy and delivery records live under `.pr/` and `.steam/`. Keep raw recordings in a persistent archive outside Git and generated outputs under `.out/`. Build uses the ignored project `build/` directory.
 
 Record the Studio Board externally so its game cursor is included. Trailer production remains paused; preparing timelines does not authorize rendering, upload or publication. Real Mini and full Serakki saves retain their separate owners.
 
@@ -613,17 +612,6 @@ The JSONL timeline owns camera poses, continuous-cell pointer keyframes and prim
 Record the Studio Board externally, including its game cursor. Gameplay clocks, random movement and job outcomes remain active until the final pause; ordinary random outcomes can require another take. This independently arranged set is not a continuous Mini playthrough.
 
 _Linked: Regular Limestone Paving, Crowned Keys Paving, Sleepy Ancestor Portrait, Suit Of Armour With Flowers._
-
-### Brand Images — portable derivatives
-
-The sole editable PNG wordmark masters remain in `.pr/brand/serakki-logo.png` and `.pr/brand/serakki-mini-logo.png`. The Image library contains portable AVIF derivatives for use in this independent project:
-
-- Serakki Image `t7gotajnzi1aokgvtn405yng`: full Serakki wordmark, copied once from the official Serakki portable derivative; currently unassigned.
-- Mini Image `z4meqyk32iy2mivhfrr00h2s`: Mini wordmark, copied once from the official Mini portable derivative; currently unassigned.
-
-Do not edit these AVIF copies as competing logo masters. For an approved wordmark change, replace the derived Image from the corresponding canonical PNG, retaining its resource UID. No automatic project synchronization is present.
-
-_Linked: Serakki Mini Hero, Hero._
 
 ### Silverwood Sugar Circuit B
 

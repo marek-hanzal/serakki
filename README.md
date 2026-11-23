@@ -1,7 +1,7 @@
 # Serakki
 
 <p align="center">
-  <img src="project/serakki/image/2634840077.avif" alt="Serakki logo with winged unicorns and magical machinery" width="100%" />
+  <img src=".pr/brand/serakki-logo.png" alt="Serakki logo with winged unicorns and magical machinery" width="100%" />
 </p>
 
 Serakki is an offline desktop economy game about merging items and building production chains. Its Studio lets authors create portable projects and test them on the same engine players use. The public website includes interactive examples and a temporary Studio preview.

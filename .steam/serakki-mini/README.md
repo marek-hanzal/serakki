@@ -70,7 +70,7 @@ fantasy scenery that implies a different kind of game.
 
 Existing sources:
 
-- [Mini logo](../../project/serakki-mini/image/131890638.avif): portable project branding derived from the editorial wordmark.
+- [Mini logo](../../.pr/brand/serakki-mini-logo.png): the editorial Mini wordmark master.
 - [Mini icon](../../project/serakki-mini/artwork/794117446.avif): reference for edition-specific icons.
 - [Press scenes](../../project/serakki-press/README.md): capture layouts and directing Notes; these PR adaptations are not a played Mini save.
 
