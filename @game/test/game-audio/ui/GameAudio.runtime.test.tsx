@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -35,31 +35,28 @@ vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => gameFixture.game,
 }));
 
-vi.mock("~/game-audio/fx/createGameAudioRuntimeFx", () => ({
-	createGameAudioRuntimeFx: () =>
-		Effect.gen(function* () {
-			observed.acquired = yield* HostAudio;
-			return {
-				unlockFx: Effect.gen(function* () {
-					observed.unlocked = yield* HostAudio;
-				}),
-				playFx: () =>
-					Effect.gen(function* () {
-						observed.playing = yield* HostAudio;
-						yield* Effect.never;
-					}).pipe(Effect.onInterrupt(() => Effect.sync(() => observed.interrupted++))),
-				setPlaylistFx: () => Effect.void,
-				setSoundFx: () => Effect.void,
-				closeFx: Effect.sync(() => {
-					expect(observed.hostReleased).toBe(false);
-					observed.closed++;
-				}),
-			};
-		}),
-}));
-
 import { GameAudio } from "~/game-audio/ui/GameAudio";
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
+
+const acquireFx = () =>
+	Effect.gen(function* () {
+		observed.acquired = yield* HostAudio;
+		return {
+			unlockFx: Effect.gen(function* () {
+				observed.unlocked = Option.getOrUndefined(yield* Effect.serviceOption(HostAudio));
+			}),
+			playFx: () =>
+				Effect.gen(function* () {
+					observed.playing = Option.getOrUndefined(yield* Effect.serviceOption(HostAudio));
+					yield* Effect.never;
+				}).pipe(Effect.onInterrupt(() => Effect.sync(() => observed.interrupted++))),
+			setPlaylistFx: () => Effect.void,
+			closeFx: Effect.sync(() => {
+				expect(observed.hostReleased).toBe(false);
+				observed.closed++;
+			}),
+		};
+	});
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -98,7 +95,13 @@ it("borrows the selected host for acquisition and commands, then joins audio cle
 					{
 						value: registry,
 					},
-					createElement(GameAudio, null, createElement(Probe)),
+					createElement(
+						GameAudio,
+						{
+							acquireFx,
+						},
+						createElement(Probe),
+					),
 				),
 			);
 		});

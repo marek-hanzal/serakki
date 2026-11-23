@@ -3,17 +3,9 @@ import { readItemLineEntriesFn } from "~/production/fn/readItemLineEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { PackTranslationTargetSchema } from "~/pack-translation/schema/PackTranslationTargetSchema";
 
-const fieldLabels = {
-	title: "Title",
-	introduction: "Introduction",
-	description: "Description",
-	hint: "Hint",
-} as const;
-
 export namespace readPackTranslationSlotsFn {
 	export interface Slot {
 		readonly target: PackTranslationTargetSchema.Type;
-		readonly ref: string;
 		readonly value: string;
 	}
 }
@@ -23,15 +15,10 @@ export const readPackTranslationSlotsFn = (
 	config: GameConfig,
 ): readonly readPackTranslationSlotsFn.Slot[] => {
 	const slots: readPackTranslationSlotsFn.Slot[] = [];
-	const addFn = (
-		target: PackTranslationTargetSchema.Type,
-		ref: string,
-		value: string | undefined,
-	) => {
+	const addFn = (target: PackTranslationTargetSchema.Type, value: string | undefined) => {
 		if (value === undefined || value.trim().length === 0) return;
 		slots.push({
 			target,
-			ref,
 			value,
 		});
 	};
@@ -44,11 +31,9 @@ export const readPackTranslationSlotsFn = (
 				type: "game",
 				field,
 			},
-			`Game: ${config.meta.title} / ${fieldLabels[field]}`,
 			config.meta[field],
 		);
 	for (const [itemUid, item] of config.itemById) {
-		const itemRef = `Item: ${item.title} (${JSON.stringify(itemUid)})`;
 		for (const field of [
 			"title",
 			"description",
@@ -59,14 +44,12 @@ export const readPackTranslationSlotsFn = (
 					itemUid,
 					field,
 				},
-				`${itemRef} / ${fieldLabels[field]}`,
 				item[field],
 			);
 		for (const { line } of readItemLineEntriesFn({
 			item,
 			itemUid: item.uid,
 		})) {
-			const lineRef = `${itemRef} / Line: ${line.title} (${JSON.stringify(line.uid)})`;
 			for (const field of [
 				"title",
 				"description",
@@ -77,7 +60,6 @@ export const readPackTranslationSlotsFn = (
 						lineUid: line.uid,
 						field,
 					},
-					`${lineRef} / ${fieldLabels[field]}`,
 					line[field],
 				);
 		}
@@ -94,14 +76,12 @@ export const readPackTranslationSlotsFn = (
 						conditionUid: condition.uid,
 						field: "hint",
 					},
-					`${itemRef} / Condition: ${condition.title} (${JSON.stringify(condition.uid)}) / Hint`,
 					node.hint,
 				);
 			}
 		}
 	}
 	for (const space of config.spaces) {
-		const spaceRef = `Space: ${space.title} (${JSON.stringify(space.uid)})`;
 		for (const field of [
 			"title",
 			"description",
@@ -112,7 +92,6 @@ export const readPackTranslationSlotsFn = (
 					spaceUid: space.uid,
 					field,
 				},
-				`${spaceRef} / ${fieldLabels[field]}`,
 				space[field],
 			);
 	}
@@ -123,7 +102,6 @@ export const readPackTranslationSlotsFn = (
 				counterUid: counter.uid,
 				field: "title",
 			},
-			`Counter: ${counter.title} (${JSON.stringify(counter.uid)}) / Name`,
 			counter.title,
 		);
 

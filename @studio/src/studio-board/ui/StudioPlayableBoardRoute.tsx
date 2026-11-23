@@ -23,7 +23,10 @@ const StudioPlayableBoard = () => {
 		],
 	);
 	return (
-		<PlayableBoard authoringTools onBoardRuntimeReadyFn={onBoardRuntimeReadyFn} />
+		<PlayableBoard
+			cheatsAlwaysAvailable
+			onBoardRuntimeReadyFn={onBoardRuntimeReadyFn}
+		/>
 	);
 };
 export const StudioPlayableBoardRoute = createClientOnlyFn(StudioPlayableBoard);

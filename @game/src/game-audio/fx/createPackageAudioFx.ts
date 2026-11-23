@@ -4,6 +4,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 import type { PackageAudio } from "~/game-audio/service/PackageAudio";
+import type { GameAudioLease } from "~/game-audio/type/GameAudioLease";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
@@ -176,10 +177,8 @@ export const createPackageAudioFx = Effect.fn("createPackageAudioFx")(function* 
 							unlockFx: admittedFx(audio.unlockFx),
 							playFx: (cues) => admittedFx(audio.playFx(cues)),
 							setPlaylistFx: (uid) => admittedFx(audio.setPlaylistFx(uid)),
-							setSoundFx: (sound) => admittedFx(audio.setSoundFx(sound)),
-							releaseSessionFx: admittedFx(audio.releaseSessionFx),
 							closeFx,
-						} satisfies createGameAudioRuntimeFx.Result;
+						} satisfies GameAudioLease;
 					}),
 				);
 			}),

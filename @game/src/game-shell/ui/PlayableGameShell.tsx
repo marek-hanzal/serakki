@@ -12,10 +12,7 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useGameCursor } from "~/game-scene/ui/useGameCursor";
 import { SpaceTransitionNotice } from "~/game-shell/ui/SpaceTransitionNotice";
 
-type GameShellRoutePresentation = "embedded" | "embedded-transition" | "fullscreen";
-
-const gameBoardViewTransitionName = "serakki-game-board";
-const studioGameBoardViewTransitionName = "serakki-studio-game-board";
+type GameShellRoutePresentation = "embedded" | "fullscreen";
 
 const GameSceneBackdrop = ({
 	routePresentation,
@@ -36,23 +33,19 @@ const GameSceneBackdrop = ({
 
 const GameTileScene = ({
 	children,
-	routePresentation,
+	sceneViewTransitionName,
 }: PropsWithChildren<{
-	readonly routePresentation: GameShellRoutePresentation;
+	readonly sceneViewTransitionName: string | undefined;
 }>) => (
 	<div
 		className="relative isolate z-10 size-full min-h-0 min-w-0"
 		data-ui="TileScene"
 		style={
-			{
-				fullscreen: {
-					viewTransitionName: gameBoardViewTransitionName,
-				},
-				"embedded-transition": {
-					viewTransitionName: studioGameBoardViewTransitionName,
-				},
-				embedded: undefined,
-			}[routePresentation]
+			sceneViewTransitionName === undefined
+				? undefined
+				: {
+						viewTransitionName: sceneViewTransitionName,
+					}
 		}
 	>
 		<div
@@ -68,11 +61,11 @@ const GameShellLayers = ({
 	children,
 	game,
 	menu,
-	routePresentation,
+	sceneViewTransitionName,
 }: PropsWithChildren<{
 	readonly game: GameEngine;
 	readonly menu?: ReactNode;
-	readonly routePresentation: GameShellRoutePresentation;
+	readonly sceneViewTransitionName: string | undefined;
 }>) => {
 	const gameMenu = useGameMenuControl();
 	const {
@@ -104,7 +97,7 @@ const GameShellLayers = ({
 					gameMenu={gameMenu}
 				>
 					<GameSceneProvider>
-						<GameTileScene routePresentation={routePresentation}>
+						<GameTileScene sceneViewTransitionName={sceneViewTransitionName}>
 							{children}
 						</GameTileScene>
 						<ItemDetailDialog />
@@ -137,9 +130,12 @@ export const PlayableGameShell = ({
 	children,
 	menu,
 	routePresentation,
+	sceneViewTransitionName,
 }: PropsWithChildren<{
 	readonly menu?: ReactNode;
 	readonly routePresentation: GameShellRoutePresentation;
+	/** Names the Board scene for the host route's own view transitions. */
+	readonly sceneViewTransitionName?: string;
 }>) => {
 	const game = useGameEngine();
 	const cursorRef = useGameCursor(game);
@@ -155,7 +151,7 @@ export const PlayableGameShell = ({
 				<GameShellLayers
 					game={game}
 					menu={menu}
-					routePresentation={routePresentation}
+					sceneViewTransitionName={sceneViewTransitionName}
 				>
 					{children}
 				</GameShellLayers>

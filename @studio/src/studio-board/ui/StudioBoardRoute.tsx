@@ -15,6 +15,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import { GameAudio } from "~/game-audio/ui/GameAudio";
+import { createStudioGameAudioFx } from "~studio/studio-board/fx/createStudioGameAudioFx";
 import { StudioBoardToolbar } from "~studio/studio-board/ui/StudioBoardToolbar";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { FailureScreen } from "~/primitive/ui/FailureScreen";
@@ -65,8 +66,11 @@ const StudioBoardReady = ({
 			<GameEngineContext value={resource.game}>
 				<GamePackTranslationProvider config={resource.game.config}>
 					<GameLanguageContext value={language}>
-						<GameAudio>
-							<PlayableGameShell routePresentation="embedded-transition">
+						<GameAudio acquireFx={createStudioGameAudioFx}>
+							<PlayableGameShell
+								routePresentation="embedded"
+								sceneViewTransitionName="serakki-studio-game-board"
+							>
 								<Outlet />
 							</PlayableGameShell>
 						</GameAudio>

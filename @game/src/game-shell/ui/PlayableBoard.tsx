@@ -12,15 +12,16 @@ import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 
 /**
  * Shared Board gameplay leaf with the item Spotlight and drag Delete: player cheats behind the
- * Cheats preference, or authoring tools whenever `authoringTools` is set.
+ * Cheats preference unless `cheatsAlwaysAvailable` is set.
  */
 export const PlayableBoard = createClientOnlyFn(
 	({
-		authoringTools,
+		cheatsAlwaysAvailable,
 		onBoardRuntimeReadyFn,
 		reveal,
 	}: {
-		readonly authoringTools?: boolean;
+		readonly cheatsAlwaysAvailable?: boolean;
+		/** Observes this Board's ready runtime; the returned cleanup runs when that runtime retires. */
 		readonly onBoardRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
 		readonly reveal?: boolean;
 	}) => {
@@ -46,9 +47,9 @@ export const PlayableBoard = createClientOnlyFn(
 		}, []);
 		const registry = use(RegistryContext);
 		const canRemoveItemsFn = useCallback(
-			() => authoringTools === true || registry.get(CheatAvailabilityAtom),
+			() => cheatsAlwaysAvailable === true || registry.get(CheatAvailabilityAtom),
 			[
-				authoringTools,
+				cheatsAlwaysAvailable,
 				registry,
 			],
 		);
@@ -73,7 +74,7 @@ export const PlayableBoard = createClientOnlyFn(
 					/>
 				</div>
 				<CheatItemSpotlight
-					alwaysAvailable={authoringTools}
+					alwaysAvailable={cheatsAlwaysAvailable}
 					game={game}
 					onBeforeOpenFn={cancelInteractionFn}
 					readSpawnOriginFn={readSpawnOriginFn}

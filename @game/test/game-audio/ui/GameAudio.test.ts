@@ -1,4 +1,4 @@
-// long-file: 574 lines; one React harness drives GameAudio cue routing and exact-session lifecycle tests.
+// long-file: 534 lines; one React harness drives GameAudio cue routing and exact-session lifecycle tests.
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -14,8 +14,7 @@ import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
-import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
+import type { GameAudioLease } from "~/game-audio/type/GameAudioLease";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 
@@ -115,14 +114,11 @@ vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => eventState.game,
 }));
 
-const createGameAudioRuntimeFxMock = vi.hoisted(() => vi.fn());
-
-vi.mock("~/game-audio/fx/createGameAudioRuntimeFx", () => ({
-	createGameAudioRuntimeFx: () => createGameAudioRuntimeFxMock(),
-}));
-
 import { GameAudio } from "~/game-audio/ui/GameAudio";
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
+
+const createGameAudioRuntimeFxMock = vi.fn<() => Effect.Effect<GameAudioLease>>();
+const acquireFx = () => createGameAudioRuntimeFxMock();
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -135,32 +131,26 @@ afterAll(() => RendererRuntime.dispose());
 const createAudioHarness = ({
 	closeFx,
 	playFx,
-	setSoundFx,
 	unlockFx,
 }: {
 	readonly closeFx?: Effect.Effect<void, unknown>;
-	readonly playFx?: createGameAudioRuntimeFx.Result["playFx"];
-	readonly setSoundFx?: createGameAudioRuntimeFx.Result["setSoundFx"];
+	readonly playFx?: GameAudioLease["playFx"];
 	readonly unlockFx?: Effect.Effect<void, unknown>;
 } = {}) => {
 	const unlock = vi.fn();
 	const play = vi.fn();
-	const setSound = vi.fn();
 	const setPlaylist = vi.fn();
 	const close = vi.fn();
 	const audio = {
 		unlockFx: unlockFx ?? Effect.sync(() => unlock()),
 		playFx: playFx ?? ((cues) => Effect.sync(() => play(cues))),
 		setPlaylistFx: (playlistUid) => Effect.sync(() => setPlaylist(playlistUid)),
-		releaseSessionFx: Effect.void,
-		setSoundFx: setSoundFx ?? ((sound) => Effect.sync(() => setSound(sound))),
 		closeFx: closeFx ?? Effect.sync(() => close()),
-	} satisfies createGameAudioRuntimeFx.Result;
+	} satisfies GameAudioLease;
 
 	return {
 		close,
 		play,
-		setSound,
 		setPlaylist,
 		audio,
 		unlock,
@@ -229,7 +219,13 @@ const renderAudio = async ({
 				{
 					value: registry,
 				},
-				createElement(GameAudio, null, children),
+				createElement(
+					GameAudio,
+					{
+						acquireFx,
+					},
+					children,
+				),
 			),
 		);
 	await act(async () => render());
@@ -259,31 +255,6 @@ afterEach(async () => {
 });
 
 describe("GameAudio", () => {
-	it("retires the sound observer before closing audio, including retained callbacks", async () => {
-		const harness = createAudioHarness();
-		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
-		const registry = makeRegistry();
-		const subscribe = vi.spyOn(registry, "subscribe");
-		const { root } = await renderAudio({
-			registry,
-		});
-		const callback = subscribe.mock.calls.find(([atom]) => atom === SoundSettingsAtom)?.[1];
-		if (callback === undefined) throw new Error("Missing sound observer.");
-		await act(async () => root.unmount());
-		roots.splice(roots.indexOf(root), 1);
-		expect(harness.close).toHaveBeenCalledOnce();
-		harness.setSound.mockClear();
-		await act(async () => {
-			registry.set(SoundSettingsAtom, {
-				master: 0,
-				music: 0,
-				sfx: 0,
-			});
-			callback(registry.get(SoundSettingsAtom));
-		});
-		expect(harness.setSound).not.toHaveBeenCalled();
-	});
-
 	it("retains the exact mixer across a metadata wrapper", async () => {
 		const harness = createAudioHarness();
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
@@ -334,8 +305,6 @@ describe("GameAudio", () => {
 		expect(harness.play).not.toHaveBeenCalled();
 		eventState.publishFn(AudioPlaylistUids.cave);
 		expect(harness.setPlaylist).toHaveBeenLastCalledWith(AudioPlaylistUids.cave);
-		window.dispatchEvent(new Event("pointerdown"));
-		await vi.waitFor(() => expect(harness.unlock).toHaveBeenCalledTimes(2));
 		const listener = eventState.listener;
 		if (listener === null) throw new Error("Missing audio subscription");
 		listener(jobStartedBatch, "reset");
@@ -481,7 +450,9 @@ describe("GameAudio", () => {
 						{
 							fallback: null,
 						},
-						createElement(GameAudio),
+						createElement(GameAudio, {
+							acquireFx,
+						}),
 						createElement(SuspendOnDemand, {
 							suspend: false,
 						}),
@@ -512,7 +483,9 @@ describe("GameAudio", () => {
 							{
 								fallback: null,
 							},
-							createElement(GameAudio),
+							createElement(GameAudio, {
+							acquireFx,
+						}),
 							createElement(SuspendOnDemand, {
 								suspend: true,
 							}),
@@ -529,34 +502,21 @@ describe("GameAudio", () => {
 		expect(abandoned.play).not.toHaveBeenCalled();
 	});
 
-	it("isolates sound, unlock, batch and disposal failures from gameplay and preserves their Cause", async () => {
-		const defect = new Error("AudioParam failed");
+	it("isolates unlock, batch and disposal failures from gameplay and preserves their Cause", async () => {
 		const unlockError = new Error("unlock failed");
 		const playError = new Error("play failed");
 		const closeError = new Error("close failed");
 		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 		const harness = createAudioHarness({
-			setSoundFx: (sound) => (sound.master === 0 ? Effect.die(defect) : Effect.void),
 			unlockFx: Effect.fail(unlockError),
 			playFx: () => Effect.die(playError),
 			closeFx: Effect.fail(closeError),
 		});
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
-		const { registry, root } = await renderAudio();
-		const mix = {
-			master: 0,
-			music: 20,
-			sfx: 30,
-		};
-		await act(async () => {
-			expect(() => registry.set(SoundSettingsAtom, mix)).not.toThrow();
-		});
-		expect(registry.get(SoundSettingsAtom)).toEqual(mix);
-		expect(consoleError).toHaveBeenCalledWith(expect.any(String), Cause.die(defect));
+		const { root } = await renderAudio();
 		expect(createGameAudioRuntimeFxMock).toHaveBeenCalledOnce();
 		expect(harness.close).not.toHaveBeenCalled();
 
-		window.dispatchEvent(new Event("pointerdown"));
 		const listener = eventState.listener;
 		if (listener === null) throw new Error("Missing game audio event listener.");
 		listener(jobStartedBatch);

@@ -60,7 +60,7 @@ export const importPackTranslationsFn = (
 			issues.push(`Unknown or removed translation target at ${entry.ref}.`);
 		else if (slot.value !== entry.value)
 			issues.push(
-				`English source changed at ${slot.ref}; export the current language again.`,
+				`English source changed at ${entry.ref}; export the current language again.`,
 			);
 		if (entry.translation.trim().length > 0)
 			entries.push({
