@@ -1,4 +1,4 @@
-import "~test/server/serverfn/mockStartServerFunctions";
+import "~electron/test/server/serverfn/mockStartServerFunctions";
 import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";

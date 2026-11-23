@@ -208,13 +208,13 @@ module.exports = {
 		{
 			name: "studio-does-not-use-game-backend-extension",
 			comment:
-				"Both apps install their backend in one process slot; nothing Studio runs, directly or through Game modules, reads or runs Game's extension of the core LocalBackend.",
+				"Each listener serves only its own application's backend; nothing Studio runs, directly or through Game modules, reads or runs Game's extension of the core LocalBackend.",
 			severity: "error",
 			from: {
 				path: "^(?![.][.]/)",
 			},
 			to: {
-				path: "^[.][.]/@game/src/server/(?:constant/GameLocalBackendBrand|service/GameLocalBackend|fx/readGameLocalBackendFx|layer/LocalLayer|type/LocalServices|runtime/runLocalBackendFn)[.]ts$",
+				path: "^[.][.]/@game/src/server/(?:service/GameLocalBackend|layer/LocalLayer|type/LocalServices|runtime/runLocalBackendFn)[.]ts$",
 				reachable: true,
 			},
 		},

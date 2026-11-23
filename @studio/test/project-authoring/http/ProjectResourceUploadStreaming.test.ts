@@ -1,4 +1,4 @@
-import "~test/server/serverfn/mockStartServerFunctions";
+import "~electron/test/server/serverfn/mockStartServerFunctions";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";

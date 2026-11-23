@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 import type { GameLocalBackend } from "~/server/service/GameLocalBackend";
-import { GameLocalBackendBrand } from "~/server/constant/GameLocalBackendBrand";
 import type { GameBackend } from "~/game-catalog/service/GameBackend";
 import type { BackendClients } from "~/client/service/BackendClients";
 import { createLocalTestApiFn } from "./createLocalTestApiFn";
@@ -25,7 +24,6 @@ export const createDataApiTestFn = (
 		updateFx: () => unusedFx,
 	};
 	const base: GameLocalBackend = {
-		[GameLocalBackendBrand]: true,
 		clients: input.clients ?? Effect.runSync(createBackendClientsFx()),
 		runPromiseFn: (fx, options) =>
 			Effect.runPromise(fx.pipe(Effect.provide(NodeServices.layer)), options),

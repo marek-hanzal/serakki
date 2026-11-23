@@ -1,7 +1,6 @@
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
 import { installLocalServerAdmissionFx } from "~studio/server/fx/installLocalServerAdmissionFx";
-import { readStudioLocalBackendFx } from "~studio/server/fx/readStudioLocalBackendFx";
 import { randomBytes } from "node:crypto";
 import { unlinkSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -25,6 +24,7 @@ export namespace startStudioLocalServerFx {
 		readonly runtimeMetadataPath: string;
 		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 		readonly cliImport?: Omit<LocalServerAdmission, "token">;
+		readonly readLocalBackendFx: startLocalStartServerFx.Props["readLocalBackendFx"];
 	}
 }
 
@@ -35,12 +35,13 @@ export const startStudioLocalServerFx = Effect.fn("startStudioLocalServerFx")(fu
 	runtimeMetadataPath,
 	cliImport,
 	pathRoots,
+	readLocalBackendFx,
 }: startStudioLocalServerFx.Props) {
 	const server = yield* startLocalStartServerFx({
 		argv,
 		defaultPort: 32310,
 		root,
-		readLocalBackendFx: readStudioLocalBackendFx,
+		readLocalBackendFx,
 		isPublicPathFn,
 		pathRoots,
 	});

@@ -1,21 +1,14 @@
-import "~test/server/serverfn/mockStartServerFunctions";
+import "~electron/test/server/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { invokeServerRouteTestFn } from "~test/server/serverfn/mockStartServerFunctions";
+import { invokeServerRouteTestFn } from "~electron/test/server/serverfn/mockStartServerFunctions";
 import { Route } from "~studio/@routes/api/media/studio";
-
-const state = vi.hoisted(() => ({
-	readLocalFn: vi.fn(),
-}));
-vi.mock("~studio/server/fx/readStudioLocalBackendFx", async () => ({
-	readStudioLocalBackendFx: (await import("effect")).Effect.sync(() => state.readLocalFn()),
-}));
 
 it("admits native Studio media without a product client header", async () => {
 	const isActiveFn = vi.fn(() => false);
 	const readResourceLocationFx = vi.fn(() => Effect.succeed(null));
 	// The installed local capability represents prior listener launch-grant admission.
-	state.readLocalFn.mockReturnValue({
+	const local = {
 		clients: {
 			isActiveFn,
 		},
@@ -28,7 +21,7 @@ it("admits native Studio media without a product client header", async () => {
 				},
 			},
 		},
-	});
+	};
 	const request = new Request(
 		`http://localhost/api/media/studio?${new URLSearchParams({
 			projectId: JSON.stringify("project"),
@@ -37,7 +30,7 @@ it("admits native Studio media without a product client header", async () => {
 		})}`,
 	);
 	expect(request.headers.has("x-serakki-client")).toBe(false);
-	const response = await invokeServerRouteTestFn(Route, request);
+	const response = await invokeServerRouteTestFn(Route, request, { local });
 	expect(response.status).toBe(404);
 	expect(readResourceLocationFx).toHaveBeenCalledExactlyOnceWith({
 		projectId: "project",

@@ -1,27 +1,17 @@
-import "~test/server/serverfn/mockStartServerFunctions";
+import "~electron/test/server/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { mkdtemp, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Route as StudioMediaRoute } from "~studio/@routes/api/media/studio";
-import { invokeServerRouteTestFn } from "~test/server/serverfn/mockStartServerFunctions";
+import { invokeServerRouteTestFn } from "~electron/test/server/serverfn/mockStartServerFunctions";
 import { readResourceFileVersionFn } from "~/resource-delivery/fn/readResourceFileVersionFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-const backendState = vi.hoisted(() => ({
-	readLocalFn: vi.fn(),
-}));
-
-vi.mock("~studio/server/fx/readStudioLocalBackendFx", async () => ({
-	readStudioLocalBackendFx: (await import("effect")).Effect.sync(() =>
-		backendState.readLocalFn(),
-	),
-}));
 
 let root = "";
 beforeEach(async () => {
 	root = await realpath(await mkdtemp(join(tmpdir(), "serakki-resource-http-")));
-	backendState.readLocalFn.mockReturnValue(undefined);
 });
 afterEach(async () => {
 	await rm(root, {
@@ -66,23 +56,29 @@ it("serves exact project and resource identities and rejects stale versions", as
 					: null,
 			),
 	);
-	backendState.readLocalFn.mockReturnValue({
-		runPromiseFn: Effect.runPromise,
-		projectBackend: {
-			ownership: {
-				type: "ready",
-				repository: {
-					readResourceLocationFx,
+	const serverHost = {
+		local: {
+			runPromiseFn: Effect.runPromise,
+			projectBackend: {
+				ownership: {
+					type: "ready",
+					repository: {
+						readResourceLocationFx,
+					},
 				},
 			},
 		},
-	});
+	};
 	const url = `http://localhost/api/media/studio?${new URLSearchParams({
 		projectId: JSON.stringify(projectId),
 		resourceUid: JSON.stringify(resourceUid),
 		version,
 	})}`;
-	const response = await invokeServerRouteTestFn(StudioMediaRoute, new Request(url));
+	const response = await invokeServerRouteTestFn(
+		StudioMediaRoute,
+		new Request(url),
+		serverHost,
+	);
 	expect(readResourceLocationFx).toHaveBeenLastCalledWith({
 		projectId,
 		resourceUid,
@@ -94,12 +90,16 @@ it("serves exact project and resource identities and rejects stale versions", as
 	const replacement = join(root, "replacement.ogg");
 	await writeFile(replacement, "uvwxyz");
 	await rename(replacement, file);
-	expect((await invokeServerRouteTestFn(StudioMediaRoute, new Request(url))).status).toBe(409);
+	expect(
+		(await invokeServerRouteTestFn(StudioMediaRoute, new Request(url), serverHost)).status,
+	).toBe(409);
 	version = "v2";
-	expect((await invokeServerRouteTestFn(StudioMediaRoute, new Request(url))).status).toBe(409);
+	expect(
+		(await invokeServerRouteTestFn(StudioMediaRoute, new Request(url), serverHost)).status,
+	).toBe(409);
 	const unknown = new URL(url);
 	unknown.searchParams.set("projectId", JSON.stringify("project:\ufffd"));
-	expect((await invokeServerRouteTestFn(StudioMediaRoute, new Request(unknown))).status).toBe(
-		404,
-	);
+	expect(
+		(await invokeServerRouteTestFn(StudioMediaRoute, new Request(unknown), serverHost)).status,
+	).toBe(404);
 });

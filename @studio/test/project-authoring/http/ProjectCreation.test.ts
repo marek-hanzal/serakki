@@ -1,4 +1,4 @@
-import "~test/server/serverfn/mockStartServerFunctions";
+import "~electron/test/server/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 

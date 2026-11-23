@@ -7,7 +7,6 @@ import { Effect } from "effect";
 
 import { startStudioLocalServerFx } from "~studio-electron/main/startStudioLocalServerFx";
 import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
-import { handleMcpRequestFn } from "~studio/authoring-mcp/handler/handleMcpRequestFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	createMcpProjectFn,
@@ -46,7 +45,7 @@ export const createNativeMcpCancellationFixtureFn = async (
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 	ownership.setProjectContextFn(project.projectId);
 	const key = Symbol.for("serakki.test.native-mcp-cancellation-fetch");
-	Reflect.set(globalThis, key, (request: Request) => handleMcpRequestFn(request));
+	Reflect.set(globalThis, key, ownership.fetchFn);
 	registerMcpCleanup(() => {
 		Reflect.deleteProperty(globalThis, key);
 	});
@@ -63,13 +62,13 @@ export const createNativeMcpCancellationFixtureFn = async (
 				String(port),
 			],
 			runtimeMetadataPath: join(root, "runtime.json"),
+			readLocalBackendFx: Effect.sync(() => undefined),
 		}),
 	);
 	registerMcpCleanup(listener.closeFn);
 	return {
 		ownership,
 		port,
-		fetchFn: ownership.fetchFn,
 		origin: listener.origin,
 		project,
 		repository,

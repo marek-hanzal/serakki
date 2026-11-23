@@ -7,10 +7,7 @@ import { app, dialog, nativeTheme } from "electron";
 import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
 import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
-import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
-import { readGameLocalBackendFx } from "~/server/fx/readGameLocalBackendFx";
 import type { GameLocalBackend } from "~/server/service/GameLocalBackend";
-import { GameLocalBackendBrand } from "~/server/constant/GameLocalBackendBrand";
 import { SerakkiBuild } from "~/edition/constant/SerakkiBuild";
 import { resolveSerakkiUserDataPathsFx } from "~/data/fx/resolveSerakkiUserDataPathsFx";
 import type { SerakkiUserDataPaths } from "~/data/type/SerakkiUserDataPaths";
@@ -202,13 +199,15 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		FileSystem.FileSystem | Path.Path
 	>().pipe(Scope.provide(backendScope));
 	const clients = yield* createBackendClientsFx();
+	// The listener serves the backend only between its installation below and will-quit.
+	let local: GameLocalBackend | undefined;
 	const localServer = yield* startLocalStartServerFx({
 		argv: process.argv,
 		defaultPort: 32311,
 		root: app.isPackaged
 			? join(process.resourcesPath, "start")
 			: resolve(app.getAppPath(), ".out/desktop/start"),
-		readLocalBackendFx: readGameLocalBackendFx,
+		readLocalBackendFx: Effect.sync(() => local),
 		pathRoots,
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
@@ -225,7 +224,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	});
 	const releaseClientFn = (id: string) => runBackendPromiseFn(games.releaseConsumerFx(id));
 	const backend: GameLocalBackend = {
-		[GameLocalBackendBrand]: true,
 		clients,
 		games,
 		saves,
@@ -236,10 +234,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			diagnostics,
 		},
 	};
-	const uninstallLocalBackendFn = yield* installLocalBackendFx(backend);
+	local = backend;
 	yield* Effect.sync(() =>
 		app.once("will-quit", () => {
-			uninstallLocalBackendFn();
+			local = undefined;
 			clients.closeFn();
 			ElectronMainRuntime.runSync(games.closeFx);
 		}),

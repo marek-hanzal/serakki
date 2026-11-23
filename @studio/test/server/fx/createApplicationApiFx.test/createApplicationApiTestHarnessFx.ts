@@ -2,7 +2,6 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { Effect, Semaphore } from "effect";
 import type { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
-import { StudioLocalBackendBrand } from "~studio/server/constant/StudioLocalBackendBrand";
 import { createLocalTestApiFn } from "~test/server/serverfn/createLocalTestApiFn";
 import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
@@ -37,7 +36,6 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 			options?: Effect.RunOptions,
 		) => Effect.runPromise(operation.pipe(Effect.provide(NodeServices.layer)), options);
 		const local: StudioLocalBackend = {
-			[StudioLocalBackendBrand]: true,
 			clients,
 			runPromiseFn,
 			releaseClientFn: provided.releaseClientFn ?? (async () => {}),

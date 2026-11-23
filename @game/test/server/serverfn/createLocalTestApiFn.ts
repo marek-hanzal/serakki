@@ -1,6 +1,7 @@
 import {
 	fetchServerFunctionTestFn,
 	invokeServerFunctionTestFn,
+	invokeServerRouteTestFn,
 } from "~test/server/serverfn/mockStartServerFunctions";
 import { clientOpenFn } from "~/client/serverfn/clientOpenFn";
 import { clientCloseFn } from "~/client/serverfn/clientCloseFn";
@@ -15,12 +16,9 @@ import { savesRestoreFn } from "~/game-persistence/serverfn/savesRestoreFn";
 import { savesListFn } from "~/game-persistence/serverfn/savesListFn";
 import { savesClearFn } from "~/game-persistence/serverfn/savesClearFn";
 import { diagnosticsBatchFn } from "~/diagnostics/serverfn/diagnosticsBatchFn";
-import { Effect } from "effect";
 import { type GameLocalBackend } from "~/server/service/GameLocalBackend";
-import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
-import { readGameLocalBackendFx } from "~/server/fx/readGameLocalBackendFx";
-import { handleBackendEventsFn } from "~/client/handler/handleBackendEventsFn";
-import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
+import { Route as EventsRoute } from "~/@routes/api/events";
+import { Route as GameMediaRoute } from "~/@routes/api/media/game";
 
 // These addresses identify old scenario inputs only. Production RPC addresses come from Start.
 const operations: Readonly<Record<string, unknown>> = {
@@ -34,16 +32,27 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/diagnostics/batch": diagnosticsBatchFn,
 };
 
-const handleSaveRequestFn = async (request: Request, url: URL) => {
+const handleSaveRequestFn = async (
+	request: Request,
+	url: URL,
+	serverHost: {
+		readonly local: GameLocalBackend;
+	},
+) => {
 	const packageId = url.searchParams.has("packageId")
 		? JSON.parse(url.searchParams.get("packageId") ?? "null")
 		: undefined;
 	const slot = url.searchParams.get("slot") ?? undefined;
 	if (url.pathname === "/api/saves/read") {
-		const result = await invokeServerFunctionTestFn(savesReadFn, request, {
-			packageId,
-			slot,
-		});
+		const result = await invokeServerFunctionTestFn(
+			savesReadFn,
+			request,
+			{
+				packageId,
+				slot,
+			},
+			serverHost,
+		);
 		if (!result.ok) return result;
 		const value: unknown = await result.json();
 		return value === null
@@ -74,40 +83,43 @@ const handleSaveRequestFn = async (request: Request, url: URL) => {
 					: {}),
 				bytes: new Uint8Array(await request.arrayBuffer()),
 			},
+			serverHost,
 		);
 	return invokeServerFunctionTestFn(
 		url.pathname.endsWith("/list") ? savesListFn : savesClearFn,
 		request,
 		await request.json(),
+		serverHost,
 	);
 };
 
 /** One native host fixture; actual declared server functions own validation and admission. */
 export const createLocalTestApiFn = (local: GameLocalBackend) => {
+	const serverHost = {
+		local,
+	};
 	const fetchFn = async (request: Request): Promise<Response> => {
-		Effect.runSync(installLocalBackendFx(local));
-		try {
-			if (request.headers.has("x-serakki-test-function"))
-				return await fetchServerFunctionTestFn(request);
-			const url = new URL(request.url);
-			if (url.pathname === "/api/events")
-				return handleBackendEventsFn(request, Effect.runSync(readGameLocalBackendFx));
-			if (url.pathname === "/api/media/game") return handleGameMediaFn(request);
-			if (url.pathname.startsWith("/api/saves/")) return handleSaveRequestFn(request, url);
-			const operation = operations[url.pathname];
-			if (operation === undefined)
-				return new Response(null, {
-					status: 404,
-				});
-			const text = request.body === null ? "" : await request.text();
-			return invokeServerFunctionTestFn(
-				operation,
-				request,
-				text === "" ? undefined : JSON.parse(text),
-			);
-		} finally {
-			/* The fixture process owns its installed backend across delayed body reads. */
-		}
+		if (request.headers.has("x-serakki-test-function"))
+			return await fetchServerFunctionTestFn(request, serverHost);
+		const url = new URL(request.url);
+		if (url.pathname === "/api/events")
+			return invokeServerRouteTestFn(EventsRoute, request, serverHost);
+		if (url.pathname === "/api/media/game")
+			return invokeServerRouteTestFn(GameMediaRoute, request, serverHost);
+		if (url.pathname.startsWith("/api/saves/"))
+			return handleSaveRequestFn(request, url, serverHost);
+		const operation = operations[url.pathname];
+		if (operation === undefined)
+			return new Response(null, {
+				status: 404,
+			});
+		const text = request.body === null ? "" : await request.text();
+		return invokeServerFunctionTestFn(
+			operation,
+			request,
+			text === "" ? undefined : JSON.parse(text),
+			serverHost,
+		);
 	};
 	return {
 		fetch: fetchFn,

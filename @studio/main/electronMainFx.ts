@@ -9,9 +9,7 @@ import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
-import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
 import type { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
-import { StudioLocalBackendBrand } from "~studio/server/constant/StudioLocalBackendBrand";
 import type { BackendClient } from "~/client/type/BackendClient";
 import { createFilesystemPreferencesFx } from "~/settings/fx/createFilesystemPreferencesFx";
 import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
@@ -35,7 +33,6 @@ import { importStudioResourceFilesFx } from "./studio-project/importStudioResour
 import { registerStudioProjectIpcFx } from "./studio-project/ipc/registerStudioProjectIpcFx";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 
-import { readStudioLocalBackendFx } from "~studio/server/fx/readStudioLocalBackendFx";
 import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
 import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { replaceStudioCliArtworkFx } from "~studio/resource-authoring/fx/replaceStudioCliArtworkFx";
@@ -211,8 +208,11 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			window.webContents.focus();
 		},
 	});
+	// The listener serves the backend only between its installation below and will-quit.
+	let local: StudioLocalBackend | undefined;
 	const localServer = yield* startStudioLocalServerFx({
 		argv: process.argv,
+		readLocalBackendFx: Effect.sync(() => local),
 		root: app.isPackaged
 			? join(process.resourcesPath, "start")
 			: resolve(app.getAppPath(), ".out/desktop/start"),
@@ -241,15 +241,11 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 							runBackendPromiseFn(
 								sourceTransfers
 									.withPermits(1)(
-										Effect.gen(function* () {
-											const backend = yield* readStudioLocalBackendFx;
-											return yield* replaceStudioCliArtworkFx({
-												input,
-												repository:
-													studioProjectServiceOwnership.repository,
-												readProjectIdFn: () =>
-													backend?.mcpBackend.ownership.readProjectContextFn(),
-											});
+										replaceStudioCliArtworkFx({
+											input,
+											repository: studioProjectServiceOwnership.repository,
+											readProjectIdFn: () =>
+												local?.mcpBackend.ownership.readProjectContextFn(),
 										}).pipe(
 											Effect.tap(() =>
 												Effect.sync(() =>
@@ -316,7 +312,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		}
 	};
 	const backend: StudioLocalBackend = {
-		[StudioLocalBackendBrand]: true,
 		clients,
 		commandBridge: commandBridge,
 
@@ -366,10 +361,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			clearContextFn,
 		},
 	};
-	const uninstallLocalBackendFn = yield* installLocalBackendFx(backend);
+	local = backend;
 	yield* Effect.sync(() =>
 		app.once("will-quit", () => {
-			uninstallLocalBackendFn();
+			local = undefined;
 			clients.closeFn();
 			commandBridge.closeFn();
 			studioMcpOwnership.closeSyncFn();

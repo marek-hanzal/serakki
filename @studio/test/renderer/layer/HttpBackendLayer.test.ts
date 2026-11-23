@@ -1,4 +1,4 @@
-import "~test/server/serverfn/mockStartServerFunctions";
+import "~electron/test/server/serverfn/mockStartServerFunctions";
 import { Effect, Layer, ManagedRuntime, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it } from "vitest";

@@ -8,12 +8,8 @@ export const handleBackendEventsFn = <
 	},
 >(
 	request: Request,
-	local: LocalBackend<Event> | undefined,
+	local: LocalBackend<Event>,
 ) => {
-	if (local === undefined)
-		return new Response(null, {
-			status: 404,
-		});
 	const parsed = z.uuid().safeParse(request.headers.get("x-serakki-client"));
 	if (!parsed.success)
 		return new Response("Invalid client identity", {

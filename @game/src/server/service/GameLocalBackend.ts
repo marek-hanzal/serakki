@@ -4,11 +4,9 @@ import type { DiagnosticDelivery } from "~/diagnostics/service/DiagnosticDeliver
 import type { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
 import type { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import type { LocalBackend } from "~/server/service/LocalBackend";
-import type { GameLocalBackendBrand } from "~/server/constant/GameLocalBackendBrand";
 
 /** Game's player capabilities on top of the shared desktop backend. */
 export interface GameLocalBackend extends LocalBackend {
-	readonly [GameLocalBackendBrand]: true;
 	readonly games: FilesystemGameDirectoryCatalog;
 	readonly saves: GameSaveStorage;
 	readonly diagnosticDelivery: DiagnosticDelivery;

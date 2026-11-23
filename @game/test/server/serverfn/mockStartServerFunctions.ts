@@ -1,25 +1,22 @@
-// long-file: 358 lines; one Start test runtime: the mocked react-start modules, middleware/validator executor and function invokers share one handler registry and per-request AsyncLocalStorage.
+// long-file: 410 lines; one Start test runtime: the mocked react-start modules, middleware/validator executor and function/route invokers share one handler registry and per-request AsyncLocalStorage.
 import { ZodError } from "zod";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { fromJSON, toJSONAsync } from "seroval";
 import { vi } from "vitest";
-import type { RegisteredRouter } from "@tanstack/react-router";
 import type { z } from "zod";
-import { Effect } from "effect";
-import { readGameLocalBackendFx } from "~/server/fx/readGameLocalBackendFx";
-import type { ServerHost } from "~/server/type/ServerHost";
-import type { GameLocalBackend } from "~/server/service/GameLocalBackend";
+import type { ServerRequestContext } from "~/server/type/ServerRequestContext";
 
 type Handler = (input: {
 	readonly data: unknown;
 	readonly context: Record<string, unknown>;
 }) => unknown;
+/** Each request names its application's backend, as the native listener does. */
+type ServerHost = ServerRequestContext<unknown>["serverHost"];
 interface RequestState {
-	readonly serverHost?: ServerHost<GameLocalBackend>;
+	readonly serverHost: ServerHost;
 	readonly request: Request;
 	readonly headers: Headers;
 	status?: number;
-	router?: Promise<RegisteredRouter>;
 }
 interface Middleware {
 	readonly options: {
@@ -90,21 +87,13 @@ const executeHandlerFn = async (entry: Entry, input: unknown) => {
 				});
 	};
 	return runFn(0, {
-		serverHost: state.storage?.getStore()?.serverHost ?? {
-			local: Effect.runSync(readGameLocalBackendFx),
-		},
+		serverHost: state.storage?.getStore()?.serverHost,
 	});
 };
 
 vi.mock("@tanstack/react-start", async (importOriginal) => ({
 	createClientOnlyFn: (await importOriginal<typeof import("@tanstack/react-start")>())
 		.createClientOnlyFn,
-	getRouterInstance: () => {
-		const current = state.storage?.getStore();
-		if (current === undefined) throw new Error("No test Start request.");
-		current.router ??= import("~/router").then(({ getRouter }) => getRouter());
-		return current.router;
-	},
 	createMiddleware: () => {
 		const middleware: Middleware = {
 			options: {},
@@ -266,7 +255,7 @@ export const invokeServerFunctionTestFn = async (
 	serverFnFn: unknown,
 	request: Request,
 	data?: unknown,
-	serverHost?: ServerHost<GameLocalBackend>,
+	serverHost?: ServerHost,
 ) => {
 	const storage = state.storage;
 	if (storage === undefined || typeof serverFnFn !== "function")
@@ -308,10 +297,7 @@ export const invokeServerFunctionTestFn = async (
 	}
 };
 
-export const fetchServerFunctionTestFn = async (
-	request: Request,
-	serverHost?: ServerHost<GameLocalBackend>,
-) => {
+export const fetchServerFunctionTestFn = async (request: Request, serverHost?: ServerHost) => {
 	const entry = state.handlers.get(request.headers.get("x-serakki-test-function") ?? "");
 	const storage = state.storage;
 	if (entry === undefined || storage === undefined)
@@ -355,4 +341,70 @@ export const fetchServerFunctionTestFn = async (
 			},
 		);
 	}
+};
+
+const readPropertyFn = (value: unknown, key: string): unknown =>
+	typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
+
+const readMiddlewareFn = (value: unknown): Middleware[] => (Array.isArray(value) ? value : []);
+
+/** Invokes a registered native route with inherited and method-scoped middleware. */
+export const invokeServerRouteTestFn = (
+	route: unknown,
+	request: Request,
+	serverHost?: ServerHost,
+): Promise<Response> => {
+	const middleware: Middleware[] = [];
+	let currentRoute = route;
+	while (currentRoute !== undefined) {
+		const options = readPropertyFn(currentRoute, "options");
+		middleware.unshift(
+			...readMiddlewareFn(readPropertyFn(readPropertyFn(options, "server"), "middleware")),
+		);
+		const getParentRouteFn = readPropertyFn(options, "getParentRoute");
+		currentRoute = typeof getParentRouteFn === "function" ? getParentRouteFn() : undefined;
+	}
+	const server = readPropertyFn(readPropertyFn(route, "options"), "server");
+	const declared = readPropertyFn(server, "handlers");
+	const handlers: unknown =
+		typeof declared === "function"
+			? declared({
+					createHandlers: (value: unknown) => value,
+				})
+			: declared;
+	const selected = readPropertyFn(handlers, request.method) ?? readPropertyFn(handlers, "ANY");
+	const handlerFn =
+		typeof selected === "function" ? selected : readPropertyFn(selected, "handler");
+	if (typeof handlerFn !== "function")
+		return Promise.resolve(
+			new Response(null, {
+				status: 405,
+			}),
+		);
+	return invokeServerFunctionTestFn(
+		() =>
+			executeHandlerFn(
+				{
+					validator: undefined,
+					middleware: [
+						...middleware,
+						...readMiddlewareFn(readPropertyFn(selected, "middleware")),
+					],
+					handlerFn: ({ context }) =>
+						handlerFn({
+							request,
+							context,
+							params: {},
+							pathname: new URL(request.url).pathname,
+							next: () => {
+								throw new Error("Unexpected route continuation.");
+							},
+						}),
+				},
+				undefined,
+			),
+		request,
+		undefined,
+		serverHost,
+	);
 };

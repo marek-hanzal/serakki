@@ -1,17 +1,14 @@
 import {
 	fetchServerFunctionTestFn,
 	invokeServerFunctionTestFn,
-} from "~test/server/serverfn/mockStartServerFunctions";
+} from "~electron/test/server/serverfn/mockStartServerFunctions";
 import { studioCommandResultFn } from "~studio/studio-command/serverfn/studioCommandResultFn";
 import { studioMcpContextClearFn } from "~studio/authoring-mcp/serverfn/studioMcpContextClearFn";
 import { studioMcpContextSetFn } from "~studio/authoring-mcp/serverfn/studioMcpContextSetFn";
 import { clientOpenFn } from "~/client/serverfn/clientOpenFn";
 import { clientCloseFn } from "~/client/serverfn/clientCloseFn";
 import { diagnosticsBatchFn } from "~studio/diagnostics/serverfn/diagnosticsBatchFn";
-import { Effect } from "effect";
 import { type StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
-import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
-import { readStudioLocalBackendFx } from "~studio/server/fx/readStudioLocalBackendFx";
 import { handleBackendEventsFn } from "~/client/handler/handleBackendEventsFn";
 import { handleMcpRequestFn } from "~studio/authoring-mcp/handler/handleMcpRequestFn";
 import { handleStudioMediaFn } from "~studio/resource-delivery/handler/handleStudioMediaFn";
@@ -65,42 +62,40 @@ const operations: Readonly<Record<string, unknown>> = {
 
 /** One native host fixture; actual declared server functions own validation and admission. */
 export const createLocalTestApiFn = (local: StudioLocalBackend) => {
+	const serverHost = {
+		local,
+	};
 	const fetchFn = async (request: Request): Promise<Response> => {
-		Effect.runSync(installLocalBackendFx(local));
-		try {
-			if (request.headers.has("x-serakki-test-function"))
-				return await fetchServerFunctionTestFn(request);
-			const url = new URL(request.url);
-			if (url.pathname === "/api/events")
-				return handleBackendEventsFn(request, Effect.runSync(readStudioLocalBackendFx));
-			if (url.pathname === "/api/media/studio") return handleStudioMediaFn(request, local);
-			if (url.pathname === "/api/mcp" || url.pathname.startsWith("/.well-known/"))
-				return await handleMcpRequestFn(request);
-			if (url.pathname === "/api/studio/resources/import")
-				return handleResourceImportFn({
-					local,
-					request,
-				});
-			// biome-ignore lint/plugin/review-if-heavy-block: Explicit stream, media, MCP and upload routes retain their handler priority before the declared server-function fallback.
-			if (url.pathname === "/api/studio/resources/replace")
-				return handleResourceReplaceFn({
-					local,
-					request,
-				});
-			const operation = operations[url.pathname];
-			if (operation === undefined)
-				return new Response(null, {
-					status: 404,
-				});
-			const text = request.body === null ? "" : await request.text();
-			return invokeServerFunctionTestFn(
-				operation,
+		if (request.headers.has("x-serakki-test-function"))
+			return await fetchServerFunctionTestFn(request, serverHost);
+		const url = new URL(request.url);
+		if (url.pathname === "/api/events") return handleBackendEventsFn(request, local);
+		if (url.pathname === "/api/media/studio") return handleStudioMediaFn(request, local);
+		if (url.pathname === "/api/mcp" || url.pathname.startsWith("/.well-known/"))
+			return await handleMcpRequestFn(request, local);
+		if (url.pathname === "/api/studio/resources/import")
+			return handleResourceImportFn({
+				local,
 				request,
-				text === "" ? undefined : JSON.parse(text),
-			);
-		} finally {
-			/* The fixture process owns its installed backend across delayed body reads. */
-		}
+			});
+		// biome-ignore lint/plugin/review-if-heavy-block: Explicit stream, media, MCP and upload routes retain their handler priority before the declared server-function fallback.
+		if (url.pathname === "/api/studio/resources/replace")
+			return handleResourceReplaceFn({
+				local,
+				request,
+			});
+		const operation = operations[url.pathname];
+		if (operation === undefined)
+			return new Response(null, {
+				status: 404,
+			});
+		const text = request.body === null ? "" : await request.text();
+		return invokeServerFunctionTestFn(
+			operation,
+			request,
+			text === "" ? undefined : JSON.parse(text),
+			serverHost,
+		);
 	};
 	return {
 		fetch: fetchFn,

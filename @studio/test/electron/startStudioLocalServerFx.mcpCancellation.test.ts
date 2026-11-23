@@ -6,18 +6,6 @@ import {
 } from "~test/authoring-mcp/http/support/createMcpHarness";
 import { createNativeMcpCancellationFixtureFn } from "./startStudioLocalServerFx.mcpCancellation.test/createNativeMcpCancellationFixtureFn";
 
-const backend = vi.hoisted(() => ({
-	fetchFn: vi.fn<(request: Request) => Response | Promise<Response>>(),
-}));
-vi.mock("~studio/server/fx/readStudioLocalBackendFx", async () => ({
-	readStudioLocalBackendFx: (await import("effect")).Effect.sync(() => ({
-		mcpBackend: {
-			ownership: {
-				fetchFn: backend.fetchFn,
-			},
-		},
-	})),
-}));
 vi.mock("electron", () => ({
 	app: {
 		exit: vi.fn(),
@@ -63,7 +51,6 @@ it("cancels current SDK Board admission through the native Fetch listener withou
 			);
 		},
 	});
-	backend.fetchFn.mockImplementation(fixture.fetchFn);
 	const client = await connectMcpClient(fixture.port);
 	const abort = new AbortController();
 	const cancelled = client
@@ -144,7 +131,6 @@ it("joins an admitted Refresh during native cancellation and MCP shutdown before
 				),
 			),
 	});
-	backend.fetchFn.mockImplementation(fixture.fetchFn);
 	const client = await connectMcpClient(fixture.port);
 	const abort = new AbortController();
 	const pending = client
