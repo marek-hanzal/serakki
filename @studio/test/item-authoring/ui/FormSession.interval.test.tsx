@@ -94,7 +94,6 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 		outcome: [],
 	});
 	await clickFn('[data-action="open line outcomes"]');
-	console.log("PROBE", [...container.querySelectorAll('[data-action="open collection add options"], [data-action="create collection entry"]')].map((e) => e.closest("[data-ui-title]")?.getAttribute("data-ui-title") + ":" + e.closest("[data-ui]")?.getAttribute("data-ui")).join(" | "));
 	await clickFn(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-action="open collection add options"]',
 	);

@@ -1,4 +1,3 @@
-// long-file: 253 lines; one Production Line form: recipe name, inputs, Outcome plan, description, timing and gates edit one Line draft.
 import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceReferenceControl";
 import { EyeOff, List } from "lucide-react";
 import { Markdown } from "~/primitive/ui/Markdown";
@@ -11,7 +10,6 @@ import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { StudioTextAreaControl } from "~studio/studio-control/ui/StudioTextAreaControl";
 import { InputsControl } from "~studio/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
-import { match } from "ts-pattern";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
@@ -76,53 +74,11 @@ export const ProductionFields = ({
 							</Markdown>
 						}
 					/>
-					<StudioChoiceControl
-						label="Outcome plan"
-						description="Changing the plan type starts an empty plan."
-						value={line.outcome.type}
-						options={[
-							{
-								value: "sequence",
-								label: "Direct outcomes",
-							},
-							{
-								value: "roll",
-								label: "Rolls",
-							},
-							{
-								value: "roll-set",
-								label: "Weighted sets",
-							},
-						]}
-						onChangeFn={(type) => {
-							if (type === line.outcome.type) return;
-							onChangeFn({
-								outcome: match(type)
-									.returnType<ProductionDraft.OutcomeTable>()
-									.with("sequence", () => ({
-										type: "sequence",
-										outcome: [],
-									}))
-									.with("roll", () => ({
-										type: "roll",
-										roll: [],
-									}))
-									.with("roll-set", () => ({
-										type: "roll-set",
-										sets: [],
-									}))
-									.exhaustive(),
-							});
-						}}
-					/>
 					<OutcomeControl
 						value={line.outcome}
 						onChangeFn={(outcome) =>
 							onChangeFn({
-								outcome: outcome ?? {
-									type: "sequence",
-									outcome: [],
-								},
+								outcome,
 							})
 						}
 					/>

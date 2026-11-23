@@ -91,6 +91,7 @@ const BranchAction = ({
 					/>
 				)}
 				<OutcomeControl
+					optional
 					value={value}
 					initialOpen={authoring.selection.interactionBranch === branch}
 					onChangeFn={(plan) =>

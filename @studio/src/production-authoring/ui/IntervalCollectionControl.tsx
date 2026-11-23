@@ -147,6 +147,7 @@ export const IntervalCollectionControl = ({
 								}
 							/>
 							<OutcomeControl
+								optional
 								value={timer.type === undefined ? undefined : timer}
 								initialOpen={timerSelection.outcomeIndex !== undefined}
 								onChangeFn={(plan) =>

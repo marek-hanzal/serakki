@@ -17,9 +17,13 @@ import type { ProductionDraft } from "~studio/production-authoring/type/Producti
 import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 
-const form = vi.hoisted((): { session: unknown } => ({
-	session: undefined,
-}));
+const form = vi.hoisted(
+	(): {
+		session: unknown;
+	} => ({
+		session: undefined,
+	}),
+);
 vi.mock("~studio/item-authoring/ui/useFormSession", () => ({
 	useFormSession: () => form.session,
 }));
@@ -86,12 +90,10 @@ it("keeps the selected direct Outcome bound through edits and reordering", async
 			},
 		],
 	};
-	const onChangeFn = vi.fn<(next: ProductionDraft.OutcomeTable | undefined) => void>();
+	const onChangeFn = vi.fn<(next: ProductionDraft.OutcomeTable) => void>();
 	const route = createRootRoute({
 		component: () => {
-			const [value, setValueFn] = useState<ProductionDraft.OutcomeTable | undefined>(
-				sequence,
-			);
+			const [value, setValueFn] = useState<ProductionDraft.OutcomeTable>(sequence);
 			form.session = {
 				value: {
 					uid: 101,

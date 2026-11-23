@@ -15,9 +15,13 @@ import { StudioShellNavigationContext } from "~studio/authoring-shell/ui/StudioS
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
-const form = vi.hoisted((): { session: unknown } => ({
-	session: undefined,
-}));
+const form = vi.hoisted(
+	(): {
+		session: unknown;
+	} => ({
+		session: undefined,
+	}),
+);
 vi.mock("~studio/item-authoring/ui/useFormSession", () => ({
 	useFormSession: () => form.session,
 }));
@@ -149,7 +153,7 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 	let invalidateFn: (() => void) | undefined;
 	const route = createRootRoute({
 		component: () => {
-			const [table, setTableFn] = useState<ProductionDraft.OutcomeTable | undefined>(initial);
+			const [table, setTableFn] = useState<ProductionDraft.OutcomeTable>(initial);
 			const [attempt, setAttemptFn] = useState(0);
 			invalidateFn = () => setAttemptFn((current) => current + 1);
 			const issues =

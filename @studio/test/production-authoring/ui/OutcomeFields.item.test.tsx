@@ -6,9 +6,13 @@ import { expect, it, vi } from "vitest";
 
 import { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
-const form = vi.hoisted((): { session: unknown } => ({
-	session: undefined,
-}));
+const form = vi.hoisted(
+	(): {
+		session: unknown;
+	} => ({
+		session: undefined,
+	}),
+);
 vi.mock("~studio/item-authoring/ui/useFormSession", () => ({
 	useFormSession: () => form.session,
 }));

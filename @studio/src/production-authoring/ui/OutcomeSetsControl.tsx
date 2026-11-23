@@ -18,15 +18,6 @@ import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPan
 import { readOutcomeRollsFn } from "~studio/outcome/fn/readOutcomeRollsFn";
 import { match } from "ts-pattern";
 
-/** Removing the last set removes the optional outcome table from its owner. */
-const editOutcomeSetsFn = (
-	value: ProductionDraft.OutcomeSet[] | undefined,
-	edit: editStudioCollectionFn.Edit<ProductionDraft.OutcomeSet>,
-): ProductionDraft.OutcomeSet[] | undefined => {
-	const set = editStudioCollectionFn(value ?? [], edit);
-	return set.length === 0 ? undefined : set;
-};
-
 /** Headings preview direct results or the first roll; search and thumbnails cover every result. */
 const readLeadingOutcomeLabelFn = (
 	set: ProductionDraft.OutcomeSet,
@@ -38,12 +29,12 @@ const readLeadingOutcomeLabelFn = (
 		.join(", ");
 
 interface OutcomeSetsControlProps {
-	readonly onChangeFn: (outcome: ProductionDraft.OutcomeSet[] | undefined) => void;
-	readonly value: ProductionDraft.OutcomeSet[] | undefined;
+	readonly onChangeFn: (outcome: ProductionDraft.OutcomeSet[]) => void;
+	readonly value: ProductionDraft.OutcomeSet[];
 }
 
 /** Each weighted alternative authors either direct Outcomes or chance Rolls. */
-export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProps) => {
+export const OutcomeSetsControl = ({ onChangeFn, value: sets }: OutcomeSetsControlProps) => {
 	const project = useStudioProject();
 	const panelWorkspace = useContext(StudioFormPanelsContext);
 
@@ -52,9 +43,8 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 		selection: { outcomeSetIndex, outcomeRollIndex, outcomeIndex },
 	} = useLineAuthoring();
 	const readItemLabelFn = useStudioItemOptionLabel();
-	const validationIssues = useFormValidationIssues(value);
-	const sets = value ?? [];
-	const invalidSetFocus = useFormValidationFocus(value);
+	const validationIssues = useFormValidationIssues(sets);
+	const invalidSetFocus = useFormValidationFocus(sets);
 	const collections = sets.map((set) =>
 		readOutcomeCollectionSummaryFn({
 			ownerItem,
@@ -64,7 +54,7 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 		}),
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.OutcomeSet>) =>
-		onChangeFn(editOutcomeSetsFn(value, edit));
+		onChangeFn(editStudioCollectionFn(sets, edit));
 	return (
 		<section className="flex h-full min-h-0 flex-col gap-3">
 			<StudioCollectionSelector
