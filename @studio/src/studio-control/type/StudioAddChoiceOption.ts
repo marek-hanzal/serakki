@@ -7,6 +7,5 @@ export interface StudioAddChoiceOption {
 	readonly description: string;
 	readonly icon: ReactNode;
 	readonly disabled?: boolean;
-	readonly selected?: boolean;
 	readonly onSelectFn: () => void | boolean | Promise<boolean>;
 }

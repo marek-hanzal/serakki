@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { LoaderCircle, PackageCheck, TriangleAlert } from "lucide-react";
 import type { useStudioBuildArtifactController } from "~studio/studio-build/ui/useStudioBuildArtifactController";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
@@ -98,7 +98,7 @@ export const StudioBuildStatus = ({
 					>
 						{result ?? (
 							<>
-								<StudioFormCard>
+								<StudioRootCard dataUi="StudioFormCard">
 									<fieldset
 										disabled={pending}
 										className="grid grid-cols-[minmax(0,6rem)_auto_minmax(0,6rem)_auto_minmax(0,12rem)] items-end gap-2 text-left"
@@ -133,7 +133,7 @@ export const StudioBuildStatus = ({
 											{versionError}
 										</p>
 									)}
-								</StudioFormCard>
+								</StudioRootCard>
 								<PrimaryButton
 									data-action="build project"
 									className="gap-2"

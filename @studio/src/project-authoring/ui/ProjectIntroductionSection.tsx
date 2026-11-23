@@ -1,15 +1,20 @@
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
-import { StudioTextarea } from "~studio/studio-control/ui/StudioTextarea";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
+import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { useProjectFormSession } from "~studio/project-authoring/ui/useProjectFormSession";
 
 export const ProjectIntroductionSection = () => {
 	const { value, editFn, pending } = useProjectFormSession();
 	return (
-		<StudioFormCard>
+		<StudioRootCard dataUi="StudioFormCard">
 			<div data-ui="ProjectIntroductionSection">
-				<StudioTextarea
-					minRows={20}
-					maxRows={null}
+				{/* Grows with its Markdown from a twenty-row floor; the page scrolls beyond that. */}
+				<textarea
+					className={`${StudioInputClassName} resize-none overflow-y-auto leading-6`}
+					rows={20}
+					style={{
+						fieldSizing: "content",
+						minHeight: "calc(20lh + 1rem + 2px)",
+					}}
 					disabled={pending}
 					name="introduction"
 					value={value.introduction}
@@ -21,6 +26,6 @@ export const ProjectIntroductionSection = () => {
 					placeholder="Write a welcome in Markdown…"
 				/>
 			</div>
-		</StudioFormCard>
+		</StudioRootCard>
 	);
 };

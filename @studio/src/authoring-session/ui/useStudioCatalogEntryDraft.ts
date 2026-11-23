@@ -1,4 +1,4 @@
-// long-file: 419 lines; one catalog-entry draft: local edits, the failed-Save record with its live validation, the exclusive save/delete commit and leave-guard registration share one draft session.
+// long-file: 420 lines; one catalog-entry draft: local edits, the failed-Save record with its live validation, the exclusive save/delete commit and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useMemo, useState } from "react";
@@ -16,7 +16,6 @@ import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectR
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioFormIssuesFn";
 import { readStudioFormValidationMessageFn } from "~studio/studio-control/fn/readStudioFormValidationMessageFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
@@ -36,14 +35,17 @@ interface SaveAttempt<Draft, Value> {
 	};
 }
 
-const readSaveIssuesFn = (issues: ReadonlyArray<readStudioFormValidationMessageFn.Issue>) =>
-	readStudioFormIssuesFn({
-		errors: {
-			save: issues,
-		},
-		readMessageFn: (issue) =>
+/** Collection-level issues keep their schema-authored message; fields read a correction instruction. */
+const readSaveIssuesFn = (
+	issues: ReadonlyArray<
+		readStudioFormValidationMessageFn.Issue & Pick<StudioFormValidationIssue, "path">
+	>,
+): ReadonlyArray<StudioFormValidationIssue> =>
+	issues.map((issue) => ({
+		message:
 			issue.origin === "array" ? issue.message : readStudioFormValidationMessageFn(issue),
-	});
+		path: issue.path,
+	}));
 
 export namespace useStudioCatalogEntryDraft {
 	/** `Value` is what Save parses the local draft into; a draft may hold incomplete field values. */

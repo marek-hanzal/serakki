@@ -39,8 +39,6 @@ export const IdentitySection = () => {
 				<StudioTextAreaControl
 					label="Keywords"
 					name="keywords"
-					required={false}
-					resizable={false}
 					rows={2}
 					value={value.keywords}
 					error={readStudioFormValidationErrorFn(validationIssues, "keywords")}
@@ -58,8 +56,6 @@ export const IdentitySection = () => {
 				<StudioTextAreaControl
 					label="Description"
 					name="description"
-					required={false}
-					resizable={false}
 					rows={6}
 					value={value.description}
 					error={readStudioFormValidationErrorFn(validationIssues, "description")}

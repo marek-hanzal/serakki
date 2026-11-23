@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import type { StudioValueControlProps } from "~studio/studio-control/type/StudioValueControlProps";
-import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { useStudioTimeWheel } from "~studio/studio-control/ui/useStudioTimeWheel";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
@@ -31,21 +30,15 @@ const formatDurationInputFn = (value: number) => {
 
 /** Only draft text is local; authored values remain whole milliseconds, including invalid NaN drafts. */
 export const StudioDurationControl = ({
-	clearLabel,
 	description,
-	disabled = false,
 	error,
 	label,
 	min,
 	name,
-	onBlurFn,
 	onChangeFn,
-	required = true,
 	step = 1000,
 	value,
-}: StudioValueControlProps.Named & {
-	readonly clearLabel?: string;
-	readonly disabled?: boolean;
+}: Omit<StudioValueControlProps.Named, "required"> & {
 	readonly min?: number;
 	readonly step?: number;
 	readonly value: number;
@@ -86,72 +79,51 @@ export const StudioDurationControl = ({
 			description={description}
 			error={inputError}
 			label={label}
-			required={required}
+			required
 		>
-			<div className="flex min-w-0 items-center gap-2">
-				<input
-					ref={inputRefFn}
-					type="text"
-					name={name}
-					value={text}
-					placeholder="mm:ss"
-					title="Minutes:seconds, or seconds without a colon. Fractions of a second are supported."
-					autoComplete="off"
-					spellCheck={false}
-					disabled={disabled}
-					className={`${StudioInputClassName} min-w-0 flex-1 tabular-nums`}
-					{...readDataUiFn({
-						dataUi: "StudioDurationControlInput",
-						state: {
-							invalid: inputError !== undefined,
-						},
-					})}
-					onChange={(event) => {
-						if (disabled) return;
-						const text = event.currentTarget.value;
-						const next = readDurationInputFn(text);
-						setDraftFn({
-							text,
-							value: next,
-						});
-						onChangeFn(next);
-					}}
-					onKeyDown={(event) => {
-						if (disabled) return;
-						if (event.key === "Enter") {
-							event.preventDefault();
-							event.currentTarget.blur();
-							return;
-						}
-						if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+			<input
+				ref={inputRefFn}
+				type="text"
+				name={name}
+				value={text}
+				placeholder="mm:ss"
+				title="Minutes:seconds, or seconds without a colon. Fractions of a second are supported."
+				autoComplete="off"
+				spellCheck={false}
+				className={`${StudioInputClassName} min-w-0 tabular-nums`}
+				{...readDataUiFn({
+					dataUi: "StudioDurationControlInput",
+					state: {
+						invalid: inputError !== undefined,
+					},
+				})}
+				onChange={(event) => {
+					const text = event.currentTarget.value;
+					const next = readDurationInputFn(text);
+					setDraftFn({
+						text,
+						value: next,
+					});
+					onChangeFn(next);
+				}}
+				onKeyDown={(event) => {
+					if (event.key === "Enter") {
 						event.preventDefault();
-						const increment = step * (event.shiftKey ? 15 : 1);
-						stepFn(
-							event.currentTarget.value,
-							increment * (event.key === "ArrowUp" ? 1 : -1),
-						);
-					}}
-					onBlur={() => {
-						if (Number.isFinite(value)) setDraftFn(undefined);
-						onBlurFn?.();
-					}}
-				/>
-				{clearLabel === undefined ? null : (
-					<StudioClearButton
-						data-action={`clear ${label.toLowerCase()}`}
-						title={clearLabel}
-						disabled={disabled || text === ""}
-						onClick={(event) => {
-							event.preventDefault();
-							setDraftFn({
-								text: "",
-								value: Number.NaN,
-							});
-							onChangeFn(Number.NaN);
-						}}
-					/>
-				)}
-			</div>
+						event.currentTarget.blur();
+						return;
+					}
+					if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+					event.preventDefault();
+					const increment = step * (event.shiftKey ? 15 : 1);
+					stepFn(
+						event.currentTarget.value,
+						increment * (event.key === "ArrowUp" ? 1 : -1),
+					);
+				}}
+				onBlur={() => {
+					if (Number.isFinite(value)) setDraftFn(undefined);
+				}}
+			/>
 		</StudioValueField>
 	);
 };

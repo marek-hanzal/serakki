@@ -21,8 +21,6 @@ export namespace useStudioCollectionSelectorController {
 		readonly addOptions?: readonly StudioAddChoiceOption[];
 		readonly onDuplicateFn?: (activeIndex: number) => void | boolean | Promise<boolean>;
 		readonly onRemoveFn?: (activeIndex: number) => void;
-		/** The caller may also remove an explicitly configured empty collection. */
-		readonly onRemoveEmptyFn?: () => void;
 		readonly onMoveFn?: (from: number, to: number) => void;
 		readonly onSelectedIndexChangeFn?: (index: number) => void;
 		readonly removeDisabledFn?: (index: number) => boolean;
@@ -60,7 +58,6 @@ export const useStudioCollectionSelectorController = ({
 	addOptions,
 	onDuplicateFn,
 	onRemoveFn,
-	onRemoveEmptyFn,
 	onMoveFn,
 	onSelectedIndexChangeFn,
 	removeDisabledFn,
@@ -252,9 +249,9 @@ export const useStudioCollectionSelectorController = ({
 		onSelectedIndexChangeFn?.(next);
 	};
 	const removeAvailable =
-		activeIndex === undefined
-			? onRemoveEmptyFn !== undefined
-			: onRemoveFn !== undefined && removeDisabledFn?.(activeIndex) !== true;
+		activeIndex !== undefined &&
+		onRemoveFn !== undefined &&
+		removeDisabledFn?.(activeIndex) !== true;
 	const removeFn = () => {
 		if (!removeAvailable) return;
 		// The trash can become disabled with the last row; move focus before retiring it.
@@ -269,10 +266,6 @@ export const useStudioCollectionSelectorController = ({
 					)
 				: undefined);
 		target?.focus();
-		if (activeIndex === undefined) {
-			onRemoveEmptyFn?.();
-			return;
-		}
 		removeIndexFn(activeIndex);
 	};
 	return {

@@ -13,7 +13,6 @@ interface ResourceReferenceControlProps extends useResourceReferenceController.P
 	readonly resourceType?: ResourceTypeSchema.Type;
 	readonly showSelectedPreview?: boolean;
 	readonly error?: string;
-	readonly onBlurFn?: () => void;
 	readonly onChangeFn: (resourceUid: number) => void;
 }
 
@@ -27,7 +26,6 @@ export const ResourceReferenceControl = ({
 	value,
 	error,
 	includeResourceFn,
-	onBlurFn,
 	onChangeFn,
 	showSelectedPreview = true,
 	resourceType,
@@ -67,7 +65,6 @@ export const ResourceReferenceControl = ({
 			searchFn={searchFn}
 			required={!optional}
 			value={value}
-			onBlurFn={onBlurFn}
 			onChangeFn={onChangeFn}
 			renderPreviewFn={(option) => (
 				<StudioResourceThumbnail

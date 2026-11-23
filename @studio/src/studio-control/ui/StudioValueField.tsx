@@ -32,7 +32,6 @@ export const StudioValueField = ({
 	dataUi = "StudioValueField",
 	description,
 	error,
-	fill = false,
 	label,
 	labelSuffix,
 	labelVisible = true,
@@ -42,7 +41,6 @@ export const StudioValueField = ({
 	readonly children: ReactNode;
 	readonly dataUi?: string;
 	readonly error?: string;
-	readonly fill?: boolean;
 	readonly labelVisible?: boolean;
 }) => {
 	const heading = (
@@ -55,11 +53,10 @@ export const StudioValueField = ({
 	);
 	return (
 		<Root
-			className="grid min-w-0 content-start gap-0 text-sm data-[ui-fill=true]:h-full data-[ui-fill=true]:grid-rows-[auto_minmax(0,1fr)] data-[ui-fill=true]:content-stretch"
+			className="grid min-w-0 content-start gap-0 text-sm"
 			{...readDataUiFn({
 				dataUi,
 				state: {
-					fill,
 					// Native inputs own invalid targeting; only grouped choices target the wrapper.
 					invalid: Root === "fieldset" ? error !== undefined : undefined,
 				},

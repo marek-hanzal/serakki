@@ -13,7 +13,7 @@ import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGa
 import { PlaylistHelp } from "~studio/music-authoring/ui/PlaylistHelp";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { useStudioPlaylistFormController } from "~studio/music-authoring/ui/useStudioPlaylistFormController";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { LinkButton } from "~/primitive/ui/LinkButton";
@@ -178,7 +178,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 							data-ui="StudioPlaylistGeneral"
 						>
 							<FormSectionDivider title="Playlist details" />
-							<StudioFormCard>
+							<StudioRootCard dataUi="StudioFormCard">
 								<StudioTextControl
 									name="playlist-title"
 									label="Name"
@@ -208,7 +208,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 									]}
 									onChangeFn={(value) => controller.setDefaultFn(value === "yes")}
 								/>
-							</StudioFormCard>
+							</StudioRootCard>
 						</div>
 					) : undefined}
 				</StudioAudioResourceManager>

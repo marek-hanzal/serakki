@@ -2,7 +2,7 @@ import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
 import type { PropsWithChildren } from "react";
 
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 
 export const StudioFormContent = ({
 	children,
@@ -26,10 +26,10 @@ export const StudioFormContent = ({
 		}}
 	>
 		{rootCard ? (
-			<StudioFormCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				<StudioFormError error={error} />
 				{children}
-			</StudioFormCard>
+			</StudioRootCard>
 		) : (
 			<div
 				className="grid gap-3 data-[ui-fill=true]:flex data-[ui-fill=true]:h-full data-[ui-fill=true]:min-h-0 data-[ui-fill=true]:flex-col"

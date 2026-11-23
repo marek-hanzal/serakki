@@ -5,7 +5,7 @@ import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { MaterialSectionOptions } from "~studio/material-authoring/constant/MaterialSectionOptions";
 import { MaterialMapField } from "~studio/material-authoring/ui/MaterialMapField";
 import type { useStudioMaterialFormController } from "~studio/material-authoring/ui/useStudioMaterialFormController";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
@@ -32,7 +32,7 @@ const ScalarMapFields = ({
 	readonly value: NonNullable<MaterialSchema.Type["roughness"]>;
 	readonly onChangeFn: (value: NonNullable<MaterialSchema.Type["roughness"]>) => void;
 }) => (
-	<StudioFormCard>
+	<StudioRootCard dataUi="StudioFormCard">
 		<MaterialMapField
 			label={`${MaterialSectionOptions.find(({ value }) => value === channel)?.label} map`}
 			description={scalarDescription[channel]}
@@ -70,7 +70,7 @@ const ScalarMapFields = ({
 				})
 			}
 		/>
-	</StudioFormCard>
+	</StudioRootCard>
 );
 
 const NormalFields = ({
@@ -80,7 +80,7 @@ const NormalFields = ({
 	readonly value: NonNullable<MaterialSchema.Type["normal"]>;
 	readonly onChangeFn: (value: NonNullable<MaterialSchema.Type["normal"]>) => void;
 }) => (
-	<StudioFormCard>
+	<StudioRootCard dataUi="StudioFormCard">
 		<MaterialMapField
 			label="Normal map"
 			description="+X right, +Y up, +Z toward the camera. Choose a normal map before saving."
@@ -125,7 +125,7 @@ const NormalFields = ({
 				}
 			/>
 		</div>
-	</StudioFormCard>
+	</StudioRootCard>
 );
 
 type EmissionSettings = Pick<
@@ -221,7 +221,7 @@ const TranslucencyFields = ({
 	readonly onChangeFn: (value: Translucency) => void;
 }) => {
 	return (
-		<StudioFormCard>
+		<StudioRootCard dataUi="StudioFormCard">
 			<MaterialMapField
 				label="Transmission mask"
 				description="White passes light. Black keeps the surface opaque."
@@ -293,7 +293,7 @@ const TranslucencyFields = ({
 					})
 				}
 			/>
-		</StudioFormCard>
+		</StudioRootCard>
 	);
 };
 
@@ -304,7 +304,7 @@ const SelfLightFields = ({
 	readonly value: NonNullable<MaterialSchema.Type["selfLight"]>;
 	readonly onChangeFn: (value: NonNullable<MaterialSchema.Type["selfLight"]>) => void;
 }) => (
-	<StudioFormCard>
+	<StudioRootCard dataUi="StudioFormCard">
 		<div className="grid grid-cols-2 gap-4">
 			{(
 				[
@@ -345,7 +345,7 @@ const SelfLightFields = ({
 				})
 			}
 		/>
-	</StudioFormCard>
+	</StudioRootCard>
 );
 
 const EmissiveFields = ({
@@ -355,7 +355,7 @@ const EmissiveFields = ({
 	readonly value: NonNullable<MaterialSchema.Type["emissive"]>;
 	readonly onChangeFn: (emissive: NonNullable<MaterialSchema.Type["emissive"]>) => void;
 }) => (
-	<StudioFormCard>
+	<StudioRootCard dataUi="StudioFormCard">
 		<MaterialMapField
 			label="Emissive map"
 			description="The map supplies emission color; black and transparent areas do not glow. Without a map, Color covers the base Artwork silhouette. Emission and bloom remain visible without ambient light or an Item light source."
@@ -377,7 +377,7 @@ const EmissiveFields = ({
 				})
 			}
 		/>
-	</StudioFormCard>
+	</StudioRootCard>
 );
 
 const GlowFields = ({
@@ -387,7 +387,7 @@ const GlowFields = ({
 	readonly value: NonNullable<MaterialSchema.Type["glow"]>;
 	readonly onChangeFn: (glow: NonNullable<MaterialSchema.Type["glow"]>) => void;
 }) => (
-	<StudioFormCard>
+	<StudioRootCard dataUi="StudioFormCard">
 		<MaterialMapField
 			label="Glow map"
 			optional={false}
@@ -463,7 +463,7 @@ const GlowFields = ({
 				})
 			}
 		/>
-	</StudioFormCard>
+	</StudioRootCard>
 );
 
 /** Settings of one enabled Material channel; enabling, disabling and defaults stay with the page. */

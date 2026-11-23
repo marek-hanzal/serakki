@@ -7,7 +7,7 @@ import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/Atmosphe
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
-import { StudioFormSection } from "~studio/studio-control/ui/StudioFormSection";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
@@ -153,12 +153,16 @@ export const AtmosphereLightingFields = ({
 					{ambientSections.map(({ key, title, description }) => {
 						const ambient = value[key];
 						return (
-							<StudioFormSection
+							<section
 								key={key}
-								title={title}
-								description={description}
-								variant="secondary"
+								className="grid min-w-0 gap-3"
+								data-ui="StudioFormSection"
 							>
+								<FormSectionDivider
+									title={title}
+									description={description}
+									variant="secondary"
+								/>
 								<div className="grid grid-cols-2 gap-4">
 									<StudioValueField
 										label="Color"
@@ -198,7 +202,7 @@ export const AtmosphereLightingFields = ({
 										}
 									/>
 								</div>
-							</StudioFormSection>
+							</section>
 						);
 					})}
 					{phasePreview}

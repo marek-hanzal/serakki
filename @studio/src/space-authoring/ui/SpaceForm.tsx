@@ -11,7 +11,7 @@ import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
 import { SpaceAtmosphereSection } from "~studio/atmosphere-authoring/ui/SpaceAtmosphereSection";
 import { SpaceSectionBar } from "~studio/space-authoring/ui/SpaceSectionBar";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
@@ -58,7 +58,7 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 			<div className="flex min-w-0 min-h-0 flex-col gap-6">
 				{match(section)
 					.with("general", () => (
-						<StudioFormCard>
+						<StudioRootCard dataUi="StudioFormCard">
 							<StudioTextControl
 								name="title"
 								label="Title"
@@ -75,8 +75,6 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 								name="description"
 								label="Description"
 								value={value.description ?? ""}
-								required={false}
-								resizable={false}
 								rows={4}
 								error={fieldErrorFn("description")}
 								onChangeFn={(description) => {
@@ -114,10 +112,10 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 									}}
 								/>
 							</div>
-						</StudioFormCard>
+						</StudioRootCard>
 					))
 					.with("atmosphere", () => (
-						<StudioFormCard>
+						<StudioRootCard dataUi="StudioFormCard">
 							<SpaceAtmosphereSection
 								atmosphereUid={value.atmosphereUid}
 								error={fieldErrorFn("atmosphereUid")}
@@ -128,7 +126,7 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 									});
 								}}
 							/>
-						</StudioFormCard>
+						</StudioRootCard>
 					))
 					.with("board", () => (
 						<>

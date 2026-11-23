@@ -2,7 +2,7 @@ import { MaterialSelector } from "~studio/material-authoring/ui/MaterialSelector
 import { Image, Layers3 } from "lucide-react";
 import { Markdown } from "~/primitive/ui/Markdown";
 
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
@@ -36,7 +36,7 @@ export const ArtworkSection = () => {
 			className="grid min-w-0 gap-3"
 			data-ui="StudioArtworkForm"
 		>
-			<StudioFormCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				<FormSectionDivider
 					icon={Image}
 					title="Artwork"
@@ -130,7 +130,7 @@ export const ArtworkSection = () => {
 					description="The first Variant whose Condition is met supplies the Material. Move variants up or down to change their priority. All use the same Scale."
 				/>
 				<ArtworkAlternatives />
-			</StudioFormCard>
+			</StudioRootCard>
 		</section>
 	);
 };

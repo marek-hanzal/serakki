@@ -1,17 +1,13 @@
 import type { ReactNode } from "react";
 
-import { StudioSectionNavigationSeparator } from "~studio/authoring-shell/ui/StudioSectionNavigationSeparator";
-
-/** Keeps Studio identity, routed tabs, and the primary action in one compact row. */
+/** Keeps Studio identity, the title and the primary action in one compact row. */
 export const StudioSectionNavigation = ({
 	action,
 	leading,
-	tabs,
 	title,
 }: {
 	readonly action?: ReactNode;
 	readonly leading?: ReactNode;
-	readonly tabs?: ReactNode;
 	readonly title?: ReactNode;
 }) => (
 	<header
@@ -19,15 +15,6 @@ export const StudioSectionNavigation = ({
 		data-ui="StudioSectionNavigation"
 	>
 		{leading}
-		{tabs === undefined ? null : (
-			<div
-				className="min-w-0 max-w-full"
-				data-ui="StudioSectionNavigationTabs"
-			>
-				{tabs}
-			</div>
-		)}
-		{tabs === undefined || title === undefined ? null : <StudioSectionNavigationSeparator />}
 		{title === undefined ? null : (
 			<div
 				className="min-w-0 flex-1"

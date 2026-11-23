@@ -128,7 +128,7 @@ it("keeps the edited input when another row crosses or leaves it, and retires a 
 		const [values, setValuesFn] = useState(current);
 		current = values;
 		return (
-			<StudioFormPanels>
+			<StudioFormPanels title="Line">
 				<StudioCollectionSelector
 					label="Inputs"
 					panel={{

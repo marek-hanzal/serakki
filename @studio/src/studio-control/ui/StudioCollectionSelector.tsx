@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { StudioCollectionActions } from "~studio/studio-control/ui/StudioCollectionActions";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioIconButton } from "~studio/studio-control/ui/StudioIconButton";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 import { StudioAddChoice } from "~studio/studio-control/ui/StudioAddChoice";
@@ -19,10 +19,8 @@ interface StudioCollectionSelectorProps extends useStudioCollectionSelectorContr
 	readonly navigationCard?: boolean;
 	readonly onEntrySelectFn?: (index: number) => void;
 	readonly itemKeyFn?: (index: number) => string | number;
-	readonly navigationHeader?: ReactNode;
 	readonly addChoiceTitle?: string;
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
-	readonly renderItemPreviewFn?: (index: number) => ReactNode;
 	readonly renderSelectedItemPreviewFn?: (index: number | undefined) => ReactNode;
 }
 
@@ -40,20 +38,17 @@ export const StudioCollectionSelector = ({
 	label,
 	panel,
 	navigationCard = false,
-	navigationHeader,
 	onAddFn,
 	addOptions,
 	addChoiceTitle,
 	onDuplicateFn,
 	onRemoveFn,
-	onRemoveEmptyFn,
 	onMoveFn,
 	onSelectedIndexChangeFn,
 	onEntrySelectFn,
 	itemKeyFn,
 	removeDisabledFn,
 	renderItemContentFn,
-	renderItemPreviewFn,
 	renderSelectedItemPreviewFn,
 	focusRequest,
 }: StudioCollectionSelectorProps) => {
@@ -84,7 +79,6 @@ export const StudioCollectionSelector = ({
 		addOptions,
 		onDuplicateFn,
 		onRemoveFn,
-		onRemoveEmptyFn,
 		onMoveFn,
 		onSelectedIndexChangeFn,
 		removeDisabledFn,
@@ -135,7 +129,6 @@ export const StudioCollectionSelector = ({
 		);
 	const navigation = (
 		<>
-			{navigationHeader}
 			<nav
 				ref={navigationRef}
 				className="flex min-w-0 items-start gap-2"
@@ -156,9 +149,7 @@ export const StudioCollectionSelector = ({
 								? undefined
 								: (option) => renderItemContentFn(Number(option.id), option.label)
 						}
-						renderPreviewFn={(option) =>
-							renderItemPreviewFn?.(Number(option.id)) ?? null
-						}
+						renderPreviewFn={() => null}
 						renderSelectedPreviewFn={
 							renderSelectedItemPreviewFn === undefined
 								? undefined
@@ -193,11 +184,7 @@ export const StudioCollectionSelector = ({
 						index={activeIndex}
 						count={count}
 						onDuplicateFn={onDuplicateFn === undefined ? undefined : duplicateFn}
-						onRemoveFn={
-							onRemoveFn === undefined && onRemoveEmptyFn === undefined
-								? undefined
-								: removeFn
-						}
+						onRemoveFn={onRemoveFn === undefined ? undefined : removeFn}
 						onMoveFn={onMoveFn === undefined ? undefined : moveFn}
 						removeAvailable={removeAvailable}
 					/>
@@ -210,7 +197,11 @@ export const StudioCollectionSelector = ({
 			className="grid min-w-0 gap-4"
 			data-ui={dataUi}
 		>
-			{navigationCard ? <StudioFormCard>{navigation}</StudioFormCard> : navigation}
+			{navigationCard ? (
+				<StudioRootCard dataUi="StudioFormCard">{navigation}</StudioRootCard>
+			) : (
+				navigation
+			)}
 			{activeIndex === undefined ? null : <div key={entryKey}>{children(activeIndex)}</div>}
 		</section>
 	);

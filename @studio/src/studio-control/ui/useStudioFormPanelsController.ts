@@ -63,13 +63,8 @@ export const useStudioFormPanelsController = ({
 			)
 				return false;
 			if (parent === undefined && listDepth > 1) return false;
-			if (
-				destination === "closed" &&
-				!activeRef.current.some((slot) => slot.panelId === panelId)
-			)
-				return false;
 			const next = activeRef.current.filter((slot) => slot.depth < listDepth);
-			if (listDepth > 0 && destination !== "closed")
+			if (listDepth > 0)
 				next.push({
 					panelId,
 					depth: listDepth,

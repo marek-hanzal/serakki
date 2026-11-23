@@ -21,7 +21,7 @@ import { MaterialMapField } from "~studio/material-authoring/ui/MaterialMapField
 import { MaterialPreview } from "~studio/material-authoring/ui/MaterialPreview";
 import { useStudioMaterialFormController } from "~studio/material-authoring/ui/useStudioMaterialFormController";
 import { StudioCapabilityTransition } from "~studio/studio-control/ui/StudioCapabilityTransition";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { LinkButton } from "~/primitive/ui/LinkButton";
@@ -304,7 +304,7 @@ export const StudioMaterialForm = createClientOnlyFn((props: StudioMaterialFormP
 								section: "artwork",
 							},
 							() => (
-								<StudioFormCard>
+								<StudioRootCard dataUi="StudioFormCard">
 									<StudioTextControl
 										name="material-title"
 										label="Name"
@@ -327,7 +327,7 @@ export const StudioMaterialForm = createClientOnlyFn((props: StudioMaterialFormP
 											})
 										}
 									/>
-								</StudioFormCard>
+								</StudioRootCard>
 							),
 						)
 						.otherwise(({ section: channel, fields }) => (

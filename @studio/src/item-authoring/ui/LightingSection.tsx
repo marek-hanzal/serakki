@@ -1,7 +1,7 @@
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { Check, X } from "lucide-react";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
@@ -24,7 +24,7 @@ export const LightingSection = () => {
 			className="grid gap-6"
 			data-ui="StudioItemLighting"
 		>
-			<StudioFormCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				<FormSectionDivider title="Shadows" />
 				<div className="grid grid-cols-4 gap-4">
 					<div className="col-span-2">
@@ -99,8 +99,8 @@ export const LightingSection = () => {
 						}
 					/>
 				</div>
-			</StudioFormCard>
-			<StudioFormCard>
+			</StudioRootCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				<FormSectionDivider title="Contact shadow" />
 				<StudioValueField
 					label="Color"
@@ -118,7 +118,7 @@ export const LightingSection = () => {
 						}
 					/>
 				</StudioValueField>
-			</StudioFormCard>
+			</StudioRootCard>
 			<LightSourceCard lighting={lighting} />
 		</div>
 	);

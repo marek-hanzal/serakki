@@ -5,7 +5,6 @@ import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDr
 import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
-import { StudioSectionNavigationSeparator } from "~studio/authoring-shell/ui/StudioSectionNavigationSeparator";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioFormActions } from "~studio/studio-control/ui/StudioFormActions";
 import { StudioFormContent } from "~studio/studio-control/ui/StudioFormContent";
@@ -17,14 +16,11 @@ type Props = PropsWithChildren<
 	{
 		readonly alignment?: "left" | "center";
 		readonly contentMode?: "scroll" | "viewport";
-		readonly detail?: ReactNode;
 		readonly layout?: "form" | "workspace";
 		readonly help?: StudioPageHelp.Content;
 		readonly leading?: ReactNode;
-		readonly notice?: ReactNode;
 		readonly rootCard?: boolean;
 		readonly secondaryNavigation?: ReactNode;
-		readonly tabs?: ReactNode;
 		readonly title?: ReactNode;
 	} & useStudioFormSave.Props
 >;
@@ -34,22 +30,18 @@ export const StudioFormSectionPage = (props: Props) => {
 	const {
 		alignment,
 		children,
-		detail,
 		layout = "form",
 		help,
 		leading,
 		rootCard,
 		secondaryNavigation,
-		tabs,
 		title,
 	} = props;
-	const scrollPanes = layout === "form" && detail !== undefined;
-	const contentMode = scrollPanes ? "viewport" : (props.contentMode ?? "scroll");
+	const contentMode = props.contentMode ?? "scroll";
 	const save = useStudioFormSave(props);
-	const notice = save.missing ? <StudioDraftUnavailableNotice /> : props.notice;
 	const content = (
 		<>
-			{notice}
+			{save.missing ? <StudioDraftUnavailableNotice /> : null}
 			<StudioFormContent
 				error={save.error}
 				fill={contentMode === "viewport"}
@@ -69,13 +61,15 @@ export const StudioFormSectionPage = (props: Props) => {
 				<StudioSectionNavigation
 					leading={leading}
 					title={title}
-					tabs={tabs}
 					action={
 						<div className="flex items-center gap-3">
 							{help === undefined ? null : (
 								<>
 									<StudioPageHelp {...help} />
-									<StudioSectionNavigationSeparator />
+									<span
+										className="h-6 w-px shrink-0 bg-line"
+										data-ui="StudioSectionNavigationSeparator"
+									/>
 								</>
 							)}
 							<StudioFormActions {...save} />
@@ -87,11 +81,7 @@ export const StudioFormSectionPage = (props: Props) => {
 			{/* This decision settles the pending Save, so it must stay outside the locked body. */}
 			<StudioDraftConflictDialog confirmation={save.confirmation} />
 			<Scrollable
-				axis={
-					contentMode === "viewport" && layout === "form" && !scrollPanes
-						? "vertical"
-						: "none"
-				}
+				axis={contentMode === "viewport" && layout === "form" ? "vertical" : "none"}
 				className="data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:px-6 data-[ui-layout=workspace]:overflow-hidden data-[ui-layout=workspace]:[scrollbar-gutter:stable]"
 				{...readDataUiFn({
 					dataUi: "StudioFormViewport",
@@ -104,9 +94,7 @@ export const StudioFormSectionPage = (props: Props) => {
 				{layout === "form" ? (
 					<StudioFormLayout
 						alignment={alignment}
-						detail={detail}
 						fill={contentMode === "viewport"}
-						scrollPanes={scrollPanes}
 					>
 						{content}
 					</StudioFormLayout>

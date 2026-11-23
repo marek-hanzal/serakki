@@ -10,7 +10,6 @@ interface ConditionControlBaseProps {
 	readonly label: string;
 	readonly description?: ReactNode;
 	readonly error?: string;
-	readonly onBlurFn?: () => void;
 	readonly initialOpen?: boolean;
 	readonly triggerHidden?: boolean;
 }
@@ -40,7 +39,6 @@ export const ConditionControl = (props: ConditionControlProps) => {
 		description,
 		value,
 		error,
-		onBlurFn,
 		onChangeFn,
 		initialOpen,
 		triggerHidden = false,
@@ -60,7 +58,6 @@ export const ConditionControl = (props: ConditionControlProps) => {
 	return (
 		<div
 			hidden={triggerHidden}
-			onBlur={onBlurFn}
 			data-ui="ConditionControl"
 		>
 			<StudioValueField

@@ -12,7 +12,6 @@ export namespace useStudioFormSave {
 				readonly draft: useStudioCatalogEntryDraft.State;
 				readonly confirmation?: never;
 				readonly discardFn?: never;
-				readonly discardLetterEnabled?: never;
 				readonly error?: never;
 				readonly saveEnabled?: never;
 				readonly saveFn?: never;
@@ -22,7 +21,6 @@ export namespace useStudioFormSave {
 				readonly draft?: never;
 				readonly confirmation?: useStudioDraftSession.Confirmation;
 				readonly discardFn: () => Promise<void>;
-				readonly discardLetterEnabled?: boolean;
 				readonly error: unknown;
 				readonly saveEnabled: boolean;
 				readonly saveFn: () => Promise<boolean>;
@@ -67,7 +65,7 @@ export const useStudioFormSave = (props: useStudioFormSave.Props): useStudioForm
 			saveEnabled: direct.saveEnabled,
 			saveFn: direct.saveFn,
 			discardFn: direct.discardFn,
-			discardLetterEnabled: direct.discardLetterEnabled ?? true,
+			discardLetterEnabled: true,
 			missing: false,
 		}));
 	const locked = save.saving || !navigation.enabled;

@@ -38,7 +38,6 @@ vi.mock("~studio/studio-control/ui/StudioFormSectionPage", () => ({
 		return (
 			<>
 				<StudioDraftConflictDialog confirmation={props.draft?.confirmation} />
-				{props.notice}
 				{props.children}
 			</>
 		);

@@ -35,7 +35,6 @@ export namespace useStudioSearchComboboxController {
 		readonly searchFn?: (query: string) => readonly Value[];
 		readonly value: Value;
 		readonly sortBy?: "label" | false;
-		readonly onBlurFn?: () => void;
 		readonly onChangeFn: (value: Value) => void;
 		readonly onClearFn?: () => void;
 	}
@@ -56,7 +55,7 @@ export namespace useStudioSearchComboboxController {
 		readonly getReferencePropsFn: UseInteractionsReturn["getReferenceProps"];
 		readonly getFloatingPropsFn: UseInteractionsReturn["getFloatingProps"];
 		readonly beginSearchFn: () => void;
-		readonly blurFn: () => void;
+		readonly closeFn: () => void;
 		readonly updateQueryFn: (query: string) => void;
 		readonly keyDownFn: (event: KeyboardEvent<HTMLInputElement>) => void;
 		readonly hoverOptionFn: (index: number) => void;
@@ -74,7 +73,6 @@ export const useStudioSearchComboboxController = <Value extends string | number>
 	searchFn,
 	sortBy = "label",
 	value,
-	onBlurFn,
 	onChangeFn,
 	onClearFn,
 }: useStudioSearchComboboxController.Props<Value>): useStudioSearchComboboxController.Output<Value> => {
@@ -308,10 +306,7 @@ export const useStudioSearchComboboxController = <Value extends string | number>
 		setSearchFn(nextQuery);
 	};
 
-	const blurFn = () => {
-		handleOpenChangeFn(false);
-		onBlurFn?.();
-	};
+	const closeFn = () => handleOpenChangeFn(false);
 	const hoverOptionFn = useCallback(
 		(index: number) => {
 			keyboardScrollPendingRef.current = false;
@@ -373,7 +368,7 @@ export const useStudioSearchComboboxController = <Value extends string | number>
 		getReferencePropsFn,
 		getFloatingPropsFn,
 		beginSearchFn,
-		blurFn,
+		closeFn,
 		updateQueryFn,
 		keyDownFn,
 		hoverOptionFn,

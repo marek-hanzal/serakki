@@ -97,7 +97,6 @@ export const StudioVisualEdit = ({ filter, query, resourceUid, type }: StudioVis
 			saveEnabled={controller.dirty && controller.canSave}
 			saveFn={controller.saveFn}
 			saving={controller.saving}
-			tabs={undefined}
 			title={
 				<StudioVisualTitle
 					resourceUid={resourceUid}

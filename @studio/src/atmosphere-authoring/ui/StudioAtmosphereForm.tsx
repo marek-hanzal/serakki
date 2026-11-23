@@ -19,7 +19,7 @@ import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/Stud
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
@@ -177,7 +177,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 				))
 				.with("general", () => (
 					<>
-						<StudioFormCard>
+						<StudioRootCard dataUi="StudioFormCard">
 							<div className="grid gap-4">
 								<StudioTextControl
 									label="Name"
@@ -190,7 +190,8 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 									label="Background period (seconds)"
 									description="Seconds per horizontal Material repeat at normal playback speed. Smaller values move faster and 0 stops automatic drift. Pause stops drift and Speed up accelerates it. Camera parallax remains active."
 									value={
-										(lighting.backgroundPeriodMs ?? 0) / AtmosphereBackgroundMsPerSecond
+										(lighting.backgroundPeriodMs ?? 0) /
+										AtmosphereBackgroundMsPerSecond
 									}
 									min={0}
 									max={MaxBackgroundPeriodMs / AtmosphereBackgroundMsPerSecond}
@@ -198,7 +199,9 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 									onChangeFn={(seconds) =>
 										controller.setLightingFn({
 											...lighting,
-											backgroundPeriodMs: Math.round(seconds * AtmosphereBackgroundMsPerSecond),
+											backgroundPeriodMs: Math.round(
+												seconds * AtmosphereBackgroundMsPerSecond,
+											),
 										})
 									}
 								/>
@@ -217,7 +220,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 									}
 								/>
 							</div>
-						</StudioFormCard>
+						</StudioRootCard>
 						<AtmospherePreview
 							lighting={lighting}
 							time={previewTime}

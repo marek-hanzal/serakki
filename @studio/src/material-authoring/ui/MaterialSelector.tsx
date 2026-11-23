@@ -10,7 +10,6 @@ export const MaterialSelector = ({
 	value,
 	error,
 	optional = false,
-	onBlurFn,
 	onChangeFn,
 }: {
 	readonly label: string;
@@ -18,7 +17,6 @@ export const MaterialSelector = ({
 	readonly value: number;
 	readonly error?: string;
 	readonly optional?: boolean;
-	readonly onBlurFn?: () => void;
 	readonly onChangeFn: (materialUid: number) => void;
 }) => {
 	const { config } = useStudioProject();
@@ -61,7 +59,6 @@ export const MaterialSelector = ({
 			error={error}
 			required={!optional}
 			value={value}
-			onBlurFn={onBlurFn}
 			onChangeFn={onChangeFn}
 			options={options}
 			renderPreviewFn={(option) => (

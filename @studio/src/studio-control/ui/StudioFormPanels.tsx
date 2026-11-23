@@ -59,10 +59,10 @@ const PanelSlot = ({
  */
 export const StudioFormPanels = ({
 	children,
-	title = "Line",
+	title,
 	rootList = true,
 }: PropsWithChildren<{
-	readonly title?: string;
+	readonly title: string;
 	readonly rootList?: boolean;
 }>) => {
 	const { context, railRef, deepestDepth, retainedDepth, setTargetFn } =

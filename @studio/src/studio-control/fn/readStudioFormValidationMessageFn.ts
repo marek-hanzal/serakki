@@ -4,12 +4,6 @@ export namespace readStudioFormValidationMessageFn {
 	/** A schema diagnostic with Zod's optional message details. */
 	export interface Issue {
 		readonly message: string;
-		readonly path?: ReadonlyArray<
-			| PropertyKey
-			| {
-					readonly key: PropertyKey;
-			  }
-		>;
 		readonly code?: string;
 		readonly expected?: string;
 		readonly inclusive?: boolean;
@@ -65,22 +59,6 @@ export const readStudioFormValidationMessageFn = (
 		)
 		.with(
 			{
-				code: "too_small",
-				origin: "array",
-				minimum: 1,
-			},
-			() => "Add at least one item.",
-		)
-		.with(
-			{
-				code: "too_small",
-				origin: "array",
-				minimum: P.nonNullable,
-			},
-			({ minimum }) => `Add at least ${minimum} items.`,
-		)
-		.with(
-			{
 				code: "too_big",
 				origin: "number",
 				maximum: P.nonNullable,
@@ -89,22 +67,6 @@ export const readStudioFormValidationMessageFn = (
 				inclusive === false
 					? `Must be less than ${maximum}.`
 					: `Must be at most ${maximum}.`,
-		)
-		.with(
-			{
-				code: "too_big",
-				origin: "array",
-				maximum: 1,
-			},
-			() => "Keep at most one item.",
-		)
-		.with(
-			{
-				code: "too_big",
-				origin: "array",
-				maximum: P.nonNullable,
-			},
-			({ maximum }) => `Keep at most ${maximum} items.`,
 		)
 		.with(
 			{

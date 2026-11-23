@@ -11,7 +11,6 @@ export const StudioTextControl = ({
 	error,
 	label,
 	name,
-	onBlurFn,
 	onChangeFn,
 	placeholder,
 	readOnly,
@@ -40,7 +39,6 @@ export const StudioTextControl = ({
 				className={`${StudioInputClassName} min-w-0 flex-1`}
 				placeholder={placeholder}
 				readOnly={readOnly}
-				onBlur={onBlurFn}
 				onChange={(event) => onChangeFn(event.currentTarget.value)}
 				{...readDataUiFn({
 					dataUi: "StudioTextControlInput",

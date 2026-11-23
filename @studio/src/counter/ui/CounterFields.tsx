@@ -1,7 +1,7 @@
 import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { CounterPicker } from "~studio/counter/ui/CounterPicker";
 
@@ -19,7 +19,7 @@ export const CounterFields = ({
 		className="grid min-w-0 gap-4"
 		data-ui="CounterFields"
 	>
-		<StudioFormCard>
+		<StudioRootCard dataUi="StudioFormCard">
 			<CounterPicker
 				value={value.uid}
 				description="Choose a catalogue Counter for this Item's initial equipment."
@@ -95,6 +95,6 @@ export const CounterFields = ({
 					);
 				})}
 			</div>
-		</StudioFormCard>
+		</StudioRootCard>
 	</div>
 );

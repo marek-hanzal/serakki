@@ -6,7 +6,7 @@ import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceRefe
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import type { ProjectFormSchema } from "~studio/project-authoring/schema/ProjectFormSchema";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { useProjectFormSession } from "~studio/project-authoring/ui/useProjectFormSession";
 
 /** A typed size above its schema maximum stops at that maximum; a blank stays invalid. */
@@ -25,7 +25,7 @@ export const ProjectGeneralSection = () => {
 			},
 		});
 	return (
-		<StudioFormCard>
+		<StudioRootCard dataUi="StudioFormCard">
 			<div className="grid grid-cols-2 gap-4">
 				<StudioTextControl
 					autoComplete="off"
@@ -115,6 +115,6 @@ export const ProjectGeneralSection = () => {
 					}
 				/>
 			</div>
-		</StudioFormCard>
+		</StudioRootCard>
 	);
 };

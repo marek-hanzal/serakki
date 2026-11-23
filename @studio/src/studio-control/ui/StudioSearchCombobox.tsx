@@ -24,7 +24,6 @@ interface StudioSearchComboboxProps<Value extends string | number>
 	readonly emptyLabel: string;
 	readonly emptyDescription?: ReactNode;
 	readonly emptyIcon?: LucideIcon;
-	readonly emptyAction?: ReactNode;
 	readonly error?: string;
 	readonly placeholder?: string;
 	readonly required?: boolean;
@@ -44,12 +43,10 @@ export const StudioSearchCombobox = <Value extends string | number>({
 	emptyLabel,
 	emptyDescription,
 	emptyIcon = SearchX,
-	emptyAction,
 	error,
 	label,
 	labelVisible = true,
 	missingLabel,
-	onBlurFn,
 	onChangeFn,
 	onClearFn,
 	optionContentLayout = "stacked",
@@ -80,7 +77,7 @@ export const StudioSearchCombobox = <Value extends string | number>({
 		getReferencePropsFn,
 		getFloatingPropsFn,
 		beginSearchFn,
-		blurFn,
+		closeFn,
 		updateQueryFn,
 		keyDownFn,
 		hoverOptionFn,
@@ -94,7 +91,6 @@ export const StudioSearchCombobox = <Value extends string | number>({
 		searchFn,
 		sortBy,
 		value,
-		onBlurFn,
 		onChangeFn,
 		onClearFn,
 	});
@@ -238,7 +234,7 @@ export const StudioSearchCombobox = <Value extends string | number>({
 						disabled={disabled}
 						className={`min-h-[var(--ak-control-min-height)] w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] py-2 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-subtle data-[ui-invalid=true]:border-control-invalid data-[ui-density=compact]:h-9 data-[ui-density=compact]:min-h-9 data-[ui-density=compact]:py-1 ${StudioDisabledInputClassName}`}
 						placeholder={placeholder ?? `Search ${label.toLocaleLowerCase()}…`}
-						onBlur={blurFn}
+						onBlur={closeFn}
 						onValueChangeFn={updateQueryFn}
 						onClick={beginSearchFn}
 						onFocus={beginSearchFn}
@@ -290,14 +286,6 @@ export const StudioSearchCombobox = <Value extends string | number>({
 									options.length === 0
 										? emptyDescription
 										: "Try a different name or clear the search."
-								}
-								action={
-									options.length === 0 && emptyAction !== undefined ? (
-										// Keep the input focused until the action receives its click.
-										<div onMouseDown={(event) => event.preventDefault()}>
-											{emptyAction}
-										</div>
-									) : undefined
 								}
 							/>
 						) : null}

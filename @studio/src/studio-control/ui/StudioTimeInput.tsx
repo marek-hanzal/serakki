@@ -10,7 +10,6 @@ import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 type StudioTimeInputProps = {
 	/** Whole game milliseconds. Clock mode wraps at midnight and duration mode permits one full day. */
 	readonly time: number;
-	readonly onBlurFn?: () => void;
 	readonly disabled?: boolean;
 	readonly invalid?: boolean;
 	readonly className?: string;
@@ -37,7 +36,6 @@ export const StudioTimeInput = ({
 	clearLabel,
 	onChangeFn,
 	onCommitFn,
-	onBlurFn,
 	disabled = false,
 	invalid = false,
 	className = StudioInputClassName,
@@ -128,7 +126,6 @@ export const StudioTimeInput = ({
 				if (onChangeFn === undefined || retained === undefined || next !== undefined)
 					setDraftFn(undefined);
 				if (!disabled && next !== undefined) onCommitFn?.(next, event);
-				onBlurFn?.();
 			}}
 		/>
 	);

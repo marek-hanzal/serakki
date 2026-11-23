@@ -8,7 +8,7 @@ import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationC
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { LineFields } from "~studio/production-authoring/ui/LineFields";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 
 export namespace ProductionFields {
@@ -33,7 +33,7 @@ export const ProductionFields = ({
 				value={line}
 				onChangeFn={onChangeFn}
 			/>
-			<StudioFormCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				<FormSectionDivider title="Production Line" />
 				<div className="grid gap-4">
 					<ResourceReferenceControl
@@ -101,8 +101,8 @@ export const ProductionFields = ({
 						}
 					/>
 				</div>
-			</StudioFormCard>
-			<StudioFormCard>
+			</StudioRootCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				<ConditionControl
 					label="Available"
 					optional
@@ -139,7 +139,7 @@ export const ProductionFields = ({
 					}
 					description="Show this Line when the selected Condition passes. Without a Condition it is always visible. Visibility never pauses work."
 				/>
-			</StudioFormCard>
+			</StudioRootCard>
 		</div>
 	);
 };

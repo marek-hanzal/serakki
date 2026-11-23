@@ -9,7 +9,6 @@ interface StudioNumberControlProps extends StudioValueControlProps.Named {
 	readonly clearLabel?: string;
 	readonly trailing?: ReactNode;
 	readonly disabled?: boolean;
-	readonly labelVisible?: boolean;
 	readonly max?: number;
 	readonly min?: number;
 	readonly onClearFn?: () => void;
@@ -25,11 +24,9 @@ export const StudioNumberControl = ({
 	disabled = false,
 	error,
 	label,
-	labelVisible = true,
 	max,
 	min,
 	name,
-	onBlurFn,
 	onClearFn,
 	onChangeFn,
 	required = true,
@@ -40,7 +37,6 @@ export const StudioNumberControl = ({
 		description={description}
 		error={error}
 		label={label}
-		labelVisible={labelVisible}
 		required={required}
 	>
 		<div className="grid min-w-0 gap-1.5">
@@ -57,7 +53,6 @@ export const StudioNumberControl = ({
 					onBlur={(event) => {
 						const input = event.currentTarget;
 						if (input.value === "" && !input.validity.badInput) onClearFn?.();
-						onBlurFn?.();
 					}}
 					onChange={(event) => onChangeFn(event.currentTarget.valueAsNumber)}
 					{...readDataUiFn({

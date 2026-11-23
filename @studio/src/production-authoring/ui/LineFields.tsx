@@ -3,7 +3,6 @@ import type { ProductionDraft } from "~studio/production-authoring/type/Producti
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { StudioTextAreaControl } from "~studio/studio-control/ui/StudioTextAreaControl";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { InputsControl } from "~studio/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
@@ -30,7 +29,7 @@ export const LineFields = ({
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="LineFields"
 		>
-			<StudioFormCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				<div className="grid min-w-0 gap-4">
 					<StudioTextControl
 						label="Name"
@@ -45,7 +44,7 @@ export const LineFields = ({
 						}
 					/>
 				</div>
-			</StudioFormCard>
+			</StudioRootCard>
 			<StudioRootCard
 				className="min-w-0 gap-[var(--ak-viewport-gap)]"
 				dataUi="StudioFormCard"
@@ -124,7 +123,7 @@ export const LineFields = ({
 					/>
 				</section>
 			</StudioRootCard>
-			<StudioFormCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				<StudioTextAreaControl
 					label="Description"
 					name="production.description"
@@ -136,7 +135,7 @@ export const LineFields = ({
 						})
 					}
 				/>
-			</StudioFormCard>
+			</StudioRootCard>
 		</div>
 	);
 };

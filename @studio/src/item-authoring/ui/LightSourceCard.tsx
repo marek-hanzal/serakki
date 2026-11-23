@@ -4,7 +4,7 @@ import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { StudioCapabilityTransition } from "~studio/studio-control/ui/StudioCapabilityTransition";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { Lightbulb, LightbulbOff } from "lucide-react";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
@@ -74,7 +74,7 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 	const source = lighting.source;
 	const sourceEnabled = source !== undefined;
 	return (
-		<StudioFormCard>
+		<StudioRootCard dataUi="StudioFormCard">
 			<FormSectionDivider title="Light source" />
 			<StudioChoiceControl
 				label="Emit light"
@@ -219,6 +219,6 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 					</div>
 				) : null}
 			</StudioCapabilityTransition>
-		</StudioFormCard>
+		</StudioRootCard>
 	);
 };

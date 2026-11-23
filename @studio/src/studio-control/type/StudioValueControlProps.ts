@@ -10,6 +10,5 @@ export interface StudioValueControlProps {
 export namespace StudioValueControlProps {
 	export interface Named extends StudioValueControlProps {
 		readonly name?: string;
-		readonly onBlurFn?: () => void;
 	}
 }

@@ -5,7 +5,6 @@ import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValida
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
@@ -127,7 +126,7 @@ export const InteractionField = ({
 			className="grid gap-4"
 			data-ui="InteractionField"
 		>
-			<StudioFormCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				<SelectorControl
 					label={interaction.on === "apply" ? "Apply to" : "Receive from"}
 					value={interaction.selector}
@@ -139,7 +138,7 @@ export const InteractionField = ({
 						})
 					}
 				/>
-			</StudioFormCard>
+			</StudioRootCard>
 			{(
 				[
 					"dragged",

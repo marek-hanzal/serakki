@@ -20,7 +20,7 @@ import type { StudioFormValidationIssue } from "~studio/studio-control/type/Stud
 import { StudioAddChoice } from "~studio/studio-control/ui/StudioAddChoice";
 import { StudioAddChoiceOptions } from "~studio/studio-control/ui/StudioAddChoiceOptions";
 import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
-import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 
@@ -298,7 +298,7 @@ export const ConditionFields = ({
 		const { node, path } = entry;
 		const issues = readStudioFormValidationIssuesFn(validationIssues, path);
 		return (
-			<StudioFormCard>
+			<StudioRootCard dataUi="StudioFormCard">
 				{node.type === "group" ? (
 					<StudioTextControl
 						name={`condition-group-${node.uid}-title`}
@@ -323,7 +323,7 @@ export const ConditionFields = ({
 						onChangeFn={(rule) => replaceFn(entry, rule)}
 					/>
 				)}
-			</StudioFormCard>
+			</StudioRootCard>
 		);
 	};
 
