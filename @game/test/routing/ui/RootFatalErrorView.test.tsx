@@ -64,7 +64,7 @@ const clickFn = (action: string) => {
 	button.click();
 };
 
-it("keeps Close usable when host acquisition or fatal log delivery fails", async () => {
+it("keeps Close usable and hides diagnostics actions when host acquisition fails", async () => {
 	const closeFn = vi.fn();
 	const logCause = Cause.die(new Error("log defect"));
 	logFx.mockReturnValue(Effect.failCause(logCause));
@@ -76,6 +76,7 @@ it("keeps Close usable when host acquisition or fatal log delivery fails", async
 			/>,
 		),
 	);
+	expect(host.querySelector('[data-action="open diagnostics folder"]')).not.toBeNull();
 	await act(async () => clickFn("close serakki"));
 	expect(closeFn).toHaveBeenCalledOnce();
 
@@ -91,6 +92,8 @@ it("keeps Close usable when host acquisition or fatal log delivery fails", async
 			/>,
 		),
 	);
+	expect(host.querySelector('[data-action="export diagnostics"]')).toBeNull();
+	expect(host.querySelector('[data-action="open diagnostics folder"]')).toBeNull();
 	await act(async () => clickFn("close serakki"));
 	expect(closeFn).toHaveBeenCalledTimes(2);
 	expect(diagnostic.mock.calls.every((args) => args.length === 1)).toBe(true);

@@ -15,6 +15,8 @@ export namespace useRootFatalErrorController {
 	}
 
 	export interface Output {
+		/** False when the renderer host failed, so no diagnostics action could run. */
+		readonly diagnosticsAvailable: boolean;
 		readonly openDiagnosticsFn: () => void;
 		readonly exportDiagnosticsFn: () => void;
 		readonly exportResult: AsyncResult.AsyncResult<boolean, unknown>;
@@ -22,7 +24,7 @@ export namespace useRootFatalErrorController {
 	}
 }
 
-/** Keeps the final recovery controls usable even when renderer host acquisition failed. */
+/** Keeps Close usable even when renderer host acquisition failed; diagnostics actions need the host. */
 export const useRootFatalErrorController = ({
 	error,
 	onCloseFn,
@@ -67,6 +69,7 @@ export const useRootFatalErrorController = ({
 		);
 		if (Exit.isFailure(exit)) console.error(unrecordedMessage);
 	};
+	const diagnosticsAvailable = Exit.isSuccess(RendererRuntime.runSyncExit(DiagnosticsFiles));
 
 	useLayoutEffect(() => {
 		admission.current.mounted = true;
@@ -139,6 +142,7 @@ export const useRootFatalErrorController = ({
 					onCloseFn();
 				};
 	return {
+		diagnosticsAvailable,
 		openDiagnosticsFn,
 		exportDiagnosticsFn,
 		exportResult,

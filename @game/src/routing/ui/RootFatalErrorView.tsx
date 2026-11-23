@@ -22,15 +22,17 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 			action={
 				<div className="grid justify-items-center gap-4 pt-3">
 					<div className="flex flex-wrap justify-center gap-3">
-						<PrimaryButton
-							data-action="export diagnostics"
-							className="gap-2"
-							disabled={controller.exportResult.waiting}
-							onClick={controller.exportDiagnosticsFn}
-						>
-							<FileArchive className="size-4" />
-							Export diagnostics
-						</PrimaryButton>
+						{controller.diagnosticsAvailable ? (
+							<PrimaryButton
+								data-action="export diagnostics"
+								className="gap-2"
+								disabled={controller.exportResult.waiting}
+								onClick={controller.exportDiagnosticsFn}
+							>
+								<FileArchive className="size-4" />
+								Export diagnostics
+							</PrimaryButton>
+						) : null}
 						{controller.closeFn === undefined ? null : (
 							<PrimaryButton
 								data-action="close serakki"
@@ -40,14 +42,16 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 							</PrimaryButton>
 						)}
 					</div>
-					<LinkButton
-						data-action="open diagnostics folder"
-						className="inline-flex items-center gap-2"
-						onClick={controller.openDiagnosticsFn}
-					>
-						<FolderOpen className="size-4" />
-						Open diagnostics
-					</LinkButton>
+					{controller.diagnosticsAvailable ? (
+						<LinkButton
+							data-action="open diagnostics folder"
+							className="inline-flex items-center gap-2"
+							onClick={controller.openDiagnosticsFn}
+						>
+							<FolderOpen className="size-4" />
+							Open diagnostics
+						</LinkButton>
+					) : null}
 					{AsyncResult.isFailure(controller.exportResult) ? (
 						<p className="text-sm text-muted">
 							Could not export diagnostics. Try again.
