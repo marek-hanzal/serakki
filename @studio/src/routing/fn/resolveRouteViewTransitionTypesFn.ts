@@ -1,5 +1,3 @@
-import { match } from "ts-pattern";
-
 type TransitionMatch = {
 	readonly routeId: string;
 	readonly params: Record<string, unknown>;
@@ -8,14 +6,23 @@ type TransitionMatch = {
 /** Only ids whose pairs the route stylesheets read stay distinct; other launcher surfaces share `launcher`. */
 type VisualRouteId = "launcher" | "main-menu" | "settings" | "startup" | "studio";
 
-const resolveVisualRouteIdFn = (routeId: TransitionMatch["routeId"]): VisualRouteId | undefined =>
-	match(routeId)
-		.with("/_app/", () => "startup" as const)
-		.with("/_app/_launcher/main-menu", () => "main-menu" as const)
-		.with("/_app/_launcher/settings", () => "settings" as const)
-		.with("/_app/_launcher/about", "/_app/_launcher/projects", () => "launcher" as const)
-		.with("/_app/studio/$projectId", () => "studio" as const)
-		.otherwise(() => undefined);
+const resolveVisualRouteIdFn = (routeId: TransitionMatch["routeId"]): VisualRouteId | undefined => {
+	switch (routeId) {
+		case "/_app/":
+			return "startup";
+		case "/_app/_launcher/main-menu":
+			return "main-menu";
+		case "/_app/_launcher/settings":
+			return "settings";
+		case "/_app/_launcher/about":
+		case "/_app/_launcher/projects":
+			return "launcher";
+		case "/_app/studio/$projectId":
+			return "studio";
+		default:
+			return undefined;
+	}
+};
 
 const readVisualRouteIdFn = (matches: ReadonlyArray<TransitionMatch>) => {
 	for (const route of matches.slice().reverse()) {

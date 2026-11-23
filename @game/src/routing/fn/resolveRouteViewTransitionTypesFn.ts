@@ -1,5 +1,3 @@
-import { match } from "ts-pattern";
-
 type TransitionMatch = {
 	readonly routeId: string;
 	readonly params: Record<string, unknown>;
@@ -8,25 +6,31 @@ type TransitionMatch = {
 /** Only ids whose pairs the route stylesheet reads stay distinct; other launcher surfaces share `launcher`. */
 type VisualRouteId = "board" | "entry" | "launcher" | "main-menu" | "settings" | "startup";
 
-const resolveVisualRouteIdFn = (routeId: TransitionMatch["routeId"]): VisualRouteId | undefined =>
-	match(routeId)
-		.with("/_app/", () => "startup" as const)
-		.with("/_app/_launcher/main-menu", () => "main-menu" as const)
-		.with("/_app/_launcher/settings", () => "settings" as const)
-		.with("/_app/game/$packageId/_scene/board", () => "board" as const)
-		.with("/_app/enter-game/$packageId", () => "entry" as const)
-		.with(
-			"/_app/_launcher/about",
-			"/_app/_launcher/games",
-			"/_app/action/discard-failed-game",
-			"/_app/action/load-game/$packageId",
-			"/_app/action/exit",
-			"/_app/game/$packageId/action/leave",
-			"/_app/game/$packageId/action/load",
-			"/_app/game/$packageId/action/reset",
-			() => "launcher" as const,
-		)
-		.otherwise(() => undefined);
+const resolveVisualRouteIdFn = (routeId: TransitionMatch["routeId"]): VisualRouteId | undefined => {
+	switch (routeId) {
+		case "/_app/":
+			return "startup";
+		case "/_app/_launcher/main-menu":
+			return "main-menu";
+		case "/_app/_launcher/settings":
+			return "settings";
+		case "/_app/game/$packageId/_scene/board":
+			return "board";
+		case "/_app/enter-game/$packageId":
+			return "entry";
+		case "/_app/_launcher/about":
+		case "/_app/_launcher/games":
+		case "/_app/action/discard-failed-game":
+		case "/_app/action/load-game/$packageId":
+		case "/_app/action/exit":
+		case "/_app/game/$packageId/action/leave":
+		case "/_app/game/$packageId/action/load":
+		case "/_app/game/$packageId/action/reset":
+			return "launcher";
+		default:
+			return undefined;
+	}
+};
 
 const readVisualRouteIdFn = (matches: ReadonlyArray<TransitionMatch>) => {
 	for (const route of matches.slice().reverse()) {
