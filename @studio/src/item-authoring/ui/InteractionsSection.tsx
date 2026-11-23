@@ -1,6 +1,5 @@
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
-import { useStore } from "@tanstack/react-form";
-import { useContext } from "react";
+import { useContext, useRef } from "react";
 import { ItemSections } from "~studio/item-authoring/constant/ItemSections";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
@@ -18,11 +17,10 @@ export const InteractionsSection = ({
 	readonly direction: InteractionSchema.Type["on"];
 	readonly onSelectedIndexChangeFn: (index: number | undefined) => void;
 }) => {
-	const { form, selection } = useFormSession();
+	const { value: ownerItem, editFn, selection } = useFormSession();
 	const creation = useStudioUidCreation();
 	const panels = useContext(StudioFormPanelsContext);
 	const label = direction === "apply" ? "Apply" : "Receive";
-	const ownerItem = useStore(form.store, ({ values }) => values);
 	const interactions = ownerItem.interactions ?? [];
 	const entries = interactions.flatMap((interaction, index) =>
 		interaction.on === direction
@@ -34,6 +32,18 @@ export const InteractionsSection = ({
 				]
 			: [],
 	);
+	// Collection edits and their selection change arrive in one event, before the draft re-renders.
+	const latestRef = useRef(interactions);
+	latestRef.current = interactions;
+	const editInteractionsFn = (
+		edit: (current: NonNullable<typeof ownerItem.interactions>) => typeof interactions,
+	) => {
+		const next = edit(latestRef.current);
+		latestRef.current = next;
+		editFn({
+			interactions: next.length === 0 ? undefined : next,
+		});
+	};
 	const invalidFocus = useFormValidationFocus(ownerItem.interactions);
 	const invalidIndex = entries.findIndex(({ index }) => index === invalidFocus?.index);
 	return (
@@ -42,96 +52,90 @@ export const InteractionsSection = ({
 			data-ui="StudioItemInteractionsForm"
 		>
 			{creation.error === undefined ? null : <p>{creation.error}</p>}
-			<form.AppField
-				name="interactions"
-				mode="array"
-			>
-				{(field) => (
-					<InteractionCollectionSelector
-						key={direction}
-						direction={direction}
-						entries={entries}
-						panel={
-							panels === undefined
-								? undefined
-								: {
-										root: true,
-										initialOpen: entries.some(
-											({ index }) => index === selection.interactionIndex,
-										),
-										title: label,
-										entryTitle: `${label} rule`,
-										createLabel: `Create ${label} rule`,
-										icon: ItemSections.find(({ value }) => value === direction)
-											?.icon,
-									}
-						}
-						selectedIndex={Math.max(
-							0,
-							entries.findIndex(({ index }) => index === selection.interactionIndex),
-						)}
-						onAddFn={() =>
-							creation.createFn((uid) => {
-								if (form.state.values !== ownerItem) return false;
-								form.setFieldValue("interactions", [
-									...interactions,
-									{
-										...structuredClone(InteractionDraftDefault),
-										on: direction,
-										uid,
-									},
-								]);
-							})
-						}
-						onMoveFn={(from, to) => {
-							// Swap adjacent visible slots; the opposite direction keeps every canonical position.
-							field.swapValues(entries[from].index, entries[to].index);
-						}}
-						onRemoveFn={(index) => {
-							const next = interactions.filter(
-								(_interaction, candidate) => candidate !== entries[index].index,
-							);
-							form.setFieldValue(
-								"interactions",
-								next.length === 0 ? undefined : next,
-							);
-						}}
-						onSelectedIndexChangeFn={(index) => {
-							const current = form.state.values.interactions ?? [];
-							const selected = current.filter(
-								(interaction) => interaction.on === direction,
-							)[index];
-							onSelectedIndexChangeFn(
-								selected === undefined ? undefined : current.indexOf(selected),
-							);
-						}}
-						focusRequest={
-							invalidFocus === undefined || invalidIndex < 0
-								? undefined
-								: {
-										index: invalidIndex,
-										attempt: invalidFocus.attempt,
-									}
-						}
-					>
-						{(index) => (
-							<InteractionField
-								interaction={entries[index].interaction}
-								onChangeFn={(interaction) =>
-									form.setFieldValue(
-										"interactions",
-										interactions.map((current, candidate) =>
-											candidate === entries[index].index
-												? interaction
-												: current,
-										),
-									)
-								}
-							/>
-						)}
-					</InteractionCollectionSelector>
+			<InteractionCollectionSelector
+				key={direction}
+				direction={direction}
+				entries={entries}
+				panel={
+					panels === undefined
+						? undefined
+						: {
+								root: true,
+								initialOpen: entries.some(
+									({ index }) => index === selection.interactionIndex,
+								),
+								title: label,
+								entryTitle: `${label} rule`,
+								createLabel: `Create ${label} rule`,
+								icon: ItemSections.find(({ value }) => value === direction)?.icon,
+							}
+				}
+				selectedIndex={Math.max(
+					0,
+					entries.findIndex(({ index }) => index === selection.interactionIndex),
 				)}
-			</form.AppField>
+				onAddFn={() =>
+					creation.createFn((uid) =>
+						editInteractionsFn((current) => [
+							...current,
+							{
+								...structuredClone(InteractionDraftDefault),
+								on: direction,
+								uid,
+							},
+						]),
+					)
+				}
+				onMoveFn={(from, to) => {
+					// Swap adjacent visible slots; the opposite direction keeps every canonical position.
+					const left = entries[from].index;
+					const right = entries[to].index;
+					editInteractionsFn((current) =>
+						current.map((interaction, index) => {
+							if (index === left) return current[right] ?? interaction;
+							if (index === right) return current[left] ?? interaction;
+							return interaction;
+						}),
+					);
+				}}
+				onRemoveFn={(index) => {
+					const removed = entries[index].index;
+					editInteractionsFn((current) =>
+						current.filter((_interaction, candidate) => candidate !== removed),
+					);
+				}}
+				onSelectedIndexChangeFn={(index) => {
+					const current = latestRef.current;
+					const selected = current.filter((interaction) => interaction.on === direction)[
+						index
+					];
+					onSelectedIndexChangeFn(
+						selected === undefined ? undefined : current.indexOf(selected),
+					);
+				}}
+				focusRequest={
+					invalidFocus === undefined || invalidIndex < 0
+						? undefined
+						: {
+								index: invalidIndex,
+								attempt: invalidFocus.attempt,
+							}
+				}
+			>
+				{(index) => (
+					<InteractionField
+						interaction={entries[index].interaction}
+						onChangeFn={(interaction) => {
+							const changed = entries[index].index;
+							editInteractionsFn((current) =>
+								current.map((entry, candidate) =>
+									candidate === changed ? interaction : entry,
+								),
+							);
+						}}
+					/>
+				)}
+			</InteractionCollectionSelector>
 		</div>
 	);
 };

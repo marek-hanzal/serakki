@@ -1,63 +1,107 @@
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { readOutcomeSchemaIssuesFn } from "~studio/production-authoring/fn/readOutcomeSchemaIssuesFn";
-import { normalizeLineDraftFn } from "~studio/production-authoring/fn/normalizeLineDraftFn";
-import { createItemAuthoringValidatorFn } from "~studio/item-authoring/fn/createItemAuthoringValidatorFn";
+import { match, P } from "ts-pattern";
 import { z } from "zod";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import { prepareItemForSaveFn } from "~studio/item-authoring/fn/prepareItemForSaveFn";
 import type { FormValues } from "~studio/item-authoring/type/FormValues";
+import { normalizeLineDraftFn } from "~studio/production-authoring/fn/normalizeLineDraftFn";
+
+/** The canonical Item candidate of one local draft: blank text is absent, never authored empty. */
+const readCandidateFn = ({ description, keywords, ...item }: FormValues) => ({
+	...item,
+	...(item.production === undefined
+		? {}
+		: {
+				production: {
+					...item.production,
+					lines: item.production.lines.map(normalizeLineDraftFn),
+				},
+			}),
+	interval: item.interval?.length ? item.interval : undefined,
+	...(keywords.trim() === ""
+		? {}
+		: {
+				keywords,
+			}),
+	...(description.trim() === ""
+		? {}
+		: {
+				description,
+			}),
+});
+
+/** Item pickers phrase their empty selections; other schema issues keep their Zod details. */
+const readSchemaIssueFn = (issue: z.core.$ZodIssue): z.core.$ZodIssue =>
+	match(issue)
+		.with(
+			{
+				code: "too_small",
+				path: [
+					...P.array(),
+					"cells",
+				],
+			},
+			({ path }) => ({
+				code: "custom" as const,
+				message: "Set at least one neighbor.",
+				path,
+				input: undefined,
+			}),
+		)
+		.with(
+			{
+				code: "too_small",
+				path: [
+					...P.array(),
+					"itemUid",
+				],
+			},
+			({ path }) => ({
+				code: "custom" as const,
+				message: "Select an item.",
+				path,
+				input: undefined,
+			}),
+		)
+		.otherwise((issue) => issue);
 
 /**
- * Validates the local item-form representation into one canonical item and gives the Studio
- * field-level feedback from the same decision used for saving.
- *
- * Blank required numbers remain `NaN`, so the canonical ItemSchema reports them
- * at their exact field path instead of silently coercing them to zero.
+ * Parses one local Item draft through the single Item save decision, so field feedback and the
+ * write share it. Blank required numbers stay `NaN` and fail at their exact field path.
  */
-export const createFormSchema = (project: Pick<ProjectPayloadSchema.Type, "config">) => {
-	const validateItemFn = createItemAuthoringValidatorFn(project.config);
-	return z.custom<FormValues>().transform((candidate, context) => {
-		const { description, keywords, ...item } = candidate;
-		const canonical = {
-			...item,
-			...(item.production === undefined
-				? {}
-				: {
-						production: {
-							...item.production,
-							lines: item.production.lines.map(normalizeLineDraftFn),
-						},
-					}),
-			interval: item.interval?.length ? item.interval : undefined,
-			...((keywords?.trim() ?? "") === ""
-				? {}
-				: {
-						keywords,
-					}),
-			...(description.trim() === ""
-				? {}
-				: {
-						description,
-					}),
-		};
-		const result = ItemSchema.safeParse(canonical);
-		if (!result.success) {
-			for (const issue of readOutcomeSchemaIssuesFn(result.error.issues, canonical))
-				context.addIssue({
-					...issue,
-					path: [
-						...issue.path,
-					],
-				});
-			return z.NEVER;
-		}
-		for (const issue of validateItemFn(result.data))
+export const createFormSchema = (config: GameConfig) =>
+	z.custom<FormValues>().transform((value, context) => {
+		const result = prepareItemForSaveFn({
+			candidate: readCandidateFn(value),
+			config,
+		});
+		if (result.success) return result.item;
+		for (const issue of match(result)
+			.with(
+				{
+					kind: "schema",
+				},
+				({ issues }) => issues.map(readSchemaIssueFn),
+			)
+			.with(
+				{
+					kind: "authoring",
+				},
+				({ issues }) =>
+					issues.map(({ path, message }) => ({
+						code: "custom" as const,
+						message,
+						path: [
+							...path,
+						],
+						input: undefined,
+					})),
+			)
+			.exhaustive())
 			context.addIssue({
-				code: "custom",
-				message: issue.message,
+				...issue,
 				path: [
 					...issue.path,
 				],
 			});
-		return result.data;
+		return z.NEVER;
 	});
-};

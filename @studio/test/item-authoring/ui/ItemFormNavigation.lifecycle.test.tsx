@@ -42,21 +42,12 @@ afterEach(async () => {
 });
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-const useItemFn = () => {
-	const item = RendererAtomRegistry.get(StudioProjectAtom("view-a"))?.config.itemById.get(
-		U.water,
-	);
-	if (!item) throw Error("Missing Item.");
-	return item;
-};
-it("preserves an own-publication Saved return and its section search", async () => {
+it("returns Save and Discard to the View of the same section and search", async () => {
 	fixture = await createFixtureFn({
 		initialPath: pathFn().replace("/identity", "/production") + "?productionUid=6001",
 		formViewFn: () => <Probe />,
 	});
 	const f = fixture;
-	const old = current;
-	const item = useItemFn();
 	const atom = StudioProjectAtom("view-a");
 	const p = RendererAtomRegistry.get(atom);
 	if (!p) throw Error("Missing project.");
@@ -68,15 +59,16 @@ it("preserves an own-publication Saved return and its section search", async () 
 			},
 		}),
 	);
-	await act(async () => old.onSavedFn(item));
+	expect(current.detailLocation.pathname).toBe(
+		`/studio/view-a/items/${U.water}/detail/production`,
+	);
+	expect(current.detailLocation.search).toMatchObject({
+		productionUid: 6001,
+	});
+	await act(async () => current.discardFn());
 	expect(f.router.state.location.pathname).toBe(
 		`/studio/view-a/items/${U.water}/detail/production`,
 	);
-	expect(f.router.state.location.search).toMatchObject({
-		productionUid: 6001,
-	});
-	await f.navigateFn(pathFn().replace("/identity", "/production") + "?productionUid=6001");
-	await act(async () => current.discardFn());
 	expect(f.router.state.location.search).toMatchObject({
 		productionUid: 6001,
 	});

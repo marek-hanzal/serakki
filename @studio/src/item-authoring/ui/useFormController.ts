@@ -1,62 +1,53 @@
-// long-file: 539 lines; one item Form session: draft baseline, save admission, invalid-section focus, capability seeding and unsaved-changes registration guard the same current Form and draft session.
+// long-file: 324 lines; one Item draft session: the catalogue draft, its save decision, invalid-section focus, capability seeding and discard destination bind the same Item draft.
+import { type RefObject, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { match, P } from "ts-pattern";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
-import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
-import { isStudioWriteConflictFn } from "~studio/authoring-session/fn/isStudioWriteConflictFn";
-import { isMatching, match, P } from "ts-pattern";
-import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioFormIssuesFn";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useStore } from "@tanstack/react-form";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import type { FormValues } from "~studio/item-authoring/type/FormValues";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { prepareItemForSaveFn } from "~studio/item-authoring/fn/prepareItemForSaveFn";
+import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
 import { createFormSchema } from "~studio/item-authoring/schema/createFormSchema";
-import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
-import { saveFx } from "~studio/item-authoring/fx/saveFx";
-import { StudioForm } from "~studio/authoring-form/ui/StudioForm";
-import { useAuthoringFormValidation } from "~studio/authoring-form/ui/useAuthoringFormValidation";
-import { validateAuthoringFormFn } from "~studio/authoring-form/ui/validateAuthoringFormFn";
-import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
+import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
+import type { FormValues } from "~studio/item-authoring/type/FormValues";
+import type { ItemFormSeed } from "~studio/item-authoring/type/ItemFormSeed";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
-import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
 import { InteractionDraftDefault } from "~studio/item-authoring/ui/InteractionDraftDefault";
-import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
-import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
-import { readStudioFormValidationMessageFn as readSharedValidationMessageFn } from "~studio/studio-control/fn/readStudioFormValidationMessageFn";
-
+import { useItemFormNavigation } from "~studio/item-authoring/ui/useItemFormNavigation";
+import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
+import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioFormIssuesFn";
 import { revealStudioInvalidFieldFx } from "~studio/studio-control/fx/revealStudioInvalidFieldFx";
-
-import * as Atom from "effect/reactivity/Atom";
-
-const createSaveCommandAtomFn = (projectId: string) =>
-	RendererCommandRuntime.fn((props: Omit<saveFx.Props, "projectId">) =>
-		saveFx({
-			...props,
-			projectId,
-		}),
-	).pipe(Atom.setIdleTTL(0));
+import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 
 export namespace useFormController {
 	export interface Props {
 		readonly enableCapability?: OptionalCapability;
 		readonly initialItem: ItemSchema.Type;
 		readonly isNew: boolean;
-		readonly create?: boolean;
-		readonly onInvalidSectionFn: (
-			section: SectionId,
-			path: ReadonlyArray<PropertyKey>,
-			conditionUid?: number,
-		) => void | Promise<void>;
-		readonly onSavedFn?: (item: ItemSchema.Type) => void | Promise<void>;
+		readonly sectionId: SectionId;
+		readonly seed: ItemFormSeed;
+		readonly selection: FormSelection;
 	}
-
-	/** Inferred to preserve TanStack Form's configured hook API without mirroring generics. */
-	export type Output = ReturnType<typeof useFormController>;
+	export interface Output extends useStudioCatalogEntryDraft.State {
+		readonly rootRef: RefObject<HTMLElement | null>;
+		readonly project: ProjectPayloadSchema.Type;
+		readonly value: FormValues;
+		/** The accepted Item the draft started from, or the create seed. */
+		readonly saved: FormValues;
+		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
+		/** Counts Save attempts, so each failed Save can request focus on its first issue again. */
+		readonly saveAttempts: number;
+		readonly editFn: (change: Partial<Omit<FormValues, "uid">>) => void;
+		readonly updateFn: (update: (current: FormValues) => FormValues) => void;
+		readonly enableIntervalFn: () => void;
+		readonly enableProductionFn: () => void;
+	}
 }
 
 const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
@@ -64,413 +55,104 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 	counters: item.counters ?? [],
 	description: item.description ?? "",
 	keywords: item.keywords ?? "",
-	interactions:
-		item.interactions === undefined
-			? undefined
-			: [
-					...item.interactions,
-				],
 });
 
-const readFormValidationMessageFn = (issue: readSharedValidationMessageFn.Issue) => {
-	const last = issue.path?.at(-1);
-	const field = match(last)
-		.with(
-			{
-				key: P.select(),
-			},
-			(key) => key,
-		)
-		.otherwise((field) => field);
-	return match({
-		field,
-		issue,
-	})
-		.with(
-			{
-				field: "cells",
-				issue: {
-					code: "too_small",
-				},
-			},
-			() => "Set at least one neighbor.",
-		)
-		.with(
-			{
-				field: "itemUid",
-				issue: {
-					code: "too_small",
-				},
-			},
-			() => "Select an item.",
-		)
-		.otherwise(() => readSharedValidationMessageFn(issue));
-};
-
-/** Owns the one local TanStack Form session shared by all item section leaves. */
+/** Owns one Item draft on the shared catalogue lifetime, shared by all item section leaves. */
 export const useFormController = ({
 	enableCapability,
 	initialItem,
-	isNew,
-	create,
-	onInvalidSectionFn,
-	onSavedFn,
-}: useFormController.Props) => {
-	const creation = useStudioUidCreation();
-	const navigation = useStudioShellNavigation();
-
+	isNew: routedNew,
+	sectionId,
+	seed,
+	selection,
+}: useFormController.Props): useFormController.Output => {
 	const project = useStudioProject();
-	// A foreign publication cannot acknowledge this form's original create intent.
-	const creatingRef = useRef(create === true || isNew);
+	const creation = useStudioUidCreation();
+	const shell = useStudioShellNavigation();
 	const rootRef = useRef<HTMLElement>(null);
-	const missing = !isNew && project.config.itemById.get(initialItem.uid) === undefined;
-	const missingRef = useRef(missing);
-	missingRef.current = missing;
-
-	const canonicalValues = useMemo<FormValues>(
+	const uid = initialItem.uid;
+	// A foreign publication of this UID cannot turn the original create intent into an update.
+	const [isNew] = useState(routedNew);
+	const navigation = useItemFormNavigation({
+		projectId: project.projectId,
+		item: initialItem,
+		isNew,
+		sectionId,
+		seed,
+		selection,
+	});
+	const fallback = useMemo(
 		() => readFormValuesFn(initialItem),
 		[
 			initialItem,
 		],
 	);
-	const identity = JSON.stringify([
-		project.projectId,
-		"item",
-		initialItem.uid,
-	]);
-	const { canActFn } = useStudioFormNavigation({
-		projectId: project.projectId,
-		identity,
-	});
-	const [draftBaseline, setDraftBaselineFn] = useState<{
-		readonly identity: string;
-		readonly values: FormValues;
-	}>();
-	const formValues = match(draftBaseline)
-		.with(
-			{
-				identity,
-			},
-			({ values }) => values,
-		)
-		.otherwise(() => canonicalValues);
-	const formId = useMemo(
-		() =>
-			JSON.stringify([
-				identity,
-				formValues,
-			]),
+	const definition = project.config.itemById.get(uid);
+	const canonical = useMemo(
+		() => (definition === undefined ? undefined : readFormValuesFn(definition)),
 		[
-			identity,
-			formValues,
+			definition,
 		],
 	);
-	useLayoutEffect(() => {
-		setDraftBaselineFn(undefined);
-	}, [
-		identity,
-	]);
+	const readDefinitionFn = useCallback(
+		(current: ProjectPayloadSchema.Type) => {
+			const item = current.config.itemById.get(uid);
+			if (item === undefined) return undefined;
+			return item === definition ? canonical : readFormValuesFn(item);
+		},
+		[
+			uid,
+			definition,
+			canonical,
+		],
+	);
 	const schema = useMemo(
-		() =>
-			createFormSchema({
-				config: project.config,
-			}),
+		() => createFormSchema(project.config),
 		[
 			project.config,
 		],
 	);
-	// A replacement form owns fresh command state; durable writes keep their own lifetime.
-	const saveItemAtom = useMemo(
-		() => createSaveCommandAtomFn(project.projectId),
-		[
-			project.projectId,
-		],
-	);
-	const saveItemResult = useAtomValue(saveItemAtom);
-	const saveItemFn = useAtomSet(saveItemAtom, {
-		mode: "promise",
-	});
-	const form = StudioForm.useAppForm({
-		formId,
-		defaultValues: formValues,
-		validationLogic: validateAuthoringFormFn,
-		validators: {
-			onDynamic: schema,
-		},
-		// The initiating capture must survive TanStack's awaited validation before write admission.
-		onSubmitMeta: {
-			isCurrentFn: (): boolean => false,
-			canAdmitFn: (): boolean => false,
-			notify: false,
-			succeeded: false,
-		},
-		onSubmit: async ({ formApi, value, meta: submission }) => {
-			if (missingRef.current || !submission.canAdmitFn()) return;
-			const item = schema.parse(value);
-			const attempt = await session.saveWithConfirmationFn({
-				canAdmitFn: submission.canAdmitFn,
-				source: {
-					token: project.revision,
-					value: project,
-				},
-				readSourceFn: async () => {
-					const fresh = await RendererRuntime.runPromise(
-						readStudioProjectSourceFx(project.projectId),
-					);
-					if (!isNew && !fresh.config.itemById.has(item.uid))
-						throw new ProjectOperationError({
-							reason: "invalid-item",
-							message:
-								"This item was deleted while you were editing. Your draft has not been saved.",
-						});
-					return {
-						token: fresh.revision,
-						value: fresh,
-					};
-				},
-				writeFn: ({ token, value: fresh }) =>
-					saveItemFn({
-						config: fresh.config,
-						expectedRevision: token,
-						createOnly: creatingRef.current,
-						onCommittedFn: () => {
-							creatingRef.current = false;
-						},
-						item,
-					}),
-			});
-			if (
-				!isMatching(
-					{
-						saved: true,
-					},
-					attempt,
-				)
-			)
-				return;
-			const saved = attempt.value;
-			// Persistence survives the draft; completion UI belongs only to its original session.
-			if (!submission.isCurrentFn()) return;
-			submission.succeeded = true;
-			session.settleFn(session.expectedTokenRef.current);
-			formApi.reset(readFormValuesFn(saved));
-			if (submission.notify && submission.canAdmitFn()) await onSavedFn?.(saved);
-		},
-	});
-	const currentFormRef = useRef<typeof form | undefined>(undefined);
-	useLayoutEffect(() => {
-		currentFormRef.current = form;
-		return () => {
-			if (currentFormRef.current === form) currentFormRef.current = undefined;
-		};
-	}, [
-		form,
-	]);
-	useLayoutEffect(() => {
-		// Native Form owns values. Pin only its original defaults while editing or submitting.
-		const subscription = form.store.subscribe((state) => {
-			if (currentFormRef.current !== form) return;
-			setDraftBaselineFn((current) => {
-				if (state.isDefaultValue && !state.isSubmitting) return undefined;
-				return match(current)
-					.with(
-						{
-							identity,
-						},
-						(current) => current,
-					)
-					.otherwise(() => ({
-						identity,
-						values: form.options.defaultValues ?? formValues,
-					}));
-			});
-		});
-		return () => subscription.unsubscribe();
-	}, [
-		form,
-		identity,
-		formValues,
-	]);
-	// Errors from the last Save also expire when the project-relative schema changes.
-	useLayoutEffect(() => {
-		void form.validate("change");
-	}, [
-		form,
-		schema,
-	]);
-	const enableIntervalFn = useCallback(
-		() =>
-			creation.createFn((uid) => {
-				if (currentFormRef.current !== form || form.state.values.interval !== undefined)
-					return;
-				form.setFieldValue("interval", [
-					{
-						uid,
-						intervalMs: 5000,
-						type: "sequence",
-						outcome: [],
-					},
-				]);
-			}),
-		[
-			form,
-			creation.createFn,
-		],
-	);
-	const enableProductionFn = useCallback(() => {
-		if (form.state.values.production !== undefined) return;
-		form.setFieldValue("production", {
-			lines: [],
-		});
-	}, [
-		form,
-	]);
-	const initializedCapability = useRef(false);
-	useLayoutEffect(() => {
-		if (initializedCapability.current || enableCapability === undefined) return;
-		initializedCapability.current = true;
-		match(enableCapability)
-			.with("production", () => {
-				enableProductionFn();
-			})
-			.with("interval", () => {
-				enableIntervalFn();
-			})
-			.with("apply", "receive", (direction) => {
-				void creation.createFn((uid) => {
-					if (currentFormRef.current !== form) return;
-					const interactions = form.state.values.interactions ?? [];
-					if (interactions.some(({ on }) => on === direction)) return;
-					form.setFieldValue("interactions", [
-						...interactions,
-						{
-							...structuredClone(InteractionDraftDefault),
-							on: direction,
-							uid,
-						},
-					]);
+	// The write rechecks the parsed Item against the fresh config it replaces.
+	const replaceConfigFn = useCallback(
+		(current: ProjectPayloadSchema.Type, replacement: ItemSchema.Type | undefined) => {
+			const itemById = new Map(current.config.itemById);
+			if (replacement === undefined) itemById.delete(uid);
+			else {
+				const prepared = prepareItemForSaveFn({
+					candidate: replacement,
+					config: current.config,
 				});
-			})
-			.exhaustive();
-	}, [
-		enableCapability,
-		enableProductionFn,
-		enableIntervalFn,
-		form,
-	]);
-	const dirty = useStore(form.store, (state) => !state.isDefaultValue);
-	const submitting = useStore(form.store, (state) => state.isSubmitting);
-	const session = useStudioDraftSession({
-		identity,
-		token: project.revision,
-		dirty,
-		pending: submitting,
-		missing,
-	});
-	const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
-	const validationErrors = useStore(form.store, (state) => state.errorMap.onDynamic);
-	const validationIssues = useAuthoringFormValidation({
-		readMessageFn: readFormValidationMessageFn,
-		errors: validationErrors,
-		submissionAttempts,
-	});
-	const runSaveFn = useCallback(
-		async (notify: boolean) => {
-			if (
-				// biome-ignore lint/plugin/review-long-condition: Submission must belong to the current draft and a live Item. User-triggered submission also needs action admission.
-				(notify && !canActFn()) ||
-				currentFormRef.current !== form ||
-				missingRef.current ||
-				form.state.isSubmitting ||
-				(form.state.isDefaultValue && !isNew)
-			)
-				return false;
-			const isCurrentFn = session.captureFn();
-			const submission = {
-				isCurrentFn: () => isCurrentFn() && currentFormRef.current === form,
-				canAdmitFn: () =>
-					isCurrentFn() && currentFormRef.current === form && (!notify || canActFn()),
-				notify,
-				succeeded: false,
-			};
-			const validation = form.handleSubmit(submission);
-			const values = form.state.values;
-			const attempt = form.state.submissionAttempts;
-			await validation;
-			// An accepted save can replace the pristine Form; retired validation cannot admit its write.
-			if (!isCurrentFn()) return false;
-			if (submission.succeeded) return true;
-			if (currentFormRef.current !== form) return false;
-			const isValidationCurrentFn = () =>
-				isCurrentFn() &&
-				currentFormRef.current === form &&
-				form.state.values === values &&
-				form.state.submissionAttempts === attempt &&
-				!form.state.isSubmitting;
-			if (!isValidationCurrentFn()) return false;
-
-			const issue = readStudioFormIssuesFn({
-				errors: form.state.errorMap.onDynamic,
-			})[0];
-			// biome-ignore lint/plugin/review-if-heavy-block: Only a current submission that reached validation can expose its first mapped issue. The earlier guards handle ownership and settlement.
-			if (issue === undefined) return false;
-
-			const section = readSectionForPathFn(issue.path, values);
-			const invalidConditionUid = isMatching({
-				0: "conditions",
-				1: P.number,
-			})(issue.path)
-				? values.conditions[issue.path[1]]?.uid
-				: undefined;
-			if (invalidConditionUid === undefined) await onInvalidSectionFn(section, issue.path);
-			else await onInvalidSectionFn(section, issue.path, invalidConditionUid);
-			RendererRuntime.runFork(
-				revealStudioInvalidFieldFx({
-					readRootFn: () => rootRef.current,
-					isCurrentFn: (root) =>
-						isValidationCurrentFn() &&
-						navigation.canNavigateFn() &&
-						root.dataset.uiItemSection === section,
-				}),
-			);
-			return false;
+				if (!prepared.success) {
+					const issue = prepared.issues[0];
+					throw new ProjectOperationError({
+						reason: "invalid-item",
+						message:
+							issue === undefined
+								? "The Item is invalid."
+								: `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`,
+					});
+				}
+				itemById.set(uid, prepared.item);
+			}
+			return serializeGameConfigFn({
+				...current.config,
+				itemById,
+			});
 		},
 		[
-			form,
-			isNew,
-			canActFn,
-			navigation,
-			onInvalidSectionFn,
-			session.captureFn,
+			uid,
 		],
 	);
-	const saveFn = useCallback(
-		() => runSaveFn(true),
-		[
-			runSaveFn,
-		],
-	);
-	const saveDraftFn = useCallback(
-		() => runSaveFn(false),
-		[
-			runSaveFn,
-		],
-	);
-	const discardFn = useCallback(() => {
-		if (currentFormRef.current !== form) return;
-		session.resetFn();
-		form.reset(canonicalValues);
-		setDraftBaselineFn(undefined);
-	}, [
-		form,
-		canonicalValues,
-		session.resetFn,
-	]);
-	useStudioUnsavedChangesRegistration({
-		discardFn,
-		id: `item:${project.projectId}:${initialItem.uid}`,
-		isDirtyFn: session.isDirtyFn,
-		isValidFn: () => session.canSave && schema.safeParse(form.state.values).success,
+	const draft = useStudioCatalogEntryDraft<FormValues, ItemSchema.Type>({
+		commandName: "item",
+		uid,
+		isNew,
+		fallback,
+		schema,
+		readDefinitionFn,
+		replaceConfigFn,
+		listLocation: navigation.listLocation,
+		detailLocation: navigation.detailLocation,
 		route: {
 			paths: [
 				"/studio/$projectId/items/$itemUid/form",
@@ -478,43 +160,165 @@ export const useFormController = ({
 			],
 			params: {
 				projectId: project.projectId,
-				itemUid: initialItem.uid,
+				itemUid: uid,
 			},
 		},
-		saveFn: saveDraftFn,
+		returnToDetail: true,
 	});
-	const commandError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveItemResult));
-	const persistenceError = isStudioWriteConflictFn(commandError) ? undefined : commandError;
-	return useMemo(
-		() => ({
-			rootRef,
-			confirmation: session.confirmation,
-			discardFn,
-			enableIntervalFn,
-			enableProductionFn,
-			error: creation.error ?? session.error ?? persistenceError,
-			isDirty: dirty,
-			isSaving: submitting,
-			missing,
-			form,
-			project,
-			saveFn,
-			validationIssues,
-		}),
+	const { value, updateFn, saveFn: saveDraftFn } = draft;
+	const [saveAttempts, setSaveAttemptsFn] = useState(0);
+	const attemptRef = useRef({
+		value,
+		saveAttempts,
+	});
+	attemptRef.current = {
+		value,
+		saveAttempts,
+	};
+	const enableIntervalFn = useCallback(
+		() =>
+			void creation.createFn((intervalUid) =>
+				updateFn((current) =>
+					current.interval === undefined
+						? {
+								...current,
+								interval: [
+									{
+										uid: intervalUid,
+										intervalMs: 5000,
+										type: "sequence",
+										outcome: [],
+									},
+								],
+							}
+						: current,
+				),
+			),
 		[
-			discardFn,
-			session.confirmation,
-			enableIntervalFn,
-			enableProductionFn,
-			dirty,
-			persistenceError,
-			session.error,
-			form,
-			project,
-			saveFn,
-			submitting,
-			missing,
-			validationIssues,
+			creation.createFn,
+			updateFn,
 		],
 	);
+	const enableProductionFn = useCallback(
+		() =>
+			updateFn((current) =>
+				current.production === undefined
+					? {
+							...current,
+							production: {
+								lines: [],
+							},
+						}
+					: current,
+			),
+		[
+			updateFn,
+		],
+	);
+	const seededRef = useRef(false);
+	useLayoutEffect(() => {
+		if (seededRef.current || enableCapability === undefined) return;
+		seededRef.current = true;
+		match(enableCapability)
+			.with("production", () => enableProductionFn())
+			.with("interval", () => enableIntervalFn())
+			.with("apply", "receive", (direction) => {
+				void creation.createFn((interactionUid) =>
+					updateFn((current) =>
+						current.interactions?.some(({ on }) => on === direction)
+							? current
+							: {
+									...current,
+									interactions: [
+										...(current.interactions ?? []),
+										{
+											...structuredClone(InteractionDraftDefault),
+											on: direction,
+											uid: interactionUid,
+										},
+									],
+								},
+					),
+				);
+			})
+			.exhaustive();
+	}, [
+		enableCapability,
+		enableProductionFn,
+		enableIntervalFn,
+		creation.createFn,
+		updateFn,
+	]);
+	const { openInvalidSectionFn } = navigation;
+	const saveFn = useCallback(async () => {
+		const attempt = {
+			value,
+			saveAttempts: saveAttempts + 1,
+		};
+		setSaveAttemptsFn(attempt.saveAttempts);
+		const parsed = schema.safeParse(value);
+		const saved = await saveDraftFn();
+		if (saved || parsed.success) return saved;
+		const issue = readStudioFormIssuesFn({
+			errors: {
+				save: parsed.error.issues,
+			},
+		})[0];
+		if (issue === undefined) return false;
+		const isAttemptCurrentFn = () =>
+			attemptRef.current.value === attempt.value &&
+			attemptRef.current.saveAttempts === attempt.saveAttempts;
+		const section = readSectionForPathFn(issue.path, value);
+		await openInvalidSectionFn(
+			section,
+			issue.path,
+			match(issue.path)
+				.with(
+					[
+						"conditions",
+						P.select(P.number),
+						...P.array(),
+					],
+					(index) => value.conditions[index]?.uid,
+				)
+				.otherwise(() => undefined),
+		);
+		RendererRuntime.runFork(
+			revealStudioInvalidFieldFx({
+				readRootFn: () => rootRef.current,
+				isCurrentFn: (root) =>
+					isAttemptCurrentFn() &&
+					shell.canNavigateFn() &&
+					root.dataset.uiItemSection === section,
+			}),
+		);
+		return false;
+	}, [
+		value,
+		saveAttempts,
+		schema,
+		saveDraftFn,
+		openInvalidSectionFn,
+		shell.canNavigateFn,
+	]);
+	const interactions = value.interactions;
+	return {
+		...draft,
+		rootRef,
+		project,
+		saved: canonical ?? fallback,
+		saveAttempts,
+		enableIntervalFn,
+		enableProductionFn,
+		error: creation.error ?? draft.error,
+		saveFn,
+		discardFn: () => {
+			const selected =
+				interactions?.find(
+					(interaction, index) =>
+						index === selection.interactionIndex && interaction.on === sectionId,
+				) ?? interactions?.find(({ on }) => on === sectionId);
+			void navigation.discardFn(selected?.uid);
+		},
+	};
 };

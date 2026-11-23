@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { readOutcomeSchemaIssuesFn } from "~studio/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -11,7 +12,13 @@ export namespace prepareItemForSaveFn {
 		  }
 		| {
 				readonly success: false;
-				readonly kind: "schema" | "authoring";
+				readonly kind: "schema";
+				/** Schema issues keep their Zod details so forms can phrase corrections. */
+				readonly issues: readonly z.core.$ZodIssue[];
+		  }
+		| {
+				readonly success: false;
+				readonly kind: "authoring";
 				readonly issues: readonly createItemAuthoringValidatorFn.Issue[];
 		  };
 
@@ -33,12 +40,7 @@ export const prepareItemForSaveFn = ({
 		return {
 			success: false,
 			kind: "schema",
-			issues: readOutcomeSchemaIssuesFn(parsed.error.issues, candidate).map(
-				({ path, message }) => ({
-					path,
-					message,
-				}),
-			),
+			issues: readOutcomeSchemaIssuesFn(parsed.error.issues, candidate),
 		};
 	const item = parsed.data;
 	const issues = createItemAuthoringValidatorFn(config, referenceBaseline)(item);

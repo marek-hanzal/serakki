@@ -12,7 +12,7 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useFormController } from "~studio/item-authoring/ui/useFormController";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
@@ -27,7 +27,6 @@ const readProjectFn = () => {
 	if (!p) throw Error("Missing project");
 	return p;
 };
-let holdValidationFn: ((gate: Promise<void>, startedFn: () => void) => void) | undefined;
 const Probe = () => {
 	const p = useStudioProject();
 	const { itemUid } = useParams({
@@ -38,41 +37,14 @@ const Probe = () => {
 	const controller = useFormController({
 		initialItem: item,
 		isNew: false,
-		onInvalidSectionFn: () => undefined,
+		sectionId: "identity",
+		seed: {},
+		selection: {},
 	});
 	current = controller;
-	return (
-		<StudioFormSectionPage
-			discardFn={async () => controller.discardFn()}
-			saveFn={controller.saveFn}
-			saveEnabled={controller.isDirty}
-			saving={controller.isSaving}
-			error={controller.error}
-		>
-			<button
-				data-action="mutate draft"
-				onClick={() => controller.form.setFieldValue("title", "Late field change")}
-			>
-				Mutate draft
-			</button>
-			<controller.form.Field name="title">
-				{(field) => {
-					holdValidationFn = (gate, startedFn) => {
-						const validateFn = field.form.validateAllFields;
-						vi.spyOn(field.form, "validateAllFields").mockImplementation(
-							async (cause) => {
-								startedFn();
-								await gate;
-								return validateFn(cause);
-							},
-						);
-					};
-					return null;
-				}}
-			</controller.form.Field>
-		</StudioFormSectionPage>
-	);
+	return <StudioFormSectionPage draft={controller} />;
 };
+
 const mountFn = async () => {
 	fixture = await createFixtureFn({
 		initialPath: `/studio/view-a/items/${U.water}/form/identity`,
@@ -87,19 +59,14 @@ const mountFn = async () => {
 			},
 		});
 	});
-	const writeFn = vi.fn<TestRendererApi.Api["studio"]["upsertItemFn"]>(async (request) => {
+	const writeFn = vi.fn<TestRendererApi.Api["studio"]["replaceConfigFn"]>(async (request) => {
 		const p = readProjectFn();
-		if (request.expectedRevision === undefined) throw Error("Missing expected revision");
-		const item = ItemSchema.parse(request.item);
 		return {
 			type: "success",
 			value: serializeProjectFn({
 				...p,
 				resources: p.resources,
-				config: {
-					...p.config,
-					itemById: new Map(p.config.itemById).set(item.uid, item),
-				},
+				config: prepareGameConfigFn(request.config),
 				previousRevision: request.expectedRevision,
 				revision: request.expectedRevision + 1,
 			}),
@@ -110,13 +77,17 @@ const mountFn = async () => {
 	const studio: unknown = Reflect.get(bridge, "studio");
 	if (typeof studio !== "object" || studio === null) throw Error("Missing studio");
 	Object.assign(studio, {
-		upsertItemFn: writeFn,
+		replaceConfigFn: writeFn,
 	});
 	f.refreshProjectFn.mockImplementation(async () => ({
 		type: "success",
 		value: serializeProjectFn(readProjectFn()),
 	}));
-	await act(async () => readFn().form.setFieldValue("title", "Local draft"));
+	await act(async () =>
+		readFn().editFn({
+			title: "Local draft",
+		}),
+	);
 	return {
 		...f,
 		writeFn,
@@ -127,33 +98,7 @@ afterEach(async () => {
 	await fixture?.closeFn();
 	fixture = undefined;
 	current = undefined;
-	holdValidationFn = undefined;
 	vi.restoreAllMocks();
-});
-
-it("does not admit a user Save whose awaited validation finishes inside an Exit decision", async () => {
-	const f = await mountFn();
-	const gate = Promise.withResolvers<void>();
-	const started = vi.fn();
-	holdValidationFn?.(gate.promise, started);
-	let saving: Promise<boolean> | undefined;
-	try {
-		await act(async () => {
-			saving = readFn().saveFn();
-		});
-		await vi.waitFor(() => expect(started).toHaveBeenCalled());
-		await act(async () => f.exitFn());
-		await act(async () => {
-			gate.resolve();
-			expect(await saving).toBe(false);
-		});
-		expect(f.writeFn).not.toHaveBeenCalled();
-		expect(readFn().form.state.values.title).toBe("Local draft");
-	} finally {
-		gate.resolve();
-		await saving;
-		await act(async () => f.unsaved.decideFn("cancel"));
-	}
 });
 
 it("keeps the Exit-owned Save admitted while ordinary form actions are locked", async () => {
@@ -190,7 +135,7 @@ it("settles an accepted Item Save as pristine when Exit starts before its native
 			await saving;
 		});
 		expect(readProjectFn().config.itemById.get(U.water)?.title).toBe("Local draft");
-		expect(readFn().isDirty).toBe(false);
+		expect(readFn().dirty).toBe(false);
 		await act(async () => f.unsaved.decideFn("cancel"));
 		expect(f.unsaved.getSnapshotFn().hasDirtySession).toBe(false);
 	} finally {

@@ -1,4 +1,4 @@
-// long-file: 315 lines; one retained-draft workflow: local Conditions, Counters and Production copies must stay linked across sections until a single Save.
+// long-file: 348 lines; one retained-draft workflow: local Conditions, Counters and Production copies must stay linked across sections until a single Save.
 // @vitest-environment jsdom
 import {
 	changeInput,
@@ -23,9 +23,10 @@ it("keeps unsaved local references together through Save", async () => {
 	const Probe = ({
 		section = "interval",
 	}: {
-		readonly section?: "interval" | "production" | "conditions";
+		readonly section?: "interval" | "production" | "conditions" | "counters";
 	}) => {
 		session = useFormSession();
+		if (section === "counters") return <ItemCountersControl />;
 		if (section === "conditions") return <ConditionsSection />;
 		return section === "production" ? <ProductionSection /> : <TimerSection />;
 	};
@@ -56,10 +57,6 @@ it("keeps unsaved local references together through Save", async () => {
 		},
 	});
 	setFixtureItem(configured);
-	state.saveItem.mockImplementation(async ({ item: saved }) => {
-		setFixtureItem(saved);
-		return saved;
-	});
 	const { container, renderSection } = await render(<Probe />);
 	await renderSection(<Probe section="production" />, "production");
 	await act(async () =>
@@ -88,8 +85,8 @@ it("keeps unsaved local references together through Save", async () => {
 	await act(async () => openRunWhile.click());
 	expect(container.querySelector(`${rulesPanel} [data-ui="ConditionTree"]`)).not.toBeNull();
 	expect(container.querySelector('[data-ui-title="Conditions"]')).toBeNull();
-	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
-	expect(session?.form.state.values.production?.lines[0].runWhile).toBe(U.daytime);
+	expect(session?.value.conditions).toHaveLength(configured.conditions.length);
+	expect(session?.value.production?.lines[0].runWhile).toBe(U.daytime);
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
@@ -97,14 +94,27 @@ it("keeps unsaved local references together through Save", async () => {
 			)!
 			.click(),
 	);
-	expect(session?.form.state.values.production?.lines[0].runWhile).toBeUndefined();
+	expect(session?.value.production?.lines[0].runWhile).toBeUndefined();
 	await act(async () => openRunWhile.click());
-	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
+	expect(session?.value.conditions).toHaveLength(configured.conditions.length);
 	await chooseTimeRuleFn();
-	const firstDraftUid = session?.form.state.values.production?.lines[0].runWhile;
+	const firstDraftUid = session?.value.production?.lines[0].runWhile;
 	expect(firstDraftUid).toBeTruthy();
 	await act(async () =>
-		session?.form.setFieldValue("production.lines[0].available", firstDraftUid),
+		session?.updateFn((current) => ({
+			...current,
+			production: current.production && {
+				...current.production,
+				lines: current.production.lines.map((line, index) =>
+					index === 0
+						? {
+								...line,
+								available: firstDraftUid,
+							}
+						: line,
+				),
+			},
+		})),
 	);
 	await act(async () =>
 		container
@@ -113,10 +123,8 @@ it("keeps unsaved local references together through Save", async () => {
 			)!
 			.click(),
 	);
-	expect(session?.form.state.values.production?.lines[0].available).toBeUndefined();
-	expect(session?.form.state.values.conditions.some(({ uid }) => uid === firstDraftUid)).toBe(
-		true,
-	);
+	expect(session?.value.production?.lines[0].available).toBeUndefined();
+	expect(session?.value.conditions.some(({ uid }) => uid === firstDraftUid)).toBe(true);
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
@@ -124,16 +132,14 @@ it("keeps unsaved local references together through Save", async () => {
 			)!
 			.click(),
 	);
-	expect(session?.form.state.values.conditions.some(({ uid }) => uid === firstDraftUid)).toBe(
-		false,
-	);
+	expect(session?.value.conditions.some(({ uid }) => uid === firstDraftUid)).toBe(false);
 	await act(async () => openRunWhile.click());
 	await chooseTimeRuleFn();
-	const conditionUid = session?.form.state.values.production?.lines[0].runWhile;
+	const conditionUid = session?.value.production?.lines[0].runWhile;
 	if (session === undefined || conditionUid === undefined)
 		throw new Error("Missing draft Condition.");
 	expect(configured.conditions.some(({ uid }) => uid === conditionUid)).toBe(false);
-	expect(session.form.state.values.conditions.at(-1)).toMatchObject({
+	expect(session.value.conditions.at(-1)).toMatchObject({
 		uid: conditionUid,
 		root: {
 			type: "time",
@@ -141,7 +147,7 @@ it("keeps unsaved local references together through Save", async () => {
 	});
 	expect(container.querySelector('[data-ui="RuleFields"]')).not.toBeNull();
 	expect(state.saveItem).not.toHaveBeenCalled();
-	await renderSection(<ItemCountersControl />, "identity");
+	await renderSection(<Probe section="counters" />, "identity");
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>('[data-action="open item initial counters"]')!
@@ -160,7 +166,7 @@ it("keeps unsaved local references together through Save", async () => {
 	expect(
 		container.querySelector('[data-ui="CounterFields"] [data-ui-invalid="true"]'),
 	).toBeNull();
-	const counterUid = session.form.state.values.counters[0]?.uid;
+	const counterUid = session.value.counters[0]?.uid;
 	if (counterUid === undefined) throw new Error("Missing draft Counter.");
 	for (const [field, value] of [
 		[
@@ -183,19 +189,28 @@ it("keeps unsaved local references together through Save", async () => {
 		await changeInput(input, value);
 	}
 	expect((configured.counters ?? []).some(({ uid }) => uid === counterUid)).toBe(false);
-	const counterConditionIndex = session.form.state.values.conditions.findIndex(
+	const counterConditionIndex = session.value.conditions.findIndex(
 		({ uid }) => uid === conditionUid,
 	);
-	const counterConditionPath = `conditions[${counterConditionIndex}].root` as const;
 	await act(async () =>
-		session?.form.setFieldValue(counterConditionPath, {
-			type: "counter",
-			counterUid: 0,
-			min: 1,
-			minInclusive: true,
-			maxInclusive: true,
-			not: false,
-		}),
+		session?.updateFn((current) => ({
+			...current,
+			conditions: current.conditions.map((condition, index) =>
+				index === counterConditionIndex
+					? {
+							...condition,
+							root: {
+								type: "counter",
+								counterUid: 0,
+								min: 1,
+								minInclusive: true,
+								maxInclusive: true,
+								not: false,
+							},
+						}
+					: condition,
+			),
+		})),
 	);
 	await renderSection(<Probe section="conditions" />, "conditions", undefined, conditionUid);
 	await act(async () =>
@@ -206,20 +221,20 @@ it("keeps unsaved local references together through Save", async () => {
 			.click(),
 	);
 	await selectCounterFn(container, "Owner charge", '[data-ui="CounterRuleFields"]');
-	expect(session.form.state.values.conditions[counterConditionIndex].root).toMatchObject({
+	expect(session.value.conditions[counterConditionIndex].root).toMatchObject({
 		type: "counter",
 		counterUid,
 	});
 	expect(state.saveItem).not.toHaveBeenCalled();
 
-	await renderSection(<ItemCountersControl />, "identity");
+	await renderSection(<Probe section="counters" />, "identity");
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>('[data-action="open item initial counters"]')!
 			.click(),
 	);
 	const initialPanel = '[data-ui="StudioCollectionPanel"][data-ui-title="Initial Counters"]';
-	const [initialCounter] = session.form.state.values.counters;
+	const [initialCounter] = session.value.counters;
 	expect(initialCounter).toMatchObject({
 		uid: counterUid,
 		initial: 4,
@@ -233,30 +248,47 @@ it("keeps unsaved local references together through Save", async () => {
 	if (trash === null) throw new Error("Missing initial Counter trash.");
 	expect(trash.disabled).toBe(false);
 	await act(async () => trash.click());
-	expect(session.form.state.values.counters).toEqual([]);
-	expect(session.form.state.values.conditions[counterConditionIndex].root).toMatchObject({
+	expect(session.value.counters).toEqual([]);
+	expect(session.value.conditions[counterConditionIndex].root).toMatchObject({
 		counterUid,
 	});
 	await act(async () =>
-		session?.form.setFieldValue("counters", [
-			initialCounter,
-		]),
+		session?.editFn({
+			counters: [
+				initialCounter,
+			],
+		}),
 	);
 
 	await renderSection(<Probe section="production" />, "production");
 	await act(async () =>
 		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
 	);
-	await act(async () => session?.form.setFieldValue("production.lines[0].available", U.daytime));
+	await act(async () =>
+		session?.updateFn((current) => ({
+			...current,
+			production: current.production && {
+				...current.production,
+				lines: current.production.lines.map((line, index) =>
+					index === 0
+						? {
+								...line,
+								available: U.daytime,
+							}
+						: line,
+				),
+			},
+		})),
+	);
 	const duplicateProduction = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionDuplicate"]',
 	);
 	if (duplicateProduction === null) throw new Error("Missing duplicate Production control.");
 	await act(async () => duplicateProduction.click());
-	const productionUid = session?.form.state.values.production?.lines[1].uid;
+	const productionUid = session?.value.production?.lines[1].uid;
 	expect(productionUid).toBeTruthy();
 	expect(productionUid).not.toBe(U.originalProduction);
-	expect(session?.form.state.values.production?.lines[1]).toMatchObject({
+	expect(session?.value.production?.lines[1]).toMatchObject({
 		title: "Original",
 	});
 	const recipeTitle = container.querySelector<HTMLInputElement>('input[name="production.title"]');
@@ -266,16 +298,17 @@ it("keeps unsaved local references together through Save", async () => {
 		'[data-ui="ProductionFields"] [data-ui="StudioDurationControlInput"]',
 	)!;
 	await changeInput(durationInput, "2.5");
-	expect(session?.form.state.values.production?.lines[0].runtimeMs).toBe(1000);
-	expect(session?.form.state.values.production?.lines[1].runtimeMs).toBe(2500);
-	expect(session?.form.state.values.production?.lines[0].title).toBe("Original");
+	expect(session?.value.production?.lines[0].runtimeMs).toBe(1000);
+	expect(session?.value.production?.lines[1].runtimeMs).toBe(2500);
+	expect(session?.value.production?.lines[0].title).toBe("Original");
 	await act(async () => {
 		expect(await session?.saveFn()).toBe(true);
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
-	expect(saved.production.lines[0].runWhile).toBe(conditionUid);
-	expect(saved.production.lines[0].available).toBe(U.daytime);
-	expect(saved.production.lines[1]).toMatchObject({
+	if (saved === undefined) throw new Error("Missing saved Item.");
+	expect(saved.production?.lines[0]?.runWhile).toBe(conditionUid);
+	expect(saved.production?.lines[0]?.available).toBe(U.daytime);
+	expect(saved.production?.lines[1]).toMatchObject({
 		uid: productionUid,
 		available: U.daytime,
 		runWhile: conditionUid,
@@ -290,7 +323,7 @@ it("keeps unsaved local references together through Save", async () => {
 			max: 10,
 		}),
 	]);
-	expect(saved.conditions[counterConditionIndex]).toMatchObject({
+	expect(saved.conditions?.[counterConditionIndex]).toMatchObject({
 		uid: conditionUid,
 		root: {
 			type: "counter",
@@ -306,7 +339,7 @@ it("keeps unsaved local references together through Save", async () => {
 	);
 	if (removeProduction === null) throw new Error("Missing remove Production control.");
 	await act(async () => removeProduction.click());
-	expect(session?.form.state.values.production?.lines.map(({ uid }) => uid)).toEqual([
+	expect(session?.value.production?.lines.map(({ uid }) => uid)).toEqual([
 		U.originalProduction,
 	]);
 	await act(async () => {

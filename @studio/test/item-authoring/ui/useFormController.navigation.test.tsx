@@ -1,4 +1,4 @@
-// long-file: 281 lines; one Item form draft route-ownership suite; its scenarios share one routed blocker fixture.
+// long-file: 288 lines; one Item form draft route-ownership suite; its scenarios share one routed blocker fixture.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import {
 	StudioTestUids as U,
@@ -119,7 +119,9 @@ const createFixture = async (itemUid: number) => {
 			controller = useFormController({
 				initialItem: item,
 				isNew: false,
-				onInvalidSectionFn: () => undefined,
+				sectionId: "identity",
+				seed: {},
+				selection: {},
 			});
 			return <Outlet />;
 		},
@@ -188,7 +190,11 @@ const createFixture = async (itemUid: number) => {
 		if (controller === undefined) throw new Error("Item form did not mount.");
 		return controller;
 	};
-	await act(async () => readControllerFn().form.setFieldValue("title", "Local unsaved title"));
+	await act(async () =>
+		readControllerFn().editFn({
+			title: "Local unsaved title",
+		}),
+	);
 	expect(owner.getSnapshotFn().hasDirtySession).toBe(true);
 	return {
 		detailRoute,
@@ -204,7 +210,7 @@ const createFixture = async (itemUid: number) => {
 describe("Item form draft route ownership", () => {
 	it("retains the Studio draft while navigating to another section in the selected branch", async () => {
 		const fixture = await createFixture(6101);
-		const initialForm = fixture.readControllerFn().form;
+		const initialRoot = fixture.readControllerFn().rootRef;
 		await act(async () => {
 			await fixture.router.navigate({
 				to: fixture.sectionRoute.fullPath,
@@ -218,8 +224,8 @@ describe("Item form draft route ownership", () => {
 			"/_app/studio/$projectId/items/$itemUid/form/$sectionId",
 		);
 		expect(fixture.owner.getSnapshotFn().promptOpen).toBe(false);
-		expect(fixture.readControllerFn().form).toBe(initialForm);
-		expect(initialForm.state.values.title).toBe("Local unsaved title");
+		expect(fixture.readControllerFn().rootRef).toBe(initialRoot);
+		expect(fixture.readControllerFn().value.title).toBe("Local unsaved title");
 	});
 
 	it.each([
@@ -230,7 +236,7 @@ describe("Item form draft route ownership", () => {
 		async (destination) => {
 			const fixture = await createFixture(6101);
 			const initialLocation = fixture.router.state.location;
-			const initialForm = fixture.readControllerFn().form;
+			const initialRoot = fixture.readControllerFn().rootRef;
 			await act(async () => {
 				void fixture.router.navigate({
 					to:
@@ -254,9 +260,9 @@ describe("Item form draft route ownership", () => {
 			});
 			expect(fixture.owner.getSnapshotFn().promptOpen).toBe(false);
 			expect(fixture.router.state.location).toBe(initialLocation);
-			expect(fixture.readControllerFn().form).toBe(initialForm);
-			expect(initialForm.state.isDirty).toBe(true);
-			expect(initialForm.state.values.title).toBe("Local unsaved title");
+			expect(fixture.readControllerFn().rootRef).toBe(initialRoot);
+			expect(fixture.readControllerFn().dirty).toBe(true);
+			expect(fixture.readControllerFn().value.title).toBe("Local unsaved title");
 		},
 	);
 });
@@ -268,6 +274,8 @@ afterAll(() => RendererRuntime.dispose());
 vi.mock("~studio/authoring-shell/ui/useStudioFormNavigation", () => ({
 	useStudioFormNavigation: () => ({
 		canActFn: () => true,
+		navigateFn: async () => undefined,
+		discardFn: async () => undefined,
 	}),
 }));
 

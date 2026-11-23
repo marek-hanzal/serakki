@@ -1,4 +1,4 @@
-// long-file: 323 lines; two useFormController Save-validation scenarios on one mocked project fixture; the bulk is step-by-step nested draft edits and their issue assertions.
+// long-file: 384 lines; two useFormController Save-validation scenarios on one mocked project fixture; the bulk is step-by-step nested draft edits and their issue assertions.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { RuleSchema } from "~/rule/schema/RuleSchema";
 // @vitest-environment jsdom
@@ -32,32 +32,40 @@ it("clears nested errors on unregistered collection edits and validates again on
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
 	await act(async () =>
-		readFn().form.setFieldValue("interval[0]", {
-			uid: 2001,
-			intervalMs: 1000,
-			type: "roll-set",
-			sets: [
+		readFn().editFn({
+			interval: [
 				{
-					type: "roll",
-					weight: 1,
-					roll: [],
+					uid: 2001,
+					intervalMs: 1000,
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [],
+						},
+					],
 				},
 			],
 		}),
 	);
 	await act(async () => expect(await readFn().saveFn()).toBe(false));
-	expect(readFn().form.state.isValid).toBe(false);
+	expect(readFn().validationIssues.length).toBeGreaterThan(0);
 	expect(readFn().validationIssues.length).toBeGreaterThan(0);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await act(async () =>
-		readFn().form.setFieldValue("interval[0]", {
-			uid: 2001,
-			intervalMs: 1000,
-			type: "sequence",
-			outcome: [
+		readFn().editFn({
+			interval: [
 				{
-					type: "move",
-					available: 0,
+					uid: 2001,
+					intervalMs: 1000,
+					type: "sequence",
+					outcome: [
+						{
+							type: "move",
+							available: 0,
+						},
+					],
 				},
 			],
 		}),
@@ -76,24 +84,29 @@ it("clears nested errors on unregistered collection edits and validates again on
 		}),
 	);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
-	await act(async () => readFn().form.setFieldValue("interval[0]", fixture.item.interval![0]));
-	expect(readFn().form.state.isValid).toBe(true);
+	await act(async () =>
+		readFn().editFn({
+			interval: fixture.item.interval,
+		}),
+	);
 	expect(readFn().validationIssues).toEqual([]);
 	await act(async () =>
-		readFn().form.setFieldValue("production", {
-			lines: [
-				{
-					uid: 6001,
-					title: "",
-					input: [],
-					outcome: {
-						type: "sequence",
-						outcome: [],
+		readFn().editFn({
+			production: {
+				lines: [
+					{
+						uid: 6001,
+						title: "",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
+						runtimeMs: 100,
+						ui: "default",
 					},
-					runtimeMs: 100,
-					ui: "default",
-				},
-			],
+				],
+			},
 		}),
 	);
 	await act(async () => expect(await readFn().saveFn()).toBe(false));
@@ -108,7 +121,18 @@ it("clears nested errors on unregistered collection edits and validates again on
 		}),
 	);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
-	await act(async () => readFn().form.setFieldValue("production.lines[0].title", "Owned recipe"));
+	await act(async () =>
+		readFn().updateFn((current) => ({
+			...current,
+			production: current.production && {
+				...current.production,
+				lines: current.production.lines.map((line) => ({
+					...line,
+					title: "Owned recipe",
+				})),
+			},
+		})),
+	);
 	expect(readFn().validationIssues).toEqual([]);
 	const appearanceCondition = {
 		uid: 6002,
@@ -120,23 +144,34 @@ it("clears nested errors on unregistered collection edits and validates again on
 		}),
 	};
 	await act(async () =>
-		readFn().form.setFieldValue("conditions", [
-			...fixture.item.conditions,
-			appearanceCondition,
-		]),
+		readFn().editFn({
+			conditions: [
+				...fixture.item.conditions,
+				appearanceCondition,
+			],
+		}),
 	);
 	await act(async () =>
-		readFn().form.setFieldValue("artwork.alternatives", [
-			{
-				conditionUid: appearanceCondition.uid,
-				materialUid: fixture.item.artwork.materialUid,
+		readFn().updateFn((current) => ({
+			...current,
+			artwork: {
+				...current.artwork,
+				alternatives: [
+					{
+						conditionUid: appearanceCondition.uid,
+						materialUid: fixture.item.artwork.materialUid,
+					},
+				],
 			},
-		]),
+		})),
 	);
 	expect(readFn().validationIssues).toEqual([]);
-	await act(async () => readFn().form.setFieldValue("conditions", fixture.item.conditions));
+	await act(async () =>
+		readFn().editFn({
+			conditions: fixture.item.conditions,
+		}),
+	);
 	await act(async () => expect(await readFn().saveFn()).toBe(false));
-	expect(readFn().form.state.isValid).toBe(false);
 	expect(readFn().validationIssues).toContainEqual(
 		expect.objectContaining({
 			path: [
@@ -147,58 +182,84 @@ it("clears nested errors on unregistered collection edits and validates again on
 			],
 		}),
 	);
-	expect(fixture.onInvalidSectionFn).toHaveBeenLastCalledWith("artwork", [
+	expect(fixture.onInvalidSectionFn).toHaveBeenLastCalledWith(
 		"artwork",
-		"alternatives",
-		0,
-		"conditionUid",
-	]);
+		[
+			"artwork",
+			"alternatives",
+			0,
+			"conditionUid",
+		],
+		undefined,
+	);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await act(async () =>
-		readFn().form.setFieldValue("conditions", [
-			...fixture.item.conditions,
-			appearanceCondition,
-		]),
+		readFn().editFn({
+			conditions: [
+				...fixture.item.conditions,
+				appearanceCondition,
+			],
+		}),
 	);
 	expect(readFn().validationIssues).toEqual([]);
 	await act(async () =>
-		readFn().form.setFieldValue("interactions", [
-			{
-				uid: 6004,
-				on: "apply",
-				selector: {
-					type: "any",
+		readFn().editFn({
+			interactions: [
+				{
+					uid: 6004,
+					on: "apply",
+					selector: {
+						type: "any",
+					},
 				},
-			},
-			{
-				uid: 6005,
-				on: "receive",
-				selector: {
-					type: "item",
-					itemUid: 0,
+				{
+					uid: 6005,
+					on: "receive",
+					selector: {
+						type: "item",
+						itemUid: 0,
+					},
 				},
-			},
-		]),
-	);
-	await act(async () => expect(await readFn().saveFn()).toBe(false));
-	expect(fixture.onInvalidSectionFn).toHaveBeenLastCalledWith("receive", [
-		"interactions",
-		1,
-		"selector",
-		"itemUid",
-	]);
-	expect(fixture.writeFn).not.toHaveBeenCalled();
-	await act(async () =>
-		readFn().form.setFieldValue("interactions[1].selector", {
-			type: "any",
+			],
 		}),
 	);
-	await act(async () => readFn().form.setFieldValue("description", "   "));
+	await act(async () => expect(await readFn().saveFn()).toBe(false));
+	expect(fixture.onInvalidSectionFn).toHaveBeenLastCalledWith(
+		"receive",
+		[
+			"interactions",
+			1,
+			"selector",
+			"itemUid",
+		],
+		undefined,
+	);
+	expect(fixture.writeFn).not.toHaveBeenCalled();
+	await act(async () =>
+		readFn().updateFn((current) => ({
+			...current,
+			interactions: current.interactions?.map((interaction, index) =>
+				index === 1
+					? {
+							...interaction,
+							selector: {
+								type: "any",
+							},
+						}
+					: interaction,
+			),
+		})),
+	);
+	await act(async () =>
+		readFn().editFn({
+			description: "   ",
+		}),
+	);
 	await act(async () => expect(await readFn().saveFn()).toBe(true));
 	expect(fixture.writeFn).toHaveBeenCalledOnce();
 	const request = fixture.writeFn.mock.calls[0]?.[0];
 	expect(request?.expectedRevision).toBe(1);
-	const saved = ItemSchema.parse(request?.item);
+	const saved = ItemSchema.parse(request?.config.items[U.water]);
 	expect(saved.description).toBeUndefined();
 	expect(saved.interval).toEqual(fixture.item.interval);
 	expect(saved.interactions).toEqual([
@@ -239,20 +300,22 @@ it("checks published Line ownership on Save without losing the draft or its save
 	await act(async () => readFn().saveFn());
 	await fixture.changeTitleFn("Unsaved local title");
 	await act(async () =>
-		readFn().form.setFieldValue("production", {
-			lines: [
-				{
-					uid: 6003,
-					title: "Local recipe",
-					input: [],
-					outcome: {
-						type: "sequence",
-						outcome: [],
+		readFn().editFn({
+			production: {
+				lines: [
+					{
+						uid: 6003,
+						title: "Local recipe",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
+						runtimeMs: 100,
+						ui: "default",
 					},
-					runtimeMs: 100,
-					ui: "default",
-				},
-			],
+				],
+			},
 		}),
 	);
 	expect(readFn().validationIssues).toEqual([]);
@@ -288,10 +351,9 @@ it("checks published Line ownership on Save without losing the draft or its save
 		}),
 	};
 	await fixture.publishFn(changed);
-	expect(readFn().form.state.values.title).toBe("Unsaved local title");
+	expect(readFn().value.title).toBe("Unsaved local title");
 	expect(readFn().validationIssues).toEqual([]);
 	await act(async () => expect(await readFn().saveFn()).toBe(false));
-	expect(readFn().form.state.isValid).toBe(false);
 	expect(readFn().validationIssues).toContainEqual({
 		path: [
 			"production",
@@ -308,7 +370,6 @@ it("checks published Line ownership on Save without losing the draft or its save
 		updatedAtMs: 2,
 	});
 	expect(readFn().validationIssues).toEqual([]);
-	expect(readFn().form.state.isValid).toBe(true);
 	let saving: Promise<boolean> | undefined;
 	await act(async () => {
 		saving = readFn().saveFn();
@@ -318,6 +379,6 @@ it("checks published Line ownership on Save without losing the draft or its save
 	await act(async () => readFn().confirmation?.cancelFn());
 	expect(await saving).toBe(false);
 
-	expect(readFn().form.state.values.title).toBe("Unsaved local title");
+	expect(readFn().value.title).toBe("Unsaved local title");
 	expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(true);
 });

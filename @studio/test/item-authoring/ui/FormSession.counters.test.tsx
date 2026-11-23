@@ -1,4 +1,4 @@
-// long-file: 258 lines; one catalogue Counter binding regression: both scenarios pick catalogue Counters through the same Rule and Outcome pickers.
+// long-file: 275 lines; one catalogue Counter binding regression: both scenarios pick catalogue Counters through the same Rule and Outcome pickers.
 // @vitest-environment jsdom
 import {
 	item,
@@ -44,52 +44,60 @@ describe("item section form session", () => {
 			await act(async () => button.click());
 		};
 		await act(async () => {
-			session.form.setFieldValue("conditions", [
-				{
-					uid: U.stock,
-					title: "Stock",
-					root: {
-						type: "counter",
-						counterUid: 0,
-						min: 1,
-						minInclusive: true,
-						maxInclusive: true,
-						not: false,
-					},
-				},
-			]);
-			session.form.setFieldValue("interval", [
-				{
-					uid: U.interval,
-					intervalMs: 100,
-					type: "sequence",
-					available: U.stock,
-					outcome: [
-						{
-							type: "remove",
+			session.editFn({
+				conditions: [
+					{
+						uid: U.stock,
+						title: "Stock",
+						root: {
+							type: "counter",
+							counterUid: 0,
+							min: 1,
+							minInclusive: true,
+							maxInclusive: true,
+							not: false,
 						},
-					],
-				},
-			]);
+					},
+				],
+			});
+			session.editFn({
+				interval: [
+					{
+						uid: U.interval,
+						intervalMs: 100,
+						type: "sequence",
+						available: U.stock,
+						outcome: [
+							{
+								type: "remove",
+							},
+						],
+					},
+				],
+			});
 		});
 
 		await clickFn('[data-action="open item initial counters"]');
 		const countersPanel = '[data-ui="StudioCollectionPanel"][data-ui-title="Initial Counters"]';
 		await clickFn(`${countersPanel} [data-action="create collection entry"]`);
 		await clickFn('[data-action="choose owner charge"]');
-		expect(session!.form.state.values.counters).toHaveLength(1);
-		expect(session!.form.state.values.conditions[0].root).toMatchObject({
+		expect(session!.value.counters).toHaveLength(1);
+		expect(session!.value.conditions[0].root).toMatchObject({
 			counterUid: 0,
 		});
 		await clickFn(`${countersPanel} [data-action="remove collection entry"]`);
-		expect(session!.form.state.values.counters).toEqual([]);
-		await renderSection(<ConditionsSection />, "conditions");
+		expect(session!.value.counters).toEqual([]);
+		const Conditions = () => {
+			session = useFormSession();
+			return <ConditionsSection />;
+		};
+		await renderSection(<Conditions />, "conditions");
 		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
 		await selectCounterFn(container, "Owner charge", '[data-ui="CounterRuleFields"]');
-		expect(session!.form.state.values.conditions[0].root).toMatchObject({
+		expect(session!.value.conditions[0].root).toMatchObject({
 			counterUid: U.sharedCharge,
 		});
-		expect(session!.form.state.values.counters).toEqual([]);
+		expect(session!.value.counters).toEqual([]);
 		expect(state.saveItem).not.toHaveBeenCalled();
 	});
 
@@ -165,10 +173,6 @@ describe("item section form session", () => {
 			title: "Peer",
 			counters: target.counters?.slice(0, 1),
 		});
-		state.saveItem.mockImplementation(async ({ item: saved }) => {
-			setFixtureItem(saved);
-			return saved;
-		});
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
@@ -194,7 +198,7 @@ describe("item section form session", () => {
 		);
 		await clickFn('[data-ui-title="Outcomes"] [data-action^="edit outcome"]');
 		await selectCounterFn(container, "Target charge");
-		expect(session?.form.state.values.interactions?.[0].receiver).toMatchObject({
+		expect(session?.value.interactions?.[0].receiver).toMatchObject({
 			outcome: [
 				{
 					type: "counter",
@@ -209,15 +213,16 @@ describe("item section form session", () => {
 			"Owner charge",
 		);
 		await selectCounterFn(container, "Target charge", '[data-ui="CounterRuleFields"]');
-		expect(session?.form.state.values.conditions[0].root).toMatchObject({
+		expect(session?.value.conditions[0].root).toMatchObject({
 			counterUid: U.targetCharge,
 		});
 		expect(container.querySelector('[data-ui="ConditionTree"]')?.textContent).toContain(
 			"Target charge",
 		);
 		await act(async () =>
-			session?.form.setFieldValue("interactions", (rules) =>
-				rules?.map((rule) => ({
+			session?.updateFn((current) => ({
+				...current,
+				interactions: current.interactions?.map((rule) => ({
 					...rule,
 					selector: {
 						type: "group",
@@ -235,23 +240,35 @@ describe("item section form session", () => {
 						],
 					},
 				})),
-			),
+			})),
 		);
 		await selectCounterFn(container, "Target charge", '[data-ui="CounterRuleFields"]');
 		await act(async () => {
 			// Use a UID absent from the owner to exercise the dormant reference at Save.
-			session?.form.setFieldValue("conditions[0].root", {
-				type: "counter",
-				counterUid: U.targetCharge,
-				min: 1,
-				minInclusive: true,
-				maxInclusive: true,
-				not: false,
-			});
+			session?.updateFn((current) => ({
+				...current,
+				conditions: current.conditions.map((condition, index) =>
+					index === 0
+						? {
+								...condition,
+								root: {
+									type: "counter",
+									counterUid: U.targetCharge,
+									min: 1,
+									minInclusive: true,
+									maxInclusive: true,
+									not: false,
+								},
+							}
+						: condition,
+				),
+			}));
+		});
+		await act(async () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledOnce();
-		expect(state.saveItem.mock.lastCall?.[0].item.conditions[0].root).toMatchObject({
+		expect(state.saveItem.mock.lastCall?.[0].item?.conditions?.[0]?.root).toMatchObject({
 			counterUid: U.targetCharge,
 		});
 	});

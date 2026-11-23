@@ -11,7 +11,7 @@ import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoar
 import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
 import { Form } from "~studio/item-authoring/ui/Form";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { projectCommitFn } from "~studio/project-authoring/fn/projectCommitFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
@@ -25,7 +25,7 @@ export const mountItemSaveFn = async () => {
 	const Probe = () => {
 		const session = useFormSession();
 		current = session;
-		return <session.form.Field name="title">{() => null}</session.form.Field>;
+		return null;
 	};
 	const FormView = () => {
 		const { itemUid, sectionId } = useParams({
@@ -59,9 +59,8 @@ export const mountItemSaveFn = async () => {
 		if (project === undefined) throw new Error("Missing project.");
 		return project;
 	};
-	const writeFn = vi.fn(async (request: ProjectRepository.UpsertItemProps) => {
+	const writeFn = vi.fn(async (request: ProjectRepository.ReplaceConfigProps) => {
 		const project = readProjectFn(request.projectId);
-		const item = ItemSchema.parse(request.item);
 		return {
 			type: "success" as const,
 			value: serializeProjectFn(
@@ -69,10 +68,7 @@ export const mountItemSaveFn = async () => {
 					{
 						...project,
 						revision: project.revision + 1,
-						config: {
-							...project.config,
-							itemById: new Map(project.config.itemById).set(item.uid, item),
-						},
+						config: prepareGameConfigFn(request.config),
 					},
 					project.revision,
 				),
@@ -84,7 +80,7 @@ export const mountItemSaveFn = async () => {
 	const studio: unknown = Reflect.get(bridge, "studio");
 	if (typeof studio !== "object" || studio === null) throw new Error("Missing Studio.");
 	Object.assign(studio, {
-		upsertItemFn: writeFn,
+		replaceConfigFn: writeFn,
 	});
 	const board = RendererRuntime.runSync(StudioBoardGameResource);
 	const gate = Promise.withResolvers<void>();

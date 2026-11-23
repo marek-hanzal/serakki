@@ -2,43 +2,29 @@ import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceRefe
 import { EyeOff, List } from "lucide-react";
 import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
-import { StudioForm } from "~studio/authoring-form/ui/StudioForm";
+import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
+import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationControl";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { LineFields } from "~studio/production-authoring/ui/LineFields";
-import { readStudioFieldErrorFn } from "~studio/studio-control/fn/readStudioFieldErrorFn";
+import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 
-const defaultProduction: ProductionDraft.Production = {
-	uid: 0,
-	title: "",
-	description: "",
-	input: [],
-	outcome: {
-		type: "sequence",
-		outcome: [],
-	},
-	runtimeMs: 0,
-	ui: "default",
-	available: undefined,
-	runWhile: undefined,
-	visible: undefined,
-};
-const defaultProps: {
-	readonly line: ProductionDraft.Line;
-	readonly onLineChangeFn: (change: LineFields.Change) => void;
-} = {
-	line: defaultProduction,
-	onLineChangeFn: () => {
-		throw new Error("Production Line handler is missing.");
-	},
-};
+export namespace ProductionFields {
+	export type Change = Partial<Omit<ProductionDraft.Production, "uid">>;
+}
 
 /** Edits the timed Line and its Production settings in the same draft. */
-export const ProductionFields = StudioForm.withFieldGroup({
-	defaultValues: defaultProduction,
-	props: defaultProps,
-	render: ({ group, line, onLineChangeFn }) => (
+export const ProductionFields = ({
+	line,
+	onChangeFn,
+}: {
+	readonly line: ProductionDraft.Production;
+	readonly onChangeFn: (change: ProductionFields.Change) => void;
+}) => {
+	const issues = useFormValidationIssues(line);
+	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ProductionFields"
@@ -47,111 +33,115 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				value={line}
 				label={null}
 				name="production"
-				onChangeFn={onLineChangeFn}
+				onChangeFn={onChangeFn}
 			/>
 			<StudioFormCard>
 				<FormSectionDivider title="Production Line" />
 				<div className="grid gap-4">
-					<group.AppField name="artwork">
-						{(field) => (
-							<ResourceReferenceControl
-								label="Artwork"
-								clearLabel="Clear"
-								emptyLabel="No artwork matches this search."
-								resourceType="artwork"
-								optional
-								value={field.state.value ?? 0}
-								error={readStudioFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={(value) => field.handleChange(value || undefined)}
-							/>
-						)}
-					</group.AppField>
+					<ResourceReferenceControl
+						label="Artwork"
+						clearLabel="Clear"
+						emptyLabel="No artwork matches this search."
+						resourceType="artwork"
+						optional
+						value={line.artwork ?? 0}
+						error={readStudioFormValidationErrorFn(issues, "artwork")}
+						onChangeFn={(artwork) =>
+							onChangeFn({
+								artwork: artwork || undefined,
+							})
+						}
+					/>
 				</div>
 				<div className="grid grid-cols-2 items-start gap-4">
 					<div className="grid min-w-0 gap-2">
-						<group.AppField name="runtimeMs">
-							{(field) => (
-								<field.DurationField
-									label="Duration (mm:ss)"
-									step={100}
-									description="Fixed work time captured at start. All Jobs finish on an eligible simulation step, including 00:00. Run while controls pause and resume."
-								/>
-							)}
-						</group.AppField>
+						<StudioDurationControl
+							label="Duration (mm:ss)"
+							name="production.runtimeMs"
+							min={0}
+							step={100}
+							description="Fixed work time captured at start. All Jobs finish on an eligible simulation step, including 00:00. Run while controls pause and resume."
+							value={line.runtimeMs}
+							error={readStudioFormValidationErrorFn(issues, "runtimeMs")}
+							onChangeFn={(runtimeMs) =>
+								onChangeFn({
+									runtimeMs,
+								})
+							}
+						/>
 					</div>
-					<group.AppField name="ui">
-						{(field) => (
-							<field.ChoiceField
-								label="Interface"
-								options={[
-									{
-										value: "default",
-										label: "Detailed",
-										icon: List,
-										description: "Show the Line's inputs.",
-									},
-									{
-										value: "simple",
-										label: "Simple",
-										icon: EyeOff,
-										description:
-											"Hide inputs while keeping work controls and requirements.",
-									},
-								]}
-								description={
-									<Markdown>
-										{
-											"**Detailed** shows the Line's inputs. **Simple** keeps the work controls visible and hides the inputs. The requirements still apply."
-										}
-									</Markdown>
+					<StudioChoiceControl
+						label="Interface"
+						value={line.ui}
+						error={readStudioFormValidationErrorFn(issues, "ui")}
+						onChangeFn={(ui) =>
+							onChangeFn({
+								ui,
+							})
+						}
+						options={[
+							{
+								value: "default",
+								label: "Detailed",
+								icon: List,
+								description: "Show the Line's inputs.",
+							},
+							{
+								value: "simple",
+								label: "Simple",
+								icon: EyeOff,
+								description:
+									"Hide inputs while keeping work controls and requirements.",
+							},
+						]}
+						description={
+							<Markdown>
+								{
+									"**Detailed** shows the Line's inputs. **Simple** keeps the work controls visible and hides the inputs. The requirements still apply."
 								}
-							/>
-						)}
-					</group.AppField>
+							</Markdown>
+						}
+					/>
 				</div>
 			</StudioFormCard>
 			<StudioFormCard>
-				<group.AppField name="available">
-					{(field) => (
-						<ConditionControl
-							label="Available"
-							optional
-							value={field.state.value}
-							error={readStudioFieldErrorFn(field.state.meta.errors)}
-							onBlurFn={field.handleBlur}
-							onChangeFn={field.handleChange}
-							description="Required to start this recipe."
-						/>
-					)}
-				</group.AppField>
-				<group.AppField name="runWhile">
-					{(field) => (
-						<ConditionControl
-							label="Run while"
-							optional
-							value={field.state.value}
-							error={readStudioFieldErrorFn(field.state.meta.errors)}
-							onBlurFn={field.handleBlur}
-							onChangeFn={field.handleChange}
-							description="Required to start and continue work. Work pauses while this condition is false."
-						/>
-					)}
-				</group.AppField>
-				<group.AppField name="visible">
-					{(field) => (
-						<ConditionControl
-							label="Visible"
-							optional
-							value={field.state.value}
-							error={readStudioFieldErrorFn(field.state.meta.errors)}
-							onBlurFn={field.handleBlur}
-							onChangeFn={field.handleChange}
-							description="Show this Line when the selected Condition passes. Without a Condition it is always visible. Visibility never pauses work."
-						/>
-					)}
-				</group.AppField>
+				<ConditionControl
+					label="Available"
+					optional
+					value={line.available}
+					error={readStudioFormValidationErrorFn(issues, "available")}
+					onChangeFn={(available) =>
+						onChangeFn({
+							available,
+						})
+					}
+					description="Required to start this recipe."
+				/>
+				<ConditionControl
+					label="Run while"
+					optional
+					value={line.runWhile}
+					error={readStudioFormValidationErrorFn(issues, "runWhile")}
+					onChangeFn={(runWhile) =>
+						onChangeFn({
+							runWhile,
+						})
+					}
+					description="Required to start and continue work. Work pauses while this condition is false."
+				/>
+				<ConditionControl
+					label="Visible"
+					optional
+					value={line.visible}
+					error={readStudioFormValidationErrorFn(issues, "visible")}
+					onChangeFn={(visible) =>
+						onChangeFn({
+							visible,
+						})
+					}
+					description="Show this Line when the selected Condition passes. Without a Condition it is always visible. Visibility never pauses work."
+				/>
 			</StudioFormCard>
 		</div>
-	),
-});
+	);
+};

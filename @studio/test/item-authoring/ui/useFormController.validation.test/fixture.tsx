@@ -67,26 +67,22 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 	RendererAtomRegistry.set(projectAtom, {
 		replacement: project,
 	});
-	const writeFn = vi.fn<TestRendererApi.Api["studio"]["upsertItemFn"]>(async (request) => {
+	const writeFn = vi.fn<TestRendererApi.Api["studio"]["replaceConfigFn"]>(async (request) => {
 		if (request.expectedRevision !== project.revision)
 			return {
 				type: "failure",
 				error: {
-					operation: "upsert-item",
+					operation: "replace-config",
 					reason: "revision-conflict",
 					message: "Stale form revision.",
 				},
 			};
-		const saved = ItemSchema.parse(request.item);
 		const commit: ProjectCommitPayloadSchema.Type = {
 			...project,
 			previousRevision: project.revision,
 			revision: project.revision + 1,
 			updatedAtMs: project.updatedAtMs + 1,
-			config: {
-				...project.config,
-				itemById: new Map(project.config.itemById).set(saved.uid, saved),
-			},
+			config: prepareGameConfigFn(request.config),
 		};
 		project = {
 			...project,
@@ -103,34 +99,24 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 				type: "success",
 				value: serializeProjectFn(project),
 			}),
-			upsertItemFn: writeFn,
+			replaceConfigFn: writeFn,
 		},
 	});
 	let controller: useFormController.Output | undefined;
-	let changeTitleFn: ((value: string) => void) | undefined;
-	const onInvalidSectionFn = vi.fn();
 	const Probe = () => {
 		const canonical = useStudioProject();
 		controller = useFormController({
 			enableCapability,
 			initialItem: canonical.config.itemById.get(item.uid) ?? item,
 			isNew: false,
-			onInvalidSectionFn,
+			sectionId: "identity",
+			seed: {},
+			selection: {},
 		});
-		return (
-			<controller.form.Field name="title">
-				{(field) => {
-					changeTitleFn = field.handleChange;
-					return (
-						<input
-							value={field.state.value}
-							onChange={(event) => field.handleChange(event.target.value)}
-						/>
-					);
-				}}
-			</controller.form.Field>
-		);
+		return null;
 	};
+	// The process leave owner exists before the draft registers with it.
+	const unsaved = RendererRuntime.runSync(StudioUnsavedChanges);
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
@@ -150,11 +136,14 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 		item,
 		writeFn,
 		readControllerFn,
-		onInvalidSectionFn,
-		unsaved: RendererRuntime.runSync(StudioUnsavedChanges),
-		changeTitleFn: async (value: string) => {
-			if (changeTitleFn === undefined) throw new Error("Title field did not register.");
-			await act(async () => changeTitleFn?.(value));
+		onInvalidSectionFn: navigation.openInvalidSectionFn,
+		unsaved,
+		changeTitleFn: async (title: string) => {
+			await act(async () =>
+				readControllerFn().editFn({
+					title,
+				}),
+			);
 		},
 		publishFn: async (next: ProjectPayloadSchema.Type, beforePublishFn?: () => void) => {
 			project = next;
@@ -176,10 +165,26 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
+const navigation = vi.hoisted(() => ({
+	openInvalidSectionFn: vi.fn(async () => undefined),
+}));
+
 // Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
 vi.mock("~studio/authoring-shell/ui/useStudioFormNavigation", () => ({
 	useStudioFormNavigation: () => ({
 		canActFn: () => true,
+		navigateFn: async () => undefined,
+		discardFn: async () => undefined,
+	}),
+}));
+
+// Destinations are routed elsewhere; this fixture records only the invalid-section request.
+vi.mock("~studio/item-authoring/ui/useItemFormNavigation", () => ({
+	useItemFormNavigation: () => ({
+		listLocation: {},
+		detailLocation: {},
+		openInvalidSectionFn: navigation.openInvalidSectionFn,
+		discardFn: async () => undefined,
 	}),
 }));
 

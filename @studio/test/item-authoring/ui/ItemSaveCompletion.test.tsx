@@ -13,7 +13,7 @@ afterEach(async () => {
 it("returns an accepted new Item Save to Detail after canonical adoption before Board publication settles", async () => {
 	fixture = await mountItemSaveFn();
 	const f = fixture;
-	const form = f.readSessionFn().form;
+	const session = f.readSessionFn().rootRef;
 	const readBackTargetFn = () =>
 		f.host
 			.querySelector('[data-ui="StudioItemForm"] a[data-action="go back"]')
@@ -24,17 +24,20 @@ it("returns an accepted new Item Save to Detail after canonical adoption before 
 	await vi.waitFor(() => expect(f.publishingFn).toHaveBeenCalledOnce());
 	expect(f.writeFn).toHaveBeenCalledWith(
 		expect.objectContaining({
-			createOnly: true,
 			projectId: "view-a",
 			expectedRevision: 1,
-			item: expect.objectContaining({
-				uid: f.itemUid,
+			config: expect.objectContaining({
+				items: expect.objectContaining({
+					[f.itemUid]: expect.objectContaining({
+						uid: f.itemUid,
+					}),
+				}),
 			}),
 		}),
 	);
 	expect(f.readProjectFn().config.itemById.get(f.itemUid)?.title).toBe("Created");
 	expect(readBackTargetFn()).toBe(`/studio/view-a/items/${f.itemUid}/detail/artwork`);
-	expect(f.readSessionFn().form).toBe(form);
+	expect(f.readSessionFn().rootRef).toBe(session);
 	expect(f.router.state.location.pathname).toBe(`/studio/view-a/items/${f.itemUid}/form/artwork`);
 	await f.settleFn();
 	expect(f.router.state.location.pathname).toBe(

@@ -2,11 +2,9 @@ import { ItemSectionDisableControl } from "~studio/item-authoring/ui/ItemSection
 import { ItemHeaderTitle } from "~studio/item-authoring/ui/ItemHeaderTitle";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { useMemo, type PropsWithChildren } from "react";
+import type { PropsWithChildren } from "react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
-import { useItemFormNavigation } from "~studio/item-authoring/ui/useItemFormNavigation";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
@@ -44,48 +42,26 @@ export const FormSession = ({
 	sectionId,
 }: FormSessionProps) => {
 	const project = useStudioProject();
-	const { onInvalidSectionFn, onSavedFn, discardFn } = useItemFormNavigation({
-		projectId: project.projectId,
-		item: initialItem,
+	const controller = useFormController({
+		enableCapability,
+		initialItem,
 		isNew,
 		sectionId,
 		seed,
 		selection,
 	});
-	const controller = useFormController({
-		enableCapability,
-		initialItem,
-		isNew,
-		create: seed.create,
-		onInvalidSectionFn,
-		onSavedFn,
-	});
-	const discardChangesFn = () => {
-		const interactions = controller.form.state.values.interactions;
-		const selected =
-			interactions?.find(
-				(interaction, index) =>
-					index === selection.interactionIndex && interaction.on === sectionId,
-			) ?? interactions?.find(({ on }) => on === sectionId);
-		return discardFn(selected?.uid);
+	const context = {
+		...controller,
+		selection,
 	};
-	const context = useMemo(
-		() => ({
-			...controller,
-			selection,
-		}),
-		[
-			controller,
-			selection,
-		],
-	);
 	const section = ItemSections.find(({ value }) => value === sectionId) ?? ItemSections[0];
 	const help = ItemSectionHelp[sectionId];
 	const params = {
 		projectId: project.projectId,
 		itemUid: initialItem.uid,
 	};
-	if (controller.missing && !controller.isDirty) return <NotFound uid={initialItem.uid} />;
+	if (controller.missing && !controller.dirty && !controller.pending)
+		return <NotFound uid={initialItem.uid} />;
 	const rootList = match(sectionId)
 		.with("apply", "receive", "interval", () => true)
 		.otherwise(() => false);
@@ -106,18 +82,8 @@ export const FormSession = ({
 				<StudioFormSectionPage
 					layout="workspace"
 					contentMode="viewport"
-					confirmation={controller.confirmation}
-					discardFn={discardChangesFn}
-					error={controller.error}
-					notice={
-						controller.missing ? (
-							<StudioDraftUnavailableNotice dataUi="StudioItemDeletedNotice" />
-						) : undefined
-					}
+					draft={controller}
 					rootCard={false}
-					saveEnabled={!controller.missing && (isNew || controller.isDirty)}
-					saveFn={controller.saveFn}
-					saving={controller.isSaving}
 					leading={
 						isNew ? (
 							<StudioHistoryBackButton
@@ -130,7 +96,7 @@ export const FormSession = ({
 							<StudioHistoryBackButton
 								to="/studio/$projectId/items/$itemUid/detail/$sectionId"
 								onFallbackFn={() => {
-									void discardChangesFn().catch(() => undefined);
+									controller.discardFn();
 								}}
 								params={{
 									...params,
@@ -143,21 +109,12 @@ export const FormSession = ({
 						)
 					}
 					title={
-						<controller.form.Subscribe
-							selector={(state) =>
-								[
-									state.values.title,
-									state.values.artwork,
-								] as const
+						<ItemHeaderTitle
+							materialUid={controller.value.artwork.materialUid}
+							title={
+								controller.value.title.trim() || (isNew ? "New" : initialItem.uid)
 							}
-						>
-							{([title, artwork]) => (
-								<ItemHeaderTitle
-									materialUid={artwork.materialUid}
-									title={title.trim() || (isNew ? "New" : initialItem.uid)}
-								/>
-							)}
-						</controller.form.Subscribe>
+						/>
 					}
 					secondaryNavigation={
 						<StudioSectionBar

@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { useStore } from "@tanstack/react-form";
 import { Gauge } from "lucide-react";
 import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { CounterFields } from "~studio/counter/ui/CounterFields";
@@ -18,9 +17,8 @@ export const ItemCountersControl = ({
 	readonly counterUid?: number;
 	readonly initialOpen?: boolean;
 }) => {
-	const { form, project } = useFormSession();
-	const draft = useStore(form.store, ({ values }) => values);
-	const values = draft.counters;
+	const { value, updateFn, project } = useFormSession();
+	const values = value.counters;
 	const issues = useFormValidationIssues(values);
 	const invalidFocus = useFormValidationFocus(values);
 	const focusRequest = invalidFocus;
@@ -37,7 +35,10 @@ export const ItemCountersControl = ({
 	const selectedIndex = values.findIndex(({ uid }) => uid === editorUid);
 	const referencedCounter = values.find(({ uid }) => uid === counterUid);
 	const editFn = (edit: editStudioCollectionFn.Edit<InitialCounterSchema.Type>) =>
-		form.setFieldValue("counters", (current) => editStudioCollectionFn(current, edit));
+		updateFn((current) => ({
+			...current,
+			counters: editStudioCollectionFn(current.counters, edit),
+		}));
 	return (
 		<StudioCollectionSelector
 			dataUi="StudioItemCountersCollection"
@@ -54,9 +55,7 @@ export const ItemCountersControl = ({
 			}}
 			selectedIndex={Math.max(0, selectedIndex)}
 			focusRequest={focusRequest}
-			onSelectedIndexChangeFn={(index) =>
-				setEditorUidFn(form.state.values.counters[index]?.uid)
-			}
+			onSelectedIndexChangeFn={(index) => setEditorUidFn(values[index]?.uid)}
 			error={issues.find(({ path }) => path.length === 0)?.message}
 			itemKeyFn={(index) => values[index].uid}
 			itemLabelFn={(index) =>
@@ -106,11 +105,12 @@ export const ItemCountersControl = ({
 						index,
 					])}
 					onChangeFn={(replacement) =>
-						form.setFieldValue("counters", (current) =>
-							current.map((value) =>
-								value.uid === values[index].uid ? replacement : value,
+						updateFn((current) => ({
+							...current,
+							counters: current.counters.map((counter) =>
+								counter.uid === values[index].uid ? replacement : counter,
 							),
-						)
+						}))
 					}
 				/>
 			)}

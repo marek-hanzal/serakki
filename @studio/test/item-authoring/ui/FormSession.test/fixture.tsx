@@ -1,10 +1,12 @@
-// long-file: 513 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
+// long-file: 527 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
+import type { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -65,11 +67,30 @@ vi.mock("~studio/project-authoring/fx/readProjectFx", () => ({
 	readProjectFx: () => Effect.succeed(state.project),
 }));
 
-vi.mock("@effect/atom-react", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@effect/atom-react")>()),
-	scheduleTask: vi.fn(),
-	useAtomSet: () => state.saveItem,
-	useAtomValue: () => state.canonical,
+// The Item draft saves one config; this stand-in records the saved Item and publishes the commit.
+vi.mock("~studio/project-authoring/fx/saveProjectConfigFx", () => ({
+	saveProjectConfigFx: (props: saveProjectConfigFx.Props) =>
+		Effect.tryPromise({
+			try: async () => {
+				const saved = props.config.items[item.uid];
+				await state.saveItem({
+					item: saved,
+					expectedRevision: props.expectedRevision,
+				});
+				const project = projectFn();
+				state.project = {
+					...project,
+					revision: project.revision + 1,
+					config: prepareGameConfigFn(props.config),
+				};
+				return props.config;
+			},
+			catch: (cause) =>
+				new ProjectOperationError({
+					reason: "invalid-config",
+					message: cause instanceof Error ? cause.message : String(cause),
+				}),
+		}),
 }));
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
@@ -144,7 +165,6 @@ vi.mock("~studio/authoring-shell/ui/StudioPageHelp", () => ({
 
 // Mock factories read this state lazily; Vitest cannot export a `vi.hoisted` binding.
 export const state = (() => {
-	let canonical: Pick<ProjectPayloadSchema.Type, "config"> | undefined;
 	let project: ProjectPayloadSchema.Type | undefined;
 	let unsavedSession:
 		| {
@@ -155,11 +175,16 @@ export const state = (() => {
 		  }
 		| undefined;
 	return {
-		canonical,
 		navigate: vi.fn().mockResolvedValue(undefined),
 		project,
 		requestLeave: vi.fn().mockResolvedValue(true),
-		saveItem: vi.fn(),
+		saveItem:
+			vi.fn<
+				(save: {
+					readonly item: ItemSchema.Type | undefined;
+					readonly expectedRevision: number;
+				}) => Promise<unknown>
+			>(),
 		unsavedSession,
 	};
 })();
@@ -259,11 +284,6 @@ export const projectFn = (): ProjectPayloadSchema.Type => {
 	return state.project;
 };
 
-const canonicalFn = (): Pick<ProjectPayloadSchema.Type, "config"> => {
-	if (state.canonical === undefined) throw new Error("Expected canonical fixture.");
-	return state.canonical;
-};
-
 export const setFixtureItem = (item: ItemSchema.Type) => {
 	const project = projectFn();
 	const config = {
@@ -280,10 +300,6 @@ export const setFixtureItem = (item: ItemSchema.Type) => {
 		...project,
 		config,
 	};
-	if (canonicalFn().config === project.config)
-		state.canonical = {
-			config,
-		};
 };
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -308,82 +324,80 @@ export const item: ItemSchema.Type = {
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	state.canonical = {
-		config: prepareGameConfigFn({
-			groups: [
-				{
-					uid: U.charged,
-					title: "charged items",
+	const config = prepareGameConfigFn({
+		groups: [
+			{
+				uid: U.charged,
+				title: "charged items",
+			},
+		],
+		counters: [
+			{
+				uid: U.sharedCharge,
+				title: "Owner charge",
+			},
+			{
+				uid: U.targetCharge,
+				title: "Target charge",
+			},
+		],
+		materials: [
+			{
+				uid: U.material,
+				title: "Water",
+				artworkUid: U.artwork,
+				roughness: {
+					factor: 0.65,
 				},
-			],
-			counters: [
-				{
-					uid: U.sharedCharge,
-					title: "Owner charge",
+				metallic: {
+					factor: 0,
 				},
-				{
-					uid: U.targetCharge,
-					title: "Target charge",
-				},
-			],
-			materials: [
-				{
-					uid: U.material,
-					title: "Water",
-					artworkUid: U.artwork,
-					roughness: {
-						factor: 0.65,
-					},
-					metallic: {
-						factor: 0,
-					},
-					specular: {
-						factor: 1,
-					},
-				},
-			],
-			atmospheres: [
-				{
-					lighting: {
-						shadowCapacity: 1,
-						phases: [],
-					},
-					uid: U.atmosphere,
-					title: "Default",
-				},
-			],
-			meta: {
-				id: "studio-test",
-				title: "Studio test",
-				defaultSpaceSize: {
-					width: 2,
-					height: 2,
+				specular: {
+					factor: 1,
 				},
 			},
-			resources: {},
-			start: {
-				timeOfDayMs: 43_200_000,
-				currentSpaceUid: U.initial,
-				initialSpaceUids: [
-					U.initial,
-				],
-			},
-			items: {
-				[item.uid]: item,
-			},
-			spaces: [
-				{
-					uid: U.initial,
-					title: "initial",
-					width: 2,
-					height: 2,
-					atmosphereUid: U.atmosphere,
-					mask: [],
-					board: [],
+		],
+		atmospheres: [
+			{
+				lighting: {
+					shadowCapacity: 1,
+					phases: [],
 				},
+				uid: U.atmosphere,
+				title: "Default",
+			},
+		],
+		meta: {
+			id: "studio-test",
+			title: "Studio test",
+			defaultSpaceSize: {
+				width: 2,
+				height: 2,
+			},
+		},
+		resources: {},
+		start: {
+			timeOfDayMs: 43_200_000,
+			currentSpaceUid: U.initial,
+			initialSpaceUids: [
+				U.initial,
 			],
-		}),
-	};
+		},
+		items: {
+			[item.uid]: item,
+		},
+		spaces: [
+			{
+				uid: U.initial,
+				title: "initial",
+				width: 2,
+				height: 2,
+				atmosphereUid: U.atmosphere,
+				mask: [],
+				board: [],
+			},
+		],
+	});
 	state.project = {
 		projectId: "studio-test",
 		revision: 1,
@@ -394,9 +408,9 @@ beforeEach(() => {
 			minor: 0,
 		},
 		resources: [],
-		config: canonicalFn().config,
+		config,
 	};
-	state.saveItem.mockResolvedValue(item);
+	state.saveItem.mockResolvedValue(undefined);
 	state.requestLeave.mockReset().mockResolvedValue(true);
 	state.unsavedSession = undefined;
 });

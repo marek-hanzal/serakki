@@ -1,4 +1,3 @@
-import { useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
@@ -18,10 +17,9 @@ const ConditionTarget = ({ uid }: { readonly uid: number }) => {
 
 export const ConditionsSection = () => {
 	const {
-		form,
+		value: { conditions },
 		selection: { conditionUid },
 	} = useFormSession();
-	const conditions = useStore(form.store, (state) => state.values.conditions);
 	const uid = conditionUid ?? conditions[0]?.uid ?? 0;
 	return (
 		<ConditionTarget

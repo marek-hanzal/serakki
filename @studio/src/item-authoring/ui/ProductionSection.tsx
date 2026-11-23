@@ -6,30 +6,29 @@ import { StudioCapabilityStatus } from "~studio/studio-control/ui/StudioCapabili
 
 /** Production owns its recipes and work settings. */
 export const ProductionSection = () => {
-	const { form, enableProductionFn } = useFormSession();
+	const {
+		value: { production },
+		enableProductionFn,
+	} = useFormSession();
 	return (
-		<form.Subscribe selector={({ values }) => values.production}>
-			{(production) => (
-				<StudioCapabilityTransition enabled={production !== undefined}>
-					<div
-						className="grid gap-[var(--ak-viewport-gap)]"
-						data-ui="StudioProductionSection"
-					>
-						{production === undefined ? (
-							<StudioCapabilityStatus
-								icon={Factory}
-								title="No Production configured"
-								summary="Add Production Lines players can start on this Item."
-								size="large"
-								actionLabel="Enable"
-								onEnableFn={enableProductionFn}
-							/>
-						) : (
-							<ProductionBindingsControl />
-						)}
-					</div>
-				</StudioCapabilityTransition>
-			)}
-		</form.Subscribe>
+		<StudioCapabilityTransition enabled={production !== undefined}>
+			<div
+				className="grid gap-[var(--ak-viewport-gap)]"
+				data-ui="StudioProductionSection"
+			>
+				{production === undefined ? (
+					<StudioCapabilityStatus
+						icon={Factory}
+						title="No Production configured"
+						summary="Add Production Lines players can start on this Item."
+						size="large"
+						actionLabel="Enable"
+						onEnableFn={enableProductionFn}
+					/>
+				) : (
+					<ProductionBindingsControl />
+				)}
+			</div>
+		</StudioCapabilityTransition>
 	);
 };

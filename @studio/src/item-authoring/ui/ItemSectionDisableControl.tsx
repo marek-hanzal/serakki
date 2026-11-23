@@ -1,6 +1,5 @@
 import { Markdown } from "~/primitive/ui/Markdown";
 import { match } from "ts-pattern";
-import { useStore } from "@tanstack/react-form";
 import { PowerOff } from "lucide-react";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
@@ -22,16 +21,14 @@ export const ItemSectionDisableControl = ({
 }: {
 	readonly capability: OptionalCapability;
 }) => {
-	const { form, isSaving } = useFormSession();
-	const configured = useStore(form.store, ({ values }) =>
-		match(capability)
-			.with(
-				"apply",
-				"receive",
-				(direction) => values.interactions?.some(({ on }) => on === direction) ?? false,
-			)
-			.otherwise((field) => values[field] !== undefined),
-	);
+	const { value, updateFn, pending } = useFormSession();
+	const configured = match(capability)
+		.with(
+			"apply",
+			"receive",
+			(direction) => value.interactions?.some(({ on }) => on === direction) ?? false,
+		)
+		.otherwise((field) => value[field] !== undefined);
 	if (!configured) return null;
 	return (
 		<Tooltip content={<Markdown>{CapabilityHelp[capability]}</Markdown>}>
@@ -39,20 +36,30 @@ export const ItemSectionDisableControl = ({
 				data-action={`disable ${capability}`}
 				data-ui="ItemSectionDisableControl"
 				className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
-				disabled={isSaving}
-				onClick={() => {
-					match(capability)
-						.with("apply", "receive", (direction) => {
-							const next = form.state.values.interactions?.filter(
-								({ on }) => on !== direction,
-							);
-							form.setFieldValue(
-								"interactions",
-								next?.length === 0 ? undefined : next,
-							);
-						})
-						.otherwise((field) => form.setFieldValue(field, undefined));
-				}}
+				disabled={pending}
+				onClick={() =>
+					updateFn((current) =>
+						match(capability)
+							.with("apply", "receive", (direction) => {
+								const next = current.interactions?.filter(
+									({ on }) => on !== direction,
+								);
+								return {
+									...current,
+									interactions: next?.length === 0 ? undefined : next,
+								};
+							})
+							.with("production", () => ({
+								...current,
+								production: undefined,
+							}))
+							.with("interval", () => ({
+								...current,
+								interval: undefined,
+							}))
+							.exhaustive(),
+					)
+				}
 			>
 				<PowerOff className="size-4" />
 				Disable

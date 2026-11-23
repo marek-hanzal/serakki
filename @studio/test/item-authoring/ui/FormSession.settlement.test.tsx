@@ -1,4 +1,4 @@
-// long-file: 262 lines; one Save settlement regression: a failed Save and a canonically deleted Item both keep the draft until Save or leave settles.
+// long-file: 283 lines; one Save settlement regression: a failed Save and a canonically deleted Item both keep the draft until Save or leave settles.
 // @vitest-environment jsdom
 import {
 	changeInput,
@@ -72,9 +72,7 @@ describe("item section form session", () => {
 		const title = container.querySelector<HTMLInputElement>('input[name="production.title"]')!;
 		expect(title.value).toBe("Original");
 		await changeInput(title, "Changed before save");
-		expect(session!.form.state.values.production?.lines[0]).toEqual(
-			configured.production?.lines[0],
-		);
+		expect(session!.value.production?.lines[0]).toEqual(configured.production?.lines[0]);
 		const open = container.querySelector<HTMLButtonElement>(
 			'[data-action="open line inputs"]',
 		)!;
@@ -87,7 +85,7 @@ describe("item section form session", () => {
 			'[data-action="create collection entry"]',
 		)!;
 		let rejectSave!: (cause: Error) => void;
-		const pending = new Promise<ItemSchema.Type>((_resolve, reject) => {
+		const pending = new Promise<undefined>((_resolve, reject) => {
 			rejectSave = reject;
 		});
 		state.saveItem.mockImplementation(() => pending);
@@ -124,25 +122,48 @@ describe("item section form session", () => {
 			),
 		).toBe(entryPanel);
 		expect(add.isConnected).toBe(true);
-		expect(session!.form.state.values.production?.lines[1]?.input).toEqual([]);
-		expect(state.saveItem.mock.lastCall![0].item.production.lines[1].input).toEqual([]);
+		expect(session!.value.production?.lines[1]?.input).toEqual([]);
+		expect(state.saveItem.mock.lastCall![0].item?.production?.lines[1]?.input).toEqual([]);
 		await act(async () => {
 			rejectSave(new Error("Save failed"));
 			await pending.catch(() => undefined);
 		});
 		expect(container.querySelector("fieldset")?.disabled).toBe(false);
 		await act(async () => add.click());
-		expect(session!.form.state.values.production?.lines[1]?.input).toEqual([
+		expect(session!.value.production?.lines[1]?.input).toEqual([
 			expect.objectContaining({
 				type: "materials",
 			}),
 		]);
 		expect(panel.querySelectorAll('[data-ui="StudioCollectionPanelOption"]')).toHaveLength(1);
 		await act(async () => {
-			session!.form.setFieldValue(
-				"production.lines[1].input[0].query.selector.itemUid",
-				item.uid,
-			);
+			session!.updateFn((current) => ({
+				...current,
+				production: current.production && {
+					...current.production,
+					lines: current.production.lines.map((line, index) =>
+						index === 1
+							? {
+									...line,
+									input: line.input.map((input, inputIndex) =>
+										inputIndex === 0 && input.type === "materials"
+											? {
+													...input,
+													query: {
+														...input.query,
+														selector: {
+															type: "item",
+															itemUid: item.uid,
+														},
+													},
+												}
+											: input,
+									),
+								}
+							: line,
+					),
+				},
+			}));
 		});
 		const cachedInputCreate = panel.querySelector<HTMLButtonElement>(
 			'[data-ui="StudioCollectionAdd"]',
@@ -159,7 +180,7 @@ describe("item section form session", () => {
 		)!;
 		expect(outcomesPanel.querySelector("fieldset")?.disabled).toBe(false);
 		expect(panel.querySelector("fieldset")?.disabled).toBe(true);
-		expect(session!.form.state.values.production?.lines[1]?.input).toHaveLength(1);
+		expect(session!.value.production?.lines[1]?.input).toHaveLength(1);
 		await act(async () => open.click());
 		await act(async () =>
 			panel
@@ -172,8 +193,8 @@ describe("item section form session", () => {
 			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="return to production"]',
 		)!;
 		await act(async () => rootCrumb.click());
-		expect(session!.form.state.values.production?.lines[1]?.title).toBe("Changed before save");
-		expect(session!.form.state.values.production?.lines[1]?.input).toHaveLength(1);
+		expect(session!.value.production?.lines[1]?.title).toBe("Changed before save");
+		expect(session!.value.production?.lines[1]?.input).toHaveLength(1);
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>(
@@ -181,7 +202,7 @@ describe("item section form session", () => {
 				)!
 				.click(),
 		);
-		state.saveItem.mockImplementation(async ({ item: saved }) => saved);
+		state.saveItem.mockResolvedValue(undefined);
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>('[data-action="clear line outcomes"]')!
@@ -191,8 +212,8 @@ describe("item section form session", () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledTimes(2);
-		expect(state.saveItem.mock.lastCall![0].item.production.lines[1].input).toHaveLength(1);
-		expect(state.saveItem.mock.lastCall![0].item.production.lines[1].outcome).toEqual({
+		expect(state.saveItem.mock.lastCall![0].item?.production?.lines[1]?.input).toHaveLength(1);
+		expect(state.saveItem.mock.lastCall![0].item?.production?.lines[1]?.outcome).toEqual({
 			type: "sequence",
 			outcome: [],
 		});
@@ -224,7 +245,7 @@ describe("item section form session", () => {
 		expect(container.querySelector<HTMLInputElement>('input[name="title"]')?.value).toBe(
 			"Unpublished water title",
 		);
-		expect(container.querySelector('[data-ui="StudioItemDeletedNotice"]')).not.toBeNull();
+		expect(container.querySelector('[data-ui="StudioDraftUnavailable"]')).not.toBeNull();
 		expect(container.querySelector('[data-ui="StudioItemNotFound"]')).toBeNull();
 		const buttonFn = (label: string) =>
 			[

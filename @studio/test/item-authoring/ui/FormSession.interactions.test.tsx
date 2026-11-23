@@ -93,7 +93,6 @@ describe("item section form session", () => {
 			],
 		});
 		setFixtureItem(configured);
-		state.saveItem.mockImplementation(async ({ item: saved }) => saved);
 		const { container, renderSection } = await render(<Probe direction="apply" />);
 		const clickFn = async (selector: string) => {
 			const button = container.querySelector<HTMLButtonElement>(selector);
@@ -106,7 +105,7 @@ describe("item section form session", () => {
 		const apply = <Probe direction="apply" />;
 		await renderSection(apply, "apply");
 		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionMoveDown"]`);
-		expect(session?.form.state.values.interactions).toEqual([
+		expect(session?.value.interactions).toEqual([
 			configured.interactions![2],
 			configured.interactions![1],
 			configured.interactions![0],
@@ -114,11 +113,11 @@ describe("item section form session", () => {
 		]);
 		expect(selectIndexFn).toHaveBeenLastCalledWith(2);
 		await clickFn('[data-action="discard changes"]');
-		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
+		expect(session?.value.interactions).toEqual(configured.interactions);
 		await renderSection(apply, "apply", 0);
 		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionRemove"]`);
 		await renderSection(apply, "apply", 2);
-		expect(session?.form.state.values.interactions?.[2].uid).toBe(U.applySelected);
+		expect(session?.value.interactions?.[2].uid).toBe(U.applySelected);
 		await clickFn('[data-action="discard changes"]');
 		expect(state.navigate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
@@ -130,7 +129,7 @@ describe("item section form session", () => {
 				}),
 			}),
 		);
-		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
+		expect(session?.value.interactions).toEqual(configured.interactions);
 		await clickFn(`${outer} [data-ui="StudioCollectionAdd"]`);
 		await renderSection(apply, "apply", 4);
 		await clickFn('[data-action="discard changes"]');
@@ -146,16 +145,16 @@ describe("item section form session", () => {
 		const draggedBranch = '[data-ui="StudioInteractionBranch"][data-branch="dragged"]';
 		const clear = `${draggedBranch} [data-action="clear line outcomes"]`;
 		await clickFn(clear);
-		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
+		expect(session?.value.interactions?.[0]).not.toHaveProperty("dragged");
 		await clickFn('[data-action="discard changes"]');
-		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
+		expect(session?.value.interactions).toEqual(configured.interactions);
 		await clickFn(clear);
 		await clickFn(`${draggedBranch} [data-action="open line outcomes"]`);
 		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="sequence"]');
 		const outcomes = '[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"]';
 		await clickFn(`${outcomes} [data-action="create collection entry"]`);
 		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="time"]');
-		expect(session?.form.state.values.interactions?.[0].dragged).toMatchObject({
+		expect(session?.value.interactions?.[0].dragged).toMatchObject({
 			type: "sequence",
 			outcome: [
 				{
@@ -163,35 +162,33 @@ describe("item section form session", () => {
 				},
 			],
 		});
-		expect(session?.form.state.values.interactions?.slice(1)).toEqual(
-			configured.interactions?.slice(1),
-		);
+		expect(session?.value.interactions?.slice(1)).toEqual(configured.interactions?.slice(1));
 		await clickFn(clear);
-		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
-		expect(session?.form.state.values.interactions?.[0].receiver).toEqual(
+		expect(session?.value.interactions?.[0]).not.toHaveProperty("dragged");
+		expect(session?.value.interactions?.[0].receiver).toEqual(
 			configured.interactions?.[0].receiver,
 		);
 		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionRemove"]`);
-		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(1));
+		expect(session?.value.interactions).toEqual(configured.interactions?.slice(1));
 		expect(selectIndexFn).toHaveBeenLastCalledWith(1);
 		await renderSection(<Probe direction="receive" />, "receive");
 		await clickFn('[data-action="disable receive"]');
-		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(2));
+		expect(session?.value.interactions).toEqual(configured.interactions?.slice(2));
 		await renderSection(apply, "apply", 0);
 		await clickFn(clear);
-		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
+		expect(session?.value.interactions?.[0]).not.toHaveProperty("dragged");
 		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionMoveDown"]`);
 		const { dragged: _, ...clearedInteraction } = configured.interactions![2];
 		const savedInteractions = [
 			configured.interactions![3],
 			clearedInteraction,
 		];
-		expect(session?.form.state.values.interactions).toEqual(savedInteractions);
+		expect(session?.value.interactions).toEqual(savedInteractions);
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledOnce();
-		expect(state.saveItem.mock.lastCall?.[0].item.interactions).toEqual(savedInteractions);
-		expect(state.saveItem.mock.lastCall?.[0].item.interval).toEqual(configured.interval);
+		expect(state.saveItem.mock.lastCall?.[0].item?.interactions).toEqual(savedInteractions);
+		expect(state.saveItem.mock.lastCall?.[0].item?.interval).toEqual(configured.interval);
 	});
 });

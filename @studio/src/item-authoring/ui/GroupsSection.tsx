@@ -1,17 +1,16 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useState } from "react";
-import { useStore } from "@tanstack/react-form";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { GroupMembershipControl } from "~studio/item-authoring/ui/GroupMembershipControl";
 import { GroupMembers } from "~studio/item-authoring/ui/GroupMembers";
 import { Select } from "~/primitive/ui/Select";
-import { readStudioFieldErrorFn } from "~studio/studio-control/fn/readStudioFieldErrorFn";
+import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 
 /** Item editing owns only its own memberships; Group editing owns its other members. */
 export const GroupsSection = () => {
-	const { form, project } = useFormSession();
-	const itemUid = useStore(form.store, (state) => state.values.uid);
-	const groups = useStore(form.store, (state) => state.values.groups);
+	const { value, editFn, validationIssues, project } = useFormSession();
+	const itemUid = value.uid;
+	const groups = value.groups;
 	const [selectedGroup, setSelectedGroupFn] = useState<IdSchema.Type>();
 	const knownGroups = project.config.groups;
 	const groupUid =
@@ -30,18 +29,16 @@ export const GroupsSection = () => {
 			className="grid gap-6"
 			data-ui="ItemGroupsSection"
 		>
-			<form.AppField name="groups">
-				{(field) => (
-					<GroupMembershipControl
-						groups={field.state.value ?? []}
-						knownGroups={knownGroups}
-						onChangeFn={(next) =>
-							field.handleChange(next.length === 0 ? undefined : next)
-						}
-						error={readStudioFieldErrorFn(field.state.meta.errors)}
-					/>
-				)}
-			</form.AppField>
+			<GroupMembershipControl
+				groups={groups ?? []}
+				knownGroups={knownGroups}
+				onChangeFn={(next) =>
+					editFn({
+						groups: next.length === 0 ? undefined : next,
+					})
+				}
+				error={readStudioFormValidationErrorFn(validationIssues, "groups")}
+			/>
 			{groupUid === undefined ? null : (
 				<div className="grid gap-4">
 					<Select

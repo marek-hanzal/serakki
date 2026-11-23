@@ -3,11 +3,10 @@ import { useCallback, useMemo, useRef, type PropsWithChildren } from "react";
 import { isConditionReferencedFn } from "~studio/condition/fn/isConditionReferencedFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { useStore } from "@tanstack/react-form";
 import { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
-
 import { FormContext } from "~studio/item-authoring/ui/FormContext";
 
+/** Shares one Item draft with section leaves and the Line, Outcome and Condition controls they nest. */
 export const FormProvider = ({
 	children,
 	value,
@@ -15,53 +14,57 @@ export const FormProvider = ({
 	readonly value: FormContext.Session;
 }>) => {
 	const conditionRuleKeys = useRef(new WeakMap<RuleSchema.Type, object>()).current;
-	const values = useStore(value.form.store, (state) => state.values);
-	const submissionAttempts = useStore(value.form.store, (state) => state.submissionAttempts);
+	const { updateFn, saved } = value;
 	const onConditionChangeFn = useCallback(
-		(condition: z.infer<typeof ConditionSchema>) => {
-			value.form.setFieldValue("conditions", (current) =>
-				current.some(({ uid }) => uid === condition.uid)
-					? current.map((entry) => (entry.uid === condition.uid ? condition : entry))
+		(condition: z.infer<typeof ConditionSchema>) =>
+			updateFn((current) => ({
+				...current,
+				conditions: current.conditions.some(({ uid }) => uid === condition.uid)
+					? current.conditions.map((entry) =>
+							entry.uid === condition.uid ? condition : entry,
+						)
 					: [
-							...current,
+							...current.conditions,
 							condition,
 						],
-			);
-		},
+			})),
 		[
-			value.form,
+			updateFn,
 		],
 	);
 	const onConditionClearFn = useCallback(
-		(uid: number) => {
-			const draft = value.form.state.values;
-			const saved = value.form.options.defaultValues?.conditions;
-			if (saved?.some((entry) => entry.uid === uid) || isConditionReferencedFn(draft, uid))
-				return;
-			value.form.setFieldValue("conditions", (current) =>
-				current.filter((entry) => entry.uid !== uid),
-			);
-		},
+		(uid: number) =>
+			updateFn((current) =>
+				saved.conditions.some((entry) => entry.uid === uid) ||
+				isConditionReferencedFn(current, uid)
+					? current
+					: {
+							...current,
+							conditions: current.conditions.filter((entry) => entry.uid !== uid),
+						},
+			),
 		[
-			value.form,
+			updateFn,
+			saved.conditions,
 		],
 	);
 	const authoring = useMemo<LineAuthoringContext.Value>(
 		() => ({
-			definitions: values,
-			selfItem: values,
-			values,
+			definitions: value.value,
+			selfItem: value.value,
+			values: value.value,
 			validationIssues: value.validationIssues,
-			submissionAttempts,
+			submissionAttempts: value.saveAttempts,
 			selection: value.selection,
 			onConditionChangeFn,
 			onConditionClearFn,
 			conditionRuleKeys,
 		}),
 		[
-			values,
-			value,
-			submissionAttempts,
+			value.value,
+			value.validationIssues,
+			value.saveAttempts,
+			value.selection,
 			onConditionChangeFn,
 			onConditionClearFn,
 			conditionRuleKeys,

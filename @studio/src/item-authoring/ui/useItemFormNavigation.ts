@@ -1,5 +1,5 @@
-import { useRouter } from "@tanstack/react-router";
-import { useCallback } from "react";
+import { type ParsedLocation, useRouter } from "@tanstack/react-router";
+import { useCallback, useMemo } from "react";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
@@ -18,12 +18,14 @@ export namespace useItemFormNavigation {
 	}
 
 	export interface Output {
-		readonly onInvalidSectionFn: (
+		readonly listLocation: ParsedLocation;
+		/** Where an accepted Save returns: the View of the same section and nested selection. */
+		readonly detailLocation: ParsedLocation;
+		readonly openInvalidSectionFn: (
 			sectionId: SectionId,
 			path: ReadonlyArray<PropertyKey>,
 			conditionUid?: number,
 		) => Promise<void>;
-		readonly onSavedFn: (saved: ItemSchema.Type) => Promise<void>;
 		readonly discardFn: (interactionUid?: number) => Promise<void>;
 	}
 }
@@ -57,7 +59,33 @@ export const useItemFormNavigation = ({
 		// Canonical acknowledgement changes isNew without replacing this routed form visit.
 		identity: `item:${itemUid}:${sectionId}`,
 	});
-	const onInvalidSectionFn = useCallback(
+	const locations = useMemo(
+		() => ({
+			list: router.buildLocation({
+				to: "/studio/$projectId/items/list",
+				params: {
+					projectId,
+				},
+			}),
+			detail: router.buildLocation({
+				to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
+				params: {
+					projectId,
+					itemUid,
+					sectionId,
+				},
+				search: readDetailSearchFn(selection, selection.interactionIndex),
+			}),
+		}),
+		[
+			router,
+			projectId,
+			itemUid,
+			sectionId,
+			selection,
+		],
+	);
+	const openInvalidSectionFn = useCallback(
 		(
 			nextSectionId: SectionId,
 			path: ReadonlyArray<PropertyKey>,
@@ -90,39 +118,10 @@ export const useItemFormNavigation = ({
 			seed,
 		],
 	);
-	const onSavedFn = useCallback(
-		(saved: ItemSchema.Type) =>
-			navigation.navigateFn(
-				router.buildLocation({
-					to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
-					params: {
-						projectId,
-						itemUid: saved.uid,
-						sectionId,
-					},
-					search: readDetailSearchFn(selection, selection.interactionIndex),
-				}),
-				true,
-			),
-		[
-			navigation,
-			router,
-			projectId,
-			sectionId,
-			selection,
-		],
-	);
 	const discardFn = useCallback(
 		async (interactionUid?: number) => {
 			if (isNew) {
-				await navigation.discardFn(
-					router.buildLocation({
-						to: "/studio/$projectId/items/list",
-						params: {
-							projectId,
-						},
-					}),
-				);
+				await navigation.discardFn(locations.list);
 				return;
 			}
 			const savedInteractionIndex = item.interactions?.findIndex(
@@ -152,14 +151,16 @@ export const useItemFormNavigation = ({
 			isNew,
 			router,
 			navigation,
+			locations.list,
 			projectId,
 			sectionId,
 			selection,
 		],
 	);
 	return {
-		onInvalidSectionFn,
-		onSavedFn,
+		listLocation: locations.list,
+		detailLocation: locations.detail,
+		openInvalidSectionFn,
 		discardFn,
 	};
 };
