@@ -1,0 +1,57 @@
+#include "item-activate/fn/ui.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/fn/live.hpp"
+#include "condition/schema/result.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "item-activate/schema/result.hpp"
+#include "item-reference/schema/reference.hpp"
+#include "kernel/types.hpp"
+#include "production/fn/failure.hpp"
+#include "production/fn/start.hpp"
+#include "production/schema/start_block.hpp"
+#include "production/schema/start_refusal.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <expected>
+#include <vector>
+
+namespace serakki::item::activate {
+
+Result ui(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::item::reference::Reference &item_reference,
+    serakki::condition::Scratch &conditions,
+    serakki::production::input::Scratch &inputs
+) {
+    const auto &items = runtime.items();
+    const serakki::slot::Slot owner_slot = items.find(item_reference.item);
+    if (owner_slot == neon::kNoSlot || runtime.item_uid(owner_slot) != item_reference.definition ||
+        items.location(owner_slot) != item_reference.location) {
+        return Result::stale;
+    }
+
+    const auto &config = runtime.config();
+    const auto &definition = config.item(items.definition_index(owner_slot));
+    if (definition.trigger == neon::ItemTrigger::open) return Result::open_detail;
+
+    const neon::DefIdx recipe_index = definition.recipes.front();
+    const auto context = serakki::condition::live(runtime, owner_slot);
+    const neon::DefIdx visible_index = config.recipe(recipe_index).visible_idx;
+    if (visible_index != neon::kNoDef && !serakki::condition::evaluate(visible_index, context, conditions).active)
+        return Result::open_detail;
+
+    const auto started = serakki::production::start(runtime, records, owner_slot, recipe_index, context, conditions, inputs);
+    if (started) return Result::accepted;
+    if (started.error().block == serakki::production::StartBlock::held)
+        throw serakki::production::failure(started.error());
+    return Result::open_detail;
+}
+
+}

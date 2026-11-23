@@ -6,9 +6,9 @@
 #include "interaction/fn/invalidation.hpp"
 #include "interaction/fn/retire.hpp"
 #include "interaction/schema/state.hpp"
+#include "item-activate/schema/result.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
-#include "skb3-activation/schema/result.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "skb3-construct/fn/read.hpp"
@@ -168,10 +168,10 @@ void Session::execute_command(std::string_view bytes) {
             }
         }
 
-        const auto *act = std::get_if<serakki::skb3::activation::Result>(&result_);
+        const auto *act = std::get_if<serakki::item::activate::Result>(&result_);
         const auto *acc = std::get_if<bool>(&result_);
         const bool ui_read_only =
-            (op == serakki::skb3::command::Operation::ui_item_activate && act && *act != serakki::skb3::activation::Result::accepted) ||
+            (op == serakki::skb3::command::Operation::ui_item_activate && act && *act != serakki::item::activate::Result::accepted) ||
             (op == serakki::skb3::command::Operation::ui_interaction_start && acc && !*acc);
 
         if (!ui_read_only) {

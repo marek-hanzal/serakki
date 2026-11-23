@@ -1,14 +1,9 @@
-// long-file: 449 lines; routes commands and admits their operation-specific references in transaction order.
+// long-file: 399 lines; routes commands and admits their operation-specific references in transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
 #include "skb3-command/schema/operation.hpp"
-#include "skb3-activation/schema/result.hpp"
 #include "session/session.hpp"
-#include "runtime-undo/schema/mark.hpp"
-#include "condition/fn/evaluate.hpp"
-#include "condition/schema/context.hpp"
-#include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "drop/fn/execute.hpp"
@@ -18,6 +13,8 @@
 #include "drop/schema/semantic_occupant.hpp"
 #include "error/failure.hpp"
 #include "game-start/fn/execute.hpp"
+#include "item-activate/fn/board.hpp"
+#include "item-activate/fn/ui.hpp"
 #include "item-relocate/fn/execute.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "item-remove/fn/execute.hpp"
@@ -30,10 +27,6 @@
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
 #include "production-control/fn/enabled.hpp"
-#include "production/fn/failure.hpp"
-#include "production/fn/start.hpp"
-#include "production/schema/start_block.hpp"
-#include "production/schema/start_refusal.hpp"
 #include "receive/fn/execute.hpp"
 #include "receive/schema/command.hpp"
 #include "receive/schema/result.hpp"
@@ -65,12 +58,10 @@
 #include "skb3-reader/fn/read.hpp"
 
 #include <cstdint>
-#include <expected>
 #include <memory>
 #include <optional>
 #include <string>
 #include <variant>
-#include <vector>
 
 namespace serakki {
 namespace skb3 {
@@ -199,52 +190,33 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         serakki::space::reset::execute(runtime_, records_, space, definition_uid);
         return std::monostate{};
     }
-    case Operation::production_start:
-    case Operation::item_activate: {
-        const bool is_act = (op == Operation::item_activate);
+    case Operation::production_start: {
         const OriginKind origin = serakki::skb3::origin::read(r);
-        Reference ref{};
-        Identity owner_id = 0;
-        Uid recipe_uid = 0;
-        if (is_act) {
-            ref = serakki::skb3::item::reference::read(r);
-            owner_id = ref.item;
-        } else {
-            owner_id = wire::reader::safe_int(r, true);
-            recipe_uid = wire::reader::uid(r);
-        }
+        const Identity owner_id = wire::reader::safe_int(r, true);
+        const Uid recipe_uid = wire::reader::uid(r);
         require_wire_complete(r);
         check_non_ui_origin(origin);
-        if (is_act) {
-            if (ref.exact) bad_msg("Activation requires Board reference.");
-            (void)serakki::item::reference::resolve(runtime_, ref);
-            if (ref.location.space != runtime_.current_space()) {
-                throw Failure(
-                    WireErrorCode::board_item_reference_conflict,
-                    {{FailureField::item_id, owner_id}},
-                    "Item not in active Space."
-                );
-            }
-        }
         const Slot owner = items.find(owner_id);
         if (owner == kNoSlot)
             throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Owner missing.");
         const DefIdx def_idx = items.definition_index(owner);
-        DefIdx ridx = cfg_->find_recipe(def_idx, recipe_uid);
-        if (is_act) {
-            const auto &idef = cfg_->item(def_idx);
-            if (idef.recipes.size() != 1)
-                throw Failure(WireErrorCode::action_line_unavailable, "Action requires exactly one recipe.");
-            ridx = idef.recipes.front();
-        }
-        if (ridx == kNoDef) {
+        const DefIdx recipe_index = cfg_->find_recipe(def_idx, recipe_uid);
+        if (recipe_index == kNoDef) {
             throw Failure(
                 WireErrorCode::production_line_not_found,
                 {{FailureField::item_id, owner_id}, {FailureField::production_uid, recipe_uid}},
                 "Production recipe missing."
             );
         }
-        return serakki::job::start(runtime_, records_, owner, ridx, is_act, condition_scratch_, input_scratch_);
+        return serakki::job::start(runtime_, records_, owner, recipe_index, false, condition_scratch_, input_scratch_);
+    }
+    case Operation::item_activate: {
+        const OriginKind origin = serakki::skb3::origin::read(r);
+        const Reference item_reference = serakki::skb3::item::reference::read(r);
+        require_wire_complete(r);
+        check_non_ui_origin(origin);
+        if (item_reference.exact) bad_msg("Activation requires Board reference.");
+        return serakki::item::activate::board(runtime_, records_, item_reference, condition_scratch_, input_scratch_);
     }
     case Operation::production_cancel_job: {
         const OriginKind origin = serakki::skb3::origin::read(r);
@@ -299,33 +271,11 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
     switch (op) {
     case Operation::ui_item_activate: {
         const OriginKind origin = serakki::skb3::origin::read(r);
-        const Reference ref = serakki::skb3::item::reference::read(r);
+        const Reference item_reference = serakki::skb3::item::reference::read(r);
         require_wire_complete(r);
         check_ui_origin(origin);
-        if (ref.exact) bad_msg("UI activation requires semantic identity.");
-        const Slot owner = items.find(ref.item);
-        if (owner == kNoSlot || runtime_.item_uid(owner) != ref.definition || items.location(owner) != ref.location)
-            return serakki::skb3::activation::Result::stale;
-        const auto &idef = cfg_->item(items.definition_index(owner));
-        if (idef.trigger == ItemTrigger::open)
-            return serakki::skb3::activation::Result::open_detail;
-        const DefIdx ridx = idef.recipes.front();
-        const serakki::runtime::undo::Mark mark = runtime_.undo_mark();
-        serakki::condition::Context context{
-            runtime_, mark, mark, mark, owner, ref.item, items.location(owner), {idef.uid, idef.idx}
-        };
-        const DefIdx visible_idx = cfg_->recipe(ridx).visible_idx;
-        if (visible_idx != kNoDef && !serakki::condition::evaluate(visible_idx, context, condition_scratch_).active)
-            return serakki::skb3::activation::Result::open_detail;
-        auto started = serakki::production::start(
-            runtime_, records_, owner, ridx, context, condition_scratch_, input_scratch_
-        );
-        if (!started) {
-            if (started.error().block == serakki::production::StartBlock::held)
-                throw serakki::production::failure(started.error());
-            return serakki::skb3::activation::Result::open_detail;
-        }
-        return serakki::skb3::activation::Result::accepted;
+        if (item_reference.exact) bad_msg("UI activation requires semantic identity.");
+        return serakki::item::activate::ui(runtime_, records_, item_reference, condition_scratch_, input_scratch_);
     }
     case Operation::ui_production_start:
     case Operation::ui_production_cancel_job: {

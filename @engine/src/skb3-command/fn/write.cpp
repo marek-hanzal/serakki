@@ -33,6 +33,10 @@ namespace serakki::item::spawn {
 struct Result;
 }
 
+namespace serakki::item::activate {
+enum class Result : std::uint8_t;
+}
+
 namespace serakki::job::state {
 struct JobState;
 }
@@ -48,11 +52,6 @@ struct AdvanceResult;
 struct HoldResult;
 }  // namespace result
 }  // namespace command
-namespace skb3 {
-namespace activation {
-enum class Result : std::uint8_t;
-}  // namespace activation
-}  // namespace skb3
 }  // namespace serakki
 
 namespace serakki::skb3::command {
@@ -99,7 +98,7 @@ void write(Writer &writer, const Reply &reply) {
                     serakki::skb3::drop::write(writer, e);
                 } else if constexpr (std::is_same_v<T, serakki::receive::Result>) {
                     serakki::skb3::receive::write(writer, e, reply.records);
-                } else if constexpr (std::is_same_v<T, serakki::skb3::activation::Result>) {
+                } else if constexpr (std::is_same_v<T, serakki::item::activate::Result>) {
                     writer::u8(writer, static_cast<std::uint8_t>(e));
                 }
             },

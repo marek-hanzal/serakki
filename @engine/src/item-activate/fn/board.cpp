@@ -1,0 +1,42 @@
+#include "item-activate/fn/board.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "item-reference/fn/resolve.hpp"
+#include "item-reference/schema/reference.hpp"
+#include "job-state/schema/job_state.hpp"
+#include "job/fn/start.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <string>
+#include <vector>
+
+namespace serakki::item::activate {
+
+serakki::job::state::JobState board(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::item::reference::Reference &item_reference,
+    serakki::condition::Scratch &conditions,
+    serakki::production::input::Scratch &inputs
+) {
+    const serakki::slot::Slot owner_slot = serakki::item::reference::resolve(runtime, item_reference);
+    if (item_reference.location.space != runtime.current_space()) {
+        throw neon::Failure(
+            neon::WireErrorCode::board_item_reference_conflict,
+            {{neon::FailureField::item_id, item_reference.item}},
+            "Item not in active Space."
+        );
+    }
+    const auto &definition = runtime.config().item(runtime.items().definition_index(owner_slot));
+    if (definition.recipes.size() != 1) {
+        throw neon::Failure(neon::WireErrorCode::action_line_unavailable, "Action requires exactly one recipe.");
+    }
+    return serakki::job::start(runtime, records, owner_slot, definition.recipes.front(), true, conditions, inputs);
+}
+
+}
