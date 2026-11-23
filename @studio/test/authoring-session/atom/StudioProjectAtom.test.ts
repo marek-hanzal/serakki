@@ -29,7 +29,6 @@ afterEach(() => {
 
 const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 	projectId: "project",
-	title: "Project",
 	version: {
 		major: 1,
 		minor: 0,

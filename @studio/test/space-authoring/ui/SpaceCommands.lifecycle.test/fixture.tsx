@@ -37,7 +37,6 @@ export const createFixtureFn = async ({
 }) => {
 	const project = {
 		projectId: "space-a",
-		title: studioTestPayload.config.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

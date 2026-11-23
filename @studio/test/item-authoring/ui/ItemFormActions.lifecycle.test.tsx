@@ -13,7 +13,6 @@ import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUn
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useFormController } from "~studio/item-authoring/ui/useFormController";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
@@ -85,7 +84,6 @@ const mountFn = async () => {
 		RendererAtomRegistry.set(StudioProjectAtom("view-a"), {
 			replacement: {
 				...p,
-				title: p.config.meta.title,
 			},
 		});
 	});
@@ -96,7 +94,7 @@ const mountFn = async () => {
 		return {
 			type: "success",
 			value: serializeProjectFn({
-				...readProjectDescriptorFn(p),
+				...p,
 				resources: p.resources,
 				config: {
 					...p.config,

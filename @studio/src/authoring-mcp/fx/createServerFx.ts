@@ -312,7 +312,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										return readMcpJsonResultFn({
 											token: snapshot.authoringToken,
 											projectId: project.projectId,
-											title: project.title,
+											title: project.config.meta.title,
 											root: snapshot.root,
 											gameId: project.config.meta.id,
 											version: formatVersionFn(project.version),

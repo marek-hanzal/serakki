@@ -41,17 +41,11 @@ vi.mock("~/renderer/service/RendererRuntime", async () => {
 	const { ProjectRepository } = await import(
 		"~studio/project-authoring/service/ProjectRepository"
 	);
-	const { StudioProjectTransfer } = await import(
-		"~studio/project-authoring/service/StudioProjectTransfer"
+	const { StudioProjectHost } = await import(
+		"~studio/project-authoring/service/StudioProjectHost"
 	);
-	const { StudioProjectDirectories } = await import(
-		"~studio/project-authoring/service/StudioProjectDirectories"
-	);
-	const { createElectronStudioProjectTransferFx } = await import(
-		"~studio/project-authoring/fx/createElectronStudioProjectTransferFx"
-	);
-	const { createTestStudioProjectDirectoriesFx } = await import(
-		"~test/support/fx/createTestStudioProjectDirectoriesFx"
+	const { createTestStudioProjectHostFx } = await import(
+		"~test/support/fx/createTestStudioProjectHostFx"
 	);
 	const { UnavailableStudioProjectRepository } = await import(
 		"~test/support/layer/TestRendererLayer"
@@ -68,19 +62,13 @@ vi.mock("~/renderer/service/RendererRuntime", async () => {
 				return capabilities.deleteFx ?? Effect.void;
 			}),
 	};
-	const transfer = Effect.runSync(
-		createElectronStudioProjectTransferFx(() => readTestRendererApiFn().studio),
-	);
-	const directories = Effect.runSync(
-		createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
+	const host = Effect.runSync(
+		createTestStudioProjectHostFx(() => readTestRendererApiFn().studio),
 	);
 	const readContextFn = (): ContextModule.Context<never> => {
 		const core = Context.make(ProjectRepository, repository);
 		if (capabilities.mode === "absent") return core;
-		return core.pipe(
-			Context.add(StudioProjectTransfer, transfer),
-			Context.add(StudioProjectDirectories, directories),
-		);
+		return core.pipe(Context.add(StudioProjectHost, host));
 	};
 	return {
 		RendererRuntime: {

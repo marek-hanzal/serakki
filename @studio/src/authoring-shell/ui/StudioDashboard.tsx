@@ -24,9 +24,9 @@ export const StudioDashboard = () => {
 					<div className="min-w-0">
 						<h1
 							className="truncate text-4xl font-semibold tracking-tight"
-							title={project.title}
+							title={project.config.meta.title}
 						>
-							{project.title}
+							{project.config.meta.title}
 						</h1>
 					</div>
 					{board === undefined ? null : (

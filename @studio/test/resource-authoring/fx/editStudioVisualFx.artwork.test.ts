@@ -34,7 +34,6 @@ const registries: AtomRegistry.AtomRegistry[] = [];
 
 const createProject = (revision = 3): ProjectPayloadSchema.Type => ({
 	projectId: "project",
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -84,7 +83,6 @@ describe("Resource Authoring editStudioVisualFx: artwork", () => {
 			({ resource }) =>
 				Effect.succeed({
 					...project,
-					title: project.config.meta.title,
 					revision: project.revision + 1,
 					updatedAtMs: project.updatedAtMs + 1,
 					resources: project.resources.map((existing) =>

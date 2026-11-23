@@ -50,19 +50,20 @@ const parseEnvelopeFn = <Value>(
 		: Result.fail(new Error("Project backend returned an invalid result envelope."));
 };
 
+/** Calls one project transport and admits its result envelope as a value or a typed repository failure. */
 export const invokeProjectTransportFx = <Value, Output>({
 	callFn,
 	operation,
 	parseFn,
-	requestMessage,
-	responseMessage,
+	requestMessage = "The Studio request failed.",
+	responseMessage = "The Studio response is invalid.",
 	readyFx = Effect.void,
 }: {
 	readonly callFn: () => Promise<StudioProjectTransport.Result<Value>>;
 	readonly operation: ProjectRepositoryOperation;
 	readonly parseFn: (value: Value) => Output;
-	readonly requestMessage: string;
-	readonly responseMessage: string;
+	readonly requestMessage?: string;
+	readonly responseMessage?: string;
 	readonly readyFx?: Effect.Effect<void, unknown>;
 }) =>
 	readyFx

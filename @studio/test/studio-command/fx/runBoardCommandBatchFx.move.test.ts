@@ -140,7 +140,6 @@ it("pins both move participants from one current exact read after Counter commit
 			runBoardCommandBatchFx({
 				project: {
 					projectId: "identity",
-					title: "Identity",
 					version: {
 						major: 1,
 						minor: 0,

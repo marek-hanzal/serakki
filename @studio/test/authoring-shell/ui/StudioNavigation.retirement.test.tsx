@@ -35,7 +35,6 @@ it.each([
 		type: "success",
 		value: serializeProjectFn({
 			...readProjectFn(),
-			title: readProjectFn().config.meta.title,
 		}),
 	}));
 	try {

@@ -12,7 +12,6 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { forceDeleteFx } from "~studio/item-authoring/fx/forceDeleteFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
@@ -70,7 +69,6 @@ export const mountFn = async ({
 			RendererAtomRegistry.set(StudioProjectAtom(id), {
 				replacement: {
 					...p,
-					title: config.meta.title,
 					config: prepareGameConfigFn({
 						...config,
 						items: {
@@ -118,7 +116,7 @@ export const mountFn = async ({
 		return {
 			type: "success",
 			value: serializeProjectFn({
-				...readProjectDescriptorFn(p),
+				...p,
 				revision: p.revision,
 				config: p.config,
 				resources: p.resources,
@@ -136,7 +134,7 @@ export const mountFn = async ({
 		return {
 			type: "success",
 			value: serializeProjectFn({
-				...readProjectDescriptorFn(p),
+				...p,
 				config,
 				resources: p.resources,
 				revision: request.expectedRevision + 1,

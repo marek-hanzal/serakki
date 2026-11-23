@@ -31,7 +31,6 @@ import { Route as ImagesRoute } from "~studio/@routes/_app/studio/$projectId/ima
 import { Route as AudioTypeRoute } from "~studio/@routes/_app/studio/$projectId/audio/$audioType";
 import { StudioVisualManagerRoute } from "~studio/resource-authoring/ui/StudioVisualManagerRoute";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -88,7 +87,6 @@ export const createFixtureFn = async ({
 }) => {
 	const project = {
 		projectId: "visual-a",
-		title: studioTestPayload.config.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -176,7 +174,7 @@ export const createFixtureFn = async ({
 				current === undefined
 					? null
 					: serializeProjectFn({
-							...readProjectDescriptorFn(current),
+							...current,
 							revision: current.revision,
 							config: current.config,
 							resources: current.resources,
@@ -190,7 +188,7 @@ export const createFixtureFn = async ({
 			return {
 				type: "success",
 				value: serializeProjectFn({
-					...readProjectDescriptorFn(current),
+					...current,
 					config: prepareGameConfigFn(request.config),
 					resources: current.resources,
 					revision: request.expectedRevision + 1,

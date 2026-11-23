@@ -71,3 +71,104 @@ it("rejects Target-branch Self entering its own Inventory while admitting Dragge
 		}),
 	]);
 });
+
+it.each([
+	{
+		name: "Production",
+		fields: {
+			production: {
+				lines: [
+					{
+						uid: 2001,
+						title: "Transport",
+						runtimeMs: 100,
+						ui: "default",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "item",
+									subject: "self",
+									placement: "drop",
+									destination: {
+										type: "inventory",
+										owner: "interaction-target",
+										spaceUid: ValidationTestUids.initialSpace,
+									},
+								},
+							],
+						},
+					},
+				],
+			},
+		},
+		path: [
+			"production",
+			"lines",
+			0,
+			"outcome",
+		],
+	},
+	{
+		name: "direct Interval",
+		fields: {
+			interval: [
+				{
+					uid: 2002,
+					intervalMs: 100,
+					type: "sequence",
+					outcome: [
+						{
+							type: "item",
+							subject: "self",
+							placement: "drop",
+							destination: {
+								type: "inventory",
+								owner: "interaction-target",
+								spaceUid: ValidationTestUids.initialSpace,
+							},
+						},
+					],
+				},
+			],
+		},
+		path: [
+			"interval",
+			0,
+		],
+	},
+])(
+	"rejects $name sending Self to an interaction target it has no interaction for",
+	({ fields, path }) => {
+		expect(
+			validateLineContextsFn(
+				prepareRootSource(
+					createRootSource({
+						items: {
+							[Uids.water]: {
+								...createSimpleItem({
+									uid: Uids.water,
+								}),
+								...fields,
+							},
+						},
+					}),
+				),
+			),
+		).toEqual([
+			expect.objectContaining({
+				issueCode: "invalid-line-context",
+				path: [
+					"items",
+					String(Uids.water),
+					...path,
+					"outcome",
+					0,
+					"destination",
+					"owner",
+				],
+			}),
+		]);
+	},
+);

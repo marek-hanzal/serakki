@@ -12,7 +12,6 @@ import {
 it("keeps accepted imports usable after rejection without hiding fatal optimization cleanup", async () => {
 	const project = ProjectPayloadSchema.parse({
 		projectId: "project",
-		title: "Studio test",
 		version: {
 			major: 1,
 			minor: 0,

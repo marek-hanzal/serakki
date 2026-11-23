@@ -48,7 +48,6 @@ afterEach(async () => {
 export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	const project = {
 		projectId: "project-one",
-		title: studioTestPayload.config.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

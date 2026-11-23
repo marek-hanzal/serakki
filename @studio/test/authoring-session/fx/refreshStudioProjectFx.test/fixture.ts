@@ -4,7 +4,7 @@ import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnos
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { type Cause, Effect, SubscriptionRef } from "effect";
+import { type Cause, Effect, Layer, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, vi } from "vitest";
@@ -28,7 +28,6 @@ import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProject
 
 export const project = {
 	projectId: "project-one",
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -165,13 +164,15 @@ export const runRefresh = async (
 				.pipe(
 					Effect.provideService(StudioBoardGameResource, owner),
 					Effect.provideService(ProjectRepository, repository),
-					Effect.provideService(
-						StudioProjectHost,
+					Effect.provide(
 						mode === "unavailable"
-							? {}
-							: Effect.runSync(
-									createTestStudioProjectHostFx(
-										() => readTestRendererApiFn().studio,
+							? Layer.empty
+							: Layer.succeed(
+									StudioProjectHost,
+									Effect.runSync(
+										createTestStudioProjectHostFx(
+											() => readTestRendererApiFn().studio,
+										),
 									),
 								),
 					),

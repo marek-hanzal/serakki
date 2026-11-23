@@ -5,9 +5,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { createFreshProjectFx } from "~studio/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import { StudioProjectTransfer } from "~studio/project-authoring/service/StudioProjectTransfer";
-import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";
-import { StudioProjectDirectories } from "~studio/project-authoring/service/StudioProjectDirectories";
+import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { ProjectCatalogAtom } from "~studio/project-authoring/atom/ProjectCatalogAtom";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
@@ -78,10 +76,10 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 				},
 				({ root }) =>
 					Effect.gen(function* () {
-						const directories = Option.getOrUndefined(
-							yield* Effect.serviceOption(StudioProjectDirectories),
+						const host = Option.getOrUndefined(
+							yield* Effect.serviceOption(StudioProjectHost),
 						);
-						yield* directories?.dismissInvalidProjectFx?.(root) ??
+						yield* host?.dismissInvalidProjectFx(root) ??
 							Effect.fail(
 								new ProjectRepositoryError({
 									operation: "dismiss-invalid-project",
@@ -98,10 +96,10 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 				},
 				() =>
 					Effect.gen(function* () {
-						const transfer = Option.getOrUndefined(
-							yield* Effect.serviceOption(StudioProjectTransfer),
+						const host = Option.getOrUndefined(
+							yield* Effect.serviceOption(StudioProjectHost),
 						);
-						const project = yield* transfer?.importJsonDirectoryFx ??
+						const project = yield* host?.importJsonDirectoryFx ??
 							Effect.fail(
 								new ProjectRepositoryError({
 									operation: "import-json-directory",
@@ -118,8 +116,10 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 				},
 				({ root }) =>
 					Effect.gen(function* () {
-						const host = yield* StudioProjectDirectoryHost;
-						yield* host.openProjectDirectoryFx?.(root) ??
+						const host = Option.getOrUndefined(
+							yield* Effect.serviceOption(StudioProjectHost),
+						);
+						yield* host?.openProjectDirectoryFx(root) ??
 							Effect.fail(
 								new ProjectRepositoryError({
 									operation: "open-project-directory",

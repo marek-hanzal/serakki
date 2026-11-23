@@ -48,7 +48,6 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 it("retains refreshed Studio navigation", async () => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:old/žluťoučký svět",
-		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

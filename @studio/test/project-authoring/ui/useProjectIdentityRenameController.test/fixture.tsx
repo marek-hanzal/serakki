@@ -52,7 +52,6 @@ vi.mock("~studio/authoring-session/ui/useStudioProjectSearch", () => ({
 
 const project: ProjectPayloadSchema.Type = {
 	projectId: "project-one",
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -121,7 +120,6 @@ export const mountIdentityRenameFn = async (
 				type: "success",
 				value: {
 					projectId: physicalId,
-					title: GameConfigSchema.parse(request.config).meta.title,
 					version: project.version,
 					createdAtMs: 1,
 					updatedAtMs: 3,

@@ -75,7 +75,6 @@ export const createFixtureFn = async ({
 } = {}) => {
 	const project = {
 		projectId: "view-a",
-		title: "View",
 		version: {
 			major: 1,
 			minor: 0,

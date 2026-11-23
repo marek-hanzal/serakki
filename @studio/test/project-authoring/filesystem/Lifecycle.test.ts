@@ -376,8 +376,8 @@ describe("filesystem Studio project lifecycle", () => {
 		).toBe(false);
 		rejectRead = false;
 
-		expect((await Effect.runPromise(repository.readProjectFx(opened.projectId)))?.title).toBe(
-			opened.title,
+		expect((await Effect.runPromise(repository.readProjectFx(opened.projectId)))?.config.meta.title).toBe(
+			opened.config.meta.title,
 		);
 		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([
 			{
@@ -385,7 +385,7 @@ describe("filesystem Studio project lifecycle", () => {
 				ownership: "external",
 				project: expect.objectContaining({
 					projectId: opened.projectId,
-					title: opened.title,
+					title: opened.config.meta.title,
 				}),
 			},
 		]);
@@ -403,10 +403,10 @@ describe("filesystem Studio project lifecycle", () => {
 			repository.refreshProjectFx(opened.projectId),
 		);
 		expect(refreshed.projectId).toBe("renamed-project");
-		expect(refreshed.title).toBe("Changed outside the Studio");
+		expect(refreshed.config.meta.title).toBe("Changed outside the Studio");
 		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toBeNull();
 		expect(
-			(await Effect.runPromise(repository.readProjectFx(refreshed.projectId)))?.title,
+			(await Effect.runPromise(repository.readProjectFx(refreshed.projectId)))?.config.meta.title,
 		).toBe("Changed outside the Studio");
 		expect(await Effect.runPromise(repository.readProjectRootFx(refreshed.projectId))).toBe(
 			await realPath(root),

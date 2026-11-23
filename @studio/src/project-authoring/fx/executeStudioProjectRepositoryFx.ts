@@ -6,12 +6,10 @@ import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectR
 import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
 
-import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
+import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
+import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
 
-type StudioProjectOperationPhase =
-	| "request validation"
-	| "service availability"
-	| "repository execution";
+type StudioProjectOperationPhase = "service availability" | "repository execution";
 
 const toTransportFailureFn = (
 	error: ProjectRepositoryError,
@@ -72,108 +70,32 @@ const reportFailureFx = (
 			Effect.as(toTransportFailureFn(error)),
 		);
 
-// Deliberately whitelist identities and revision tokens, never authored content or resource bodies.
-const readRevisionContextFn = (value: unknown) => {
-	if (typeof value === "string")
-		return {
-			projectId: value,
-		};
-	if (typeof value !== "object" || value === null) return {};
-	const context: Record<string, string | number> = {};
-	for (const key of [
-		"projectId",
-		"expectedRevision",
-		"previousRevision",
-		"revision",
-		"uid",
-		"resourceUid",
-	] as const) {
-		if (!(key in value)) continue;
-		const field = Reflect.get(value, key);
-		if (typeof field === "string" || typeof field === "number") context[key] = field;
-	}
-	return context;
-};
-
-const reportSuccessFx = (
-	diagnostics: Pick<StudioDiagnosticLog, "writeApplicationFx">,
+/** Runs one studio-project operation on the backend repository and exposes its stable transport envelope. */
+export const executeStudioProjectRepositoryFx = <Value, Requirements>(
 	operation: ProjectRepositoryOperation,
-	request: unknown,
-	value: unknown,
-) => {
-	const result =
-		typeof value === "object" && value !== null && "project" in value ? value.project : value;
-	const resultContext = readRevisionContextFn(result);
-	if (
-		operation === "read-project" ||
-		operation === "read-project-build" ||
-		resultContext.revision === undefined
-	)
-		return Effect.void;
-	return diagnostics
-		.writeApplicationFx({
-			level: "info",
-			message: `Studio operation completed: ${operation}`,
-			body: JSON.stringify({
-				source: "project-backend",
-				request: readRevisionContextFn(request),
-				result: resultContext,
-			}),
-		})
-		.pipe(Effect.catch(() => Effect.void));
-};
-
-/** Admits and runs one studio-project operation, then exposes its stable transport envelope. */
-export const executeStudioProjectRepositoryFx = <
-	Request,
-	Value,
-	Requirements,
-	Repository extends ProjectRepository.Service,
->(
-	operation: ProjectRepositoryOperation,
-	ownership:
-		| {
-				readonly type: "ready";
-				readonly repository: Repository;
-		  }
-		| {
-				readonly type: "unavailable";
-				readonly message: string;
-		  },
-	diagnostics: Pick<StudioDiagnosticLog, "writeApplicationFx">,
-	requestFx: Effect.Effect<Request, ProjectRepositoryError, never>,
 	runFx: (
-		repository: Repository,
-		request: Request,
+		repository: OwnedStudioProjectRepository,
 	) => Effect.Effect<Value, ProjectRepositoryError, Requirements>,
-): Effect.Effect<StudioProjectTransport.Result<Value>, never, Requirements> =>
-	requestFx.pipe(
-		Effect.matchEffect({
-			onFailure: (error) => reportFailureFx(diagnostics, "request validation", error),
-			onSuccess: (request) => {
-				if (ownership.type === "unavailable") {
-					return reportFailureFx(
-						diagnostics,
-						"service availability",
-						new ProjectRepositoryError({
-							operation,
-							message: ownership.message,
-						}),
-					);
-				}
-				return runFx(ownership.repository, request).pipe(
-					Effect.matchEffect({
-						onFailure: (error) =>
-							reportFailureFx(diagnostics, "repository execution", error),
-						onSuccess: (value) =>
-							reportSuccessFx(diagnostics, operation, request, value).pipe(
-								Effect.as({
-									type: "success" as const,
-									value,
-								}),
-							),
+): Effect.Effect<StudioProjectTransport.Result<Value>, never, Requirements | ProjectBackend> =>
+	Effect.gen(function* () {
+		const { ownership, diagnostics } = yield* ProjectBackend;
+		if (ownership.type === "unavailable")
+			return yield* reportFailureFx(
+				diagnostics,
+				"service availability",
+				new ProjectRepositoryError({
+					operation,
+					message: ownership.message,
+				}),
+			);
+		return yield* runFx(ownership.repository).pipe(
+			Effect.matchEffect({
+				onFailure: (error) => reportFailureFx(diagnostics, "repository execution", error),
+				onSuccess: (value) =>
+					Effect.succeed({
+						type: "success" as const,
+						value,
 					}),
-				);
-			},
-		}),
-	);
+			}),
+		);
+	});

@@ -68,7 +68,6 @@ export const mountItemSaveFn = async () => {
 				projectCommitFn(
 					{
 						...project,
-						title: project.config.meta.title,
 						revision: project.revision + 1,
 						config: {
 							...project.config,

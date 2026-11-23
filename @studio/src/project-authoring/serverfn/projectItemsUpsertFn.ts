@@ -30,17 +30,12 @@ export const projectItemsUpsertFn = createServerFn({
 			Effect.gen(function* () {
 				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
-				const request = data;
-				const result = yield* executeStudioProjectRepositoryFx(
-					"upsert-item",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(request),
-					(repo, props) => repo.upsertItemFx(props).pipe(Effect.map(serializeProjectFn)),
+				const result = yield* executeStudioProjectRepositoryFx("upsert-item", (repo) =>
+					repo.upsertItemFx(data).pipe(Effect.map(serializeProjectFn)),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(
-						request.projectId,
+						data.projectId,
 						backendRequest.clientId,
 						backendRequest.clientGeneration,
 					);

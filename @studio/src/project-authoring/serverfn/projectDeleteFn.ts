@@ -20,17 +20,12 @@ export const projectDeleteFn = createServerFn({
 			Effect.gen(function* () {
 				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
-				const { projectId } = data;
-				const result = yield* executeStudioProjectRepositoryFx(
-					"delete-project",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(projectId),
-					(repo, id) => repo.deleteProjectFx(id).pipe(Effect.as(null)),
+				const result = yield* executeStudioProjectRepositoryFx("delete-project", (repo) =>
+					repo.deleteProjectFx(data.projectId).pipe(Effect.as(null)),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(
-						projectId,
+						data.projectId,
 						backendRequest.clientId,
 						backendRequest.clientGeneration,
 					);

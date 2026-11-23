@@ -6,7 +6,6 @@ import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceT
 import { useStudioResourceDeleteController } from "~studio/resource-authoring/ui/useStudioResourceDeleteController";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 
 let current: useStudioResourceDeleteController.Output | undefined;
@@ -89,7 +88,7 @@ export const mountFn = async (
 	const payloadFn = (id: string) => {
 		const p = projectFn(id);
 		return {
-			...readProjectDescriptorFn(p),
+			...p,
 			config: p.config,
 			resources: p.resources,
 			revision: p.revision,

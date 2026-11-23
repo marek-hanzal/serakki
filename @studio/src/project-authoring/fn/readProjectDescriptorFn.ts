@@ -7,7 +7,7 @@ export const readProjectDescriptorFn = (
 	project: ProjectPayloadSchema.Type,
 ): ProjectDescriptorSchema.Type => ({
 	projectId: project.projectId,
-	title: project.title,
+	title: project.config.meta.title,
 	version: {
 		...project.version,
 	},

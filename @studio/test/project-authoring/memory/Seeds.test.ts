@@ -14,7 +14,6 @@ import type { MemoryProjectResource } from "~studio/project-resource/type/Memory
 
 const project: ProjectPayloadSchema.Type = {
 	projectId: studioTestPayload.config.meta.id,
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,

@@ -58,7 +58,6 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 it("retains an encoded project draft across internal redirects and guards a redirect to Translations", async () => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:one/žluťoučký svět",
-		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

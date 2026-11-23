@@ -93,7 +93,6 @@ export const mountActionsFn = async (initial = artifact) => {
 				registry.set(StudioProjectAtom(value.projectId), {
 					project: {
 						projectId: value.projectId,
-						title: value.pack.config.meta.title,
 						revision: value.revision,
 						version: {
 							major: Number(value.version.slice(0, value.version.indexOf("."))),

@@ -53,7 +53,6 @@ it.effect(
 			);
 			const project: ProjectPayloadSchema.Type = {
 				projectId: "diagnostic-board",
-				title: "Diagnostic Board",
 				version: {
 					major: 1,
 					minor: 0,

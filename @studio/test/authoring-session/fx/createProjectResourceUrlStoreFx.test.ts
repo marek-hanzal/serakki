@@ -17,7 +17,6 @@ const Uids = {
 
 const projectFn = (version: string): ProjectPayloadSchema.Type => ({
 	projectId: "project",
-	title: "Project",
 	revision: 1,
 	createdAtMs: 1,
 	updatedAtMs: 1,

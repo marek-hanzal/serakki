@@ -62,7 +62,6 @@ vi.mock("~studio/project-authoring/fx/saveProjectConfigFx", () => ({
 
 const project = ProjectPayloadSchema.parse({
 	projectId: "project",
-	title: studioTestConfig.meta.title,
 	config: {
 		...studioTestConfig,
 		counters: [

@@ -29,15 +29,10 @@ import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUn
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~studio/clipboard/fx/createElectronClipboardFx";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { createElectronStudioProjectDirectoryHostFx } from "~studio/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
-import { createElectronStudioProjectTransferFx } from "~studio/project-authoring/fx/createElectronStudioProjectTransferFx";
 import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
-import { StudioProjectDirectories } from "~studio/project-authoring/service/StudioProjectDirectories";
-import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
-import { StudioProjectTransfer } from "~studio/project-authoring/service/StudioProjectTransfer";
 import type { ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
 import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
@@ -49,7 +44,6 @@ import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/cr
 import { createTestProjectRepositoryFx } from "~test/support/fx/createTestProjectRepositoryFx";
 import { createTestStudioBuildRepositoryFx } from "~test/support/fx/createTestStudioBuildRepositoryFx";
 import { createTestStudioMcpFx } from "~test/support/fx/createTestStudioMcpFx";
-import { createTestStudioProjectDirectoriesFx } from "~test/support/fx/createTestStudioProjectDirectoriesFx";
 import { createTestStudioProjectHostFx } from "~test/support/fx/createTestStudioProjectHostFx";
 import { createTestStudioResourceFilesFx } from "~test/support/fx/createTestStudioResourceFilesFx";
 import { createTestStudioResourceReplacementFx } from "~test/support/fx/createTestStudioResourceReplacementFx";
@@ -141,10 +135,6 @@ const rendererServicesLayerFn = (
 			createRendererLifecycleFx(() => readTestRendererApiFn().lifecycle).pipe(
 				Effect.tap((owner) => Atom.set(RendererLifecycleOwnerAtom, owner)),
 			),
-		),
-		Layer.effect(
-			StudioProjectDirectoryHost,
-			createElectronStudioProjectDirectoryHostFx(() => readTestRendererApiFn().studio),
 		),
 		Layer.effect(
 			DiagnosticsFiles,
@@ -245,14 +235,6 @@ const rendererServicesLayerFn = (
 		Layer.effect(
 			StudioProjectHost,
 			createTestStudioProjectHostFx(() => readTestRendererApiFn().studio),
-		),
-		Layer.effect(
-			StudioProjectTransfer,
-			createElectronStudioProjectTransferFx(() => readTestRendererApiFn().studio),
-		),
-		Layer.effect(
-			StudioProjectDirectories,
-			createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
 		),
 		Layer.effect(
 			StudioMcp,

@@ -1,5 +1,5 @@
 import type { IpcMainInvokeEvent } from "electron";
-import { Effect } from "effect";
+import { Effect, Semaphore } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
@@ -103,8 +103,14 @@ const register = (
 			captureClientFn: () => ({
 				withActiveFx: (operation) => operation,
 			}),
-			diagnostics,
-			ownership,
+			projectBackend: {
+				ownership,
+				diagnostics,
+				awaitIdleFx: () => Effect.void,
+				sourceTransfers: Effect.runSync(Semaphore.make(1)),
+				importResourcesFx: () => Effect.die("Native IPC imports no resource files."),
+				notifyProjectChangedFn: () => undefined,
+			},
 			trustedRenderer,
 		}),
 	);

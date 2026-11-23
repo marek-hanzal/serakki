@@ -139,7 +139,6 @@ it("settles Detail close when publication replaces the Board and retires the nex
 			const title = "Renamed Board";
 			state.project = {
 				...state.project,
-				title,
 				revision,
 				updatedAtMs: revision,
 				config: {

@@ -3,17 +3,24 @@ import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { StudioConnection } from "~studio/client/service/StudioConnection";
-import { createHttpStudioProjectHostFx } from "~studio/project-authoring/fx/createHttpStudioProjectHostFx";
+import { createDesktopStudioProjectHostFx } from "~studio/project-authoring/fx/createDesktopStudioProjectHostFx";
 import { refreshStudioServiceStatusFx } from "~studio/project-authoring/fx/refreshStudioServiceStatusFx";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
 import { createProjectApiFixtureFn } from "~test/project-authoring/http/ProjectApi.test/fixture";
 
-describe("createHttpStudioProjectHostFx", () => {
+const readNoPreloadFn = () => {
+	throw new Error("These scenarios use no native folder dialog.");
+};
+
+describe("createDesktopStudioProjectHostFx", () => {
 	it("returns unavailable when the HTTP host supplies an invalid readiness response", async () => {
 		const fixture = createProjectApiFixtureFn();
 		const status = await Effect.runPromise(
 			refreshStudioServiceStatusFx.pipe(
-				Effect.provideServiceEffect(StudioProjectHost, createHttpStudioProjectHostFx),
+				Effect.provideServiceEffect(
+					StudioProjectHost,
+					createDesktopStudioProjectHostFx(readNoPreloadFn),
+				),
 				Effect.provideService(StudioConnection, {
 					...fixture.connection,
 					fetchFn: async () =>
@@ -32,7 +39,7 @@ describe("createHttpStudioProjectHostFx", () => {
 		const fixture = createProjectApiFixtureFn();
 		const listenerFn = vi.fn();
 		const host = Effect.runSync(
-			createHttpStudioProjectHostFx.pipe(
+			createDesktopStudioProjectHostFx(readNoPreloadFn).pipe(
 				Effect.provideService(StudioConnection, {
 					...fixture.connection,
 					localEvents: fixture.events,
@@ -41,9 +48,9 @@ describe("createHttpStudioProjectHostFx", () => {
 		);
 		const scope = Effect.runSync(Scope.make());
 		Effect.runSync(
-			host.subscribeProjectChangesFx!(listenerFn, "deleted-project").pipe(
-				Effect.provideService(Scope.Scope, scope),
-			),
+			host
+				.subscribeProjectChangesFx(listenerFn, "deleted-project")
+				.pipe(Effect.provideService(Scope.Scope, scope)),
 		);
 		fixture.emitFn({
 			type: "connected",

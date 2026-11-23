@@ -3,10 +3,6 @@ import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { createHttpProjectRepositoryFx } from "~studio/project-authoring/fx/createHttpProjectRepositoryFx";
-import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
-import { createHttpStudioProjectHostFx } from "~studio/project-authoring/fx/createHttpStudioProjectHostFx";
-import { StudioProjectDirectories } from "~studio/project-authoring/service/StudioProjectDirectories";
-import { createHttpStudioProjectDirectoriesFx } from "~studio/project-authoring/fx/createHttpStudioProjectDirectoriesFx";
 import { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
 import { createHttpStudioBuildRepositoryFx } from "~studio/studio-build/fx/createHttpStudioBuildRepositoryFx";
 import { StudioResourceFiles } from "~studio/resource-authoring/service/StudioResourceFiles";
@@ -27,7 +23,6 @@ export const HttpBackendLayer = Layer.unwrap(
 		const events = connection.localEvents;
 		const projectLayer = Layer.mergeAll(
 			Layer.effect(ProjectRepository, createHttpProjectRepositoryFx),
-			Layer.effect(StudioProjectHost, createHttpStudioProjectHostFx),
 			Layer.effect(ProjectResourceUrls, createHttpProjectResourceUrlsFx(connection)),
 		).pipe(
 			Layer.provideMerge(Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx)),
@@ -37,7 +32,6 @@ export const HttpBackendLayer = Layer.unwrap(
 			projectLayer,
 		);
 		const studioLayer = Layer.mergeAll(
-			Layer.effect(StudioProjectDirectories, createHttpStudioProjectDirectoriesFx),
 			Layer.effect(StudioBuildRepository, createHttpStudioBuildRepositoryFx),
 			Layer.effect(StudioResourceFiles, createHttpStudioResourceFilesFx),
 			Layer.effect(StudioMcp, createHttpStudioMcpFx(events)),

@@ -51,36 +51,30 @@ export const handleResourceImportFn = async (admitted: {
 			Effect.gen(function* () {
 				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
-				const request = data;
-				const result = yield* executeStudioProjectRepositoryFx(
-					"upsert-resource",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(request),
-					(_repo, props) =>
-						backend.sourceTransfers.withPermits(1)(
-							withStudioResourceUploadsFx({
-								request: backendRequest.request,
-								operation: "upsert-resource",
-								useFx: (files) =>
-									backend
-										.importResourcesFx({
-											projectId: props.projectId,
-											type: props.type,
-											files,
-										})
-										.pipe(
-											Effect.map((result) => ({
-												...result,
-												project: serializeProjectFn(result.project),
-											})),
-										),
-							}),
-						),
+				const result = yield* executeStudioProjectRepositoryFx("upsert-resource", (_repo) =>
+					backend.sourceTransfers.withPermits(1)(
+						withStudioResourceUploadsFx({
+							request: backendRequest.request,
+							operation: "upsert-resource",
+							useFx: (files) =>
+								backend
+									.importResourcesFx({
+										projectId: data.projectId,
+										type: data.type,
+										files,
+									})
+									.pipe(
+										Effect.map((result) => ({
+											...result,
+											project: serializeProjectFn(result.project),
+										})),
+									),
+						}),
+					),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(
-						request.projectId,
+						data.projectId,
 						backendRequest.clientId,
 						backendRequest.clientGeneration,
 					);

@@ -106,7 +106,6 @@ it("keeps the refreshed Board when cached route data has a higher revision", asy
 	const fresh = {
 		...harness.projectA,
 		revision: 0,
-		title: "Refreshed project",
 		config: {
 			...harness.projectA.config,
 			meta: {

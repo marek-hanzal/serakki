@@ -47,7 +47,6 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 	});
 	let project: ProjectPayloadSchema.Type = {
 		projectId: "form-validation",
-		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

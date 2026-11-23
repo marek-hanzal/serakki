@@ -28,22 +28,16 @@ export const projectConfigFn = createServerFn({
 			Effect.gen(function* () {
 				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
-				const request = data;
-				const result = yield* executeStudioProjectRepositoryFx(
-					"replace-config",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(request),
-					(repo, props) =>
-						repo.replaceConfigFx(props).pipe(Effect.map(serializeProjectFn)),
+				const result = yield* executeStudioProjectRepositoryFx("replace-config", (repo) =>
+					repo.replaceConfigFx(data).pipe(Effect.map(serializeProjectFn)),
 				);
 				if (result.type === "success") {
 					backend.notifyProjectChangedFn(
-						request.projectId,
+						data.projectId,
 						backendRequest.clientId,
 						backendRequest.clientGeneration,
 					);
-					if (result.value.projectId !== request.projectId)
+					if (result.value.projectId !== data.projectId)
 						backend.notifyProjectChangedFn(
 							result.value.projectId,
 							backendRequest.clientId,

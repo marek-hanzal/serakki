@@ -26,18 +26,12 @@ export const projectResourcesReplaceFn = createServerFn({
 			Effect.gen(function* () {
 				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
-				const request = data;
-				const result = yield* executeStudioProjectRepositoryFx(
-					"replace-resource",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(request),
-					(repo, props) =>
-						repo.replaceResourceFx(props).pipe(Effect.map(serializeProjectFn)),
+				const result = yield* executeStudioProjectRepositoryFx("replace-resource", (repo) =>
+					repo.replaceResourceFx(data).pipe(Effect.map(serializeProjectFn)),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(
-						request.projectId,
+						data.projectId,
 						backendRequest.clientId,
 						backendRequest.clientGeneration,
 					);

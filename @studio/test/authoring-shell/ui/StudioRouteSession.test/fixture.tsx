@@ -75,7 +75,6 @@ beforeEach(() =>
 );
 export const project: ProjectPayloadSchema.Type = {
 	projectId: "independent project",
-	title: "Standalone authoring",
 	revision: 1,
 	version: {
 		major: 1,

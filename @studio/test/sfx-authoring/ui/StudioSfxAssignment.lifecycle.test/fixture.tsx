@@ -3,7 +3,6 @@ import { vi } from "vitest";
 import { Effect } from "effect";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import type { useStudioSfxManagerController } from "~studio/sfx-authoring/ui/useStudioSfxManagerController";
@@ -87,7 +86,7 @@ export const mountFn = async (
 		return {
 			type: "success",
 			value: serializeProjectFn({
-				...readProjectDescriptorFn(current),
+				...current,
 				config: current.config,
 				resources: current.resources,
 				revision: current.revision + 1,

@@ -314,8 +314,8 @@ describe("filesystem Studio project build", () => {
 				input: join(root, "build"),
 			}).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
-		expect(payload.config.meta.title).toBe(project.title);
+		expect(payload.config.meta.title).toBe(project.config.meta.title);
 		expect(artifact.revision).toBe(project.revision);
-		expect(JSON.parse(await readFile(target, "utf8")).config.meta.title).toBe(project.title);
+		expect(JSON.parse(await readFile(target, "utf8")).config.meta.title).toBe(project.config.meta.title);
 	});
 });

@@ -100,7 +100,6 @@ import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 const createProjectFn = (): ProjectPayloadSchema.Type => ({
 	projectId: "studio-test",
-	title: "Studio test",
 	revision: 3,
 	version: {
 		major: 1,

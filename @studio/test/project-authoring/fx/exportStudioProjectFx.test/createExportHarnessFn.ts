@@ -50,7 +50,6 @@ export const createExportHarnessFn = () => {
 	]);
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "studio-test",
-		title: "Studio test",
 		revision: 3,
 		version: {
 			major: 2,

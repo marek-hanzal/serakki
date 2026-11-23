@@ -15,10 +15,8 @@ import { ApplicationUserData } from "~/data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
 import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
 import { createElectronNativeWindowModeFx } from "~/window-mode/fx/createElectronNativeWindowModeFx";
-import { StudioProjectTransfer } from "~studio/project-authoring/service/StudioProjectTransfer";
-import { createElectronStudioProjectTransferFx } from "~studio/project-authoring/fx/createElectronStudioProjectTransferFx";
-import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";
-import { createElectronStudioProjectDirectoryHostFx } from "~studio/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
+import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
+import { createDesktopStudioProjectHostFx } from "~studio/project-authoring/fx/createDesktopStudioProjectHostFx";
 import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
@@ -33,6 +31,11 @@ const DesktopDiagnosticsLayer = Layer.unwrap(
 			createHttpApplicationDiagnosticsFx(connection, diagnosticsBatchFn),
 		);
 	}),
+);
+
+const DesktopProjectHostLayer = Layer.effect(
+	StudioProjectHost,
+	createDesktopStudioProjectHostFx(() => window.serakkiStudio.studio),
 );
 
 // Every native getter runs after host acquisition, never while modules or command Atoms load.
@@ -63,21 +66,13 @@ const NativeHostLayer = Layer.mergeAll(
 		createElectronNativeWindowModeFx(() => window.serakkiStudio.window),
 	),
 	Layer.effect(
-		StudioProjectTransfer,
-		createElectronStudioProjectTransferFx(() => window.serakkiStudio.studio),
-	),
-	Layer.effect(
-		StudioProjectDirectoryHost,
-		createElectronStudioProjectDirectoryHostFx(() => window.serakkiStudio.studio),
-	),
-	Layer.effect(
 		DiagnosticsFiles,
 		createElectronDiagnosticsFilesFx(() => window.serakkiStudio.diagnostics),
 	),
 );
 /** Electron contributes OS capabilities; all client data operations use the shared HTTP Layer. */
 export const ElectronRendererLayer = HttpBackendLayer.pipe(
-	Layer.provideMerge(DesktopDiagnosticsLayer),
+	Layer.provideMerge(Layer.mergeAll(DesktopDiagnosticsLayer, DesktopProjectHostLayer)),
 	Layer.provideMerge(
 		Layer.effect(
 			StudioConnection,

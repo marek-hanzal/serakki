@@ -219,7 +219,6 @@ it("retires a loading MCP read after a completed same-revision project replaceme
 			fixture.owner.resetFx(
 				{
 					...project,
-					title: "Refreshed",
 					config: {
 						...project.config,
 						meta: {

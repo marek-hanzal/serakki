@@ -230,7 +230,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			const project: ProjectPayloadSchema.Type = {
 				...state.project,
 				projectId: nextId,
-				title: config.meta.title,
 				updatedAtMs,
 				revision: updatedAtMs,
 				config: {
@@ -309,7 +308,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					const nowMs = clock.currentTimeMillisUnsafe();
 					const project: ProjectPayloadSchema.Type = {
 						projectId,
-						title: admitted.config.meta.title,
 						version: admitted.version,
 						createdAtMs: nowMs,
 						updatedAtMs: nowMs,

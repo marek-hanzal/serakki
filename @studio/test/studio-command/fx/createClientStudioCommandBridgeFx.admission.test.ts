@@ -123,7 +123,6 @@ it.each([
 					fixture.owner.resetFx(
 						{
 							...project,
-							title: "Refreshed source",
 							config: {
 								...project.config,
 								meta: {

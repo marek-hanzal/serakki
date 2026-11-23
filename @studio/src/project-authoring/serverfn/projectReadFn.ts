@@ -1,6 +1,5 @@
 import { ProjectDataIdSchema } from "~studio/project-authoring/schema/ProjectDataIdSchema";
 import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
-import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
@@ -17,24 +16,15 @@ export const projectReadFn = createServerFn({
 	.handler(({ data, context }) =>
 		runLocalBackendFn(
 			context.localRequest,
-			Effect.gen(function* () {
-				const backend = yield* ProjectBackend;
-				const { projectId } = data;
-				return yield* executeStudioProjectRepositoryFx(
-					"read-project",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(projectId),
-					(repo, id) =>
-						repo
-							.readProjectFx(id)
-							.pipe(
-								Effect.map((project) =>
-									project === null ? null : serializeProjectFn(project),
-								),
-							),
-				);
-			}),
+			executeStudioProjectRepositoryFx("read-project", (repo) =>
+				repo
+					.readProjectFx(data.projectId)
+					.pipe(
+						Effect.map((project) =>
+							project === null ? null : serializeProjectFn(project),
+						),
+					),
+			),
 			{
 				settle: false,
 			},

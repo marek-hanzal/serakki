@@ -9,7 +9,6 @@ import {
 /** Small authored project shared by Board lifecycle and command tests. */
 export const studioBoardTestProject: ProjectPayloadSchema.Type = {
 	projectId: "studio-board",
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,

@@ -60,7 +60,6 @@ const createFixture = async (itemUid: number) => {
 	};
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "navigation-project",
-		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

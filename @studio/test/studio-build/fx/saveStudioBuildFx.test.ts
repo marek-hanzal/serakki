@@ -51,7 +51,6 @@ it("writes the exact native build and selected media in one pass", async () => {
 	};
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "studio-test",
-		title: "Studio test",
 		revision: 3,
 		version: {
 			major: 2,

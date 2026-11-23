@@ -71,7 +71,6 @@ it("owns host-injected Board resources and exact UI projections until the Studio
 		await runtime.runPromise(
 			owner.syncFx({
 				projectId: "neutral-studio",
-				title: "Studio",
 				version: {
 					major: 1,
 					minor: 0,

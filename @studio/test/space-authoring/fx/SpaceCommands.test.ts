@@ -17,7 +17,6 @@ vi.mock("~studio/project-authoring/fx/saveProjectConfigFx", () => ({
 it("copies with a fresh unoccupied numeric identity, revision-pinned persistence and independent board placements", async () => {
 	const project = ProjectPayloadSchema.parse({
 		projectId: "project",
-		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -50,7 +49,6 @@ it("copies with a fresh unoccupied numeric identity, revision-pinned persistence
 it("rejects referenced deletion before persistence", async () => {
 	const project = ProjectPayloadSchema.parse({
 		projectId: "project",
-		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

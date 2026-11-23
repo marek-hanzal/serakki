@@ -63,7 +63,6 @@ it.each([
 ] as const)("finishes %s deletion and publication before a pending hard Refresh", async (kind) => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId,
-		title: studioTestPayload.config.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -281,7 +280,6 @@ it.each([
 						? serializeProjectFn(saved)
 						: {
 								projectId,
-								title: saved.title,
 								version: saved.version,
 								createdAtMs: 1,
 								updatedAtMs: 2,

@@ -31,12 +31,9 @@ export const projectResourcesOptimizeFn = createServerFn({
 				const backend = yield* ProjectBackend;
 				const result = yield* executeStudioProjectRepositoryFx(
 					"optimize-resource",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(data),
-					(repo, props) =>
+					(repo) =>
 						(
-							repo.optimizeResourceFx?.(props) ??
+							repo.optimizeResourceFx?.(data) ??
 							Effect.fail(
 								new ProjectRepositoryError({
 									operation: "optimize-resource",

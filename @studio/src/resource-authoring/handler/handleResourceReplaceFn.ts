@@ -58,58 +58,51 @@ export const handleResourceReplaceFn = async (admitted: {
 			Effect.gen(function* () {
 				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
-				const request = data;
-				const result = yield* executeStudioProjectRepositoryFx(
-					"replace-resource",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(request),
-					(repo, props) =>
-						backend.sourceTransfers.withPermits(1)(
-							withStudioResourceUploadsFx({
-								request: backendRequest.request,
-								operation: "replace-resource",
-								useFx: (files) =>
-									Effect.gen(function* () {
-										const file = files[0];
-										if (file === undefined || files.length !== 1)
-											return yield* Effect.fail(
-												new ProjectRepositoryError({
-													operation: "replace-resource",
-													message:
-														"Select exactly one replacement resource.",
-												}),
-											);
-										const metadata = yield* Effect.tryPromise({
-											try: () => stat(file.path),
-											catch: (cause) =>
-												new ProjectRepositoryError({
-													operation: "replace-resource",
-													message:
-														"The uploaded resource could not be inspected.",
-													cause,
-												}),
-										});
-										const project = yield* repo.replaceResourceFx({
-											projectId: props.projectId,
-											expectedRevision: props.expectedRevision,
-											resourceUid: props.resourceUid,
-											resource: {
-												uid: props.resourceUid,
-												type: props.type,
-												title: props.title,
-												path: file.path,
-												size: metadata.size,
-											},
-										});
-										return serializeProjectFn(project);
-									}),
-							}),
-						),
+				const result = yield* executeStudioProjectRepositoryFx("replace-resource", (repo) =>
+					backend.sourceTransfers.withPermits(1)(
+						withStudioResourceUploadsFx({
+							request: backendRequest.request,
+							operation: "replace-resource",
+							useFx: (files) =>
+								Effect.gen(function* () {
+									const file = files[0];
+									if (file === undefined || files.length !== 1)
+										return yield* Effect.fail(
+											new ProjectRepositoryError({
+												operation: "replace-resource",
+												message: "Select exactly one replacement resource.",
+											}),
+										);
+									const metadata = yield* Effect.tryPromise({
+										try: () => stat(file.path),
+										catch: (cause) =>
+											new ProjectRepositoryError({
+												operation: "replace-resource",
+												message:
+													"The uploaded resource could not be inspected.",
+												cause,
+											}),
+									});
+									const project = yield* repo.replaceResourceFx({
+										projectId: data.projectId,
+										expectedRevision: data.expectedRevision,
+										resourceUid: data.resourceUid,
+										resource: {
+											uid: data.resourceUid,
+											type: data.type,
+											title: data.title,
+											path: file.path,
+											size: metadata.size,
+										},
+									});
+									return serializeProjectFn(project);
+								}),
+						}),
+					),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(
-						request.projectId,
+						data.projectId,
 						backendRequest.clientId,
 						backendRequest.clientGeneration,
 					);

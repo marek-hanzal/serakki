@@ -138,7 +138,6 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 						const projectId = files.config.meta.id;
 						const project = {
 							projectId,
-							title: files.config.meta.title,
 							version: files.version,
 							createdAtMs: Math.min(entry.createdAtMs, files.marker.revision),
 							updatedAtMs: files.marker.revision,

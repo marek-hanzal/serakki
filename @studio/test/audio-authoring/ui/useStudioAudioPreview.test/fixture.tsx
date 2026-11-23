@@ -142,7 +142,6 @@ beforeEach(() => {
 	});
 	loaded = {
 		projectId: "preview-project",
-		title: "Preview project",
 		revision: 1,
 		createdAtMs: 1,
 		updatedAtMs: 1,

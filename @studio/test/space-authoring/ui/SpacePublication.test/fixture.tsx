@@ -61,7 +61,6 @@ export const projectFn = (
 	],
 ): ProjectPayloadSchema.Type => ({
 	projectId: "space-publication",
-	title: studioTestConfig.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -130,7 +129,6 @@ export const mountFormFn = async ({
 				type: "success",
 				value: serializeProjectFn({
 					projectId: current.projectId,
-					title: current.config.meta.title,
 					version: current.version,
 					createdAtMs: current.createdAtMs,
 					updatedAtMs: current.updatedAtMs,

@@ -26,18 +26,14 @@ export const projectResourcesMetadataFn = createServerFn({
 			Effect.gen(function* () {
 				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
-				const request = data;
 				const result = yield* executeStudioProjectRepositoryFx(
 					"save-resource-metadata",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(request),
-					(repo, props) =>
-						repo.saveResourceMetadataFx(props).pipe(Effect.map(serializeProjectFn)),
+					(repo) =>
+						repo.saveResourceMetadataFx(data).pipe(Effect.map(serializeProjectFn)),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(
-						request.projectId,
+						data.projectId,
 						backendRequest.clientId,
 						backendRequest.clientGeneration,
 					);

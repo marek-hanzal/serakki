@@ -9,9 +9,7 @@ import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
-import { StudioProjectTransfer } from "~studio/project-authoring/service/StudioProjectTransfer";
-import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";
-import { StudioProjectDirectories } from "~studio/project-authoring/service/StudioProjectDirectories";
+import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
 import { ProjectCatalogAtom } from "~studio/project-authoring/atom/ProjectCatalogAtom";
 import { ProjectCatalogCommandAtom } from "~studio/project-authoring/atom/ProjectCatalogCommandAtom";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
@@ -37,13 +35,9 @@ const isFatalFn = (result: AsyncResult.AsyncResult<unknown, unknown>) =>
 
 /** Binds the process-owned catalog workflow to one mounted launcher panel visit. */
 export const useProjectCatalogActions = (): useProjectCatalogActions.Output => {
-	const transfer = Option.getOrUndefined(
-		RendererRuntime.runSync(Effect.serviceOption(StudioProjectTransfer)),
+	const host = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(StudioProjectHost)),
 	);
-	const directories = Option.getOrUndefined(
-		RendererRuntime.runSync(Effect.serviceOption(StudioProjectDirectories)),
-	);
-	const directoryHost = RendererRuntime.runSync(StudioProjectDirectoryHost);
 	const registry = useContext(RegistryContext);
 	const router = useRouter();
 	const routePending = useRouterState({
@@ -159,7 +153,7 @@ export const useProjectCatalogActions = (): useProjectCatalogActions.Output => {
 				});
 		},
 		importJsonDirectoryFn:
-			transfer?.importJsonDirectoryFx === undefined
+			host === undefined
 				? undefined
 				: () => {
 						if (admitsPanelFn())
@@ -168,7 +162,7 @@ export const useProjectCatalogActions = (): useProjectCatalogActions.Output => {
 							});
 					},
 		dismissInvalidProjectFn:
-			directories?.dismissInvalidProjectFx === undefined
+			host === undefined
 				? undefined
 				: (root) => {
 						if (admitsInvalidRowFn(root))
@@ -178,7 +172,7 @@ export const useProjectCatalogActions = (): useProjectCatalogActions.Output => {
 							});
 					},
 		openProjectFolderFn:
-			directoryHost.openProjectDirectoryFx === undefined
+			host === undefined
 				? undefined
 				: (root) => {
 						if (admitsInvalidRowFn(root))

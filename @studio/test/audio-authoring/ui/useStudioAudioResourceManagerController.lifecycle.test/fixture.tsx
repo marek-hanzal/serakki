@@ -48,7 +48,6 @@ export const failure = {
 } as const;
 const projectFn = (projectId: string): ProjectPayloadSchema.Type => ({
 	projectId,
-	title: studioTestConfig.meta.title,
 	version: {
 		major: 1,
 		minor: 0,

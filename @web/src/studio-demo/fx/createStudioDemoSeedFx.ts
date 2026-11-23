@@ -47,7 +47,6 @@ export const createStudioDemoSeedFx = Effect.fn("createStudioDemoSeedFx")(functi
 		try: () =>
 			ProjectPayloadSchema.parse({
 				projectId: config.meta.id,
-				title: config.meta.title,
 				version: parseVersionFn(pack.version),
 				createdAtMs: 0,
 				updatedAtMs: 0,

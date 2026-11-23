@@ -9,7 +9,6 @@ import {
 
 export const boardSpaceProject = {
 	projectId: "project",
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,

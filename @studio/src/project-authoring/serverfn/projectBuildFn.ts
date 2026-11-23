@@ -1,7 +1,5 @@
 import { ProjectDataIdSchema } from "~studio/project-authoring/schema/ProjectDataIdSchema";
 import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
-import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
-import { Effect } from "effect";
 import { z } from "zod";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { createServerFn } from "@tanstack/react-start";
@@ -21,16 +19,7 @@ export const projectBuildFn = createServerFn({
 	.handler(({ data, context }) =>
 		runLocalBackendFn(
 			context.localRequest,
-			Effect.gen(function* () {
-				const backend = yield* ProjectBackend;
-				return yield* executeStudioProjectRepositoryFx(
-					"build-project",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(data),
-					(repo, props) => repo.buildProjectFx(props),
-				);
-			}),
+			executeStudioProjectRepositoryFx("build-project", (repo) => repo.buildProjectFx(data)),
 			{
 				events: false,
 				settle: true,

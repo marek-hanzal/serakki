@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { ProjectTransportSchema } from "~studio/project-authoring/schema/ProjectTransportSchema";
+import { ProjectRecordSchema } from "~studio/project-authoring/schema/ProjectRecordSchema";
 import { materializeProjectRecordFn } from "~studio/project-authoring/fn/materializeProjectRecordFn";
 import { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
-const commitTransportSchema = ProjectTransportSchema.safeExtend({
+const commitTransportSchema = ProjectRecordSchema.safeExtend({
 	resources: ResourceProjectionSchema.array(),
 	previousRevision: z.number().int().nonnegative(),
 }).refine(({ previousRevision, revision }) => previousRevision < revision, {

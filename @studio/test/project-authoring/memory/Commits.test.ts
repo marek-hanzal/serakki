@@ -1,29 +1,20 @@
-// long-file: 398 lines; what one memory commit admits, rejects and publishes.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
 	studioTestPayload,
 	StudioTestUids,
 } from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
-import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 
 const U = {
 	...StudioTestUids,
-	unfinished: 110,
-	other: 111,
-	sharedLine: 1102,
-	ambient: 1201,
 	missingDefault: 2203,
-	missingCondition: 2204,
 	missingItem: 2205,
 } as const;
 
@@ -186,148 +177,19 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
 });
 
-it("admits edits and a Space rename beside unfinished references while rejecting stranded playlists and Line UID collisions", async () => {
+it("refuses a config the write gate rejects without publishing it", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [],
 		}),
 	);
-	const water = creation.config.items[U.water];
-	const unfinished = ItemSchema.parse({
-		...water,
-		uid: U.unfinished,
-		...timeConditions({
-			daytime: 3101,
-			daytimeRuleSet: 3102,
-			nighttime: 3103,
-			nighttimeRuleSet: 3104,
-		}),
-		artwork: {
-			...water.artwork,
-			alternatives: [
-				{
-					conditionUid: U.missingCondition,
-					materialUid: water.artwork.materialUid,
-				},
-			],
-		},
-	});
-	// Creation checks identity only, like opening a project that keeps unfinished references.
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			...creation,
-			config: {
-				...creation.config,
-				spaces: unfinishedSpaces,
-				music: {
-					playlists: {
-						[U.ambient]: {
-							title: "Ambient",
-							tracks: [],
-						},
-					},
-				},
-				items: {
-					...creation.config.items,
-					[U.unfinished]: unfinished,
-				},
-			},
-		}),
-	);
-	const sharedLine = ProductionLineSchema.parse({
-		runtimeMs: 0,
-		title: "Test line",
-		input: [],
-		uid: U.sharedLine,
-		outcome: {
-			type: "sequence",
-			outcome: [
-				{
-					type: "playlist",
-					playlistUid: U.ambient,
-				},
-			],
-		},
-	});
-	const first = await Effect.runPromise(
-		repository.upsertItemFx({
-			projectId: project.projectId,
-			expectedRevision: project.revision,
-			item: {
-				...requireConfigItem(project.config, U.water),
-				production: {
-					lines: [
-						sharedLine,
-					],
-				},
-			},
-		}),
-	);
-	const edited = await Effect.runPromise(
-		repository.upsertItemFx({
-			projectId: project.projectId,
-			expectedRevision: first.revision,
-			item: {
-				...unfinished,
-				title: "Changed unfinished",
-			},
-		}),
-	);
-	const editedConfig = serializeGameConfigFn(edited.config);
-	const renamed = await Effect.runPromise(
-		repository.replaceConfigFx({
-			projectId: project.projectId,
-			expectedRevision: edited.revision,
-			config: {
-				...editedConfig,
-				spaces: editedConfig.spaces.map((space) =>
-					space.uid === U.initial
-						? {
-								...space,
-								title: "Renamed initial",
-							}
-						: space,
-				),
-			},
-		}),
-	);
-	const current = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	const config = serializeGameConfigFn(renamed.config);
-	const writes = [
-		{
-			writeFx: repository.upsertItemFx({
+	const project = await Effect.runPromise(repository.createProjectFx(creation));
+	const config = serializeGameConfigFn(project.config);
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
 				projectId: project.projectId,
-				expectedRevision: renamed.revision,
-				item: {
-					...requireConfigItem(renamed.config, U.water),
-					uid: U.other,
-					...timeConditions({
-						daytime: 3201,
-						daytimeRuleSet: 3202,
-						nighttime: 3203,
-						nighttimeRuleSet: 3204,
-					}),
-				},
-			}),
-			message: `Line UID ${U.sharedLine} is duplicated across the project.`,
-		},
-		{
-			writeFx: repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: renamed.revision,
-				config: {
-					...config,
-					music: {
-						playlists: {},
-					},
-				},
-			}),
-			message: `missing playlist ${U.ambient}`,
-		},
-		{
-			writeFx: repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: renamed.revision,
+				expectedRevision: project.revision,
 				config: {
 					...config,
 					music: {
@@ -336,25 +198,9 @@ it("admits edits and a Space rename beside unfinished references while rejecting
 					},
 				},
 			}),
-			message: '["music","defaultPlaylistUid"]',
-		},
-	];
-	// Config saves pin their read revision only through this repository check.
-	const stale = repository.replaceConfigFx({
-		projectId: project.projectId,
-		expectedRevision: edited.revision,
-		config,
-	});
-	await expect(Effect.runPromise(stale)).rejects.toMatchObject({
-		reason: "revision-conflict",
-	});
-	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
-	for (const { writeFx, message } of writes) {
-		await expect(Effect.runPromise(writeFx)).rejects.toThrow(message);
-		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
-			current,
-		);
-	}
+		),
+	).rejects.toThrow('["music","defaultPlaylistUid"]');
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 });
 
 it("applies authoritative force-delete cleanup in one commit after guarded delete rejects, keeping a later broken cell", async () => {

@@ -34,7 +34,6 @@ interface Settings {
 export const createFixtureFn = async () => {
 	const project = {
 		projectId: "refresh-a",
-		title: studioTestPayload.config.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

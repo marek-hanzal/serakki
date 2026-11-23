@@ -12,7 +12,6 @@ import {
 
 const studioProjectIpcDescriptor = {
 	projectId: "project-one",
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -88,7 +87,10 @@ export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository
 		{
 			type: "valid" as const,
 			ownership: "managed" as const,
-			project: studioProjectIpcDescriptor,
+			project: {
+				...studioProjectIpcDescriptor,
+				title: studioTestPayload.config.meta.title,
+			},
 		},
 	]),
 	openProjectFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),

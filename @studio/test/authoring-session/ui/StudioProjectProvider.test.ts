@@ -72,7 +72,6 @@ afterEach(async () => {
 
 const createProject = (revision: number, projectId: string): ProjectPayloadSchema.Type => ({
 	projectId,
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,

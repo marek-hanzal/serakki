@@ -387,7 +387,6 @@ beforeEach(() => {
 	state.project = {
 		projectId: "studio-test",
 		revision: 1,
-		title: "Studio test",
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		version: {

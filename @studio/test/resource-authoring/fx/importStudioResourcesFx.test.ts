@@ -13,7 +13,6 @@ import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStu
 import { createTestRendererRuntime } from "~test/support/layer/TestRendererLayer";
 const project = {
 	projectId: "project",
-	title: "Studio test",
 	version: {
 		major: 1,
 		minor: 0,

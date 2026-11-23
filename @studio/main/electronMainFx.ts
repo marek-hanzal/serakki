@@ -415,9 +415,8 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	yield* registerClipboardIpcFx(trustedRenderer);
 	yield* registerStudioProjectIpcFx({
 		captureClientFn: nativeClients.captureFn,
-		diagnostics,
+		projectBackend: backend.projectBackend,
 		trustedRenderer,
-		ownership: studioProjectServiceOwnership,
 	});
 	const createWindowFx = preferences.readFx.pipe(
 		Effect.flatMap(({ windowMode }) =>

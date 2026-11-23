@@ -16,7 +16,6 @@ import { StudioConnection } from "~studio/client/service/StudioConnection";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
 import { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
@@ -36,14 +35,13 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 			callFn,
 			parseFn,
 			readyFx: connection.readyFx,
-			requestMessage: "The Studio HTTP request failed.",
-			responseMessage: "The Studio HTTP response is invalid.",
 		});
 	const admission = yield* ProjectWriteAdmission;
-	const writeFx = <Value>(
+	const writeFx = <Value, Parsed>(
 		operation: ProjectRepositoryOperation,
-		effect: Effect.Effect<Value, ProjectRepositoryError, never>,
-	) => admission.admitWriteFx(operation, effect);
+		callFn: () => Promise<StudioProjectTransport.Result<Value>>,
+		parseFn: (value: Value) => Parsed,
+	) => admission.admitWriteFx(operation, callFx(operation, callFn, parseFn));
 	const awaitIdleFx = (projectId?: string) =>
 		callFx(
 			"await-idle",
@@ -62,87 +60,69 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 		createProjectFx: (request) =>
 			writeFx(
 				"create-project",
-				callFx(
-					"create-project",
-					() =>
-						projectCreateFn({
-							fetch: connection.fetchFn,
-							data: request,
-						}),
-					ProjectPayloadSchema.parse,
-				),
+				() =>
+					projectCreateFn({
+						fetch: connection.fetchFn,
+						data: request,
+					}),
+				ProjectPayloadSchema.parse,
 			),
 		deleteProjectFx: (projectId) =>
 			writeFx(
 				"delete-project",
-				callFx(
-					"delete-project",
-					() =>
-						projectDeleteFn({
-							fetch: connection.fetchFn,
-							data: {
-								projectId,
-							},
-						}),
-					() => undefined,
-				),
+				() =>
+					projectDeleteFn({
+						fetch: connection.fetchFn,
+						data: {
+							projectId,
+						},
+					}),
+				() => undefined,
 			),
 		deleteItemFx: (request) =>
 			writeFx(
 				"delete-item",
-				callFx(
-					"delete-item",
-					() =>
-						projectItemsDeleteFn({
-							fetch: connection.fetchFn,
-							data: request,
-						}),
-					ProjectCommitPayloadSchema.parse,
-				),
+				() =>
+					projectItemsDeleteFn({
+						fetch: connection.fetchFn,
+						data: request,
+					}),
+				ProjectCommitPayloadSchema.parse,
 			),
 		saveResourceMetadataFx: (request) =>
 			writeFx(
 				"save-resource-metadata",
-				callFx(
-					"save-resource-metadata",
-					() =>
-						projectResourcesMetadataFn({
-							fetch: connection.fetchFn,
-							data: request,
-						}),
-					ProjectPayloadSchema.parse,
-				),
+				() =>
+					projectResourcesMetadataFn({
+						fetch: connection.fetchFn,
+						data: request,
+					}),
+				ProjectPayloadSchema.parse,
 			),
 		deleteResourcesFx: (request) =>
 			writeFx(
 				"delete-resource",
-				callFx(
-					"delete-resource",
-					() =>
-						projectResourcesDeleteFn({
-							fetch: connection.fetchFn,
-							data: {
-								...request,
-								resourceUids: [
-									...request.resourceUids,
-								],
-							},
-						}),
-					ProjectPayloadSchema.parse,
-				),
+				() =>
+					projectResourcesDeleteFn({
+						fetch: connection.fetchFn,
+						data: {
+							...request,
+							resourceUids: [
+								...request.resourceUids,
+							],
+						},
+					}),
+				ProjectPayloadSchema.parse,
 			),
 		optimizeResourceFx: (request) =>
 			writeFx(
 				"optimize-resource",
-				callFx(
-					"optimize-resource",
-					() =>
-						projectResourcesOptimizeFn({
-							fetch: connection.fetchFn,
-							data: request,
-						}),
-					ProjectPayloadSchema.parse,
-				),
+				() =>
+					projectResourcesOptimizeFn({
+						fetch: connection.fetchFn,
+						data: request,
+					}),
+				ProjectPayloadSchema.parse,
 			),
 		listProjectsFx: callFx(
 			"list-projects",
@@ -179,41 +159,32 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 		replaceConfigFx: (request) =>
 			writeFx(
 				"replace-config",
-				callFx(
-					"replace-config",
-					() =>
-						projectConfigFn({
-							fetch: connection.fetchFn,
-							data: request,
-						}),
-					ProjectCommitPayloadSchema.parse,
-				),
+				() =>
+					projectConfigFn({
+						fetch: connection.fetchFn,
+						data: request,
+					}),
+				ProjectCommitPayloadSchema.parse,
 			),
 		replaceResourceFx: (request) =>
 			writeFx(
 				"replace-resource",
-				callFx(
-					"replace-resource",
-					() =>
-						projectResourcesReplaceFn({
-							fetch: connection.fetchFn,
-							data: request,
-						}),
-					ProjectPayloadSchema.parse,
-				),
+				() =>
+					projectResourcesReplaceFn({
+						fetch: connection.fetchFn,
+						data: request,
+					}),
+				ProjectPayloadSchema.parse,
 			),
 		upsertItemFx: (request) =>
 			writeFx(
 				"upsert-item",
-				callFx(
-					"upsert-item",
-					() =>
-						projectItemsUpsertFn({
-							fetch: connection.fetchFn,
-							data: request,
-						}),
-					ProjectCommitPayloadSchema.parse,
-				),
+				() =>
+					projectItemsUpsertFn({
+						fetch: connection.fetchFn,
+						data: request,
+					}),
+				ProjectCommitPayloadSchema.parse,
 			),
 	} satisfies ProjectRepository.Service;
 });

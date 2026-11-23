@@ -4,7 +4,6 @@ import { ProjectRecordSchema } from "~studio/project-authoring/schema/ProjectRec
 export const materializeProjectRecordFn = (record: ProjectRecordSchema.Type) => {
 	return {
 		projectId: record.projectId,
-		title: record.config.meta.title,
 		version: {
 			...record.version,
 		},

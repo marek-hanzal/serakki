@@ -19,6 +19,7 @@ import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoar
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
+import { UnusedStudioProjectHost } from "~test/support/UnusedStudioProjectHost";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
@@ -76,6 +77,7 @@ export const createDocumentBridgeFixtureFn = async (outcome: "success" | "failur
 			upsertItemFx: () => Effect.die("Unexpected write."),
 		}),
 		Layer.succeed(StudioProjectHost, {
+			...UnusedStudioProjectHost,
 			refreshProjectFx: () =>
 				Deferred.succeed(reading, undefined).pipe(
 					Effect.andThen(Deferred.await(disk)),

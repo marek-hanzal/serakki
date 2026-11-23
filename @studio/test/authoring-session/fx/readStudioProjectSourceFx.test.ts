@@ -22,7 +22,6 @@ const source = {
 
 const createProjectFn = (revision: number, major = 1): ProjectPayloadSchema.Type => ({
 	projectId: "source-project",
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major,
 		minor: 0,

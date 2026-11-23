@@ -25,8 +25,6 @@ export const createHttpStudioBuildRepositoryFx = Effect.gen(function* () {
 					operation: "save-build-version",
 					parseFn: (value) => VersionPartsSchema.parse(value),
 					readyFx: connection.readyFx,
-					requestMessage: "The Studio HTTP request failed.",
-					responseMessage: "The Studio HTTP response is invalid.",
 				}),
 			),
 		buildProjectFx: (request) =>
@@ -41,8 +39,6 @@ export const createHttpStudioBuildRepositoryFx = Effect.gen(function* () {
 					operation: "build-project",
 					parseFn: (value) => StudioProjectBuildSchema.parse(value),
 					readyFx: connection.readyFx,
-					requestMessage: "The Studio HTTP request failed.",
-					responseMessage: "The Studio HTTP response is invalid.",
 				}),
 			),
 	} satisfies StudioBuildRepository.Service;

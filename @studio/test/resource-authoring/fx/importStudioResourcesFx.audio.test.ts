@@ -24,7 +24,6 @@ vi.mock("~studio/audio-authoring/fx/prepareStudioAudioFilesFx", () => ({
 }));
 const project: ProjectPayloadSchema.Type = {
 	projectId: studioTestConfig.meta.id,
-	title: studioTestConfig.meta.title,
 	version: {
 		major: 1,
 		minor: 0,

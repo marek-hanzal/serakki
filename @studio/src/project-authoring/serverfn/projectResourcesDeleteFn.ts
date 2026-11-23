@@ -21,18 +21,12 @@ export const projectResourcesDeleteFn = createServerFn({
 			Effect.gen(function* () {
 				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
-				const request = data;
-				const result = yield* executeStudioProjectRepositoryFx(
-					"delete-resource",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(request),
-					(repo, props) =>
-						repo.deleteResourcesFx(props).pipe(Effect.map(serializeProjectFn)),
+				const result = yield* executeStudioProjectRepositoryFx("delete-resource", (repo) =>
+					repo.deleteResourcesFx(data).pipe(Effect.map(serializeProjectFn)),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(
-						request.projectId,
+						data.projectId,
 						backendRequest.clientId,
 						backendRequest.clientGeneration,
 					);

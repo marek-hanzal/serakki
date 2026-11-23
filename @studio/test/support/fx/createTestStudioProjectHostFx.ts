@@ -7,6 +7,7 @@ import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { StudioProjectHostError } from "~studio/project-authoring/error/StudioProjectHostError";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
 
 const serviceStatusSchema = z.strictObject({
@@ -20,7 +21,12 @@ const serviceStatusSchema = z.strictObject({
 export const createTestStudioProjectHostFx = (
 	readApiFn: () => Pick<
 		TestRendererApi.Api["studio"],
-		"statusFn" | "refreshProjectFn" | "onProjectChangedFn"
+		| "statusFn"
+		| "refreshProjectFn"
+		| "onProjectChangedFn"
+		| "importJsonDirectoryFn"
+		| "openProjectDirectoryFn"
+		| "dismissInvalidProjectFn"
 	>,
 ) =>
 	Effect.succeed({
@@ -51,8 +57,6 @@ export const createTestStudioProjectHostFx = (
 				parseFn: (value) => ({
 					project: ProjectPayloadSchema.parse(value),
 				}),
-				requestMessage: "The Studio project refresh request failed.",
-				responseMessage: "The Studio project refresh response is invalid.",
 			}),
 		subscribeProjectChangesFx: (listenerFn) =>
 			Effect.acquireRelease(
@@ -71,4 +75,21 @@ export const createTestStudioProjectHostFx = (
 				}),
 				(unsubscribeFn) => Effect.sync(unsubscribeFn),
 			).pipe(Effect.asVoid),
+		importJsonDirectoryFx: invokeProjectTransportFx({
+			callFn: () => readApiFn().importJsonDirectoryFn(),
+			operation: "import-json-directory",
+			parseFn: (value) => (value === null ? null : ProjectDescriptorSchema.parse(value)),
+		}),
+		openProjectDirectoryFx: (root) =>
+			invokeProjectTransportFx({
+				callFn: () => readApiFn().openProjectDirectoryFn(root),
+				operation: "open-project-directory",
+				parseFn: () => undefined,
+			}),
+		dismissInvalidProjectFx: (root) =>
+			invokeProjectTransportFx({
+				callFn: () => readApiFn().dismissInvalidProjectFn(root),
+				operation: "dismiss-invalid-project",
+				parseFn: () => undefined,
+			}),
 	} satisfies StudioProjectHost.Service);

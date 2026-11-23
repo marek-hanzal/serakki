@@ -56,7 +56,6 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	current = {
 		projectId: "catalogue-draft",
-		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -233,7 +232,6 @@ it("keeps its own deletion pending, not missing, until the list navigation settl
 	if (original === undefined) throw new Error("Missing initial Material.");
 	current = {
 		projectId: "catalogue-delete",
-		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

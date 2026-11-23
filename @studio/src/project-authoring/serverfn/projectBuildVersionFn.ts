@@ -1,7 +1,5 @@
 import { ProjectDataIdSchema } from "~studio/project-authoring/schema/ProjectDataIdSchema";
 import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
-import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
-import { Effect } from "effect";
 import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { createServerFn } from "@tanstack/react-start";
@@ -21,17 +19,9 @@ export const projectBuildVersionFn = createServerFn({
 	.handler(({ data, context }) =>
 		runLocalBackendFn(
 			context.localRequest,
-			Effect.gen(function* () {
-				const backend = yield* ProjectBackend;
-				const request = data;
-				return yield* executeStudioProjectRepositoryFx(
-					"save-build-version",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(request),
-					(repo, props) => repo.saveBuildVersionFx(props),
-				);
-			}),
+			executeStudioProjectRepositoryFx("save-build-version", (repo) =>
+				repo.saveBuildVersionFx(data),
+			),
 			{
 				events: false,
 				settle: true,

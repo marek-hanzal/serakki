@@ -16,7 +16,6 @@ import {
 } from "~test/support/layer/TestRendererLayer";
 const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	projectId: "project",
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -49,7 +48,6 @@ it.each([
 				return {
 					...saved,
 					previousRevision: 0,
-					title: config.meta.title,
 					config: prepareGameConfigFn(config),
 				};
 			}),

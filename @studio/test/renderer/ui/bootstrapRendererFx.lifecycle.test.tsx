@@ -7,6 +7,7 @@ import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
+import { UnusedStudioProjectHost } from "~test/support/UnusedStudioProjectHost";
 
 const probes = vi.hoisted(() => ({
 	launcherFx: vi.fn(),
@@ -65,6 +66,7 @@ it("retires the replaced Studio document after terminal navigation commits", asy
 		StudioProjectHost,
 		Effect.acquireRelease(
 			Effect.succeed({
+				...UnusedStudioProjectHost,
 				readServiceStatusFx: Effect.succeed({
 					type: "ready" as const,
 				}),

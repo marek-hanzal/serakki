@@ -7,11 +7,9 @@ import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
-import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
-import { parseStudioProjectRequestFx } from "~studio/project-authoring/fx/parseStudioProjectRequestFx";
-import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
+import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { importStudioJsonDirectoryFx } from "../importStudioJsonDirectoryFx";
 import { openInvalidStudioProjectDirectoryFx } from "../openInvalidStudioProjectDirectoryFx";
 
@@ -32,20 +30,14 @@ let registered = false;
 export namespace registerStudioProjectIpcFx {
 	export interface Props {
 		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
-		readonly diagnostics: StudioDiagnosticLog;
+		readonly projectBackend: ProjectBackend;
 		readonly trustedRenderer: TrustedRenderer;
-		readonly ownership: StudioProjectServiceOwnership;
 	}
 }
 
 /** IPC retains only native directory and dialog flows; project data uses the HTTP backend. */
 export const registerStudioProjectIpcFx = Effect.fn("registerStudioProjectIpcFx")(
-	({
-		captureClientFn,
-		diagnostics,
-		trustedRenderer,
-		ownership,
-	}: registerStudioProjectIpcFx.Props) =>
+	({ captureClientFn, projectBackend, trustedRenderer }: registerStudioProjectIpcFx.Props) =>
 		Effect.sync(() => {
 			if (registered) return;
 			registered = true;
@@ -55,7 +47,11 @@ export const registerStudioProjectIpcFx = Effect.fn("registerStudioProjectIpcFx"
 					event: IpcMainInvokeEvent,
 					candidate: unknown,
 					client: NativeClientAdmission,
-				) => Effect.Effect<Value, never, ChildProcessSpawner | FileSystem.FileSystem>,
+				) => Effect.Effect<
+					Value,
+					never,
+					ChildProcessSpawner | FileSystem.FileSystem | ProjectBackend
+				>,
 			) =>
 				ipcMain.handle(channel, (event, candidate) => {
 					const client = captureClientFn(event.sender);
@@ -65,41 +61,46 @@ export const registerStudioProjectIpcFx = Effect.fn("registerStudioProjectIpcFx"
 							.pipe(
 								Effect.andThen(client.withActiveFx(Effect.void)),
 								Effect.andThen(runFx(event, candidate, client)),
+								Effect.provideService(ProjectBackend, projectBackend),
 							),
 					);
 				});
 			handleFn(
 				SerakkiElectronApi.channels.studioProjectImportJsonDirectory,
 				(event, _candidate, client) =>
-					executeStudioProjectRepositoryFx(
-						"import-json-directory",
-						ownership,
-						diagnostics,
-						readStudioWindowFx(event, "import-json-directory"),
-						(repository, window) =>
-							importStudioJsonDirectoryFx({
-								client,
-								repository,
-								window,
-							}),
+					executeStudioProjectRepositoryFx("import-json-directory", (repository) =>
+						readStudioWindowFx(event, "import-json-directory").pipe(
+							Effect.flatMap((window) =>
+								importStudioJsonDirectoryFx({
+									client,
+									repository,
+									window,
+								}),
+							),
+						),
 					),
 			);
-			handleFn(SerakkiElectronApi.channels.studioProjectOpenDirectory, (_event, candidate) =>
-				executeStudioProjectRepositoryFx(
-					"open-project-directory",
-					ownership,
-					diagnostics,
-					parseStudioProjectRequestFx(
+			handleFn(
+				SerakkiElectronApi.channels.studioProjectOpenDirectory,
+				(_event, candidate) => {
+					const root = z.string().min(1).safeParse(candidate);
+					return executeStudioProjectRepositoryFx(
 						"open-project-directory",
-						z.string().min(1),
-						candidate,
-					),
-					(repository, root) =>
-						openInvalidStudioProjectDirectoryFx({
-							repository,
-							root,
-						}),
-				),
+						(repository) =>
+							root.success
+								? openInvalidStudioProjectDirectoryFx({
+										repository,
+										root: root.data,
+									})
+								: Effect.fail(
+										new ProjectRepositoryError({
+											operation: "open-project-directory",
+											message: "The Studio project request is invalid.",
+											cause: root.error,
+										}),
+									),
+					);
+				},
 			);
 			const channels = [
 				SerakkiElectronApi.channels.studioProjectImportJsonDirectory,

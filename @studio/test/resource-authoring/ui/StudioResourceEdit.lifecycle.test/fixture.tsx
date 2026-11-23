@@ -60,7 +60,6 @@ export const mountResourceFn = async ({
 	const resourceUid = type === "music" ? Uids.recording : StudioTestUids.waterArtwork;
 	let current: ProjectPayloadSchema.Type = {
 		projectId: "resource-edit",
-		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
 			minor: 0,

@@ -1,6 +1,5 @@
 import { ProjectDataIdSchema } from "~studio/project-authoring/schema/ProjectDataIdSchema";
 import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
-import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { createServerFn } from "@tanstack/react-start";
@@ -16,17 +15,10 @@ export const projectPersistenceStatusFn = createServerFn({
 	.handler(({ data, context }) =>
 		runLocalBackendFn(
 			context.localRequest,
-			Effect.gen(function* () {
-				const backend = yield* ProjectBackend;
-				return yield* executeStudioProjectRepositoryFx(
-					"read-persistence-status",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(data.projectId),
-					(repo, projectId) =>
-						repo.readPersistenceStatusFx?.(projectId) ?? Effect.succeed(null),
-				);
-			}),
+			executeStudioProjectRepositoryFx(
+				"read-persistence-status",
+				(repo) => repo.readPersistenceStatusFx?.(data.projectId) ?? Effect.succeed(null),
+			),
 			{
 				settle: false,
 			},

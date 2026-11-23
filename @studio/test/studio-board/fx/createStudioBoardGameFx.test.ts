@@ -21,7 +21,6 @@ import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticReco
 
 const project: ProjectPayloadSchema.Type = {
 	projectId: "studio-board",
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,

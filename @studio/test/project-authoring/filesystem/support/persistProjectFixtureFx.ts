@@ -34,7 +34,6 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 	const versionFn = (revision: number, uid: number) => `fixture-${revision}-${uid}`;
 	const project = {
 		projectId,
-		title: next.config.meta.title,
 		version: next.version,
 		createdAtMs: next.revision,
 		updatedAtMs: next.revision,

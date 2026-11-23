@@ -24,8 +24,6 @@ export const createTestStudioBuildRepositoryFx = Effect.fn("createTestStudioBuil
 						callFn: () => readApiFn().saveBuildVersionFn(request),
 						operation: "save-build-version",
 						parseFn: (value) => VersionPartsSchema.parse(value),
-						requestMessage: "The Studio IPC request failed.",
-						responseMessage: "The Studio IPC response is invalid.",
 					}),
 				),
 			buildProjectFx: (request) =>
@@ -35,8 +33,6 @@ export const createTestStudioBuildRepositoryFx = Effect.fn("createTestStudioBuil
 						callFn: () => readApiFn().buildProjectFn(request),
 						operation: "build-project",
 						parseFn: (value) => StudioProjectBuildSchema.parse(value),
-						requestMessage: "The Studio IPC request failed.",
-						responseMessage: "The Studio IPC response is invalid.",
 					}),
 				),
 		} satisfies StudioBuildRepository.Service;

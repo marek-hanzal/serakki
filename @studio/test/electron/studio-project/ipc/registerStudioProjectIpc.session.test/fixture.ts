@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BrowserWindow } from "electron";
-import { Effect } from "effect";
+import { Effect, Semaphore } from "effect";
 import { vi } from "vitest";
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
@@ -96,12 +96,18 @@ export const createNativeProjectSessionFn = async ({
 	Effect.runSync(
 		registerStudioProjectIpcFx({
 			captureClientFn: binding.captureFn,
-			diagnostics,
-			trustedRenderer,
-			ownership: {
-				type: "ready",
-				repository,
+			projectBackend: {
+				ownership: {
+					type: "ready",
+					repository,
+				},
+				diagnostics,
+				awaitIdleFx: () => Effect.void,
+				sourceTransfers: Effect.runSync(Semaphore.make(1)),
+				importResourcesFx: () => Effect.die("Native IPC imports no resource files."),
+				notifyProjectChangedFn: () => undefined,
 			},
+			trustedRenderer,
 		}),
 	);
 	const event = {

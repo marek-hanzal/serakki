@@ -20,8 +20,6 @@ const callFx = <Value, Parsed>(
 		callFn,
 		operation,
 		parseFn,
-		requestMessage: "The Studio IPC request failed.",
-		responseMessage: "The Studio IPC response is invalid.",
 	});
 
 /** Creates an infallible renderer proxy; Studio availability is queried separately. */

@@ -49,7 +49,6 @@ export const tearDownStudioProjectRouteTest = async () => {
 };
 const createProject = (projectId: string, revision = 1): ProjectPayloadSchema.Type => ({
 	projectId,
-	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,
 		minor: 0,

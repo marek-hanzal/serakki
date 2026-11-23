@@ -21,13 +21,8 @@ export const projectCreateFn = createServerFn({
 			Effect.gen(function* () {
 				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
-				const result = yield* executeStudioProjectRepositoryFx(
-					"create-project",
-					backend.ownership,
-					backend.diagnostics,
-					Effect.succeed(data),
-					(repo, request) =>
-						repo.createProjectFx(request).pipe(Effect.map(serializeProjectFn)),
+				const result = yield* executeStudioProjectRepositoryFx("create-project", (repo) =>
+					repo.createProjectFx(data).pipe(Effect.map(serializeProjectFn)),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(

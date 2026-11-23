@@ -3,7 +3,6 @@ import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant
 import { Effect } from "effect";
 
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import type { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -80,7 +79,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 		items: {},
 	});
 	const repository = yield* ProjectRepository;
-	const project = yield* repository.createProjectFx({
+	return yield* repository.createProjectFx({
 		version: {
 			major: 1,
 			minor: 0,
@@ -88,5 +87,4 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 		config,
 		resources: [],
 	});
-	return project satisfies ProjectDescriptorSchema.Type;
 });
