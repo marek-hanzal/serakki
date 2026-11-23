@@ -1,45 +1,28 @@
-import { useLayoutEffect, useRef } from "react";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import { useRef } from "react";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 
-const isEditingTextFn = (target: EventTarget | null) =>
-	target instanceof HTMLElement &&
-	(target.matches("input, textarea, select") ||
-		target.closest('[contenteditable]:not([contenteditable="false"])') !== null);
-
-/** Clicks the mounted Studio Edit action when the unmodified E shortcut is available. */
+/** Clicks the mounted Studio Edit action on an unmodified E pressed outside text entry. */
 export const useStudioEditShortcut = () => {
 	const editActionRef = useRef<HTMLAnchorElement>(null);
 	const navigation = useStudioShellNavigation();
 
-	useLayoutEffect(() => {
-		const onKeyDownFn = (event: KeyboardEvent) => {
-			if (!navigation.enabled || !navigation.canNavigateFn()) return;
-			if (
-				event.defaultPrevented ||
-				event.repeat ||
-				event.isComposing ||
-				hasModifierKeyFn(event)
-			)
-				return;
-			if (
-				event.key.toLocaleLowerCase() !== "e" ||
-				isEditingTextFn(event.target) ||
-				editActionRef.current === null
-			)
-				return;
-
+	useHotkey(
+		"E",
+		(event) => {
+			if (event.repeat || event.isComposing || !navigation.canNavigateFn()) return;
+			const editAction = editActionRef.current;
+			if (editAction === null) return;
 			event.preventDefault();
-			editActionRef.current.click();
-		};
-
-		window.addEventListener("keydown", onKeyDownFn);
-		return () => {
-			window.removeEventListener("keydown", onKeyDownFn);
-		};
-	}, [
-		navigation,
-	]);
+			editAction.click();
+		},
+		{
+			enabled: navigation.enabled,
+			ignoreInputs: true,
+			preventDefault: false,
+			stopPropagation: false,
+		},
+	);
 
 	return editActionRef;
 };

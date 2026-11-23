@@ -9,21 +9,18 @@ import {
 	useParams,
 } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { act, useLayoutEffect } from "react";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { useStudioHistoryBack } from "~studio/authoring-shell/ui/useStudioHistoryBack";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import {
 	studioTestPayload,
 	studioTestResources,
@@ -51,13 +48,7 @@ beforeAll(() => {
 });
 afterAll(() => RendererRuntime.dispose());
 
-export const createFixtureFn = async ({
-	loaderFn,
-	customFallback = false,
-}: {
-	readonly loaderFn?: (projectId: string) => Promise<void> | undefined;
-	readonly customFallback?: boolean;
-} = {}) => {
+export const createFixtureFn = async () => {
 	const project = {
 		projectId: "back-a",
 		title: "Back",
@@ -113,23 +104,12 @@ export const createFixtureFn = async ({
 	const history = createBrowserHistory({
 		window,
 	});
-	const callbacks: Array<(onFallbackFn: () => void) => boolean> = [];
-	const fallbackFn = vi.fn();
-	const BackProbe = () => {
-		const backFn = useStudioHistoryBack();
-		useLayoutEffect(() => {
-			callbacks.push(backFn);
-		}, [
-			backFn,
-		]);
-		return (
-			<StudioHistoryBackButton
-				data-ui="BackProbe"
-				to="/projects"
-				onFallbackFn={customFallback ? fallbackFn : undefined}
-			/>
-		);
-	};
+	const BackProbe = () => (
+		<StudioHistoryBackButton
+			data-ui="BackProbe"
+			to="/projects"
+		/>
+	);
 	const leaveFn = vi.fn(async () => undefined);
 	const rootRoute = createRootRoute();
 	const rootRouteApp = createRoute({
@@ -144,7 +124,6 @@ export const createFixtureFn = async ({
 				<Outlet />
 			</StudioShell>
 		),
-		loader: ({ params }) => loaderFn?.(params.projectId),
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
@@ -190,17 +169,7 @@ export const createFixtureFn = async ({
 	};
 	return {
 		router,
-		host,
-		callbacks,
-		fallbackFn,
-		awaitIdleFn,
-		refreshProjectFn,
-		leaveFn,
-		unsaved: RendererRuntime.runSync(StudioUnsavedChanges),
-		admission: RendererRuntime.runSync(ProjectWriteAdmission),
 		backFn: () => controlFn("BackProbe").click(),
-		exitFn: () => controlFn("StudioExit").click(),
-		refreshFn: () => controlFn("StudioProjectRefresh").click(),
 		navigateFn: (href: string) =>
 			act(async () => {
 				await router.navigate({

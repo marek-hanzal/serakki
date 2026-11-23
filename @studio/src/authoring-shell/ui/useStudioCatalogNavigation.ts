@@ -2,6 +2,7 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { type ParsedLocation, useRouter } from "@tanstack/react-router";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
+import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 
 export namespace useStudioCatalogNavigation {
@@ -18,7 +19,7 @@ export namespace useStudioCatalogNavigation {
 	}
 }
 
-/** Owns catalog control admission and retires obsolete replaces waiting in native history. */
+/** Owns catalog control admission; native search replacement goes through the guarded return. */
 export const useStudioCatalogNavigation = ({
 	routeId,
 	projectId,
@@ -32,7 +33,6 @@ export const useStudioCatalogNavigation = ({
 	const owner = useMemo(
 		() => ({
 			active: false,
-			releaseFn: (): void => undefined,
 		}),
 		[
 			routeId,
@@ -47,7 +47,6 @@ export const useStudioCatalogNavigation = ({
 		owner.active = true;
 		return () => {
 			owner.active = false;
-			owner.releaseFn();
 		};
 	}, [
 		owner,
@@ -82,37 +81,18 @@ export const useStudioCatalogNavigation = ({
 			routeParams,
 		],
 	);
+	const { returnFn } = useStudioReturnNavigation({
+		owner,
+		ownsSourceFn: canActFn,
+	});
 	const replaceFn = useCallback(
 		(buildTargetFn: () => ParsedLocation) => {
-			if (!canActFn()) return;
-			owner.releaseFn();
-			const origin = router.history.location;
 			// Build only after admission: an old callback may no longer have a matching source route.
-			const target = buildTargetFn();
-			let active = true;
-			// Native history retains its captured blocker list across awaits, including after unregistration.
-			const stopFn = router.history.block({
-				enableBeforeUnload: false,
-				blockerFn: ({ nextLocation }) =>
-					nextLocation.href === target.publicHref &&
-					(!active || !canActFn() || router.history.location !== origin),
-			});
-			const releaseFn = () => {
-				active = false;
-				stopFn();
-			};
-			owner.releaseFn = releaseFn;
-			void router
-				.commitLocation({
-					...target,
-					replace: true,
-				})
-				.finally(releaseFn);
+			if (canActFn()) void returnFn(buildTargetFn(), true);
 		},
 		[
 			canActFn,
-			router,
-			owner,
+			returnFn,
 		],
 	);
 	return {

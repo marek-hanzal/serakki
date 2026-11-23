@@ -115,7 +115,7 @@ export const useStudioShellCommands = ({
 					if (signal.aborted || writeAdmission.isNavigationBlockedFn()) return;
 					owner.refreshFn();
 					if (!owner.getSnapshotFn().hasDirtySession) {
-						await hostNavigation.leaveFn(signal);
+						await hostNavigation.leaveFn();
 						return;
 					}
 					// Save or Discard may admit more work; settle it before checking current drafts again.

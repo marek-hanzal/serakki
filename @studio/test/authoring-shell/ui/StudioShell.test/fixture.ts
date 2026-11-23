@@ -1,4 +1,3 @@
-import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -14,11 +13,9 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { StudioUnsavedChangesOwnerAtom } from "~studio/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
-import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { useStudioActiveWorkspace } from "~studio/authoring-shell/ui/useStudioActiveWorkspace";
 import { useStudioShellExit } from "~studio/authoring-shell/ui/useStudioShellExit";
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -43,37 +40,6 @@ export const gate = () => {
 	};
 };
 
-const DirtyDraft = () => {
-	useStudioUnsavedChangesRegistration({
-		discardFn: () => undefined,
-		id: "test-draft",
-		isDirtyFn: () => true,
-		isValidFn: () => true,
-		route: {
-			paths: [
-				"/studio/$projectId/items/$itemUid/form/$sectionId",
-			],
-			params: {
-				projectId: "studio-test",
-				itemUid: 903,
-			},
-		},
-		saveFn: async () => true,
-	});
-	return createElement("p", {
-		"data-ui": "DirtyDraftProbe",
-	});
-};
-
-const ActiveWorkspaceProbe = () =>
-	createElement(
-		"output",
-		{
-			"data-ui": "ActiveWorkspaceProbe",
-		},
-		useStudioActiveWorkspace("studio-test").activeWorkspace,
-	);
-
 const OuterBackProbe = () => {
 	const exit = useStudioShellExit();
 	return createElement(StudioHistoryBackButton, {
@@ -85,10 +51,8 @@ const OuterBackProbe = () => {
 };
 
 export const createTestRouter = ({
-	dirty = false,
 	outsideLoaderFn,
 }: {
-	readonly dirty?: boolean;
 	readonly outsideLoaderFn?: () => Promise<void>;
 }) => {
 	const rootRoute = createRootRoute();
@@ -106,7 +70,6 @@ export const createTestRouter = ({
 				createElement(
 					"div",
 					null,
-					createElement(ActiveWorkspaceProbe),
 					createElement(OuterBackProbe),
 					createElement(Outlet),
 				),
@@ -118,26 +81,6 @@ export const createTestRouter = ({
 			path,
 			component: () => createElement("p", null, path),
 		});
-	const itemRoute = createRoute({
-		getParentRoute: () => studioRoute,
-		path: "items/$itemUid/form/$sectionId",
-		params: {
-			parse: (params) => ({
-				...params,
-				itemUid: IdKeySchema.parse(params.itemUid),
-			}),
-			stringify: (params) => ({
-				...params,
-				itemUid: String(params.itemUid),
-			}),
-		},
-		component: dirty ? DirtyDraft : () => createElement("p", null, "Item form"),
-	});
-	const itemDetailRoute = createRoute({
-		getParentRoute: () => studioRoute,
-		path: "items/$itemUid/detail/$sectionId",
-		component: () => createElement("p", null, "Item detail"),
-	});
 	return createRouter({
 		routeTree: rootRoute.addChildren([
 			rootRouteApp.addChildren([
@@ -156,14 +99,12 @@ export const createTestRouter = ({
 					route("artwork"),
 					route("build"),
 					route("project"),
-					itemRoute,
-					itemDetailRoute,
 				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				dirty ? "/studio/studio-test/items/903/form/identity" : "/studio/studio-test/build",
+				"/studio/studio-test/build",
 			],
 		}),
 		defaultPendingMs: 60_000,
@@ -208,9 +149,5 @@ export const renderRouter = async (router: ReturnType<typeof createTestRouter>) 
 	});
 	return {
 		container,
-		owner,
 	};
 };
-
-export const readActiveWorkspace = (container: HTMLElement) =>
-	container.querySelector('[data-ui="ActiveWorkspaceProbe"]')?.textContent;

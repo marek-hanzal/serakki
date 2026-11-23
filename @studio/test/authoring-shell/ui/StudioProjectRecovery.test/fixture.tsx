@@ -1,4 +1,4 @@
-import { type ReactNode, act } from "react";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import {
 	createMemoryHistory,
@@ -9,40 +9,15 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { Effect, Exit, Scope } from "effect";
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterEach, vi } from "vitest";
 import type { RootContext } from "~/routing/context/RootContext";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
 import { StudioProjectRoute } from "~studio/authoring-shell/ui/StudioProjectRoute";
-import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
 import { createTestRootContextFn } from "~test/routing/fn/createTestRootContextFn";
 
-const captured = vi.hoisted(
-	(): {
-		backFn?: () => void;
-	} => ({}),
-);
-// Capture the public PrimaryButton callback so a retired event can be invoked without React internals.
-vi.mock("~/primitive/ui/PrimaryButton", async (importOriginal) => {
-	const original = await importOriginal<typeof import("~/primitive/ui/PrimaryButton")>();
-	return {
-		...original,
-		PrimaryButton: (props: {
-			readonly children?: ReactNode;
-			readonly disabled?: boolean;
-			readonly onClick: () => void;
-		}) => {
-			captured.backFn = props.onClick;
-			return <original.PrimaryButton {...props} />;
-		},
-	};
-});
-
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-beforeEach(() => {
-	delete captured.backFn;
-});
 let cleanupFn: (() => Promise<void>) | undefined;
 afterEach(async () => {
 	await cleanupFn?.();
@@ -50,29 +25,13 @@ afterEach(async () => {
 	vi.restoreAllMocks();
 });
 
-export const gateFn = () => {
-	let resolve: () => void = () => undefined;
-	let reject: (cause: unknown) => void = () => undefined;
-	const promise = new Promise<void>((resolveFn, rejectFn) => {
-		resolve = resolveFn;
-		reject = rejectFn;
-	});
-	return {
-		promise,
-		resolve,
-		reject,
-	};
-};
-
 export const renderFn = async ({
-	leaveFn = async () => undefined,
-	desktopHost = false,
+	leaveFn,
 }: {
-	readonly leaveFn?: StudioHostNavigation["leaveFn"];
-	readonly desktopHost?: boolean;
-} = {}) => {
+	readonly leaveFn: StudioHostNavigation["leaveFn"];
+}) => {
 	const rootRoute = createRootRouteWithContext<RootContext>()({
-		component: desktopHost ? DesktopStudioRoute.options.component : Outlet,
+		component: Outlet,
 	});
 	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
@@ -118,34 +77,21 @@ export const renderFn = async ({
 			if (error !== loadError) throw error;
 		},
 	});
-	let navigation: StudioHostNavigation = {
-		leaveFn,
-	};
-	const renderHostFn = async (next = navigation) => {
-		navigation = next;
-		await act(async () =>
-			root.render(
-				<StudioHostNavigationContext value={navigation}>
-					<RouterProvider router={router} />
-				</StudioHostNavigationContext>,
-			),
-		);
-	};
-	await renderHostFn();
-	let mounted = true;
-	const unmountFn = async () => {
-		if (!mounted) return;
-		mounted = false;
-		await act(async () => root.unmount());
-	};
+	await act(async () =>
+		root.render(
+			<StudioHostNavigationContext
+				value={{
+					leaveFn,
+				}}
+			>
+				<RouterProvider router={router} />
+			</StudioHostNavigationContext>,
+		),
+	);
 	cleanupFn = async () => {
-		await unmountFn();
+		await act(async () => root.unmount());
 		await Effect.runPromise(Scope.close(context.documentScope, Exit.void));
 		container.remove();
-	};
-	const readBackFn = () => {
-		if (captured.backFn === undefined) throw new Error("Recovery Back callback is missing.");
-		return captured.backFn;
 	};
 	const readButtonFn = () => {
 		const button = container.querySelector<HTMLButtonElement>(
@@ -156,19 +102,6 @@ export const renderFn = async ({
 	};
 	readButtonFn();
 	return {
-		router,
-		readBackFn,
 		readButtonFn,
-		renderHostFn,
-		unmountFn,
-		navigateFn: (projectId: string) =>
-			act(async () => {
-				await router.navigate({
-					to: "/studio/$projectId",
-					params: {
-						projectId,
-					},
-				});
-			}),
 	};
 };

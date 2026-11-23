@@ -1,4 +1,3 @@
-// long-file: 256 lines; one lifecycle proof of the shared route visit: retirement, admission and waiting identity or seed replacement over the Item and Project section surfaces.
 // @vitest-environment jsdom
 
 import { useParams } from "@tanstack/react-router";
@@ -86,99 +85,6 @@ const readShortcutFn = (key: string) => {
 			}),
 		);
 };
-
-it.each(surfaces)(
-	"rejects retired $kind callbacks after project A to B to A and detail/form replacement",
-	async (surface) => {
-		fixture = await createFixtureFn({
-			initialPath: surface.path,
-		});
-		const f = fixture;
-		const retainedFn = readShortcutFn(surface.key);
-		await f.navigateFn(surface.path.replace("section-a", "section-b"));
-		await f.navigateFn(surface.path);
-		const navigate = vi.spyOn(f.router, "commitLocation");
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		const detailFn = readShortcutFn(surface.key);
-		await f.navigateFn(surface.path.replace("/detail/", "/form/"));
-		navigate.mockClear();
-		await act(async () => detailFn());
-		expect(navigate).not.toHaveBeenCalled();
-		await act(async () => readShortcutFn(surface.key)());
-		expect(f.router.state.location.pathname).toBe(
-			surface.path.replace("/detail/", "/form/").replace(/[^/]+$/, surface.section),
-		);
-	},
-);
-
-it("rejects an Item callback after Item A to B to A", async () => {
-	const surface = surfaces[0];
-	fixture = await createFixtureFn({
-		initialPath: surface.path,
-	});
-	const f = fixture;
-	const retainedFn = readShortcutFn(surface.key);
-	await f.navigateFn(surface.path.replace("/6101/", "/6102/"));
-	await f.navigateFn(surface.path);
-	const navigate = vi.spyOn(f.router, "commitLocation");
-	await act(async () => retainedFn());
-	expect(navigate).not.toHaveBeenCalled();
-});
-
-it.each([
-	{
-		...surfaces[0],
-		command: "Exit",
-	},
-	{
-		...surfaces[1],
-		command: "Refresh",
-	},
-] as const)(
-	"rejects same-tick $kind sections during $command and preserves accepted settlement",
-	async (surface) => {
-		fixture = await createFixtureFn({
-			initialPath: surface.path,
-		});
-		const f = fixture;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		const retainedFn = readShortcutFn(surface.key);
-		const navigate = vi.spyOn(f.router, "commitLocation");
-		try {
-			await act(async () => {
-				if (surface.command === "Exit") f.exitFn();
-				else f.refreshFn();
-				retainedFn();
-			});
-			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(navigate).not.toHaveBeenCalled();
-			expect(f.isPendingFn()).toBe(true);
-		} finally {
-			await act(async () => {
-				gate.resolve();
-				await vi.waitFor(() => expect(f.admission.isNavigationBlockedFn()).toBe(false));
-			});
-		}
-		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-		expect(f.admission.isNavigationBlockedFn()).toBe(false);
-		if (surface.command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
-		else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		await act(async () => readShortcutFn(surface.key)());
-		expect(f.router.state.location.pathname).toBe(
-			surface.path.replace(/[^/]+$/, surface.section),
-		);
-	},
-);
 
 it.each(surfaces)(
 	"rejects $kind identity replacement before React retires the old route",

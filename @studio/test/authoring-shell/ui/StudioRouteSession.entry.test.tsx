@@ -183,6 +183,6 @@ it("returns a failed project load through the selected host instead of a Launche
 	await act(async () => {
 		back.click();
 	});
-	expect(leaveFn).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
+	expect(leaveFn).toHaveBeenCalledOnce();
 	expect(router.state.location.pathname).toBe("/studio/missing/items/list");
 });

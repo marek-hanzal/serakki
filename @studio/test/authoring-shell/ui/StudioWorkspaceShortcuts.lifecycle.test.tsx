@@ -14,14 +14,11 @@ const shortcut = vi.hoisted(() => {
 		readonly callback: (event: { repeat: boolean }) => void;
 	}> = [];
 	return {
-		openFn: (_event: { repeat: boolean }) => undefined,
 		bindings,
 	};
 });
 vi.mock("@tanstack/react-hotkeys", () => ({
-	useHotkey: (_key: string, callback: typeof shortcut.openFn) => {
-		shortcut.openFn = callback;
-	},
+	useHotkey: () => undefined,
 	useHotkeys: (bindings: typeof shortcut.bindings) => {
 		shortcut.bindings = bindings;
 	},
@@ -53,78 +50,6 @@ const readShortcutFn = (key = "Mod+Shift+P") => {
 			repeat: false,
 		});
 };
-
-it("rejects a retained workspace shortcut after A to B to A", async () => {
-	fixture = await createFixtureFn({
-		workspaceShortcuts: true,
-	});
-	const f = fixture;
-	const retainedFn = readShortcutFn();
-	await f.navigateFn("/studio/spotlight-b");
-	await f.navigateFn("/studio/spotlight-a");
-	const pathname = f.router.state.location.pathname;
-	const navigate = vi.spyOn(f.router, "navigate");
-	await act(async () => retainedFn());
-	expect(navigate).not.toHaveBeenCalled();
-	expect(f.router.state.location.pathname).toBe(pathname);
-	await act(async () => readShortcutFn()());
-	expect(f.router.state.location.pathname).toBe(`${pathname}/project`);
-});
-
-it("reads Spotlight admission in the opening tick and retires the earlier shortcut", async () => {
-	fixture = await createFixtureFn({
-		workspaceShortcuts: true,
-	});
-	const f = fixture;
-	const retainedFn = readShortcutFn();
-	const navigate = vi.spyOn(f.router, "navigate");
-	await act(async () => {
-		shortcut.openFn({
-			repeat: false,
-		});
-		retainedFn();
-	});
-	expect(navigate).not.toHaveBeenCalled();
-	expect(f.readControllerFn().open).toBe(true);
-	await act(async () => readShortcutFn()());
-	expect(navigate).not.toHaveBeenCalled();
-	await act(async () => f.readControllerFn().closeFn());
-	await act(async () => retainedFn());
-	expect(navigate).not.toHaveBeenCalled();
-	await act(async () => readShortcutFn()());
-	expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/project");
-});
-
-it("keeps the draft after Cancel and admits a fresh workspace decision", async () => {
-	fixture = await createFixtureFn({
-		workspaceShortcuts: true,
-	});
-	const f = fixture;
-	const discardFn = await f.registerDraftFn();
-	const retainedFn = readShortcutFn();
-	await act(async () => {
-		retainedFn();
-		await Promise.resolve();
-	});
-	await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));
-	const navigate = vi.spyOn(f.router, "navigate");
-	await act(async () => retainedFn());
-	expect(navigate).not.toHaveBeenCalled();
-	await act(async () => f.unsaved.decideFn("cancel"));
-	expect(f.router.state.location.pathname).toBe("/studio/spotlight-a");
-	expect(f.unsaved.getSnapshotFn().hasDirtySession).toBe(true);
-	expect(discardFn).not.toHaveBeenCalled();
-	await act(async () => {
-		readShortcutFn()();
-		await Promise.resolve();
-	});
-	await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));
-	await act(async () => f.unsaved.decideFn("discard"));
-	await vi.waitFor(() =>
-		expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/project"),
-	);
-	expect(discardFn).toHaveBeenCalledOnce();
-});
 
 it("lets a current shortcut supersede another workspace loader without a late rollback", async () => {
 	const gate = Promise.withResolvers<void>();

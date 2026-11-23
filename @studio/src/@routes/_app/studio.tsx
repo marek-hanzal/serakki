@@ -3,7 +3,6 @@ import { createFileRoute, redirect, Outlet, useRouter } from "@tanstack/react-ro
 import { useMemo } from "react";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
-import { Effect } from "effect";
 
 import { refreshStudioServiceStatusFx } from "~studio/project-authoring/fx/refreshStudioServiceStatusFx";
 
@@ -11,19 +10,10 @@ const useDesktopStudioHostNavigation = (): StudioHostNavigation => {
 	const router = useRouter();
 	return useMemo<StudioHostNavigation>(
 		() => ({
-			leaveFn: (signal) =>
-				router.options.context.rendererRuntime.runPromise(
-					Effect.gen(function* () {
-						yield* Effect.promise(() =>
-							router.navigate({
-								to: "/projects",
-							}),
-						);
-					}),
-					{
-						signal,
-					},
-				),
+			leaveFn: () =>
+				router.navigate({
+					to: "/projects",
+				}),
 		}),
 		[
 			router,

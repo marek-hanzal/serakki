@@ -37,12 +37,9 @@ afterEach(async () => {
 	fixture = undefined;
 	vi.restoreAllMocks();
 });
-const paths = [
-	"/studio/section-a/items/6101/detail/identity",
-	"/studio/section-a/project/detail/general",
-];
-const pressEditFn = () =>
-	document.body.dispatchEvent(
+const path = "/studio/section-a/items/6101/detail/identity";
+const pressEditFn = (target: HTMLElement = document.body) =>
+	target.dispatchEvent(
 		new KeyboardEvent("keydown", {
 			key: "e",
 			bubbles: true,
@@ -51,7 +48,6 @@ const pressEditFn = () =>
 	);
 
 it("uses the current native Edit link after an Item replacement and releases it on departure", async () => {
-	const path = paths[0]!;
 	fixture = await createFixtureFn({
 		initialPath: path,
 	});
@@ -64,4 +60,19 @@ it("uses the current native Edit link after an Item replacement and releases it 
 	const navigate = vi.spyOn(f.router, "navigate");
 	await act(async () => pressEditFn());
 	expect(navigate).not.toHaveBeenCalled();
+});
+
+it.each([
+	"input",
+	"textarea",
+] as const)("leaves E to a focused %s", async (tagName) => {
+	fixture = await createFixtureFn({
+		initialPath: path,
+	});
+	const field = document.body.appendChild(document.createElement(tagName));
+	field.focus();
+	const navigate = vi.spyOn(fixture.router, "navigate");
+	await act(async () => pressEditFn(field));
+	expect(navigate).not.toHaveBeenCalled();
+	field.remove();
 });

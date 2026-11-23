@@ -1,5 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { getRouteApi, Outlet } from "@tanstack/react-router";
 import { StudioProjectProvider } from "~studio/authoring-session/ui/StudioProjectProvider";
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
@@ -9,59 +9,21 @@ import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { useStudioHostNavigation } from "~studio/authoring-shell/ui/useStudioHostNavigation";
 import { ProjectResourceUrlProvider } from "~studio/authoring-session/ui/ProjectResourceUrlProvider";
 
-import * as AtomRef from "effect/reactivity/AtomRef";
-
 const route = getRouteApi("/_app/studio/$projectId");
 
-const useStudioRecoveryNavigation = () => {
+const StudioProjectErrorPage = () => {
 	const navigation = useStudioHostNavigation();
-	const { projectId } = route.useParams();
-	const owner = useMemo(() => {
-		const pending = AtomRef.make(false);
-		return {
-			pending,
-			signal: AbortSignal.abort(),
-			readPendingFn: () => pending.value,
-			subscribePendingFn: (notifyFn: () => void) => pending.subscribe(notifyFn),
-		};
-	}, [
-		projectId,
-		navigation,
-	]);
-	// A failed entry still owns Back admission; retirement revokes only its host waiter.
-	useLayoutEffect(() => {
-		const lifetime = new AbortController();
-		owner.signal = lifetime.signal;
-		return () => lifetime.abort();
-	}, [
-		owner,
-	]);
-	const pending = useSyncExternalStore(
-		owner.subscribePendingFn,
-		owner.readPendingFn,
-		owner.readPendingFn,
-	);
+	const [pending, setPendingFn] = useState(false);
 	const backFn = async () => {
-		const signal = owner.signal;
-		if (signal.aborted || owner.pending.value) return;
-		owner.pending.set(true);
+		setPendingFn(true);
 		try {
-			await navigation.leaveFn(signal);
+			await navigation.leaveFn();
 		} catch (cause) {
-			if (!signal.aborted)
-				console.error("Studio recovery could not return to its host.", cause);
+			console.error("Studio recovery could not return to its host.", cause);
 		} finally {
-			if (!signal.aborted) owner.pending.set(false);
+			setPendingFn(false);
 		}
 	};
-	return {
-		backFn,
-		pending,
-	};
-};
-
-const StudioProjectErrorPage = () => {
-	const navigation = useStudioRecoveryNavigation();
 	return (
 		<FailureScreen
 			dataUi="StudioProjectErrorPage"
@@ -70,9 +32,9 @@ const StudioProjectErrorPage = () => {
 			action={
 				<PrimaryButton
 					data-action="go back"
-					disabled={navigation.pending}
-					cursorIntent={navigation.pending ? "progress" : undefined}
-					onClick={navigation.backFn}
+					disabled={pending}
+					cursorIntent={pending ? "progress" : undefined}
+					onClick={backFn}
 				>
 					Back
 				</PrimaryButton>

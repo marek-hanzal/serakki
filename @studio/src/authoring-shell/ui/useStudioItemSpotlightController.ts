@@ -2,6 +2,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import { useStudioItemSearchOptions } from "~studio/authoring-form/ui/useStudioItemSearchOptions";
+import { useStudioProjectRoute } from "~studio/authoring-shell/ui/useStudioProjectRoute";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -57,17 +58,14 @@ export const useStudioItemSpotlightController = ({
 		owner,
 	]);
 	const open = useSyncExternalStore(owner.subscribeFn, owner.readOpenFn, owner.readOpenFn);
+	const project = useStudioProjectRoute(projectId);
+	// The lookup also waits out same-project loads: it opens over a settled page only.
 	const canOpenFn = () =>
 		owner.active &&
 		enabled &&
 		canNavigateFn() &&
 		router.state.status !== "pending" &&
-		router.state.matches.some(
-			(match) =>
-				match.fullPath === "/studio/$projectId" &&
-				"projectId" in match.params &&
-				match.params.projectId === projectId,
-		);
+		project.ownsFn();
 	const closeFn = () => {
 		if (owner.active) owner.open.set(false);
 	};

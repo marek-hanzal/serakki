@@ -1,6 +1,12 @@
-import { Scrollable } from "~/primitive/ui/Scrollable";
+import { type ParsedLocation, useRouterState } from "@tanstack/react-router";
+import { CircleHelp, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { type ReactNode, useState } from "react";
+import { createPortal } from "react-dom";
 import { ModalStyle } from "~/primitive/constant/ModalStyle";
-import type { ReactNode } from "react";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
 
 export namespace StudioPageHelp {
 	export interface Content {
@@ -8,14 +14,6 @@ export namespace StudioPageHelp {
 		readonly title: ReactNode;
 	}
 }
-
-import { CircleHelp, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { createPortal } from "react-dom";
-
-import { LinkButton } from "~/primitive/ui/LinkButton";
-import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
-import { useStudioPageHelpController } from "~studio/authoring-shell/ui/useStudioPageHelpController";
 
 const StudioPageHelpTransition = {
 	duration: 0.18,
@@ -31,14 +29,11 @@ const StudioPageHelpDialog = ({
 	content,
 	title,
 	onCloseFn,
-	restoreFocusFn,
 }: StudioPageHelp.Content & {
 	readonly onCloseFn: () => void;
-	readonly restoreFocusFn: () => void;
 }) => {
 	const focus = useOverlayFocus({
 		onCloseFn,
-		restoreFocusFn,
 	});
 	return (
 		<motion.div
@@ -97,9 +92,12 @@ const StudioPageHelpDialog = ({
 	);
 };
 
-/** Presents optional page-owned guidance from the shared Studio header. */
+/** Presents optional page-owned guidance from the shared Studio header; another page closes it. */
 export const StudioPageHelp = ({ content, title }: StudioPageHelp.Content) => {
-	const controller = useStudioPageHelpController();
+	const page = useRouterState({
+		select: (state) => state.resolvedLocation ?? state.location,
+	});
+	const [openPage, setOpenPageFn] = useState<ParsedLocation>();
 	return (
 		<>
 			<LinkButton
@@ -108,22 +106,19 @@ export const StudioPageHelp = ({ content, title }: StudioPageHelp.Content) => {
 				className="inline-flex size-9 items-center justify-center text-foreground no-underline hover:text-accent"
 				data-ui="StudioPageHelpOpen"
 				title="Page help"
-				ref={controller.triggerRef}
-				onClick={controller.openFn}
+				onClick={() => setOpenPageFn(page)}
 			>
 				<CircleHelp className="size-5" />
 			</LinkButton>
 			{createPortal(
 				<AnimatePresence>
-					{controller.dialog === undefined ? null : (
+					{openPage === page ? (
 						<StudioPageHelpDialog
 							content={content}
-							key={controller.dialog.key}
 							title={title}
-							onCloseFn={controller.dialog.closeFn}
-							restoreFocusFn={controller.dialog.restoreFocusFn}
+							onCloseFn={() => setOpenPageFn(undefined)}
 						/>
-					)}
+					) : null}
 				</AnimatePresence>,
 				document.body,
 			)}

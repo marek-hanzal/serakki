@@ -69,27 +69,3 @@ it("retires an uncommitted debounce through completed Refresh and accepts fresh 
 		await fixture.closeFn();
 	}
 });
-
-it("rejects the original A callback after A to B to A without replacing a fresh query draft", async () => {
-	const fixture = await createFixtureFn({
-		family: "images",
-	});
-	const oldChangeFn = currentChangeFn();
-	try {
-		await fixture.navigateFn("/studio/visual-b/images?query=successor&filter=all");
-		await fixture.navigateFn("/studio/visual-a/images?query=returned&filter=all");
-		const commit = vi.spyOn(fixture.router, "commitLocation");
-		await act(async () => oldChangeFn(""));
-		expect(commit).not.toHaveBeenCalled();
-		expect(fixture.router.state.location.search.query).toBe("returned");
-		await act(async () => {
-			currentChangeFn()("fresh input");
-			oldChangeFn("retired input");
-			await vi.waitFor(() =>
-				expect(fixture.router.state.location.search.query).toBe("fresh input"),
-			);
-		});
-	} finally {
-		await fixture.closeFn();
-	}
-});

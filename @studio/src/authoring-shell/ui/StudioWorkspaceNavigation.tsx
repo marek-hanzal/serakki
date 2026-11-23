@@ -6,6 +6,7 @@ import { useRouter, useRouterState } from "@tanstack/react-router";
 import { DoorOpen, RefreshCw } from "lucide-react";
 import { StudioWorkspaceGroups } from "~studio/authoring-shell/constant/StudioWorkspaceGroups";
 import { StudioWorkspaceGroup } from "~studio/authoring-shell/ui/StudioWorkspaceGroup";
+import { useStudioProjectRoute } from "~studio/authoring-shell/ui/useStudioProjectRoute";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import type { StudioWorkspaceRoutes } from "~studio/authoring-shell/constant/StudioWorkspaceRoutes";
 import { Button } from "~/primitive/ui/Button";
@@ -44,30 +45,13 @@ export const StudioWorkspaceNavigation = ({
 	const workspaces = useStudioAvailableWorkspaces();
 	const navigation = useStudioShellNavigation();
 	const router = useRouter();
-	const ownsProjectTargetFn = useCallback(
-		() =>
-			router
-				.matchRoutes(router.state.location)
-				.some(
-					(match) =>
-						match.fullPath === "/studio/$projectId" &&
-						"projectId" in match.params &&
-						match.params.projectId === projectId,
-				),
-		[
-			router,
-			projectId,
-		],
-	);
-	const currentProject = useRouterState({
-		select: () => ownsProjectTargetFn(),
-	});
-	const enabled = navigation.enabled && currentProject;
+	const project = useStudioProjectRoute(projectId);
+	const enabled = navigation.enabled && project.current;
 	const canNavigateFn = useCallback(
-		() => navigation.canNavigateFn() && ownsProjectTargetFn(),
+		() => navigation.canNavigateFn() && project.ownsFn(),
 		[
 			navigation.canNavigateFn,
-			ownsProjectTargetFn,
+			project.ownsFn,
 		],
 	);
 	const visitKey = useRouterState({

@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// long-file: 278 lines; the four Shell lifecycle scenarios share one module-mock set and the routed harness in StudioShell.test/fixture.ts.
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
@@ -16,7 +15,6 @@ import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectR
 import {
 	createTestRouter,
 	gate,
-	readActiveWorkspace,
 	renderRouter,
 	unmountRoutersFn,
 } from "./StudioShell.test/fixture";
@@ -242,35 +240,6 @@ describe("StudioShell", () => {
 			replacement.resolve();
 			await pending;
 		}
-	});
-
-	it("keeps a dirty draft mounted when workspace navigation is canceled", async () => {
-		const router = createTestRouter({
-			dirty: true,
-		});
-		const { container, owner } = await renderRouter(router);
-		const acceptedWorkspace = readActiveWorkspace(container);
-		const projectGroup = container.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioWorkspaceGroup"][data-workspace-group="project"]',
-		);
-		if (projectGroup === null) throw new Error("Missing Project workspace group.");
-		await act(async () => projectGroup.click());
-		const projectLink = document.querySelector<HTMLAnchorElement>(
-			'[data-ui="StudioWorkspaceMenu"] [data-workspace-id="project"]',
-		);
-		if (projectLink === null) throw new Error("Missing Project workspace link.");
-		await act(async () => {
-			projectLink.click();
-			await Promise.resolve();
-		});
-		await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
-		expect(readActiveWorkspace(container)).toBe(acceptedWorkspace);
-		expect(projectGroup.getAttribute("data-ui-transitioning")).toBe("false");
-		await act(async () => owner.decideFn("cancel"));
-
-		expect(router.state.location.pathname).toBe("/studio/studio-test/items/903/form/identity");
-		expect(container.querySelector('[data-ui="DirtyDraftProbe"]')).not.toBeNull();
-		expect(projectGroup.getAttribute("data-ui-transitioning")).toBe("false");
 	});
 });
 

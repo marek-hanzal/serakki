@@ -1,4 +1,4 @@
-/** Studio owns leave admission and its lifetime; the host retains both through final navigation. */
+/** Studio owns leave admission; the host performs only the final navigation out of Studio. */
 export interface StudioHostNavigation {
-	readonly leaveFn: (signal: AbortSignal) => Promise<void>;
+	readonly leaveFn: () => Promise<void>;
 }

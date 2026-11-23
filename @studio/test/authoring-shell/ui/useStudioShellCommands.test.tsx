@@ -26,7 +26,7 @@ describe("Studio shell host leave", () => {
 		expect(button.disabled).toBe(true);
 		await act(async () => writes.resolveFn());
 		await vi.waitFor(() => expect(leaveFn).toHaveBeenCalledOnce());
-		expect(leaveFn).toHaveBeenCalledWith(expect.any(AbortSignal));
+		expect(leaveFn).toHaveBeenCalledOnce();
 		expect(button.disabled).toBe(true);
 		await act(async () => host.resolveFn());
 		await vi.waitFor(() => expect(button.disabled).toBe(false));
