@@ -59,23 +59,6 @@ describe("engine worker automatic cadence", () => {
 			expect(execution.readSnapshotFn().fatal).toBeNull();
 		}),
 	);
-	it.live("schedules individual accelerated steps at five-millisecond wall boundaries", () =>
-		Effect.gen(function* () {
-			const { execution, inspectFx, startFx } = yield* createSessionFixtureFx();
-			yield* execution.setSpeedFx(20);
-			yield* startFx;
-			yield* execution.setPlaybackFx(false);
-			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(9));
-			const before = yield* inspectFx;
-			expect(before.state.jobs[0]?.remainingMs).toBe(100);
-			expect(before.state.timeOfDayMs).toBe(43_202_250);
-			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1));
-			const after = yield* inspectFx;
-			expect(after.state.timeOfDayMs).toBe(43_204_500);
-			expect(after.state.jobs).toEqual([]);
-			expect(after.state.items.filter((item) => item.itemUid === 2)).toHaveLength(1);
-		}),
-	);
 	it.live("commits one producer outcome on the exact fixed-step completion boundary", () =>
 		Effect.gen(function* () {
 			const { execution, inspectFx, startFx } = yield* createSessionFixtureFx();

@@ -1,10 +1,5 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import {
-	createAlternateTestAvifBytes,
-	createTestAvifBytes,
-} from "~test/game-directory-support/fn/createTestAvifBytes";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const SyntheticConfigUids = {
@@ -16,7 +11,6 @@ export const SyntheticConfigUids = {
 	third: 205,
 	remote: 206,
 	atmosphere: 301,
-	hero: 401,
 	waterArtwork: 402,
 	waterMaterial: 501,
 	daytime: 1001,
@@ -144,23 +138,3 @@ export const syntheticGameConfig = GameConfigSchema.parse({
 		},
 	},
 });
-
-export const syntheticGamePayload = {
-	version: "1.0",
-	serakki: SerakkiAppVersion,
-	config: syntheticGameConfig,
-	resources: [
-		{
-			uid: SyntheticConfigUids.hero,
-			type: "image",
-			bytes: createTestAvifBytes(),
-		},
-		{
-			uid: SyntheticConfigUids.waterArtwork,
-			type: "artwork",
-			bytes: createAlternateTestAvifBytes(),
-		},
-	] as const,
-};
-
-/** Renderer/repository projection of the same fixture's prepared resource bodies. */

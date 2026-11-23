@@ -140,7 +140,8 @@ it("ignores another watch and follows its own watch until a manual target change
 });
 
 it("closes on Board epoch change and never revives an exiting detail from a later projection", async () => {
-	const { close, readControl, publishViewFn, publishDetailFn, game } = await renderProvider();
+	const { close, readControl, render, playSfxEventFn, publishViewFn, publishDetailFn, game } =
+		await renderProvider();
 	await act(async () =>
 		publishViewFn({
 			...game.getViewFn().view,
@@ -152,6 +153,23 @@ it("closes on Board epoch change and never revives an exiting detail from a late
 			itemId: 9021,
 		}),
 	);
+	const opened = readControl().state;
+	playSfxEventFn.mockClear();
+	// A metadata-only Game wrapper change neither resets nor replays the open Detail.
+	await act(async () =>
+		render({
+			...game,
+			config: {
+				...game.config,
+				meta: {
+					...game.config.meta,
+					title: "Changed wrapper metadata",
+				},
+			},
+		}),
+	);
+	expect(readControl().state).toBe(opened);
+	expect(playSfxEventFn).not.toHaveBeenCalled();
 	await act(async () =>
 		publishViewFn({
 			...game.getViewFn().view,
@@ -160,6 +178,7 @@ it("closes on Board epoch change and never revives an exiting detail from a late
 	);
 	expect(readControl().state).toMatchObject({
 		phase: "exiting",
+		exitDelayMs: 360,
 		target: {
 			itemId: 9021,
 		},
