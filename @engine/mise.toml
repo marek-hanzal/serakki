@@ -36,6 +36,28 @@ run = ["xmake config --yes --plat=macosx --arch=arm64 --mode=release --builddir=
 dir = "{{ config_root }}"
 run = ["xmake config --yes --plat=macosx --arch=arm64 --mode=release --builddir=.out/release", "xmake project --kind=compile_commands --lsp=clangd .out/clangd"]
 
+[tasks.format]
+description = "Format engine C++ sources and tests"
+dir = "{{ config_root }}"
+shell = "{{ os(macos='sh -c', windows='powershell -Command') }}"
+sources = [".clang-format", "src/**/*.cpp", "src/**/*.hpp", "test/**/*.cpp", "test/**/*.hpp"]
+run = """
+clang-format --style=file:.clang-format -i{% for file in task_source_files() %}{% if file != ".clang-format" %} {% if os() == "windows" %}'{{ file | replace(from="'", to="''") }}'{% else %}{{ file | quote }}{% endif %}{% endif %}{% endfor %}
+"""
+
+[tasks.format.tools."github:llvm/llvm-project"]
+version = "llvmorg-23.1.5"
+bin_path = "bin"
+
+[tasks.format.tools."github:llvm/llvm-project".platforms.macos-arm64]
+asset_pattern = "LLVM-23.1.5-macOS-ARM64.tar.xz"
+checksum = "sha256:aba592b4a15e8f90c634c5367b51ec8418b8bcd2829865db331a17dc9418dcff"
+
+[tasks.format.tools."github:llvm/llvm-project".platforms.windows-x64]
+url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.5/clang%2Bllvm-23.1.5-x86_64-pc-windows-msvc.tar.zst"
+checksum = "sha256:b2be33385ddc86e83511417a060de927ae8b09d1f3017cc3cdce5c73cd5029d7"
+strip_components = 1
+
 [tasks.sdk-win]
 dir = "{{ config_root }}"
 tools."github:Jake-Shadle/xwin" = { version = "0.6.5", asset_pattern = "xwin-0.6.5-aarch64-apple-darwin.tar.gz", checksum = "sha256:21acd1e35d23b72efc8c47cbeda5028989f98089174b8c87074f892b65adbc01" }
