@@ -5,6 +5,7 @@
 #include "query/schema/reach.hpp"
 #include "selector/fn/read.hpp"
 #include "selector/schema/selector.hpp"
+#include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/value.hpp"
 
 #include <string>
@@ -12,12 +13,17 @@
 
 namespace serakki::query {
 
+namespace value = skb3::value;
+
 Query read(skb3::value::Value authored, const config::Config &config, bool allow_world) {
-    return {selector::read(authored.at("selector"), config), read_reach(authored.at("distance"), allow_world)};
+    return {
+        selector::read(value::at(authored, "selector"), config),
+        read_reach(value::at(authored, "distance"), allow_world),
+    };
 }
 
 Reach read_reach(skb3::value::Value authored, bool allow_world) {
-    const auto distance = authored.as_string();
+    const auto distance = value::text(authored);
     if (distance == "any") return Reach::board;
     if (distance == "self") return Reach::self;
     if (distance == "close") return Reach::adjacent;

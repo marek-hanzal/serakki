@@ -4,7 +4,7 @@
 
 namespace serakki::skb3::value {
 
-class Value;
+struct Value;
 
 /*
  * Admits an integer from the authored SKB3 tree for a field that cannot

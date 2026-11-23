@@ -1,9 +1,11 @@
-// long-file: 442 lines; lowers one authored Outcome into its choice, roll and effect tables.
+// long-file: 448 lines; lowers one authored Outcome into its choice, roll and effect tables.
 #include "outcome/fn/compile.hpp"
 
 #include "skb3-value/fn/unsigned_integer.hpp"
 #include "uid/fn/read.hpp"
 #include "atmosphere/fn/find.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "query/fn/read.hpp"
 #include "selector/fn/read.hpp"
@@ -55,6 +57,8 @@
 
 namespace serakki::outcome {
 
+namespace value = skb3::value;
+
 using neon::DefIdx;
 using neon::DefRef;
 using neon::Failure;
@@ -104,7 +108,7 @@ std::uint32_t compile(
     };
     auto read_counter = [&](Value effect) {
         return compile_operand([&] {
-            const Uid counter_uid = uid::read(effect.at("counterUid"));
+            const Uid counter_uid = uid::read(value::at(effect, "counterUid"));
             return checked_reference({counter_uid, serakki::counter::find(config.counters, counter_uid)});
         });
     };
@@ -120,29 +124,29 @@ std::uint32_t compile(
     };
 
     auto read_destination = [&](Value destination, bool for_placement) -> Destination {
-        if (destination.is_string() && destination.as_string() == "previous")
+        if (value::is_string(destination) && value::text(destination) == "previous")
             return {DestinationKind::previous, Destination::Owner::self, DefRef{}};
         const DefRef navigation_space = !for_placement
-            ? bind_space(uid::read(destination.at("spaceUid")))
+            ? bind_space(uid::read(value::at(destination, "spaceUid")))
             : DefRef{};
-        const auto kind = destination.at("type").as_string();
+        const auto kind = value::text(value::at(destination, "type"));
         if (for_placement && kind == "parent") return {DestinationKind::parent, Destination::Owner::self, DefRef{}};
         if (kind == "space") {
             const DefRef space = for_placement
-                ? bind_space(uid::read(destination.at("spaceUid")))
+                ? bind_space(uid::read(value::at(destination, "spaceUid")))
                 : navigation_space;
             return {DestinationKind::global, Destination::Owner::self, space};
         }
         if (kind == "inventory") {
             if (!for_placement) return {DestinationKind::inventory, Destination::Owner::self, navigation_space};
-            const auto owner = destination.at("owner").as_string();
+            const auto owner = value::text(value::at(destination, "owner"));
             if (owner != "self" && owner != "interaction-target") invalid_operand();
             if (strict && owner == "interaction-target") invalid_operand();
             return {
                 DestinationKind::inventory,
                 owner == "self" ? Destination::Owner::self : Destination::Owner::interaction_target,
                 compile_operand([&] {
-                    return bind_space(uid::read(destination.at("spaceUid")));
+                    return bind_space(uid::read(value::at(destination, "spaceUid")));
                 }),
             };
         }
@@ -152,7 +156,7 @@ std::uint32_t compile(
     auto compile_effect = [&](Value authored_effect) -> Effect {
         Effect effect{};
         effect.available = read_gate(authored_effect, true);
-        const auto tag = compile_operand([&] { return authored_effect.at("type").as_string(); });
+        const auto tag = compile_operand([&] { return value::text(value::at(authored_effect, "type")); });
         if (!tag) {
             effect.operation = Invalid{tag.error()};
             return effect;
@@ -162,7 +166,7 @@ std::uint32_t compile(
             effect.operation = Counter{
                 read_counter(authored_effect),
                 compile_operand([&] {
-                    const auto delta = serakki::counter::admit(authored_effect.at("delta").as_integer());
+                    const auto delta = serakki::counter::admit(value::integer(value::at(authored_effect, "delta")));
                     if (!delta) invalid_operand();
                     return *delta;
                 }),
@@ -171,25 +175,25 @@ std::uint32_t compile(
             effect.operation = Transfer{read_counter(authored_effect)};
         } else if (type == "time") {
             effect.operation = Time{compile_operand([&] {
-                const auto clock = serakki::clock::admit(authored_effect.at("timeOfDayMs").as_integer());
+                const auto clock = serakki::clock::admit(value::integer(value::at(authored_effect, "timeOfDayMs")));
                 if (!clock) invalid_operand();
                 return *clock;
             })};
         } else if (type == "atmosphere") {
             effect.operation = Atmosphere{
                 compile_operand([&] {
-                    const Uid atmosphere_uid = uid::read(authored_effect.at("atmosphereUid"));
+                    const Uid atmosphere_uid = uid::read(value::at(authored_effect, "atmosphereUid"));
                     return checked_reference({atmosphere_uid, atmosphere::find(config.atmospheres, atmosphere_uid)});
                 }),
                 compile_operand([&] {
-                    const auto duration = skb3::value::unsigned_integer(authored_effect.at("durationMs"));
+                    const auto duration = value::unsigned_integer(value::at(authored_effect, "durationMs"));
                     if (strict && duration > serakki::clock::kDayMs) invalid_operand();
                     return duration;
                 }),
             };
         } else if (type == "playlist") {
             const auto playlist_uid = compile_operand([&] {
-                return uid::read(authored_effect.at("playlistUid"));
+                return uid::read(value::at(authored_effect, "playlistUid"));
             });
             if (!playlist_uid || !config.playlists.uids.contains(*playlist_uid)) throw InvalidPlaylistUid{};
             effect.operation = Playlist{*playlist_uid};
@@ -197,16 +201,16 @@ std::uint32_t compile(
             effect.operation = Remove{};
         } else if (type == "replace") {
             effect.operation = Replace{compile_operand([&] {
-                return bind_item(uid::read(authored_effect.at("itemUid")));
+                return bind_item(uid::read(value::at(authored_effect, "itemUid")));
             })};
         } else if (type == "space") {
             effect.operation = Navigation{compile_operand([&] {
-                return read_destination(authored_effect.at("space"), false);
+                return read_destination(value::at(authored_effect, "space"), false);
             })};
         } else if (type == "space-reset") {
             effect.operation = Reset{
                 compile_operand([&] {
-                    return bind_space(uid::read(authored_effect.at("spaceUid")));
+                    return bind_space(uid::read(value::at(authored_effect, "spaceUid")));
                 }),
                 compile_operand([&] {
                     const auto uid = uid::read(authored_effect, "targetSpaceUid", true);
@@ -218,8 +222,8 @@ std::uint32_t compile(
                 effect.operation = Invalid{{"Move is not allowed in interaction branches."}};
             } else {
                 effect.operation = Move{compile_operand([&]() -> std::optional<serakki::selector::Selector> {
-                    const auto target_value = authored_effect.find("target");
-                    if (!target_value || target_value->is_null()) return std::nullopt;
+                    const auto target_value = value::find(authored_effect, "target");
+                    if (!target_value || value::is_null(*target_value)) return std::nullopt;
                     const auto selector = serakki::selector::read(*target_value, config);
                     (void)checked_reference(selector.target);
                     return selector;
@@ -227,21 +231,21 @@ std::uint32_t compile(
             }
         } else if (type == "order") {
             auto target = compile_operand([&] {
-                const Value target_value = authored_effect.at("target");
+                const Value target_value = value::at(authored_effect, "target");
                 OrderTarget order_target{};
-                if (!target_value.is_object()) invalid_operand();
-                const auto target_type = target_value.at("type").as_string();
+                if (!value::is_object(target_value)) invalid_operand();
+                const auto target_type = value::text(value::at(target_value, "type"));
                 if (target_type == "self") {
                     order_target.is_self = true;
                     return order_target;
                 }
                 if (target_type != "query") invalid_operand();
-                order_target.item = bind_item(uid::read(target_value.at("itemUid")));
-                order_target.reach = serakki::query::read_reach(target_value.at("distance"), false);
+                order_target.item = bind_item(uid::read(value::at(target_value, "itemUid")));
+                order_target.reach = serakki::query::read_reach(value::at(target_value, "distance"), false);
                 return order_target;
             });
             auto recipe = compile_operand([&] {
-                const Uid uid = uid::read(authored_effect.at("productionUid"));
+                const Uid uid = uid::read(value::at(authored_effect, "productionUid"));
                 if (strict &&
                     serakki::recipe::find(config.recipes, target->is_self ? owner_item : target->item.idx, uid) == kNoDef)
                     invalid_operand();
@@ -250,7 +254,7 @@ std::uint32_t compile(
             effect.operation = Order{std::move(target), std::move(recipe)};
         } else if (type == "item") {
             Placement placement{};
-            const auto subject = compile_operand([&] { return authored_effect.at("subject").as_string(); });
+            const auto subject = compile_operand([&] { return value::text(value::at(authored_effect, "subject")); });
             if (!subject || (*subject != "item" && *subject != "self")) {
                 if (strict) invalid_operand();
                 effect.operation = Invalid{{"Invalid item outcome subject."}};
@@ -258,26 +262,26 @@ std::uint32_t compile(
             }
             placement.is_self = (*subject == "self");
             placement.placement = compile_operand([&] {
-                const auto strategy = authored_effect.find("placement");
+                const auto strategy = value::find(authored_effect, "placement");
                 if (!strategy) return PlacementKind::drop;
-                const auto strategy_name = strategy->as_string();
+                const auto strategy_name = value::text(*strategy);
                 if (strategy_name == "drop") return PlacementKind::drop;
                 if (strategy_name == "random") return PlacementKind::random;
                 invalid_operand();
             });
             placement.destination = compile_operand([&]() -> std::optional<Destination> {
-                const auto destination = authored_effect.find("destination");
-                if (!destination || destination->is_null()) return std::nullopt;
+                const auto destination = value::find(authored_effect, "destination");
+                if (!destination || value::is_null(*destination)) return std::nullopt;
                 return read_destination(*destination, true);
             });
             placement.target = compile_operand([&]() -> std::optional<SpawnTarget> {
-                const auto target_value = authored_effect.find("target");
-                if (!target_value || target_value->is_null()) return std::nullopt;
-                if (target_value->at("type").as_string() != "position") invalid_operand();
+                const auto target_value = value::find(authored_effect, "target");
+                if (!target_value || value::is_null(*target_value)) return std::nullopt;
+                if (value::text(value::at(*target_value, "type")) != "position") invalid_operand();
                 return SpawnTarget{
-                    bind_space(uid::read(target_value->at("spaceUid"))),
-                    skb3::value::unsigned_integer(target_value->at("x")),
-                    skb3::value::unsigned_integer(target_value->at("y")),
+                    bind_space(uid::read(value::at(*target_value, "spaceUid"))),
+                    value::unsigned_integer(value::at(*target_value, "x")),
+                    value::unsigned_integer(value::at(*target_value, "y")),
                 };
             });
             if (strict) {
@@ -289,18 +293,18 @@ std::uint32_t compile(
             }
             if (!placement.is_self) {
                 placement.item = compile_operand([&] {
-                    return bind_item(uid::read(authored_effect.at("itemUid")));
+                    return bind_item(uid::read(value::at(authored_effect, "itemUid")));
                 });
                 placement.quantity = compile_operand([&] {
-                    const Value quantity = authored_effect.at("quantity");
-                    if (quantity.is_integer()) {
-                        const auto count = skb3::value::unsigned_integer(quantity);
+                    const Value quantity = value::at(authored_effect, "quantity");
+                    if (value::is_integer(quantity)) {
+                        const auto count = value::unsigned_integer(quantity);
                         if (count == 0) invalid_operand();
                         return Quantity{count, count};
                     }
-                    if (!quantity.is_object()) invalid_operand();
-                    const auto minimum = skb3::value::unsigned_integer(quantity.at("min"));
-                    const auto maximum = skb3::value::unsigned_integer(quantity.at("max"));
+                    if (!value::is_object(quantity)) invalid_operand();
+                    const auto minimum = value::unsigned_integer(value::at(quantity, "min"));
+                    const auto maximum = value::unsigned_integer(value::at(quantity, "max"));
                     if (minimum == 0 || maximum < minimum) invalid_operand();
                     return Quantity{minimum, maximum};
                 });
@@ -315,9 +319,9 @@ std::uint32_t compile(
 
     auto compile_effects = [&](Value effects) -> Compiled<Slice> {
         return compile_operand([&] {
-            if (!effects.is_array()) invalid_operand();
+            if (!value::is_array(effects)) invalid_operand();
             const auto begin = static_cast<std::uint32_t>(catalog.effects.size());
-            catalog.effects.reserve(catalog.effects.size() + effects.size());
+            catalog.effects.reserve(catalog.effects.size() + value::size(effects));
             for (const auto effect : effects) catalog.effects.push_back(compile_effect(effect));
             return Slice{begin, static_cast<std::uint32_t>(catalog.effects.size()) - begin};
         });
@@ -325,20 +329,22 @@ std::uint32_t compile(
 
     auto compile_rolls = [&](Value rolls) -> Compiled<Slice> {
         return compile_operand([&] {
-            if (!rolls.is_array() || rolls.size() == 0) invalid_operand();
+            if (!value::is_array(rolls) || value::size(rolls) == 0) invalid_operand();
             const auto begin = static_cast<std::uint32_t>(catalog.rolls.size());
             std::vector<Roll> compiled_rolls;
-            compiled_rolls.reserve(rolls.size());
+            compiled_rolls.reserve(value::size(rolls));
             for (const auto authored_roll : rolls) {
                 Roll roll{};
                 roll.chance = compile_operand([&] {
-                    const auto chance = authored_roll.find("chance");
+                    const auto chance = value::find(authored_roll, "chance");
                     if (!chance) return Roll::kPercentScale;
-                    const auto percent = skb3::value::unsigned_integer(*chance);
+                    const auto percent = value::unsigned_integer(*chance);
                     if (percent > Roll::kPercentScale) invalid_operand();
                     return static_cast<std::uint32_t>(percent);
                 });
-                roll.effects = compile_operand([&] { return compile_effects(authored_roll.at("outcome")).value(); });
+                roll.effects = compile_operand([&] {
+                    return compile_effects(value::at(authored_roll, "outcome")).value();
+                });
                 compiled_rolls.push_back(std::move(roll));
             }
             for (auto &roll : compiled_rolls) catalog.rolls.push_back(std::move(roll));
@@ -350,14 +356,14 @@ std::uint32_t compile(
         Choice choice{};
         choice.available = read_gate(authored_choice, weighted);
         if (weighted) choice.weight = compile_operand([&] {
-            const auto encoded = authored_choice.find("weight");
+            const auto encoded = value::find(authored_choice, "weight");
             if (!encoded) return std::uint8_t{1};
-            const auto weight = skb3::value::unsigned_integer(*encoded);
+            const auto weight = value::unsigned_integer(*encoded);
             if (weight == 0 || weight > Choice::kMaxWeight) invalid_operand();
             return static_cast<std::uint8_t>(weight);
         });
         choice.form = compile_operand([&] {
-            const auto form = authored_choice.at("type").as_string();
+            const auto form = value::text(value::at(authored_choice, "type"));
             if (form == "sequence") return Form::sequence;
             if (form == "roll") return Form::rolls;
             invalid_operand();
@@ -365,13 +371,13 @@ std::uint32_t compile(
         if (choice.form) {
             if (*choice.form == Form::sequence)
                 choice.entries = compile_operand([&] {
-                    auto entries = compile_effects(authored_choice.at("outcome"));
+                    auto entries = compile_effects(value::at(authored_choice, "outcome"));
                     if (!entries) invalid_operand();
                     return *entries;
                 });
             else
                 choice.entries = compile_operand([&] {
-                    auto entries = compile_rolls(authored_choice.at("roll"));
+                    auto entries = compile_rolls(value::at(authored_choice, "roll"));
                     if (!entries) invalid_operand();
                     return *entries;
                 });
@@ -384,7 +390,7 @@ std::uint32_t compile(
     Program program{};
     program.available = read_gate(authored, source != Source::production);
     program.form = compile_operand([&] {
-        const auto form = authored.at("type").as_string();
+        const auto form = value::text(value::at(authored, "type"));
         if (form == "sequence") return Form::sequence;
         if (form == "roll") return Form::rolls;
         if (form == "roll-set") return Form::weighted;
@@ -393,11 +399,11 @@ std::uint32_t compile(
     if (program.form) {
         if (*program.form == Form::weighted) {
             program.choices = compile_operand([&] {
-                const Value sets = authored.at("sets");
-                if (!sets.is_array() || sets.size() == 0) invalid_operand();
+                const Value sets = value::at(authored, "sets");
+                if (!value::is_array(sets) || value::size(sets) == 0) invalid_operand();
                 const auto begin = static_cast<std::uint32_t>(catalog.choices.size());
                 std::vector<Choice> compiled_choices;
-                compiled_choices.reserve(sets.size());
+                compiled_choices.reserve(value::size(sets));
                 for (const auto authored_choice : sets) compiled_choices.push_back(compile_choice(authored_choice, true));
                 for (auto &choice : compiled_choices) catalog.choices.push_back(std::move(choice));
                 return Slice{begin, static_cast<std::uint32_t>(catalog.choices.size()) - begin};

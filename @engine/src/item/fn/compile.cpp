@@ -17,6 +17,8 @@
 #include "recipe/fn/compile.hpp"
 #include "recipe/fn/insert.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 
 #include <optional>
@@ -26,6 +28,8 @@
 #include <vector>
 
 namespace serakki::item {
+
+namespace value = skb3::value;
 
 namespace {
 
@@ -42,7 +46,7 @@ void compile(
     outcome::Catalog &outcomes,
     serakki::config::Builder &builder
 ) {
-    const auto ui = authored.at("ui").as_string();
+    const auto ui = value::text(value::at(authored, "ui"));
     if (ui == "detail")
         definition.ui = Ui::detail;
     else if (ui == "action")
@@ -52,7 +56,7 @@ void compile(
     else
         invalid_item("Invalid item.ui.");
 
-    const auto trigger = authored.at("trigger").as_string();
+    const auto trigger = value::text(value::at(authored, "trigger"));
     if (trigger == "open")
         definition.trigger = Trigger::open;
     else if (trigger == "action")
@@ -60,19 +64,21 @@ void compile(
     else
         invalid_item("Invalid item.trigger.");
 
-    definition.artwork = serakki::artwork::compile(authored.at("artwork"), definition.idx, builder.config.conditions);
+    definition.artwork = serakki::artwork::compile(
+        value::at(authored, "artwork"), definition.idx, builder.config.conditions
+    );
 
-    if (const auto groups = authored.find("groups")) {
+    if (const auto groups = value::find(authored, "groups")) {
         definition.groups = group::compile(*groups, builder.config.groups);
     }
 
-    if (const auto counters = authored.find("counters")) {
+    if (const auto counters = value::find(authored, "counters")) {
         definition.initial_counters = serakki::counter::compile(*counters, builder.config.counters);
     }
 
-    if (const auto production = authored.find("production"); production && !production->is_null()) {
-        if (const auto lines = production->find("lines")) {
-            if (!lines->is_array()) invalid_item("production.lines must be array.");
+    if (const auto production = value::find(authored, "production"); production && !value::is_null(*production)) {
+        if (const auto lines = value::find(*production, "lines")) {
+            if (!value::is_array(*lines)) invalid_item("production.lines must be array.");
             for (const auto line : *lines) {
                 auto recipe = serakki::recipe::compile(line, definition.idx, outcomes, builder);
                 const auto recipe_index = serakki::recipe::insert(recipes, std::move(recipe));
@@ -84,9 +90,10 @@ void compile(
     if ((definition.ui == Ui::action || definition.trigger == Trigger::action) && definition.recipes.size() != 1)
         invalid_item("Item action UI or trigger requires exactly one Recipe.");
 
-    if (const auto interactions = authored.find("interactions"); interactions && !interactions->is_null()) {
-        if (!interactions->is_array()) invalid_item("item.interactions must be array.");
-        definition.interactions.reserve(interactions->size());
+    if (const auto interactions = value::find(authored, "interactions");
+        interactions && !value::is_null(*interactions)) {
+        if (!value::is_array(*interactions)) invalid_item("item.interactions must be array.");
+        definition.interactions.reserve(value::size(*interactions));
         for (const auto interaction : *interactions) {
             definition.interactions.push_back(contact::compile(interaction, definition.idx, outcomes, builder));
         }

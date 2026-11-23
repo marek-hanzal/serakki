@@ -4,6 +4,8 @@
 #include "uid/fn/read.hpp"
 #include "error/failure.hpp"
 #include "playlist/schema/catalog.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 
 #include <optional>
@@ -13,20 +15,22 @@
 
 namespace serakki::playlist {
 
+namespace value = skb3::value;
+
 using serakki::config::Builder;
 using neon::Failure;
 using neon::WireErrorCode;
 
 Catalog compile(skb3::value::Value authored, Builder &builder) {
-    if (!authored.is_object()) throw Failure(WireErrorCode::invalid_message, "music must be object.");
+    if (!value::is_object(authored)) throw Failure(WireErrorCode::invalid_message, "music must be object.");
 
     Catalog catalog;
-    if (const auto playlists = authored.find("playlists")) {
-        if (!playlists->is_object())
+    if (const auto playlists = value::find(authored, "playlists")) {
+        if (!value::is_object(*playlists))
             throw Failure(WireErrorCode::invalid_message, "music.playlists must be object.");
-        catalog.uids.reserve(playlists->size());
+        catalog.uids.reserve(value::size(*playlists));
         for (const auto entry : *playlists) {
-            const auto uid = uid::read(entry.key());
+            const auto uid = uid::read(entry.key);
             config::claim(builder, uid);
             catalog.uids.insert(uid);
         }

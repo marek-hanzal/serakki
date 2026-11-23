@@ -7,6 +7,8 @@
 #include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -17,18 +19,20 @@
 
 namespace serakki::item {
 
+namespace value = skb3::value;
+
 std::vector<skb3::value::Value> declare(
     skb3::value::Value authored, Catalog &catalog, serakki::config::Builder &builder
 ) {
-    if (!authored.is_object()) throw neon::Failure(neon::WireErrorCode::invalid_message, "items must be object.");
+    if (!value::is_object(authored)) throw neon::Failure(neon::WireErrorCode::invalid_message, "items must be object.");
 
-    catalog.entries.reserve(authored.size());
-    catalog.by_uid.reserve(authored.size());
+    catalog.entries.reserve(value::size(authored));
+    catalog.by_uid.reserve(value::size(authored));
     std::vector<skb3::value::Value> values;
-    values.reserve(authored.size());
+    values.reserve(value::size(authored));
     for (const auto entry : authored) {
-        const uid::Uid key_uid = uid::read(entry.key());
-        const uid::Uid item_uid = uid::read(entry.at("uid"));
+        const uid::Uid key_uid = uid::read(entry.key);
+        const uid::Uid item_uid = uid::read(value::at(entry, "uid"));
         if (key_uid != item_uid)
             throw neon::Failure(neon::WireErrorCode::invalid_message, "Item record key must equal item.uid.");
         config::claim(builder, item_uid);

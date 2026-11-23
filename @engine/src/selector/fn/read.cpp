@@ -8,6 +8,7 @@
 #include "item/fn/find.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
+#include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/value.hpp"
 
 #include <string>
@@ -15,15 +16,17 @@
 
 namespace serakki::selector {
 
+namespace value = skb3::value;
+
 Selector read(skb3::value::Value authored, const config::Config &config) {
-    const auto kind = authored.at("type").as_string();
+    const auto kind = value::text(value::at(authored, "type"));
     if (kind == "any") return {Kind::any, {}};
     if (kind == "item") {
-        const auto uid = uid::read(authored.at("itemUid"));
+        const auto uid = uid::read(value::at(authored, "itemUid"));
         return {Kind::item, {uid, item::find(config.items, uid)}};
     }
     if (kind == "group") {
-        const auto uid = uid::read(authored.at("groupUid"));
+        const auto uid = uid::read(value::at(authored, "groupUid"));
         return {Kind::group, {uid, group::find(config.groups, uid)}};
     }
     throw neon::Failure(neon::WireErrorCode::invalid_message, "Invalid selector type.");

@@ -9,6 +9,8 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "kernel/types.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 
 #include <algorithm>
@@ -21,6 +23,8 @@
 
 namespace serakki::interval {
 
+namespace value = skb3::value;
+
 using serakki::config::Builder;
 using neon::Failure;
 using neon::WireErrorCode;
@@ -28,12 +32,12 @@ using neon::WireErrorCode;
 Definitions compile(
     skb3::value::Value authored, neon::DefIdx owner_item, outcome::Catalog &outcomes, Builder &builder
 ) {
-    if (!authored.is_array() || authored.size() == 0)
+    if (!value::is_array(authored) || value::size(authored) == 0)
         throw Failure(WireErrorCode::invalid_message, "item.interval must be a nonempty array.");
 
     /* All zero-based receipt slots must fit in the undo payload. */
     constexpr std::uint32_t max_intervals = std::uint32_t{std::numeric_limits<std::uint16_t>::max()} + 1;
-    const auto count = authored.size();
+    const auto count = value::size(authored);
     if (count > max_intervals)
         throw Failure(WireErrorCode::invalid_message, "Item has more Interval definitions than the undo journal can address.");
 
@@ -41,9 +45,9 @@ Definitions compile(
     definitions.authored.reserve(count);
     definitions.by_uid.reserve(count);
     for (const auto interval : authored) {
-        const auto uid = uid::read(interval.at("uid"));
+        const auto uid = uid::read(value::at(interval, "uid"));
         config::claim(builder, uid);
-        const auto period = skb3::value::unsigned_integer(interval.at("intervalMs"));
+        const auto period = value::unsigned_integer(value::at(interval, "intervalMs"));
         if (period < neon::kStepMs)
             throw Failure(WireErrorCode::invalid_message, "Interval period is shorter than one simulation step.");
         const auto outcome = outcome::compile(interval, outcome::Source::interval, owner_item, outcomes, builder.config);

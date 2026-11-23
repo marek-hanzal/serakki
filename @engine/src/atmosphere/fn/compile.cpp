@@ -10,6 +10,8 @@
 #include "error/failure.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -23,6 +25,8 @@
 
 namespace serakki::atmosphere {
 
+namespace value = skb3::value;
+
 using serakki::config::Builder;
 using neon::Failure;
 using neon::WireErrorCode;
@@ -32,20 +36,20 @@ namespace {
 
 Definition read(skb3::value::Value authored, Builder &builder) {
     Definition definition;
-    definition.uid = uid::read(authored.at("uid"));
+    definition.uid = uid::read(value::at(authored, "uid"));
     config::claim(builder, definition.uid);
 
-    const auto lighting = authored.find("lighting");
+    const auto lighting = value::find(authored, "lighting");
     if (!lighting) return definition;
-    const auto phases = lighting->find("phases");
+    const auto phases = value::find(*lighting, "phases");
     if (!phases) return definition;
-    if (!phases->is_array()) throw Failure(WireErrorCode::invalid_message, "atmosphere phases must be array.");
+    if (!value::is_array(*phases)) throw Failure(WireErrorCode::invalid_message, "atmosphere phases must be array.");
 
-    definition.phases.reserve(phases->size());
+    definition.phases.reserve(value::size(*phases));
     for (const auto authored_phase : *phases) {
-        const Uid phase_uid = uid::read(authored_phase.at("uid"));
+        const Uid phase_uid = uid::read(value::at(authored_phase, "uid"));
         config::claim(builder, phase_uid);
-        const auto time = serakki::clock::admit(authored_phase.at("timeOfDayMs").as_integer());
+        const auto time = serakki::clock::admit(value::integer(value::at(authored_phase, "timeOfDayMs")));
         if (!time) throw Failure(WireErrorCode::invalid_message, "Atmosphere phase time invalid.");
         definition.phases.push_back({phase_uid, *time});
     }
@@ -58,11 +62,11 @@ Definition read(skb3::value::Value authored, Builder &builder) {
 }
 
 Catalog compile(skb3::value::Value authored, Builder &builder) {
-    if (!authored.is_array()) throw Failure(WireErrorCode::invalid_message, "atmospheres must be array.");
+    if (!value::is_array(authored)) throw Failure(WireErrorCode::invalid_message, "atmospheres must be array.");
 
     Catalog catalog;
-    catalog.entries.reserve(authored.size());
-    catalog.by_uid.reserve(authored.size());
+    catalog.entries.reserve(value::size(authored));
+    catalog.by_uid.reserve(value::size(authored));
     for (const auto entry : authored) {
         const auto index = static_cast<neon::DefIdx>(catalog.entries.size());
         auto definition = read(entry, builder);

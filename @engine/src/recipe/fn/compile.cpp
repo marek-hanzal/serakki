@@ -11,6 +11,8 @@
 #include "kernel/types.hpp"
 #include "query/fn/read.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "uid/schema/uid.hpp"
 #include "recipe/schema/input.hpp"
@@ -26,6 +28,8 @@
 
 namespace serakki::recipe {
 
+namespace value = skb3::value;
+
 using serakki::config::Builder;
 using neon::DefIdx;
 using neon::Failure;
@@ -38,10 +42,10 @@ Recipe compile(
     Value line, DefIdx owner_item, outcome::Catalog &outcomes, Builder &builder
 ) {
     Recipe recipe;
-    recipe.uid = uid::read(line.at("uid"));
+    recipe.uid = uid::read(value::at(line, "uid"));
     config::claim(builder, recipe.uid);
     recipe.owner_item = owner_item;
-    recipe.runtime_ms = skb3::value::unsigned_integer(line.at("runtimeMs"));
+    recipe.runtime_ms = value::unsigned_integer(value::at(line, "runtimeMs"));
 
     const auto read_gate = [&](std::string_view field) {
         const Uid uid = uid::read(line, field);
@@ -54,19 +58,19 @@ Recipe compile(
     recipe.available_idx = read_gate("available");
     recipe.run_while_idx = read_gate("runWhile");
     recipe.visible_idx = read_gate("visible");
-    if (const auto ui = line.find("ui")) {
-        recipe.simple_ui = (ui->as_string() == "simple");
+    if (const auto ui = value::find(line, "ui")) {
+        recipe.simple_ui = (value::text(*ui) == "simple");
     }
 
-    const auto inputs = line.at("input");
-    if (!inputs.is_array()) throw Failure(WireErrorCode::invalid_message, "line.input must be array.");
-    recipe.materials.reserve(inputs.size());
+    const auto inputs = value::at(line, "input");
+    if (!value::is_array(inputs)) throw Failure(WireErrorCode::invalid_message, "line.input must be array.");
+    recipe.materials.reserve(value::size(inputs));
     for (const auto input : inputs) {
-        if (input.at("type").as_string() != "materials")
+        if (value::text(value::at(input, "type")) != "materials")
             throw Failure(WireErrorCode::invalid_message, "Unsupported production input type.");
-        const auto quantity = skb3::value::unsigned_integer(input.at("quantity"));
+        const auto quantity = value::unsigned_integer(value::at(input, "quantity"));
         if (quantity == 0) throw Failure(WireErrorCode::invalid_message, "Material quantity must be positive.");
-        const auto query = serakki::query::read(input.at("query"), builder.config, false);
+        const auto query = serakki::query::read(value::at(input, "query"), builder.config, false);
         if (query.selector.kind != serakki::selector::Kind::any && !query.selector.target.found())
             throw Failure(WireErrorCode::invalid_message, "Material selector definition is missing.");
         recipe.materials.push_back({
@@ -78,7 +82,7 @@ Recipe compile(
     }
 
     recipe.outcome = outcome::compile(
-        line.at("outcome"), outcome::Source::production, owner_item, outcomes, builder.config
+        value::at(line, "outcome"), outcome::Source::production, owner_item, outcomes, builder.config
     );
     return recipe;
 }

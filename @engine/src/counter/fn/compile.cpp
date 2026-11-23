@@ -15,6 +15,8 @@
 #include "error/failure.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -27,6 +29,8 @@
 
 namespace serakki::counter {
 
+namespace value = skb3::value;
+
 namespace {
 
 [[noreturn]] void invalid(const char *message) {
@@ -36,12 +40,12 @@ namespace {
 }
 
 Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) {
-    if (!authored.is_array()) invalid("counters must be array.");
+    if (!value::is_array(authored)) invalid("counters must be array.");
 
     Catalog catalog;
-    catalog.by_uid.reserve(authored.size());
+    catalog.by_uid.reserve(value::size(authored));
     for (const auto entry : authored) {
-        const uid::Uid counter_uid = uid::read(entry.at("uid"));
+        const uid::Uid counter_uid = uid::read(value::at(entry, "uid"));
         config::claim(builder, counter_uid);
         const auto index = static_cast<neon::DefIdx>(catalog.by_uid.size());
         catalog.by_uid.insert_or_assign(counter_uid, index);
@@ -50,25 +54,25 @@ Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) 
 }
 
 std::vector<Initial> compile(skb3::value::Value authored, const Catalog &catalog) {
-    if (!authored.is_array()) invalid("item.counters must be array.");
+    if (!value::is_array(authored)) invalid("item.counters must be array.");
 
     std::vector<Initial> counters;
     for (const auto entry : authored) {
-        const uid::Uid counter_uid = uid::read(entry.at("uid"));
+        const uid::Uid counter_uid = uid::read(value::at(entry, "uid"));
         const neon::DefRef counter{counter_uid, find(catalog, counter_uid)};
         if (!counter.found()) invalid("Initial Counter definition is missing.");
-        const auto initial = admit(entry.at("initial").as_integer());
+        const auto initial = admit(value::integer(value::at(entry, "initial")));
         if (!initial) invalid("Invalid initial counter.");
 
         Bounds bounds{};
-        if (const auto minimum = entry.find("min")) {
-            const auto limit = admit(minimum->as_integer());
+        if (const auto minimum = value::find(entry, "min")) {
+            const auto limit = admit(value::integer(*minimum));
             if (!limit) invalid("Invalid counter min.");
             bounds.minimum = limit->units;
             bounds.mask |= kHasMin;
         }
-        if (const auto maximum = entry.find("max")) {
-            const auto limit = admit(maximum->as_integer());
+        if (const auto maximum = value::find(entry, "max")) {
+            const auto limit = admit(value::integer(*maximum));
             if (!limit) invalid("Invalid counter max.");
             bounds.maximum = limit->units;
             bounds.mask |= kHasMax;

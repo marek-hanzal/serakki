@@ -5,6 +5,8 @@
 #include "clock/schema/clock.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "error/failure.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "space/fn/find.hpp"
 #include "start/schema/definition.hpp"
@@ -19,24 +21,26 @@
 
 namespace serakki::start {
 
+namespace value = skb3::value;
+
 using neon::Failure;
 using neon::WireErrorCode;
 
 Definition compile(skb3::value::Value authored, const space::Catalog &spaces) {
-    if (!authored.is_object()) throw Failure(WireErrorCode::invalid_message, "start must be object.");
-    const auto time = clock::admit(authored.at("timeOfDayMs").as_integer());
+    if (!value::is_object(authored)) throw Failure(WireErrorCode::invalid_message, "start must be object.");
+    const auto time = clock::admit(value::integer(value::at(authored, "timeOfDayMs")));
     if (!time) throw Failure(WireErrorCode::invalid_message, "start.timeOfDayMs invalid.");
 
     Definition definition;
     definition.time = *time;
-    const auto current_space_uid = uid::read(authored.at("currentSpaceUid"));
+    const auto current_space_uid = uid::read(value::at(authored, "currentSpaceUid"));
     definition.current_space = {current_space_uid, space::find(spaces, current_space_uid)};
 
-    const auto initial_spaces = authored.at("initialSpaceUids");
-    if (!initial_spaces.is_array()) {
+    const auto initial_spaces = value::at(authored, "initialSpaceUids");
+    if (!value::is_array(initial_spaces)) {
         throw Failure(WireErrorCode::invalid_message, "start.initialSpaceUids must be array.");
     }
-    definition.initial_spaces.reserve(initial_spaces.size());
+    definition.initial_spaces.reserve(value::size(initial_spaces));
     std::unordered_set<uid::Uid> seen_spaces;
     for (const auto entry : initial_spaces) {
         const auto space_uid = uid::read(entry);

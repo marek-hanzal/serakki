@@ -8,6 +8,8 @@
 #include "item/fn/find.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "space/fn/contains.hpp"
 #include "space/schema/definition.hpp"
@@ -23,6 +25,8 @@
 
 namespace serakki::space {
 
+namespace value = skb3::value;
+
 namespace {
 
 [[noreturn]] void invalid_layout(const char *message) {
@@ -37,8 +41,8 @@ void compile(
     const item::Catalog &items,
     const atmosphere::Catalog &atmospheres
 ) {
-    const auto width = skb3::value::unsigned_integer(authored.at("width"));
-    const auto height = skb3::value::unsigned_integer(authored.at("height"));
+    const auto width = value::unsigned_integer(value::at(authored, "width"));
+    const auto height = value::unsigned_integer(value::at(authored, "height"));
     if (width < 1 || width > neon::kMaxBoardDim || height < 1 || height > neon::kMaxBoardDim)
         invalid_layout("Space dimensions out of bounds.");
     definition.width = static_cast<std::uint8_t>(width);
@@ -46,12 +50,12 @@ void compile(
     const std::uint64_t row_mask = width == 64 ? ~std::uint64_t{0} : ((std::uint64_t{1} << width) - 1);
     for (std::uint8_t y = 0; y < definition.height; ++y) definition.enabled_rows[y] = row_mask;
 
-    if (const auto mask = authored.find("mask")) {
-        if (!mask->is_array()) invalid_layout("space.mask must be array.");
-        definition.disabled_mask.reserve(mask->size());
+    if (const auto mask = value::find(authored, "mask")) {
+        if (!value::is_array(*mask)) invalid_layout("space.mask must be array.");
+        definition.disabled_mask.reserve(value::size(*mask));
         for (const auto cell : *mask) {
-            const auto x = skb3::value::unsigned_integer(cell.at("x"));
-            const auto y = skb3::value::unsigned_integer(cell.at("y"));
+            const auto x = value::unsigned_integer(value::at(cell, "x"));
+            const auto y = value::unsigned_integer(value::at(cell, "y"));
             if (x >= definition.width || y >= definition.height) invalid_layout("Disabled mask cell out of bounds.");
             const std::uint64_t bit = std::uint64_t{1} << x;
             if ((definition.enabled_rows[y] & bit) == 0) invalid_layout("Duplicate disabled mask cell.");
@@ -72,14 +76,14 @@ void compile(
         if (!definition.atmosphere.found()) invalid_layout("Space Atmosphere definition is missing.");
     }
 
-    if (const auto board = authored.find("board")) {
-        if (!board->is_array()) invalid_layout("space.board must be array.");
+    if (const auto board = value::find(authored, "board")) {
+        if (!value::is_array(*board)) invalid_layout("space.board must be array.");
         std::array<std::uint64_t, neon::kMaxBoardDim> occupied_rows{};
-        definition.initial_board.reserve(board->size());
+        definition.initial_board.reserve(value::size(*board));
         for (const auto placement : *board) {
-            const auto x = skb3::value::unsigned_integer(placement.at("x"));
-            const auto y = skb3::value::unsigned_integer(placement.at("y"));
-            const auto item_index = item::find(items, uid::read(placement.at("itemUid")));
+            const auto x = value::unsigned_integer(value::at(placement, "x"));
+            const auto y = value::unsigned_integer(value::at(placement, "y"));
+            const auto item_index = item::find(items, uid::read(value::at(placement, "itemUid")));
             if (item_index == neon::kNoDef) invalid_layout("Initial Board Item definition is missing.");
             if (!contains(definition, x, y)) invalid_layout("Initial Board cell is outside the enabled layout.");
             const std::uint64_t bit = std::uint64_t{1} << x;

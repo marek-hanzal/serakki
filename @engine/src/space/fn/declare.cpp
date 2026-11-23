@@ -5,6 +5,8 @@
 #include "error/failure.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "space/schema/catalog.hpp"
 #include "space/schema/definition.hpp"
@@ -16,18 +18,20 @@
 
 namespace serakki::space {
 
+namespace value = skb3::value;
+
 std::vector<skb3::value::Value> declare(
     skb3::value::Value authored, Catalog &catalog, serakki::config::Builder &builder
 ) {
-    if (!authored.is_array()) throw neon::Failure(neon::WireErrorCode::invalid_message, "spaces must be array.");
+    if (!value::is_array(authored)) throw neon::Failure(neon::WireErrorCode::invalid_message, "spaces must be array.");
 
-    catalog.entries.reserve(authored.size());
-    catalog.by_uid.reserve(authored.size());
+    catalog.entries.reserve(value::size(authored));
+    catalog.by_uid.reserve(value::size(authored));
     std::vector<skb3::value::Value> values;
-    values.reserve(authored.size());
+    values.reserve(value::size(authored));
     for (const auto entry : authored) {
         Definition definition;
-        definition.uid = uid::read(entry.at("uid"));
+        definition.uid = uid::read(value::at(entry, "uid"));
         config::claim(builder, definition.uid);
         definition.index = static_cast<neon::DefIdx>(catalog.entries.size());
         catalog.by_uid.insert_or_assign(definition.uid, definition.index);

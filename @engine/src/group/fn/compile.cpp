@@ -7,6 +7,8 @@
 #include "group/schema/catalog.hpp"
 #include "group/schema/membership.hpp"
 #include "kernel/types.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -16,18 +18,20 @@
 
 namespace serakki::group {
 
+namespace value = skb3::value;
+
 using neon::Failure;
 using neon::WireErrorCode;
 
 Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) {
-    if (!authored.is_array()) throw Failure(WireErrorCode::invalid_message, "groups must be array.");
-    if (authored.size() > Membership::kLimit)
+    if (!value::is_array(authored)) throw Failure(WireErrorCode::invalid_message, "groups must be array.");
+    if (value::size(authored) > Membership::kLimit)
         throw Failure(WireErrorCode::invalid_message, "Too many Group definitions.");
 
     Catalog catalog;
-    catalog.uids.reserve(authored.size());
+    catalog.uids.reserve(value::size(authored));
     for (const auto entry : authored) {
-        const uid::Uid group_uid = uid::read(entry.at("uid"));
+        const uid::Uid group_uid = uid::read(value::at(entry, "uid"));
         config::claim(builder, group_uid);
         catalog.uids.push_back(group_uid);
     }
@@ -35,7 +39,7 @@ Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) 
 }
 
 Membership compile(skb3::value::Value authored, const Catalog &catalog) {
-    if (!authored.is_array()) throw Failure(WireErrorCode::invalid_message, "item.groups must be array.");
+    if (!value::is_array(authored)) throw Failure(WireErrorCode::invalid_message, "item.groups must be array.");
 
     Membership membership;
     bool has_duplicate = false;

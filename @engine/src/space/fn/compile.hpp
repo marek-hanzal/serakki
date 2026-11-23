@@ -9,7 +9,7 @@ struct Catalog;
 }
 
 namespace serakki::skb3::value {
-class Value;
+struct Value;
 }
 
 namespace serakki::space {

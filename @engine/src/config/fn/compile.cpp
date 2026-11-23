@@ -21,6 +21,7 @@
 #include "kernel/types.hpp"
 #include "playlist/fn/compile.hpp"
 #include "playlist/schema/catalog.hpp"
+#include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "space/fn/compile.hpp"
 #include "space/fn/declare.hpp"
@@ -37,31 +38,33 @@
 
 namespace serakki::config {
 
+namespace value = skb3::value;
+
 Config compile(skb3::value::Value authored) {
-    if (!authored.is_object()) {
+    if (!value::is_object(authored)) {
         throw neon::Failure(neon::WireErrorCode::invalid_message, "Config must be an object.");
     }
     Config config;
     Builder builder{config, {}, {}};
 
-    if (const auto counters = authored.find("counters")) config.counters = counter::compile(*counters, builder);
-    if (const auto groups = authored.find("groups")) config.groups = group::compile(*groups, builder);
-    if (const auto atmospheres = authored.find("atmospheres"))
+    if (const auto counters = value::find(authored, "counters")) config.counters = counter::compile(*counters, builder);
+    if (const auto groups = value::find(authored, "groups")) config.groups = group::compile(*groups, builder);
+    if (const auto atmospheres = value::find(authored, "atmospheres"))
         config.atmospheres = atmosphere::compile(*atmospheres, builder);
-    if (const auto music = authored.find("music"); music && !music->is_null())
+    if (const auto music = value::find(authored, "music"); music && !value::is_null(*music))
         config.playlists = playlist::compile(*music, builder);
 
-    const auto item_values = item::declare(authored.at("items"), config.items, builder);
-    const auto space_values = space::declare(authored.at("spaces"), config.spaces, builder);
+    const auto item_values = item::declare(value::at(authored, "items"), config.items, builder);
+    const auto space_values = space::declare(value::at(authored, "spaces"), config.spaces, builder);
 
-    config.start = start::compile(authored.at("start"), config.spaces);
+    config.start = start::compile(value::at(authored, "start"), config.spaces);
 
     for (neon::DefIdx index = 0; index < config.spaces.entries.size(); ++index) {
         space::compile(space_values[index], config.spaces.entries[index], config.items, config.atmospheres);
     }
 
     for (neon::DefIdx index = 0; index < config.items.entries.size(); ++index) {
-        if (const auto conditions = item_values[index].find("conditions"))
+        if (const auto conditions = value::find(item_values[index], "conditions"))
             condition::compile(*conditions, index, config.conditions, builder);
     }
 
@@ -74,7 +77,7 @@ Config compile(skb3::value::Value authored) {
 
     /* Interval Order targets need the complete Recipe catalog. */
     for (neon::DefIdx index = 0; index < config.items.entries.size(); ++index) {
-        const auto intervals = item_values[index].find("interval");
+        const auto intervals = value::find(item_values[index], "interval");
         if (!intervals) continue;
         config.items.entries[index].intervals = interval::compile(*intervals, index, config.outcomes, builder);
     }

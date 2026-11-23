@@ -6,6 +6,8 @@
 #include "condition/fn/find.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
+#include "skb3-value/fn/read.hpp"
+#include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -16,6 +18,8 @@
 
 namespace serakki::artwork {
 
+namespace value = skb3::value;
+
 using neon::DefIdx;
 using neon::Failure;
 using neon::WireErrorCode;
@@ -23,18 +27,19 @@ using serakki::uid::Uid;
 
 Definition compile(skb3::value::Value authored, DefIdx owner_item, const condition::Catalog &conditions) {
     Definition definition;
-    definition.material_uid = uid::read(authored.at("materialUid"));
-    const auto alternatives = authored.find("alternatives");
+    definition.material_uid = uid::read(value::at(authored, "materialUid"));
+    const auto alternatives = value::find(authored, "alternatives");
     if (!alternatives) return definition;
-    if (!alternatives->is_array()) throw Failure(WireErrorCode::invalid_message, "artwork.alternatives must be array.");
+    if (!value::is_array(*alternatives))
+        throw Failure(WireErrorCode::invalid_message, "artwork.alternatives must be array.");
 
-    definition.alternatives.reserve(alternatives->size());
+    definition.alternatives.reserve(value::size(*alternatives));
     for (const auto alternative : *alternatives) {
-        const Uid condition_uid = uid::read(alternative.at("conditionUid"));
+        const Uid condition_uid = uid::read(value::at(alternative, "conditionUid"));
         const DefIdx condition_index = condition::find(conditions, owner_item, condition_uid);
         if (condition_index == neon::kNoDef)
             throw Failure(WireErrorCode::invalid_message, "Artwork alternative must reference a Condition of its Item.");
-        definition.alternatives.push_back({condition_index, uid::read(alternative.at("materialUid"))});
+        definition.alternatives.push_back({condition_index, uid::read(value::at(alternative, "materialUid"))});
     }
     return definition;
 }

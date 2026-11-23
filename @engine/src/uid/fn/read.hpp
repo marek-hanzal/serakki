@@ -5,7 +5,7 @@
 #include <string_view>
 
 namespace serakki::skb3::value {
-class Value;
+struct Value;
 }
 
 namespace serakki::uid {

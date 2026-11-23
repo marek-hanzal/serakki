@@ -21,6 +21,7 @@
 #include "timing-wheel/schema/wheel.hpp"
 #include "kernel/types.hpp"
 #include "slot/schema/slot_vector.hpp"
+#include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
@@ -139,14 +140,14 @@ static void test_skb3_roundtrip() {
     wire::tree::Tree tree;
     wire::fixture::parse(tree, wire::writer::bytes(w));
     const auto r = wire::tree::root(tree);
-    NEON_CHECK(r.is_object() && r.size() == 4);
-    NEON_CHECK(r.at("min").as_integer() == -max_integer);
-    NEON_CHECK(r.at("max").as_integer() == max_integer);
-    NEON_CHECK(r.at("flag").as_bool() == true);
-    const auto a = r.at("arr");
-    NEON_CHECK(a.is_array() && a.size() == 2);
-    NEON_CHECK(a.elem(0).as_string() == "hello");
-    NEON_CHECK(a.elem(1).is_null());
+    NEON_CHECK(wire::value::is_object(r) && wire::value::size(r) == 4);
+    NEON_CHECK(wire::value::integer(wire::value::at(r, "min")) == -max_integer);
+    NEON_CHECK(wire::value::integer(wire::value::at(r, "max")) == max_integer);
+    NEON_CHECK(wire::value::boolean(wire::value::at(r, "flag")) == true);
+    const auto a = wire::value::at(r, "arr");
+    NEON_CHECK(wire::value::is_array(a) && wire::value::size(a) == 2);
+    NEON_CHECK(wire::value::text(wire::value::element(a, 0)) == "hello");
+    NEON_CHECK(wire::value::is_null(wire::value::element(a, 1)));
 
     serakki::skb3::Writer p;
     wire::writer::begin(p, serakki::skb3::message::Kind::value);
@@ -228,10 +229,10 @@ static void test_skb3_tagged_admission() {
     wire::fixture::parse(tree, wire::writer::bytes(writer));
     auto value = wire::tree::root(tree);
     for (int level = 0; level < depth; ++level) {
-        NEON_CHECK(value.is_array() && value.size() == 1);
-        value = value.elem(0);
+        NEON_CHECK(wire::value::is_array(value) && wire::value::size(value) == 1);
+        value = wire::value::element(value, 0);
     }
-    NEON_CHECK(value.is_null());
+    NEON_CHECK(wire::value::is_null(value));
 }
 
 void test_kernel() {

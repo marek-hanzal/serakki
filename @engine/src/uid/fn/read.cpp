@@ -1,6 +1,7 @@
 #include "uid/fn/read.hpp"
 
 #include "error/failure.hpp"
+#include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/value.hpp"
 
 #include <charconv>
@@ -11,11 +12,13 @@
 
 namespace serakki::uid {
 
+namespace value = skb3::value;
+
 Uid read(skb3::value::Value authored) {
-    if (!authored.is_integer()) {
+    if (!value::is_integer(authored)) {
         throw neon::Failure(neon::WireErrorCode::invalid_message, "Expected u32 UID.");
     }
-    const auto value = authored.as_integer();
+    const auto value = value::integer(authored);
     if (value < 1 || value > std::numeric_limits<Uid>::max()) {
         throw neon::Failure(neon::WireErrorCode::invalid_message, "Author UID out of range.");
     }
@@ -32,8 +35,8 @@ Uid read(std::string_view key) {
 }
 
 Uid read(skb3::value::Value object, std::string_view field, bool null_ok) {
-    const auto value = object.find(field);
-    if (!value || (null_ok && value->is_null())) return 0;
+    const auto value = value::find(object, field);
+    if (!value || (null_ok && value::is_null(*value))) return 0;
     return read(*value);
 }
 
