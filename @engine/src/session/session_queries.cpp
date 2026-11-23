@@ -1,187 +1,46 @@
+#include "session/session.hpp"
+
+#include "error/failure.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
-#include "skb3-message/schema/kind.hpp"
-#include "skb3-query/schema/operation.hpp"
-#include "skb3-control/fn/handle.hpp"
-#include "session/session.hpp"
-#include "skb3-checkpoint/fn/read.hpp"
-#include "skb3-checkpoint/fn/write.hpp"
-#include "checkpoint/schema/checkpoint.hpp"
-#include "error/failure.hpp"
 #include "random/service/random_service.hpp"
-#include "kernel/types.hpp"
-#include "board-view/fn/build.hpp"
-#include "skb3-board/fn/write.hpp"
-#include "skb3-board-observation/fn/read.hpp"
-#include "skb3-board-text/fn/write.hpp"
-#include "skb3-instances/fn/read.hpp"
-#include "skb3-instances/fn/write.hpp"
-#include "skb3-item-inspection/fn/write.hpp"
-#include "skb3-production-status/fn/write.hpp"
-#include "skb3-publication/fn/write.hpp"
-#include "skb3-publication/schema/reply.hpp"
-#include "skb3-publication-context/fn/write.hpp"
-#include "studio-instances/schema/filter.hpp"
-#include "skb3-inspection/fn/write.hpp"
-#include "skb3-reply/fn/begin.hpp"
-#include "skb3-state/fn/write.hpp"
-#include "presentation/schema/state.hpp"
 #include "runtime-index/fn/validate.hpp"
 #include "runtime-state/fn/capture.hpp"
 #include "runtime-state/fn/validate.hpp"
 #include "runtime-state/schema/state.hpp"
 #include "runtime/service/runtime.hpp"
-#include "identity/schema/identity.hpp"
-#include "runtime-space/schema/spaces.hpp"
-#include "board-view/schema/notice.hpp"
-#include "skb3-reader/fn/cursor.hpp"
-#include "skb3-reader/fn/read.hpp"
-#include "skb3-writer/fn/write.hpp"
-#include "skb3/schema/reader.hpp"
+#include "skb3-control/fn/handle.hpp"
+#include "skb3-inspection/fn/write.hpp"
+#include "skb3-query/fn/handle.hpp"
+#include "skb3-query/schema/context.hpp"
 
-#include <cstdint>
-#include <memory>
 #include <optional>
-#include <stdexcept>
-#include <string>
 #include <string_view>
 
-namespace serakki {
-namespace skb3 {
+namespace serakki::skb3 {
 struct Writer;
-}  // namespace skb3
-}  // namespace serakki
+}
 
 namespace neon {
 
-namespace wire = serakki::skb3;
-
-using serakki::skb3::Reader;
 using serakki::skb3::Writer;
-using QueryOperation = serakki::skb3::query::Operation;
 
-using serakki::identity::Identity;
-
-namespace {
-
-[[noreturn]] void bad_msg(const char *msg) {
-    throw Failure(WireErrorCode::invalid_message, msg);
-}
-
-} // namespace
-
-void Session::handle_query(std::string_view bytes, Writer &w) try {
-    auto r = wire::reader::open(bytes);
-    wire::reader::header(r, serakki::skb3::message::Kind::query);
-    const std::uint64_t raw_op = wire::reader::varint(r);
-    if (r.failed) wire::reader::require_complete(r);
-
-    if (raw_op < 64 || raw_op > 72) {
-        wire::reader::require_complete(r);
-        if (raw_op > 255) bad_msg("Invalid op code.");
-        throw Failure(WireErrorCode::unsupported_operation, "Unknown query operation.");
-    }
-    const auto op = static_cast<QueryOperation>(raw_op);
-
-    switch (op) {
-    case QueryOperation::checkpoint_save: {
-        wire::reader::require_complete(r);
-        wire::writer::begin(w, serakki::skb3::message::Kind::query);
-        wire::writer::varint(w, static_cast<std::uint64_t>(op));
-        serakki::skb3::checkpoint::write(w, runtime_, seq_, rng_.words());
-        return;
-    }
-    case QueryOperation::publication_context: {
-        wire::reader::require_complete(r);
-        wire::writer::begin(w, serakki::skb3::message::Kind::query);
-        wire::writer::varint(w, static_cast<std::uint64_t>(op));
-        serakki::skb3::publication::context::write(w, runtime_, presentation_, seq_);
-        return;
-    }
-    case QueryOperation::publication_read: {
-        const auto previous = serakki::skb3::board::observation::read(r);
-        const auto &gesture = interaction_.active;
-        serakki::skb3::publication::write(
-            w,
-            {presentation_, runtime_, condition_scratch_, input_scratch_, previous ? &*previous : nullptr,
-             gesture ? &*gesture : nullptr, seq_, simple_mode_}
-        );
-        return;
-    }
-    case QueryOperation::board_read: {
-        const Identity sp_id = wire::reader::boolean(r) ? wire::reader::safe_int(r, true) : runtime_.current_space();
-        wire::reader::require_complete(r);
-        serakki::skb3::reply::begin(
-            w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
-        );
-        const bool found = runtime_.spaces().find(sp_id) != kNoSlot;
-        wire::writer::boolean(w, found);
-        if (found) {
-            const auto board = serakki::board::view::build(runtime_, sp_id, condition_scratch_, input_scratch_);
-            serakki::skb3::board::write(w, board, presentation_.epoch, {});
+void Session::handle_query(std::string_view bytes, Writer &writer) {
+    const auto &active = interaction_.active;
+    serakki::skb3::query::handle(
+        bytes,
+        writer,
+        {
+            .runtime = runtime_,
+            .presentation = presentation_,
+            .interaction = active ? &*active : nullptr,
+            .conditions = condition_scratch_,
+            .inputs = input_scratch_,
+            .sequence = seq_,
+            .random_words = rng_.words(),
+            .simple_mode = simple_mode_,
         }
-        return;
-    }
-    case QueryOperation::studio_instances: {
-        const auto filter = serakki::skb3::instances::read(r);
-        serakki::skb3::reply::begin(
-            w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
-        );
-        serakki::skb3::instances::write(w, runtime_, filter);
-        return;
-    }
-    case QueryOperation::studio_production_status: {
-        const Identity owner = wire::reader::safe_int(r, true);
-        wire::reader::require_complete(r);
-        serakki::skb3::reply::begin(
-            w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
-        );
-        serakki::skb3::production::status::write(w, runtime_, owner, condition_scratch_, input_scratch_);
-        return;
-    }
-    case QueryOperation::studio_board_text: {
-        const Identity sp_id = wire::reader::boolean(r) ? wire::reader::safe_int(r, true) : runtime_.current_space();
-        wire::reader::require_complete(r);
-        serakki::skb3::reply::begin(
-            w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
-        );
-        serakki::skb3::board::text::write(w, runtime_, sp_id);
-        return;
-    }
-    case QueryOperation::studio_inspect_state: {
-        const std::uint8_t focus_kind = wire::reader::u8(r);
-        if (focus_kind == 0U) {
-            wire::reader::require_complete(r);
-            serakki::skb3::reply::begin(
-            w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
-        );
-            wire::writer::u8(w, 0);
-            serakki::skb3::state::write(w, runtime_, true);
-        } else if (focus_kind == 1U) {
-            const Identity item_id = wire::reader::safe_int(r, true);
-            wire::reader::require_complete(r);
-            serakki::skb3::reply::begin(
-            w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
-        );
-            serakki::skb3::item::inspection::write(w, runtime_, item_id);
-        } else {
-            wire::reader::fail(r);
-            wire::reader::require_complete(r);
-        }
-        return;
-    }
-    case QueryOperation::checkpoint_validate: {
-        (void)serakki::skb3::checkpoint::read(r, *cfg_);
-        serakki::skb3::reply::begin(
-            w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
-        );
-        return;
-    }
-    }
-} catch (const Failure &) {
-    throw;
-} catch (const std::invalid_argument &) {
-    bad_msg("Invalid query value.");
+    );
 }
 
 void Session::handle_control(std::string_view bytes, Writer &writer) {
