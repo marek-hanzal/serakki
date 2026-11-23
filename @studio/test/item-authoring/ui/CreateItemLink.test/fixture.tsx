@@ -71,7 +71,6 @@ const Artwork = () => {
 			sectionTitle="Overview"
 			resourceUid={IdSchema.parse(resourceUid)}
 			filter="all"
-			query=""
 			help={StudioArtworkSectionHelp.overview}
 		>
 			<Outlet />
@@ -217,12 +216,7 @@ export const createFixtureFn = async ({
 					createRoute({
 						getParentRoute: () => studio,
 						path: "items/list",
-						component: () => (
-							<List
-								query=""
-								onQueryChangeFn={() => undefined}
-							/>
-						),
+						component: List,
 						loader: ({ params }) => sourceLoaderFn?.(params.projectId),
 					}),
 					artwork.addChildren(

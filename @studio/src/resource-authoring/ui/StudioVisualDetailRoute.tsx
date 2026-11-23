@@ -47,7 +47,6 @@ export const StudioVisualDetailRoute = createClientOnlyFn(
 				.exhaustive(),
 			contentMode: section === "usage" ? "scroll" : "viewport",
 			filter: search.filter ?? "all",
-			query: search.query ?? "",
 			resourceUid,
 		} satisfies Omit<StudioVisualDetail.Props, "type" | "extraActions">;
 		if (type === "artwork")

@@ -166,7 +166,6 @@ it.each([
 			<StudioArtworkDetail
 				sectionTitle={StudioArtworkSectionHelp.delete.title}
 				filter="unused"
-				query=""
 				resourceUid={Uids.unused}
 				help={StudioArtworkSectionHelp.delete}
 			>

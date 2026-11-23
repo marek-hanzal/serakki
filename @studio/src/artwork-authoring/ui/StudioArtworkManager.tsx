@@ -26,7 +26,7 @@ import { SearchInput } from "~/primitive/ui/SearchInput";
 interface StudioArtworkManagerProps extends useStudioArtworkManagerController.Props {
 	readonly filterEnabled?: boolean;
 	readonly onFilterChangeFn: (filter: ArtworkCollectionFilterSchema.Type) => void;
-	readonly inputQuery?: string;
+	readonly inputQuery: string;
 	readonly onQueryChangeFn: (query: string) => void;
 }
 
@@ -123,13 +123,12 @@ const artworkCatalogStatuses = {
 
 interface StudioArtworkGridProps {
 	readonly filter: ArtworkCollectionFilterSchema.Type;
-	readonly query: string;
 	readonly resources: ProjectPayloadSchema.Type["resources"];
 }
 
 const readArtworkKeyFn = (resource: ProjectPayloadSchema.Type["resources"][number]) => resource.uid;
 
-const StudioArtworkGrid = memo(({ filter, query, resources }: StudioArtworkGridProps) => {
+const StudioArtworkGrid = memo(({ filter, resources }: StudioArtworkGridProps) => {
 	const project = useStudioProject();
 	const usedResourceUids = useMemo(
 		() =>
@@ -143,14 +142,12 @@ const StudioArtworkGrid = memo(({ filter, query, resources }: StudioArtworkGridP
 			<StudioVisualCard
 				type="artwork"
 				filter={filter}
-				query={query}
 				resource={resource}
 				unused={!usedResourceUids.has(resource.uid)}
 			/>
 		),
 		[
 			filter,
-			query,
 			usedResourceUids,
 		],
 	);
@@ -225,7 +222,7 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 						onChange={controller.onFilesChangeFn}
 					/>
 					<SearchInput
-						value={props.inputQuery ?? props.query}
+						value={props.inputQuery}
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="StudioArtworkSearch"
@@ -296,7 +293,6 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 				{controller.resources.length === 0 ? null : (
 					<StudioArtworkGrid
 						filter={props.filter}
-						query={props.query}
 						resources={controller.resources}
 					/>
 				)}

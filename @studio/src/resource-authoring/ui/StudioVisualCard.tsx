@@ -12,14 +12,12 @@ import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
 
 export const StudioVisualCard = ({
 	filter,
-	query,
 	resource,
 	unused,
 	type,
 }: {
 	readonly filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
 	readonly type: "artwork" | "image";
-	readonly query: string;
 	readonly resource: z.infer<typeof ResourceProjectionSchema>;
 	readonly unused: boolean;
 }) => {
@@ -39,7 +37,6 @@ export const StudioVisualCard = ({
 			}}
 			search={{
 				filter,
-				query,
 			}}
 			preload="intent"
 			className="data-[ui-unused=true]:bg-accent/10 data-[ui-unused=true]:hover:bg-accent/15"

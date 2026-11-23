@@ -70,7 +70,7 @@ afterAll(() => RendererRuntime.dispose());
 
 export const createFixtureFn = async ({
 	family,
-	initialPath = `/studio/visual-a/${family === "music" || family === "sfx" ? `audio/${family}` : family}?query=resource&filter=all`,
+	initialPath = `/studio/visual-a/${family === "music" || family === "sfx" ? `audio/${family}` : family}?filter=all`,
 	projectLoaderFn,
 	filterLoaderFn,
 	importGateFn,

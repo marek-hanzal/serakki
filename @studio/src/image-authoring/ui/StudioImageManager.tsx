@@ -33,7 +33,7 @@ interface StudioImageManagerProps {
 	readonly filterEnabled?: boolean;
 	readonly filter: ImageCatalogFilterSchema.Type;
 	readonly query: string;
-	readonly inputQuery?: string;
+	readonly inputQuery: string;
 	readonly onFilterChangeFn: (filter: ImageCatalogFilterSchema.Type) => void;
 	readonly onQueryChangeFn: (query: string) => void;
 }
@@ -58,12 +58,10 @@ const readImageKeyFn = (resource: z.infer<typeof ResourceProjectionSchema>) => r
 const StudioImageGrid = memo(
 	({
 		filter,
-		query,
 		resources,
 		usedResourceUids,
 	}: {
 		readonly filter: ImageCatalogFilterSchema.Type;
-		readonly query: string;
 		readonly resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
 		readonly usedResourceUids: ReadonlySet<IdSchema.Type>;
 	}) => {
@@ -72,14 +70,12 @@ const StudioImageGrid = memo(
 				<StudioVisualCard
 					type="image"
 					filter={filter}
-					query={query}
 					resource={resource}
 					unused={!usedResourceUids.has(resource.uid)}
 				/>
 			),
 			[
 				filter,
-				query,
 				usedResourceUids,
 			],
 		);
@@ -170,7 +166,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 						onChange={controller.onFilesChangeFn}
 					/>
 					<SearchInput
-						value={props.inputQuery ?? props.query}
+						value={props.inputQuery}
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="StudioImageSearch"
@@ -235,7 +231,6 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 				{controller.resources.length === 0 ? null : (
 					<StudioImageGrid
 						filter={props.filter}
-						query={props.query}
 						resources={controller.resources}
 						usedResourceUids={controller.usedResourceUids}
 					/>

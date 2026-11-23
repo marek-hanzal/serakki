@@ -27,13 +27,12 @@ import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/Im
 
 export namespace StudioVisualEdit {
 	export interface Props extends useStudioResourceEditController.Props<"artwork" | "image"> {
-		/** Catalogue search the back links keep. */
+		/** Catalogue filter the back links keep. */
 		readonly filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
-		readonly query: string;
 	}
 }
 
-export const StudioVisualEdit = ({ filter, query, resourceUid, type }: StudioVisualEdit.Props) => {
+export const StudioVisualEdit = ({ filter, resourceUid, type }: StudioVisualEdit.Props) => {
 	const artwork = type === "artwork";
 	const { projectId } = useStudioProject();
 	const currentUrl = useResourceUrl(resourceUid);
@@ -56,7 +55,6 @@ export const StudioVisualEdit = ({ filter, query, resourceUid, type }: StudioVis
 								}}
 								search={{
 									filter,
-									query,
 								}}
 								to={
 									artwork
@@ -117,7 +115,6 @@ export const StudioVisualEdit = ({ filter, query, resourceUid, type }: StudioVis
 					}}
 					search={{
 						filter,
-						query,
 					}}
 				/>
 			}

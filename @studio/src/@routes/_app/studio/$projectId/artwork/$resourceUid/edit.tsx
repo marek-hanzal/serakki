@@ -10,7 +10,6 @@ export const Route = createFileRoute("/_app/studio/$projectId/artwork/$resourceU
 					<StudioVisualEdit
 						key={resourceUid}
 						filter={search.filter ?? "all"}
-						query={search.query ?? ""}
 						resourceUid={resourceUid}
 						type="artwork"
 					/>

@@ -36,14 +36,12 @@ export const StudioVisualDetail = ({
 	extraActions,
 	filter,
 	help,
-	query,
 	resourceUid,
 	sectionTitle,
 	type,
 }: PropsWithChildren<StudioVisualDetail.Props>) => {
 	const { projectId, resource, editActionRef, sections } = useStudioVisualDetailController({
 		filter,
-		query,
 		resourceUid,
 		type,
 	});
@@ -55,7 +53,6 @@ export const StudioVisualDetail = ({
 			}}
 			search={{
 				filter,
-				query,
 			}}
 		/>
 	);
@@ -116,7 +113,6 @@ export const StudioVisualDetail = ({
 							}}
 							search={{
 								filter,
-								query,
 							}}
 							className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 						>
@@ -151,7 +147,6 @@ export const StudioVisualDetail = ({
 										}}
 										search={{
 											filter,
-											query,
 										}}
 										activeOptions={{
 											exact: true,

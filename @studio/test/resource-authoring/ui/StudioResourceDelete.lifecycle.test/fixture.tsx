@@ -44,9 +44,9 @@ export const mountFn = async (
 	type: Exclude<ResourceTypeSchema.Type, "material"> = "image",
 	projectLoaderFn?: (projectId: string) => Promise<void> | undefined,
 ) => {
-	/** Visual delete visits carry the catalogue search their deletion returns to. */
+	/** Visual delete visits carry the catalogue filter their deletion returns to. */
 	const hrefFn = (path: string) =>
-		type === "artwork" || type === "image" ? `${path}?filter=unused&query=needle` : path;
+		type === "artwork" || type === "image" ? `${path}?filter=unused` : path;
 	const f = await createFixtureFn({
 		family: type === "image" ? "images" : type,
 		initialPath: hrefFn(pathFn(type)),

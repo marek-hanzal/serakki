@@ -40,10 +40,9 @@ const shortcutFn = (key: string) => {
 		);
 };
 
-const artworkSearch = (query = "resource", filter = "all") => ({
-	query,
-	filter,
-});
+const artworkSearch = {
+	filter: "all",
+};
 
 // Artwork scenarios protect the shared owner's full retirement/settlement policy.
 describe("catalog filter retirement", () => {
@@ -61,12 +60,12 @@ describe("catalog filter retirement", () => {
 			await act(async () => shortcutFn("u")());
 			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledWith("unused"));
 			await act(async () => shortcutFn("a")());
-			expect(f.router.state.location.search).toEqual(artworkSearch());
+			expect(f.router.state.location.search).toEqual(artworkSearch);
 		} finally {
 			await act(async () => gate.resolve());
 		}
 		await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
-		expect(f.router.state.location.search).toEqual(artworkSearch());
+		expect(f.router.state.location.search).toEqual(artworkSearch);
 	});
 
 	it("does not replay an accepted filter after a newer project navigation releases its async blocker", async () => {
@@ -94,14 +93,14 @@ describe("catalog filter retirement", () => {
 		try {
 			await act(async () => shortcutFn("u")());
 			await vi.waitFor(() => expect(blockerFn).toHaveBeenCalled());
-			await f.navigateFn("/studio/visual-b/artwork?query=successor&filter=all");
+			await f.navigateFn("/studio/visual-b/artwork?filter=all");
 		} finally {
 			await act(async () => gate.resolve());
 			stopFn();
 		}
 		await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
 		expect(f.router.state.location.pathname).toBe("/studio/visual-b/artwork");
-		expect(f.router.state.location.search).toEqual(artworkSearch("successor"));
+		expect(f.router.state.location.search).toEqual(artworkSearch);
 	});
 
 	it("retires a queued U when A keeps the same accepted URL", async () => {
@@ -135,7 +134,7 @@ describe("catalog filter retirement", () => {
 			stopFn();
 		}
 		await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
-		expect(f.router.state.location.search).toEqual(artworkSearch());
+		expect(f.router.state.location.search).toEqual(artworkSearch);
 	});
 
 	it("retires queued U before same-tick Refresh and keeps its accepted settlement", async () => {
@@ -168,7 +167,7 @@ describe("catalog filter retirement", () => {
 				filterGate.resolve();
 			});
 			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(f.router.state.location.search).toEqual(artworkSearch());
+			expect(f.router.state.location.search).toEqual(artworkSearch);
 			expect(f.isPendingFn()).toBe(true);
 		} finally {
 			try {
@@ -208,7 +207,7 @@ describe.each([
 		try {
 			await act(async () => {
 				pending = f.router.navigate({
-					href: `/studio/visual-a/${sibling}?query=destination&filter=unused`,
+					href: `/studio/visual-a/${sibling}?filter=unused`,
 				});
 				await Promise.resolve();
 			});
@@ -224,7 +223,6 @@ describe.each([
 		}
 		expect(f.router.state.location.pathname).toBe(`/studio/visual-a/${sibling}`);
 		expect(f.router.state.location.search).toEqual({
-			query: "destination",
 			filter: "unused",
 		});
 	});

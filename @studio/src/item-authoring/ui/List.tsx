@@ -4,7 +4,7 @@ import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 
 import { PackageOpen, Plus, SearchX } from "lucide-react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { StudioVirtualCollection } from "~studio/studio-control/ui/StudioVirtualCollection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -17,30 +17,25 @@ import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbna
 import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
 import { Status } from "~/primitive/ui/Status";
 import { SearchInput } from "~/primitive/ui/SearchInput";
+import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
 
 import { Tooltip } from "~/primitive/ui/Tooltip";
 
 const readItemKeyFn = (item: ItemSchema.Type) => item.uid;
 
 /** Lists the canonical saved item registry as the Studio's default workspace. */
-export const List = ({
-	onQueryChangeFn,
-	query,
-	inputQuery,
-}: {
-	readonly onQueryChangeFn: (query: string) => void;
-	readonly query: string;
-	readonly inputQuery?: string;
-}) => {
+export const List = () => {
 	const project = useStudioProject();
 	const search = useStudioProjectSearch();
 	const exit = useStudioShellExit();
+	const [query, setQueryFn] = useState("");
+	const settledQuery = useDebouncedSearchQuery(query);
 
 	const items = useMemo(
-		() => search.searchItemsFn(query),
+		() => search.searchItemsFn(settledQuery),
 		[
 			search,
-			query,
+			settledQuery,
 		],
 	);
 	const empty = project.config.itemById.size === 0;
@@ -100,11 +95,11 @@ export const List = ({
 						onFallbackFn={exit.exitFn}
 					/>
 					<SearchInput
-						value={inputQuery ?? query}
+						value={query}
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						placeholder={`Search items… (${items.length})`}
-						onValueChangeFn={onQueryChangeFn}
+						onValueChangeFn={setQueryFn}
 					/>
 					{empty ? null : newItemMenu}
 				</header>

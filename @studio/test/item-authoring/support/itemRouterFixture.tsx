@@ -22,8 +22,7 @@ import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHo
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { Route as ItemDetailSectionRoute } from "~studio/@routes/_app/studio/$projectId/items/$itemUid/detail/$sectionId";
-import { Route as ItemListRoute } from "~studio/@routes/_app/studio/$projectId/items/list";
-import { ListRoute } from "~studio/item-authoring/ui/ListRoute";
+import { List } from "~studio/item-authoring/ui/List";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
@@ -59,7 +58,7 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 
 export const createFixtureFn = async ({
-	initialPath = "/studio/view-a/items/list?query=water",
+	initialPath = "/studio/view-a/items/list",
 	projectLoaderFn,
 	outsideLoaderFn,
 	detailViewFn,
@@ -156,8 +155,7 @@ export const createFixtureFn = async ({
 	const list = createRoute({
 		getParentRoute: () => studio,
 		path: "items/list",
-		validateSearch: ItemListRoute.options.validateSearch,
-		component: ListRoute,
+		component: List,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([

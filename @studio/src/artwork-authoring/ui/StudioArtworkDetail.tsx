@@ -14,7 +14,6 @@ export const StudioArtworkDetail = ({
 	contentMode,
 	filter,
 	help,
-	query,
 	resourceUid,
 	sectionTitle,
 }: PropsWithChildren<Omit<StudioVisualDetail.Props, "type" | "extraActions">>) => {
@@ -54,7 +53,6 @@ export const StudioArtworkDetail = ({
 			extraActions={extraActions}
 			filter={filter}
 			help={help}
-			query={query}
 			resourceUid={resourceUid}
 			type="artwork"
 		>

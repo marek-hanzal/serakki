@@ -210,7 +210,6 @@ export const mountResourceFn = async ({
 		component: () => (
 			<StudioVisualEdit
 				filter="all"
-				query=""
 				resourceUid={artwork.useParams().resourceUid}
 				type="artwork"
 			/>

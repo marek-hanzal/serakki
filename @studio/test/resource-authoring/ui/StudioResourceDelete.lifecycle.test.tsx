@@ -92,7 +92,6 @@ it.each([
 	);
 	if (type === "image" || type === "artwork")
 		expect(f.router.state.location.search).toMatchObject({
-			query: "needle",
 			filter: "unused",
 		});
 });

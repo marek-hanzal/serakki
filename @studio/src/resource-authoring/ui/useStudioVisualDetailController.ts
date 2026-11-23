@@ -15,7 +15,6 @@ import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcu
 export namespace useStudioVisualDetailController {
 	export interface Props {
 		readonly filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
-		readonly query: string;
 		readonly resourceUid: number;
 		readonly type: "artwork" | "image";
 	}
@@ -33,7 +32,6 @@ export namespace useStudioVisualDetailController {
 /** Owns the section shortcuts of one routed visual visit for the canonical resource. */
 export const useStudioVisualDetailController = ({
 	filter,
-	query,
 	resourceUid,
 	type,
 }: useStudioVisualDetailController.Props): useStudioVisualDetailController.Output => {
@@ -61,7 +59,6 @@ export const useStudioVisualDetailController = ({
 			// A missing search value reads as its route default.
 			search: {
 				filter: filter === "all" ? P.optional(P.union("all", null)) : filter,
-				query: query === "" ? P.optional(P.union("", null)) : query,
 			},
 		},
 		onSelectFn: (section) =>
@@ -73,7 +70,6 @@ export const useStudioVisualDetailController = ({
 				},
 				search: {
 					filter,
-					query,
 				},
 			}),
 	});
