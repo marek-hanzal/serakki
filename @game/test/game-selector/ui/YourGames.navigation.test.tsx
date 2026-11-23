@@ -8,7 +8,7 @@ import {
 	buttonByText,
 	cleanupGameDirectorySelectorTests,
 	renderGameDirectorySelector,
-} from "./GameDirectorySelector.test/fixture";
+} from "./YourGames.test/fixture";
 
 afterEach(async () => {
 	await cleanupGameDirectorySelectorTests();

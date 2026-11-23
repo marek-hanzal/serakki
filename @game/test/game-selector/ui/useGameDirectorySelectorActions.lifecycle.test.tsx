@@ -15,7 +15,7 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
-import { delegateSelectorServiceFn } from "./GameDirectorySelector.test/delegateSelectorServiceFn";
+import { delegateSelectorServiceFn } from "./YourGames.test/delegateSelectorServiceFn";
 
 const navigation = vi.hoisted(() => ({
 	navigateFn: vi.fn(() => Promise.resolve()),

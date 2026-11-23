@@ -9,7 +9,7 @@ import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryS
 import {
 	cleanupGameDirectorySelectorTests,
 	renderGameDirectorySelector,
-} from "~test/game-selector/ui/GameDirectorySelector.test/fixture";
+} from "~test/game-selector/ui/YourGames.test/fixture";
 
 afterEach(async () => {
 	await cleanupGameDirectorySelectorTests();
