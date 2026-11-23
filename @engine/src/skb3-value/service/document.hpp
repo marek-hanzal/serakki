@@ -5,7 +5,6 @@
 #include "skb3-value/schema/value.hpp"
 
 #include <cstdint>
-#include <string_view>
 #include <vector>
 
 namespace serakki::skb3 {
@@ -23,7 +22,6 @@ class Document {
     Document() = default;
 
     void parse_value(Reader &reader);
-    void parse_standalone(std::string_view bytes);
 
     [[nodiscard]] Value root() const noexcept {
         return nodes_.empty() ? Value{} : Value{this, 0};

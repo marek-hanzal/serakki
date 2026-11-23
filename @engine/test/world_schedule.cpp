@@ -21,7 +21,6 @@
 #include "skb3_value.hpp"
 
 #include <cstdint>
-#include <span>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -77,9 +76,8 @@ static Config make_schedule_config() {
     wire::fixture::array(writer, 1);
     wire::fixture::integer(writer, 10);
 
-    const auto bytes = wire::writer::bytes(writer);
     serakki::skb3::value::Document document;
-    document.parse_standalone(std::string_view(reinterpret_cast<const char *>(bytes.data()), bytes.size()));
+    wire::fixture::parse(document, wire::writer::bytes(writer));
     return Config::compile(document.root());
 }
 

@@ -214,11 +214,10 @@ static serakki::skb3::Writer make_test_config(std::span<const AuthoredBoardCell>
     return w;
 }
 
-static Config compile_test_config(const serakki::skb3::Writer &w) {
-    serakki::skb3::value::Document doc;
-    const auto bytes = wire::writer::bytes(w);
-    doc.parse_standalone(std::string_view(reinterpret_cast<const char *>(bytes.data()), bytes.size()));
-    return Config::compile(doc.root());
+static Config compile_test_config(const serakki::skb3::Writer &writer) {
+    serakki::skb3::value::Document document;
+    wire::fixture::parse(document, wire::writer::bytes(writer));
+    return Config::compile(document.root());
 }
 
 static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {

@@ -131,10 +131,9 @@ static void test_skb3_roundtrip() {
     wire::fixture::string(w, "hello");
     wire::fixture::null(w);
 
-    const std::string_view sv(reinterpret_cast<const char *>(wire::writer::bytes(w).data()), wire::writer::bytes(w).size());
-    serakki::skb3::value::Document doc;
-    doc.parse_standalone(sv);
-    const auto r = doc.root();
+    serakki::skb3::value::Document document;
+    wire::fixture::parse(document, wire::writer::bytes(w));
+    const auto r = document.root();
     NEON_CHECK(r.is_object() && r.size() == 4);
     NEON_CHECK(r.at("min").as_integer() == -max_integer);
     NEON_CHECK(r.at("max").as_integer() == max_integer);
@@ -210,7 +209,7 @@ static void test_skb3_tagged_admission() {
         wire::writer::begin(writer, serakki::skb3::message::Kind::value);
         for (const char byte : payload) wire::writer::u8(writer, static_cast<std::uint8_t>(byte));
         try {
-            document.parse_standalone({reinterpret_cast<const char *>(wire::writer::bytes(writer).data()), writer.size});
+            wire::fixture::parse(document, wire::writer::bytes(writer));
             NEON_CHECK(false);
         } catch (const Failure &failure) {
             NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_message);
@@ -221,7 +220,7 @@ static void test_skb3_tagged_admission() {
     wire::writer::begin(writer, serakki::skb3::message::Kind::value);
     for (int level = 0; level < depth; ++level) wire::fixture::array(writer, 1);
     wire::fixture::null(writer);
-    document.parse_standalone({reinterpret_cast<const char *>(wire::writer::bytes(writer).data()), writer.size});
+    wire::fixture::parse(document, wire::writer::bytes(writer));
     auto value = document.root();
     for (int level = 0; level < depth; ++level) {
         NEON_CHECK(value.is_array() && value.size() == 1);

@@ -1,11 +1,15 @@
 #pragma once
 
+#include "skb3-message/schema/kind.hpp"
+#include "skb3-reader/fn/cursor.hpp"
 #include "skb3-value/schema/tag.hpp"
+#include "skb3-value/service/document.hpp"
 #include "skb3-writer/fn/write.hpp"
 
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string_view>
 
 namespace serakki {
@@ -15,6 +19,17 @@ struct Writer;
 }  // namespace serakki
 
 namespace serakki::skb3::fixture {
+
+/*
+ * Admits a complete standalone value frame for a fixture. The parsed
+ * strings and keys borrow bytes from the fixture's buffer.
+ */
+inline void parse(value::Document &document, std::span<const std::uint8_t> bytes) {
+    auto input = reader::open(bytes);
+    reader::header(input, message::Kind::value);
+    document.parse_value(input);
+    reader::require_complete(input);
+}
 
 /*
  * C++ fixtures build tagged authored Config values before exercising

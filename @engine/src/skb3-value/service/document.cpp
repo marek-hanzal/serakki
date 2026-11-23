@@ -2,11 +2,9 @@
 
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
-#include "skb3-message/schema/kind.hpp"
 #include "skb3-value/schema/member.hpp"
 #include "skb3-value/schema/node.hpp"
 #include "skb3-value/schema/tag.hpp"
-#include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3/schema/reader.hpp"
 
@@ -24,13 +22,6 @@ namespace {
     throw neon::Failure(neon::WireErrorCode::invalid_message, message);
 }
 
-}
-
-void Document::parse_standalone(std::string_view bytes) {
-    auto reader = reader::open(bytes);
-    reader::header(reader, message::Kind::value);
-    parse_value(reader);
-    reader::require_complete(reader);
 }
 
 void Document::parse_value(Reader &reader) {
