@@ -1,9 +1,9 @@
-// long-file: 401 lines; one serialized Game lifetime owner: every operation is a transition over the same state, FIFO queue and close/retire flags, and splitting them would scatter the single-writer invariant.
+// long-file: 394 lines; one serialized Game lifetime owner: every operation is a transition over the same state, FIFO queue and close/retire flags, and splitting them would scatter the single-writer invariant.
 import { Cause, Deferred, Effect, Exit, Option, Queue, Result } from "effect";
 import { match } from "ts-pattern";
 import { type CriticalGameLifecycleOperation } from "~/playable-game/type/CriticalGameLifecycleOperation";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
-import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
+import { readFailedGameSaveKeyFn } from "~/installed-game/fn/readFailedGameSaveKeyFn";
 import { type GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -368,15 +368,8 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					submitFx(
 						Effect.gen(function* () {
 							yield* requireFailedFx(failure);
-							const error = Option.getOrUndefined(
-								readExactCauseFailureFn(failure.cause),
-							);
-							// A mixed Cause or a foreign save key never authorizes clearing a save.
-							if (
-								error instanceof GameSaveBootstrapError &&
-								error.saveKey.packageId === failure.packageId
-							)
-								yield* clearSaveFx(error.saveKey);
+							const saveKey = readFailedGameSaveKeyFn(failure, failure.packageId);
+							if (saveKey !== undefined) yield* clearSaveFx(saveKey);
 							state = IdleState;
 						}),
 					),

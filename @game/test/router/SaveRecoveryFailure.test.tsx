@@ -77,7 +77,7 @@ it("blocks retained Retry behind a pending native navigation and after leaving r
 	expect(f.router.state.location.pathname).toBe("/main-menu");
 });
 
-it("retires the old package's Retry and targets only the current recovery match", async () => {
+it("retires the old package's Retry and offers another package's visit only a plain exit", async () => {
 	const f = await mountFailureFn();
 	await act(async () => {
 		const change = f.router.navigate({
@@ -98,8 +98,10 @@ it("retires the old package's Retry and targets only the current recovery match"
 	const matchId = current.id;
 	await act(async () => f.retryFn());
 	expect(invalidation).not.toHaveBeenCalled();
+	// The receipt's save belongs to the old package, so this visit never offers save cleanup.
+	expect(f.container.querySelector('[data-action="retry cleanup"]')).toBeNull();
 	await clickControl(f.container, {
-		action: "retry cleanup",
+		action: "retry exit",
 	});
 	expect(invalidation).toHaveBeenCalledOnce();
 	const filter = invalidation.mock.calls[0]?.[0]?.filter;

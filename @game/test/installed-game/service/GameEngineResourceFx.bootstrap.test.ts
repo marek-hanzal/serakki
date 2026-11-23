@@ -54,4 +54,18 @@ describe("GameEngineResourceFx / bootstrap failure", () => {
 		await harness.discardFailed(harness.failure());
 		expect(clearSaveFx).not.toHaveBeenCalled();
 	});
+	it("keeps a save whose key belongs to another package", async () => {
+		const foreignFailure = new GameSaveBootstrapError({
+			cause: new Error("invalid save"),
+			saveKey: {
+				packageId: "package:foreign",
+			},
+		});
+		const clearSaveFx = vi.fn(() => Effect.void);
+		const harness = createHarness(() => Effect.fail(foreignFailure), clearSaveFx);
+		await expect(harness.open("package:owner")).rejects.toBe(foreignFailure);
+
+		await harness.discardFailed(harness.failure());
+		expect(clearSaveFx).not.toHaveBeenCalled();
+	});
 });

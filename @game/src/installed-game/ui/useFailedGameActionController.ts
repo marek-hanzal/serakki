@@ -1,8 +1,7 @@
 import { useAtomRef } from "@effect/atom-react";
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
-import { Cause, Effect, Option } from "effect";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
+import { Cause, Effect } from "effect";
+import { readFailedGameSaveKeyFn } from "~/installed-game/fn/readFailedGameSaveKeyFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import * as AtomRef from "effect/reactivity/AtomRef";
@@ -13,7 +12,7 @@ export namespace useFailedGameActionController {
 		readonly error: unknown;
 	}
 	export interface Output {
-		/** The visit's receipt is an exact verified save failure, so Retry clears that save. */
+		/** Retry of this visit's package would clear a save: the current receipt is that package's exact save failure. */
 		readonly saveFailure: boolean;
 		readonly blocked: boolean;
 		readonly retryFn: () => void;
@@ -53,8 +52,7 @@ export const useFailedGameActionController = ({
 			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 		);
 		if (state._tag !== "Failed") return false;
-		const receiptError = Option.getOrUndefined(readExactCauseFailureFn(state.failure.cause));
-		return receiptError instanceof GameSaveBootstrapError;
+		return readFailedGameSaveKeyFn(state.failure, match.search.packageId) !== undefined;
 	}, [
 		router,
 		match,

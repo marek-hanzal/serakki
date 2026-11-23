@@ -1,5 +1,4 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { useGameEngineErrorController } from "./useGameEngineErrorController";
@@ -14,8 +13,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 		error,
 		packageId,
 	});
-	const { failedPackageId } = controller;
-	const recoverSave = error instanceof GameSaveBootstrapError && failedPackageId !== null;
+	const { failedPackageId, saveFailure: recoverSave } = controller;
 	return (
 		<ActionErrorPage
 			description={translate(

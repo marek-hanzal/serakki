@@ -2,6 +2,7 @@ import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { Cause, Option } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
+import { readFailedGameSaveKeyFn } from "~/installed-game/fn/readFailedGameSaveKeyFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 
@@ -12,6 +13,8 @@ export namespace useGameEngineErrorController {
 	}
 	export interface Output {
 		readonly failedPackageId: string | null;
+		/** The exit discards a receipt that clears its package's save. */
+		readonly saveFailure: boolean;
 		readonly blocked: boolean;
 		readonly canExitFn: () => boolean;
 	}
@@ -62,6 +65,10 @@ export const useGameEngineErrorController = ({
 		receipt !== null && Option.isSome(failure) && failure.value === error
 			? receipt.packageId
 			: null;
+	const saveFailure =
+		receipt !== null &&
+		failedPackageId !== null &&
+		readFailedGameSaveKeyFn(receipt, failedPackageId) !== undefined;
 	const canExitFn = () => {
 		if (
 			router.state.status === "pending" ||
@@ -77,6 +84,7 @@ export const useGameEngineErrorController = ({
 	};
 	return {
 		failedPackageId,
+		saveFailure,
 		blocked: routePending,
 		canExitFn,
 	};
