@@ -6,7 +6,7 @@ import type { RootContext } from "~/routing/context/RootContext";
 import { createSerakkiRouterFx } from "~/routing/fx/createSerakkiRouterFx";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { ScrollToTopSelectors } from "~studio/routing/constant/ScrollToTopSelectors";
-import { resolveRouteViewTransitionTypesFx } from "~web/routing/fx/resolveRouteViewTransitionTypesFx";
+import { resolveRouteViewTransitionTypesFn } from "~web/routing/fn/resolveRouteViewTransitionTypesFn";
 import { waitForVisibleArtworkFx } from "~web/site-artwork/fx/waitForVisibleArtworkFx";
 import type { StudioDemoActivation } from "~web/studio-demo/type/StudioDemoActivation";
 import { routeTree } from "./routeTree.gen";
@@ -20,7 +20,7 @@ export const getRouter = (rendererRuntime: RootContext["rendererRuntime"] = Rend
 			// The demo document shows the pending screen while its memory project activates.
 			retainAppRoutes: false,
 			scrollToTopSelectors: ScrollToTopSelectors,
-			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
+			resolveViewTransitionTypesFn: resolveRouteViewTransitionTypesFn,
 			afterViewTransitionUpdateFx: waitForVisibleArtworkFx,
 			activateDocumentFx: (props) =>
 				Effect.flatMap(

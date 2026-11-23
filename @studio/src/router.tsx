@@ -6,7 +6,7 @@ import { Effect } from "effect";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createSerakkiRouterFx } from "~/routing/fx/createSerakkiRouterFx";
 import { ScrollToTopSelectors } from "~studio/routing/constant/ScrollToTopSelectors";
-import { resolveRouteViewTransitionTypesFx } from "~studio/routing/fx/resolveRouteViewTransitionTypesFx";
+import { resolveRouteViewTransitionTypesFn } from "~studio/routing/fn/resolveRouteViewTransitionTypesFn";
 export const getRouter = (): Router<typeof routeTree, "never", false> =>
 	Effect.runSync(
 		createSerakkiRouterFx({
@@ -15,7 +15,7 @@ export const getRouter = (): Router<typeof routeTree, "never", false> =>
 			pendingComponent: LoadingScreen,
 			retainAppRoutes: true,
 			scrollToTopSelectors: ScrollToTopSelectors,
-			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
+			resolveViewTransitionTypesFn: resolveRouteViewTransitionTypesFn,
 			activateDocumentFx: (props) =>
 				Effect.flatMap(
 					Effect.promise(

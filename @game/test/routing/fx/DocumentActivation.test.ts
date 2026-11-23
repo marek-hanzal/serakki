@@ -4,7 +4,7 @@ import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/routing/fx/createSerakkiRouterFx";
-import { resolveRouteViewTransitionTypesFx } from "~/routing/fx/resolveRouteViewTransitionTypesFx";
+import { resolveRouteViewTransitionTypesFn } from "~/routing/fn/resolveRouteViewTransitionTypesFn";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 it("retains the document-owned activation when a route waiter aborts, then reentry joins the same host", async () => {
@@ -29,7 +29,7 @@ it("retains the document-owned activation when a route waiter aborts, then reent
 			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			retainAppRoutes: true,
-			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
+			resolveViewTransitionTypesFn: resolveRouteViewTransitionTypesFn,
 			activateDocumentFx: activateFn,
 		}),
 	);
@@ -82,7 +82,7 @@ it("document retirement interrupts pending activation and never installs its lat
 			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			retainAppRoutes: true,
-			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
+			resolveViewTransitionTypesFn: resolveRouteViewTransitionTypesFn,
 			activateDocumentFx: () => activationFx,
 		}),
 	);

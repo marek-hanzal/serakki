@@ -3,7 +3,7 @@ import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 // @vitest-environment jsdom
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
-import { resolveRouteViewTransitionTypesFx } from "~studio/routing/fx/resolveRouteViewTransitionTypesFx";
+import { resolveRouteViewTransitionTypesFn } from "~studio/routing/fn/resolveRouteViewTransitionTypesFn";
 import { Effect } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { StudioConnection } from "~studio/client/service/StudioConnection";
@@ -86,7 +86,7 @@ const runBootstrapFn = (
 					pendingComponent: LoadingScreen,
 					rendererRuntime: RendererRuntime,
 					retainAppRoutes: true,
-					resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
+					resolveViewTransitionTypesFn: resolveRouteViewTransitionTypesFn,
 				}),
 			),
 			{

@@ -1,4 +1,3 @@
-import { Effect } from "effect";
 import { match } from "ts-pattern";
 
 type TransitionMatch = {
@@ -6,15 +5,15 @@ type TransitionMatch = {
 	readonly params: Record<string, unknown>;
 };
 
-type VisualRouteId = "about" | "projects" | "studio" | "main-menu" | "settings" | "startup";
+/** Only ids whose pairs the route stylesheets read stay distinct; other launcher surfaces share `launcher`. */
+type VisualRouteId = "launcher" | "main-menu" | "settings" | "startup" | "studio";
 
 const resolveVisualRouteIdFn = (routeId: TransitionMatch["routeId"]): VisualRouteId | undefined =>
 	match(routeId)
 		.with("/_app/", () => "startup" as const)
 		.with("/_app/_launcher/main-menu", () => "main-menu" as const)
 		.with("/_app/_launcher/settings", () => "settings" as const)
-		.with("/_app/_launcher/about", () => "about" as const)
-		.with("/_app/_launcher/projects", () => "projects" as const)
+		.with("/_app/_launcher/about", "/_app/_launcher/projects", () => "launcher" as const)
 		.with("/_app/studio/$projectId", () => "studio" as const)
 		.otherwise(() => undefined);
 
@@ -48,65 +47,34 @@ const isSameStudioArtworkDetailTransitionFn = (
 	);
 };
 
-const isLauncherRouteFn = (route: VisualRouteId) => route !== "studio";
+/** Studio projects share the Game stylesheet's board scene. */
+const readSceneFn = (route: VisualRouteId) => (route === "studio" ? "board" : "launcher");
 
 /** Selects one explicit pair plus one broad scene relationship for every visible route change. */
-export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTransitionTypesFx")(
-	({
-		fromMatches,
-		toMatches,
-		pathChanged,
-	}: {
-		readonly fromMatches?: ReadonlyArray<TransitionMatch>;
-		readonly toMatches: ReadonlyArray<TransitionMatch>;
-		readonly pathChanged: boolean;
-	}) =>
-		Effect.sync(() => {
-			if (fromMatches === undefined || !pathChanged) return false;
-			if (isSameStudioArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
-			const from = readVisualRouteIdFn(fromMatches);
-			const to = readVisualRouteIdFn(toMatches);
-			if (from === undefined || to === undefined) {
-				return false;
-			}
-			const sceneRelationship = match({
-				fromLauncher: isLauncherRouteFn(from),
-				toLauncher: isLauncherRouteFn(to),
-			})
-				.with(
-					{
-						fromLauncher: true,
-						toLauncher: true,
-					},
-					() => "launcher-to-launcher" as const,
-				)
-				.with(
-					{
-						fromLauncher: true,
-						toLauncher: false,
-					},
-					() => "launcher-to-board" as const,
-				)
-				.with(
-					{
-						fromLauncher: false,
-						toLauncher: true,
-					},
-					() => "board-to-launcher" as const,
-				)
-				.with(
-					{
-						fromLauncher: false,
-						toLauncher: false,
-					},
-					() => "board-to-board" as const,
-				)
-				.exhaustive();
-			const pair = `${from}-to-${to}`;
-			return [
+export const resolveRouteViewTransitionTypesFn = ({
+	fromMatches,
+	toMatches,
+	pathChanged,
+}: {
+	readonly fromMatches?: ReadonlyArray<TransitionMatch>;
+	readonly toMatches: ReadonlyArray<TransitionMatch>;
+	readonly pathChanged: boolean;
+}): Array<string> | false => {
+	if (fromMatches === undefined || !pathChanged) return false;
+	if (isSameStudioArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
+	const from = readVisualRouteIdFn(fromMatches);
+	const to = readVisualRouteIdFn(toMatches);
+	if (from === undefined || to === undefined) return false;
+	const pair = `${from}-to-${to}`;
+	const sceneRelationship = `${readSceneFn(from)}-to-${readSceneFn(to)}`;
+	return pair === sceneRelationship
+		? [
+				"serakki-route",
+				sceneRelationship,
+			]
+		: [
 				"serakki-route",
 				sceneRelationship,
 				pair,
 			];
-		}),
-);
+};

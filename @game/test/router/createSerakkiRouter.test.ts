@@ -5,7 +5,7 @@ import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/routing/fx/createSerakkiRouterFx";
-import { resolveRouteViewTransitionTypesFx } from "~/routing/fx/resolveRouteViewTransitionTypesFx";
+import { resolveRouteViewTransitionTypesFn } from "~/routing/fn/resolveRouteViewTransitionTypesFn";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 
 const originalUrl = window.location.href;
@@ -22,7 +22,7 @@ const createRouter = () => {
 			pendingComponent: LoadingScreen,
 			rendererRuntime,
 			retainAppRoutes: true,
-			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
+			resolveViewTransitionTypesFn: resolveRouteViewTransitionTypesFn,
 		}),
 	);
 };

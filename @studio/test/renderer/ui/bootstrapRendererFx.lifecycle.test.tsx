@@ -2,7 +2,7 @@ import { routeTree } from "~studio/routeTree.gen";
 // @vitest-environment jsdom
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
-import { resolveRouteViewTransitionTypesFx } from "~studio/routing/fx/resolveRouteViewTransitionTypesFx";
+import { resolveRouteViewTransitionTypesFn } from "~studio/routing/fn/resolveRouteViewTransitionTypesFn";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { StudioConnection } from "~studio/client/service/StudioConnection";
@@ -112,7 +112,7 @@ it("retires the replaced Studio document after terminal navigation commits", asy
 			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			retainAppRoutes: true,
-			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
+			resolveViewTransitionTypesFn: resolveRouteViewTransitionTypesFn,
 		}),
 	);
 	const navigateFn = vi.spyOn(router, "navigate").mockImplementation(() => {

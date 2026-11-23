@@ -21,7 +21,7 @@ export namespace createSerakkiRouterFx {
 		readonly retainAppRoutes: boolean;
 		readonly scrollToTopSelectors?: ReadonlyArray<string>;
 		/** Each application names its own visual routes; `false` skips the view transition. */
-		readonly resolveViewTransitionTypesFx: (props: {
+		readonly resolveViewTransitionTypesFn: (props: {
 			readonly fromMatches?: ReadonlyArray<{
 				readonly routeId: string;
 				readonly params: Record<string, unknown>;
@@ -31,7 +31,7 @@ export namespace createSerakkiRouterFx {
 				readonly params: Record<string, unknown>;
 			}>;
 			readonly pathChanged: boolean;
-		}) => Effect.Effect<Array<string> | false>;
+		}) => Array<string> | false;
 		/**
 		 * Runs after each router update handed to a native view transition, before the new state is captured.
 		 * Only documents that support typed view transitions run it.
@@ -107,22 +107,20 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 								toLocation,
 								pathChanged,
 							}): Array<string> | false =>
-								Effect.runSync(
-									props.resolveViewTransitionTypesFx({
-										fromMatches:
-											fromLocation === undefined
-												? undefined
-												: router.matchRoutes(
-														fromLocation.pathname,
-														fromLocation.search,
-													),
-										toMatches: router.matchRoutes(
-											toLocation.pathname,
-											toLocation.search,
-										),
-										pathChanged,
-									}),
-								),
+								props.resolveViewTransitionTypesFn({
+									fromMatches:
+										fromLocation === undefined
+											? undefined
+											: router.matchRoutes(
+													fromLocation.pathname,
+													fromLocation.search,
+												),
+									toMatches: router.matchRoutes(
+										toLocation.pathname,
+										toLocation.search,
+									),
+									pathChanged,
+								}),
 						}
 					: false,
 				scrollRestoration: true,
