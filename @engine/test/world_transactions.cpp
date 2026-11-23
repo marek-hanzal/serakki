@@ -1,4 +1,4 @@
-// long-file: 423 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 431 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -200,6 +200,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
     world.clear_dirty();
 
     const auto check_original_board = [&] {
+        NEON_CHECK(world.spaces().find(0, 11) == remote);
         const auto &board = world.spaces()[remote];
         NEON_CHECK(board.active_def == remote_def && board.width == 64 && board.height == 4);
         NEON_CHECK(board.item_count == 1 && board.empty_count == 254);
@@ -218,6 +219,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
         const Slot second = occupant(world.spaces()[remote], 1, 0);
         NEON_CHECK(first != kNoSlot && second != kNoSlot && first != second);
         const auto check_reset_board = [&] {
+            NEON_CHECK(world.spaces().find(0, 11) == remote && world.spaces().find(0, home_def.uid) == home);
             const auto &board = world.spaces()[remote];
             NEON_CHECK(board.active_def == home_def.idx && board.width == 4 && board.height == 4);
             NEON_CHECK(board.item_count == 2 && board.empty_count == 14);
@@ -388,6 +390,7 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
     inspect(world);
 
     const Identity root_id = world.items().id(root);
+    const Identity bystander_id = world.items().id(bystander);
     {
         Savepoint tx(world);
         const serakki::runtime::undo::Mark before = world.undo_mark();
@@ -396,16 +399,21 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
         NEON_CHECK(rep.items.size() == 5);
         NEON_CHECK(rep.items[0].id == root_id);
         NEON_CHECK(world.spaces().find(world.spaces()[bystander_inv].id) == bystander_inv);
+        NEON_CHECK(world.spaces().find(bystander_id, 11) == bystander_inv);
+        NEON_CHECK(world.spaces().find(root_id, 11) == kNoSlot);
         inspect(world);
         {
             RewindGuard g(world, before);
+            NEON_CHECK(world.spaces().find(root_id, 11) == root_inv_a);
             NEON_CHECK(world.spaces().first_owned(world.items().id(root)) == root_inv_a);
             NEON_CHECK(world.spaces().next_owned(root_inv_a) == root_inv_b);
             NEON_CHECK(world.spaces().next_owned(root_inv_b) == kNoSlot);
             inspect(world);
         }
+        NEON_CHECK(world.spaces().find(root_id, 11) == kNoSlot);
         inspect(world);
     }
+    NEON_CHECK(world.spaces().find(root_id, 11) == root_inv_a);
     NEON_CHECK(world.spaces().first_owned(world.items().id(root)) == root_inv_a);
     NEON_CHECK(world.spaces().next_owned(root_inv_a) == root_inv_b);
     inspect(world);

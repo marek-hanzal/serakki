@@ -7,6 +7,8 @@
 #include "runtime-space/schema/inventory_owner_count.hpp"
 #include "runtime/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
+#include "space-address/fn/find.hpp"
+#include "space-address/schema/key.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -40,8 +42,7 @@ serakki::slot::Slot Spaces::find(serakki::identity::Identity space_id) const noe
 serakki::slot::Slot Spaces::find(
     serakki::identity::Identity owner_id, serakki::uid::Uid creating_def
 ) const noexcept {
-    const auto *found_slot = by_address.find({owner_id, creating_def});
-    return found_slot ? *found_slot : kNoSlot;
+    return serakki::space::address::find(by_address, {owner_id, creating_def});
 }
 
 serakki::slot::Slot Spaces::first_owned(serakki::identity::Identity owner_id) const noexcept {

@@ -8,6 +8,7 @@
 #include "runtime/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
+#include "space-address/schema/index.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -30,6 +31,12 @@ struct Spaces {
     [[nodiscard]] serakki::slot::Slot next(serakki::slot::Slot space_slot) const noexcept;
     [[nodiscard]] const serakki::space::runtime::SpaceRuntime &operator[](serakki::slot::Slot space_slot) const noexcept;
     [[nodiscard]] serakki::slot::Slot find(serakki::identity::Identity space_id) const noexcept;
+
+    /*
+     * Finds the Space initialized for this owner and creating definition,
+     * including after a reset changes its active definition. Returns
+     * kNoSlot if the address is absent.
+     */
     [[nodiscard]] serakki::slot::Slot find(
         serakki::identity::Identity owner_id, serakki::uid::Uid creating_def
     ) const noexcept;
@@ -77,7 +84,7 @@ struct Spaces {
     serakki::slot::Slot transition_tail = neon::kNoSlot;
 
     neon::FlatMap<serakki::identity::Identity, serakki::slot::Slot> by_id;
-    neon::SpaceAddrMap by_address;
+    serakki::space::address::Index by_address;
     neon::FlatMap<serakki::identity::Identity, InventoryList> by_owner;
 };
 

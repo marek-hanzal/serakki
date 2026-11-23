@@ -13,6 +13,9 @@
 #include "runtime-undo/schema/snapshot_index.hpp"
 #include "runtime-undo/schema/space_snapshot.hpp"
 #include "slot/schema/slot.hpp"
+#include "space-address/fn/erase.hpp"
+#include "space-address/fn/insert_or_assign.hpp"
+#include "space-address/schema/key.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
@@ -79,7 +82,7 @@ Slot Runtime::import_space(Identity id, Identity owner_id, Uid creating_def, Def
         spaces_.link_owned(slot, list ? list->tail : kNoSlot, kNoSlot);
     }
     spaces_.by_id.insert_or_assign(id, slot);
-    spaces_.by_address.insert_or_assign({owner_id, creating_def}, slot);
+    serakki::space::address::insert_or_assign(spaces_.by_address, {owner_id, creating_def}, slot);
     ++spaces_.live_count;
     return slot;
 }
@@ -149,7 +152,7 @@ void Runtime::destroy_space_leaf(Slot space_slot, bool defer_free) {
     if (sp.atmosphere.from_uid != 0) unlink_transition_list(space_slot);
     if (sp.atmosphere.present) unlink_atmosphere_order(space_slot);
     spaces_.by_id.erase(sp.id);
-    spaces_.by_address.erase({sp.owner_id, sp.creating_def});
+    serakki::space::address::erase(spaces_.by_address, {sp.owner_id, sp.creating_def});
     spaces_.unlink_owned(space_slot);
     spaces_.unlink_order(space_slot);
     sp.alive = false;
@@ -178,7 +181,7 @@ void Runtime::restore_space_from_snap(const undo::SpaceSnapshot &snap) {
     spaces_.link_order(snap.slot, snap.prev_space, snap.next_space);
     spaces_.link_owned(snap.slot, snap.owner_prev, snap.owner_next);
     spaces_.by_id.insert_or_assign(sp.id, snap.slot);
-    spaces_.by_address.insert_or_assign({sp.owner_id, sp.creating_def}, snap.slot);
+    serakki::space::address::insert_or_assign(spaces_.by_address, {sp.owner_id, sp.creating_def}, snap.slot);
     sp.atmosphere = snap.atmosphere;
     if (sp.atmosphere.present) link_atmosphere_order(snap.slot);
     if (sp.atmosphere.from_uid != 0) link_transition_list(snap.slot);

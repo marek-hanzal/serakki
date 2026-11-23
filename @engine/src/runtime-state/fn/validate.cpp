@@ -1,4 +1,4 @@
-/* long-file: 264 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+/* long-file: 270 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
 #include "runtime-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -20,6 +20,11 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "runtime-state/schema/state.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-address/fn/insert_or_assign.hpp"
+#include "space-address/fn/reserve.hpp"
+#include "space-address/schema/index.hpp"
+#include "space-address/schema/key.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -54,7 +59,6 @@ using neon::OccupiedLocationIssue;
 using neon::PlaylistIssue;
 using neon::ScheduleIssue;
 using neon::ScheduleIssueReason;
-using neon::SpaceAddrMap;
 using neon::WireErrorCode;
 using neon::WorldIssue;
 using neon::kMaxSafeInt;
@@ -113,16 +117,18 @@ void validate(const State &state, const Config &config) {
     }
 
     bool has_home = false;
-    SpaceAddrMap addrs;
-    addrs.reserve(state.spaces.size());
+    serakki::space::address::Index space_addresses;
+    serakki::space::address::reserve(space_addresses, state.spaces.size());
     for (std::size_t i = 0; i < state.spaces.size(); ++i) {
         const auto &sp = state.spaces[i];
         if (sp.owner == 0 && sp.creating_def == config.start().current_space.uid) has_home = true;
         own(sp.id, Role::space, i);
         if (config.find_space(sp.creating_def) == kNoDef || config.find_space(sp.active_def) == kNoDef)
             malformed("Runtime Space definition is missing.");
-        if (!addrs.insert_or_assign({sp.owner, sp.creating_def}, static_cast<std::uint32_t>(i)))
-            malformed("Runtime Space addresses must be unique.");
+        const bool unique_address = serakki::space::address::insert_or_assign(
+            space_addresses, {sp.owner, sp.creating_def}, static_cast<serakki::slot::Slot>(i)
+        );
+        if (!unique_address) malformed("Runtime Space addresses must be unique.");
     }
 
     for (std::size_t i = 0; i < state.jobs.size(); ++i) own(state.jobs[i].id, Role::job, i);
