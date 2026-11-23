@@ -3,7 +3,7 @@ import { Shuffle, Target } from "lucide-react";
 import { match } from "ts-pattern";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
-import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";
+import { SelectorControl } from "~studio/item-definition/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 

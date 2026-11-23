@@ -1,7 +1,7 @@
 import { Markdown } from "~/primitive/ui/Markdown";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
-import { QueryDistanceControl } from "~studio/production-authoring/ui/QueryDistanceControl";
-import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";
+import { QueryDistanceControl } from "~studio/item-query/ui/QueryDistanceControl";
+import { SelectorControl } from "~studio/item-definition/ui/SelectorControl";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";

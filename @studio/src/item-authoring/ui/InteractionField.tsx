@@ -3,7 +3,7 @@ import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
-import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";
+import { SelectorControl } from "~studio/item-definition/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";

@@ -65,10 +65,10 @@ vi.mock("~studio/authoring-session/ui/useStudioUidCreation", () => {
 		}),
 	};
 });
-vi.mock("~studio/production-authoring/ui/QueryDistanceControl", () => ({
+vi.mock("~studio/item-query/ui/QueryDistanceControl", () => ({
 	QueryDistanceControl: () => null,
 }));
-vi.mock("~studio/production-authoring/ui/SelectorControl", () => ({
+vi.mock("~studio/item-definition/ui/SelectorControl", () => ({
 	SelectorControl: ({
 		onChangeFn,
 	}: {

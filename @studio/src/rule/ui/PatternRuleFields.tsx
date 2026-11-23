@@ -10,7 +10,7 @@ import { BoardGridSlotClassName } from "~studio/board-authoring/constant/BoardGr
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";
+import { SelectorControl } from "~studio/item-definition/ui/SelectorControl";
 import { PatternCellPositions } from "~studio/rule/constant/PatternCellPositions";
 import type { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
 import { PatternRuleHelp } from "~studio/rule/ui/PatternRuleHelp";

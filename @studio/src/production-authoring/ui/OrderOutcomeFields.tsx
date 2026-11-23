@@ -4,7 +4,7 @@ import { match } from "ts-pattern";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import { StudioItemReferenceControl } from "~studio/authoring-form/ui/StudioItemReferenceControl";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
-import { QueryDistanceControl } from "~studio/production-authoring/ui/QueryDistanceControl";
+import { QueryDistanceControl } from "~studio/item-query/ui/QueryDistanceControl";
 import { useLineAuthoringItems } from "~studio/production-authoring/ui/useLineAuthoringItems";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
