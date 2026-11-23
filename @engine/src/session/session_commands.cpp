@@ -1,11 +1,10 @@
-// long-file: 372 lines; routes commands and admits their operation-specific references in transaction order.
+// long-file: 355 lines; routes commands and admits their operation-specific references in transaction order.
 #include "interaction/fn/cancel.hpp"
 #include "interaction/fn/drop.hpp"
 #include "interaction/fn/start.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "session/session.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "drop/fn/execute.hpp"
 #include "drop/schema/command.hpp"
 #include "drop/schema/exact_command.hpp"
@@ -28,11 +27,11 @@
 #include "job/fn/start.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
-#include "production-control/fn/enabled.hpp"
+#include "production-control/fn/cancel.hpp"
+#include "production-control/fn/start.hpp"
 #include "receive/fn/execute.hpp"
 #include "receive/schema/command.hpp"
 #include "receive/schema/result.hpp"
-#include "item-reference/fn/resolve.hpp"
 #include "item-reference/schema/reference.hpp"
 #include "item-reference/schema/board.hpp"
 #include "skb3-drop/fn/read.hpp"
@@ -102,6 +101,19 @@ void check_non_ui_origin(OriginKind k) {
 
 void check_ui_origin(OriginKind k) {
     if (k == OriginKind::board_bare) bad_msg("Invalid UI origin kind.");
+}
+
+void check_production_control_origin(OriginKind origin) {
+    check_ui_origin(origin);
+    if (origin == OriginKind::tool) bad_msg("UI production command requires UI origin.");
+}
+
+serakki::item::reference::Board read_production_owner(Reader &reader) noexcept {
+    return {
+        .id = wire::reader::safe_int(reader, true),
+        .def_uid = wire::reader::uid(reader),
+        .location = wire::location::read(reader),
+    };
 }
 
 } // namespace
@@ -267,7 +279,6 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
 }
 
 CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomService &candidate_rng) {
-    const auto &items = runtime_.items();
     switch (op) {
     case Operation::ui_item_activate: {
         const OriginKind origin = serakki::skb3::origin::read(r);
@@ -277,51 +288,23 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
         if (item_reference.exact) bad_msg("UI activation requires semantic identity.");
         return serakki::item::activate::ui(runtime_, records_, item_reference, condition_scratch_, input_scratch_);
     }
-    case Operation::ui_production_start:
-    case Operation::ui_production_cancel_job: {
-        const bool is_cancel = (op == Operation::ui_production_cancel_job);
+    case Operation::ui_production_start: {
         const OriginKind origin = serakki::skb3::origin::read(r);
-        const Identity owner_id = wire::reader::safe_int(r, true);
-        const Uid owner_uid = wire::reader::uid(r);
-        const BoardLocation owner_loc = wire::location::read(r);
-        Uid recipe_uid = 0;
-        Identity job_id = 0;
-        if (is_cancel)
-            job_id = wire::reader::safe_int(r, true);
-        else
-            recipe_uid = wire::reader::uid(r);
+        const auto owner = read_production_owner(r);
+        const Uid recipe_uid = wire::reader::uid(r);
         require_wire_complete(r);
-        check_ui_origin(origin);
-        if (origin == OriginKind::tool) bad_msg("UI production command requires UI origin.");
-        Slot job_slot = kNoSlot;
-        if (is_cancel) {
-            job_slot = runtime_.jobs().find(job_id);
-            if (job_slot == kNoSlot || items.id(runtime_.jobs()[job_slot].owner_slot) != owner_id) return false;
-        }
-        const Reference ref{owner_id, 0, owner_uid, owner_loc, false};
-        const Slot owner = serakki::item::reference::resolve(runtime_, ref);
-        const DefIdx ridx = is_cancel ? runtime_.jobs()[job_slot].recipe_idx
-                                      : cfg_->find_recipe(items.definition_index(owner), recipe_uid);
-        if (ridx == kNoDef ||
-            !serakki::production::control::enabled(
-                runtime_,
-                owner,
-                ridx,
-                job_slot != kNoSlot ? std::optional{runtime_.jobs()[job_slot].id} : std::nullopt,
-                condition_scratch_
-            )) {
-            const Uid unavailable_uid = is_cancel ? cfg_->recipe(ridx).uid : recipe_uid;
-            throw Failure(
-                WireErrorCode::control_unavailable,
-                {{FailureField::item_id, owner_id}, {FailureField::production_uid, unavailable_uid}},
-                "Line control is unavailable."
-            );
-        }
-        if (is_cancel) {
-            serakki::job::cancel(runtime_, records_, job_slot);
-            return true;
-        }
-        return serakki::job::start(runtime_, records_, owner, ridx, false, condition_scratch_, input_scratch_);
+        check_production_control_origin(origin);
+        return serakki::production::control::start(
+            runtime_, records_, owner, recipe_uid, condition_scratch_, input_scratch_
+        );
+    }
+    case Operation::ui_production_cancel_job: {
+        const OriginKind origin = serakki::skb3::origin::read(r);
+        const auto owner = read_production_owner(r);
+        const Identity job_id = wire::reader::safe_int(r, true);
+        require_wire_complete(r);
+        check_production_control_origin(origin);
+        return serakki::production::control::cancel(runtime_, records_, owner, job_id, condition_scratch_);
     }
     case Operation::ui_interaction_start: {
         const std::uint64_t interaction_id = wire::reader::safe_int(r, false);
