@@ -1,9 +1,9 @@
-// long-file: 456 lines; one collection panel: the open button, the list pane and the Create/Edit entry pane are portalled views of one controller visit and its row commands.
+// long-file: 469 lines; one collection panel: the open button, the list pane and the Create/Edit entry pane are portalled views of one controller visit and its row commands.
 import { Button } from "~/primitive/ui/Button";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
 import { List, Plus, type LucideIcon } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import "./studio-form-panels.css";
 import { createPortal } from "react-dom";
 import { isMatching, P } from "ts-pattern";
@@ -203,70 +203,83 @@ const CollectionList = ({
 						renderRowsFn(controller.editFn, controller.canNavigateFn)
 					) : (
 						<div className="relative grid min-w-0 auto-rows-fr gap-2">
-							{controller.matchingOptions.map((option) => {
-								const index = Number(option.id);
-								return (
-									<motion.div
-										key={rowKeys[index]}
-										layout="position"
-										transition={{
-											duration: 0.25,
-										}}
-										className="min-w-0"
-									>
-										<StudioPanelControls
-											scope={controller.listScope}
-											className="relative grid h-full min-w-0 grid-rows-[minmax(0,1fr)_auto] rounded-lg border border-line p-0 transition-colors hover:border-line-strong hover:bg-surface-raised active:bg-surface-raised data-[ui-selected=true]:border-accent data-[ui-selected=true]:bg-selection"
-											{...readDataUiFn({
-												dataUi: "StudioCollectionPanelOption",
-												state: {
-													index,
-													selected: index === activeIndex,
-												},
-											})}
+							{/* Rows that join the list fade in; removed rows leave at once. */}
+							<AnimatePresence initial={false}>
+								{controller.matchingOptions.map((option) => {
+									const index = Number(option.id);
+									return (
+										<motion.div
+											key={rowKeys[index]}
+											layout="position"
+											initial={{
+												opacity: 0,
+												y: 8,
+											}}
+											animate={{
+												opacity: 1,
+												y: 0,
+											}}
+											transition={{
+												duration: 0.25,
+											}}
+											className="min-w-0"
 										>
-											{/* The edit hit area spans the card; row actions stay above it. */}
-											<Button
-												data-action={`edit ${option.label.toLowerCase()}`}
-												className="static w-full min-w-0 items-start justify-start gap-3 rounded-none border-0 bg-transparent p-3 text-left shadow-none hover:bg-transparent active:bg-transparent after:absolute after:inset-0 after:content-['']"
-												onClick={() => controller.editFn(index)}
+											<StudioPanelControls
+												scope={controller.listScope}
+												className="relative grid h-full min-w-0 grid-rows-[minmax(0,1fr)_auto] rounded-lg border border-line p-0 transition-colors hover:border-line-strong hover:bg-surface-raised active:bg-surface-raised data-[ui-selected=true]:border-accent data-[ui-selected=true]:bg-selection"
+												{...readDataUiFn({
+													dataUi: "StudioCollectionPanelOption",
+													state: {
+														index,
+														selected: index === activeIndex,
+													},
+												})}
 											>
-												{renderItemContentFn(index, option.label)}
-											</Button>
-											<div className="relative z-10 justify-self-end">
-												<StudioCollectionActions
-													index={index}
-													count={options.length}
-													onDuplicateFn={
-														onDuplicateFn === undefined
-															? undefined
-															: () => {
-																	controller.duplicateFn(index);
-																}
-													}
-													onRemoveFn={
-														onRemoveFn === undefined
-															? undefined
-															: () => controller.removeFn(index)
-													}
-													onMoveFn={
-														onMoveFn === undefined
-															? undefined
-															: (direction) =>
-																	controller.moveFn(
-																		index,
-																		direction,
-																	)
-													}
-													removeAvailable={
-														removeDisabledFn?.(index) !== true
-													}
-												/>
-											</div>
-										</StudioPanelControls>
-									</motion.div>
-								);
-							})}
+												{/* The edit hit area spans the card; row actions stay above it. */}
+												<Button
+													data-action={`edit ${option.label.toLowerCase()}`}
+													className="static w-full min-w-0 items-start justify-start gap-3 rounded-none border-0 bg-transparent p-3 text-left shadow-none hover:bg-transparent active:bg-transparent after:absolute after:inset-0 after:content-['']"
+													onClick={() => controller.editFn(index)}
+												>
+													{renderItemContentFn(index, option.label)}
+												</Button>
+												<div className="relative z-10 justify-self-end">
+													<StudioCollectionActions
+														index={index}
+														count={options.length}
+														onDuplicateFn={
+															onDuplicateFn === undefined
+																? undefined
+																: () => {
+																		controller.duplicateFn(
+																			index,
+																		);
+																	}
+														}
+														onRemoveFn={
+															onRemoveFn === undefined
+																? undefined
+																: () => controller.removeFn(index)
+														}
+														onMoveFn={
+															onMoveFn === undefined
+																? undefined
+																: (direction) =>
+																		controller.moveFn(
+																			index,
+																			direction,
+																		)
+														}
+														removeAvailable={
+															removeDisabledFn?.(index) !== true
+														}
+													/>
+												</div>
+											</StudioPanelControls>
+										</motion.div>
+									);
+								})}
+							</AnimatePresence>
 						</div>
 					)}
 					{renderRowsFn !== undefined ||

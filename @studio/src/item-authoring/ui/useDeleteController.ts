@@ -88,7 +88,7 @@ export const useDeleteController = ({
 			item,
 		],
 	);
-	const { isCurrentFn, returnFn } = useStudioReturnNavigation({
+	const { returnFn } = useStudioReturnNavigation({
 		owner,
 		ownsSourceFn,
 	});
@@ -126,7 +126,7 @@ export const useDeleteController = ({
 	const openFn = useCallback(
 		(force: boolean) => {
 			if (
-				!isCurrentFn() ||
+				!ownsSourceFn() ||
 				owner.state.value !== state ||
 				state.confirming !== null ||
 				state.result.waiting
@@ -139,7 +139,7 @@ export const useDeleteController = ({
 			});
 		},
 		[
-			isCurrentFn,
+			ownsSourceFn,
 			owner,
 			state,
 			blockers.length,
@@ -147,19 +147,19 @@ export const useDeleteController = ({
 		],
 	);
 	const cancelFn = useCallback(() => {
-		if (!isCurrentFn() || owner.state.value !== state || state.result.waiting) return;
+		if (!ownsSourceFn() || owner.state.value !== state || state.result.waiting) return;
 		owner.state.set({
 			confirming: null,
 			result: AsyncResult.initial(),
 		});
 	}, [
-		isCurrentFn,
+		ownsSourceFn,
 		owner,
 		state,
 	]);
 	const confirmFn = useCallback(async () => {
 		if (
-			!isCurrentFn() ||
+			!ownsSourceFn() ||
 			owner.state.value !== state ||
 			state.confirming === null ||
 			state.result.waiting
@@ -180,7 +180,7 @@ export const useDeleteController = ({
 					itemUid: item.uid,
 					force: state.confirming === "force",
 					onDeletedFn: async () => {
-						if (!isCurrentFn()) return;
+						if (!ownsSourceFn()) return;
 						const target = router.buildLocation({
 							to: "/studio/$projectId/items/list",
 							params: {
@@ -191,7 +191,7 @@ export const useDeleteController = ({
 					},
 				}).pipe(Effect.asVoid),
 			);
-			if (isCurrentFn())
+			if (ownsSourceFn())
 				owner.state.set({
 					confirming: state.confirming,
 					result: AsyncResult.fromExit(exit),
@@ -217,7 +217,7 @@ export const useDeleteController = ({
 		project,
 		item,
 		owner,
-		isCurrentFn,
+		ownsSourceFn,
 		returnFn,
 		router,
 	]);

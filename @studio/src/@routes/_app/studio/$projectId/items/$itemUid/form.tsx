@@ -9,6 +9,9 @@ import type { ItemFormSeed } from "~studio/item-authoring/type/ItemFormSeed";
 import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 
 interface StudioItemFormSearch extends ItemDetailSearch, ItemFormSeed {
+	readonly intervalUid?: number;
+	readonly productionUid?: number;
+	readonly interaction?: number;
 	readonly enable?: OptionalCapability;
 	readonly interactionBranch?: InteractionParticipant;
 	readonly outcomeSet?: number;
@@ -22,6 +25,9 @@ const readIndexFn = (value: unknown): number | undefined =>
 export const Route = createFileRoute("/_app/studio/$projectId/items/$itemUid/form")({
 	validateSearch: (search): StudioItemFormSearch => ({
 		...readItemDetailSearchFn(search),
+		intervalUid: IdSchema.safeParse(search.intervalUid).data,
+		productionUid: IdSchema.safeParse(search.productionUid).data,
+		interaction: readIndexFn(search.interaction),
 		defaultTitle:
 			typeof search.defaultTitle === "string" && search.defaultTitle.length > 0
 				? search.defaultTitle

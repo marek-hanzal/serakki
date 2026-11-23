@@ -1,3 +1,4 @@
+// long-file: 259 lines; one catalogue shortcut suite: filter retirement and per-catalogue route identity drive the same captured hotkeys over one shared router fixture.
 // @vitest-environment jsdom
 
 import { act } from "react";
@@ -66,6 +67,35 @@ describe("catalog filter retirement", () => {
 		}
 		await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
 		expect(f.router.state.location.search).toEqual(artworkSearch);
+	});
+
+	it("returns to U after Albedo superseded it while both loads wait", async () => {
+		const gate = Promise.withResolvers<void>();
+		let holding = false;
+		const loaderFn = vi.fn(() => (holding ? gate.promise : undefined));
+		fixture = await createFixtureFn({
+			family: "artwork",
+			filterLoaderFn: loaderFn,
+		});
+		const f = fixture;
+		holding = true;
+		try {
+			await act(async () => shortcutFn("u")());
+			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledWith("unused"));
+			await act(async () => shortcutFn("b")());
+			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledWith("albedo"));
+			// U's commit still waits on the chained uncached loads; its native blocker must not veto this return.
+			await act(async () => shortcutFn("u")());
+			expect(f.router.state.location.search).toEqual({
+				filter: "unused",
+			});
+		} finally {
+			await act(async () => gate.resolve());
+		}
+		await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
+		expect(f.router.state.location.search).toEqual({
+			filter: "unused",
+		});
 	});
 
 	it("does not replay an accepted filter after a newer project navigation releases its async blocker", async () => {

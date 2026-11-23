@@ -136,37 +136,38 @@ export const useStudioResourceDeleteController = ({
 			type,
 		],
 	);
-	const { isCurrentFn, returnFn } = useStudioReturnNavigation({
+	const { returnFn } = useStudioReturnNavigation({
 		owner,
 		ownsSourceFn,
 	});
 	const openFn = useCallback(() => {
-		if (!isCurrentFn() || !canDelete || owner.state.value !== state || state.confirming) return;
+		if (!ownsSourceFn() || !canDelete || owner.state.value !== state || state.confirming)
+			return;
 		owner.state.set({
 			confirming: true,
 			result: AsyncResult.initial(),
 		});
 	}, [
-		isCurrentFn,
+		ownsSourceFn,
 		canDelete,
 		owner,
 		state,
 	]);
 	const cancelFn = useCallback(() => {
-		if (!isCurrentFn() || owner.state.value !== state || state.result.waiting) return;
+		if (!ownsSourceFn() || owner.state.value !== state || state.result.waiting) return;
 		owner.state.set({
 			confirming: false,
 			result: AsyncResult.initial(),
 		});
 	}, [
-		isCurrentFn,
+		ownsSourceFn,
 		owner,
 		state,
 	]);
 	const confirmFn = useCallback(async () => {
 		if (
 			// biome-ignore lint/plugin/review-long-condition: Confirmation requires the same live owner and confirmation state, delete authority and an idle request before consuming the action.
-			!isCurrentFn() ||
+			!ownsSourceFn() ||
 			!canDelete ||
 			owner.state.value !== state ||
 			!state.confirming ||
@@ -186,7 +187,7 @@ export const useStudioResourceDeleteController = ({
 					expectedRevision: project.revision,
 					resourceUid,
 					onDeletedFn: async () => {
-						if (!isCurrentFn()) return;
+						if (!ownsSourceFn()) return;
 						await returnFn(
 							router.buildLocation(
 								readStudioResourceListTargetFn(type, project.projectId),
@@ -196,7 +197,7 @@ export const useStudioResourceDeleteController = ({
 					},
 				}).pipe(Effect.asVoid),
 			);
-			if (isCurrentFn())
+			if (ownsSourceFn())
 				owner.state.set({
 					confirming: true,
 					result: AsyncResult.fromExit(exit),
@@ -223,7 +224,7 @@ export const useStudioResourceDeleteController = ({
 		project,
 		resourceUid,
 		owner,
-		isCurrentFn,
+		ownsSourceFn,
 		returnFn,
 	]);
 	return {

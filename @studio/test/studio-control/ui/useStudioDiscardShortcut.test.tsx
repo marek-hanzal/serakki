@@ -71,6 +71,13 @@ describe("Studio Discard shortcut", () => {
 			pressKey(button, "d");
 		});
 		dialog.remove();
+		const overlay = document.createElement("div");
+		overlay.dataset.ui = "Overlay";
+		document.body.append(overlay);
+		await act(async () => {
+			pressKey(button, "d");
+		});
+		overlay.remove();
 		expect(discardFn).not.toHaveBeenCalled();
 		const conflictingFn = vi.fn();
 		button.addEventListener("keydown", conflictingFn);

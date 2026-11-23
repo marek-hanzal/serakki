@@ -119,27 +119,21 @@ describe("item section form session", () => {
 		await renderSection(apply, "apply", 2);
 		expect(session?.value.interactions?.[2].uid).toBe(U.applySelected);
 		await clickFn('[data-action="discard changes"]');
+		// The read-only View lists every entry, so Discard carries no Interaction selection to it.
 		expect(state.navigate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
+				to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 				params: expect.objectContaining({
 					sectionId: "apply",
 				}),
-				search: expect.objectContaining({
-					interaction: 3,
-				}),
 			}),
 		);
+		expect(state.navigate.mock.lastCall?.[0].search).not.toHaveProperty("interaction");
 		expect(session?.value.interactions).toEqual(configured.interactions);
 		await clickFn(`${outer} [data-ui="StudioCollectionAdd"]`);
 		await renderSection(apply, "apply", 4);
 		await clickFn('[data-action="discard changes"]');
-		expect(state.navigate).toHaveBeenLastCalledWith(
-			expect.objectContaining({
-				search: expect.objectContaining({
-					interaction: undefined,
-				}),
-			}),
-		);
+		expect(state.navigate.mock.lastCall?.[0].search).not.toHaveProperty("interaction");
 		await renderSection(apply, "apply", 0);
 		await clickFn(`${rowFn(0)} [data-action^="edit "]`);
 		const draggedBranch = '[data-ui="StudioInteractionBranch"][data-branch="dragged"]';

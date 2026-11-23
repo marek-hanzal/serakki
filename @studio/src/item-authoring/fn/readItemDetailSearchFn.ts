@@ -5,12 +5,4 @@ export const readItemDetailSearchFn = (search: Record<string, unknown>): ItemDet
 	ruleSetUid: IdSchema.safeParse(search.ruleSetUid).data,
 	conditionUid: IdSchema.safeParse(search.conditionUid).data,
 	counterUid: IdSchema.safeParse(search.counterUid).data,
-	intervalUid: IdSchema.safeParse(search.intervalUid).data,
-	productionUid: IdSchema.safeParse(search.productionUid).data,
-	interaction:
-		typeof search.interaction === "number" &&
-		Number.isInteger(search.interaction) &&
-		search.interaction >= 0
-			? search.interaction
-			: undefined,
 });

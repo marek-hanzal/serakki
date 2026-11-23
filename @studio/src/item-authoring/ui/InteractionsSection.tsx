@@ -5,9 +5,39 @@ import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPan
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { InteractionDraftDefault } from "~studio/item-authoring/ui/InteractionDraftDefault";
 import { InteractionField } from "~studio/item-authoring/ui/InteractionField";
-import { InteractionCollectionSelector } from "~studio/item-authoring/ui/InteractionCollectionSelector";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
+import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
+import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
+import { StudioSelectorThumbnail } from "~studio/authoring-form/ui/StudioSelectorThumbnail";
+import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollectionOption";
+import { match } from "ts-pattern";
+
+/** Summarizes the participant's actual Outcome plan. */
+const readActionSummaryFn = (action: ProductionDraft.InteractionBranch | undefined): string =>
+	match(action)
+		.with(undefined, () => "Not configured")
+		.with(
+			{
+				type: "sequence",
+			},
+			({ outcome }) => (outcome.length === 1 ? "1 Outcome" : `${outcome.length} Outcomes`),
+		)
+		.with(
+			{
+				type: "roll",
+			},
+			({ roll }) => (roll.length === 1 ? "1 Roll" : `${roll.length} Rolls`),
+		)
+		.with(
+			{
+				type: "roll-set",
+			},
+			({ sets }) => (sets.length === 1 ? "1 Weighted set" : `${sets.length} Weighted sets`),
+		)
+		.exhaustive();
 
 /** Direction filters presentation; every edit still addresses the complete canonical collection. */
 export const InteractionsSection = ({
@@ -18,6 +48,7 @@ export const InteractionsSection = ({
 	readonly onSelectedIndexChangeFn: (index: number | undefined) => void;
 }) => {
 	const { value: ownerItem, editFn, selection } = useFormSession();
+	const project = useStudioProject();
 	const creation = useStudioUidCreation();
 	const panels = useContext(StudioFormPanelsContext);
 	const label = direction === "apply" ? "Apply" : "Receive";
@@ -54,10 +85,38 @@ export const InteractionsSection = ({
 			data-ui="StudioItemInteractionsForm"
 		>
 			{creation.error === undefined ? null : <p>{creation.error}</p>}
-			<InteractionCollectionSelector
+			<StudioCollectionSelector
 				key={direction}
-				direction={direction}
-				entries={entries}
+				dataUi="StudioInteractionsCollection"
+				count={entries.length}
+				itemLabelFn={(index) =>
+					`${label} ${index + 1} — ${readSelectorLabelFn({
+						groups: project.config.groups,
+						selector: entries[index].interaction.selector,
+						items: project.config.itemById,
+					})}`
+				}
+				renderItemContentFn={(index, entryLabel) => (
+					<StudioCollectionOption
+						label={entryLabel}
+						details={
+							<span className="text-xs text-subtle">
+								Dragged: {readActionSummaryFn(entries[index].interaction.dragged)} ·
+								Target: {readActionSummaryFn(entries[index].interaction.receiver)}
+							</span>
+						}
+					>
+						<StudioSelectorThumbnail
+							selector={entries[index].interaction.selector}
+							items={project.config.itemById}
+						/>
+					</StudioCollectionOption>
+				)}
+				itemSearchTermsFn={(index) => [
+					entries[index].interaction.uid,
+				]}
+				label={label}
+				navigationCard
 				panel={
 					panels === undefined
 						? undefined
@@ -141,7 +200,7 @@ export const InteractionsSection = ({
 						}}
 					/>
 				)}
-			</InteractionCollectionSelector>
+			</StudioCollectionSelector>
 		</div>
 	);
 };

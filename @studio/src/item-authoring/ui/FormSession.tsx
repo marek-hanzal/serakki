@@ -102,9 +102,6 @@ export const FormSession = ({
 									...params,
 									sectionId,
 								}}
-								search={{
-									interaction: selection.interactionIndex,
-								}}
 							/>
 						)
 					}

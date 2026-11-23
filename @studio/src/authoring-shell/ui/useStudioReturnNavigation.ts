@@ -9,8 +9,6 @@ export namespace useStudioReturnNavigation {
 		readonly ownsSourceFn: () => boolean;
 	}
 	export interface Output {
-		/** The caller's `ownsSourceFn`. */
-		readonly isCurrentFn: () => boolean;
 		readonly returnFn: (target: ParsedLocation, replace?: boolean) => Promise<void>;
 	}
 }
@@ -40,6 +38,8 @@ export const useStudioReturnNavigation = ({
 	const returnFn = useCallback(
 		async (target: ParsedLocation, replace = false) => {
 			if (!ownsSourceFn()) return;
+			// Router commits chain, so a waiting predecessor blocker would otherwise veto a later return to its target.
+			lease.releaseFn();
 			const origin = router.history.location;
 			let active = true;
 			const stopFn = router.history.block({
@@ -70,7 +70,6 @@ export const useStudioReturnNavigation = ({
 		],
 	);
 	return {
-		isCurrentFn: ownsSourceFn,
 		returnFn,
 	};
 };

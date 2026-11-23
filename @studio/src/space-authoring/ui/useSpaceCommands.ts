@@ -71,14 +71,14 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 			source,
 		],
 	);
-	const { isCurrentFn, returnFn } = useStudioReturnNavigation({
+	const { returnFn } = useStudioReturnNavigation({
 		owner,
 		ownsSourceFn,
 	});
 	const runFn = useCallback(
 		async (command: "copy" | "delete", spaceUid: number) => {
 			if (
-				!isCurrentFn() ||
+				!ownsSourceFn() ||
 				owner.controller !== undefined ||
 				registry.get(StudioProjectAtom(project.projectId)) !== project
 			)
@@ -115,7 +115,7 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 			});
 			const failFn = (cause: Cause.Cause<unknown>) => {
 				if (controller.signal.aborted && Cause.hasInterruptsOnly(cause)) return;
-				if (!isCurrentFn()) {
+				if (!ownsSourceFn()) {
 					if (Option.isNone(readProjectCommandFailureFn(cause)))
 						console.error("Retired space command failed.", cause);
 					return;
@@ -137,7 +137,7 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 					failFn(exit.cause);
 					return;
 				}
-				if (!isCurrentFn()) return;
+				if (!ownsSourceFn()) return;
 				// Own publication replaces the project snapshot; the still-routed command retains only its return lease.
 				const target =
 					command === "copy" && exit.value !== undefined
@@ -169,7 +169,7 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 			}
 		},
 		[
-			isCurrentFn,
+			ownsSourceFn,
 			owner,
 			registry,
 			project,

@@ -59,15 +59,15 @@ export const useStudioFormNavigation = ({
 			navigation,
 		],
 	);
-	const { isCurrentFn, returnFn } = useStudioReturnNavigation({
+	const { returnFn } = useStudioReturnNavigation({
 		owner,
 		ownsSourceFn,
 	});
 	const canActFn = useCallback(
-		() => navigation.enabled && isCurrentFn() && !owner.pending,
+		() => navigation.enabled && ownsSourceFn() && !owner.pending,
 		[
 			navigation.enabled,
-			isCurrentFn,
+			ownsSourceFn,
 			owner,
 		],
 	);
@@ -78,7 +78,7 @@ export const useStudioFormNavigation = ({
 			try {
 				if (discard && !(await unsaved.requestLeaveFn())) return;
 				// A discard opens its own Shell prompt; the form must still own its source after the decision.
-				if (!isCurrentFn()) return;
+				if (!ownsSourceFn()) return;
 				await returnFn(target, replace);
 			} finally {
 				owner.pending = false;
@@ -86,7 +86,7 @@ export const useStudioFormNavigation = ({
 		},
 		[
 			canActFn,
-			isCurrentFn,
+			ownsSourceFn,
 			owner,
 			unsaved,
 			returnFn,

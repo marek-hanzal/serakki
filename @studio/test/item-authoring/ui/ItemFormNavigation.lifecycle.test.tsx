@@ -29,6 +29,7 @@ const Probe = () => {
 		seed: {},
 		selection: {
 			productionUid: search.productionUid,
+			counterUid: search.counterUid,
 		},
 	});
 	return null;
@@ -42,9 +43,10 @@ afterEach(async () => {
 });
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-it("returns Save and Discard to the View of the same section and search", async () => {
+it("returns Save and Discard to the View of the same section with only the selection it reads", async () => {
 	fixture = await createFixtureFn({
-		initialPath: pathFn().replace("/identity", "/production") + "?productionUid=6001",
+		initialPath:
+			pathFn().replace("/identity", "/production") + "?productionUid=6001&counterUid=7001",
 		formViewFn: () => <Probe />,
 	});
 	const f = fixture;
@@ -62,14 +64,14 @@ it("returns Save and Discard to the View of the same section and search", async 
 	expect(current.detailLocation.pathname).toBe(
 		`/studio/view-a/items/${U.water}/detail/production`,
 	);
-	expect(current.detailLocation.search).toMatchObject({
-		productionUid: 6001,
+	expect(current.detailLocation.search).toEqual({
+		counterUid: 7001,
 	});
 	await act(async () => current.discardFn());
 	expect(f.router.state.location.pathname).toBe(
 		`/studio/view-a/items/${U.water}/detail/production`,
 	);
-	expect(f.router.state.location.search).toMatchObject({
-		productionUid: 6001,
+	expect(f.router.state.location.search).toEqual({
+		counterUid: 7001,
 	});
 });

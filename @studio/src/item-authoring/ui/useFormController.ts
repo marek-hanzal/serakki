@@ -198,14 +198,13 @@ export const useFormController = ({
 		returnToDetail: true,
 		onInvalidSaveFn,
 	});
-	const { value, updateFn } = draft;
+	const { updateFn } = draft;
 	submissionRef.current = draft.submission;
 	const { enableIntervalFn, enableProductionFn } = useCapabilitySeeding({
 		enableCapability,
 		createFn: creation.createFn,
 		updateFn,
 	});
-	const interactions = value.interactions;
 	return {
 		...draft,
 		rootRef,
@@ -215,12 +214,7 @@ export const useFormController = ({
 		enableProductionFn,
 		error: creation.error ?? draft.error,
 		discardFn: () => {
-			const selected =
-				interactions?.find(
-					(interaction, index) =>
-						index === selection.interactionIndex && interaction.on === sectionId,
-				) ?? interactions?.find(({ on }) => on === sectionId);
-			void navigation.discardFn(selected?.uid);
+			void navigation.discardFn();
 		},
 	};
 };

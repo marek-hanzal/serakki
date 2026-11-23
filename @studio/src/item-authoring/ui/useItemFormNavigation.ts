@@ -19,28 +19,26 @@ export namespace useItemFormNavigation {
 
 	export interface Output {
 		readonly listLocation: ParsedLocation;
-		/** Where an accepted Save returns: the View of the same section and nested selection. */
+		/** Where an accepted Save or Discard returns: the View of the same section and the selection it reads. */
 		readonly detailLocation: ParsedLocation;
 		readonly openInvalidSectionFn: (
 			sectionId: SectionId,
 			path: ReadonlyArray<PropertyKey>,
 			conditionUid?: number,
 		) => Promise<void>;
-		readonly discardFn: (interactionUid?: number) => Promise<void>;
+		readonly discardFn: () => Promise<void>;
 	}
 }
 
-/** The View keeps the form's nested selection, except the form-only Outcome position. */
-const readDetailSearchFn = (
-	{ ruleSetUid, conditionUid, counterUid, intervalUid, productionUid }: FormSelection,
-	interaction: number | undefined,
-): ItemDetailSearch => ({
+/** The View keeps only the selection it reads; Interval, Production and Interaction keys stay with the form. */
+const readDetailSearchFn = ({
 	ruleSetUid,
 	conditionUid,
 	counterUid,
-	intervalUid,
-	productionUid,
-	interaction,
+}: FormSelection): ItemDetailSearch => ({
+	ruleSetUid,
+	conditionUid,
+	counterUid,
 });
 
 /** Owns form destinations and waits for the shared leave decision before discarding navigation. */
@@ -74,7 +72,7 @@ export const useItemFormNavigation = ({
 					itemUid,
 					sectionId,
 				},
-				search: readDetailSearchFn(selection, selection.interactionIndex),
+				search: readDetailSearchFn(selection),
 			}),
 		}),
 		[
@@ -119,42 +117,11 @@ export const useItemFormNavigation = ({
 		],
 	);
 	const discardFn = useCallback(
-		async (interactionUid?: number) => {
-			if (isNew) {
-				await navigation.discardFn(locations.list);
-				return;
-			}
-			const savedInteractionIndex = item.interactions?.findIndex(
-				({ uid, on }) => uid === interactionUid && on === sectionId,
-			);
-			// A new or removed UID returns to the first saved entry of this direction.
-			await navigation.discardFn(
-				router.buildLocation({
-					to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
-					params: {
-						projectId,
-						itemUid,
-						sectionId,
-					},
-					search: readDetailSearchFn(
-						selection,
-						savedInteractionIndex === undefined || savedInteractionIndex < 0
-							? undefined
-							: savedInteractionIndex,
-					),
-				}),
-			);
-		},
+		() => navigation.discardFn(isNew ? locations.list : locations.detail),
 		[
-			itemUid,
-			item.interactions,
 			isNew,
-			router,
 			navigation,
-			locations.list,
-			projectId,
-			sectionId,
-			selection,
+			locations,
 		],
 	);
 	return {
