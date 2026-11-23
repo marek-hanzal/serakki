@@ -1,4 +1,4 @@
-// long-file: 431 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 434 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -14,6 +14,8 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
+#include "group/fn/find.hpp"
+#include "group/schema/catalog.hpp"
 #include "recipe/fn/find.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "selector/fn/matches.hpp"
@@ -88,14 +90,15 @@ using serakki::slot::Slot;
 static void check_board_indexes(const Runtime &world) {
     const auto &items = world.items();
     const auto &cfg = world.config();
+    const auto &groups = cfg.groups();
     /* The authored fixture places both Items in Group 81 and only Item 2 in Group 82. */
     const DefIdx first_item = cfg.find_item(1);
     const DefIdx second_item = cfg.find_item(2);
-    const DefIdx shared_group = cfg.find_group(81);
-    const DefIdx extra_group = cfg.find_group(82);
+    const DefIdx shared_group = serakki::group::find(groups, 81);
+    const DefIdx extra_group = serakki::group::find(groups, 82);
     NEON_CHECK(first_item != kNoDef && second_item != kNoDef && shared_group == 62 && extra_group == 63);
     std::vector<std::uint32_t> total_by_item(cfg.items().size());
-    std::vector<std::uint32_t> total_by_group(cfg.group_uids().size());
+    std::vector<std::uint32_t> total_by_group(groups.uids.size());
     std::size_t indexed_items = 0;
     for (const auto &board : world.spaces().slots()) {
         if (!board.alive) continue;
@@ -105,7 +108,7 @@ static void check_board_indexes(const Runtime &world) {
         std::vector<Slot> cells(cell_count, kNoSlot);
         std::vector<DefIdx> cell_defs(cell_count, kNoDef);
         std::vector<std::uint32_t> by_item(cfg.items().size());
-        std::vector<std::uint32_t> by_group(cfg.group_uids().size());
+        std::vector<std::uint32_t> by_group(groups.uids.size());
         std::array<std::uint64_t, kMaxBoardDim> rows{};
         std::uint32_t population = 0;
 
@@ -153,7 +156,7 @@ static void check_board_indexes(const Runtime &world) {
         NEON_CHECK(serakki::population::world(world.population(), items.count(), sel) == total_by_item[def]);
     }
     for (DefIdx group = 0; group < total_by_group.size(); ++group) {
-        const Selector sel{serakki::selector::Kind::group, {cfg.group_uids()[group], group}};
+        const Selector sel{serakki::selector::Kind::group, {groups.uids[group], group}};
         NEON_CHECK(serakki::population::world(world.population(), items.count(), sel) == total_by_group[group]);
     }
 }
@@ -177,7 +180,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         const auto &remote_board = spaces[remote];
         const Selector any{};
         const Selector item{serakki::selector::Kind::item, {2, other_def}};
-        const Selector group{serakki::selector::Kind::group, {82, cfg.find_group(82)}};
+        const Selector group{serakki::selector::Kind::group, {82, serakki::group::find(cfg.groups(), 82)}};
         NEON_CHECK(occupant(remote_board, 63, 3) == other);
         NEON_CHECK(matches(remote_board, cfg, 63, 3, item));
         NEON_CHECK(matches(remote_board, cfg, 63, 3, group));

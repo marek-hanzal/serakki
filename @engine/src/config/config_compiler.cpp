@@ -7,9 +7,10 @@
 #include "contact/fn/build.hpp"
 #include "contact/schema/index.hpp"
 #include "error/failure.hpp"
+#include "group/fn/compile.hpp"
+#include "group/schema/catalog.hpp"
 #include "interval/fn/compile.hpp"
 #include "interval/schema/definitions.hpp"
-#include "item-group/schema/membership.hpp"
 #include "item/fn/compile.hpp"
 #include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
@@ -99,19 +100,7 @@ Config Config::compile(Value cfg) {
         }
     }
 
-    if (const auto groups = cfg.find("groups")) {
-        if (!groups->is_array()) bad_cfg("groups must be array.");
-        if (groups->size() > serakki::item::group::Membership::kLimit) bad_cfg("Too many Group definitions.");
-        out.group_uids_.reserve(groups->size());
-        out.group_by_uid_.reserve(groups->size());
-        for (const auto entry : *groups) {
-            const Uid uid = b.read_uid(entry.at("uid"));
-            b.own_uid(uid);
-            const auto index = static_cast<DefIdx>(out.group_uids_.size());
-            out.group_uids_.push_back(uid);
-            out.group_by_uid_.insert_or_assign(uid, index);
-        }
-    }
+    if (const auto groups = cfg.find("groups")) out.groups_ = serakki::group::compile(*groups, b);
 
     if (const auto atmospheres = cfg.find("atmospheres")) {
         if (!atmospheres->is_array()) bad_cfg("atmospheres must be array.");

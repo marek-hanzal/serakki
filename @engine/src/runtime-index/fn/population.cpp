@@ -1,6 +1,6 @@
 #include "runtime/service/runtime.hpp"
 #include "config/config.hpp"
-#include "item-group/schema/membership.hpp"
+#include "group/schema/membership.hpp"
 #include "kernel/types.hpp"
 #include "runtime-index/schema/population.hpp"
 #include "runtime-space/schema/spaces.hpp"

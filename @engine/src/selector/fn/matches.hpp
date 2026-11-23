@@ -1,8 +1,8 @@
 #pragma once
 
 #include "definition/schema/def_ref.hpp"
-#include "item-group/fn/contains.hpp"
-#include "item-group/schema/membership.hpp"
+#include "group/fn/contains.hpp"
+#include "group/schema/membership.hpp"
 #include "item/schema/definition.hpp"
 #include "kernel/types.hpp"
 #include "selector/schema/kind.hpp"
@@ -29,7 +29,7 @@ namespace serakki::selector {
     case Kind::item:
         return target_index == item_index;
     case Kind::group:
-        return serakki::item::group::contains(definitions[item_index].groups, target_index);
+        return serakki::group::contains(definitions[item_index].groups, target_index);
     }
     return false;
 }

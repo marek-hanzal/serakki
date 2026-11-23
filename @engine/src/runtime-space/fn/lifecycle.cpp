@@ -1,5 +1,6 @@
 #include "runtime/service/runtime.hpp"
 #include "config/config.hpp"
+#include "group/schema/catalog.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -68,7 +69,7 @@ Slot Runtime::import_space(Identity id, Identity owner_id, Uid creating_def, Def
     sp.transition_prev = kNoSlot;
     sp.transition_next = kNoSlot;
     sp.count_by_item.assign(config_.items().size(), 0);
-    sp.count_by_group.assign(config_.group_uids().size(), 0);
+    sp.count_by_group.assign(config_.groups().uids.size(), 0);
 
     const auto &def = config_.space(active_def);
     sp.width = def.width;
@@ -178,7 +179,7 @@ void Runtime::restore_space_from_snap(const undo::SpaceSnapshot &snap) {
     sp.item_tail = kNoSlot;
     sp.item_count = 0;
     sp.count_by_item.assign(config_.items().size(), 0);
-    sp.count_by_group.assign(config_.group_uids().size(), 0);
+    sp.count_by_group.assign(config_.groups().uids.size(), 0);
     rebuild_space_grid(snap.slot);
     spaces_.link_order(snap.slot, snap.prev_space, snap.next_space);
     spaces_.link_owned(snap.slot, snap.owner_prev, snap.owner_next);

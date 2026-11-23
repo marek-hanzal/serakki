@@ -4,11 +4,11 @@
 #include <cstdint>
 #include <limits>
 
-namespace serakki::item::group {
+namespace serakki::group {
 
 /*
- * Group memberships of one Item definition. Config bounds the Group
- * catalog so every admitted Group index addresses a bit in the mask.
+ * Group memberships of one Item definition. The catalog is bounded by
+ * this mask's width so every admitted Group index addresses a bit.
  */
 struct Membership {
     using Mask = std::uint64_t;

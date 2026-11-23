@@ -1,9 +1,9 @@
 #pragma once
 
-#include "item-group/schema/membership.hpp"
+#include "group/schema/membership.hpp"
 #include "kernel/types.hpp"
 
-namespace serakki::item::group {
+namespace serakki::group {
 
 /*
  * Tests one Group membership. The index is resolved against the same

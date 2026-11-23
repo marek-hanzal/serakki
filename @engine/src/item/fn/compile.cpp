@@ -9,8 +9,8 @@
 #include "counter/fn/compile.hpp"
 #include "counter/schema/initial.hpp"
 #include "error/failure.hpp"
-#include "item-group/fn/compile.hpp"
-#include "item-group/schema/membership.hpp"
+#include "group/fn/compile.hpp"
+#include "group/schema/membership.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/trigger.hpp"
 #include "item/schema/ui.hpp"
@@ -63,7 +63,7 @@ void compile(
     definition.artwork = serakki::artwork::compile(authored.at("artwork"), definition.idx, builder.out.conditions());
 
     if (const auto groups = authored.find("groups")) {
-        definition.groups = group::compile(*groups, builder.out);
+        definition.groups = group::compile(*groups, builder.out.groups());
     }
 
     if (const auto counters = authored.find("counters")) {

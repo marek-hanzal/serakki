@@ -2,6 +2,7 @@
 
 #include "config/config.hpp"
 #include "error/failure.hpp"
+#include "group/schema/catalog.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "runtime-index/schema/population.hpp"
@@ -30,7 +31,7 @@ Runtime::Runtime(const Config &config)
     : config_(config),
       population_{
           std::vector<LiveCount>(config.items().size(), 0),
-          std::vector<LiveCount>(config.group_uids().size(), 0),
+          std::vector<LiveCount>(config.groups().uids.size(), 0),
       } {
     journal_.entries.reserve(256);
     scratch_wheel_.reserve(128);
