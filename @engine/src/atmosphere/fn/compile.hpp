@@ -1,7 +1,5 @@
 #pragma once
 
-#include "kernel/types.hpp"
-
 namespace neon {
 struct ConfigBuilder;
 }
@@ -12,13 +10,13 @@ class Value;
 
 namespace serakki::atmosphere {
 
-struct Definition;
+struct Catalog;
 
 /*
- * Compiles one Atmosphere before Space defaults and Conditions reference
- * it. It claims the definition and phase UIDs and admits each start time.
- * Phases with the same start keep their authored order.
+ * Compiles the project's Atmospheres before Space defaults and Conditions
+ * bind references. Claims definition and phase UIDs in authored order.
+ * Phases with the same start keep their authored order within a definition.
  */
-[[nodiscard]] Definition compile(skb3::value::Value authored, neon::DefIdx index, neon::ConfigBuilder &builder);
+[[nodiscard]] Catalog compile(skb3::value::Value authored, neon::ConfigBuilder &builder);
 
 }

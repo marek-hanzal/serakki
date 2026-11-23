@@ -4,6 +4,7 @@
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
 #include "recipe/schema/catalog.hpp"
+#include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -67,7 +68,8 @@ State capture(const Runtime &runtime) {
             if (space.atmosphere.from_uid != 0) {
                 transition = AtmosphereTransitionState{space.atmosphere.from_uid, space.atmosphere.duration_ms, space.atmosphere.elapsed_ms};
             }
-            state.atmospheres->push_back({space.id, config.atmosphere(space.atmosphere.target_idx).uid, transition});
+            const auto &definition = config.atmospheres().entries[space.atmosphere.target_idx];
+            state.atmospheres->push_back({space.id, definition.uid, transition});
         }
     }
     return state;

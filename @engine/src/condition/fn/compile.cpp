@@ -1,6 +1,8 @@
-// long-file: 309 lines; compiles and registers one Item's Condition programs and their shared tables.
+// long-file: 313 lines; compiles and registers one Item's Condition programs and their shared tables.
 #include "condition/fn/compile.hpp"
 
+#include "atmosphere/fn/find.hpp"
+#include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "atmosphere/schema/phase.hpp"
 #include "clock/fn/admit.hpp"
@@ -266,11 +268,13 @@ Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Co
             } else {
                 bad_condition();
             }
-            phase_rule.atmosphere = builder.ref_atmo(ConfigBuilder::read_uid(node.at("atmosphereUid")));
+            const auto &atmospheres = builder.out.atmospheres();
+            const Uid atmosphere_uid = ConfigBuilder::read_uid(node.at("atmosphereUid"));
+            phase_rule.atmosphere = {atmosphere_uid, atmosphere::find(atmospheres, atmosphere_uid)};
             if (!phase_rule.atmosphere.found()) bad_condition("Condition Atmosphere definition is missing.");
             const Uid phase_uid = ConfigBuilder::read_opt_uid(node, "phaseUid", true);
             if (phase_uid) {
-                const auto &phases = builder.out.atmosphere(phase_rule.atmosphere.idx).phases;
+                const auto &phases = atmospheres.entries[phase_rule.atmosphere.idx].phases;
                 const auto phase = std::ranges::find(phases, phase_uid, &serakki::atmosphere::Phase::uid);
                 if (phase == phases.end()) bad_condition("Condition phase must belong to its Atmosphere.");
                 phase_rule.phase = {phase_uid, static_cast<DefIdx>(phase - phases.begin())};

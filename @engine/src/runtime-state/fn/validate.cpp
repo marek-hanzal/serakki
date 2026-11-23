@@ -1,8 +1,9 @@
-/* long-file: 278 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+/* long-file: 282 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
 #include "runtime-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
+#include "atmosphere/fn/find.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
 #include "counter-state/schema/counter_state.hpp"
@@ -209,12 +210,15 @@ void validate(const State &state, const Config &config) {
     }
 
     if (state.atmospheres) {
+        const auto &catalog = config.atmospheres();
         std::unordered_set<Identity> seen_at;
         for (const auto &at : *state.atmospheres) {
-            bool ok = find_role(at.space_id, Role::space).has_value() && config.find_atmosphere(at.target_uid) != kNoDef;
+            bool ok = find_role(at.space_id, Role::space).has_value() &&
+                      serakki::atmosphere::find(catalog, at.target_uid) != kNoDef;
             if (at.transition) {
                 const auto &tr = *at.transition;
-                ok = ok && config.find_atmosphere(tr.from_uid) != kNoDef && tr.duration_ms <= serakki::clock::kDayMs &&
+                ok = ok && serakki::atmosphere::find(catalog, tr.from_uid) != kNoDef &&
+                     tr.duration_ms <= serakki::clock::kDayMs &&
                      tr.elapsed_ms < tr.duration_ms;
             }
             if (!ok) issues.emplace_back(AtmosphereIssue{at.space_id});

@@ -1,8 +1,10 @@
-// long-file: 392 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 395 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "condition/fn/evaluate.hpp"
 
 #include "atmosphere/fn/effective.hpp"
 #include "atmosphere/fn/phase.hpp"
+#include "atmosphere/schema/catalog.hpp"
+#include "atmosphere/schema/definition.hpp"
 #include "board-location/schema/location.hpp"
 #include "condition/fn/pattern.hpp"
 #include "condition/schema/atmosphere_phase.hpp"
@@ -310,7 +312,8 @@ Result execute(
                 if (serakki::atmosphere::effective(spaces[space_slot], config).uid != rule.atmosphere.uid)
                     return false;
                 return rule.phase.uid == 0 ||
-                       serakki::atmosphere::phase(config.atmosphere(rule.atmosphere.idx), population_clock) == rule.phase.idx;
+                       serakki::atmosphere::phase(config.atmospheres().entries[rule.atmosphere.idx], population_clock) ==
+                           rule.phase.idx;
             };
             return same_snapshot ? matches_phase() : with_mark(context.context_mark, matches_phase);
         }

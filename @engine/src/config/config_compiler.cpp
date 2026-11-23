@@ -2,7 +2,7 @@
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "atmosphere/fn/compile.hpp"
-#include "atmosphere/schema/definition.hpp"
+#include "atmosphere/schema/catalog.hpp"
 #include "condition/fn/compile.hpp"
 #include "contact/fn/build.hpp"
 #include "contact/schema/index.hpp"
@@ -93,17 +93,8 @@ Config Config::compile(Value cfg) {
 
     if (const auto groups = cfg.find("groups")) out.groups_ = serakki::group::compile(*groups, b);
 
-    if (const auto atmospheres = cfg.find("atmospheres")) {
-        if (!atmospheres->is_array()) bad_cfg("atmospheres must be array.");
-        out.atmospheres_.reserve(atmospheres->size());
-        out.atmosphere_by_uid_.reserve(atmospheres->size());
-        for (const auto entry : *atmospheres) {
-            const auto index = static_cast<DefIdx>(out.atmospheres_.size());
-            auto definition = serakki::atmosphere::compile(entry, index, b);
-            out.atmosphere_by_uid_.insert_or_assign(definition.uid, definition.index);
-            out.atmospheres_.push_back(std::move(definition));
-        }
-    }
+    if (const auto atmospheres = cfg.find("atmospheres"))
+        out.atmospheres_ = serakki::atmosphere::compile(*atmospheres, b);
 
     if (const auto music = cfg.find("music"); music && !music->is_null()) {
         out.playlists_ = serakki::playlist::compile(*music, b);

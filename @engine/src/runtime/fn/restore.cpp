@@ -2,6 +2,7 @@
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
+#include "atmosphere/fn/find.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
 #include "recipe/fn/find.hpp"
@@ -101,7 +102,7 @@ void restore(Runtime &runtime, const state::State &state) {
     if (state.atmospheres) {
         for (const auto &atmosphere_state : *state.atmospheres) {
             const Slot space_slot = runtime.spaces().find(atmosphere_state.space_id);
-            const DefIdx target_index = config.find_atmosphere(atmosphere_state.target_uid);
+            const DefIdx target_index = serakki::atmosphere::find(config.atmospheres(), atmosphere_state.target_uid);
             if (space_slot != kNoSlot && target_index != kNoDef) {
                 runtime.install_atmosphere(space_slot, target_index, atmosphere_state.transition);
             }

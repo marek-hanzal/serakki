@@ -1,5 +1,7 @@
 #include "space/fn/compile.hpp"
 
+#include "atmosphere/fn/find.hpp"
+#include "config/config.hpp"
 #include "config/config_builder.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "error/failure.hpp"
@@ -62,7 +64,7 @@ void compile(skb3::value::Value authored, Definition &definition, const ConfigBu
 
     const serakki::uid::Uid atmosphere_uid = ConfigBuilder::read_opt_uid(authored, "atmosphereUid", true);
     if (atmosphere_uid != 0) {
-        definition.atmosphere = builder.ref_atmo(atmosphere_uid);
+        definition.atmosphere = {atmosphere_uid, atmosphere::find(builder.out.atmospheres(), atmosphere_uid)};
         if (!definition.atmosphere.found()) invalid_layout("Space Atmosphere definition is missing.");
     }
 

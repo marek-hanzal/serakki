@@ -1,11 +1,13 @@
 #include "atmosphere/fn/compile.hpp"
 
+#include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "atmosphere/schema/phase.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
 #include "config/config_builder.hpp"
 #include "error/failure.hpp"
+#include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "uid/schema/uid.hpp"
@@ -15,6 +17,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace serakki::atmosphere {
@@ -24,11 +27,12 @@ using neon::Failure;
 using neon::WireErrorCode;
 using serakki::uid::Uid;
 
-Definition compile(skb3::value::Value authored, neon::DefIdx index, ConfigBuilder &builder) {
+namespace {
+
+Definition read(skb3::value::Value authored, ConfigBuilder &builder) {
     Definition definition;
     definition.uid = ConfigBuilder::read_uid(authored.at("uid"));
     builder.own_uid(definition.uid);
-    definition.index = index;
 
     const auto lighting = authored.find("lighting");
     if (!lighting) return definition;
@@ -48,6 +52,23 @@ Definition compile(skb3::value::Value authored, neon::DefIdx index, ConfigBuilde
         return phase.time.milliseconds;
     });
     return definition;
+}
+
+}
+
+Catalog compile(skb3::value::Value authored, ConfigBuilder &builder) {
+    if (!authored.is_array()) throw Failure(WireErrorCode::invalid_message, "atmospheres must be array.");
+
+    Catalog catalog;
+    catalog.entries.reserve(authored.size());
+    catalog.by_uid.reserve(authored.size());
+    for (const auto entry : authored) {
+        const auto index = static_cast<neon::DefIdx>(catalog.entries.size());
+        auto definition = read(entry, builder);
+        catalog.by_uid.insert_or_assign(definition.uid, index);
+        catalog.entries.push_back(std::move(definition));
+    }
+    return catalog;
 }
 
 }

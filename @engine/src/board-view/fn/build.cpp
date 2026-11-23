@@ -8,6 +8,7 @@
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "recipe/schema/catalog.hpp"
+#include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
@@ -102,7 +103,7 @@ View build(
     }
 
     if (space.atmosphere.present) {
-        view.atmosphere_uid = config.atmosphere(space.atmosphere.target_idx).uid;
+        view.atmosphere_uid = config.atmospheres().entries[space.atmosphere.target_idx].uid;
         if (space.atmosphere.from_uid != 0) {
             view.transition = serakki::atmosphere::state::AtmosphereTransitionState{
                 space.atmosphere.from_uid, space.atmosphere.duration_ms, space.atmosphere.elapsed_ms,

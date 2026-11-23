@@ -1,6 +1,6 @@
 #pragma once
 
-#include "atmosphere/schema/definition.hpp"
+#include "atmosphere/schema/catalog.hpp"
 #include "condition/schema/catalog.hpp"
 #include "contact/schema/index.hpp"
 #include "counter/schema/catalog.hpp"
@@ -35,7 +35,7 @@ class Config {
     [[nodiscard]] const serakki::group::Catalog &groups() const noexcept { return groups_; }
     [[nodiscard]] std::span<const serakki::item::Definition> items() const noexcept { return items_; }
     [[nodiscard]] std::span<const serakki::space::Definition> spaces() const noexcept { return spaces_; }
-    [[nodiscard]] std::span<const serakki::atmosphere::Definition> atmospheres() const noexcept { return atmospheres_; }
+    [[nodiscard]] const serakki::atmosphere::Catalog &atmospheres() const noexcept { return atmospheres_; }
     [[nodiscard]] const serakki::recipe::Catalog &recipes() const noexcept { return recipes_; }
     [[nodiscard]] const serakki::playlist::Catalog &playlists() const noexcept { return playlists_; }
     [[nodiscard]] const serakki::contact::Index &contacts() const noexcept { return contacts_; }
@@ -50,13 +50,8 @@ class Config {
         const auto *p = space_by_uid_.find(uid);
         return p ? *p : kNoDef;
     }
-    [[nodiscard]] DefIdx find_atmosphere(serakki::uid::Uid uid) const noexcept {
-        const auto *index = atmosphere_by_uid_.find(uid);
-        return index ? *index : kNoDef;
-    }
     [[nodiscard]] const serakki::item::Definition &item(DefIdx i) const noexcept { return items_[i]; }
     [[nodiscard]] const serakki::space::Definition &space(DefIdx i) const noexcept { return spaces_[i]; }
-    [[nodiscard]] const serakki::atmosphere::Definition &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
 
     [[nodiscard]] std::uint32_t total_interval_slots() const noexcept {
         return total_interval_slots_;
@@ -72,12 +67,11 @@ class Config {
 
     std::vector<serakki::item::Definition> items_;
     std::vector<serakki::space::Definition> spaces_;
-    std::vector<serakki::atmosphere::Definition> atmospheres_;
+    serakki::atmosphere::Catalog atmospheres_;
     serakki::recipe::Catalog recipes_;
 
     FlatMap<serakki::uid::Uid, DefIdx> item_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> space_by_uid_;
-    FlatMap<serakki::uid::Uid, DefIdx> atmosphere_by_uid_;
 
     serakki::condition::Catalog conditions_;
 

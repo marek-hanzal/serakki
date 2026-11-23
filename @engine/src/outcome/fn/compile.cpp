@@ -1,6 +1,7 @@
-// long-file: 433 lines; lowers one authored Outcome into its choice, roll and effect tables.
+// long-file: 435 lines; lowers one authored Outcome into its choice, roll and effect tables.
 #include "outcome/fn/compile.hpp"
 
+#include "atmosphere/fn/find.hpp"
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "query/fn/read.hpp"
@@ -170,7 +171,8 @@ std::uint32_t compile(
         } else if (type == "atmosphere") {
             effect.operation = Atmosphere{
                 compile_operand([&] {
-                    return checked_reference(builder.ref_atmo(ConfigBuilder::read_uid(authored_effect.at("atmosphereUid"))));
+                    const Uid atmosphere_uid = ConfigBuilder::read_uid(authored_effect.at("atmosphereUid"));
+                    return checked_reference({atmosphere_uid, atmosphere::find(config.atmospheres(), atmosphere_uid)});
                 }),
                 compile_operand([&] {
                     const auto duration = ConfigBuilder::read_u64(authored_effect.at("durationMs"));

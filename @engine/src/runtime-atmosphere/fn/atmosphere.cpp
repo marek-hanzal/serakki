@@ -1,6 +1,7 @@
 #include "runtime/service/runtime.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "atmosphere/fn/effective.hpp"
+#include "atmosphere/fn/find.hpp"
 #include "config/config.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
@@ -162,7 +163,7 @@ void Runtime::select_atmosphere(Identity space_id, Uid target_uid, serakki::time
             "Atmosphere transition cannot resolve its context."
         );
     };
-    const DefIdx target_index = config_.find_atmosphere(target_uid);
+    const DefIdx target_index = serakki::atmosphere::find(config_.atmospheres(), target_uid);
     if (target_index == kNoDef) throw transition_failure("missing-atmosphere");
     const Slot space_slot = spaces_.find(space_id);
     if (space_slot == kNoSlot) throw transition_failure("missing-space");

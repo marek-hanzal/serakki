@@ -1,6 +1,7 @@
-// long-file: 435 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 436 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
+#include "atmosphere/fn/find.hpp"
 #include "board/fn/matches.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -302,7 +303,7 @@ static void test_override_checkpoint_order(const Config &cfg) {
     runtime.set_current_space(home_id);
 
     constexpr serakki::uid::Uid atmosphere_uid = 30;
-    const DefIdx atmosphere = cfg.find_atmosphere(atmosphere_uid);
+    const DefIdx atmosphere = serakki::atmosphere::find(cfg.atmospheres(), atmosphere_uid);
     /* Install the higher ID first to distinguish checkpoint order from insertion order. */
     runtime.install_atmosphere(home, atmosphere, std::nullopt);
     runtime.install_atmosphere(remote, atmosphere, std::nullopt);
