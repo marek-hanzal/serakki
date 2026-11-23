@@ -3,8 +3,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
-import { openDiagnosticDirectoryFx } from "~/diagnostics/fx/openDiagnosticDirectoryFx";
-import { writeApplicationLogFx } from "~/diagnostics/fx/writeApplicationLogFx";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
@@ -58,14 +57,16 @@ export const useRootFatalErrorController = ({
 		readonly unrecordedMessage: string;
 	}) => {
 		const exit = RendererRuntime.runSyncExit(
-			writeApplicationLogFx({
-				level,
-				message,
-				body: formatApplicationDiagnosticTextFn({
-					value,
-					prefix,
+			Effect.flatMap(ApplicationDiagnostics, (diagnostics) =>
+				diagnostics.writeApplicationLogFx({
+					level,
+					message,
+					body: formatApplicationDiagnosticTextFn({
+						value,
+						prefix,
+					}),
 				}),
-			}),
+			),
 		);
 		if (Exit.isFailure(exit)) console.error(unrecordedMessage);
 	};
@@ -92,7 +93,9 @@ export const useRootFatalErrorController = ({
 
 	const openDiagnosticsFn = () => {
 		if (admission.current.closed || admission.current.request !== undefined) return;
-		const request = RendererRuntime.runPromiseExit(openDiagnosticDirectoryFx());
+		const request = RendererRuntime.runPromiseExit(
+			Effect.flatMap(DiagnosticsFiles, (files) => files.openDirectoryFx),
+		);
 		admission.current.request = request;
 		void request.then((exit) => {
 			admission.current.request = undefined;

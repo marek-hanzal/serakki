@@ -3,7 +3,7 @@ import { Cause, Effect, Exit, Option } from "effect";
 import { useEffect, useMemo, useState } from "react";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { writeApplicationLogFx } from "~/diagnostics/fx/writeApplicationLogFx";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
@@ -163,18 +163,20 @@ export const usePreviewMaterial = (
 				if (Cause.hasInterruptsOnly(exit.cause)) return;
 				// Retirement suppresses stale UI, but must retain a failed worker cleanup.
 				const recorded = RendererRuntime.runSyncExit(
-					writeApplicationLogFx({
-						level: "error",
-						message: "Material preview preparation failed",
-						body: formatApplicationDiagnosticTextFn({
-							value: {
-								projectId: project.projectId,
-								materialUid: request.uid,
-								recipe,
-								cause: Cause.pretty(exit.cause),
-							},
+					Effect.flatMap(ApplicationDiagnostics, (diagnostics) =>
+						diagnostics.writeApplicationLogFx({
+							level: "error",
+							message: "Material preview preparation failed",
+							body: formatApplicationDiagnosticTextFn({
+								value: {
+									projectId: project.projectId,
+									materialUid: request.uid,
+									recipe,
+									cause: Cause.pretty(exit.cause),
+								},
+							}),
 						}),
-					}),
+					),
 				);
 				if (Exit.isFailure(recorded))
 					console.error(

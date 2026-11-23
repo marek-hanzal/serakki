@@ -5,8 +5,6 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
 import { settleRendererCommandFailureFx } from "~/game-presentation/fx/settleRendererCommandFailureFx";
-import { toDiagnosticValueResultFn } from "~/diagnostics/fn/toDiagnosticValueResultFn";
-import { writeDiagnosticRecordFx } from "~/diagnostics/fx/writeDiagnosticRecordFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
@@ -53,22 +51,7 @@ export const TileItemActivationAtom = Effect.runSync(
 							},
 						}).pipe(Effect.uninterruptible),
 					);
-					if (commandExit._tag === "Failure") {
-						yield* writeDiagnosticRecordFx({
-							category: [
-								"game",
-								"command",
-							],
-							event: "item-activation-rejected",
-							level: "warning",
-							sessionId: game.diagnosticSessionId,
-							data: {
-								action: "activate",
-								generation: command.generation,
-								ownerItemId: command.item.itemId,
-								cause: toDiagnosticValueResultFn(commandExit.cause).value,
-							},
-						});
+					if (commandExit._tag === "Failure")
 						return yield* settleRendererCommandFailureFx({
 							cause: commandExit.cause,
 							game,
@@ -76,7 +59,6 @@ export const TileItemActivationAtom = Effect.runSync(
 							onFailureFx: () => Effect.void,
 							setFatalCauseFx: (cause) => Atom.set(fatalCauseAtom, cause),
 						});
-					}
 					// Accepted commands settle independently; only the latest player intent may open UI.
 					if (
 						commandExit.value === "open-detail" &&

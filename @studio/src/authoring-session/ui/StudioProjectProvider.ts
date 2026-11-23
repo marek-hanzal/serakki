@@ -1,6 +1,6 @@
 import { StudioProjectContext } from "~studio/authoring-session/ui/StudioProjectContext";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { writeApplicationLogFx } from "~/diagnostics/fx/writeApplicationLogFx";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { useAtom } from "@effect/atom-react";
 import { Effect, Fiber, Option } from "effect";
 import { createElement, useLayoutEffect, useMemo, type PropsWithChildren } from "react";
@@ -62,14 +62,16 @@ export const StudioProjectProvider = ({
 			void RendererRuntime.runPromise(
 				readStudioProjectSourceFx(projectId).pipe(
 					Effect.tap((fresh) =>
-						writeApplicationLogFx({
-							level: "info",
-							message: "Studio project source published",
-							body: JSON.stringify({
-								projectId,
-								revision: fresh.revision,
+						Effect.flatMap(ApplicationDiagnostics, (diagnostics) =>
+							diagnostics.writeApplicationLogFx({
+								level: "info",
+								message: "Studio project source published",
+								body: JSON.stringify({
+									projectId,
+									revision: fresh.revision,
+								}),
 							}),
-						}),
+						),
 					),
 				),
 				{

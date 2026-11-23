@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { APPLICATION_LOG_BODY_MAX_LENGTH } from "~/diagnostics/constant/APPLICATION_LOG_BODY_MAX_LENGTH";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
-describe("formatDiagnosticValueTextFn", () => {
+describe("formatApplicationDiagnosticTextFn", () => {
 	it("redacts nested Error evidence and the prefix before a console fallback can receive it", () => {
 		const cause = new Error("read /synthetic/data/private.json");
 		cause.stack = "Error: nested\n    at read (/synthetic/app/read.ts:4:2)";

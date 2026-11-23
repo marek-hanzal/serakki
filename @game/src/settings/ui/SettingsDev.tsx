@@ -1,5 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { openDiagnosticDirectoryFx } from "~/diagnostics/fx/openDiagnosticDirectoryFx";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Cause, Effect, Option } from "effect";
@@ -15,7 +15,7 @@ import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailure
 
 // Registry-owned so an accepted open settles, and admits no second open, across Settings remounts.
 const openDiagnosticsAtom = RendererCommandRuntime.fn((_: void) =>
-	openDiagnosticDirectoryFx(),
+	Effect.flatMap(DiagnosticsFiles, (files) => files.openDirectoryFx),
 ).pipe(Atom.keepAlive);
 
 const openUserDataAtom = RendererCommandRuntime.fn((_: void) =>

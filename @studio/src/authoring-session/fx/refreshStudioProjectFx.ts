@@ -1,5 +1,5 @@
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { writeApplicationLogFx } from "~/diagnostics/fx/writeApplicationLogFx";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -47,7 +47,8 @@ export const refreshStudioProjectFx = Effect.fn("refreshStudioProjectFx")(functi
 	const before = yield* Atom.get(StudioProjectAtom(projectId));
 	let stage = "admission";
 	let refreshedRevision: number | undefined;
-	yield* writeApplicationLogFx({
+	const diagnostics = yield* ApplicationDiagnostics;
+	yield* diagnostics.writeApplicationLogFx({
 		level: "info",
 		message: "Studio refresh started",
 		body: JSON.stringify({
@@ -108,7 +109,7 @@ export const refreshStudioProjectFx = Effect.fn("refreshStudioProjectFx")(functi
 		(releaseFx) => releaseFx,
 	).pipe(
 		Effect.tap(({ project: fresh }) =>
-			writeApplicationLogFx({
+			diagnostics.writeApplicationLogFx({
 				level: "info",
 				message: "Studio refresh completed",
 				body: JSON.stringify({
@@ -120,7 +121,7 @@ export const refreshStudioProjectFx = Effect.fn("refreshStudioProjectFx")(functi
 			}),
 		),
 		Effect.onError((cause) =>
-			writeApplicationLogFx({
+			diagnostics.writeApplicationLogFx({
 				level: "error",
 				message: "Studio refresh failed",
 				body: formatApplicationDiagnosticTextFn({
