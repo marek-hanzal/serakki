@@ -1,7 +1,7 @@
 #include "outcome-placement/fn/resolve.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "outcome/schema/spawn_target.hpp"
 #include "space-destination/schema/kind.hpp"
 #include "kernel/types.hpp"
@@ -17,11 +17,13 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <expected>
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace serakki::outcome::placement {
 
@@ -88,7 +90,7 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
     }
     }
 
-    const auto &definition = runtime.config().space(spaces[space_slot].active_def);
+    const auto &definition = runtime.config().spaces.entries[spaces[space_slot].active_def];
     return Target{space_slot, {definition.width / 2U, definition.height / 2U}};
 }
 

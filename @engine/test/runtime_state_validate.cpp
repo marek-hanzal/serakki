@@ -1,7 +1,8 @@
 #include "check.hpp"
+#include "space/fn/find.hpp"
 #include "board/fn/occupant.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
@@ -25,6 +26,8 @@
 
 using namespace neon;
 
+using serakki::config::Config;
+
 using serakki::identity::Identity;
 using serakki::item::state::ItemState;
 using serakki::runtime::Runtime;
@@ -33,13 +36,13 @@ using serakki::slot::Slot;
 /* A restored State must never place an Item inside an Inventory it transitively owns. */
 void test_runtime_state_rejects_inventory_cycle(const Config &cfg) {
     Runtime world(cfg);
-    world.set_time(cfg.start().time);
-    const Slot home = world.ensure_global_space(cfg.start().current_space.idx, nullptr);
+    world.set_time(cfg.start.time);
+    const Slot home = world.ensure_global_space(cfg.start.current_space.idx, nullptr);
     world.set_current_space(world.spaces()[home].id);
     const Slot owner = serakki::board::occupant(world.spaces()[home], 0, 0);
     NEON_CHECK(owner != kNoSlot);
     const Identity owner_id = world.items().id(owner);
-    const Slot inventory = world.ensure_inventory_space(owner_id, cfg.find_space(11), nullptr);
+    const Slot inventory = world.ensure_inventory_space(owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
     serakki::runtime::state::State state = serakki::runtime::state::capture(world);
     serakki::runtime::state::validate(state, cfg);
 

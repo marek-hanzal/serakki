@@ -1,6 +1,6 @@
 #include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "identity/schema/identity.hpp"
@@ -23,6 +23,7 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -121,7 +122,7 @@ serakki::slot::Slot Runtime::next_space_item(serakki::slot::Slot item_slot) cons
 }
 
 serakki::uid::Uid Runtime::item_uid(serakki::slot::Slot item_slot) const noexcept {
-    return config_.item(items_.definitions[item_slot]).uid;
+    return config_.items.entries[items_.definitions[item_slot]].uid;
 }
 
 serakki::item::state::ItemState Runtime::read_item_state(Slot item_slot, bool include_hold) const {
@@ -129,7 +130,7 @@ serakki::item::state::ItemState Runtime::read_item_state(Slot item_slot, bool in
     state.id = items_.ids[item_slot];
     state.revision = items_.revisions[item_slot];
     state.hold = include_hold ? items_.holds[item_slot] : 0;
-    state.def_uid = config_.item(items_.definitions[item_slot]).uid;
+    state.def_uid = config_.items.entries[items_.definitions[item_slot]].uid;
     state.location = items_.locations[item_slot];
     if (items_.has_counters[item_slot]) {
         const auto &counters = items_.counter_entries[item_slot];
@@ -138,7 +139,7 @@ serakki::item::state::ItemState Runtime::read_item_state(Slot item_slot, bool in
         for (const auto &counter : counters) state.counters->push_back({counter.uid, counter.state});
     }
     if (items_.schedule_present[item_slot]) {
-        const auto &intervals = config_.item(items_.definitions[item_slot]).intervals;
+        const auto &intervals = config_.items.entries[items_.definitions[item_slot]].intervals;
         state.schedule.emplace();
         state.schedule->reserve(intervals.by_uid.size());
         for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {

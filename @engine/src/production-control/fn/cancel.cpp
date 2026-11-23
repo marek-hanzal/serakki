@@ -1,7 +1,7 @@
 #include "production-control/fn/cancel.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
@@ -42,7 +42,7 @@ bool cancel(
         throw neon::Failure(
             neon::WireErrorCode::control_unavailable,
             {{neon::FailureField::item_id, owner.id},
-             {neon::FailureField::production_uid, runtime.config().recipes().entries[job.recipe_idx].uid}},
+             {neon::FailureField::production_uid, runtime.config().recipes.entries[job.recipe_idx].uid}},
             "Line control is unavailable."
         );
     }

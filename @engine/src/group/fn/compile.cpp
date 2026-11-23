@@ -1,6 +1,7 @@
 #include "group/fn/compile.hpp"
 
-#include "config/config_builder.hpp"
+#include "config/fn/claim.hpp"
+#include "uid/fn/read.hpp"
 #include "error/failure.hpp"
 #include "group/fn/find.hpp"
 #include "group/schema/catalog.hpp"
@@ -18,7 +19,7 @@ namespace serakki::group {
 using neon::Failure;
 using neon::WireErrorCode;
 
-Catalog compile(skb3::value::Value authored, neon::ConfigBuilder &builder) {
+Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) {
     if (!authored.is_array()) throw Failure(WireErrorCode::invalid_message, "groups must be array.");
     if (authored.size() > Membership::kLimit)
         throw Failure(WireErrorCode::invalid_message, "Too many Group definitions.");
@@ -26,8 +27,8 @@ Catalog compile(skb3::value::Value authored, neon::ConfigBuilder &builder) {
     Catalog catalog;
     catalog.uids.reserve(authored.size());
     for (const auto entry : authored) {
-        const uid::Uid group_uid = neon::ConfigBuilder::read_uid(entry.at("uid"));
-        builder.own_uid(group_uid);
+        const uid::Uid group_uid = uid::read(entry.at("uid"));
+        config::claim(builder, group_uid);
         catalog.uids.push_back(group_uid);
     }
     return catalog;
@@ -39,7 +40,7 @@ Membership compile(skb3::value::Value authored, const Catalog &catalog) {
     Membership membership;
     bool has_duplicate = false;
     for (const auto entry : authored) {
-        const auto index = find(catalog, neon::ConfigBuilder::read_uid(entry));
+        const auto index = find(catalog, uid::read(entry));
         if (index == neon::kNoDef) throw Failure(WireErrorCode::invalid_message, "Item references a missing Group.");
         const auto bit = Membership::Mask{1} << index;
         has_duplicate |= (membership.mask & bit) != 0;

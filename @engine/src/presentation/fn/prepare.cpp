@@ -3,7 +3,7 @@
 #include "board/fn/occupant.hpp"
 #include "board-location/schema/location.hpp"
 #include "board-view/schema/notice.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "detail-subject/schema/subject.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
@@ -120,7 +120,7 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
         if (navigation) {
             delta.navigation = Navigation{command.sequence, initialized};
             if (navigation->destroyed_def != 0) {
-                const auto home_uid = runtime.config().start().current_space.uid;
+                const auto home_uid = runtime.config().start.current_space.uid;
                 const Slot home = spaces.find(0, home_uid);
                 delta.notice = serakki::board::view::Notice{
                     command.sequence,

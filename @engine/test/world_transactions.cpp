@@ -1,5 +1,7 @@
-// long-file: 433 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 437 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "check.hpp"
+#include "space/fn/find.hpp"
+#include "item/fn/find.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "slot/schema/slot_count.hpp"
@@ -8,7 +10,7 @@
 #include "runtime-undo/schema/marks.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "condition/fn/prepare.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
@@ -47,6 +49,8 @@
 
 using namespace neon;
 
+using serakki::config::Config;
+
 using serakki::board::occupant;
 using serakki::clock::Clock;
 using serakki::counter::Bounds;
@@ -68,9 +72,9 @@ static void inspect(const Runtime &world) {
 
 static void test_world_undo_and_rewind_involution(const Config &cfg) {
     Runtime w(cfg);
-    w.set_time(cfg.start().time);
-    const Slot sp10 = w.ensure_global_space(cfg.find_space(10), nullptr);
-    const Slot sp11 = w.ensure_global_space(cfg.find_space(11), nullptr);
+    w.set_time(cfg.start.time);
+    const Slot sp10 = w.ensure_global_space(serakki::space::find(cfg.spaces, 10), nullptr);
+    const Slot sp11 = w.ensure_global_space(serakki::space::find(cfg.spaces, 11), nullptr);
     w.set_current_space(w.spaces()[sp10].id);
     inspect(w);
 
@@ -156,8 +160,8 @@ static void test_world_savepoint_restores_dirty(const Config &cfg) {
 
 static void test_world_swap_exhausted_revisions_preserves_board(const Config &cfg) {
     Runtime world(cfg);
-    world.set_time(cfg.start().time);
-    const DefRef home_def = cfg.start().current_space;
+    world.set_time(cfg.start.time);
+    const DefRef home_def = cfg.start.current_space;
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
     world.set_current_space(world.spaces()[home].id);
     world.clear_dirty();
@@ -190,13 +194,13 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
 
 static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
     Runtime world(cfg);
-    world.set_time(cfg.start().time);
-    const DefRef home_def = cfg.start().current_space;
-    const DefIdx remote_def = cfg.find_space(11);
+    world.set_time(cfg.start.time);
+    const DefRef home_def = cfg.start.current_space;
+    const DefIdx remote_def = serakki::space::find(cfg.spaces, 11);
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
     const Slot remote = world.ensure_global_space(remote_def, nullptr);
     world.set_current_space(world.spaces()[home].id);
-    const DefIdx item_def = cfg.find_item(1);
+    const DefIdx item_def = serakki::item::find(cfg.items, 1);
     const Slot original = world.spawn_item(item_def, remote, 63, 3);
     const Identity original_id = world.items().id(original);
     world.clear_dirty();
@@ -252,9 +256,9 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
 
 static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const Config &cfg) {
     Runtime world(cfg);
-    world.set_time(cfg.start().time);
-    const DefIdx sp10_def = cfg.find_space(10);
-    const DefIdx sp11_def = cfg.find_space(11);
+    world.set_time(cfg.start.time);
+    const DefIdx sp10_def = serakki::space::find(cfg.spaces, 10);
+    const DefIdx sp11_def = serakki::space::find(cfg.spaces, 11);
     const Slot home = world.ensure_global_space(sp10_def, nullptr);
     world.set_current_space(world.spaces()[home].id);
     const Slot existing = occupant(world.spaces()[home], 0, 0);
@@ -326,8 +330,8 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
 
 static void test_world_multi_step_advance_rollback_restores_schedule(const Config &cfg) {
     Runtime world(cfg);
-    world.set_time(cfg.start().time);
-    const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
+    world.set_time(cfg.start.time);
+    const Slot home = world.ensure_global_space(serakki::space::find(cfg.spaces, 10), nullptr);
     world.set_current_space(world.spaces()[home].id);
     const Slot it0 = occupant(world.spaces()[home], 0, 0);
     const Slot it1 = occupant(world.spaces()[home], 1, 0);
@@ -374,9 +378,9 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
 
 static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) {
     Runtime world(cfg);
-    world.set_time(cfg.start().time);
-    const DefIdx sp10_def = cfg.find_space(10);
-    const DefIdx sp11_def = cfg.find_space(11);
+    world.set_time(cfg.start.time);
+    const DefIdx sp10_def = serakki::space::find(cfg.spaces, 10);
+    const DefIdx sp11_def = serakki::space::find(cfg.spaces, 11);
     const Slot home = world.ensure_global_space(sp10_def, nullptr);
     world.set_current_space(world.spaces()[home].id);
 

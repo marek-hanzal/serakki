@@ -4,7 +4,7 @@
 #include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -26,6 +26,7 @@
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <expected>
 #include <span>
@@ -55,7 +56,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     }
     const auto definition_index = items.definition_index(owner_slot);
     const auto &config = runtime.config();
-    const auto &recipe = config.recipes().entries[recipe_index];
+    const auto &recipe = config.recipes.entries[recipe_index];
     if (recipe.owner_item != definition_index) {
         throw neon::Failure(
             neon::WireErrorCode::production_line_not_found,
@@ -64,7 +65,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
         );
     }
 
-    const auto owner_uid = config.item(definition_index).uid;
+    const auto owner_uid = config.items.entries[definition_index].uid;
     auto gates = gate_context;
     gates.author = {owner_uid, definition_index};
     const bool available =
@@ -91,7 +92,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     const auto start_record = serakki::record::reserve(records);
     const auto job_slot = runtime.create_job(owner_slot, recipe_index);
     const auto job_id = runtime.jobs()[job_slot].id;
-    const auto home_uid = config.start().current_space.uid;
+    const auto home_uid = config.start.current_space.uid;
     for (const auto &claim : *payment) {
         if (items.id(claim.item_slot) != claim.item_id || items.hold(claim.item_slot) != 0)
             throw std::logic_error("Admitted material cohort became stale.");

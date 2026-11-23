@@ -2,7 +2,7 @@
 
 #include "board/fn/occupant.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
@@ -12,6 +12,7 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -54,7 +55,7 @@ void validate(const Runtime &world) {
             ++counted_space_items;
         }
         if (counted_space_items != space.item_count) throw std::logic_error("Space item count mismatch.");
-        if (space.empty_count + space.item_count != config.space(space.active_def).enabled_cells.size())
+        if (space.empty_count + space.item_count != config.spaces.entries[space.active_def].enabled_cells.size())
             throw std::logic_error("Space empty count mismatch.");
     }
     if (counted_spaces != spaces.count())

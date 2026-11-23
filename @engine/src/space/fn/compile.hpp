@@ -1,7 +1,11 @@
 #pragma once
 
-namespace neon {
-struct ConfigBuilder;
+namespace serakki::atmosphere {
+struct Catalog;
+}
+
+namespace serakki::item {
+struct Catalog;
 }
 
 namespace serakki::skb3::value {
@@ -17,6 +21,11 @@ struct Definition;
  * default Atmosphere and starting Items. Starting Items keep their authored
  * order so initialization and reset issue their identities in that order.
  */
-void compile(skb3::value::Value authored, Definition &definition, const neon::ConfigBuilder &builder);
+void compile(
+    skb3::value::Value authored,
+    Definition &definition,
+    const item::Catalog &items,
+    const atmosphere::Catalog &atmospheres
+);
 
 }

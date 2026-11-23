@@ -6,11 +6,12 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "location/schema/location.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <vector>
 
@@ -30,7 +31,7 @@ void layout(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runt
         return;
     }
     const auto &board = runtime.spaces()[space_slot];
-    const auto &definition = runtime.config().space(board.active_def);
+    const auto &definition = runtime.config().spaces.entries[board.active_def];
     wire::writer::boolean(writer, true);
     wire::writer::varint(writer, space);
     wire::writer::varint(writer, definition.uid);

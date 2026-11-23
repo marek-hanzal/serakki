@@ -1,7 +1,7 @@
 #include "item-replace/fn/apply.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "item-replace/schema/replacement.hpp"
 #include "kernel/types.hpp"
@@ -43,7 +43,7 @@ std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
     const auto counters = items.counters(source_slot);
     std::vector<serakki::counter::runtime::CounterRuntime> captured(counters.begin(), counters.end());
 
-    const auto home_uid = runtime.config().start().current_space.uid;
+    const auto home_uid = runtime.config().start.current_space.uid;
     auto retirement = runtime.retire_item_tree(source_slot, home_uid);
     const auto successor_slot = runtime.spawn_item(effect.next_item.idx, space_slot, location.x, location.y);
     const auto successor_id = items.id(successor_slot);

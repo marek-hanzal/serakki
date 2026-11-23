@@ -6,7 +6,7 @@
 #include "board-view/schema/actor.hpp"
 #include "board-view/schema/view.hpp"
 #include "condition/schema/result.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
@@ -28,6 +28,8 @@
 #include "space/schema/definition.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/trigger.hpp"
+#include "item/schema/catalog.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <optional>
 #include <string>
@@ -53,9 +55,9 @@ bool shortcut(
 ) {
     const auto &items = runtime.items();
     const auto &config = runtime.config();
-    const auto &item = config.item(items.definition_index(item_slot));
+    const auto &item = config.items.entries[items.definition_index(item_slot)];
     if (item.trigger == serakki::item::Trigger::open) return false;
-    const auto &recipe = config.recipes().entries[item.recipes.front()];
+    const auto &recipe = config.recipes.entries[item.recipes.front()];
     const auto available = serakki::production::gate(runtime, item_slot, recipe.available_idx, conditions);
     const auto run_while = serakki::production::gate(runtime, item_slot, recipe.run_while_idx, conditions);
     const bool materials_ready = serakki::production::input::ready(runtime, item_slot, recipe, inputs);
@@ -81,7 +83,7 @@ View build(
     const auto &items = runtime.items();
     const auto &config = runtime.config();
     const auto &space = spaces[space_slot];
-    const auto &definition = config.space(space.active_def);
+    const auto &definition = config.spaces.entries[space.active_def];
     View view{space_id, definition.uid, definition.atmosphere.uid, {}, {}};
     view.actors.reserve(space.item_count);
 
@@ -90,7 +92,7 @@ View build(
         if (const Slot job_slot = items.job_slot(item_slot); job_slot != neon::kNoSlot) {
             const auto &job = runtime.jobs()[job_slot];
             actor.running = serakki::production::gate(
-                runtime, item_slot, config.recipes().entries[job.recipe_idx].run_while_idx, conditions
+                runtime, item_slot, config.recipes.entries[job.recipe_idx].run_while_idx, conditions
             ).active && job.duration_ms > 0;
             if (job.duration_ms > 0) {
                 actor.remaining_ms = runtime.job_remaining_ms(job_slot);
@@ -103,7 +105,7 @@ View build(
     }
 
     if (space.atmosphere.present) {
-        view.atmosphere_uid = config.atmospheres().entries[space.atmosphere.target_idx].uid;
+        view.atmosphere_uid = config.atmospheres.entries[space.atmosphere.target_idx].uid;
         if (space.atmosphere.from_uid != 0) {
             view.transition = serakki::atmosphere::state::AtmosphereTransitionState{
                 space.atmosphere.from_uid, space.atmosphere.duration_ms, space.atmosphere.elapsed_ms,

@@ -1,10 +1,12 @@
 #include "runtime/fn/restore.hpp"
 
+#include "space/fn/find.hpp"
+#include "item/fn/find.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "atmosphere/fn/find.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/fn/find.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
@@ -26,6 +28,7 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -48,24 +51,24 @@ void restore(Runtime &runtime, const state::State &state) {
     runtime.set_has_atmosphere_map(state.atmospheres.has_value());
 
     for (const auto &space_state : state.spaces) {
-        const DefIdx active_definition_index = config.find_space(space_state.active_def);
+        const DefIdx active_definition_index = serakki::space::find(config.spaces, space_state.active_def);
         runtime.import_space(space_state.id, space_state.owner, space_state.creating_def, active_definition_index);
     }
 
     for (const auto &item_state : state.items) {
-        const DefIdx item_definition_index = config.find_item(item_state.def_uid);
+        const DefIdx item_definition_index = serakki::item::find(config.items, item_state.def_uid);
         const Slot space_slot = runtime.spaces().find(item_state.location.space);
         serakki::item::runtime::Counters counters;
         if (item_state.counters) {
             counters.reserve(static_cast<std::uint32_t>(item_state.counters->size()));
             for (const auto &counter_state : *item_state.counters) {
-                const auto counter_index = serakki::counter::find(config.counters(), counter_state.uid);
+                const auto counter_index = serakki::counter::find(config.counters, counter_state.uid);
                 counters.push_back({counter_state.uid, counter_index, counter_state.state});
             }
         }
         serakki::item::runtime::Deadlines interval_deadlines;
         if (item_state.schedule) {
-            const auto &intervals = config.item(item_definition_index).intervals;
+            const auto &intervals = config.items.entries[item_definition_index].intervals;
             interval_deadlines.resize(static_cast<std::uint32_t>(intervals.by_uid.size()), 0);
             for (const auto &interval_state : *item_state.schedule) {
                 for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
@@ -94,7 +97,7 @@ void restore(Runtime &runtime, const state::State &state) {
     for (const auto &job_state : state.jobs) {
         const Slot owner_slot = runtime.items().find(job_state.owner);
         const DefIdx recipe_index = serakki::recipe::find(
-            config.recipes(), runtime.items().definition_index(owner_slot), job_state.recipe
+            config.recipes, runtime.items().definition_index(owner_slot), job_state.recipe
         );
         runtime.import_job(job_state.id, owner_slot, recipe_index, job_state.duration_ms, job_state.remaining_ms);
     }
@@ -102,7 +105,7 @@ void restore(Runtime &runtime, const state::State &state) {
     if (state.atmospheres) {
         for (const auto &atmosphere_state : *state.atmospheres) {
             const Slot space_slot = runtime.spaces().find(atmosphere_state.space_id);
-            const DefIdx target_index = serakki::atmosphere::find(config.atmospheres(), atmosphere_state.target_uid);
+            const DefIdx target_index = serakki::atmosphere::find(config.atmospheres, atmosphere_state.target_uid);
             if (space_slot != kNoSlot && target_index != kNoDef) {
                 runtime.install_atmosphere(space_slot, target_index, atmosphere_state.transition);
             }

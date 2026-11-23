@@ -1,11 +1,11 @@
-// long-file: 331 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
+// long-file: 332 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
 #include "outcome-plan/fn/select.hpp"
 
 #include "board-location/schema/location.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/fn/find.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "outcome/schema/choice.hpp"
@@ -48,6 +48,7 @@
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
 #include "config/schema/slice.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -104,7 +105,7 @@ void select(
 
     auto &runtime = condition.runtime;
     const auto &config = runtime.config();
-    const auto &catalog = config.outcomes();
+    const auto &catalog = config.outcomes;
 
     /* Capture Self from its own snapshot before evaluating any branch. */
     Identity self_id = 0;
@@ -115,7 +116,7 @@ void select(
         self_id = items.id(condition.self_slot);
         if (self_id != 0) {
             const DefIdx index = items.definition_index(condition.self_slot);
-            self_def = {config.item(index).uid, index};
+            self_def = {config.items.entries[index].uid, index};
         }
     }
     plan.origin_item = self_id;
@@ -243,7 +244,7 @@ void select(
                     if (target.is_self) {
                         require_self(self_id);
                         order.self_id = self_id;
-                        if (serakki::recipe::find(config.recipes(), self_def.idx, recipe_uid) == neon::kNoDef) {
+                        if (serakki::recipe::find(config.recipes, self_def.idx, recipe_uid) == neon::kNoDef) {
                             throw Failure(
                                 WireErrorCode::order_reference,
                                 {{FailureField::item_uid, self_def.uid},
@@ -255,7 +256,7 @@ void select(
                     } else {
                         const auto &origin = require_origin(condition.origin);
                         if (!target.item.found() ||
-                            serakki::recipe::find(config.recipes(), target.item.idx, recipe_uid) == neon::kNoDef) {
+                            serakki::recipe::find(config.recipes, target.item.idx, recipe_uid) == neon::kNoDef) {
                             throw Failure(
                                 WireErrorCode::order_reference,
                                 {{FailureField::item_uid, target.item.uid},

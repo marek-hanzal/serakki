@@ -1,7 +1,8 @@
 #include "item-spawn/fn/execute.hpp"
 
+#include "item/fn/find.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "placement/schema/kind.hpp"
 #include "error/failure.hpp"
 #include "grid-position/schema/position.hpp"
@@ -18,6 +19,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <optional>
 #include <span>
@@ -48,7 +50,7 @@ Result execute(
     serakki::placement::Scratch &scratch
 ) {
     const auto &config = runtime.config();
-    const DefIdx item_definition = config.find_item(item_uid);
+    const DefIdx item_definition = serakki::item::find(config.items, item_uid);
     if (item_definition == kNoDef) {
         throw Failure(
             WireErrorCode::item_not_found,
@@ -66,7 +68,7 @@ Result execute(
     }
 
     const auto &space = runtime.spaces()[space_slot];
-    const auto &definition = config.space(space.active_def);
+    const auto &definition = config.spaces.entries[space.active_def];
     const Position anchor = origin
         ? Position{origin->x, origin->y}
         : Position{definition.width / 2U, definition.height / 2U};

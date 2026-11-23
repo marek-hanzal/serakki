@@ -2,8 +2,8 @@
 
 #include "kernel/types.hpp"
 
-namespace neon {
-struct ConfigBuilder;
+namespace serakki::config {
+struct Builder;
 }
 
 namespace serakki::outcome {
@@ -27,7 +27,7 @@ struct Recipe;
     skb3::value::Value line,
     neon::DefIdx owner_item,
     outcome::Catalog &outcomes,
-    neon::ConfigBuilder &builder
+    serakki::config::Builder &builder
 );
 
 }

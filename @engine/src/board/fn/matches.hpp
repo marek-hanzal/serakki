@@ -2,8 +2,8 @@
 
 #include "location/schema/coordinate.hpp"
 
-namespace neon {
-class Config;
+namespace serakki::config {
+struct Config;
 }
 
 namespace serakki::selector {
@@ -22,7 +22,7 @@ namespace serakki::board {
  */
 [[nodiscard]] bool matches(
     const serakki::space::runtime::SpaceRuntime &space,
-    const neon::Config &config,
+    const serakki::config::Config &config,
     serakki::location::Coordinate x,
     serakki::location::Coordinate y,
     const serakki::selector::Selector &selector

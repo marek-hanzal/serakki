@@ -283,7 +283,7 @@ read one project.json + declared typed media
 - `game-value` imports only Zod. It owns scalar meaning, not an aggregate, role, lifecycle or behavior; do not move an aggregate schema or domain policy into it to flatten a graph edge.
 - `game-config → item-definition + artwork-material + game-start + space + group + game-value + item-location + sfx-event` because `GameConfigSchema` is the completed aggregate; `item-definition → production-line + production + outcome + item-schedule + item-apply-receive + game-value` because Item capabilities embed those contracts.
 - `game-config` owns values only; it imports no source, validation, compiler, Studio, renderer, route or Electron behavior.
-- [`GameConfig`](../../@game/src/game-config/type/GameConfig.ts) exposes `itemById` and prepared Spaces; the native [Config](../../@engine/src/config/config.hpp) owns runtime definition lookup.
+- [`GameConfig`](../../@game/src/game-config/type/GameConfig.ts) exposes `itemById` and prepared Spaces. The native [Config](../../@engine/src/config/schema/config.hpp) holds the compiled definition catalogs used for runtime lookup.
 
 ## Changing this island?
 

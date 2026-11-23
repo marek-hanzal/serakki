@@ -4,8 +4,8 @@ namespace serakki::skb3 {
 struct Reader;
 }
 
-namespace neon {
-class Config;
+namespace serakki::config {
+struct Config;
 }
 
 namespace serakki::checkpoint {
@@ -19,6 +19,6 @@ namespace serakki::checkpoint::skb3 {
  * body. The compiled Config resolves definitions and the identity cursor
  * bounds every issued identity restored into Runtime.
  */
-serakki::checkpoint::Checkpoint read(serakki::skb3::Reader &reader, const neon::Config &config);
+serakki::checkpoint::Checkpoint read(serakki::skb3::Reader &reader, const serakki::config::Config &config);
 
 }

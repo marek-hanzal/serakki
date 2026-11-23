@@ -1,11 +1,12 @@
 #include "atmosphere/fn/compile.hpp"
 
+#include "config/fn/claim.hpp"
+#include "uid/fn/read.hpp"
 #include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "atmosphere/schema/phase.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
-#include "config/config_builder.hpp"
 #include "error/failure.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -22,17 +23,17 @@
 
 namespace serakki::atmosphere {
 
-using neon::ConfigBuilder;
+using serakki::config::Builder;
 using neon::Failure;
 using neon::WireErrorCode;
 using serakki::uid::Uid;
 
 namespace {
 
-Definition read(skb3::value::Value authored, ConfigBuilder &builder) {
+Definition read(skb3::value::Value authored, Builder &builder) {
     Definition definition;
-    definition.uid = ConfigBuilder::read_uid(authored.at("uid"));
-    builder.own_uid(definition.uid);
+    definition.uid = uid::read(authored.at("uid"));
+    config::claim(builder, definition.uid);
 
     const auto lighting = authored.find("lighting");
     if (!lighting) return definition;
@@ -42,8 +43,8 @@ Definition read(skb3::value::Value authored, ConfigBuilder &builder) {
 
     definition.phases.reserve(phases->size());
     for (const auto authored_phase : *phases) {
-        const Uid phase_uid = ConfigBuilder::read_uid(authored_phase.at("uid"));
-        builder.own_uid(phase_uid);
+        const Uid phase_uid = uid::read(authored_phase.at("uid"));
+        config::claim(builder, phase_uid);
         const auto time = serakki::clock::admit(authored_phase.at("timeOfDayMs").as_integer());
         if (!time) throw Failure(WireErrorCode::invalid_message, "Atmosphere phase time invalid.");
         definition.phases.push_back({phase_uid, *time});
@@ -56,7 +57,7 @@ Definition read(skb3::value::Value authored, ConfigBuilder &builder) {
 
 }
 
-Catalog compile(skb3::value::Value authored, ConfigBuilder &builder) {
+Catalog compile(skb3::value::Value authored, Builder &builder) {
     if (!authored.is_array()) throw Failure(WireErrorCode::invalid_message, "atmospheres must be array.");
 
     Catalog catalog;

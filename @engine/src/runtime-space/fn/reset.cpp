@@ -1,5 +1,5 @@
 #include "runtime/service/runtime.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/types.hpp"
 #include "record/fn/append.hpp"
@@ -16,6 +16,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -98,7 +99,7 @@ void Runtime::reset_space(Slot space_slot, DefIdx new_def_idx, serakki::record::
 
     /* 4. Populate fresh initial items and record ResetRecord. */
     populate_space_initial(space_slot);
-    const Uid new_uid = config_.space(new_def_idx).uid;
+    const Uid new_uid = config_.spaces.entries[new_def_idx].uid;
     serakki::record::append(records, ResetRecord{spaces_.rows[space_slot].id, new_uid, false});
     dirty_ = true;
 }

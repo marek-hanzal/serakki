@@ -5,7 +5,7 @@
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "item-state/fn/write.hpp"
@@ -13,6 +13,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <unordered_set>
 #include <vector>
@@ -72,7 +73,7 @@ void inspect(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &wor
         wire::writer::varint(writer, row.owner_id);
         wire::writer::varint(writer, row.creating_def);
         wire::writer::varint(writer, row.id);
-        wire::writer::varint(writer, world.config().space(row.active_def).uid);
+        wire::writer::varint(writer, world.config().spaces.entries[row.active_def].uid);
     }
 }
 

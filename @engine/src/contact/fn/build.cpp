@@ -1,6 +1,6 @@
 #include "contact/fn/build.hpp"
 
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "contact/fn/lookup.hpp"
 #include "contact/schema/direction.hpp"
 #include "contact/schema/index.hpp"
@@ -9,6 +9,7 @@
 #include "kernel/types.hpp"
 #include "item/schema/definition.hpp"
 #include "selector/fn/matches.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -17,16 +18,16 @@
 
 namespace serakki::contact {
 
-Match detail::scan(const neon::Config &config, neon::DefIdx source, neon::DefIdx target) noexcept {
-    const auto definitions = config.items();
-    const auto &source_rules = config.item(source).interactions;
+Match detail::scan(const serakki::config::Config &config, neon::DefIdx source, neon::DefIdx target) noexcept {
+    const std::span definitions{config.items.entries};
+    const auto &source_rules = config.items.entries[source].interactions;
     for (std::uint32_t rule_index = 0; rule_index < source_rules.size(); ++rule_index) {
         const auto &rule = source_rules[rule_index];
         if (rule.on == Direction::apply && serakki::selector::matches(definitions, target, rule.selector)) {
             return {Match::Kind::apply, rule_index};
         }
     }
-    const auto &target_rules = config.item(target).interactions;
+    const auto &target_rules = config.items.entries[target].interactions;
     for (std::uint32_t rule_index = 0; rule_index < target_rules.size(); ++rule_index) {
         const auto &rule = target_rules[rule_index];
         if (rule.on == Direction::receive && serakki::selector::matches(definitions, source, rule.selector)) {
@@ -36,9 +37,9 @@ Match detail::scan(const neon::Config &config, neon::DefIdx source, neon::DefIdx
     return {};
 }
 
-Index build(const neon::Config &config) {
+Index build(const serakki::config::Config &config) {
     constexpr std::size_t max_indexed_definitions = 512;
-    const std::size_t definition_count = config.items().size();
+    const std::size_t definition_count = config.items.entries.size();
     Index index;
     if (definition_count == 0 || definition_count > max_indexed_definitions) return index;
 

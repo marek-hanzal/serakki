@@ -1,58 +1,25 @@
-// long-file: 291 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "skb3-tree/fn/root.hpp"
+#include "config/fn/compile.hpp"
 #include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
-#include "check.hpp"
-#include "board/fn/occupant.hpp"
-#include "space-runtime/schema/space_runtime.hpp"
-#include "runtime-undo/service/savepoint.hpp"
-#include "condition/fn/prepare.hpp"
-#include "config/config.hpp"
-#include "clock/fn/admit.hpp"
-#include "clock/schema/clock.hpp"
-#include "random/schema/state.hpp"
-#include "kernel/types.hpp"
-#include "outcome/fn/apply.hpp"
-#include "outcome/schema/scratch.hpp"
-#include "outcome-plan/schema/plan.hpp"
-#include "outcome-plan/schema/reset.hpp"
-#include "outcome-plan/schema/scratch.hpp"
-#include "outcome-plan/schema/time.hpp"
-#include "placement/schema/scratch.hpp"
-#include "production-input/schema/scratch.hpp"
-#include "record/schema/records.hpp"
-#include "runtime/service/runtime.hpp"
-#include "identity/schema/identity.hpp"
-#include "board-location/schema/location.hpp"
-#include "slot/schema/slot.hpp"
-#include "runtime-space/schema/spaces.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "config/schema/config.hpp"
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
 #include "skb3_value.hpp"
-#include "definition/schema/def_ref.hpp"
-#include "start/schema/definition.hpp"
 
 #include <array>
 #include <cstdint>
 #include <cstdio>
-#include <optional>
 #include <span>
 #include <string_view>
-#include <vector>
 
 namespace wire = serakki::skb3;
 
-using namespace neon;
-
-using serakki::board::occupant;
-
-using serakki::runtime::Runtime;
-using serakki::runtime::undo::Savepoint;
-using serakki::slot::Slot;
+using serakki::config::Config;
 
 void test_kernel();
+void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg);
 void test_world_transactions(const Config &cfg);
 void test_world_savepoint_model(const Config &cfg);
 void test_world_indexes(const Config &cfg);
@@ -222,45 +189,7 @@ static serakki::skb3::Writer make_test_config(
 static Config compile_test_config(const serakki::skb3::Writer &writer) {
     wire::tree::Tree tree;
     wire::fixture::parse(tree, wire::writer::bytes(writer));
-    return Config::compile(wire::tree::root(tree));
-}
-
-static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
-    Runtime world(cfg);
-    world.set_time(cfg.start().time);
-
-    const DefRef home_def = cfg.start().current_space;
-    const Slot home = world.ensure_global_space(home_def.idx, nullptr);
-    const Slot owner = occupant(world.spaces()[home], 0, 0);
-    NEON_CHECK(owner != kNoSlot);
-    const serakki::identity::Identity owner_id = world.items().id(owner);
-    const Slot inventory = world.ensure_inventory_space(owner_id, cfg.find_space(11), nullptr);
-    const serakki::identity::Identity inventory_id = world.spaces()[inventory].id;
-    world.set_current_space(world.spaces()[home].id);
-    const Slot trigger = world.spawn_item(world.items().definition_index(owner), inventory, 0, 0);
-
-    auto condition_scratch = serakki::condition::prepare(cfg);
-    serakki::production::input::Scratch input_scratch;
-    serakki::outcome::plan::Scratch plan_scratch;
-    serakki::placement::Scratch placement;
-    serakki::outcome::Scratch outcome_scratch{condition_scratch, plan_scratch, placement};
-
-    serakki::outcome::plan::Plan plan;
-    plan.origin = world.items().location(trigger);
-    plan.effects.emplace_back(serakki::outcome::plan::Reset{home_def, 0, home_def});
-    plan.effects.emplace_back(serakki::outcome::plan::Time{*serakki::clock::admit(21'600'000)});
-
-    serakki::record::Records records;
-    serakki::random::State random{.words = {1, 2, 3, 4}};
-    Savepoint transaction(world);
-    NEON_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, input_scratch));
-    transaction.commit();
-
-    NEON_CHECK(world.spaces().find(inventory_id) == kNoSlot);
-    NEON_CHECK(world.items().find(owner_id) == kNoSlot);
-    NEON_CHECK(occupant(world.spaces()[home], 0, 0) != kNoSlot);
-    NEON_CHECK(world.current_space() == world.spaces()[home].id);
-    NEON_CHECK(world.time() == cfg.start().time);
+    return serakki::config::compile(wire::tree::root(tree));
 }
 
 int main() {

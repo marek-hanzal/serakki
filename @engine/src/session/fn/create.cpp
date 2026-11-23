@@ -2,7 +2,7 @@
 
 #include "checkpoint/schema/checkpoint.hpp"
 #include "condition/fn/prepare.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "clock/schema/clock.hpp"
@@ -31,23 +31,23 @@
 namespace neon {
 
 Session::Session(
-    std::unique_ptr<Config> config,
+    std::unique_ptr<const serakki::config::Config> config,
     serakki::random::State::Words random_words,
     serakki::identity::Identity identity_cursor,
     std::uint64_t sequence,
     bool simple_mode
 )
-    : cfg_(std::move(config)),
-      runtime_(*cfg_),
-      condition_scratch_(serakki::condition::prepare(*cfg_)),
+    : config_(std::move(config)),
+      runtime_(*config_),
+      condition_scratch_(serakki::condition::prepare(*config_)),
       outcome_scratch_{condition_scratch_, plan_scratch_, placement_scratch_},
       random_{.words = random_words},
       seq_(sequence),
       simple_mode_(simple_mode) {
     presentation_.facts.reserve(serakki::presentation::fact::kLimit);
     runtime_.set_identity_cursor(identity_cursor);
-    runtime_.set_time(cfg_->start().time);
-    runtime_.set_playlist(cfg_->playlists().default_uid);
+    runtime_.set_time(config_->start.time);
+    runtime_.set_playlist(config_->playlists.default_uid);
     runtime_.clear_dirty();
 }
 

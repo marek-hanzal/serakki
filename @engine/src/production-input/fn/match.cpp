@@ -1,7 +1,7 @@
 #include "production-input/fn/match.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "selector/fn/matches.hpp"
 #include "kernel/types.hpp"
 #include "production-input/fn/reach.hpp"
@@ -17,6 +17,8 @@
 #include "recipe/schema/recipe.hpp"
 #include "recipe/schema/input.hpp"
 #include "query/schema/reach.hpp"
+#include "item/schema/catalog.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <array>
@@ -114,7 +116,7 @@ std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakk
     const Slot space_slot = items.space_slot(owner_slot);
     if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
     const auto &space = runtime.spaces()[space_slot];
-    const auto definitions = runtime.config().items();
+    const std::span definitions{runtime.config().items.entries};
 
     /*
      * Inputs limited to nearby cells can collect every candidate from a

@@ -4,7 +4,7 @@
 #include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "outcome/schema/fault.hpp"
 #include "outcome/schema/program.hpp"
@@ -30,6 +30,7 @@
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <array>
 #include <cstddef>
@@ -105,9 +106,9 @@ OutcomeStatus apply(
             subject_slot,
             subject_id,
             origin,
-            {config.item(owner_def).uid, owner_def},
+            {config.items.entries[owner_def].uid, owner_def},
         };
-        const auto &program = config.outcomes().programs[*program_index];
+        const auto &program = config.outcomes.programs[*program_index];
         if (!program.available) throw Failure(WireErrorCode::invalid_runtime, program.available.error().message);
         if (program.available->uid != 0) {
             const auto gate = serakki::condition::evaluate(*program.available, context, scratch.condition, true);

@@ -2,7 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome/fn/attempt.hpp"
@@ -13,6 +13,7 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <optional>
 #include <vector>
@@ -52,7 +53,7 @@ inline void pulse(
 ) {
     const auto &items = runtime.items();
     const auto definition_index = items.definition_index(owner_slot);
-    const auto &definition = runtime.config().item(definition_index);
+    const auto &definition = runtime.config().items.entries[definition_index];
     const auto origin = items.location(owner_slot);
     const auto mark = runtime.undo_mark();
     const serakki::condition::Context context{

@@ -1,5 +1,7 @@
 #include "counter/fn/compile.hpp"
 
+#include "config/fn/claim.hpp"
+#include "uid/fn/read.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "counter/constant/bound_flags.hpp"
 #include "counter/fn/admit.hpp"
@@ -9,7 +11,6 @@
 #include "counter/schema/catalog.hpp"
 #include "counter/schema/initial.hpp"
 #include "counter/schema/value.hpp"
-#include "config/config_builder.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "error/failure.hpp"
 #include "kernel/flat_map.hpp"
@@ -34,14 +35,14 @@ namespace {
 
 }
 
-Catalog compile(skb3::value::Value authored, neon::ConfigBuilder &builder) {
+Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) {
     if (!authored.is_array()) invalid("counters must be array.");
 
     Catalog catalog;
     catalog.by_uid.reserve(authored.size());
     for (const auto entry : authored) {
-        const uid::Uid counter_uid = neon::ConfigBuilder::read_uid(entry.at("uid"));
-        builder.own_uid(counter_uid);
+        const uid::Uid counter_uid = uid::read(entry.at("uid"));
+        config::claim(builder, counter_uid);
         const auto index = static_cast<neon::DefIdx>(catalog.by_uid.size());
         catalog.by_uid.insert_or_assign(counter_uid, index);
     }
@@ -53,7 +54,7 @@ std::vector<Initial> compile(skb3::value::Value authored, const Catalog &catalog
 
     std::vector<Initial> counters;
     for (const auto entry : authored) {
-        const uid::Uid counter_uid = neon::ConfigBuilder::read_uid(entry.at("uid"));
+        const uid::Uid counter_uid = uid::read(entry.at("uid"));
         const neon::DefRef counter{counter_uid, find(catalog, counter_uid)};
         if (!counter.found()) invalid("Initial Counter definition is missing.");
         const auto initial = admit(entry.at("initial").as_integer());

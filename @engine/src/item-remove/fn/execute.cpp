@@ -1,7 +1,7 @@
 #include "item-remove/fn/execute.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-reference/fn/resolve.hpp"
@@ -51,7 +51,7 @@ Result execute(
         records,
         serakki::item::record::DisappearRecord{item_id, runtime.item_uid(item_slot), location, 0, true}
     );
-    const auto home_uid = runtime.config().start().current_space.uid;
+    const auto home_uid = runtime.config().start.current_space.uid;
     const auto root_capture = serakki::record::append_retirement(
         records, runtime.retire_item_tree(item_slot, home_uid)
     );

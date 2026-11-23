@@ -1,6 +1,6 @@
 #include "population/fn/board.hpp"
 
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "kernel/types.hpp"
 #include "runtime-index/schema/population_count.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -10,6 +10,8 @@
 #include "selector/fn/matches.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
+#include "item/schema/catalog.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <array>
@@ -28,7 +30,7 @@ using serakki::runtime::index::PopulationCount;
 
 PopulationCount board(
     const serakki::space::runtime::SpaceRuntime &space,
-    const neon::Config &config,
+    const serakki::config::Config &config,
     const serakki::query::Query &query,
     serakki::grid::Position position,
     PopulationCount stop_at
@@ -51,7 +53,7 @@ PopulationCount board(
     const PopulationCount total = space_total();
     if (reach == Reach::board || total == 0) return total;
 
-    const auto definitions = config.items();
+    const std::span definitions{config.items.entries};
     if (reach == Reach::self) {
         if (position.x >= space.width || position.y >= space.height) return 0;
         const DefIdx definition = space.cell_defs[static_cast<std::size_t>(position.y) * space.width + position.x];

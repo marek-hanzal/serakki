@@ -1,11 +1,13 @@
-/* long-file: 282 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+/* long-file: 287 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
 #include "runtime-state/fn/validate.hpp"
 
+#include "space/fn/find.hpp"
+#include "item/fn/find.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "atmosphere/fn/find.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
 #include "error/world_issue.hpp"
@@ -36,6 +38,9 @@
 #include "interval/schema/definitions.hpp"
 #include "start/schema/definition.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
+#include "space/schema/catalog.hpp"
+#include "space/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -51,7 +56,7 @@
 
 namespace serakki::runtime::state {
 
-using neon::Config;
+using serakki::config::Config;
 
 namespace {
 
@@ -113,7 +118,7 @@ void validate(const State &state, const Config &config) {
 
     for (std::size_t i = 0; i < state.items.size(); ++i) {
         const auto &it = state.items[i];
-        if (config.find_item(it.def_uid) == kNoDef) {
+        if (serakki::item::find(config.items, it.def_uid) == kNoDef) {
             throw Failure(
                 WireErrorCode::item_not_found,
                 {{FailureField::item_uid, it.def_uid}},
@@ -130,9 +135,9 @@ void validate(const State &state, const Config &config) {
     serakki::space::address::reserve(space_addresses, state.spaces.size());
     for (std::size_t i = 0; i < state.spaces.size(); ++i) {
         const auto &sp = state.spaces[i];
-        if (sp.owner == 0 && sp.creating_def == config.start().current_space.uid) has_home = true;
+        if (sp.owner == 0 && sp.creating_def == config.start.current_space.uid) has_home = true;
         own(sp.id, Role::space, i);
-        if (config.find_space(sp.creating_def) == kNoDef || config.find_space(sp.active_def) == kNoDef)
+        if (serakki::space::find(config.spaces, sp.creating_def) == kNoDef || serakki::space::find(config.spaces, sp.active_def) == kNoDef)
             malformed("Runtime Space definition is missing.");
         const bool unique_address = serakki::space::address::insert_or_assign(
             space_addresses, {sp.owner, sp.creating_def}, static_cast<serakki::slot::Slot>(i)
@@ -181,13 +186,13 @@ void validate(const State &state, const Config &config) {
         if (it.counters) {
             std::unordered_set<Uid> seen_c;
             for (const auto &c : *it.counters) {
-                const bool known = serakki::counter::find(config.counters(), c.uid) != kNoDef;
+                const bool known = serakki::counter::find(config.counters, c.uid) != kNoDef;
                 if (!known || !serakki::counter::contains(c.state.bounds, c.state.value))
                     issues.emplace_back(CounterIssue{it.id, c.uid, known});
                 if (!seen_c.insert(c.uid).second) malformed("Counter receipt UID is duplicated.");
             }
         }
-        const auto &def = config.item(config.find_item(it.def_uid));
+        const auto &def = config.items.entries[serakki::item::find(config.items, it.def_uid)];
         const auto &timers = def.intervals.authored;
         bool bad_phase = it.schedule && it.schedule->size() != timers.size();
         std::unordered_map<Uid, std::uint64_t> phases;
@@ -210,7 +215,7 @@ void validate(const State &state, const Config &config) {
     }
 
     if (state.atmospheres) {
-        const auto &catalog = config.atmospheres();
+        const auto &catalog = config.atmospheres;
         std::unordered_set<Identity> seen_at;
         for (const auto &at : *state.atmospheres) {
             bool ok = find_role(at.space_id, Role::space).has_value() &&
@@ -226,7 +231,7 @@ void validate(const State &state, const Config &config) {
         }
     }
 
-    if (state.playlist_uid != 0 && !config.playlists().uids.contains(state.playlist_uid))
+    if (state.playlist_uid != 0 && !config.playlists.uids.contains(state.playlist_uid))
         issues.emplace_back(PlaylistIssue{state.playlist_uid});
 
     {
@@ -236,8 +241,8 @@ void validate(const State &state, const Config &config) {
             if (!oi) {
                 issues.emplace_back(JobReferenceIssue{jb.id, jb.owner, {}});
             } else {
-                const DefIdx item_idx = config.find_item(state.items[*oi].def_uid);
-                if (serakki::recipe::find(config.recipes(), item_idx, jb.recipe) == kNoDef)
+                const DefIdx item_idx = serakki::item::find(config.items, state.items[*oi].def_uid);
+                if (serakki::recipe::find(config.recipes, item_idx, jb.recipe) == kNoDef)
                     issues.emplace_back(JobReferenceIssue{jb.id, jb.owner, jb.recipe});
             }
             if (!job_owners.insert(jb.owner).second) malformed("Job owner has multiple active Jobs.");
@@ -269,8 +274,8 @@ void validate(const State &state, const Config &config) {
         }
         const auto sp_idx = find_role(it.location.space, Role::space);
         if (!sp_idx) malformed("Item Space is not initialized.");
-        const DefIdx sdef = config.find_space(state.spaces[*sp_idx].active_def);
-        if (sdef == kNoDef || !serakki::space::contains(config.space(sdef), it.location.x, it.location.y))
+        const DefIdx sdef = serakki::space::find(config.spaces, state.spaces[*sp_idx].active_def);
+        if (sdef == kNoDef || !serakki::space::contains(config.spaces.entries[sdef], it.location.x, it.location.y))
             issues.emplace_back(LocationIssue{it.id, it.location});
     }
     std::ranges::sort(conflicts, {}, &Conflict::first);

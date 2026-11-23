@@ -1,8 +1,11 @@
 #pragma once
 
 namespace neon {
-class Config;
 struct DefRef;
+}
+
+namespace serakki::config {
+struct Config;
 }
 
 namespace serakki::space::runtime {
@@ -21,7 +24,7 @@ namespace serakki::atmosphere {
  * index. A Space without an override or a default yields an empty DefRef.
  */
 [[nodiscard]] neon::DefRef effective(
-    const serakki::space::runtime::SpaceRuntime &space, const neon::Config &config
+    const serakki::space::runtime::SpaceRuntime &space, const serakki::config::Config &config
 ) noexcept;
 
 }

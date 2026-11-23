@@ -1,6 +1,6 @@
 #include "job-state/fn/write.hpp"
 
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -32,7 +32,7 @@ void write(
 
 void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runtime, serakki::slot::Slot job_slot) {
     const auto &job = runtime.jobs()[job_slot];
-    const serakki::uid::Uid production_uid = runtime.config().recipes().entries[job.recipe_idx].uid;
+    const serakki::uid::Uid production_uid = runtime.config().recipes.entries[job.recipe_idx].uid;
     write(
         writer, job.id, runtime.items().id(job.owner_slot), production_uid, job.duration_ms,
         runtime.job_remaining_ms(job_slot)

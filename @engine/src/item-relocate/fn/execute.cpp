@@ -2,7 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "kernel/types.hpp"
@@ -15,8 +15,11 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/contains.hpp"
 #include "uid/schema/uid.hpp"
+#include "space/schema/catalog.hpp"
+#include "space/schema/definition.hpp"
 
 #include <string>
+#include <vector>
 
 namespace serakki::item::relocate {
 
@@ -64,7 +67,7 @@ Result execute(
     }
 
     const auto &board = spaces[destination_slot];
-    const auto &definition = runtime.config().space(board.active_def);
+    const auto &definition = runtime.config().spaces.entries[board.active_def];
     const Slot occupant = serakki::board::occupant(board, destination.x, destination.y);
     if (!serakki::space::contains(definition, destination.x, destination.y) ||
         (occupant != kNoSlot && occupant != item_slot)) {

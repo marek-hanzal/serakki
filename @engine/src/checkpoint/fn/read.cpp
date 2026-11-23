@@ -23,7 +23,7 @@ namespace serakki::checkpoint::skb3 {
 
 namespace wire = serakki::skb3;
 
-serakki::checkpoint::Checkpoint read(serakki::skb3::Reader &reader, const neon::Config &config) {
+serakki::checkpoint::Checkpoint read(serakki::skb3::Reader &reader, const serakki::config::Config &config) {
     using neon::Failure;
     using neon::WireErrorCode;
     using serakki::identity::Identity;

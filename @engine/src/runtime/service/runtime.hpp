@@ -46,8 +46,8 @@ namespace serakki::item::handle {
 struct ItemHandle;
 }
 
-namespace neon {
-class Config;
+namespace serakki::config {
+struct Config;
 }
 
 namespace serakki::counter {
@@ -74,7 +74,7 @@ namespace serakki::runtime {
  */
 class Runtime {
   public:
-    explicit Runtime(const neon::Config &config);
+    explicit Runtime(const serakki::config::Config &config);
 
     Runtime(const Runtime &) = delete;
     Runtime &operator=(const Runtime &) = delete;
@@ -92,7 +92,7 @@ class Runtime {
     [[nodiscard]] serakki::identity::Identity next_identity();
 
     /* Config, clock and navigation */
-    [[nodiscard]] const neon::Config &config() const noexcept;
+    [[nodiscard]] const serakki::config::Config &config() const noexcept;
     [[nodiscard]] serakki::clock::Clock time() const noexcept;
     [[nodiscard]] serakki::identity::Identity current_space() const noexcept;
     [[nodiscard]] serakki::identity::Identity previous_space() const noexcept;
@@ -313,7 +313,7 @@ class Runtime {
     void restore_space_from_snap(const undo::SpaceSnapshot &snap);
     undo::SpaceSnapshot snapshot_space_for_undo(serakki::slot::Slot space_slot) const;
 
-    const neon::Config &config_;
+    const serakki::config::Config &config_;
     Header header_{};
     serakki::identity::Identity identity_cursor_ = 0;
     item::OrderKey next_order_key_ = 1;

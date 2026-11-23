@@ -1,6 +1,6 @@
 #include "presentation/fn/context.hpp"
 
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
@@ -14,6 +14,7 @@
 #include "item-state/schema/item_state.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -32,7 +33,7 @@ void context(
     serakki::uid::Uid definition = 0;
     const auto space = runtime.spaces().find(runtime.current_space());
     if (space != neon::kNoSlot) {
-        definition = runtime.config().space(runtime.spaces()[space].active_def).uid;
+        definition = runtime.config().spaces.entries[runtime.spaces()[space].active_def].uid;
     }
     wire::writer::varint(writer, sequence);
     wire::writer::varint(writer, runtime.identity_cursor());

@@ -2,7 +2,7 @@
 
 #include "space-runtime/schema/space_runtime.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "clock/schema/clock.hpp"
@@ -18,6 +18,7 @@
 #include "runtime-item/schema/items.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -47,7 +48,7 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runti
         wire::writer::varint(writer, space.id);
         wire::writer::varint(writer, space.owner_id);
         wire::writer::varint(writer, space.creating_def);
-        wire::writer::varint(writer, runtime.config().space(space.active_def).uid);
+        wire::writer::varint(writer, runtime.config().spaces.entries[space.active_def].uid);
     }
 
     const auto &items = runtime.items();
@@ -74,7 +75,7 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runti
             const auto &space = spaces[space_slot];
             const auto &atmosphere = space.atmosphere;
             wire::writer::varint(writer, space.id);
-            wire::writer::varint(writer, runtime.config().atmospheres().entries[atmosphere.target_idx].uid);
+            wire::writer::varint(writer, runtime.config().atmospheres.entries[atmosphere.target_idx].uid);
             const bool has_transition = atmosphere.from_uid != 0;
             wire::writer::boolean(writer, has_transition);
             if (has_transition) {

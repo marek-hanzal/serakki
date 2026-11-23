@@ -2,8 +2,8 @@
 
 #include "kernel/types.hpp"
 
-namespace neon {
-class Config;
+namespace serakki::config {
+struct Config;
 }
 
 namespace serakki::contact {
@@ -16,7 +16,7 @@ struct Rule;
  * definition and lives as long as Config. A null result means no match.
  */
 [[nodiscard]] const Rule *select(
-    const neon::Config &config,
+    const serakki::config::Config &config,
     neon::DefIdx source_def,
     neon::DefIdx target_def
 ) noexcept;

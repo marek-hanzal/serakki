@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-struct ConfigBuilder;
+namespace serakki::config {
+struct Builder;
 }
 
 namespace serakki::skb3::value {
@@ -17,7 +17,7 @@ struct Membership;
  * Claims project Group UIDs and assigns membership bits in authored order.
  * Construct rejects a catalog that cannot fit in the membership mask.
  */
-[[nodiscard]] Catalog compile(skb3::value::Value authored, neon::ConfigBuilder &builder);
+[[nodiscard]] Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder);
 
 /*
  * Resolves one Item's Group UIDs against the admitted project catalog.

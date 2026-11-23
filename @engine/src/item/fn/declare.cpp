@@ -1,6 +1,7 @@
 #include "item/fn/declare.hpp"
 
-#include "config/config_builder.hpp"
+#include "config/fn/claim.hpp"
+#include "uid/fn/read.hpp"
 #include "error/failure.hpp"
 #include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
@@ -17,7 +18,7 @@
 namespace serakki::item {
 
 std::vector<skb3::value::Value> declare(
-    skb3::value::Value authored, Catalog &catalog, neon::ConfigBuilder &builder
+    skb3::value::Value authored, Catalog &catalog, serakki::config::Builder &builder
 ) {
     if (!authored.is_object()) throw neon::Failure(neon::WireErrorCode::invalid_message, "items must be object.");
 
@@ -26,11 +27,11 @@ std::vector<skb3::value::Value> declare(
     std::vector<skb3::value::Value> values;
     values.reserve(authored.size());
     for (const auto entry : authored) {
-        const uid::Uid key_uid = neon::ConfigBuilder::read_uid_key(entry.key());
-        const uid::Uid item_uid = neon::ConfigBuilder::read_uid(entry.at("uid"));
+        const uid::Uid key_uid = uid::read(entry.key());
+        const uid::Uid item_uid = uid::read(entry.at("uid"));
         if (key_uid != item_uid)
             throw neon::Failure(neon::WireErrorCode::invalid_message, "Item record key must equal item.uid.");
-        builder.own_uid(item_uid);
+        config::claim(builder, item_uid);
 
         Definition definition;
         definition.uid = item_uid;

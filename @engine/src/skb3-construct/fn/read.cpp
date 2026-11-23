@@ -1,4 +1,5 @@
 #include "skb3-construct/fn/read.hpp"
+#include "config/fn/compile.hpp"
 #include "skb3-tree/fn/read.hpp"
 #include "skb3-tree/fn/root.hpp"
 #include "skb3-tree/schema/tree.hpp"
@@ -7,7 +8,7 @@
 #include "checkpoint/fn/read.hpp"
 #include "skb3-construct/schema/request.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "random/fn/valid.hpp"
 #include "random/schema/state.hpp"
 #include "skb3-reader/fn/cursor.hpp"
@@ -49,14 +50,14 @@ Request read(std::string_view bytes) {
             word = static_cast<State::Word>(encoded_word);
         }
         reader::require_complete(r);
-        auto cfg = std::make_unique<neon::Config>(neon::Config::compile(tree::root(config_tree)));
+        auto compiled = std::make_unique<const config::Config>(config::compile(tree::root(config_tree)));
         if (!serakki::random::valid(words)) invalid_message("Invalid Engine input.");
-        return {std::move(cfg), words, simple};
+        return {std::move(compiled), words, simple};
     }
     if (init_kind == 1U) {
-        auto cfg = std::make_unique<neon::Config>(neon::Config::compile(tree::root(config_tree)));
-        auto checkpoint = serakki::checkpoint::skb3::read(r, *cfg);
-        return {std::move(cfg), std::move(checkpoint), simple};
+        auto compiled = std::make_unique<const config::Config>(config::compile(tree::root(config_tree)));
+        auto checkpoint = serakki::checkpoint::skb3::read(r, *compiled);
+        return {std::move(compiled), std::move(checkpoint), simple};
     }
     invalid_message("Unknown initial world kind.");
 }

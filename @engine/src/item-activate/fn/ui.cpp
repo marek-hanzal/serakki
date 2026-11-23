@@ -4,7 +4,7 @@
 #include "condition/fn/evaluate.hpp"
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "item-activate/schema/result.hpp"
@@ -20,6 +20,7 @@
 #include "recipe/schema/recipe.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/trigger.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <expected>
 #include <vector>
@@ -41,12 +42,12 @@ Result ui(
     }
 
     const auto &config = runtime.config();
-    const auto &definition = config.item(items.definition_index(owner_slot));
+    const auto &definition = config.items.entries[items.definition_index(owner_slot)];
     if (definition.trigger == Trigger::open) return Result::open_detail;
 
     const neon::DefIdx recipe_index = definition.recipes.front();
     const auto context = serakki::condition::live(runtime, owner_slot);
-    const neon::DefIdx visible_index = config.recipes().entries[recipe_index].visible_idx;
+    const neon::DefIdx visible_index = config.recipes.entries[recipe_index].visible_idx;
     if (visible_index != neon::kNoDef && !serakki::condition::evaluate(visible_index, context, conditions).active)
         return Result::open_detail;
 

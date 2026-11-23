@@ -6,7 +6,7 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-instances/schema/filter.hpp"
 #include "uid/schema/uid.hpp"
@@ -15,6 +15,7 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -82,7 +83,7 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world
         const bool has_schedule = items.has_schedule(s);
         wire::writer::boolean(writer, has_schedule);
         if (has_schedule) {
-            const auto &intervals = world.config().item(items.definition_index(s)).intervals;
+            const auto &intervals = world.config().items.entries[items.definition_index(s)].intervals;
             wire::writer::varint(writer, intervals.by_uid.size());
             for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
                 const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];

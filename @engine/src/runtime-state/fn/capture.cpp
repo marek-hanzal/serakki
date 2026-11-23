@@ -2,7 +2,7 @@
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
@@ -23,6 +23,7 @@
 #include "runtime-item/schema/items.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <optional>
 #include <vector>
@@ -45,7 +46,7 @@ State capture(const Runtime &runtime) {
     const auto &spaces = runtime.spaces();
     for (Slot space_slot = spaces.first(); space_slot != kNoSlot; space_slot = spaces.next(space_slot)) {
         const auto &space = spaces[space_slot];
-        state.spaces.push_back({space.id, space.owner_id, space.creating_def, config.space(space.active_def).uid});
+        state.spaces.push_back({space.id, space.owner_id, space.creating_def, config.spaces.entries[space.active_def].uid});
     }
     const auto &items = runtime.items();
     for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
@@ -54,7 +55,7 @@ State capture(const Runtime &runtime) {
     const auto &jobs = runtime.jobs();
     for (Slot job_slot = jobs.first(); job_slot != kNoSlot; job_slot = jobs.next(job_slot)) {
         const auto &job = jobs[job_slot];
-        const Uid recipe_uid = config.recipes().entries[job.recipe_idx].uid;
+        const Uid recipe_uid = config.recipes.entries[job.recipe_idx].uid;
         state.jobs.push_back(
             {job.id, items.id(job.owner_slot), recipe_uid, job.duration_ms, runtime.job_remaining_ms(job_slot)}
         );
@@ -68,7 +69,7 @@ State capture(const Runtime &runtime) {
             if (space.atmosphere.from_uid != 0) {
                 transition = AtmosphereTransitionState{space.atmosphere.from_uid, space.atmosphere.duration_ms, space.atmosphere.elapsed_ms};
             }
-            const auto &definition = config.atmospheres().entries[space.atmosphere.target_idx];
+            const auto &definition = config.atmospheres.entries[space.atmosphere.target_idx];
             state.atmospheres->push_back({space.id, definition.uid, transition});
         }
     }

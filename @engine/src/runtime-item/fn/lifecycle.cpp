@@ -1,6 +1,6 @@
 #include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "counter/schema/initial.hpp"
@@ -27,6 +27,7 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <cstdint>
 #include <utility>
@@ -114,7 +115,7 @@ Slot Runtime::import_item(
 }
 
 Slot Runtime::spawn_item(DefIdx def_idx, Slot space_slot, serakki::location::Coordinate x, serakki::location::Coordinate y) {
-    const auto &def = config_.item(def_idx);
+    const auto &def = config_.items.entries[def_idx];
     const Identity id = next_identity();
     const Identity rev = next_identity();
 

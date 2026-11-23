@@ -12,8 +12,8 @@
 
 namespace serakki::query {
 
-Query read(skb3::value::Value authored, const neon::ConfigBuilder &builder, bool allow_world) {
-    return {selector::read(authored.at("selector"), builder), read_reach(authored.at("distance"), allow_world)};
+Query read(skb3::value::Value authored, const config::Config &config, bool allow_world) {
+    return {selector::read(authored.at("selector"), config), read_reach(authored.at("distance"), allow_world)};
 }
 
 Reach read_reach(skb3::value::Value authored, bool allow_world) {

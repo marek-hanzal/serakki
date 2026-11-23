@@ -4,7 +4,7 @@
 #include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "interval/fn/pulse.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "job/fn/complete.hpp"
@@ -20,6 +20,7 @@
 #include "recipe/schema/recipe.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -39,7 +40,7 @@ void advance(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &config = runtime.config();
-    const auto &recipes = config.recipes().entries;
+    const auto &recipes = config.recipes.entries;
     const auto &jobs = runtime.jobs();
     const auto &items = runtime.items();
     for (std::uint64_t step = 0; step < steps; ++step) {
@@ -58,7 +59,7 @@ void advance(
             const auto definition_index = items.definition_index(owner_slot);
             const serakki::condition::Context context{
                 runtime, barrier_mark, barrier_mark, barrier_mark, owner_slot, items.id(owner_slot),
-                items.location(owner_slot), {config.item(definition_index).uid, definition_index},
+                items.location(owner_slot), {config.items.entries[definition_index].uid, definition_index},
             };
             const auto run_while = recipes[job.recipe_idx].run_while_idx;
             if (serakki::condition::evaluate(run_while, context, outcomes.condition).active) {

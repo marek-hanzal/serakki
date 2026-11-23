@@ -1,6 +1,9 @@
-// long-file: 313 lines; compiles and registers one Item's Condition programs and their shared tables.
+// long-file: 319 lines; compiles and registers one Item's Condition programs and their shared tables.
 #include "condition/fn/compile.hpp"
 
+#include "config/fn/claim.hpp"
+#include "skb3-value/fn/unsigned_integer.hpp"
+#include "uid/fn/read.hpp"
 #include "atmosphere/fn/find.hpp"
 #include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
@@ -22,8 +25,8 @@
 #include "condition/schema/prerequisite.hpp"
 #include "condition/schema/probe.hpp"
 #include "condition/schema/program.hpp"
-#include "config/config.hpp"
-#include "config/config_builder.hpp"
+#include "config/schema/config.hpp"
+#include "config/schema/builder.hpp"
 #include "config/schema/slice.hpp"
 #include "counter/fn/admit.hpp"
 #include "counter/fn/find.hpp"
@@ -38,6 +41,7 @@
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
 #include "skb3-value/schema/value.hpp"
+#include "space/fn/find.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <algorithm>
@@ -49,7 +53,7 @@
 
 namespace serakki::condition {
 
-using neon::ConfigBuilder;
+using serakki::config::Builder;
 using neon::DefIdx;
 using neon::DefRef;
 using neon::kNoDef;
@@ -62,9 +66,9 @@ namespace {
     throw neon::Failure(neon::WireErrorCode::invalid_message, message);
 }
 
-Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, ConfigBuilder &builder) {
-    const auto read_counter = [&counters = builder.out.counters()](Value rule) {
-        const Uid counter_uid = ConfigBuilder::read_uid(rule.at("counterUid"));
+Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Builder &builder) {
+    const auto read_counter = [&counters = builder.config.counters](Value rule) {
+        const Uid counter_uid = uid::read(rule.at("counterUid"));
         const DefRef counter{counter_uid, serakki::counter::find(counters, counter_uid)};
         if (!counter.found()) bad_condition("Condition Counter definition is missing.");
         return counter;
@@ -129,7 +133,7 @@ Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Co
         const bool inverted = frame.inverted != node.flag("not", false);
 
         if (kind == "group") {
-            const Uid child_group_uid = ConfigBuilder::read_uid(node.at("uid"));
+            const Uid child_group_uid = uid::read(node.at("uid"));
             builder.rule_group_uids.push_back(child_group_uid);
             const Value children = node.at("children");
             if (!children.is_array()) bad_condition();
@@ -198,13 +202,13 @@ Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Co
             operand = ClockRange{*minimum, *maximum};
         } else if (kind == "range") {
             instruction.operation = Operation::population_range;
-            const auto query = serakki::query::read(node.at("query"), builder, true);
+            const auto query = serakki::query::read(node.at("query"), builder.config, true);
             if (query.selector.kind != serakki::selector::Kind::any && !query.selector.target.found())
                 bad_condition("Condition range selector definition is missing.");
             PopulationRange range{};
             range.query = query;
-            if (const auto minimum = node.find("min")) range.minimum = ConfigBuilder::read_u64(*minimum);
-            if (const auto maximum = node.find("max")) range.maximum = ConfigBuilder::read_u64(*maximum);
+            if (const auto minimum = node.find("min")) range.minimum = skb3::value::unsigned_integer(*minimum);
+            if (const auto maximum = node.find("max")) range.maximum = skb3::value::unsigned_integer(*maximum);
             if (!range.minimum && !range.maximum) bad_condition();
             if (range.minimum && range.maximum && *range.maximum < *range.minimum) bad_condition();
             operand = range;
@@ -236,7 +240,7 @@ Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Co
                     cell.expect_empty = true;
                     pattern.empty_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
                 } else {
-                    cell.selector = serakki::selector::read(expectation, builder);
+                    cell.selector = serakki::selector::read(expectation, builder.config);
                     if (cell.selector.kind == serakki::selector::Kind::any) {
                         pattern.required_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
                     } else {
@@ -251,7 +255,8 @@ Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Co
             operand = pattern;
         } else if (kind == "in-space") {
             instruction.operation = Operation::in_space;
-            const DefRef space = builder.ref_space(ConfigBuilder::read_uid(node.at("spaceUid")));
+            const Uid space_uid = uid::read(node.at("spaceUid"));
+            const DefRef space{space_uid, serakki::space::find(builder.config.spaces, space_uid)};
             if (!space.found()) bad_condition("Condition Space definition is missing.");
             operand = InSpace{space};
             catalog.probes.push_back({.kind = Probe::Kind::origin, .group_uid = group_uid, .rule_index = rule_index});
@@ -263,16 +268,17 @@ Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Co
             if (space_kind == "origin") {
                 catalog.probes.push_back({.kind = Probe::Kind::origin, .group_uid = group_uid, .rule_index = rule_index});
             } else if (space_kind == "space") {
-                phase_rule.named_space = builder.ref_space(ConfigBuilder::read_uid(space_value.at("spaceUid")));
+                const Uid space_uid = uid::read(space_value.at("spaceUid"));
+                phase_rule.named_space = {space_uid, space::find(builder.config.spaces, space_uid)};
                 if (!phase_rule.named_space.found()) bad_condition("Condition Space definition is missing.");
             } else {
                 bad_condition();
             }
-            const auto &atmospheres = builder.out.atmospheres();
-            const Uid atmosphere_uid = ConfigBuilder::read_uid(node.at("atmosphereUid"));
+            const auto &atmospheres = builder.config.atmospheres;
+            const Uid atmosphere_uid = uid::read(node.at("atmosphereUid"));
             phase_rule.atmosphere = {atmosphere_uid, atmosphere::find(atmospheres, atmosphere_uid)};
             if (!phase_rule.atmosphere.found()) bad_condition("Condition Atmosphere definition is missing.");
-            const Uid phase_uid = ConfigBuilder::read_opt_uid(node, "phaseUid", true);
+            const Uid phase_uid = uid::read(node, "phaseUid", true);
             if (phase_uid) {
                 const auto &phases = atmospheres.entries[phase_rule.atmosphere.idx].phases;
                 const auto phase = std::ranges::find(phases, phase_uid, &serakki::atmosphere::Phase::uid);
@@ -299,11 +305,11 @@ Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Co
 
 } // namespace
 
-void compile(Value conditions, DefIdx owner_item, Catalog &catalog, ConfigBuilder &builder) {
+void compile(Value conditions, DefIdx owner_item, Catalog &catalog, Builder &builder) {
     if (!conditions.is_array()) bad_condition("item.conditions must be array.");
     for (const auto condition : conditions) {
-        const Uid uid = ConfigBuilder::read_uid(condition.at("uid"));
-        builder.own_uid(uid);
+        const Uid uid = uid::read(condition.at("uid"));
+        config::claim(builder, uid);
         const auto index = static_cast<DefIdx>(catalog.programs.size());
         catalog.by_uid.insert_or_assign(uid, index);
         catalog.programs.push_back(compile(condition, uid, owner_item, catalog, builder));

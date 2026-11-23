@@ -4,7 +4,7 @@
 #include "condition/schema/group.hpp"
 #include "condition/schema/program.hpp"
 #include "condition/schema/scratch.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -12,9 +12,9 @@
 
 namespace serakki::condition {
 
-Scratch prepare(const neon::Config &config) {
+Scratch prepare(const serakki::config::Config &config) {
     std::uint32_t max_depth = 0;
-    for (const auto &program : config.conditions().programs) {
+    for (const auto &program : config.conditions.programs) {
         max_depth = std::max(max_depth, program.stack_depth);
     }
     Scratch scratch;

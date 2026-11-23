@@ -3,8 +3,8 @@
 #include "grid-position/schema/position.hpp"
 #include "runtime-index/schema/population_count.hpp"
 
-namespace neon {
-class Config;
+namespace serakki::config {
+struct Config;
 }
 
 namespace serakki::query {
@@ -30,7 +30,7 @@ namespace serakki::population {
  */
 [[nodiscard]] serakki::runtime::index::PopulationCount board(
     const serakki::space::runtime::SpaceRuntime &space,
-    const neon::Config &config,
+    const serakki::config::Config &config,
     const serakki::query::Query &query,
     serakki::grid::Position position,
     serakki::runtime::index::PopulationCount stop_at

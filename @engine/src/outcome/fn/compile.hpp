@@ -4,8 +4,8 @@
 
 #include <cstdint>
 
-namespace neon {
-struct ConfigBuilder;
+namespace serakki::config {
+struct Config;
 }
 
 namespace serakki::skb3::value {
@@ -29,7 +29,7 @@ enum class Source : std::uint8_t { production, interval, interaction };
     Source source,
     neon::DefIdx owner_item,
     Catalog &catalog,
-    const neon::ConfigBuilder &builder
+    const config::Config &config
 );
 
 }

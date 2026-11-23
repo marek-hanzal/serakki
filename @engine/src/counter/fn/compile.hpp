@@ -4,8 +4,8 @@
 
 #include <vector>
 
-namespace neon {
-struct ConfigBuilder;
+namespace serakki::config {
+struct Builder;
 }
 
 namespace serakki::skb3::value {
@@ -20,7 +20,7 @@ struct Catalog;
  * Claims the project Counter UIDs and assigns their indices in authored
  * order before Conditions, Initial Counters and Outcomes bind references.
  */
-[[nodiscard]] Catalog compile(skb3::value::Value authored, neon::ConfigBuilder &builder);
+[[nodiscard]] Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder);
 
 /*
  * Compiles one Item's authored Counters against the Counter catalog.

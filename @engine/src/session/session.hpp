@@ -4,7 +4,7 @@
 #include "identity/schema/identity.hpp"
 #include "condition/schema/scratch.hpp"
 #include "command-result/schema/result.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "random/schema/state.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "outcome-plan/schema/scratch.hpp"
@@ -60,7 +60,7 @@ class Session {
     struct WireInvalidMessage {};
 
     Session(
-        std::unique_ptr<Config> config,
+        std::unique_ptr<const serakki::config::Config> config,
         serakki::random::State::Words random_words,
         serakki::identity::Identity identity_cursor,
         std::uint64_t sequence,
@@ -78,7 +78,8 @@ class Session {
 
     void cleanup_interaction(std::uint64_t id);
 
-    std::unique_ptr<Config> cfg_;
+    /* Owns the compiled definitions borrowed by Runtime and its readers. */
+    std::unique_ptr<const serakki::config::Config> config_;
     serakki::runtime::Runtime runtime_;
     serakki::condition::Scratch condition_scratch_;
     serakki::production::input::Scratch input_scratch_;

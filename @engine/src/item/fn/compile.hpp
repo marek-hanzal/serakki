@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-struct ConfigBuilder;
+namespace serakki::config {
+struct Builder;
 }
 
 namespace serakki::outcome {
@@ -29,7 +29,7 @@ void compile(
     Definition &definition,
     recipe::Catalog &recipes,
     outcome::Catalog &outcomes,
-    neon::ConfigBuilder &builder
+    serakki::config::Builder &builder
 );
 
 }

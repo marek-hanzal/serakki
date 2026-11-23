@@ -1,8 +1,11 @@
 #include "recipe/fn/compile.hpp"
 
+#include "config/fn/claim.hpp"
+#include "skb3-value/fn/unsigned_integer.hpp"
+#include "uid/fn/read.hpp"
 #include "condition/fn/find.hpp"
-#include "config/config.hpp"
-#include "config/config_builder.hpp"
+#include "config/schema/config.hpp"
+#include "config/schema/builder.hpp"
 #include "outcome/fn/compile.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
@@ -23,7 +26,7 @@
 
 namespace serakki::recipe {
 
-using neon::ConfigBuilder;
+using serakki::config::Builder;
 using neon::DefIdx;
 using neon::Failure;
 using neon::kNoDef;
@@ -32,18 +35,18 @@ using serakki::skb3::value::Value;
 using serakki::uid::Uid;
 
 Recipe compile(
-    Value line, DefIdx owner_item, outcome::Catalog &outcomes, ConfigBuilder &builder
+    Value line, DefIdx owner_item, outcome::Catalog &outcomes, Builder &builder
 ) {
     Recipe recipe;
-    recipe.uid = ConfigBuilder::read_uid(line.at("uid"));
-    builder.own_uid(recipe.uid);
+    recipe.uid = uid::read(line.at("uid"));
+    config::claim(builder, recipe.uid);
     recipe.owner_item = owner_item;
-    recipe.runtime_ms = ConfigBuilder::read_u64(line.at("runtimeMs"));
+    recipe.runtime_ms = skb3::value::unsigned_integer(line.at("runtimeMs"));
 
     const auto read_gate = [&](std::string_view field) {
-        const Uid uid = ConfigBuilder::read_opt_uid(line, field);
+        const Uid uid = uid::read(line, field);
         if (uid == 0) return kNoDef;
-        const DefIdx index = condition::find(builder.out.conditions(), owner_item, uid);
+        const DefIdx index = condition::find(builder.config.conditions, owner_item, uid);
         if (index == kNoDef)
             throw Failure(WireErrorCode::invalid_message, "Recipe gate must reference a Condition of its Item.");
         return index;
@@ -61,9 +64,9 @@ Recipe compile(
     for (const auto input : inputs) {
         if (input.at("type").as_string() != "materials")
             throw Failure(WireErrorCode::invalid_message, "Unsupported production input type.");
-        const auto quantity = ConfigBuilder::read_u64(input.at("quantity"));
+        const auto quantity = skb3::value::unsigned_integer(input.at("quantity"));
         if (quantity == 0) throw Failure(WireErrorCode::invalid_message, "Material quantity must be positive.");
-        const auto query = serakki::query::read(input.at("query"), builder, false);
+        const auto query = serakki::query::read(input.at("query"), builder.config, false);
         if (query.selector.kind != serakki::selector::Kind::any && !query.selector.target.found())
             throw Failure(WireErrorCode::invalid_message, "Material selector definition is missing.");
         recipe.materials.push_back({
@@ -74,7 +77,9 @@ Recipe compile(
         });
     }
 
-    recipe.outcome = outcome::compile(line.at("outcome"), outcome::Source::production, owner_item, outcomes, builder);
+    recipe.outcome = outcome::compile(
+        line.at("outcome"), outcome::Source::production, owner_item, outcomes, builder.config
+    );
     return recipe;
 }
 

@@ -1,11 +1,14 @@
 #include "space/fn/current.hpp"
 
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "kernel/types.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
+
+#include <vector>
 
 namespace serakki::space {
 
@@ -15,7 +18,7 @@ Current current(const serakki::runtime::Runtime &runtime) noexcept {
     const auto slot = spaces.find(id);
     return {
         .id = id,
-        .definition_uid = slot != neon::kNoSlot ? runtime.config().space(spaces[slot].active_def).uid : 0,
+        .definition_uid = slot != neon::kNoSlot ? runtime.config().spaces.entries[spaces[slot].active_def].uid : 0,
     };
 }
 

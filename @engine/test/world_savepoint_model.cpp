@@ -1,10 +1,11 @@
-// long-file: 261 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 264 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "check.hpp"
+#include "item/fn/find.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "counter/fn/find.hpp"
 #include "counter/fn/has.hpp"
 #include "counter/fn/value.hpp"
@@ -36,6 +37,8 @@
 #include <utility>
 
 using namespace neon;
+
+using serakki::config::Config;
 
 using serakki::board::occupant;
 using serakki::counter::Bounds;
@@ -75,14 +78,14 @@ void test_world_savepoint_model(const Config &cfg) {
     try {
         Runtime world(cfg);
         const auto &items = world.items();
-        world.set_time(cfg.start().time);
-        const auto home_def = cfg.start().current_space;
+        world.set_time(cfg.start.time);
+        const auto home_def = cfg.start.current_space;
         const Slot home = world.ensure_global_space(home_def.idx, nullptr);
         const Identity home_id = world.spaces()[home].id;
         world.set_current_space(home_id);
-        const DefIdx item_def = cfg.find_item(2);
+        const DefIdx item_def = serakki::item::find(cfg.items, 2);
         constexpr serakki::uid::Uid counter_uid = 101;
-        const DefIdx counter = serakki::counter::find(cfg.counters(), counter_uid);
+        const DefIdx counter = serakki::counter::find(cfg.counters, counter_uid);
         constexpr Bounds bounds{0, 2000, serakki::counter::kHasMin | serakki::counter::kHasMax};
         check(item_def != kNoDef && counter != kNoDef, "missing fixture definition");
 

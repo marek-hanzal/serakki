@@ -2,8 +2,8 @@
 
 #include "kernel/types.hpp"
 
-namespace neon {
-struct ConfigBuilder;
+namespace serakki::config {
+struct Builder;
 }
 
 namespace serakki::skb3::value {
@@ -21,7 +21,7 @@ struct Catalog;
  * aborts Construct, which owns the in-progress Catalog.
  */
 void compile(
-    skb3::value::Value conditions, neon::DefIdx owner_item, Catalog &catalog, neon::ConfigBuilder &builder
+    skb3::value::Value conditions, neon::DefIdx owner_item, Catalog &catalog, serakki::config::Builder &builder
 );
 
 }

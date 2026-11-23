@@ -4,7 +4,7 @@
 #include "condition/schema/catalog.hpp"
 #include "condition/schema/pattern.hpp"
 #include "condition/schema/pattern_cell.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "config/schema/slice.hpp"
 #include "location/schema/location.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -20,7 +20,7 @@ bool pattern(
     const Pattern &pattern,
     const serakki::location::Location &origin,
     const serakki::space::runtime::SpaceRuntime *space,
-    const neon::Config &config
+    const serakki::config::Config &config
 ) noexcept {
     if (pattern.occupancy_only) {
         std::uint16_t window = 0;
@@ -35,7 +35,7 @@ bool pattern(
         }
         return (window & pattern.required_mask) == pattern.required_mask && (window & pattern.empty_mask) == 0;
     }
-    const auto cells = std::span<const PatternCell>(config.conditions().pattern_cells);
+    const auto cells = std::span<const PatternCell>(config.conditions.pattern_cells);
     for (const auto &cell : cells.subspan(pattern.cells.begin, pattern.cells.count)) {
         const std::int64_t x = static_cast<std::int64_t>(origin.x) + cell.offset_x;
         const std::int64_t y = static_cast<std::int64_t>(origin.y) + cell.offset_y;

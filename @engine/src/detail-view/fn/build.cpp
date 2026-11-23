@@ -1,9 +1,10 @@
 #include "detail-view/fn/build.hpp"
 
+#include "item/fn/find.hpp"
 #include "artwork/schema/definition.hpp"
 #include "condition/schema/result.hpp"
 #include "condition/schema/witness.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "detail-subject/schema/subject.hpp"
 #include "detail-view/schema/line.hpp"
@@ -26,6 +27,7 @@
 #include "recipe/schema/recipe.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/ui.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <algorithm>
 #include <optional>
@@ -55,7 +57,7 @@ Line build_line(
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &recipe = runtime.config().recipes().entries[recipe_index];
+    const auto &recipe = runtime.config().recipes.entries[recipe_index];
     const bool paid = active_job && runtime.jobs()[*active_job].recipe_idx == recipe_index;
     serakki::condition::Result visible{true, 0, {}, false};
     serakki::condition::Result available{false, 0, {}, false};
@@ -120,13 +122,13 @@ std::optional<View> build(
     const auto *retired = subject.removed ? &*subject.removed : nullptr;
     const Identity id = live_slot != neon::kNoSlot ? items.id(live_slot) : retired->id;
     const serakki::uid::Uid definition_uid = live_slot != neon::kNoSlot ? runtime.item_uid(live_slot) : retired->def_uid;
-    const auto definition_index = config.find_item(definition_uid);
+    const auto definition_index = serakki::item::find(config.items, definition_uid);
     if (definition_index == neon::kNoDef) {
         throw neon::Failure(
             neon::WireErrorCode::item_not_found, {{neon::FailureField::item_uid, definition_uid}}, "Detail Item is missing."
         );
     }
-    const auto &item = config.item(definition_index);
+    const auto &item = config.items.entries[definition_index];
     const bool is_action = item.ui == serakki::item::Ui::action;
 
     std::optional<Slot> active_job;

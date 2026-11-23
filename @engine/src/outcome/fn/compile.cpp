@@ -1,13 +1,14 @@
-// long-file: 435 lines; lowers one authored Outcome into its choice, roll and effect tables.
+// long-file: 442 lines; lowers one authored Outcome into its choice, roll and effect tables.
 #include "outcome/fn/compile.hpp"
 
+#include "skb3-value/fn/unsigned_integer.hpp"
+#include "uid/fn/read.hpp"
 #include "atmosphere/fn/find.hpp"
 #include "skb3-value/schema/value.hpp"
-#include "config/config_builder.hpp"
 #include "query/fn/read.hpp"
 #include "selector/fn/read.hpp"
 #include "condition/fn/find.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/fn/find.hpp"
 #include "config/schema/slice.hpp"
 #include "error/failure.hpp"
@@ -18,6 +19,7 @@
 #include "counter/fn/find.hpp"
 #include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
+#include "item/fn/find.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "outcome/schema/choice.hpp"
 #include "outcome/schema/compiled.hpp"
@@ -37,6 +39,7 @@
 #include "definition/schema/def_ref.hpp"
 #include "selector/schema/selector.hpp"
 #include "space-destination/schema/kind.hpp"
+#include "space/fn/find.hpp"
 
 #include <stdexcept>
 #include <cstdint>
@@ -52,7 +55,6 @@
 
 namespace serakki::outcome {
 
-using neon::ConfigBuilder;
 using neon::DefIdx;
 using neon::DefRef;
 using neon::Failure;
@@ -76,9 +78,8 @@ struct InvalidPlaylistUid {};
 } // namespace
 
 std::uint32_t compile(
-    Value authored, Source source, DefIdx owner_item, Catalog &catalog, const ConfigBuilder &builder
+    Value authored, Source source, DefIdx owner_item, Catalog &catalog, const config::Config &config
 ) try {
-    const auto &config = builder.out;
     const bool strict = source == Source::interval;
     auto compile_operand = [strict](const auto &read) -> Compiled<decltype(read())> {
         try {
@@ -95,19 +96,25 @@ std::uint32_t compile(
         if (strict && ref.uid != 0 && !ref.found()) invalid_operand();
         return ref;
     };
+    auto bind_item = [&](Uid uid) {
+        return checked_reference({uid, item::find(config.items, uid)});
+    };
+    auto bind_space = [&](Uid uid) {
+        return checked_reference({uid, space::find(config.spaces, uid)});
+    };
     auto read_counter = [&](Value effect) {
         return compile_operand([&] {
-            const Uid counter_uid = ConfigBuilder::read_uid(effect.at("counterUid"));
-            return checked_reference({counter_uid, serakki::counter::find(config.counters(), counter_uid)});
+            const Uid counter_uid = uid::read(effect.at("counterUid"));
+            return checked_reference({counter_uid, serakki::counter::find(config.counters, counter_uid)});
         });
     };
     auto read_gate = [&](Value owner_value, bool present) -> Compiled<DefRef> {
         return compile_operand([&] {
             if (!present) return DefRef{};
-            const Uid uid = ConfigBuilder::read_opt_uid(owner_value, "available");
+            const Uid uid = uid::read(owner_value, "available");
             const auto index = strict
-                ? condition::find(config.conditions(), owner_item, uid)
-                : condition::find(config.conditions(), uid);
+                ? condition::find(config.conditions, owner_item, uid)
+                : condition::find(config.conditions, uid);
             return checked_reference({uid, index});
         });
     };
@@ -116,13 +123,13 @@ std::uint32_t compile(
         if (destination.is_string() && destination.as_string() == "previous")
             return {DestinationKind::previous, Destination::Owner::self, DefRef{}};
         const DefRef navigation_space = !for_placement
-            ? checked_reference(builder.ref_space(ConfigBuilder::read_uid(destination.at("spaceUid"))))
+            ? bind_space(uid::read(destination.at("spaceUid")))
             : DefRef{};
         const auto kind = destination.at("type").as_string();
         if (for_placement && kind == "parent") return {DestinationKind::parent, Destination::Owner::self, DefRef{}};
         if (kind == "space") {
             const DefRef space = for_placement
-                ? checked_reference(builder.ref_space(ConfigBuilder::read_uid(destination.at("spaceUid"))))
+                ? bind_space(uid::read(destination.at("spaceUid")))
                 : navigation_space;
             return {DestinationKind::global, Destination::Owner::self, space};
         }
@@ -135,7 +142,7 @@ std::uint32_t compile(
                 DestinationKind::inventory,
                 owner == "self" ? Destination::Owner::self : Destination::Owner::interaction_target,
                 compile_operand([&] {
-                    return checked_reference(builder.ref_space(ConfigBuilder::read_uid(destination.at("spaceUid"))));
+                    return bind_space(uid::read(destination.at("spaceUid")));
                 }),
             };
         }
@@ -171,26 +178,26 @@ std::uint32_t compile(
         } else if (type == "atmosphere") {
             effect.operation = Atmosphere{
                 compile_operand([&] {
-                    const Uid atmosphere_uid = ConfigBuilder::read_uid(authored_effect.at("atmosphereUid"));
-                    return checked_reference({atmosphere_uid, atmosphere::find(config.atmospheres(), atmosphere_uid)});
+                    const Uid atmosphere_uid = uid::read(authored_effect.at("atmosphereUid"));
+                    return checked_reference({atmosphere_uid, atmosphere::find(config.atmospheres, atmosphere_uid)});
                 }),
                 compile_operand([&] {
-                    const auto duration = ConfigBuilder::read_u64(authored_effect.at("durationMs"));
+                    const auto duration = skb3::value::unsigned_integer(authored_effect.at("durationMs"));
                     if (strict && duration > serakki::clock::kDayMs) invalid_operand();
                     return duration;
                 }),
             };
         } else if (type == "playlist") {
             const auto playlist_uid = compile_operand([&] {
-                return ConfigBuilder::read_uid(authored_effect.at("playlistUid"));
+                return uid::read(authored_effect.at("playlistUid"));
             });
-            if (!playlist_uid || !config.playlists().uids.contains(*playlist_uid)) throw InvalidPlaylistUid{};
+            if (!playlist_uid || !config.playlists.uids.contains(*playlist_uid)) throw InvalidPlaylistUid{};
             effect.operation = Playlist{*playlist_uid};
         } else if (type == "remove") {
             effect.operation = Remove{};
         } else if (type == "replace") {
             effect.operation = Replace{compile_operand([&] {
-                return checked_reference(builder.ref_item(ConfigBuilder::read_uid(authored_effect.at("itemUid"))));
+                return bind_item(uid::read(authored_effect.at("itemUid")));
             })};
         } else if (type == "space") {
             effect.operation = Navigation{compile_operand([&] {
@@ -199,11 +206,11 @@ std::uint32_t compile(
         } else if (type == "space-reset") {
             effect.operation = Reset{
                 compile_operand([&] {
-                    return checked_reference(builder.ref_space(ConfigBuilder::read_uid(authored_effect.at("spaceUid"))));
+                    return bind_space(uid::read(authored_effect.at("spaceUid")));
                 }),
                 compile_operand([&] {
-                    const auto uid = ConfigBuilder::read_opt_uid(authored_effect, "targetSpaceUid", true);
-                    return checked_reference(builder.ref_space(uid));
+                    const auto uid = uid::read(authored_effect, "targetSpaceUid", true);
+                    return bind_space(uid);
                 }),
             };
         } else if (type == "move") {
@@ -213,7 +220,7 @@ std::uint32_t compile(
                 effect.operation = Move{compile_operand([&]() -> std::optional<serakki::selector::Selector> {
                     const auto target_value = authored_effect.find("target");
                     if (!target_value || target_value->is_null()) return std::nullopt;
-                    const auto selector = serakki::selector::read(*target_value, builder);
+                    const auto selector = serakki::selector::read(*target_value, config);
                     (void)checked_reference(selector.target);
                     return selector;
                 })};
@@ -229,14 +236,14 @@ std::uint32_t compile(
                     return order_target;
                 }
                 if (target_type != "query") invalid_operand();
-                order_target.item = checked_reference(builder.ref_item(ConfigBuilder::read_uid(target_value.at("itemUid"))));
+                order_target.item = bind_item(uid::read(target_value.at("itemUid")));
                 order_target.reach = serakki::query::read_reach(target_value.at("distance"), false);
                 return order_target;
             });
             auto recipe = compile_operand([&] {
-                const Uid uid = ConfigBuilder::read_uid(authored_effect.at("productionUid"));
+                const Uid uid = uid::read(authored_effect.at("productionUid"));
                 if (strict &&
-                    serakki::recipe::find(config.recipes(), target->is_self ? owner_item : target->item.idx, uid) == kNoDef)
+                    serakki::recipe::find(config.recipes, target->is_self ? owner_item : target->item.idx, uid) == kNoDef)
                     invalid_operand();
                 return uid;
             });
@@ -268,9 +275,9 @@ std::uint32_t compile(
                 if (!target_value || target_value->is_null()) return std::nullopt;
                 if (target_value->at("type").as_string() != "position") invalid_operand();
                 return SpawnTarget{
-                    checked_reference(builder.ref_space(ConfigBuilder::read_uid(target_value->at("spaceUid")))),
-                    ConfigBuilder::read_u64(target_value->at("x")),
-                    ConfigBuilder::read_u64(target_value->at("y")),
+                    bind_space(uid::read(target_value->at("spaceUid"))),
+                    skb3::value::unsigned_integer(target_value->at("x")),
+                    skb3::value::unsigned_integer(target_value->at("y")),
                 };
             });
             if (strict) {
@@ -282,18 +289,18 @@ std::uint32_t compile(
             }
             if (!placement.is_self) {
                 placement.item = compile_operand([&] {
-                    return checked_reference(builder.ref_item(ConfigBuilder::read_uid(authored_effect.at("itemUid"))));
+                    return bind_item(uid::read(authored_effect.at("itemUid")));
                 });
                 placement.quantity = compile_operand([&] {
                     const Value quantity = authored_effect.at("quantity");
                     if (quantity.is_integer()) {
-                        const auto count = ConfigBuilder::read_u64(quantity);
+                        const auto count = skb3::value::unsigned_integer(quantity);
                         if (count == 0) invalid_operand();
                         return Quantity{count, count};
                     }
                     if (!quantity.is_object()) invalid_operand();
-                    const auto minimum = ConfigBuilder::read_u64(quantity.at("min"));
-                    const auto maximum = ConfigBuilder::read_u64(quantity.at("max"));
+                    const auto minimum = skb3::value::unsigned_integer(quantity.at("min"));
+                    const auto maximum = skb3::value::unsigned_integer(quantity.at("max"));
                     if (minimum == 0 || maximum < minimum) invalid_operand();
                     return Quantity{minimum, maximum};
                 });
@@ -327,7 +334,7 @@ std::uint32_t compile(
                 roll.chance = compile_operand([&] {
                     const auto chance = authored_roll.find("chance");
                     if (!chance) return Roll::kPercentScale;
-                    const auto percent = ConfigBuilder::read_u64(*chance);
+                    const auto percent = skb3::value::unsigned_integer(*chance);
                     if (percent > Roll::kPercentScale) invalid_operand();
                     return static_cast<std::uint32_t>(percent);
                 });
@@ -345,7 +352,7 @@ std::uint32_t compile(
         if (weighted) choice.weight = compile_operand([&] {
             const auto encoded = authored_choice.find("weight");
             if (!encoded) return std::uint8_t{1};
-            const auto weight = ConfigBuilder::read_u64(*encoded);
+            const auto weight = skb3::value::unsigned_integer(*encoded);
             if (weight == 0 || weight > Choice::kMaxWeight) invalid_operand();
             return static_cast<std::uint8_t>(weight);
         });

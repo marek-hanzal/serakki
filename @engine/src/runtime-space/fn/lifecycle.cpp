@@ -1,5 +1,5 @@
 #include "runtime/service/runtime.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "group/schema/catalog.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/flat_map.hpp"
@@ -23,11 +23,13 @@
 #include "space/schema/placement.hpp"
 #include "uid/schema/uid.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "item/schema/catalog.hpp"
+#include "item/schema/definition.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <span>
 #include <vector>
 
 namespace serakki::runtime {
@@ -68,10 +70,10 @@ Slot Runtime::import_space(Identity id, Identity owner_id, Uid creating_def, Def
     sp.atmosphere_next = kNoSlot;
     sp.transition_prev = kNoSlot;
     sp.transition_next = kNoSlot;
-    sp.count_by_item.assign(config_.items().size(), 0);
-    sp.count_by_group.assign(config_.groups().uids.size(), 0);
+    sp.count_by_item.assign(config_.items.entries.size(), 0);
+    sp.count_by_group.assign(config_.groups.uids.size(), 0);
 
-    const auto &def = config_.space(active_def);
+    const auto &def = config_.spaces.entries[active_def];
     sp.width = def.width;
     sp.height = def.height;
     const std::size_t ncells = static_cast<std::size_t>(def.width) * def.height;
@@ -103,14 +105,14 @@ Slot Runtime::create_space(Identity owner_id, Uid creating_def, DefIdx active_de
 }
 
 void Runtime::populate_space_initial(Slot space_slot) {
-    const auto &definition = config_.space(spaces_.rows[space_slot].active_def);
+    const auto &definition = config_.spaces.entries[spaces_.rows[space_slot].active_def];
     for (const auto &placement : definition.initial_board) {
         (void)spawn_item(placement.item_index, space_slot, placement.x, placement.y);
     }
 }
 
 Slot Runtime::ensure_global_space(DefIdx def_idx, serakki::record::Records *records) {
-    const Uid uid = config_.space(def_idx).uid;
+    const Uid uid = config_.spaces.entries[def_idx].uid;
     const Slot existing = spaces_.find(0, uid);
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(0, uid, def_idx);
@@ -120,7 +122,7 @@ Slot Runtime::ensure_global_space(DefIdx def_idx, serakki::record::Records *reco
 }
 
 Slot Runtime::ensure_inventory_space(Identity owner_id, DefIdx def_idx, serakki::record::Records *records) {
-    const Uid uid = config_.space(def_idx).uid;
+    const Uid uid = config_.spaces.entries[def_idx].uid;
     const Slot existing = spaces_.find(owner_id, uid);
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(owner_id, uid, def_idx);
@@ -178,8 +180,8 @@ void Runtime::restore_space_from_snap(const undo::SpaceSnapshot &snap) {
     sp.item_head = kNoSlot;
     sp.item_tail = kNoSlot;
     sp.item_count = 0;
-    sp.count_by_item.assign(config_.items().size(), 0);
-    sp.count_by_group.assign(config_.groups().uids.size(), 0);
+    sp.count_by_item.assign(config_.items.entries.size(), 0);
+    sp.count_by_group.assign(config_.groups.uids.size(), 0);
     rebuild_space_grid(snap.slot);
     spaces_.link_order(snap.slot, snap.prev_space, snap.next_space);
     spaces_.link_owned(snap.slot, snap.owner_prev, snap.owner_next);

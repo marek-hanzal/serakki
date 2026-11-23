@@ -1,0 +1,86 @@
+#include "config/fn/compile.hpp"
+
+#include "atmosphere/fn/compile.hpp"
+#include "atmosphere/schema/catalog.hpp"
+#include "condition/fn/compile.hpp"
+#include "config/schema/builder.hpp"
+#include "config/schema/config.hpp"
+#include "contact/fn/build.hpp"
+#include "contact/schema/index.hpp"
+#include "counter/fn/compile.hpp"
+#include "counter/schema/catalog.hpp"
+#include "error/failure.hpp"
+#include "group/fn/compile.hpp"
+#include "group/schema/catalog.hpp"
+#include "interval/fn/compile.hpp"
+#include "interval/schema/definitions.hpp"
+#include "item/fn/compile.hpp"
+#include "item/fn/declare.hpp"
+#include "item/schema/catalog.hpp"
+#include "item/schema/definition.hpp"
+#include "kernel/types.hpp"
+#include "playlist/fn/compile.hpp"
+#include "playlist/schema/catalog.hpp"
+#include "skb3-value/schema/value.hpp"
+#include "space/fn/compile.hpp"
+#include "space/fn/declare.hpp"
+#include "space/schema/catalog.hpp"
+#include "start/fn/compile.hpp"
+#include "start/schema/definition.hpp"
+#include "space/schema/definition.hpp"
+
+#include <optional>
+#include <string>
+#include <unordered_set>
+#include <vector>
+#include <string_view>
+
+namespace serakki::config {
+
+Config compile(skb3::value::Value authored) {
+    if (!authored.is_object()) {
+        throw neon::Failure(neon::WireErrorCode::invalid_message, "Config must be an object.");
+    }
+    Config config;
+    Builder builder{config, {}, {}};
+
+    if (const auto counters = authored.find("counters")) config.counters = counter::compile(*counters, builder);
+    if (const auto groups = authored.find("groups")) config.groups = group::compile(*groups, builder);
+    if (const auto atmospheres = authored.find("atmospheres"))
+        config.atmospheres = atmosphere::compile(*atmospheres, builder);
+    if (const auto music = authored.find("music"); music && !music->is_null())
+        config.playlists = playlist::compile(*music, builder);
+
+    const auto item_values = item::declare(authored.at("items"), config.items, builder);
+    const auto space_values = space::declare(authored.at("spaces"), config.spaces, builder);
+
+    config.start = start::compile(authored.at("start"), config.spaces);
+
+    for (neon::DefIdx index = 0; index < config.spaces.entries.size(); ++index) {
+        space::compile(space_values[index], config.spaces.entries[index], config.items, config.atmospheres);
+    }
+
+    for (neon::DefIdx index = 0; index < config.items.entries.size(); ++index) {
+        if (const auto conditions = item_values[index].find("conditions"))
+            condition::compile(*conditions, index, config.conditions, builder);
+    }
+
+    /* Rule groups share the project UID pool with the remaining definitions. */
+    builder.owned_uids.insert(builder.rule_group_uids.begin(), builder.rule_group_uids.end());
+
+    for (neon::DefIdx index = 0; index < config.items.entries.size(); ++index) {
+        item::compile(item_values[index], config.items.entries[index], config.recipes, config.outcomes, builder);
+    }
+
+    /* Interval Order targets need the complete Recipe catalog. */
+    for (neon::DefIdx index = 0; index < config.items.entries.size(); ++index) {
+        const auto intervals = item_values[index].find("interval");
+        if (!intervals) continue;
+        config.items.entries[index].intervals = interval::compile(*intervals, index, config.outcomes, builder);
+    }
+
+    config.contacts = contact::build(config);
+    return config;
+}
+
+}

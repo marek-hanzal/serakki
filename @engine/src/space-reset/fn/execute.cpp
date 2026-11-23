@@ -1,6 +1,7 @@
 #include "space-reset/fn/execute.hpp"
 
-#include "config/config.hpp"
+#include "space/fn/find.hpp"
+#include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "runtime-space/schema/spaces.hpp"
@@ -24,7 +25,7 @@ void execute(
     serakki::uid::Uid definition_uid
 ) {
     const auto &config = runtime.config();
-    const neon::DefIdx definition = config.find_space(definition_uid);
+    const neon::DefIdx definition = serakki::space::find(config.spaces, definition_uid);
     if (definition == neon::kNoDef)
         throw Failure(WireErrorCode::space_not_found, {{FailureField::space_uid, definition_uid}}, "Space def missing.");
 
@@ -32,7 +33,7 @@ void execute(
     if (space_slot == neon::kNoSlot)
         throw Failure(WireErrorCode::space_not_found, {{FailureField::space, space}}, "Space missing.");
 
-    runtime.reset_space(space_slot, definition, records, config.start().current_space.uid);
+    runtime.reset_space(space_slot, definition, records, config.start.current_space.uid);
 }
 
 }

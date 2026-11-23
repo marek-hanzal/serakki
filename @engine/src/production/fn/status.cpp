@@ -4,7 +4,7 @@
 #include "runtime/service/runtime.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -19,6 +19,7 @@
 #include "skb3-writer/fn/write.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -50,7 +51,7 @@ void status(
     if (owner == kNoSlot) {
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Production owner is missing.");
     }
-    const auto &item = world.config().item(world.items().definition_index(owner));
+    const auto &item = world.config().items.entries[world.items().definition_index(owner)];
     const Slot active = world.items().job_slot(owner);
 
     wire::writer::varint(writer, owner_id);
@@ -59,7 +60,7 @@ void status(
     wire::writer::varint(writer, active != kNoSlot ? 1U : 0U);
     if (active != kNoSlot) {
         const auto &jb = world.jobs()[active];
-        const auto &recipe = world.config().recipes().entries[jb.recipe_idx];
+        const auto &recipe = world.config().recipes.entries[jb.recipe_idx];
         const auto run = serakki::production::gate(world, owner, recipe.run_while_idx, condition_scratch, true);
         const std::uint64_t rem = world.job_remaining_ms(active);
         wire::writer::varint(writer, jb.id);
@@ -74,7 +75,7 @@ void status(
 
     wire::writer::varint(writer, item.recipes.size());
     for (DefIdx ridx : item.recipes) {
-        const auto &line = world.config().recipes().entries[ridx];
+        const auto &line = world.config().recipes.entries[ridx];
         const auto avail = serakki::production::gate(world, owner, line.available_idx, condition_scratch, true);
         const auto run = serakki::production::gate(world, owner, line.run_while_idx, condition_scratch, true);
         const auto inputs = serakki::production::input::inspect(world, owner, line, input_scratch);

@@ -2,8 +2,8 @@
 
 #include "artwork/fn/compile.hpp"
 #include "artwork/schema/definition.hpp"
-#include "config/config.hpp"
-#include "config/config_builder.hpp"
+#include "config/schema/config.hpp"
+#include "config/schema/builder.hpp"
 #include "contact/fn/compile.hpp"
 #include "contact/schema/rule.hpp"
 #include "counter/fn/compile.hpp"
@@ -40,7 +40,7 @@ void compile(
     Definition &definition,
     recipe::Catalog &recipes,
     outcome::Catalog &outcomes,
-    neon::ConfigBuilder &builder
+    serakki::config::Builder &builder
 ) {
     const auto ui = authored.at("ui").as_string();
     if (ui == "detail")
@@ -60,14 +60,14 @@ void compile(
     else
         invalid_item("Invalid item.trigger.");
 
-    definition.artwork = serakki::artwork::compile(authored.at("artwork"), definition.idx, builder.out.conditions());
+    definition.artwork = serakki::artwork::compile(authored.at("artwork"), definition.idx, builder.config.conditions);
 
     if (const auto groups = authored.find("groups")) {
-        definition.groups = group::compile(*groups, builder.out.groups());
+        definition.groups = group::compile(*groups, builder.config.groups);
     }
 
     if (const auto counters = authored.find("counters")) {
-        definition.initial_counters = serakki::counter::compile(*counters, builder.out.counters());
+        definition.initial_counters = serakki::counter::compile(*counters, builder.config.counters);
     }
 
     if (const auto production = authored.find("production"); production && !production->is_null()) {

@@ -1,6 +1,6 @@
 #include "start/fn/execute.hpp"
 
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -34,7 +34,7 @@ void execute(serakki::runtime::Runtime &runtime, serakki::record::Records &recor
         );
     }
 
-    const auto &definition = runtime.config().start();
+    const auto &definition = runtime.config().start;
     for (const auto &space_reference : definition.initial_spaces) {
         if (!space_reference.found()) {
             throw Failure(

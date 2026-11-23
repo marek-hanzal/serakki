@@ -1,6 +1,9 @@
 #include "interval/fn/compile.hpp"
 
-#include "config/config_builder.hpp"
+#include "config/fn/claim.hpp"
+#include "skb3-value/fn/unsigned_integer.hpp"
+#include "uid/fn/read.hpp"
+#include "config/schema/builder.hpp"
 #include "outcome/fn/compile.hpp"
 #include "error/failure.hpp"
 #include "interval/schema/definition.hpp"
@@ -18,12 +21,12 @@
 
 namespace serakki::interval {
 
-using neon::ConfigBuilder;
+using serakki::config::Builder;
 using neon::Failure;
 using neon::WireErrorCode;
 
 Definitions compile(
-    skb3::value::Value authored, neon::DefIdx owner_item, outcome::Catalog &outcomes, ConfigBuilder &builder
+    skb3::value::Value authored, neon::DefIdx owner_item, outcome::Catalog &outcomes, Builder &builder
 ) {
     if (!authored.is_array() || authored.size() == 0)
         throw Failure(WireErrorCode::invalid_message, "item.interval must be a nonempty array.");
@@ -38,12 +41,12 @@ Definitions compile(
     definitions.authored.reserve(count);
     definitions.by_uid.reserve(count);
     for (const auto interval : authored) {
-        const auto uid = ConfigBuilder::read_uid(interval.at("uid"));
-        builder.own_uid(uid);
-        const auto period = ConfigBuilder::read_u64(interval.at("intervalMs"));
+        const auto uid = uid::read(interval.at("uid"));
+        config::claim(builder, uid);
+        const auto period = skb3::value::unsigned_integer(interval.at("intervalMs"));
         if (period < neon::kStepMs)
             throw Failure(WireErrorCode::invalid_message, "Interval period is shorter than one simulation step.");
-        const auto outcome = outcome::compile(interval, outcome::Source::interval, owner_item, outcomes, builder);
+        const auto outcome = outcome::compile(interval, outcome::Source::interval, owner_item, outcomes, builder.config);
         definitions.by_uid.push_back(static_cast<std::uint32_t>(definitions.authored.size()));
         definitions.authored.push_back({.uid = uid, .period_ms = period, .outcome = outcome});
     }

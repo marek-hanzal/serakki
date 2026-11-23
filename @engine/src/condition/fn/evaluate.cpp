@@ -1,4 +1,4 @@
-// long-file: 395 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 397 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "condition/fn/evaluate.hpp"
 
 #include "atmosphere/fn/effective.hpp"
@@ -23,7 +23,7 @@
 #include "condition/schema/program.hpp"
 #include "condition/schema/scratch.hpp"
 #include "condition/schema/witness.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "config/schema/slice.hpp"
 #include "counter/fn/has.hpp"
 #include "counter/fn/value.hpp"
@@ -47,6 +47,8 @@
 #include "definition/schema/def_ref.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
+#include "space/schema/catalog.hpp"
+#include "space/schema/definition.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -100,7 +102,7 @@ namespace {
 }
 
 Result execute(
-    const neon::Config &config, const Program *program, Uid condition_uid,
+    const serakki::config::Config &config, const Program *program, Uid condition_uid,
     const Context &context, Scratch &scratch, bool explain
 ) {
     Runtime &runtime = context.runtime;
@@ -136,7 +138,7 @@ Result execute(
     }
     if (!program) reject(condition_uid, context.author.uid, "missing-condition");
 
-    const auto &catalog = config.conditions();
+    const auto &catalog = config.conditions;
     const auto code = std::span<const Instruction>(catalog.code).subspan(program->code.begin, program->code.count);
     const auto instruction_at = [&](std::uint32_t address) -> const Instruction & {
         return code[address - program->code.begin];
@@ -177,7 +179,7 @@ Result execute(
                         WireErrorCode::space_not_found, std::move(references), "Condition origin Space is missing."
                     );
                 }
-                const auto &definition = config.space(spaces[space_slot].active_def);
+                const auto &definition = config.spaces.entries[spaces[space_slot].active_def];
                 if (!serakki::space::contains(definition, context.origin->x, context.origin->y))
                     reject(condition_uid, context.author.uid, "invalid-origin", witness);
             };
@@ -312,7 +314,7 @@ Result execute(
                 if (serakki::atmosphere::effective(spaces[space_slot], config).uid != rule.atmosphere.uid)
                     return false;
                 return rule.phase.uid == 0 ||
-                       serakki::atmosphere::phase(config.atmospheres().entries[rule.atmosphere.idx], population_clock) ==
+                       serakki::atmosphere::phase(config.atmospheres.entries[rule.atmosphere.idx], population_clock) ==
                            rule.phase.idx;
             };
             return same_snapshot ? matches_phase() : with_mark(context.context_mark, matches_phase);
@@ -381,14 +383,14 @@ Result execute(
 
 Result evaluate(DefRef reference, const Context &context, Scratch &scratch, bool explain) {
     const auto &config = context.runtime.config();
-    const Program *program = reference.found() ? &config.conditions().programs[reference.idx] : nullptr;
+    const Program *program = reference.found() ? &config.conditions.programs[reference.idx] : nullptr;
     if (program && (program->owner_item != context.author.idx || program->uid != reference.uid)) program = nullptr;
     return execute(config, program, reference.uid, context, scratch, explain);
 }
 
 Result evaluate(DefIdx index, const Context &context, Scratch &scratch, bool explain) {
     const auto &config = context.runtime.config();
-    const auto &program = config.conditions().programs[index];
+    const auto &program = config.conditions.programs[index];
     return execute(config, &program, program.uid, context, scratch, explain);
 }
 

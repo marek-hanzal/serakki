@@ -1,7 +1,7 @@
 #include "production-input/fn/count.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "selector/fn/matches.hpp"
 #include "kernel/types.hpp"
 #include "production-input/fn/reach.hpp"
@@ -12,6 +12,8 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "query/schema/reach.hpp"
+#include "item/schema/catalog.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <array>
@@ -19,6 +21,7 @@
 #include <cstdlib>
 #include <span>
 #include <stdexcept>
+#include <vector>
 
 /*
  * The integer abs overload comes from cstdlib.
@@ -38,7 +41,7 @@ std::uint64_t count(const Runtime &runtime, Slot owner_slot, const serakki::reci
     const Slot space_slot = items.space_slot(owner_slot);
     if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
     const auto &space = runtime.spaces()[space_slot];
-    const auto definitions = runtime.config().items();
+    const std::span definitions{runtime.config().items.entries};
 
     auto eligible = [&](Slot item_slot) noexcept {
         return item_slot != owner_slot && items.hold(item_slot) == 0 &&

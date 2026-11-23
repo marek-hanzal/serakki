@@ -2,7 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "outcome/schema/choice.hpp"
@@ -33,6 +33,7 @@
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
 #include "config/schema/slice.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <optional>
 #include <span>
@@ -79,9 +80,9 @@ inline void complete(
     const auto owner_id = items.id(owner_slot);
     const auto definition_index = items.definition_index(owner_slot);
     const auto origin = items.location(owner_slot);
-    const auto owner_uid = config.item(definition_index).uid;
-    const auto &recipe = config.recipes().entries[job.recipe_idx];
-    const auto &catalog = config.outcomes();
+    const auto owner_uid = config.items.entries[definition_index].uid;
+    const auto &recipe = config.recipes.entries[job.recipe_idx];
+    const auto &catalog = config.outcomes;
     const auto &program = catalog.programs[recipe.outcome];
     using serakki::job::record::JobRecord;
     if (program.fast_direct_counters) {

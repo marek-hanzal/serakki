@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-struct ConfigBuilder;
+namespace serakki::space {
+struct Catalog;
 }
 
 namespace serakki::skb3::value {
@@ -17,6 +17,6 @@ struct Definition;
  * clock must be valid, each initial Space must exist and occur once, and
  * Home must be in the list so execution can select it after initialization.
  */
-[[nodiscard]] Definition compile(skb3::value::Value authored, const neon::ConfigBuilder &builder);
+[[nodiscard]] Definition compile(skb3::value::Value authored, const space::Catalog &spaces);
 
 }

@@ -1,6 +1,6 @@
 #include "runtime/service/runtime.hpp"
 
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "group/schema/catalog.hpp"
 #include "identity/schema/identity.hpp"
@@ -12,14 +12,15 @@
 #include "runtime-undo/schema/entry.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime/schema/live_count.hpp"
+#include "item/schema/catalog.hpp"
+#include "item/schema/definition.hpp"
 
-#include <span>
 #include <string>
 #include <vector>
 
 namespace serakki::runtime {
 
-using neon::Config;
+using serakki::config::Config;
 using neon::Failure;
 using neon::WireErrorCode;
 using neon::kMaxSafeInt;
@@ -30,8 +31,8 @@ using serakki::slot::Slot;
 Runtime::Runtime(const Config &config)
     : config_(config),
       population_{
-          std::vector<LiveCount>(config.items().size(), 0),
-          std::vector<LiveCount>(config.groups().uids.size(), 0),
+          std::vector<LiveCount>(config.items.entries.size(), 0),
+          std::vector<LiveCount>(config.groups.uids.size(), 0),
       } {
     journal_.entries.reserve(256);
     scratch_wheel_.reserve(128);

@@ -1,11 +1,13 @@
 #include "skb3-tree/fn/root.hpp"
+#include "item/fn/find.hpp"
+#include "config/fn/compile.hpp"
 #include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "clock/schema/clock.hpp"
@@ -24,6 +26,7 @@
 #include "interval/schema/definitions.hpp"
 #include "start/schema/definition.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <cstdint>
 #include <string_view>
@@ -33,6 +36,8 @@
 namespace wire = serakki::skb3;
 
 using namespace neon;
+
+using serakki::config::Config;
 
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::Savepoint;
@@ -83,17 +88,17 @@ static Config make_schedule_config() {
 
     wire::tree::Tree tree;
     wire::fixture::parse(tree, wire::writer::bytes(writer));
-    return Config::compile(wire::tree::root(tree));
+    return serakki::config::compile(wire::tree::root(tree));
 }
 
 void test_world_interval_credit_rollback() {
     const Config config = make_schedule_config();
     Runtime world(config);
-    const auto start_time = config.start().time;
+    const auto start_time = config.start.time;
     world.set_time(start_time);
-    const auto home = world.ensure_global_space(config.start().current_space.idx, nullptr);
-    const auto definition = config.find_item(1);
-    const auto &intervals = config.item(definition).intervals.authored;
+    const auto home = world.ensure_global_space(config.start.current_space.idx, nullptr);
+    const auto definition = serakki::item::find(config.items, 1);
+    const auto &intervals = config.items.entries[definition].intervals.authored;
     const auto &first = intervals[0];
     const auto &second = intervals[1];
     const auto first_due = kStepMs;

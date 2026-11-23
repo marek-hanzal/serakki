@@ -2,8 +2,8 @@
 
 #include <vector>
 
-namespace neon {
-struct ConfigBuilder;
+namespace serakki::config {
+struct Builder;
 }
 
 namespace serakki::skb3::value {
@@ -20,7 +20,7 @@ struct Catalog;
  * document and line up with catalog entries for layout compilation.
  */
 [[nodiscard]] std::vector<skb3::value::Value> declare(
-    skb3::value::Value authored, Catalog &catalog, neon::ConfigBuilder &builder
+    skb3::value::Value authored, Catalog &catalog, serakki::config::Builder &builder
 );
 
 }

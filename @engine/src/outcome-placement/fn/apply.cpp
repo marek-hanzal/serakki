@@ -1,7 +1,7 @@
 #include "outcome-placement/fn/apply.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "space-destination/schema/kind.hpp"
 #include "error/failure.hpp"
 #include "grid-position/schema/position.hpp"
@@ -22,6 +22,8 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "space/schema/catalog.hpp"
+#include "space/schema/definition.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -30,6 +32,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace serakki::outcome::placement {
 
@@ -108,7 +111,7 @@ neon::OutcomeStatus apply(
             ? std::optional<Position>{items.location(self_slot)}
             : std::nullopt;
     const auto cells = serakki::placement::plan(
-        destination, runtime.config().space(destination.active_def), target.anchor, effect.placement,
+        destination, runtime.config().spaces.entries[destination.active_def], target.anchor, effect.placement,
         effect.quantity, ignored_location, random, scratch
     );
     if (!cells) {

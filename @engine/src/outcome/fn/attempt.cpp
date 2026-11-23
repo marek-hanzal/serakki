@@ -4,7 +4,7 @@
 #include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "outcome/schema/choice.hpp"
 #include "outcome/schema/counter.hpp"
@@ -31,6 +31,7 @@
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
 #include "config/schema/slice.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -50,7 +51,7 @@ neon::OutcomeStatus attempt(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &config = runtime.config();
-    const auto &catalog = config.outcomes();
+    const auto &catalog = config.outcomes;
     const auto &program = catalog.programs[program_idx];
     const auto &condition = context.condition;
     if (program.fast_direct_counters && condition.self_slot != neon::kNoSlot &&
@@ -58,7 +59,7 @@ neon::OutcomeStatus attempt(
         runtime.items().id(condition.self_slot) == condition.subject_id) {
         const auto owner_slot = condition.self_slot;
         if (runtime.items().hold(owner_slot) != 0) return std::unexpected(held(condition.subject_id));
-        const auto owner_uid = config.item(runtime.items().definition_index(owner_slot)).uid;
+        const auto owner_uid = config.items.entries[runtime.items().definition_index(owner_slot)].uid;
         const auto &choice = catalog.choices[program.choices->begin];
         const auto entries = *choice.entries;
         for (const auto &effect : std::span<const Effect>(catalog.effects).subspan(

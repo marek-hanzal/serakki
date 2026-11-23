@@ -1,7 +1,7 @@
 #include "production-control/fn/start.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/fn/find.hpp"
 #include "error/failure.hpp"
 #include "item-reference/fn/resolve.hpp"
@@ -32,7 +32,7 @@ serakki::job::state::JobState start(
     const serakki::slot::Slot owner_slot =
         serakki::item::reference::resolve(runtime, {owner.id, 0, owner.def_uid, owner.location, false});
     const auto recipe_index = serakki::recipe::find(
-        runtime.config().recipes(), runtime.items().definition_index(owner_slot), recipe_uid
+        runtime.config().recipes, runtime.items().definition_index(owner_slot), recipe_uid
     );
     if (recipe_index == neon::kNoDef || !enabled(runtime, owner_slot, recipe_index, std::nullopt, conditions)) {
         throw neon::Failure(

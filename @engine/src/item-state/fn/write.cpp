@@ -2,7 +2,7 @@
 
 #include "item-state/schema/item_state.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "identity/schema/identity.hpp"
@@ -16,6 +16,7 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -80,7 +81,7 @@ void write(
         }
     }
     if (has_schedule) {
-        const auto &intervals = runtime.config().item(items.definition_index(item_slot)).intervals;
+        const auto &intervals = runtime.config().items.entries[items.definition_index(item_slot)].intervals;
         wire::writer::varint(writer, intervals.by_uid.size());
         for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
             const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];

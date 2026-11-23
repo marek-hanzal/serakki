@@ -1,7 +1,7 @@
 #pragma once
 
 #include "checkpoint/schema/checkpoint.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "random/schema/state.hpp"
 
 #include <memory>
@@ -15,7 +15,7 @@ namespace serakki::skb3::construct {
  * whether Session starts with a fresh seed or restores all saved state.
  */
 struct Request {
-    std::unique_ptr<neon::Config> config;
+    std::unique_ptr<const serakki::config::Config> config;
     std::variant<serakki::random::State::Words, serakki::checkpoint::Checkpoint> initial;
     bool simple_mode;
 };

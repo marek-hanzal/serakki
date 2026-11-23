@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-class Config;
+namespace serakki::config {
+struct Config;
 }
 
 namespace serakki::location {
@@ -26,7 +26,7 @@ struct Pattern;
     const Pattern &pattern,
     const serakki::location::Location &origin,
     const serakki::space::runtime::SpaceRuntime *space,
-    const neon::Config &config
+    const serakki::config::Config &config
 ) noexcept;
 
 }

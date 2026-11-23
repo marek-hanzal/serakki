@@ -1,6 +1,6 @@
 #include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
@@ -26,6 +26,8 @@
 #include "recipe/schema/recipe.hpp"
 #include "space/schema/definition.hpp"
 #include "item/schema/definition.hpp"
+#include "item/schema/catalog.hpp"
+#include "space/schema/catalog.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -50,14 +52,14 @@ void Runtime::retire_item_into(Slot root_slot, retirement::Report &report, Uid h
     if (items_.ids[root_slot] == 0) return;
 
     const Identity id = items_.ids[root_slot];
-    const Uid def_uid = config_.item(items_.definitions[root_slot]).uid;
+    const Uid def_uid = config_.items.entries[items_.definitions[root_slot]].uid;
     const BoardLocation loc = items_.locations[root_slot];
     report.items.push_back(read_item_state(root_slot, true));
     report.item_orders.push_back(items_.order_keys[root_slot]);
     const Slot jslot = items_.job_slots[root_slot];
     if (jslot != kNoSlot) {
         const auto &jr = jobs_.rows[jslot];
-        report.aborted_jobs.push_back({loc.space, jr.id, id, def_uid, config_.recipes().entries[jr.recipe_idx].uid});
+        report.aborted_jobs.push_back({loc.space, jr.id, id, def_uid, config_.recipes.entries[jr.recipe_idx].uid});
         erase_job(jslot);
     }
     SmallVec<Slot, 4> owned_spaces;
@@ -119,7 +121,7 @@ void Runtime::destroy_space_into(Slot space_slot, retirement::Report &report, Ui
     }
 
     const Identity destroyed_id = spaces_.rows[space_slot].id;
-    const Uid destroyed_def_uid = config_.space(spaces_.rows[space_slot].active_def).uid;
+    const Uid destroyed_def_uid = config_.spaces.entries[spaces_.rows[space_slot].active_def].uid;
 
     if (header_.previous_space == destroyed_id) set_previous_space(0);
 

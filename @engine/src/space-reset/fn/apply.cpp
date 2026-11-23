@@ -1,6 +1,6 @@
 #include "space-reset/fn/apply.hpp"
 
-#include "config/config.hpp"
+#include "config/schema/config.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/reset.hpp"
 #include "outcome/outcome_types.hpp"
@@ -46,7 +46,7 @@ neon::OutcomeStatus apply(
         if (target_slot == neon::kNoSlot) return {};
     }
 
-    runtime.reset_space(target_slot, effect.new_def.idx, records, runtime.config().start().current_space.uid);
+    runtime.reset_space(target_slot, effect.new_def.idx, records, runtime.config().start.current_space.uid);
     return {};
 }
 
