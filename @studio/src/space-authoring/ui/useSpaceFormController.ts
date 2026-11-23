@@ -1,14 +1,14 @@
 import { useRouter } from "@tanstack/react-router";
-import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useMemo, type Dispatch, type SetStateAction } from "react";
 import { z } from "zod";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { readOutcomeSchemaIssuesFn } from "~studio/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readSpaceAuthoringIssuesFn } from "~studio/space-authoring/fn/readSpaceAuthoringIssuesFn";
@@ -30,9 +30,8 @@ export namespace useSpaceFormController {
 		readonly value: Space;
 		readonly dimensions?: SizeSchema.Type;
 		readonly setValueFn: Dispatch<SetStateAction<Space>>;
-		readonly touchFieldFn: (field: string) => void;
 		readonly retainDraft: boolean;
-		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
+		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	}
 }
 
@@ -52,8 +51,22 @@ const readSpaceSaveValueFn = (value: Space): Space => ({
 	board: readSpaceSaveBoardFn(value),
 });
 
-/** Save stores the draft without its guides and prepared topology. */
-const SpaceSaveSchema = z.preprocess((value: Space) => readSpaceSaveValueFn(value), SpaceSchema);
+/** Save stores the draft without its guides and prepared topology, and checks its references against `config`. */
+const createSpaceSaveSchema = (config: GameConfig) =>
+	z
+		.preprocess((value: Space) => readSpaceSaveValueFn(value), SpaceSchema)
+		.superRefine((value, context) => {
+			// Reference checks compile topology, so they read only a Space whose fields already parse.
+			if (context.issues.length > 0) return;
+			for (const issue of readSpaceAuthoringIssuesFn(value, config))
+				context.addIssue({
+					code: "custom",
+					message: issue.message,
+					path: [
+						...issue.path,
+					],
+				});
+		});
 
 /** One Space draft on the shared catalogue lifetime; references are rechecked against the fresh config. */
 export const useSpaceFormController = ({
@@ -137,12 +150,18 @@ export const useSpaceFormController = ({
 			section,
 		],
 	);
+	const schema = useMemo(
+		() => createSpaceSaveSchema(project.config),
+		[
+			project.config,
+		],
+	);
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "space",
 		uid: identity.uid,
 		isNew: identity.isNew,
 		fallback: space ?? identity.seed,
-		schema: SpaceSaveSchema,
+		schema,
 		readDefinitionFn,
 		replaceConfigFn,
 		listLocation: locations.list,
@@ -174,8 +193,6 @@ export const useSpaceFormController = ({
 		projectId: project.projectId,
 		identity: `space-leave:${identity.uid}:${section}`,
 	});
-	const [attemptedSave, setAttemptedSaveFn] = useState(false);
-	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
 	const { updateFn } = draft;
 	const setValueFn = useCallback<Dispatch<SetStateAction<Space>>>(
 		(next) =>
@@ -192,43 +209,18 @@ export const useSpaceFormController = ({
 			updateFn,
 		],
 	);
-	const candidate = readSpaceSaveValueFn(draft.value);
-	const validation = SpaceSchema.safeParse(candidate);
-	const issues = validation.success
-		? readSpaceAuthoringIssuesFn(validation.data, project.config)
-		: readOutcomeSchemaIssuesFn(validation.error.issues, candidate);
 	// Board editing remains available while unrelated draft fields are invalid.
 	const dimensions = SizeSchema.safeParse({
 		width: draft.value.width,
 		height: draft.value.height,
 	});
-	const touchFieldFn = useCallback(
-		(field: string) => {
-			if (!leave.canActFn()) return;
-			setTouchedFieldsFn((current) => new Set(current).add(field));
-		},
-		[
-			leave.canActFn,
-		],
-	);
-	const { saveFn: saveDraftFn } = draft;
-	const saveFn = useCallback(async () => {
-		setAttemptedSaveFn(true);
-		return saveDraftFn();
-	}, [
-		saveDraftFn,
-	]);
 	return {
 		...draft,
 		project,
 		dimensions: dimensions.success ? dimensions.data : undefined,
 		setValueFn,
-		touchFieldFn,
 		retainDraft: draft.dirty || draft.pending,
-		canSave: draft.canSave && issues.length === 0,
-		saveFn,
 		discardFn: () =>
 			void leave.discardFn(draft.isNew || draft.missing ? locations.list : locations.detail),
-		issues: issues.filter((issue) => attemptedSave || touchedFields.has(String(issue.path[0]))),
 	};
 };

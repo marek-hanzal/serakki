@@ -78,7 +78,10 @@ it("retires abandoned creation and preserves optional availability through opera
 						outcome: value,
 					},
 					validationIssues: [],
-					submissionAttempts: 0,
+					submission: {
+						attempt: 0,
+						issues: [],
+					},
 					selection: {},
 				}}
 			>

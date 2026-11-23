@@ -1,4 +1,4 @@
-// long-file: 284 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
+// long-file: 277 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
@@ -38,9 +38,10 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 		space,
 		section,
 	});
-	const { project, value, dimensions, setValueFn, touchFieldFn, issues } = controller;
+	const { project, value, dimensions, setValueFn, validationIssues } = controller;
 	const saveBoard = readSpaceSaveBoardFn(value);
-	const fieldErrorFn = (name: string) => issues.find((issue) => issue.path[0] === name)?.message;
+	const fieldErrorFn = (name: string) =>
+		validationIssues.find((issue) => issue.path[0] === name)?.message;
 	const sectionTitle =
 		SpaceSectionOptions.find((candidate) => candidate.value === section)?.label ?? section;
 	const content = (
@@ -64,7 +65,6 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 								value={value.title}
 								error={fieldErrorFn("title")}
 								onChangeFn={(title) => {
-									touchFieldFn("title");
 									setValueFn({
 										...value,
 										title,
@@ -80,7 +80,6 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 								rows={4}
 								error={fieldErrorFn("description")}
 								onChangeFn={(description) => {
-									touchFieldFn("description");
 									setValueFn({
 										...value,
 										description,
@@ -95,7 +94,6 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 									max={SizeSchema.shape.width.maxValue ?? undefined}
 									error={fieldErrorFn("width")}
 									onChangeFn={(width) => {
-										touchFieldFn("width");
 										setValueFn({
 											...value,
 											width,
@@ -109,7 +107,6 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 									max={SizeSchema.shape.height.maxValue ?? undefined}
 									error={fieldErrorFn("height")}
 									onChangeFn={(height) => {
-										touchFieldFn("height");
 										setValueFn({
 											...value,
 											height,
@@ -125,7 +122,6 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 								atmosphereUid={value.atmosphereUid}
 								error={fieldErrorFn("atmosphereUid")}
 								onChangeFn={(atmosphereUid) => {
-									touchFieldFn("atmosphereUid");
 									setValueFn({
 										...value,
 										atmosphereUid,
@@ -149,7 +145,7 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 									cells={value.board}
 									mask={value.mask}
 									sourceRevision={project.revision}
-									invalidCells={issues.flatMap((issue) =>
+									invalidCells={validationIssues.flatMap((issue) =>
 										match(issue.path)
 											.with(
 												[
@@ -169,8 +165,6 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 											.otherwise(() => []),
 									)}
 									onMaskPaintFn={(positions, enabled) => {
-										touchFieldFn("mask");
-										touchFieldFn("board");
 										setValueFn((current) => ({
 											...current,
 											mask: paintSpaceMaskFn({
@@ -183,7 +177,6 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 									width={dimensions.width}
 									height={dimensions.height}
 									onCellsChangeFn={(change) => {
-										touchFieldFn("board");
 										setValueFn((current) => ({
 											...current,
 											board: [

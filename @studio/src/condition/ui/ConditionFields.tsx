@@ -1,4 +1,4 @@
-// long-file: 383 lines; one Condition editing session: selection, remembered count aliases, UID reservations and tree edits share the draft and its Rule identity keys.
+// long-file: 386 lines; one Condition editing session: selection, remembered count aliases, UID reservations and tree edits share the draft and its Rule identity keys.
 import type { z } from "zod";
 import { GitBranch } from "lucide-react";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
@@ -50,6 +50,7 @@ export const ConditionFields = ({
 	ownerItem,
 	ruleSetUid,
 	validationIssues,
+	submittedIssues,
 	initialOpen,
 	openLabel = "View rules",
 	openAction = "open condition rules",
@@ -62,13 +63,15 @@ export const ConditionFields = ({
 	readonly ownerItem?: ConditionTree.OwnerItem;
 	readonly ruleSetUid?: number;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
+	/** The latest Save attempt's issues inside this Condition; only they select a Rule. */
+	readonly submittedIssues: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (value: z.infer<typeof ConditionSchema>) => void;
 }) => {
 	const creation = useStudioUidCreation();
 	const currentValue = useRef(value);
 	currentValue.current = value;
 	const panels = useContext(StudioFormPanelsContext);
-	const { submissionAttempts, conditionRuleKeys } = useLineAuthoring();
+	const { submission, conditionRuleKeys } = useLineAuthoring();
 	const localKeys = useRef(new WeakMap<RuleSchema.Type, object>());
 	const keys = conditionRuleKeys ?? localKeys.current;
 	const [selected, setSelectedFn] = useState<number | object | undefined>(ruleSetUid);
@@ -76,7 +79,7 @@ export const ConditionFields = ({
 	const queryModes = useRef(new WeakMap<RuleSchema.Type, readRuleQueryModeFn.QueryMode>());
 	const handledAttempt = useRef<number | undefined>(undefined);
 	const rows = value === undefined ? [] : readConditionNodesFn(value.root);
-	const firstIssue = validationIssues[0];
+	const firstIssue = submittedIssues[0];
 	const issueIndex = rows.findLastIndex(({ path }) =>
 		path.every((segment, index) => firstIssue?.path[index] === segment),
 	);
@@ -84,7 +87,7 @@ export const ConditionFields = ({
 		issueIndex >= 0
 			? {
 					index: issueIndex,
-					attempt: submissionAttempts,
+					attempt: submission.attempt,
 				}
 			: undefined;
 	const selectFn = (node: ConditionSchema.Node) => {

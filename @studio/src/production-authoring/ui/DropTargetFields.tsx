@@ -25,12 +25,12 @@ export const DropTargetFields = ({
 }) => {
 	const project = useStudioProject();
 	const panels = useContext(StudioFormPanelsContext);
-	const { values, validationIssues, submissionAttempts } = useLineAuthoring();
+	const { values, submission } = useLineAuthoring();
 	const path = readFormValuePathFn(values, target);
-	const firstIssue = validationIssues[0];
+	const firstIssue = submission.issues[0];
 	const focusAttempt =
 		firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
-			? submissionAttempts
+			? submission.attempt
 			: undefined;
 	const fields = (
 		<>

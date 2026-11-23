@@ -147,6 +147,21 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 			const [table, setTableFn] = useState<ProductionDraft.OutcomeTable | undefined>(initial);
 			const [attempt, setAttemptFn] = useState(0);
 			invalidateFn = () => setAttemptFn((current) => current + 1);
+			const issues =
+				attempt === 0
+					? []
+					: [
+							{
+								path: [
+									"sets",
+									0,
+									"roll",
+									1,
+									"chance",
+								],
+								message: "Chance must be between 0 and 100%.",
+							},
+						];
 			return (
 				<LineAuthoringContext
 					value={{
@@ -160,22 +175,11 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 							}).conditions,
 						},
 						values: table ?? {},
-						validationIssues:
-							attempt === 0
-								? []
-								: [
-										{
-											path: [
-												"sets",
-												0,
-												"roll",
-												1,
-												"chance",
-											],
-											message: "Chance must be between 0 and 100%.",
-										},
-									],
-						submissionAttempts: attempt,
+						validationIssues: issues,
+						submission: {
+							attempt,
+							issues,
+						},
 						selection: {
 							outcomeSetIndex: 1,
 							outcomeRollIndex: 2,

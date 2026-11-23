@@ -146,14 +146,14 @@ export const OutcomeControl = ({
 	onChangeFn,
 }: Props) => {
 	const panels = useContext(StudioFormPanelsContext);
-	const { selection, values, validationIssues, submissionAttempts } = useLineAuthoring();
+	const { selection, values, submission } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
 	const path = value === undefined ? undefined : readFormValuePathFn(values, value);
-	const firstIssue = validationIssues[0];
+	const firstIssue = submission.issues[0];
 	const focusAttempt =
 		requestedFocusAttempt ??
 		(firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
-			? submissionAttempts
+			? submission.attempt
 			: undefined);
 	const fields = (
 		<div

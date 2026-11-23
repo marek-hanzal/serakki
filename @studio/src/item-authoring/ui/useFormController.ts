@@ -1,4 +1,4 @@
-// long-file: 253 lines; one Item draft session: the catalogue draft, its save decision with invalid-section focus and the discard destination bind the same Item draft.
+// long-file: 273 lines; one Item draft session: the catalogue draft, its save decision with invalid-section focus and the discard destination bind the same Item draft.
 import { type RefObject, useCallback, useMemo, useRef, useState } from "react";
 import { match, P } from "ts-pattern";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -19,6 +19,7 @@ import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCap
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import { useCapabilitySeeding } from "~studio/item-authoring/ui/useCapabilitySeeding";
 import { useItemFormNavigation } from "~studio/item-authoring/ui/useItemFormNavigation";
+import type { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioFormIssuesFn";
@@ -41,8 +42,7 @@ export namespace useFormController {
 		/** The currently accepted Item, or the create seed. */
 		readonly saved: FormValues;
 		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
-		/** Counts Save attempts, so each failed Save can request focus on its first issue again. */
-		readonly saveAttempts: number;
+		readonly submission: LineAuthoringContext.Submission;
 		readonly editFn: (change: Partial<Omit<FormValues, "uid">>) => void;
 		readonly updateFn: (update: (current: FormValues) => FormValues) => void;
 	}
@@ -164,15 +164,34 @@ export const useFormController = ({
 		returnToDetail: true,
 	});
 	const { value, updateFn, saveFn: saveDraftFn } = draft;
-	const [saveAttempts, setSaveAttemptsFn] = useState(0);
-	const attemptRef = useRef({
+	// Each Save attempt owns its found issues for focus until the draft value changes.
+	const [attempt, setAttemptFn] = useState<{
+		readonly count: number;
+		readonly value: FormValues;
+		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
+	}>({
+		count: 0,
 		value,
-		saveAttempts,
+		issues: [],
 	});
-	attemptRef.current = {
+	const latestRef = useRef({
 		value,
-		saveAttempts,
+		attempt,
+	});
+	latestRef.current = {
+		value,
+		attempt,
 	};
+	const submission = useMemo(
+		() => ({
+			attempt: attempt.count,
+			issues: attempt.value === value ? attempt.issues : [],
+		}),
+		[
+			attempt,
+			value,
+		],
+	);
 	const { enableIntervalFn, enableProductionFn } = useCapabilitySeeding({
 		enableCapability,
 		createFn: creation.createFn,
@@ -180,23 +199,25 @@ export const useFormController = ({
 	});
 	const { openInvalidSectionFn } = navigation;
 	const saveFn = useCallback(async () => {
-		const attempt = {
-			value,
-			saveAttempts: saveAttempts + 1,
-		};
-		setSaveAttemptsFn(attempt.saveAttempts);
 		const parsed = schema.safeParse(value);
+		const current = {
+			count: latestRef.current.attempt.count + 1,
+			value,
+			issues: readStudioFormIssuesFn({
+				errors: parsed.success
+					? undefined
+					: {
+							save: parsed.error.issues,
+						},
+			}),
+		};
+		setAttemptFn(current);
 		const saved = await saveDraftFn();
 		if (saved || parsed.success) return saved;
-		const issue = readStudioFormIssuesFn({
-			errors: {
-				save: parsed.error.issues,
-			},
-		})[0];
+		const issue = current.issues[0];
 		if (issue === undefined) return false;
 		const isAttemptCurrentFn = () =>
-			attemptRef.current.value === attempt.value &&
-			attemptRef.current.saveAttempts === attempt.saveAttempts;
+			latestRef.current.attempt === current && latestRef.current.value === current.value;
 		const section = readSectionForPathFn(issue.path, value);
 		await openInvalidSectionFn(
 			section,
@@ -224,7 +245,6 @@ export const useFormController = ({
 		return false;
 	}, [
 		value,
-		saveAttempts,
 		schema,
 		saveDraftFn,
 		openInvalidSectionFn,
@@ -236,7 +256,7 @@ export const useFormController = ({
 		rootRef,
 		project,
 		saved: canonical ?? fallback,
-		saveAttempts,
+		submission,
 		enableIntervalFn,
 		enableProductionFn,
 		error: creation.error ?? draft.error,

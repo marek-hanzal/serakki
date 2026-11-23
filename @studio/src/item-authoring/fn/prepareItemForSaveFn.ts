@@ -26,6 +26,8 @@ export namespace prepareItemForSaveFn {
 		readonly candidate: unknown;
 		readonly config: GameConfig;
 		readonly referenceBaseline?: GameConfig;
+		/** The validator already prepared for `config`; a form reuses it across its parses instead of rebuilding it. */
+		readonly validateFn?: ReturnType<typeof createItemAuthoringValidatorFn>;
 	}
 }
 
@@ -34,6 +36,7 @@ export const prepareItemForSaveFn = ({
 	candidate,
 	config,
 	referenceBaseline,
+	validateFn,
 }: prepareItemForSaveFn.Props): prepareItemForSaveFn.Result => {
 	const parsed = ItemSchema.safeParse(candidate);
 	if (!parsed.success)
@@ -43,7 +46,7 @@ export const prepareItemForSaveFn = ({
 			issues: readOutcomeSchemaIssuesFn(parsed.error.issues, candidate),
 		};
 	const item = parsed.data;
-	const issues = createItemAuthoringValidatorFn(config, referenceBaseline)(item);
+	const issues = (validateFn ?? createItemAuthoringValidatorFn(config, referenceBaseline))(item);
 	return issues.length > 0
 		? {
 				success: false,

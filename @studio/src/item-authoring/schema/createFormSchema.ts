@@ -1,6 +1,7 @@
 import { match, P } from "ts-pattern";
 import { z } from "zod";
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import { createItemAuthoringValidatorFn } from "~studio/item-authoring/fn/createItemAuthoringValidatorFn";
 import { prepareItemForSaveFn } from "~studio/item-authoring/fn/prepareItemForSaveFn";
 import type { FormValues } from "~studio/item-authoring/type/FormValues";
 import { normalizeLineDraftFn } from "~studio/production-authoring/fn/normalizeLineDraftFn";
@@ -66,13 +67,17 @@ const readSchemaIssueFn = (issue: z.core.$ZodIssue): z.core.$ZodIssue =>
 
 /**
  * Parses one local Item draft through the single Item save decision, so field feedback and the
- * write share it. Blank required numbers stay `NaN` and fail at their exact field path.
+ * write share it. Blank required numbers stay `NaN` and fail at their exact field path. Live
+ * feedback parses on every edit, so the config-wide validator is prepared once, on first parse.
  */
-export const createFormSchema = (config: GameConfig) =>
-	z.custom<FormValues>().transform((value, context) => {
+export const createFormSchema = (config: GameConfig) => {
+	let validateFn: ReturnType<typeof createItemAuthoringValidatorFn> | undefined;
+	return z.custom<FormValues>().transform((value, context) => {
+		validateFn ??= createItemAuthoringValidatorFn(config);
 		const result = prepareItemForSaveFn({
 			candidate: readCandidateFn(value),
 			config,
+			validateFn,
 		});
 		if (result.success) return result.item;
 		for (const issue of match(result)
@@ -105,3 +110,4 @@ export const createFormSchema = (config: GameConfig) =>
 			});
 		return z.NEVER;
 	});
+};

@@ -1,4 +1,4 @@
-// long-file: 384 lines; two useFormController Save-validation scenarios on one mocked project fixture; the bulk is step-by-step nested draft edits and their issue assertions.
+// long-file: 388 lines; two useFormController Save-validation scenarios on one mocked project fixture; the bulk is step-by-step nested draft edits and their issue assertions.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { RuleSchema } from "~/rule/schema/RuleSchema";
 // @vitest-environment jsdom
@@ -27,7 +27,7 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-it("clears nested errors on unregistered collection edits and validates again on Save", async () => {
+it("revalidates nested collection edits live after a failed Save", async () => {
 	const fixture = await createFixture();
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
@@ -70,19 +70,21 @@ it("clears nested errors on unregistered collection edits and validates again on
 			],
 		}),
 	);
-	expect(readFn().validationIssues).toEqual([]);
+	const available = expect.objectContaining({
+		path: [
+			"interval",
+			0,
+			"outcome",
+			0,
+			"available",
+		],
+	});
+	// The fixed roll issue is gone and the newly broken field is reported before the next Save.
+	expect(readFn().validationIssues).toEqual([
+		available,
+	]);
 	await act(async () => expect(await readFn().saveFn()).toBe(false));
-	expect(readFn().validationIssues).toContainEqual(
-		expect.objectContaining({
-			path: [
-				"interval",
-				0,
-				"outcome",
-				0,
-				"available",
-			],
-		}),
-	);
+	expect(readFn().validationIssues).toContainEqual(available);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await act(async () =>
 		readFn().editFn({
@@ -352,9 +354,7 @@ it("checks published Line ownership on Save without losing the draft or its save
 	};
 	await fixture.publishFn(changed);
 	expect(readFn().value.title).toBe("Unsaved local title");
-	expect(readFn().validationIssues).toEqual([]);
-	await act(async () => expect(await readFn().saveFn()).toBe(false));
-	expect(readFn().validationIssues).toContainEqual({
+	const ownership = {
 		path: [
 			"production",
 			"lines",
@@ -362,7 +362,11 @@ it("checks published Line ownership on Save without losing the draft or its save
 			"uid",
 		],
 		message: "Line UID is already owned by another Item.",
-	});
+	};
+	// After a failed Save, the new project-relative schema rechecks the unchanged draft.
+	expect(readFn().validationIssues).toContainEqual(ownership);
+	await act(async () => expect(await readFn().saveFn()).toBe(false));
+	expect(readFn().validationIssues).toContainEqual(ownership);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await fixture.publishFn({
 		...fixture.project,

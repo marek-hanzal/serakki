@@ -10,6 +10,11 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 
 export namespace LineAuthoringContext {
+	/** The latest Save attempt and the issues it found; an edit retires them, so live feedback never moves selection. */
+	export interface Submission {
+		readonly attempt: number;
+		readonly issues: readonly StudioFormValidationIssue[];
+	}
 	export interface Value {
 		readonly lineUid?: number;
 		readonly ownerIsSelf?: boolean;
@@ -25,7 +30,8 @@ export namespace LineAuthoringContext {
 		readonly conditionRuleKeys?: WeakMap<RuleSchema.Type, object>;
 		readonly values: object;
 		readonly validationIssues: readonly StudioFormValidationIssue[];
-		readonly submissionAttempts: number;
+		/** Focus requests follow only this, never the live `validationIssues`. */
+		readonly submission: Submission;
 		readonly selection: FormSelection;
 	}
 }

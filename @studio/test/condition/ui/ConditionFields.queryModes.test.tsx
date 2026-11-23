@@ -19,7 +19,10 @@ vi.mock("~studio/authoring-session/ui/useStudioProject", () => ({
 }));
 vi.mock("~studio/production-authoring/ui/useLineAuthoring", () => ({
 	useLineAuthoring: () => ({
-		submissionAttempts: 0,
+		submission: {
+			attempt: 0,
+			issues: [],
+		},
 	}),
 }));
 vi.mock("~studio/authoring-session/ui/useStudioUidCreation", () => {
@@ -143,6 +146,7 @@ it("keeps exact Rule settings through duplication and successive nested indents 
 			<ConditionFields
 				value={value}
 				validationIssues={[]}
+				submittedIssues={[]}
 				onChangeFn={setValue}
 			/>
 		);

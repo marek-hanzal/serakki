@@ -1,9 +1,9 @@
-// long-file: 381 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
+// long-file: 360 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching, match, P } from "ts-pattern";
-import { z } from "zod";
+import type { z } from "zod";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
@@ -58,28 +58,13 @@ export namespace useStudioCatalogEntryDraft {
 	}
 	export interface Output<Draft extends CatalogEntryIdentity> extends State {
 		readonly value: Draft;
+		/** Empty before the first failed Save; from then on, the current draft's issues under the current schema. */
 		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 		readonly editFn: (change: Partial<Omit<Draft, "uid">>) => void;
 		/** Composes successive edits from the latest local draft, e.g. pointer strokes or toggles. */
 		readonly updateFn: (update: (current: Draft) => Draft) => void;
 	}
 }
-
-/** Save issues belong to the project-relative schema that found them; a new schema rechecks them. */
-const readSaveIssuesFn = <Value>(
-	rejected:
-		| {
-				readonly schema: z.ZodType<Value>;
-				readonly issues: readonly z.core.$ZodIssue[];
-		  }
-		| undefined,
-	schema: z.ZodType<Value>,
-	value: unknown,
-) => {
-	if (rejected === undefined) return undefined;
-	if (rejected.schema === schema) return rejected.issues;
-	return schema.safeParse(value).error?.issues ?? [];
-};
 
 /** Incomplete drafts stay local; parsed values replace only their entry in the confirmed Project. */
 export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, Value = Draft>({
@@ -105,34 +90,32 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 	const canonical = definition ?? fallback;
 	const [draft, setDraftFn] = useState<Draft>();
 	const [error, setErrorFn] = useState<unknown>();
-	const [rejected, setRejectedFn] = useState<{
-		readonly schema: z.ZodType<Value>;
-		readonly issues: readonly z.core.$ZodIssue[];
-	}>();
+	// A failed Save keeps feedback live until the draft is saved or discarded.
+	const [attempted, setAttemptedFn] = useState(false);
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const action = useExclusiveAction<{
 		readonly kind: "save" | "delete";
 		readonly value: Draft;
 	}>();
 	const value = draft ?? action.active?.value ?? canonical;
-	const saveIssues = useMemo(
-		() => readSaveIssuesFn(rejected, schema, value),
+	// Revalidation follows the draft value and its (possibly project-relative) schema, not renders.
+	const validationIssues = useMemo(
+		() =>
+			readStudioFormIssuesFn({
+				errors: attempted
+					? {
+							save: schema.safeParse(value).error?.issues ?? [],
+						}
+					: undefined,
+				readMessageFn: (issue) =>
+					issue.origin === "array" ? issue.message : readStudioFormValidationMessageFn(issue),
+			}),
 		[
-			rejected,
+			attempted,
 			schema,
 			value,
 		],
 	);
-	const validationIssues = readStudioFormIssuesFn({
-		errors:
-			saveIssues === undefined
-				? undefined
-				: {
-						save: saveIssues,
-					},
-		readMessageFn: (issue) =>
-			issue.origin === "array" ? issue.message : readStudioFormValidationMessageFn(issue),
-	});
 	const dirty = draft !== undefined;
 	const missing = !isNew && definition === undefined;
 	const pending = action.active !== null;
@@ -159,7 +142,6 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 				return equalProjectValueFn(next, canonical) ? undefined : next;
 			});
 			setErrorFn(undefined);
-			setRejectedFn(undefined);
 		},
 		[
 			navigation.canActFn,
@@ -181,7 +163,7 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 	const clearDraftFn = useCallback(() => {
 		setDraftFn(undefined);
 		setErrorFn(undefined);
-		setRejectedFn(undefined);
+		setAttemptedFn(false);
 		session.resetFn();
 	}, [
 		session.resetFn,
@@ -211,10 +193,7 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 					result,
 				)
 			) {
-				setRejectedFn({
-					schema,
-					issues: result.parsed.error.issues,
-				});
+				setAttemptedFn(true);
 				return false;
 			}
 			const replacement = match(result)
@@ -234,7 +213,6 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 			};
 			if (!action.claimFn(receipt)) return false;
 			setErrorFn(undefined);
-			setRejectedFn(undefined);
 			try {
 				const saved = await session.saveWithConfirmationFn({
 					canAdmitFn,
@@ -275,6 +253,7 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 				if (!saved.saved || !isCurrentFn()) return false;
 				session.settleFn(session.expectedTokenRef.current);
 				setDraftFn(undefined);
+				setAttemptedFn(false);
 				if (kind === "delete") await openListFn();
 				return true;
 			} catch (cause) {

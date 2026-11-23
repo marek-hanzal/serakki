@@ -54,7 +54,7 @@ export const FormProvider = ({
 			selfItem: value.value,
 			values: value.value,
 			validationIssues: value.validationIssues,
-			submissionAttempts: value.saveAttempts,
+			submission: value.submission,
 			selection: value.selection,
 			onConditionChangeFn,
 			onConditionClearFn,
@@ -63,7 +63,7 @@ export const FormProvider = ({
 		[
 			value.value,
 			value.validationIssues,
-			value.saveAttempts,
+			value.submission,
 			value.selection,
 			onConditionChangeFn,
 			onConditionClearFn,

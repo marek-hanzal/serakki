@@ -52,9 +52,11 @@ export const ConditionControl = (props: ConditionControlProps) => {
 		onConditionChangeFn,
 		onConditionClearFn,
 		selection,
+		submission,
 	} = useLineAuthoring();
 	const condition = conditions.find(({ uid }) => uid === value);
 	const validationIssues = useFormValidationIssues(condition);
+	const submittedIssues = useFormValidationIssues(condition, submission.issues);
 	return (
 		<div
 			hidden={triggerHidden}
@@ -75,6 +77,7 @@ export const ConditionControl = (props: ConditionControlProps) => {
 							ownerItem={selfItem}
 							ruleSetUid={initialOpen ? selection.ruleSetUid : undefined}
 							validationIssues={validationIssues}
+							submittedIssues={submittedIssues}
 							initialOpen={initialOpen}
 							openLabel={condition === undefined ? "Set up rules" : "View rules"}
 							openAction={`edit condition ${label.toLowerCase()}`}

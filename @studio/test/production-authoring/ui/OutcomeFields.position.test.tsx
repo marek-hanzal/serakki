@@ -74,7 +74,10 @@ it("authors a positioned Drop in Target and restores the chosen Space for ordina
 						},
 						values: current,
 						validationIssues: [],
-						submissionAttempts: 0,
+						submission: {
+							attempt: 0,
+							issues: [],
+						},
 						selection: {},
 					}}
 				>

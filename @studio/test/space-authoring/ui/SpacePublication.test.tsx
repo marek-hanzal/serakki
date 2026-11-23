@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// long-file: 392 lines; one Space form publication harness (captured controls over the routed fixture) shared by its placement, same-turn pinning and conflict, size, and creation and section-retention scenarios.
+// long-file: 399 lines; one Space form publication harness (captured controls over the routed fixture) shared by its placement, same-turn pinning and conflict, size, and creation and section-retention scenarios.
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -168,19 +168,26 @@ it("marks the invalid saved placement after an earlier masked draft guide", asyn
 			false,
 		),
 	);
-	const projected = controls.board;
-	if (projected?.mode !== "edit") throw new Error("Missing projected Board.");
-	expect(projected.mask).toEqual([
+	const painted = controls.board;
+	if (painted?.mode !== "edit") throw new Error("Missing painted Board.");
+	expect(painted.mask).toEqual([
 		{
 			x: 0,
 			y: 0,
 		},
 	]);
+	expect(painted.invalidCells).toEqual([]);
+	const { saveFn } = pageFn();
+	await act(async () => {
+		expect(await saveFn()).toBe(false);
+	});
+	// The Save issue indexes the projected board, past the masked draft guide.
+	const projected = controls.board;
+	if (projected?.mode !== "edit") throw new Error("Missing projected Board.");
 	expect(projected.invalidCells).toEqual([
 		invalid,
 	]);
 	expect(projected.cells).toHaveLength(2);
-	expect(pageFn().saveEnabled).toBe(false);
 	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
 });
 

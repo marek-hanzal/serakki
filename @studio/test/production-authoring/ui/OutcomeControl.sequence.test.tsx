@@ -119,7 +119,10 @@ it.each([
 							},
 							values: value ?? {},
 							validationIssues: [],
-							submissionAttempts: 0,
+							submission: {
+								attempt: 0,
+								issues: [],
+							},
 							selection: {
 								outcomeSetIndex: location === "weighted" ? 0 : undefined,
 								outcomeIndex: 1,
