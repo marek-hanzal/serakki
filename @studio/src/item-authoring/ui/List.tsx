@@ -10,7 +10,6 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioProjectSearch } from "~studio/authoring-session/ui/useStudioProjectSearch";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
-import { useStudioShellExit } from "~studio/authoring-shell/ui/useStudioShellExit";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { CreateItemLink } from "~studio/item-authoring/ui/CreateItemLink";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
@@ -23,11 +22,10 @@ import { Tooltip } from "~/primitive/ui/Tooltip";
 
 const readItemKeyFn = (item: ItemSchema.Type) => item.uid;
 
-/** Lists the canonical saved item registry as the Studio's default workspace. */
+/** Lists the canonical saved item registry; Back without earlier history returns Home. */
 export const List = () => {
 	const project = useStudioProject();
 	const search = useStudioProjectSearch();
-	const exit = useStudioShellExit();
 	const [query, setQueryFn] = useState("");
 	const settledQuery = useDebouncedSearchQuery(query);
 
@@ -90,9 +88,10 @@ export const List = () => {
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
 					<StudioHistoryBackButton
-						to="."
-						disabled={exit.disabled}
-						onFallbackFn={exit.exitFn}
+						to="/studio/$projectId"
+						params={{
+							projectId: project.projectId,
+						}}
 					/>
 					<SearchInput
 						value={query}

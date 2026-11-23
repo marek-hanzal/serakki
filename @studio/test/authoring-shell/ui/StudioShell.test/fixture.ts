@@ -13,10 +13,8 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { StudioUnsavedChangesOwnerAtom } from "~studio/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
-import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { useStudioShellExit } from "~studio/authoring-shell/ui/useStudioShellExit";
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: Array<AtomRegistry.AtomRegistry> = [];
@@ -40,16 +38,6 @@ export const gate = () => {
 	};
 };
 
-const OuterBackProbe = () => {
-	const exit = useStudioShellExit();
-	return createElement(StudioHistoryBackButton, {
-		"data-ui": "OuterBackProbe",
-		to: ".",
-		disabled: exit.disabled,
-		onFallbackFn: exit.exitFn,
-	});
-};
-
 export const createTestRouter = ({
 	outsideLoaderFn,
 }: {
@@ -64,16 +52,7 @@ export const createTestRouter = ({
 		getParentRoute: () => rootRouteApp,
 		path: "/studio/$projectId",
 		component: () =>
-			createElement(
-				StudioShell,
-				null,
-				createElement(
-					"div",
-					null,
-					createElement(OuterBackProbe),
-					createElement(Outlet),
-				),
-			),
+			createElement(StudioShell, null, createElement(Outlet)),
 	});
 	const route = (path: "artwork" | "build" | "project") =>
 		createRoute({

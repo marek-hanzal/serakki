@@ -127,38 +127,6 @@ describe("StudioShell", () => {
 		}
 	});
 
-	it("uses the same guarded shell exit when an outer Back has no earlier history", async () => {
-		const router = createTestRouter({});
-		const { container } = await renderRouter(router);
-		const writes = gate();
-		const awaitIdleFn = vi.fn(async () => {
-			await writes.promise;
-			return {
-				type: "success" as const,
-				value: undefined,
-			};
-		});
-		Object.defineProperty(readTestRendererApiFn(), "studio", {
-			configurable: true,
-			value: {
-				awaitIdleFn,
-			},
-		});
-		const back = container.querySelector<HTMLAnchorElement>('[data-ui="OuterBackProbe"]');
-		const close = container.querySelector<HTMLButtonElement>('[data-ui="StudioExit"]');
-		if (back === null || close === null) throw new Error("Missing Studio navigation controls.");
-		try {
-			await act(async () => back.click());
-			await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
-			expect(router.state.location.pathname).toBe("/studio/studio-test/build");
-			expect(close.disabled).toBe(true);
-			await act(async () => writes.resolve());
-			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/projects"));
-		} finally {
-			writes.resolve();
-		}
-	});
-
 	it("keeps Close usable after refresh rejects while exit is waiting for writes", async () => {
 		const router = createTestRouter({});
 		const { container } = await renderRouter(router);
