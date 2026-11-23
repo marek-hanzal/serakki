@@ -1,4 +1,4 @@
-// long-file: 384 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 376 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "grid-position/schema/position.hpp"
@@ -6,6 +6,7 @@
 #include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "interval/schema/definitions.hpp"
 #include "kernel/types.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
@@ -273,15 +274,7 @@ struct OutcomeProgram {
     bool fast_direct_counters = false;
 };
 
-// --- Intervals, Interactions, Items, Spaces, Atmospheres ---
-
-struct IntervalDef {
-    serakki::uid::Uid uid = 0;
-    std::uint64_t period_ms = 0;
-    std::uint32_t outcome = kNoDef;
-    /* Position in the Item's UID-ordered schedule, shared by deadlines and undo. */
-    std::uint16_t receipt_slot = 0;
-};
+// --- Interactions, Items, Spaces, Atmospheres ---
 
 enum class ContactOn : std::uint8_t { apply, receive };
 
@@ -328,8 +321,7 @@ struct ItemDef {
     std::vector<InitialCounterDef> initial_counters;
     std::vector<DefIdx> conditions;
     std::vector<DefIdx> recipes;
-    std::vector<IntervalDef> intervals;
-    std::vector<std::uint32_t> interval_receipts;
+    serakki::interval::Definitions intervals;
     std::vector<InteractionDef> interactions;
 };
 

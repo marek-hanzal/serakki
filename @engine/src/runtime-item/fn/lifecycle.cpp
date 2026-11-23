@@ -24,6 +24,8 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 
 #include <cstdint>
 #include <utility>
@@ -124,19 +126,20 @@ Slot Runtime::spawn_item(DefIdx def_idx, Slot space_slot, serakki::location::Coo
         }
     }
 
-    const bool has_sched = !def.intervals.empty();
+    const auto &intervals = def.intervals;
+    const bool has_sched = !intervals.authored.empty();
     serakki::item::runtime::Deadlines deadlines;
     if (has_sched) {
         /*
          * Items spawned during Phase 2 (before timer_timeline_ms advances) receive +kStepMs offset
          * so they earn zero retroactive time during this step.
          */
-        const std::uint64_t base_tl =
+        const std::uint64_t base_timeline =
             header_.step_phase == step::Phase::jobs ? (header_.timer_timeline_ms + kStepMs) : header_.timer_timeline_ms;
-        deadlines.resize(static_cast<std::uint32_t>(def.interval_receipts.size()), 0);
-        for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
-            const auto &iv = def.intervals[def.interval_receipts[rslot]];
-            deadlines[rslot] = base_tl + iv.period_ms;
+        deadlines.resize(static_cast<std::uint32_t>(intervals.by_uid.size()), 0);
+        for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
+            const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
+            deadlines[receipt_slot] = base_timeline + interval.period_ms;
         }
     }
 

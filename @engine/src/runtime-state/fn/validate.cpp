@@ -1,4 +1,4 @@
-/* long-file: 271 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+/* long-file: 273 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
 #include "runtime-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -28,6 +28,8 @@
 #include "space-state/schema/space_state.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -180,7 +182,7 @@ void validate(const State &state, const Config &config) {
             }
         }
         const auto &def = config.item(config.find_item(it.def_uid));
-        const auto &timers = def.intervals;
+        const auto &timers = def.intervals.authored;
         bool bad_phase = it.schedule && it.schedule->size() != timers.size();
         std::unordered_map<Uid, std::uint64_t> phases;
         if (it.schedule) {

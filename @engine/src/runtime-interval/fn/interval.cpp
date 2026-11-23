@@ -1,5 +1,4 @@
 #include "runtime/service/runtime.hpp"
-
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
@@ -19,6 +18,8 @@
 #include "runtime/schema/header.hpp"
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -80,7 +81,7 @@ void Runtime::collect_due_timer_owners(Identity cutoff, std::vector<ItemHandle> 
  */
 void Runtime::credit_timer_owner(Slot item_slot, std::vector<DefIdx> &due_definitions) {
     due_definitions.clear();
-    const auto &intervals = config_.item(items_.definitions[item_slot]).intervals;
+    const auto &intervals = config_.item(items_.definitions[item_slot]).intervals.authored;
     const std::uint64_t timeline = header_.timer_timeline_ms;
     const std::uint64_t previous_timeline = timeline - kStepMs;
     auto &deadlines = items_.deadlines[item_slot];

@@ -1,5 +1,4 @@
 #include "runtime/service/runtime.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -22,6 +21,8 @@
 #include "slot/schema/slot_count.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "uid/schema/uid.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -137,12 +138,12 @@ serakki::item::state::ItemState Runtime::read_item_state(Slot item_slot, bool in
         for (const auto &counter : counters) state.counters->push_back({counter.uid, counter.state});
     }
     if (items_.schedule_present[item_slot]) {
-        const auto &definition = config_.item(items_.definitions[item_slot]);
+        const auto &intervals = config_.item(items_.definitions[item_slot]).intervals;
         state.schedule.emplace();
-        state.schedule->reserve(definition.interval_receipts.size());
-        for (std::uint32_t interval_slot = 0; interval_slot < definition.interval_receipts.size(); ++interval_slot) {
-            const auto &interval = definition.intervals[definition.interval_receipts[interval_slot]];
-            state.schedule->push_back({interval.uid, item_timer_remaining(item_slot, interval_slot)});
+        state.schedule->reserve(intervals.by_uid.size());
+        for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
+            const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
+            state.schedule->push_back({interval.uid, item_timer_remaining(item_slot, receipt_slot)});
         }
     }
     return state;

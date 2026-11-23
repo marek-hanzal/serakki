@@ -75,7 +75,7 @@ flowchart LR
 - Config resolves Item Group memberships to sorted indices and a mask for the first 64 Groups. Selectors match against those indices, and World uses them to maintain Group population counts.
 - Config admits the initial layouts of all Space definitions. World populates the layout in authored order when a Space is initialized or reset and maintains the Board index throughout the transaction.
 - Config admits all initial Counter definitions, Space Atmosphere references, and the default playlist before World creation.
-- `Config::compile` admits the Interval definitions of every Item, including Items that have no live instance. Interval state in a World carries the remaining phase; an available Condition is evaluated against the live World at each pulse.
+- Config admits every Item's [authored Intervals](../../@engine/src/interval/fn/compile.hpp) after the Recipe catalog is available, including Items absent from the start layout. Checkpoints store the remaining phase per Item. Each pulse evaluates its available Condition against the live World.
 - One world RNG is copied into the outer command; accepted nested blocked attempts keep their draws and a failed command discards the candidate. Identity issuance never rolls back; restoring equal final values does not erase an accepted write.
 - Publication follows domain settlement and event projection. Read fences never escape a rejected savepoint; the byte API returns independently owned data.
 

@@ -14,6 +14,8 @@
 #include "counter-state/fn/write.hpp"
 #include "board-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -78,10 +80,10 @@ void write(
         }
     }
     if (has_schedule) {
-        const auto &definition = runtime.config().item(items.definition_index(item_slot));
-        wire::writer::varint(writer, definition.interval_receipts.size());
-        for (std::uint32_t receipt_slot = 0; receipt_slot < definition.interval_receipts.size(); ++receipt_slot) {
-            const auto &interval = definition.intervals[definition.interval_receipts[receipt_slot]];
+        const auto &intervals = runtime.config().item(items.definition_index(item_slot)).intervals;
+        wire::writer::varint(writer, intervals.by_uid.size());
+        for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
+            const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
             wire::writer::varint(writer, interval.uid);
             wire::writer::varint(writer, runtime.item_timer_remaining(item_slot, receipt_slot));
         }

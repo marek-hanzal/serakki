@@ -1,4 +1,4 @@
-// long-file: 489 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 467 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -12,6 +12,8 @@
 #include "counter/fn/contains.hpp"
 #include "counter/schema/bounds.hpp"
 #include "counter/schema/value.hpp"
+#include "interval/fn/compile.hpp"
+#include "interval/schema/definitions.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
@@ -450,35 +452,11 @@ Config Config::compile(Value cfg) {
         }
     }
 
-    /*
-     * Lower Intervals against the complete catalog.
-     * The undo journal stores the zero-based receipt slot in 16 bits.
-     */
-    constexpr std::uint32_t max_intervals = std::uint32_t{std::numeric_limits<std::uint16_t>::max()} + 1;
+    /* Interval Order targets need the complete Recipe catalog. */
     for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
         const auto intervals = item_vals[item_index].find("interval");
         if (!intervals) continue;
-        if (!intervals->is_array() || intervals->size() == 0)
-            bad_cfg("item.interval must be a nonempty array.");
-        if (intervals->size() > max_intervals)
-            bad_cfg("Item has more Interval definitions than the undo journal can address.");
-        auto &item = out.items_[item_index];
-        item.intervals.reserve(intervals->size());
-        item.interval_receipts.reserve(intervals->size());
-        for (const auto interval : *intervals) {
-            const Uid uid = b.read_uid(interval.at("uid"));
-            b.own_uid(uid);
-            const auto period = b.read_u64(interval.at("intervalMs"));
-            if (period < kStepMs) bad_cfg("Interval period is shorter than one simulation step.");
-            const auto outcome = b.compile_outcome(interval, ConfigBuilder::OutcomeOwner::interval, item_index);
-            item.interval_receipts.push_back(static_cast<std::uint32_t>(item.intervals.size()));
-            item.intervals.push_back(IntervalDef{uid, period, outcome});
-        }
-        std::ranges::sort(item.interval_receipts, [&](std::uint32_t left, std::uint32_t right) {
-            return item.intervals[left].uid < item.intervals[right].uid;
-        });
-        for (std::uint32_t slot = 0; slot < item.interval_receipts.size(); ++slot)
-            item.intervals[item.interval_receipts[slot]].receipt_slot = static_cast<std::uint16_t>(slot);
+        out.items_[item_index].intervals = serakki::interval::compile(*intervals, item_index, b);
         out.total_interval_slots_ = std::max(out.total_interval_slots_, intervals->size());
     }
 

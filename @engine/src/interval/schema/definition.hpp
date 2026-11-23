@@ -1,0 +1,32 @@
+#pragma once
+
+#include "kernel/types.hpp"
+#include "time/schema/milliseconds.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <cstdint>
+
+namespace serakki::interval {
+
+/*
+ * Compiled Interval shared by every instance of its owning Item. Each
+ * live instance has its own deadline and evaluates this Outcome at a pulse.
+ */
+struct Definition {
+    /* Authored UID used to associate a checkpoint phase with this Interval. */
+    uid::Uid uid = 0;
+
+    /* Simulation time between pulses, at least one whole simulation step. */
+    time::Milliseconds period_ms = 0;
+
+    /* Index of the compiled Outcome program, including its optional Condition. */
+    std::uint32_t outcome = neon::kNoDef;
+
+    /*
+     * Position in the owning Item's UID-ordered deadline list. Undo stores
+     * this same position when it journals a deadline change.
+     */
+    std::uint16_t receipt_slot = 0;
+};
+
+}

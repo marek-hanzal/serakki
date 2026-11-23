@@ -21,6 +21,8 @@
 #include "space-state/schema/space_state.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -59,13 +61,12 @@ void restore(Runtime &runtime, const state::State &state) {
         }
         serakki::item::runtime::Deadlines interval_deadlines;
         if (item_state.schedule) {
-            const auto &item_definition = config.item(item_definition_index);
-            const auto &interval_receipts = item_definition.interval_receipts;
-            interval_deadlines.resize(static_cast<std::uint32_t>(interval_receipts.size()), 0);
+            const auto &intervals = config.item(item_definition_index).intervals;
+            interval_deadlines.resize(static_cast<std::uint32_t>(intervals.by_uid.size()), 0);
             for (const auto &interval_state : *item_state.schedule) {
-                for (std::uint32_t receipt_slot = 0; receipt_slot < interval_receipts.size(); ++receipt_slot) {
-                    const DefIdx interval_index = interval_receipts[receipt_slot];
-                    if (item_definition.intervals[interval_index].uid == interval_state.uid) {
+                for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
+                    const DefIdx interval_index = intervals.by_uid[receipt_slot];
+                    if (intervals.authored[interval_index].uid == interval_state.uid) {
                         interval_deadlines[receipt_slot] = interval_state.remaining_ms;
                         break;
                     }

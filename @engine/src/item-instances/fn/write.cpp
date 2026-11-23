@@ -13,6 +13,8 @@
 #include "uid/schema/uid.hpp"
 #include "board-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -77,15 +79,15 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world
         wire::writer::varint(writer, items.revision(s));
         wire::writer::varint(writer, world.item_uid(s));
         serakki::board::location::skb3::write(writer, items.location(s));
-        const bool has_sc = items.has_schedule(s);
-        wire::writer::boolean(writer, has_sc);
-        if (has_sc) {
-            const auto &def = world.config().item(items.definition_index(s));
-            wire::writer::varint(writer, def.interval_receipts.size());
-            for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
-                const auto &iv = def.intervals[def.interval_receipts[rslot]];
-                wire::writer::varint(writer, iv.uid);
-                wire::writer::varint(writer, world.item_timer_remaining(s, rslot));
+        const bool has_schedule = items.has_schedule(s);
+        wire::writer::boolean(writer, has_schedule);
+        if (has_schedule) {
+            const auto &intervals = world.config().item(items.definition_index(s)).intervals;
+            wire::writer::varint(writer, intervals.by_uid.size());
+            for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
+                const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
+                wire::writer::varint(writer, interval.uid);
+                wire::writer::varint(writer, world.item_timer_remaining(s, receipt_slot));
             }
         }
     }

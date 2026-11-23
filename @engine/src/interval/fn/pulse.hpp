@@ -11,6 +11,8 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 
 #include <optional>
 #include <vector>
@@ -58,7 +60,7 @@ inline void pulse(
     };
     const serakki::outcome::plan::Context plan_context{context, origin, 0};
     (void)serakki::outcome::attempt(
-        runtime, records, definition.intervals[interval_index].outcome, plan_context, random, outcomes, inputs
+        runtime, records, definition.intervals.authored[interval_index].outcome, plan_context, random, outcomes, inputs
     );
 }
 

@@ -21,6 +21,8 @@
 #include "skb3/schema/writer.hpp"
 #include "skb3_value.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 
 #include <cstdint>
 #include <string_view>
@@ -90,7 +92,7 @@ void test_world_interval_credit_rollback() {
     world.set_time(start_time);
     const auto home = world.ensure_global_space(config.start().current_space.idx, nullptr);
     const auto definition = config.find_item(1);
-    const auto &intervals = config.item(definition).intervals;
+    const auto &intervals = config.item(definition).intervals.authored;
     const auto &first = intervals[0];
     const auto &second = intervals[1];
     const auto first_due = kStepMs;
