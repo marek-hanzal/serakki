@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome-plan/schema/plan.hpp"
 
 namespace serakki::contact {
 
@@ -15,7 +15,7 @@ struct Branch {
     /*
      * Outcomes selected before either side changes the Runtime.
      */
-    neon::SelectedPlan plan;
+    serakki::outcome::plan::Plan plan;
 
     /*
      * Exact participant that must still be live at application time.

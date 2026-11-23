@@ -1,4 +1,4 @@
-// long-file: 606 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 607 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "skb3-command/schema/operation.hpp"
@@ -20,6 +20,7 @@
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
+#include "outcome/fn/failure.hpp"
 #include "outcome/outcome_types.hpp"
 #include "placement/fn/plan.hpp"
 #include "production/production.hpp"
@@ -262,7 +263,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         const auto cells = serakki::placement::plan(
             space, sdef, anchor, PlacementKind::drop, 1, std::nullopt, candidate_rng, placement_scratch_
         );
-        if (!cells) throw outcome_refusal_to_failure(OutcomeRefusal{FullRefusal{}, "board:full"});
+        if (!cells) throw serakki::outcome::failure(OutcomeRefusal{FullRefusal{}, "board:full"});
         const Position pt = (*cells)[0];
         const Slot spawned = runtime_.spawn_item(def_idx, sp_slot, pt.x, pt.y);
         records_.append(SpawnRecord{items.id(spawned), uid, 0, {pt, sp_id}});
@@ -445,14 +446,14 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         }
         require_wire_complete(r);
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, condition_scratch_, planner_, exec_
+            runtime_, records_, command, candidate_rng, condition_scratch_, plan_scratch_, exec_
         );
     }
     case Operation::internal_apply_receive: {
         const auto command = serakki::skb3::receive::read(r);
         require_wire_complete(r);
         return serakki::receive::execute(
-            runtime_, records_, command, candidate_rng, condition_scratch_, planner_, exec_
+            runtime_, records_, command, candidate_rng, condition_scratch_, plan_scratch_, exec_
         );
     }
     }
@@ -595,7 +596,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             require_wire_complete(r);
         }
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, condition_scratch_, planner_, exec_
+            runtime_, records_, command, candidate_rng, condition_scratch_, plan_scratch_, exec_
         );
     }
     default:

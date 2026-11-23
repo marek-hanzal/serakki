@@ -10,10 +10,11 @@
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
+#include "outcome-plan/fn/select.hpp"
+#include "outcome-plan/schema/context.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/outcome_types.hpp"
-#include "outcome/planner.hpp"
 #include "record/service/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-undo/schema/mark.hpp"
@@ -36,8 +37,6 @@ using neon::InteractionDef;
 using neon::InteractionRefusal;
 using neon::kNoSlot;
 using neon::OutcomeExecutor;
-using neon::OutcomeFrame;
-using neon::OutcomePlanner;
 using neon::OutcomeRefusal;
 using neon::OutcomeStatus;
 using neon::WireErrorCode;
@@ -59,7 +58,7 @@ OutcomeStatus apply(
     const InteractionDef &rule,
     RandomService &random,
     serakki::condition::Scratch &condition_scratch,
-    OutcomePlanner &planner,
+    serakki::outcome::plan::Scratch &plan_scratch,
     OutcomeExecutor &executor
 ) {
     const auto &items = runtime.items();
@@ -114,9 +113,9 @@ OutcomeStatus apply(
                 });
             }
         }
-        OutcomeFrame frame{context, target_location, target_id};
+        const serakki::outcome::plan::Context plan_context{context, target_location, target_id};
         Branch &branch = branches[branch_count];
-        planner.prepare_admitted(*program_index, frame, random, branch.plan);
+        serakki::outcome::plan::select(program, plan_context, random, condition_scratch, plan_scratch, branch.plan);
         branch.subject_id = subject_id;
         branch.subject_def = subject_def;
         branch.receiver = receiver;

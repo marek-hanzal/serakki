@@ -22,8 +22,8 @@ Trace `space-reset` for a command record and a reference, or `counter-transfer` 
 6. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — normally untouched: Outcomes cross inside `production.lines` / `interactions` unchanged. Strip here only presentation-only fields.
 7. `@engine/src/config/config_types.hpp` — compiled Outcome instruction.
 8. `@engine/src/config/program_compiler.cpp` — lower the authored tag and resolve operand references at their admission boundary.
-9. `@engine/src/outcome/outcome_types.hpp` — `Selected*` step when planning produces a distinct selection.
-10. `@engine/src/outcome/planner.cpp` — select and admit the step.
+9. [Outcome Plan schema](../../@engine/src/outcome-plan/schema/effect.hpp) — an effect value when selection captures data for application.
+10. [Outcome selection](../../@engine/src/outcome-plan/fn/select.cpp) — resolve the effect and its pinned inputs.
 11. `@engine/src/outcome/executor.cpp` — apply the step through [World writers](../domains/engine.md#ownership).
 12. If the operation produces an observable result, add its record and event as described in [recipe 3](#3-new-committed-event).
 13. Persisted state — only if the Outcome adds canonical World data: follow recipe 5.

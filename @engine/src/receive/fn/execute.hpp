@@ -2,7 +2,10 @@
 
 namespace neon {
 class OutcomeExecutor;
-class OutcomePlanner;
+}
+
+namespace serakki::outcome::plan {
+struct Scratch;
 }
 
 namespace serakki::condition {
@@ -38,7 +41,7 @@ struct Result;
     const Command &command,
     serakki::random::RandomService &random,
     serakki::condition::Scratch &condition_scratch,
-    neon::OutcomePlanner &planner,
+    serakki::outcome::plan::Scratch &plan_scratch,
     neon::OutcomeExecutor &executor
 );
 

@@ -7,7 +7,10 @@
 
 namespace neon {
 class OutcomeExecutor;
-class OutcomePlanner;
+}
+
+namespace serakki::outcome::plan {
+struct Scratch;
 }
 
 namespace serakki::condition {
@@ -50,7 +53,7 @@ struct Selection;
     std::uint16_t &remaining_moves,
     serakki::routing::Scratch &scratch,
     serakki::condition::Scratch &condition_scratch,
-    neon::OutcomePlanner &planner,
+    serakki::outcome::plan::Scratch &plan_scratch,
     neon::OutcomeExecutor &executor
 );
 

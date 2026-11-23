@@ -1,0 +1,25 @@
+#pragma once
+
+#include "config/config_types.hpp"
+#include "identity/schema/identity.hpp"
+#include "kernel/counter.hpp"
+#include "uid/schema/uid.hpp"
+
+namespace serakki::outcome::plan {
+
+/* Applies a signed Counter delta to the exact Self captured during selection. */
+struct Counter {
+    /* Identity checked against the live Runtime before writing. */
+    serakki::identity::Identity owner_id = 0;
+
+    /* Item definition UID carried by the change Record. */
+    serakki::uid::Uid owner_uid = 0;
+
+    /* Counter definition that names the value to adjust. */
+    neon::DefRef counter{};
+
+    /* Amount to add under the Counter's live bounds. */
+    neon::CounterVal delta{};
+};
+
+}

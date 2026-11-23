@@ -13,7 +13,8 @@
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "outcome/executor.hpp"
-#include "outcome/planner.hpp"
+#include "outcome-plan/fn/select.hpp"
+#include "outcome-plan/schema/context.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -84,11 +85,11 @@ void Simulation::complete_job(
 
     const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
     serakki::condition::Context context{world, pop_mark, pop_mark, pop_mark, owner, owner_id, orig, {def_uid, def_idx}};
-    OutcomeFrame frame{context, orig, 0};
+    const serakki::outcome::plan::Context plan_context{context, orig, 0};
 
     const auto rmark = records.mark();
     try {
-        planner_.prepare_admitted(out_prog, frame, random, job_plan_);
+        serakki::outcome::plan::select(prog, plan_context, random, condition_scratch_, plan_scratch_, job_plan_);
 
         Savepoint sp(world);
         const std::uint32_t prefix = records.reserve();
@@ -124,8 +125,8 @@ void Simulation::pulse_interval(
     const Uid def_uid = cfg_.item(def_idx).uid;
     const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
     serakki::condition::Context context{world, pop_mark, pop_mark, pop_mark, owner_slot, owner_id, orig, {def_uid, def_idx}};
-    OutcomeFrame frame{context, orig, 0};
-    (void)executor_.attempt(world, records, iv.outcome, frame, random);
+    const serakki::outcome::plan::Context plan_context{context, orig, 0};
+    (void)executor_.attempt(world, records, iv.outcome, plan_context, random);
 }
 
 void Simulation::advance(Runtime &world, serakki::record::Records &records, RandomService &random, std::uint64_t steps) {

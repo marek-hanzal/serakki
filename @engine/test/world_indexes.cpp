@@ -20,7 +20,7 @@
 #include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
 #include "outcome/executor.hpp"
-#include "outcome/planner.hpp"
+#include "outcome-plan/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
@@ -334,11 +334,11 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
 
     auto condition_scratch = serakki::condition::prepare(cfg);
     serakki::production::input::Scratch input_scratch;
-    OutcomePlanner planner(cfg, condition_scratch);
+    serakki::outcome::plan::Scratch plan_scratch;
     ProductionService production(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
-    OutcomeExecutor executor(cfg, condition_scratch, planner, production, placement);
-    Simulation simulation(cfg, condition_scratch, planner, executor);
+    OutcomeExecutor executor(cfg, condition_scratch, plan_scratch, production, placement);
+    Simulation simulation(cfg, condition_scratch, plan_scratch, executor);
 
     const auto finish_job = [&] {
         serakki::record::Records records;

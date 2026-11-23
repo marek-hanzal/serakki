@@ -1,18 +1,24 @@
-// long-file: 499 lines; applies Outcomes in plan order and carries state across Replace and Move steps.
+// long-file: 526 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
 #include "outcome/executor.hpp"
 
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "error/failure.hpp"
+#include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "move/fn/execute.hpp"
+#include "outcome-plan/fn/require.hpp"
+#include "outcome-plan/fn/select.hpp"
+#include "outcome-plan/schema/context.hpp"
+#include "outcome-plan/schema/counter.hpp"
+#include "outcome-plan/schema/plan.hpp"
 #include "outcome/fn/held.hpp"
-#include "outcome/planner.hpp"
 #include "placement/fn/plan.hpp"
 #include "production/production.hpp"
 #include "record/service/records.hpp"
@@ -46,7 +52,22 @@ namespace serakki::random {
 class RandomService;
 }
 
+namespace serakki::outcome::plan {
+struct Atmosphere;
+struct Navigation;
+struct Order;
+struct Placement;
+struct Playlist;
+struct Remove;
+struct Replace;
+struct Reset;
+struct Time;
+struct Transfer;
+}
+
 namespace neon {
+
+namespace outcome_plan = serakki::outcome::plan;
 
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::Savepoint;
@@ -96,15 +117,16 @@ OutcomeStatus OutcomeExecutor::attempt(
     Runtime &world,
     serakki::record::Records &records,
     std::uint32_t program_idx,
-    const OutcomeFrame &frame,
+    const outcome_plan::Context &context,
     RandomService &random
 ) {
     const auto &prog = cfg_.outcome(program_idx);
-    if (prog.fast_direct_counters && frame.context.self_slot != kNoSlot &&
-        frame.context.self_mark == world.undo_mark() && frame.context.subject_id != 0 &&
-        world.items().id(frame.context.self_slot) == frame.context.subject_id) {
-        const Slot s = frame.context.self_slot;
-        if (world.items().hold(s) != 0) return std::unexpected(held(frame.context.subject_id));
+    const auto &condition = context.condition;
+    if (prog.fast_direct_counters && condition.self_slot != kNoSlot &&
+        condition.self_mark == world.undo_mark() && condition.subject_id != 0 &&
+        world.items().id(condition.self_slot) == condition.subject_id) {
+        const Slot s = condition.self_slot;
+        if (world.items().hold(s) != 0) return std::unexpected(held(condition.subject_id));
         const Uid suid = cfg_.item(world.items().definition_index(s)).uid;
         const auto &cb = cfg_.choices(*prog.choices)[0];
         for (const auto &ef : cfg_.effects(*cb.entries)) {
@@ -112,7 +134,7 @@ OutcomeStatus OutcomeExecutor::attempt(
             if (const auto res = world.apply_counter_delta(s, ce.counter->idx, *ce.delta)) {
                 if (res->first != res->second) {
                     records.append(
-                        CounterChangeRecord{frame.context.subject_id, suid, ce.counter->uid, res->first, res->second}
+                        CounterChangeRecord{condition.subject_id, suid, ce.counter->uid, res->first, res->second}
                     );
                 }
             }
@@ -120,17 +142,20 @@ OutcomeStatus OutcomeExecutor::attempt(
         return {};
     }
 
-    planner_.prepare(program_idx, frame, random, attempt_plan_);
-    if (attempt_plan_.empty()) return {};
+    const DefRef availability = outcome_plan::require(prog.available);
+    if (availability.uid != 0 && !serakki::condition::evaluate(availability, condition, condition_scratch_).active)
+        return {};
+    outcome_plan::select(prog, context, random, condition_scratch_, plan_scratch_, attempt_plan_);
+    if (attempt_plan_.effects.empty()) return {};
 
     // Fast path for pure direct-counter sequences (no rollback needed if unheld).
-    if (attempt_plan_.fast_counters) {
+    if (prog.fast_direct_counters) {
         if (world.spaces().find(attempt_plan_.origin.space) == kNoSlot) return {};
         const Slot s = world.items().find(attempt_plan_.origin_item);
         if (s == kNoSlot || world.items().definition_index(s) != attempt_plan_.owner_def.idx) return {};
         if (world.items().hold(s) != 0) return std::unexpected(held(attempt_plan_.origin_item));
         for (const auto &ef : attempt_plan_.effects) {
-            const auto &sc = std::get<SelectedCounter>(ef);
+            const auto &sc = std::get<outcome_plan::Counter>(ef);
             if (const auto res = world.apply_counter_delta(s, sc.counter.idx, sc.delta)) {
                 if (res->first != res->second) {
                     records.append(CounterChangeRecord{sc.owner_id, sc.owner_uid, sc.counter.uid, res->first, res->second});
@@ -158,7 +183,7 @@ OutcomeStatus OutcomeExecutor::attempt(
 OutcomeStatus OutcomeExecutor::apply(
     Runtime &world,
     serakki::record::Records &records,
-    const SelectedPlan &plan,
+    const outcome_plan::Plan &plan,
     RandomService &random
 ) {
     std::uint16_t moves = kMoveAllowance;
@@ -168,11 +193,11 @@ OutcomeStatus OutcomeExecutor::apply(
 OutcomeStatus OutcomeExecutor::apply_with_allowance(
     Runtime &world,
     serakki::record::Records &records,
-    const SelectedPlan &plan,
+    const outcome_plan::Plan &plan,
     RandomService &random,
     std::uint16_t &remaining_moves
 ) {
-    if (plan.empty()) return {};
+    if (plan.effects.empty()) return {};
     const auto &spaces = world.spaces();
     const Slot origin_slot = spaces.find(plan.origin.space);
     if (origin_slot == kNoSlot) return {};
@@ -200,7 +225,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
             [&](const auto &e) -> OutcomeStatus {
                 using T = std::decay_t<decltype(e)>;
 
-                if constexpr (std::is_same_v<T, SelectedCounter>) {
+                if constexpr (std::is_same_v<T, outcome_plan::Counter>) {
                     const Slot s = world.items().find(e.owner_id);
                     if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
                     if (world.items().hold(s) != 0) return std::unexpected(held(e.owner_id));
@@ -212,7 +237,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         }
                     }
                     return {};
-                } else if constexpr (std::is_same_v<T, SelectedTransfer>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Transfer>) {
                     if (!last_replace || last_replace->source_id != e.owner_id) return {};
                     const Slot succ = world.items().find(last_replace->successor_id);
                     if (succ == kNoSlot) return {};
@@ -227,14 +252,14 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (!found) return {};
                     world.set_or_add_counter(succ, e.counter.uid, e.counter.idx, found->state);
                     return {};
-                } else if constexpr (std::is_same_v<T, SelectedClock>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Time>) {
                     world.set_time(e.time);
                     return {};
-                } else if constexpr (std::is_same_v<T, SelectedAtmo>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Atmosphere>) {
                     if (spaces.find(e.space) == kNoSlot) return {};
-                    world.select_atmosphere(e.space, e.atmo_uid, e.duration_ms);
+                    world.select_atmosphere(e.space, e.atmosphere_uid, e.duration_ms);
                     return {};
-                } else if constexpr (std::is_same_v<T, SelectedPlaylist>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Playlist>) {
                     if (!e.playlist.found()) {
                         throw Failure(
                             WireErrorCode::invalid_runtime,
@@ -243,7 +268,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     }
                     world.set_playlist(e.playlist.uid);
                     return {};
-                } else if constexpr (std::is_same_v<T, SelectedRemove>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Remove>) {
                     const Slot s = world.items().find(e.owner_id);
                     if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
                     if (world.items().hold(s) != 0) return std::unexpected(held(e.owner_id));
@@ -252,7 +277,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     records.append_item_retirement(world.retire_item_tree(s, home_uid));
                     records.append(DisappearRecord{e.owner_id, uid, loc, 0, true});
                     return {};
-                } else if constexpr (std::is_same_v<T, SelectedReplace>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Replace>) {
                     const Slot s = world.items().find(e.owner_id);
                     if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
                     if (world.items().hold(s) != 0) return std::unexpected(held(e.owner_id));
@@ -270,7 +295,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     records.append(SpawnRecord{succ_id, e.next_item.uid, e.owner_id, loc});
                     last_replace = ReplaceRecord{e.owner_id, succ_id, std::move(saved_counters)};
                     return {};
-                } else if constexpr (std::is_same_v<T, SelectedSpaceNav>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Navigation>) {
                     Slot dst_slot = kNoSlot;
                     switch (e.dest.kind) {
                     case DestKind::previous:
@@ -303,7 +328,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         }
                     }
                     return {};
-                } else if constexpr (std::is_same_v<T, SelectedSpaceReset>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Reset>) {
                     if (!e.new_def.found()) {
                         return std::unexpected(space_err(0, e.new_def.uid, "Reset Space definition is missing."));
                     }
@@ -328,10 +353,10 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     return {};
                 } else if constexpr (std::is_same_v<T, serakki::move::Selection>) {
                     return serakki::move::execute(
-                        world, records, e, plan.pop_mark, random, remaining_moves,
-                        routing_scratch_, condition_scratch_, planner_, *this
+                        world, records, e, plan.population_mark, random, remaining_moves,
+                        routing_scratch_, condition_scratch_, plan_scratch_, *this
                     );
-                } else if constexpr (std::is_same_v<T, SelectedOrder>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Order>) {
                     if (e.is_self) {
                         const Slot s = world.items().find(e.self_id);
                         if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
@@ -339,28 +364,30 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         if (ridx == kNoDef)
                             throw Failure(WireErrorCode::order_reference, "Order recipe missing.");
                         serakki::condition::Context context{
-                            world, plan.pop_mark, plan.self_mark, plan.ctx_mark, s, e.self_id, plan.origin,
+                            world, plan.population_mark, plan.self_mark, plan.context_mark, s, e.self_id, plan.origin,
                             {cfg_.item(world.items().definition_index(s)).uid, world.items().definition_index(s)},
                         };
                         auto st = prod_.start(world, records, s, ridx, context);
                         if (!st) return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});
                         return {};
                     }
-                    for (std::uint32_t i = 0; i < e.cand_count; ++i) {
-                        const auto &cand = plan.order_candidates[e.cand_begin + i];
-                        const Slot live = world.items().find(cand.id);
-                        if (live == kNoSlot || world.items().definition_index(live) != cand.def_idx) continue;
-                        const DefIdx ridx = cfg_.find_recipe(cand.def_idx, e.recipe_uid);
+                    for (std::uint32_t index = 0; index < e.candidate_count; ++index) {
+                        const auto &candidate = plan.order_candidates[e.candidate_begin + index];
+                        const Slot live = world.items().find(candidate.id);
+                        if (live == kNoSlot || world.items().definition_index(live) != candidate.definition_index)
+                            continue;
+                        const DefIdx ridx = cfg_.find_recipe(candidate.definition_index, e.recipe_uid);
                         if (ridx == kNoDef) continue;
                         serakki::condition::Context context{
-                            world, plan.pop_mark, plan.pop_mark, plan.pop_mark, kNoSlot, cand.id, cand.loc,
-                            {cfg_.item(cand.def_idx).uid, cand.def_idx},
+                            world, plan.population_mark, plan.population_mark, plan.population_mark,
+                            kNoSlot, candidate.id, candidate.location,
+                            {cfg_.item(candidate.definition_index).uid, candidate.definition_index},
                         };
                         auto st = prod_.start(world, records, live, ridx, context);
                         if (st) return {};
                     }
                     return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});
-                } else if constexpr (std::is_same_v<T, SelectedItemDrop>) {
+                } else if constexpr (std::is_same_v<T, outcome_plan::Placement>) {
                     Slot self_slot = kNoSlot;
                     if (e.is_self) {
                         self_slot = world.items().find(e.self_id);

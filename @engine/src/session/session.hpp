@@ -9,7 +9,7 @@
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "outcome/executor.hpp"
-#include "outcome/planner.hpp"
+#include "outcome-plan/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
 #include "production/production.hpp"
@@ -95,7 +95,7 @@ class Session {
     serakki::runtime::Runtime runtime_;
     serakki::condition::Scratch condition_scratch_;
     serakki::production::input::Scratch input_scratch_;
-    OutcomePlanner planner_;
+    serakki::outcome::plan::Scratch plan_scratch_;
     ProductionService prod_;
     serakki::placement::Scratch placement_scratch_;
     OutcomeExecutor exec_;

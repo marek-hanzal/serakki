@@ -12,8 +12,10 @@
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "outcome/executor.hpp"
-#include "outcome/outcome_types.hpp"
-#include "outcome/planner.hpp"
+#include "outcome-plan/schema/plan.hpp"
+#include "outcome-plan/schema/reset.hpp"
+#include "outcome-plan/schema/scratch.hpp"
+#include "outcome-plan/schema/time.hpp"
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
 #include "production/production.hpp"
@@ -233,15 +235,15 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
 
     auto condition_scratch = serakki::condition::prepare(cfg);
     serakki::production::input::Scratch input_scratch;
-    OutcomePlanner planner(cfg, condition_scratch);
+    serakki::outcome::plan::Scratch plan_scratch;
     ProductionService production(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
-    OutcomeExecutor executor(cfg, condition_scratch, planner, production, placement);
+    OutcomeExecutor executor(cfg, condition_scratch, plan_scratch, production, placement);
 
-    SelectedPlan plan;
+    serakki::outcome::plan::Plan plan;
     plan.origin = world.items().location(trigger);
-    plan.effects.emplace_back(SelectedSpaceReset{home_def, 0, home_def});
-    plan.effects.emplace_back(SelectedClock{*Clock::admit_integer(21'600'000)});
+    plan.effects.emplace_back(serakki::outcome::plan::Reset{home_def, 0, home_def});
+    plan.effects.emplace_back(serakki::outcome::plan::Time{*Clock::admit_integer(21'600'000)});
 
     serakki::record::Records records;
     serakki::random::RandomService random({1, 2, 3, 4});

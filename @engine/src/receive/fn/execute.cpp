@@ -7,8 +7,8 @@
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
+#include "outcome/fn/failure.hpp"
 #include "outcome/fn/held.hpp"
-#include "outcome/outcome_types.hpp"
 #include "receive/schema/command.hpp"
 #include "receive/schema/result.hpp"
 #include "record/service/records.hpp"
@@ -27,7 +27,6 @@ using neon::ContactOn;
 using neon::Failure;
 using neon::FailureField;
 using neon::kNoSlot;
-using neon::outcome_refusal_to_failure;
 using neon::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
@@ -41,7 +40,7 @@ Result execute(
     const Command &command,
     serakki::random::RandomService &random,
     serakki::condition::Scratch &condition_scratch,
-    neon::OutcomePlanner &planner,
+    serakki::outcome::plan::Scratch &plan_scratch,
     neon::OutcomeExecutor &executor
 ) {
     if (command.source == command.target)
@@ -75,8 +74,8 @@ Result execute(
             "Interaction participant revision is stale."
         );
     }
-    if (items.hold(source) != 0) throw outcome_refusal_to_failure(serakki::outcome::held(command.source));
-    if (items.hold(target) != 0) throw outcome_refusal_to_failure(serakki::outcome::held(command.target));
+    if (items.hold(source) != 0) throw serakki::outcome::failure(serakki::outcome::held(command.source));
+    if (items.hold(target) != 0) throw serakki::outcome::failure(serakki::outcome::held(command.target));
 
     const auto *rule = serakki::contact::select(
         runtime.config(), items.definition_index(source), items.definition_index(target)
@@ -97,9 +96,9 @@ Result execute(
     const std::uint32_t record_index = records.reserve();
     const auto population_mark = runtime.undo_mark();
     const auto status = serakki::contact::apply(
-        runtime, records, population_mark, source, target, *rule, random, condition_scratch, planner, executor
+        runtime, records, population_mark, source, target, *rule, random, condition_scratch, plan_scratch, executor
     );
-    if (!status) throw outcome_refusal_to_failure(status.error());
+    if (!status) throw serakki::outcome::failure(status.error());
 
     result.interaction = InteractionRecord{
         source_location.space,

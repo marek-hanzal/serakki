@@ -6,8 +6,11 @@
 
 namespace neon {
 class OutcomeExecutor;
-class OutcomePlanner;
 struct InteractionDef;
+}
+
+namespace serakki::outcome::plan {
+struct Scratch;
 }
 
 namespace serakki::condition {
@@ -45,7 +48,7 @@ namespace serakki::contact {
     const neon::InteractionDef &rule,
     serakki::random::RandomService &random,
     serakki::condition::Scratch &condition_scratch,
-    neon::OutcomePlanner &planner,
+    serakki::outcome::plan::Scratch &plan_scratch,
     neon::OutcomeExecutor &executor
 );
 
