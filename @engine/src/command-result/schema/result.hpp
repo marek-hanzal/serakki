@@ -7,8 +7,8 @@
 #include "drop/schema/result.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "item-remove/schema/result.hpp"
+#include "item-spawn/schema/result.hpp"
 #include "receive/schema/result.hpp"
-#include "slot/schema/slot.hpp"
 
 #include <optional>
 #include <variant>
@@ -16,14 +16,13 @@
 namespace serakki::command::result {
 
 /*
- * Successful outcomes before SKB3 framing. Slot refers to the live Item
- * of a successful spawn. The terminal alternative uses its own Records
- * capture, since the removed Item can no longer be read from Runtime.
+ * Successful outcomes before SKB3 framing. Spawn names the live slot
+ * for its reply. Removal carries a Records capture for the retired Item.
  */
 using CommandResult = std::variant<
     std::monostate,
     bool,
-    serakki::slot::Slot, // live spawned item slot
+    serakki::item::spawn::Result,
     serakki::item::remove::Result,
     JobSnapshot,
     std::optional<HoldResult>,

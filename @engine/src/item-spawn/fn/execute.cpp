@@ -1,0 +1,83 @@
+#include "item-spawn/fn/execute.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "grid-position/schema/position.hpp"
+#include "identity/schema/identity.hpp"
+#include "item-spawn/schema/result.hpp"
+#include "kernel/types.hpp"
+#include "placement/fn/plan.hpp"
+#include "record/service/records.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <optional>
+#include <span>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace serakki::item::spawn {
+
+using neon::DefIdx;
+using neon::Failure;
+using neon::FailureField;
+using neon::FailureRef;
+using neon::WireErrorCode;
+using neon::kNoDef;
+using neon::kNoSlot;
+using serakki::grid::Position;
+using serakki::identity::Identity;
+using serakki::slot::Slot;
+using serakki::uid::Uid;
+
+Result execute(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    Uid item_uid,
+    const std::optional<serakki::board::location::Location> &origin,
+    serakki::random::RandomService &random,
+    serakki::placement::Scratch &scratch
+) {
+    const auto &config = runtime.config();
+    const DefIdx item_definition = config.find_item(item_uid);
+    if (item_definition == kNoDef) {
+        throw Failure(
+            WireErrorCode::item_not_found,
+            {{FailureField::item_uid, item_uid}},
+            "Item definition is missing."
+        );
+    }
+
+    const Identity space_id = origin ? origin->space : runtime.current_space();
+    const Slot space_slot = runtime.spaces().find(space_id);
+    if (space_slot == kNoSlot) {
+        std::vector<FailureRef> references;
+        if (space_id) references.emplace_back(FailureField::space, space_id);
+        throw Failure(WireErrorCode::space_not_found, std::move(references), "Space has no active Board.");
+    }
+
+    const auto &space = runtime.spaces()[space_slot];
+    const auto &definition = config.space(space.active_def);
+    const Position anchor = origin
+        ? Position{origin->x, origin->y}
+        : Position{definition.width / 2U, definition.height / 2U};
+    const auto cells = serakki::placement::plan(
+        space, definition, anchor, neon::PlacementKind::drop, 1, std::nullopt, random, scratch
+    );
+    if (!cells)
+        throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
+
+    const Position cell = cells->front();
+    const Slot item_slot = runtime.spawn_item(item_definition, space_slot, cell.x, cell.y);
+    records.append(serakki::item::record::SpawnRecord{runtime.items().id(item_slot), item_uid, 0, {cell, space_id}});
+    return {item_slot};
+}
+
+}

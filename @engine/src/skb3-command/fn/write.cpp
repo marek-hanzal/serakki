@@ -12,7 +12,6 @@
 #include "skb3-job-state/fn/write.hpp"
 #include "skb3-receive/fn/write.hpp"
 #include "skb3-reply/fn/begin.hpp"
-#include "slot/schema/slot.hpp"
 #include "skb3-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
 
@@ -27,6 +26,10 @@ struct Result;
 }
 
 namespace serakki::item::remove {
+struct Result;
+}
+
+namespace serakki::item::spawn {
 struct Result;
 }
 
@@ -72,8 +75,8 @@ void write(Writer &writer, const Reply &reply) {
                     writer::boolean(writer, e);
                 } else if constexpr (std::is_same_v<T, serakki::command::result::AdvanceResult>) {
                     writer::varint(writer, e.simulated_ms);
-                } else if constexpr (std::is_same_v<T, serakki::slot::Slot>) {
-                    serakki::skb3::item::state::write(writer, reply.runtime, e, true);
+                } else if constexpr (std::is_same_v<T, serakki::item::spawn::Result>) {
+                    serakki::skb3::item::state::write(writer, reply.runtime, e.item_slot, true);
                 } else if constexpr (std::is_same_v<T, serakki::item::remove::Result>) {
                     serakki::skb3::item::state::write(writer, reply.records.capture(e.capture));
                 } else if constexpr (std::is_same_v<T, serakki::command::result::JobSnapshot>) {

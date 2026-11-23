@@ -1,4 +1,4 @@
-// long-file: 537 lines; routes commands and admits their operation-specific references in transaction order.
+// long-file: 506 lines; routes commands and admits their operation-specific references in transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
@@ -22,12 +22,11 @@
 #include "item-relocate/schema/result.hpp"
 #include "item-remove/fn/execute.hpp"
 #include "item-remove/schema/result.hpp"
+#include "item-spawn/fn/execute.hpp"
+#include "item-spawn/schema/result.hpp"
 #include "job/fn/cancel.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
-#include "outcome/fn/failure.hpp"
-#include "outcome/outcome_types.hpp"
-#include "placement/fn/plan.hpp"
 #include "production-control/fn/enabled.hpp"
 #include "production/fn/failure.hpp"
 #include "production/fn/start.hpp"
@@ -46,11 +45,9 @@
 #include "simulation/fn/advance.hpp"
 #include "space-navigation/fn/select.hpp"
 #include "space-reset/fn/execute.hpp"
-#include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
-#include "grid-position/schema/position.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -71,11 +68,9 @@
 #include <expected>
 #include <memory>
 #include <optional>
-#include <span>
 #include <string>
-#include <utility>
-#include <vector>
 #include <variant>
+#include <vector>
 
 namespace serakki {
 namespace skb3 {
@@ -97,11 +92,8 @@ using serakki::item::reference::Reference;
 using OriginKind = serakki::skb3::origin::Kind;
 using serakki::command::result::CommandResult;
 
-using serakki::item::record::SpawnRecord;
-
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
-using serakki::grid::Position;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
 using serakki::random::RandomService;
@@ -210,36 +202,13 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         return std::monostate{};
     }
     case Operation::item_spawn: {
-        const Uid uid = wire::reader::uid(r);
-        std::optional<BoardLocation> supplied;
-        if (wire::reader::boolean(r)) supplied = wire::location::read(r);
+        const Uid item_uid = wire::reader::uid(r);
+        std::optional<BoardLocation> origin;
+        if (wire::reader::boolean(r)) origin = wire::location::read(r);
         require_wire_complete(r);
-        const DefIdx def_idx = cfg_->find_item(uid);
-        if (def_idx == kNoDef) {
-            throw Failure(
-                WireErrorCode::item_not_found,
-                {{FailureField::item_uid, uid}},
-                "Item definition is missing."
-            );
-        }
-        const Identity sp_id = supplied ? supplied->space : runtime_.current_space();
-        const Slot sp_slot = runtime_.spaces().find(sp_id);
-        if (sp_slot == kNoSlot) {
-            std::vector<FailureRef> refs;
-            if (sp_id) refs.emplace_back(FailureField::space, sp_id);
-            throw Failure(WireErrorCode::space_not_found, std::move(refs), "Space has no active Board.");
-        }
-        const auto &space = runtime_.spaces()[sp_slot];
-        const auto &sdef = cfg_->space(space.active_def);
-        const Position anchor = supplied ? *supplied : Position{sdef.width / 2U, sdef.height / 2U};
-        const auto cells = serakki::placement::plan(
-            space, sdef, anchor, PlacementKind::drop, 1, std::nullopt, candidate_rng, placement_scratch_
+        return serakki::item::spawn::execute(
+            runtime_, records_, item_uid, origin, candidate_rng, placement_scratch_
         );
-        if (!cells) throw serakki::outcome::failure(OutcomeRefusal{FullRefusal{}, "board:full"});
-        const Position pt = (*cells)[0];
-        const Slot spawned = runtime_.spawn_item(def_idx, sp_slot, pt.x, pt.y);
-        records_.append(SpawnRecord{items.id(spawned), uid, 0, {pt, sp_id}});
-        return spawned;
     }
     case Operation::interaction_hold: {
         const Identity item = wire::reader::safe_int(r, true);
