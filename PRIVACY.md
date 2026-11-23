@@ -1,6 +1,6 @@
 # Serakki Privacy Policy
 
-Last updated: 2026-11-21
+Last updated: 2026-11-23
 
 > This policy covers the Serakki website and browser previews, the desktop games and Studio, and the information you choose to send for support. Desktop files and diagnostics stay on your device unless you share them or use a separate feature such as Steam Cloud.
 
@@ -43,8 +43,8 @@ You can connect desktop Studio to an agent through MCP. The connected client can
 Export Diagnostics creates a ZIP file at the location you select. It stays there until you choose to share or remove it. The standard archive contains:
 
 - The export time, application version, operating-system platform and release, CPU architecture, and display dimensions and scale factor.
-- Filtered support logs. These include timestamps, severity, the application version and platform, and short technical and failure summaries. For installed games and Studio Board sessions they can include session identifiers, the start and end of each session, game package identifiers, versions and content hashes or project revisions, and Studio Board commands with their results.
-- From the games, when a game is open or has failed to open at the time of export, that game's package identifier plus its available save slots and backups. Saves can contain progress, game state and authored content. Archives exported without such a game, and Studio archives, contain no saves.
+- Filtered support logs. These include timestamps, severity, the application version and platform, and short technical and failure summaries. For installed games and Studio Board sessions they can include session identifiers, the start and end of each session, the package identifiers, versions and content hashes of games played in recent sessions or Studio project revisions, and Studio Board commands with their results.
+- From the games, the package identifier of the game that is open, failed to open or stopped after an error at the time of export, plus that game's available save slots and backups with their save times. Saves can contain progress, game state and authored content. Archives exported without such a game, and Studio archives, contain no saves.
 
 The standard ZIP excludes complete Studio projects, game packages and artwork or audio bundles, and detailed application and MCP logs. Structured support records redact designated sensitive fields. This filtering can leave identifying information in authored content and saves. Files you attach separately can contain information that the standard ZIP excludes.
 
