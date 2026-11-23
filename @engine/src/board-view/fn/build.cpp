@@ -8,7 +8,6 @@
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "atmosphere/schema/definition.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -25,6 +24,8 @@
 #include "recipe/schema/recipe.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "space/schema/definition.hpp"
+#include "item/schema/definition.hpp"
+#include "item/schema/trigger.hpp"
 
 #include <optional>
 #include <string>
@@ -51,7 +52,7 @@ bool shortcut(
     const auto &items = runtime.items();
     const auto &config = runtime.config();
     const auto &item = config.item(items.definition_index(item_slot));
-    if (item.trigger == neon::ItemTrigger::open) return false;
+    if (item.trigger == serakki::item::Trigger::open) return false;
     const auto &recipe = config.recipe(item.recipes.front());
     const auto available = serakki::production::gate(runtime, item_slot, recipe.available_idx, conditions);
     const auto run_while = serakki::production::gate(runtime, item_slot, recipe.run_while_idx, conditions);

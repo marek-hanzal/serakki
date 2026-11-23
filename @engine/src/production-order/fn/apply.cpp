@@ -3,7 +3,6 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/order.hpp"
@@ -15,6 +14,7 @@
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "item/schema/definition.hpp"
 
 #include <cstdint>
 #include <expected>

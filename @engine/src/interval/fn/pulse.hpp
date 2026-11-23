@@ -3,7 +3,6 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome/fn/attempt.hpp"
@@ -13,6 +12,7 @@
 #include "definition/schema/def_ref.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
+#include "item/schema/definition.hpp"
 
 #include <optional>
 #include <vector>

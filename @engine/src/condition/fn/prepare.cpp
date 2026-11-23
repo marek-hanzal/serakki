@@ -5,6 +5,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstdint>

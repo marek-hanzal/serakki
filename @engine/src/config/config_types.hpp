@@ -1,15 +1,9 @@
-// long-file: 300 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 273 lines; immutable Condition and Outcome program values shared by compilation and execution.
 #pragma once
 
-#include "artwork/schema/alternative.hpp"
-#include "artwork/schema/definition.hpp"
 #include "clock/schema/clock.hpp"
-#include "counter/schema/initial.hpp"
 #include "counter/schema/value.hpp"
-#include "contact/schema/rule.hpp"
 #include "definition/schema/def_ref.hpp"
-#include "interval/schema/definitions.hpp"
-#include "item-group/schema/membership.hpp"
 #include "kernel/types.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
@@ -21,7 +15,6 @@
 #include <optional>
 #include <string>
 #include <variant>
-#include <vector>
 
 namespace neon {
 
@@ -275,26 +268,6 @@ struct OutcomeProgram {
     Compiled<OutcomeForm> form = OutcomeForm::sequence;
     Compiled<Slice> choices = Slice{};
     bool fast_direct_counters = false;
-};
-
-// --- Items ---
-
-enum class ItemUi : std::uint8_t { detail, action, production };
-enum class ItemTrigger : std::uint8_t { open, action };
-
-struct ItemDef {
-    serakki::uid::Uid uid = 0;
-    DefIdx idx = kNoDef;
-    /* Action UI or trigger requires exactly one owned Recipe. */
-    ItemUi ui = ItemUi::detail;
-    ItemTrigger trigger = ItemTrigger::open;
-    serakki::artwork::Definition artwork{};
-    serakki::item::group::Membership groups{};
-    std::vector<serakki::counter::Initial> initial_counters;
-    std::vector<DefIdx> conditions;
-    std::vector<DefIdx> recipes;
-    serakki::interval::Definitions intervals;
-    std::vector<serakki::contact::Rule> interactions;
 };
 
 } // namespace neon

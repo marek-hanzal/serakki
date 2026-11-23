@@ -5,7 +5,6 @@
 #include "runtime-item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "production-input/fn/inspect.hpp"
@@ -18,6 +17,7 @@
 #include "board-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstddef>

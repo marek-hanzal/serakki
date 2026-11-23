@@ -1,13 +1,12 @@
 #include "runtime/service/runtime.hpp"
-
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "item-group/schema/membership.hpp"
 #include "kernel/types.hpp"
 #include "runtime-index/schema/population.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "item/schema/definition.hpp"
 
 #include <bit>
 #include <vector>

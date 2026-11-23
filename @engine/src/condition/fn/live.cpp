@@ -3,11 +3,11 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "item/schema/definition.hpp"
 
 #include <optional>
 

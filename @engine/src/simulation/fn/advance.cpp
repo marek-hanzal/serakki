@@ -5,7 +5,6 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "interval/fn/pulse.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "job/fn/complete.hpp"
@@ -19,6 +18,7 @@
 #include "simulation/schema/scratch.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstdint>

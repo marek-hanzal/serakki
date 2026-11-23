@@ -4,7 +4,6 @@
 #include "condition/schema/result.hpp"
 #include "condition/schema/witness.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "detail-subject/schema/subject.hpp"
 #include "detail-view/schema/line.hpp"
 #include "detail-view/schema/view.hpp"
@@ -24,6 +23,8 @@
 #include "uid/schema/uid.hpp"
 #include "recipe/schema/input.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "item/schema/definition.hpp"
+#include "item/schema/ui.hpp"
 
 #include <algorithm>
 #include <optional>
@@ -46,7 +47,7 @@ namespace {
  */
 Line build_line(
     Runtime &runtime,
-    const neon::ItemDef &item,
+    const serakki::item::Definition &item,
     neon::DefIdx recipe_index,
     Slot owner_slot,
     std::optional<Slot> active_job,
@@ -64,7 +65,7 @@ Line build_line(
         visible = serakki::production::gate(runtime, owner_slot, recipe.visible_idx, conditions);
         available = serakki::production::gate(runtime, owner_slot, recipe.available_idx, conditions, true);
         run_while = serakki::production::gate(runtime, owner_slot, recipe.run_while_idx, conditions, true);
-        if (visible.active || item.ui != neon::ItemUi::production) {
+        if (visible.active || item.ui != serakki::item::Ui::production) {
             readiness = serakki::production::input::inspect(runtime, owner_slot, recipe, inputs);
         }
     }
@@ -76,7 +77,7 @@ Line build_line(
         readiness && std::ranges::all_of(*readiness, &serakki::production::input::Availability::ready);
     const bool play_ready = owner_slot != neon::kNoSlot && items.hold(owner_slot) == 0 &&
                             visible.active && available.active && run_while.active && materials_ready && !active_job;
-    const bool can_cancel = controllable && item.ui == neon::ItemUi::production && paid;
+    const bool can_cancel = controllable && item.ui == serakki::item::Ui::production && paid;
     const auto &blocking = !paid && !available.active ? available : run_while;
 
     std::optional<Work> work;
@@ -125,7 +126,7 @@ std::optional<View> build(
         );
     }
     const auto &item = config.item(definition_index);
-    const bool is_action = item.ui == neon::ItemUi::action;
+    const bool is_action = item.ui == serakki::item::Ui::action;
 
     std::optional<Slot> active_job;
     if (live_slot != neon::kNoSlot) {
@@ -133,7 +134,7 @@ std::optional<View> build(
     }
 
     std::vector<Line> lines;
-    if (item.ui == neon::ItemUi::production || is_action) {
+    if (item.ui == serakki::item::Ui::production || is_action) {
         lines.reserve(item.recipes.size());
         for (const auto recipe_index : item.recipes) {
             lines.push_back(build_line(runtime, item, recipe_index, live_slot, active_job, conditions, inputs));

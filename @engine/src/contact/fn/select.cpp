@@ -1,11 +1,11 @@
 #include "contact/fn/select.hpp"
 
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "contact/fn/lookup.hpp"
 #include "contact/schema/match.hpp"
 #include "contact/schema/rule.hpp"
 #include "kernel/types.hpp"
+#include "item/schema/definition.hpp"
 
 #include <vector>
 

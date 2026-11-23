@@ -1,6 +1,5 @@
 #include "runtime/service/runtime.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-handle/schema/item_handle.hpp"
@@ -20,6 +19,7 @@
 #include "time/schema/milliseconds.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstddef>

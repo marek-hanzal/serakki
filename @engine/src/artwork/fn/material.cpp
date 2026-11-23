@@ -6,11 +6,11 @@
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
+#include "item/schema/definition.hpp"
 
 #include <vector>
 

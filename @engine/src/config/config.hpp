@@ -5,6 +5,7 @@
 #include "contact/schema/index.hpp"
 #include "item-group/fn/contains.hpp"
 #include "item-group/schema/membership.hpp"
+#include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "playlist/schema/catalog.hpp"
@@ -33,7 +34,7 @@ class Config {
     [[nodiscard]] const serakki::start::Definition &start() const noexcept { return start_; }
     [[nodiscard]] std::span<const serakki::uid::Uid> counter_uids() const noexcept { return counter_uids_; }
     [[nodiscard]] std::span<const serakki::uid::Uid> group_uids() const noexcept { return group_uids_; }
-    [[nodiscard]] std::span<const ItemDef> items() const noexcept { return items_; }
+    [[nodiscard]] std::span<const serakki::item::Definition> items() const noexcept { return items_; }
     [[nodiscard]] std::span<const serakki::space::Definition> spaces() const noexcept { return spaces_; }
     [[nodiscard]] std::span<const serakki::atmosphere::Definition> atmospheres() const noexcept { return atmospheres_; }
     [[nodiscard]] std::span<const serakki::recipe::Recipe> recipes() const noexcept { return recipes_; }
@@ -60,7 +61,7 @@ class Config {
         const auto *index = atmosphere_by_uid_.find(uid);
         return index ? *index : kNoDef;
     }
-    [[nodiscard]] const ItemDef &item(DefIdx i) const noexcept { return items_[i]; }
+    [[nodiscard]] const serakki::item::Definition &item(DefIdx i) const noexcept { return items_[i]; }
     [[nodiscard]] const serakki::space::Definition &space(DefIdx i) const noexcept { return spaces_[i]; }
     [[nodiscard]] const serakki::atmosphere::Definition &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
     [[nodiscard]] const serakki::recipe::Recipe &recipe(DefIdx i) const noexcept { return recipes_[i]; }
@@ -137,7 +138,7 @@ class Config {
     std::vector<serakki::uid::Uid> counter_uids_;
     std::vector<serakki::uid::Uid> group_uids_;
 
-    std::vector<ItemDef> items_;
+    std::vector<serakki::item::Definition> items_;
     std::vector<serakki::space::Definition> spaces_;
     std::vector<serakki::atmosphere::Definition> atmospheres_;
     std::vector<serakki::recipe::Recipe> recipes_;

@@ -7,7 +7,6 @@
 #include "slot/schema/slot.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-instances/schema/filter.hpp"
 #include "uid/schema/uid.hpp"
@@ -15,6 +14,7 @@
 #include "skb3-writer/fn/write.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstdint>

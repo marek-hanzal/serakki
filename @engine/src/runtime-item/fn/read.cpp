@@ -1,7 +1,6 @@
 #include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "identity/schema/identity.hpp"
@@ -23,6 +22,7 @@
 #include "uid/schema/uid.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
+#include "item/schema/definition.hpp"
 
 #include <cstdint>
 #include <optional>

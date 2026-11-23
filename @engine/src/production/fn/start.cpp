@@ -5,7 +5,6 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
@@ -25,6 +24,7 @@
 #include "recipe/schema/recipe.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
+#include "item/schema/definition.hpp"
 
 #include <expected>
 #include <span>

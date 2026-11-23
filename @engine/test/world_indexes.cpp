@@ -13,7 +13,6 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "counter/fn/value.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "clock/schema/clock.hpp"
@@ -54,6 +53,7 @@
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
 #include "start/schema/definition.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <array>

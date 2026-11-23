@@ -5,7 +5,6 @@
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
 #include "error/world_issue.hpp"
@@ -33,6 +32,7 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "start/schema/definition.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstddef>

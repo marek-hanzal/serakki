@@ -1,28 +1,21 @@
-// long-file: 268 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "artwork/fn/compile.hpp"
-#include "artwork/schema/definition.hpp"
 #include "atmosphere/fn/compile.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "contact/fn/build.hpp"
-#include "contact/fn/compile.hpp"
 #include "contact/schema/index.hpp"
-#include "contact/schema/rule.hpp"
 #include "error/failure.hpp"
-#include "counter/fn/compile.hpp"
-#include "counter/schema/initial.hpp"
 #include "interval/fn/compile.hpp"
 #include "interval/schema/definitions.hpp"
-#include "item-group/fn/compile.hpp"
 #include "item-group/schema/membership.hpp"
+#include "item/fn/compile.hpp"
+#include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "playlist/fn/compile.hpp"
 #include "playlist/schema/catalog.hpp"
-#include "recipe/fn/compile.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "space/fn/compile.hpp"
 #include "space/schema/definition.hpp"
@@ -58,6 +51,13 @@ namespace {
 
 void ConfigBuilder::own_uid(Uid uid) {
     if (!owned_uids.insert(uid).second) bad_cfg("Owned AuthorUID definitions must be globally unique.");
+}
+
+DefIdx ConfigBuilder::register_recipe(serakki::recipe::Recipe &&recipe) {
+    const auto index = static_cast<DefIdx>(out.recipes_.size());
+    out.recipe_by_uid_.insert_or_assign(recipe.uid, index);
+    out.recipes_.push_back(std::move(recipe));
+    return index;
 }
 
 std::uint64_t ConfigBuilder::read_u64(Value v) {
@@ -148,11 +148,11 @@ Config Config::compile(Value cfg) {
         const Uid body_uid = b.read_uid(entry.at("uid"));
         if (key_uid != body_uid) bad_cfg("Item record key must equal item.uid.");
         b.own_uid(body_uid);
-        ItemDef def;
-        def.uid = body_uid;
-        def.idx = static_cast<DefIdx>(out.items_.size());
-        out.item_by_uid_.insert_or_assign(def.uid, def.idx);
-        out.items_.push_back(std::move(def));
+        serakki::item::Definition definition;
+        definition.uid = body_uid;
+        definition.idx = static_cast<DefIdx>(out.items_.size());
+        out.item_by_uid_.insert_or_assign(definition.uid, definition.idx);
+        out.items_.push_back(std::move(definition));
         item_vals.push_back(entry);
     }
 
@@ -196,61 +196,8 @@ Config Config::compile(Value cfg) {
     /* Rule groups share the project UID pool with the remaining definitions. */
     b.owned_uids.insert(b.rule_group_uids.begin(), b.rule_group_uids.end());
 
-    for (DefIdx ii = 0; ii < out.items_.size(); ++ii) {
-        auto &item = out.items_[ii];
-        const auto v = item_vals[ii];
-
-        const auto ui = v.at("ui").as_string();
-        if (ui == "detail")
-            item.ui = ItemUi::detail;
-        else if (ui == "action")
-            item.ui = ItemUi::action;
-        else if (ui == "production")
-            item.ui = ItemUi::production;
-        else
-            bad_cfg("Invalid item.ui.");
-
-        const auto trigger = v.at("trigger").as_string();
-        if (trigger == "open")
-            item.trigger = ItemTrigger::open;
-        else if (trigger == "action")
-            item.trigger = ItemTrigger::action;
-        else
-            bad_cfg("Invalid item.trigger.");
-
-        item.artwork = serakki::artwork::compile(v.at("artwork"), ii, out);
-
-        if (const auto groups = v.find("groups")) {
-            item.groups = serakki::item::group::compile(*groups, out);
-        }
-
-        if (const auto counters = v.find("counters")) {
-            item.initial_counters = serakki::counter::compile(*counters, b);
-        }
-
-        if (const auto production = v.find("production"); production && !production->is_null()) {
-            if (const auto lines = production->find("lines")) {
-                if (!lines->is_array()) bad_cfg("production.lines must be array.");
-                for (const auto line : *lines) {
-                    auto recipe = serakki::recipe::compile(line, ii, b);
-                    const auto recipe_index = static_cast<DefIdx>(out.recipes_.size());
-                    out.recipe_by_uid_.insert_or_assign(recipe.uid, recipe_index);
-                    item.recipes.push_back(recipe_index);
-                    out.recipes_.push_back(std::move(recipe));
-                }
-            }
-        }
-
-        if ((item.ui == ItemUi::action || item.trigger == ItemTrigger::action) && item.recipes.size() != 1)
-            bad_cfg("Item action UI or trigger requires exactly one Recipe.");
-
-        if (const auto interactions = v.find("interactions"); interactions && !interactions->is_null()) {
-            if (!interactions->is_array()) bad_cfg("item.interactions must be array.");
-            item.interactions.reserve(interactions->size());
-            for (const auto interaction : *interactions) {
-                item.interactions.push_back(serakki::contact::compile(interaction, ii, b));
-            }
-        }
+    for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
+        serakki::item::compile(item_vals[item_index], out.items_[item_index], b);
     }
 
     /* Interval Order targets need the complete Recipe catalog. */

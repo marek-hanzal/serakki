@@ -5,7 +5,6 @@
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "item-activate/schema/result.hpp"
 #include "item-reference/schema/reference.hpp"
@@ -18,6 +17,8 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "item/schema/definition.hpp"
+#include "item/schema/trigger.hpp"
 
 #include <expected>
 #include <vector>
@@ -40,7 +41,7 @@ Result ui(
 
     const auto &config = runtime.config();
     const auto &definition = config.item(items.definition_index(owner_slot));
-    if (definition.trigger == neon::ItemTrigger::open) return Result::open_detail;
+    if (definition.trigger == Trigger::open) return Result::open_detail;
 
     const neon::DefIdx recipe_index = definition.recipes.front();
     const auto context = serakki::condition::live(runtime, owner_slot);

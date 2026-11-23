@@ -2,7 +2,6 @@
 
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
@@ -12,6 +11,8 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
+#include "item/schema/definition.hpp"
+#include "item/schema/ui.hpp"
 
 #include <optional>
 
@@ -28,9 +29,9 @@ bool enabled(
     const auto &config = runtime.config();
     const auto &item = config.item(items.definition_index(owner_slot));
     const auto ui = item.ui;
-    if (ui == neon::ItemUi::detail) return false;
+    if (ui == serakki::item::Ui::detail) return false;
     const auto &recipe = config.recipe(recipe_index);
-    if (recipe.owner_item != item.idx || (job_id && ui != neon::ItemUi::production) ||
+    if (recipe.owner_item != item.idx || (job_id && ui != serakki::item::Ui::production) ||
         !gate(runtime, owner_slot, recipe.visible_idx, scratch).active) {
         return false;
     }

@@ -2,7 +2,6 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "item-reference/fn/resolve.hpp"
 #include "item-reference/schema/reference.hpp"
@@ -11,6 +10,7 @@
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
+#include "item/schema/definition.hpp"
 
 #include <string>
 #include <vector>

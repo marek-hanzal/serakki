@@ -16,6 +16,10 @@ namespace serakki::skb3::value {
 class Value;
 }
 
+namespace serakki::recipe {
+struct Recipe;
+}
+
 namespace neon {
 
 struct ConfigBuilder {
@@ -26,6 +30,9 @@ struct ConfigBuilder {
     std::vector<serakki::uid::Uid> rule_group_uids;
 
     void own_uid(serakki::uid::Uid uid);
+
+    /* Stores a compiled Recipe and indexes its UID. The Item records the returned index. */
+    [[nodiscard]] DefIdx register_recipe(serakki::recipe::Recipe &&recipe);
 
     static std::uint64_t read_u64(serakki::skb3::value::Value v);
     static serakki::uid::Uid read_uid(serakki::skb3::value::Value v);

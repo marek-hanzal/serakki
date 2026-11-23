@@ -6,7 +6,6 @@
 #include "runtime-undo/service/savepoint.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "clock/schema/clock.hpp"
@@ -24,6 +23,7 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "start/schema/definition.hpp"
+#include "item/schema/definition.hpp"
 
 #include <cstdint>
 #include <string_view>

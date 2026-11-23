@@ -25,6 +25,7 @@
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "item/schema/definition.hpp"
 
 #include <cstdint>
 #include <expected>

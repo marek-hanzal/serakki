@@ -27,6 +27,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "item/schema/definition.hpp"
 
 #include <array>
 #include <cstddef>

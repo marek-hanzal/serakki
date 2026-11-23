@@ -1,7 +1,6 @@
 #include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
@@ -25,6 +24,7 @@
 #include "uid/schema/uid.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "space/schema/definition.hpp"
+#include "item/schema/definition.hpp"
 
 #include <algorithm>
 #include <cstddef>
