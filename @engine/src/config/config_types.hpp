@@ -1,4 +1,4 @@
-// long-file: 308 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 309 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "artwork/schema/alternative.hpp"
@@ -193,7 +193,8 @@ struct AtmoEff {
 };
 
 struct PlaylistEff {
-    Compiled<DefRef> playlist = DefRef{};
+    /* The compiler resolves this UID against the playlist catalog. */
+    serakki::uid::Uid playlist_uid = 0;
 };
 
 struct RemoveEff {};

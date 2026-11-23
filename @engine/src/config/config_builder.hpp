@@ -41,9 +41,6 @@ struct ConfigBuilder {
     [[nodiscard]] DefRef ref_atmo(serakki::uid::Uid uid) const noexcept {
         return {uid, out.find_atmosphere(uid)};
     }
-    [[nodiscard]] DefRef ref_playlist(serakki::uid::Uid uid) const noexcept {
-        return {uid, out.find_playlist(uid)};
-    }
     [[nodiscard]] DefRef ref_cond(serakki::uid::Uid uid) const noexcept {
         const auto *p = out.cond_by_uid_.find(uid);
         return {uid, p ? *p : kNoDef};

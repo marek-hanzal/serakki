@@ -1,4 +1,4 @@
-// long-file: 590 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
+// long-file: 597 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "query/fn/read.hpp"
@@ -14,6 +14,7 @@
 #include "counter/fn/admit.hpp"
 #include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
+#include "playlist/schema/catalog.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "query/schema/query.hpp"
@@ -30,6 +31,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -43,6 +45,9 @@ using serakki::uid::Uid;
 namespace {
 
 struct SyntaxErr final : std::exception {};
+
+/* Playlist admission failures cross the catches for deferred operands. */
+struct InvalidPlaylistUid {};
 
 [[noreturn]] void syntax_err() { throw SyntaxErr{}; }
 
@@ -268,7 +273,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Value cond_val) 
     return prog;
 }
 
-std::uint32_t ConfigBuilder::compile_outcome(Value plan_val, OutcomeOwner owner, DefIdx owner_item) {
+std::uint32_t ConfigBuilder::compile_outcome(Value plan_val, OutcomeOwner owner, DefIdx owner_item) try {
     const bool strict = owner == OutcomeOwner::interval;
     auto outcome_operand = [strict](const auto &read) -> Compiled<decltype(read())> {
         try {
@@ -351,9 +356,9 @@ std::uint32_t ConfigBuilder::compile_outcome(Value plan_val, OutcomeOwner owner,
                 }),
             };
         } else if (t == "playlist") {
-            res.body = PlaylistEff{outcome_operand([&] {
-                return checked_reference(ref_playlist(read_uid(ev.at("playlistUid"))));
-            })};
+            const auto playlist_uid = outcome_operand([&] { return read_uid(ev.at("playlistUid")); });
+            if (!playlist_uid || !out.playlists().uids.contains(*playlist_uid)) throw InvalidPlaylistUid{};
+            res.body = PlaylistEff{*playlist_uid};
         } else if (t == "remove") {
             res.body = RemoveEff{};
         } else if (t == "replace") {
@@ -585,6 +590,8 @@ std::uint32_t ConfigBuilder::compile_outcome(Value plan_val, OutcomeOwner owner,
     const auto pidx = static_cast<std::uint32_t>(out.outcome_programs_.size());
     out.outcome_programs_.push_back(std::move(prog));
     return pidx;
+} catch (const InvalidPlaylistUid &) {
+    throw Failure(WireErrorCode::invalid_message, "Playlist Outcome must reference an existing playlist.");
 }
 
 } // namespace neon

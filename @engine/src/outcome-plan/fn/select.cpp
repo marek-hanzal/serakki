@@ -173,7 +173,7 @@ void select(
                     const auto duration_ms = require(operation.duration_ms);
                     plan.effects.emplace_back(Atmosphere{origin.space, atmosphere.uid, duration_ms});
                 } else if constexpr (std::is_same_v<Operation, neon::PlaylistEff>) {
-                    plan.effects.emplace_back(Playlist{require(operation.playlist)});
+                    plan.effects.emplace_back(Playlist{operation.playlist_uid});
                 } else if constexpr (std::is_same_v<Operation, neon::RemoveEff>) {
                     require_self(self_id);
                     plan.effects.emplace_back(Remove{self_id});

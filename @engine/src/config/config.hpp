@@ -6,6 +6,7 @@
 #include "item-group/schema/membership.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "playlist/schema/catalog.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
@@ -36,7 +37,7 @@ class Config {
     [[nodiscard]] std::span<const serakki::space::Definition> spaces() const noexcept { return spaces_; }
     [[nodiscard]] std::span<const serakki::atmosphere::Definition> atmospheres() const noexcept { return atmospheres_; }
     [[nodiscard]] std::span<const serakki::recipe::Recipe> recipes() const noexcept { return recipes_; }
-    [[nodiscard]] serakki::uid::Uid default_playlist_uid() const noexcept { return default_playlist_uid_; }
+    [[nodiscard]] const serakki::playlist::Catalog &playlists() const noexcept { return playlists_; }
 
     [[nodiscard]] DefIdx find_counter(serakki::uid::Uid uid) const noexcept {
         const auto *p = counter_by_uid_.find(uid);
@@ -58,11 +59,6 @@ class Config {
         const auto *index = atmosphere_by_uid_.find(uid);
         return index ? *index : kNoDef;
     }
-    [[nodiscard]] DefIdx find_playlist(serakki::uid::Uid uid) const noexcept {
-        const auto *p = playlist_by_uid_.find(uid);
-        return p ? *p : kNoDef;
-    }
-
     [[nodiscard]] const ItemDef &item(DefIdx i) const noexcept { return items_[i]; }
     [[nodiscard]] const serakki::space::Definition &space(DefIdx i) const noexcept { return spaces_[i]; }
     [[nodiscard]] const serakki::atmosphere::Definition &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
@@ -145,10 +141,9 @@ class Config {
     [[nodiscard]] InteractionHit compute_interaction_hit(DefIdx dragged, DefIdx target) const noexcept;
 
     serakki::start::Definition start_{};
+    serakki::playlist::Catalog playlists_{};
     std::vector<serakki::uid::Uid> counter_uids_;
     std::vector<serakki::uid::Uid> group_uids_;
-    std::vector<serakki::uid::Uid> playlist_uids_;
-    serakki::uid::Uid default_playlist_uid_ = 0;
 
     std::vector<ItemDef> items_;
     std::vector<serakki::space::Definition> spaces_;
@@ -161,7 +156,6 @@ class Config {
     FlatMap<serakki::uid::Uid, DefIdx> item_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> space_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> atmosphere_by_uid_;
-    FlatMap<serakki::uid::Uid, DefIdx> playlist_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> cond_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> recipe_by_uid_;
 

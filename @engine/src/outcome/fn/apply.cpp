@@ -3,7 +3,6 @@
 #include "board-location/schema/location.hpp"
 #include "counter/fn/apply.hpp"
 #include "counter-transfer/fn/apply.hpp"
-#include "error/failure.hpp"
 #include "item-remove/fn/apply.hpp"
 #include "item-replace/fn/apply.hpp"
 #include "item-replace/schema/replacement.hpp"
@@ -25,7 +24,6 @@
 #include <cstdint>
 #include <expected>
 #include <optional>
-#include <string>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -90,13 +88,7 @@ neon::OutcomeStatus apply(
                     runtime.select_atmosphere(selected.space, selected.atmosphere_uid, selected.duration_ms);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Playlist>) {
-                    if (!selected.playlist.found()) {
-                        throw neon::Failure(
-                            neon::WireErrorCode::invalid_runtime,
-                            "Playlist Outcome references an unknown playlist."
-                        );
-                    }
-                    runtime.set_playlist(selected.playlist.uid);
+                    runtime.set_playlist(selected.playlist_uid);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Remove>) {
                     return serakki::item::remove::apply(runtime, records, selected, plan.owner_def.idx);

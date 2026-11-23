@@ -1,4 +1,4 @@
-/* long-file: 275 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+/* long-file: 276 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
 #include "runtime-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -19,6 +19,7 @@
 #include "counter/schema/value.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "playlist/schema/catalog.hpp"
 #include "runtime-state/schema/state.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-address/fn/insert_or_assign.hpp"
@@ -219,7 +220,7 @@ void validate(const State &state, const Config &config) {
         }
     }
 
-    if (state.playlist_uid != 0 && config.find_playlist(state.playlist_uid) == kNoDef)
+    if (state.playlist_uid != 0 && !config.playlists().uids.contains(state.playlist_uid))
         issues.emplace_back(PlaylistIssue{state.playlist_uid});
 
     {

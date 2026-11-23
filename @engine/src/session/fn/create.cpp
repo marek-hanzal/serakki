@@ -7,6 +7,7 @@
 #include "identity/schema/identity.hpp"
 #include "clock/schema/clock.hpp"
 #include "outcome/schema/scratch.hpp"
+#include "playlist/schema/catalog.hpp"
 #include "presentation-fact/constant/limit.hpp"
 #include "presentation-fact/schema/fact.hpp"
 #include "presentation/schema/state.hpp"
@@ -46,7 +47,7 @@ Session::Session(
     presentation_.facts.reserve(serakki::presentation::fact::kLimit);
     runtime_.set_identity_cursor(identity_cursor);
     runtime_.set_time(cfg_->start().time);
-    runtime_.set_playlist(cfg_->default_playlist_uid());
+    runtime_.set_playlist(cfg_->playlists().default_uid);
     runtime_.clear_dirty();
 }
 

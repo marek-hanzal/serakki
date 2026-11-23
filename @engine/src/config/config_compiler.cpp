@@ -1,4 +1,4 @@
-// long-file: 312 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 298 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -19,6 +19,8 @@
 #include "item-group/schema/membership.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "playlist/fn/compile.hpp"
+#include "playlist/schema/catalog.hpp"
 #include "recipe/fn/compile.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "space/fn/compile.hpp"
@@ -162,23 +164,7 @@ Config Config::compile(Value cfg) {
     }
 
     if (const auto music = cfg.find("music"); music && !music->is_null()) {
-        if (!music->is_object()) bad_cfg("music must be object.");
-        if (const auto pls = music->find("playlists")) {
-            if (!pls->is_object()) bad_cfg("music.playlists must be object.");
-            out.playlist_uids_.reserve(pls->size());
-            out.playlist_by_uid_.reserve(pls->size());
-            for (const auto entry : *pls) {
-                const Uid uid = b.read_uid_key(entry.key());
-                b.own_uid(uid);
-                const auto idx = static_cast<DefIdx>(out.playlist_uids_.size());
-                out.playlist_uids_.push_back(uid);
-                out.playlist_by_uid_.insert_or_assign(uid, idx);
-            }
-        }
-        const Uid default_playlist_uid = b.read_opt_uid(*music, "defaultPlaylistUid", true);
-        if (default_playlist_uid != 0 && out.find_playlist(default_playlist_uid) == kNoDef)
-            bad_cfg("Default playlist definition is missing.");
-        out.default_playlist_uid_ = default_playlist_uid;
+        out.playlists_ = serakki::playlist::compile(*music, b);
     }
 
     const auto items_obj = cfg.at("items");

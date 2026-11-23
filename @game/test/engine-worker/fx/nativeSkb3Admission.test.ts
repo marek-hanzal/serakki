@@ -1,4 +1,4 @@
-// long-file: 255 lines; one native SKB3 admission suite: malformed command bytes, unknown op codes and each Construct definition refusal share the engine fixture, checkpoint read and native-error decoding.
+// long-file: 266 lines; one native SKB3 admission suite: malformed command bytes, unknown op codes and each Construct definition refusal share the engine fixture, checkpoint read and native-error decoding.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -20,6 +20,7 @@ import {
 import { createInteractionConstructInputsFn } from "./nativeSkb3Admission.test/interactionConstructInputs";
 import { createItemPresentationConstructInputsFn } from "./nativeSkb3Admission.test/itemPresentationConstructInputs";
 import { createMaterialConstructInputsFn } from "./nativeSkb3Admission.test/materialConstructInputs";
+import { createPlaylistConstructInputsFn } from "./nativeSkb3Admission.test/playlistConstructInputs";
 import { createRecipeConstructInputsFn } from "./nativeSkb3Admission.test/recipeConstructInputs";
 
 /** Reads the durable checkpoint bytes through the engine's save query. */
@@ -209,6 +210,16 @@ it("rejects invalid authored defaults in Construct, including unused Items and S
 			code: EngineErrorCode.InvalidMessage,
 		});
 	}
+});
+
+it("rejects invalid Playlist Outcomes in Construct even when their owner and branch never run", async () => {
+	const binding = await Effect.runPromise(loadTestEngineBindingFx());
+	const { valid, invalid } = createPlaylistConstructInputsFn();
+	binding.createFn(binding.encodeFn(valid)).free();
+	for (const [name, input] of invalid)
+		expect(constructFailureFn(binding, input), name).toEqual({
+			code: EngineErrorCode.InvalidMessage,
+		});
 });
 
 it("rejects invalid material selectors and quantity during Construct for an Item absent at start", async () => {

@@ -1,13 +1,13 @@
 #pragma once
 
-#include "definition/schema/def_ref.hpp"
+#include "uid/schema/uid.hpp"
 
 namespace serakki::outcome::plan {
 
 /* Selects the active playlist during application. */
 struct Playlist {
-    /* Authored playlist reference used by the Runtime writer. */
-    neon::DefRef playlist{};
+    /* Compiled playlist UID passed to the Runtime writer. */
+    serakki::uid::Uid playlist_uid = 0;
 };
 
 }

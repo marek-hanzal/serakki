@@ -75,7 +75,8 @@ flowchart LR
 - Config [compiles Item Group memberships](../../@engine/src/item-group/fn/compile.hpp) to one mask per Item definition. Group selectors test an admitted index and population updates visit the mask's set bits.
 - Config [compiles the initial layout of every Space](../../@engine/src/space/fn/compile.hpp). World populates the layout in authored order when a Space is initialized or reset and maintains the Board index throughout the transaction.
 - Config [compiles Atmosphere definitions](../../@engine/src/atmosphere/fn/compile.hpp) before binding Conditions to phase indices.
-- Config [compiles initial Counters](../../@engine/src/counter/fn/compile.hpp) and stores them in UID order for spawn. It admits Space Atmosphere references and the default playlist before World creation.
+- Config [compiles initial Counters](../../@engine/src/counter/fn/compile.hpp) and stores them in UID order for spawn. It admits Space Atmosphere references before World creation.
+- The [playlist catalog](../../@engine/src/playlist/schema/catalog.hpp) admits the default, all Playlist Outcome choices and saved selections. Compiled Outcomes carry the admitted UID into application.
 - Config admits every Item's [authored Intervals](../../@engine/src/interval/fn/compile.hpp) after the Recipe catalog is available, including Items absent from the start layout. Checkpoints store the remaining phase per Item. Each pulse evaluates its available Condition against the live World.
 - One world RNG is copied into the outer command; accepted nested blocked attempts keep their draws and a failed command discards the candidate. Identity issuance never rolls back; restoring equal final values does not erase an accepted write.
 - Publication follows domain settlement and event projection. Read fences never escape a rejected savepoint; the byte API returns independently owned data.
