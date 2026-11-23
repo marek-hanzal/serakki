@@ -7,6 +7,7 @@
 #include "board-view/schema/view.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
+#include "atmosphere/schema/definition.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"

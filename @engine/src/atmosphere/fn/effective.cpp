@@ -1,7 +1,7 @@
 #include "atmosphere/fn/effective.hpp"
 
+#include "atmosphere/schema/definition.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "definition/schema/def_ref.hpp"

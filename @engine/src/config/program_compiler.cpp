@@ -1,10 +1,12 @@
-// long-file: 588 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
+// long-file: 590 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "query/fn/read.hpp"
 #include "selector/fn/read.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "atmosphere/schema/definition.hpp"
+#include "atmosphere/schema/phase.hpp"
 #include "error/failure.hpp"
 #include "clock/constant/day_ms.hpp"
 #include "clock/fn/admit.hpp"
@@ -244,7 +246,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Value cond_val) 
             const Uid phase_uid = read_opt_uid(node, "phaseUid", true);
             if (phase_uid) {
                 const auto &phases = out.atmospheres_[aop.atmosphere.idx].phases;
-                const auto phase = std::ranges::find(phases, phase_uid, &AtmoPhaseDef::uid);
+                const auto phase = std::ranges::find(phases, phase_uid, &serakki::atmosphere::Phase::uid);
                 if (phase == phases.end()) bad_condition("Condition phase must belong to its Atmosphere.");
                 aop.phase = {phase_uid, static_cast<DefIdx>(phase - phases.begin())};
             }

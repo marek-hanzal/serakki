@@ -1,5 +1,6 @@
 #pragma once
 
+#include "atmosphere/schema/definition.hpp"
 #include "config/config_types.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -31,7 +32,7 @@ class Config {
     [[nodiscard]] std::span<const serakki::uid::Uid> group_uids() const noexcept { return group_uids_; }
     [[nodiscard]] std::span<const ItemDef> items() const noexcept { return items_; }
     [[nodiscard]] std::span<const serakki::space::Definition> spaces() const noexcept { return spaces_; }
-    [[nodiscard]] std::span<const AtmosphereDef> atmospheres() const noexcept { return atmospheres_; }
+    [[nodiscard]] std::span<const serakki::atmosphere::Definition> atmospheres() const noexcept { return atmospheres_; }
     [[nodiscard]] std::span<const serakki::recipe::Recipe> recipes() const noexcept { return recipes_; }
     [[nodiscard]] serakki::uid::Uid default_playlist_uid() const noexcept { return default_playlist_uid_; }
 
@@ -52,8 +53,8 @@ class Config {
         return p ? *p : kNoDef;
     }
     [[nodiscard]] DefIdx find_atmosphere(serakki::uid::Uid uid) const noexcept {
-        const auto *p = atmo_by_uid_.find(uid);
-        return p ? *p : kNoDef;
+        const auto *index = atmosphere_by_uid_.find(uid);
+        return index ? *index : kNoDef;
     }
     [[nodiscard]] DefIdx find_playlist(serakki::uid::Uid uid) const noexcept {
         const auto *p = playlist_by_uid_.find(uid);
@@ -62,7 +63,7 @@ class Config {
 
     [[nodiscard]] const ItemDef &item(DefIdx i) const noexcept { return items_[i]; }
     [[nodiscard]] const serakki::space::Definition &space(DefIdx i) const noexcept { return spaces_[i]; }
-    [[nodiscard]] const AtmosphereDef &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
+    [[nodiscard]] const serakki::atmosphere::Definition &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
     [[nodiscard]] const serakki::recipe::Recipe &recipe(DefIdx i) const noexcept { return recipes_[i]; }
     [[nodiscard]] const CondProgram &condition(DefIdx i) const noexcept { return cond_programs_[i]; }
 
@@ -153,7 +154,7 @@ class Config {
 
     std::vector<ItemDef> items_;
     std::vector<serakki::space::Definition> spaces_;
-    std::vector<AtmosphereDef> atmospheres_;
+    std::vector<serakki::atmosphere::Definition> atmospheres_;
     std::vector<serakki::recipe::Recipe> recipes_;
     std::vector<CondProgram> cond_programs_;
 
@@ -161,7 +162,7 @@ class Config {
     FlatMap<serakki::uid::Uid, DefIdx> group_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> item_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> space_by_uid_;
-    FlatMap<serakki::uid::Uid, DefIdx> atmo_by_uid_;
+    FlatMap<serakki::uid::Uid, DefIdx> atmosphere_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> playlist_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> cond_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> recipe_by_uid_;

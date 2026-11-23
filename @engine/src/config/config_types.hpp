@@ -1,4 +1,4 @@
-// long-file: 339 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 328 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "counter-state/schema/counter_state.hpp"
@@ -273,7 +273,7 @@ struct OutcomeProgram {
     bool fast_direct_counters = false;
 };
 
-// --- Items, Atmospheres, Game start ---
+// --- Items, Game start ---
 
 enum class ItemUi : std::uint8_t { detail, action, production };
 enum class ItemTrigger : std::uint8_t { open, action };
@@ -308,17 +308,6 @@ struct ItemDef {
     std::vector<DefIdx> recipes;
     serakki::interval::Definitions intervals;
     std::vector<serakki::contact::Rule> interactions;
-};
-
-struct AtmoPhaseDef {
-    serakki::uid::Uid uid = 0;
-    serakki::clock::Clock time{};
-};
-
-struct AtmosphereDef {
-    serakki::uid::Uid uid = 0;
-    DefIdx idx = kNoDef;
-    std::vector<AtmoPhaseDef> phases;
 };
 
 struct StartConfig {

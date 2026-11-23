@@ -3,7 +3,7 @@
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "atmosphere/schema/definition.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job-state/schema/job_state.hpp"

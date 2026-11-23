@@ -1,8 +1,10 @@
-// long-file: 397 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 381 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "atmosphere/fn/compile.hpp"
+#include "atmosphere/schema/definition.hpp"
 #include "contact/fn/compile.hpp"
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
@@ -148,33 +150,15 @@ Config Config::compile(Value cfg) {
         }
     }
 
-    if (const auto as = cfg.find("atmospheres")) {
-        if (!as->is_array()) bad_cfg("atmospheres must be array.");
-        out.atmospheres_.reserve(as->size());
-        out.atmo_by_uid_.reserve(as->size());
-        for (const auto entry : *as) {
-            AtmosphereDef def;
-            def.uid = b.read_uid(entry.at("uid"));
-            b.own_uid(def.uid);
-            def.idx = static_cast<DefIdx>(out.atmospheres_.size());
-            if (const auto lighting = entry.find("lighting")) {
-                if (const auto phases = lighting->find("phases")) {
-                    if (!phases->is_array()) bad_cfg("atmosphere phases must be array.");
-                    def.phases.reserve(phases->size());
-                    for (const auto ph : *phases) {
-                        const Uid puid = b.read_uid(ph.at("uid"));
-                        b.own_uid(puid);
-                        const auto t = serakki::clock::admit(ph.at("timeOfDayMs").as_integer());
-                        if (!t) bad_cfg("Atmosphere phase time invalid.");
-                        def.phases.push_back({puid, *t});
-                    }
-                    std::ranges::stable_sort(def.phases, {}, [](const AtmoPhaseDef &p) {
-                        return p.time.milliseconds;
-                    });
-                }
-            }
-            out.atmo_by_uid_.insert_or_assign(def.uid, def.idx);
-            out.atmospheres_.push_back(std::move(def));
+    if (const auto atmospheres = cfg.find("atmospheres")) {
+        if (!atmospheres->is_array()) bad_cfg("atmospheres must be array.");
+        out.atmospheres_.reserve(atmospheres->size());
+        out.atmosphere_by_uid_.reserve(atmospheres->size());
+        for (const auto entry : *atmospheres) {
+            const auto index = static_cast<DefIdx>(out.atmospheres_.size());
+            auto definition = serakki::atmosphere::compile(entry, index, b);
+            out.atmosphere_by_uid_.insert_or_assign(definition.uid, definition.index);
+            out.atmospheres_.push_back(std::move(definition));
         }
     }
 

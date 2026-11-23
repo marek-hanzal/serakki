@@ -2,15 +2,13 @@
 
 #include "kernel/types.hpp"
 
-namespace neon {
-struct AtmosphereDef;
-}
-
 namespace serakki::clock {
 struct Clock;
 }
 
 namespace serakki::atmosphere {
+
+struct Definition;
 
 /*
  * Returns the active phase index in the compiled table at the given game
@@ -21,6 +19,6 @@ namespace serakki::atmosphere {
  *
  * Supply an Atmosphere with at least one compiled phase.
  */
-[[nodiscard]] neon::DefIdx phase(const neon::AtmosphereDef &atmosphere, serakki::clock::Clock clock) noexcept;
+[[nodiscard]] neon::DefIdx phase(const Definition &definition, serakki::clock::Clock clock) noexcept;
 
 }

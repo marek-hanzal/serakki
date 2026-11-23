@@ -3,7 +3,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "atmosphere/schema/definition.hpp"
 #include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "atmosphere-state/fn/write.hpp"

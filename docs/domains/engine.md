@@ -74,6 +74,7 @@ flowchart LR
 - Config [compiles Apply/Receive rules](../../@engine/src/contact/fn/compile.hpp) for every Item before building the table used to resolve [contact precedence](../game/game.md#apply--receive).
 - Config resolves Item Group memberships to sorted indices and a mask for the first 64 Groups. Selectors match against those indices, and World uses them to maintain Group population counts.
 - Config [compiles the initial layout of every Space](../../@engine/src/space/fn/compile.hpp). World populates the layout in authored order when a Space is initialized or reset and maintains the Board index throughout the transaction.
+- Config [compiles Atmosphere definitions](../../@engine/src/atmosphere/fn/compile.hpp) before binding Conditions to phase indices.
 - Config admits all initial Counter definitions, Space Atmosphere references, and the default playlist before World creation.
 - Config admits every Item's [authored Intervals](../../@engine/src/interval/fn/compile.hpp) after the Recipe catalog is available, including Items absent from the start layout. Checkpoints store the remaining phase per Item. Each pulse evaluates its available Condition against the live World.
 - One world RNG is copied into the outer command; accepted nested blocked attempts keep their draws and a failed command discards the candidate. Identity issuance never rolls back; restoring equal final values does not erase an accepted write.
