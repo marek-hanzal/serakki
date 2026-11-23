@@ -1,8 +1,10 @@
-// long-file: 381 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 371 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "artwork/fn/compile.hpp"
+#include "artwork/schema/definition.hpp"
 #include "atmosphere/fn/compile.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "contact/fn/compile.hpp"
@@ -284,19 +286,7 @@ Config Config::compile(Value cfg) {
         else
             bad_cfg("Invalid item.trigger.");
 
-        const auto artwork = v.at("artwork");
-        item.artwork.material_uid = b.read_uid(artwork.at("materialUid"));
-        if (const auto alternatives = artwork.find("alternatives")) {
-            if (!alternatives->is_array()) bad_cfg("artwork.alternatives must be array.");
-            item.artwork.alternatives.reserve(alternatives->size());
-            for (const auto alternative : *alternatives) {
-                const Uid condition_uid = b.read_uid(alternative.at("conditionUid"));
-                const DefIdx condition_idx = out.find_condition(ii, condition_uid);
-                if (condition_idx == kNoDef)
-                    bad_cfg("Artwork alternative must reference a Condition of its Item.");
-                item.artwork.alternatives.push_back({condition_idx, b.read_uid(alternative.at("materialUid"))});
-            }
-        }
+        item.artwork = serakki::artwork::compile(v.at("artwork"), ii, out);
 
         if (const auto groups = v.find("groups")) {
             if (!groups->is_array()) bad_cfg("item.groups must be array.");

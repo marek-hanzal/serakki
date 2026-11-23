@@ -1,0 +1,24 @@
+#pragma once
+
+#include "kernel/types.hpp"
+
+namespace neon {
+class Config;
+}
+
+namespace serakki::skb3::value {
+class Value;
+}
+
+namespace serakki::artwork {
+
+struct Definition;
+
+/*
+ * Compiles Artwork after the Item's Conditions are indexed. Every
+ * alternative must refer to a Condition of that Item, and its position
+ * is preserved for Material selection.
+ */
+[[nodiscard]] Definition compile(skb3::value::Value authored, neon::DefIdx owner_item, const neon::Config &config);
+
+}

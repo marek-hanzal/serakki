@@ -1,6 +1,8 @@
-// long-file: 328 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 319 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
+#include "artwork/schema/alternative.hpp"
+#include "artwork/schema/definition.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
@@ -278,17 +280,6 @@ struct OutcomeProgram {
 enum class ItemUi : std::uint8_t { detail, action, production };
 enum class ItemTrigger : std::uint8_t { open, action };
 
-struct ArtworkAlt {
-    /* Config resolves this Condition on the Item that owns the Artwork. */
-    DefIdx condition_idx = kNoDef;
-    serakki::uid::Uid material_uid = 0;
-};
-
-struct ArtworkDef {
-    serakki::uid::Uid material_uid = 0;
-    std::vector<ArtworkAlt> alternatives;
-};
-
 struct InitialCounterDef {
     DefRef counter{};
     serakki::counter::state::CounterState state{};
@@ -300,7 +291,7 @@ struct ItemDef {
     /* Action UI or trigger requires exactly one owned Recipe. */
     ItemUi ui = ItemUi::detail;
     ItemTrigger trigger = ItemTrigger::open;
-    ArtworkDef artwork{};
+    serakki::artwork::Definition artwork{};
     std::vector<DefIdx> sorted_group_idxs;
     std::uint64_t group_mask64 = 0;
     std::vector<InitialCounterDef> initial_counters;

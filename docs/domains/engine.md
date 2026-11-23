@@ -70,7 +70,7 @@ flowchart LR
 - Compilation preserves authored order and error precedence. Operands admitted at run time retain their deferred faults.
 - Config admits every Condition's rule tree and catalog references before creating a Session. Evaluation resolves the live origins and subjects against the pinned World.
 - [Recipe compilation](../../@engine/src/recipe/fn/compile.hpp) binds each supplied gate to a Condition index on its owning Item definition. Production, Tick, and projections evaluate those indices against the live World.
-- Config admits each Item's UI, trigger, and Artwork and binds each Artwork alternative to a Condition index on that Item.
+- Config admits each Item's UI and trigger. [Artwork compilation](../../@engine/src/artwork/fn/compile.hpp) binds alternatives to Condition indices on the same Item.
 - Config [compiles Apply/Receive rules](../../@engine/src/contact/fn/compile.hpp) for every Item before building the table used to resolve [contact precedence](../game/game.md#apply--receive).
 - Config resolves Item Group memberships to sorted indices and a mask for the first 64 Groups. Selectors match against those indices, and World uses them to maintain Group population counts.
 - Config [compiles the initial layout of every Space](../../@engine/src/space/fn/compile.hpp). World populates the layout in authored order when a Space is initialized or reset and maintains the Board index throughout the transaction.

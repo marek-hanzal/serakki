@@ -1,5 +1,6 @@
 #include "detail-view/fn/build.hpp"
 
+#include "artwork/schema/definition.hpp"
 #include "condition/schema/result.hpp"
 #include "condition/schema/witness.hpp"
 #include "config/config.hpp"

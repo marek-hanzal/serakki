@@ -1,5 +1,7 @@
 #include "artwork/fn/material.hpp"
 
+#include "artwork/schema/alternative.hpp"
+#include "artwork/schema/definition.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
@@ -21,7 +23,7 @@ serakki::uid::Uid material(
     const auto &artwork = item.artwork;
     for (const auto &alternative : artwork.alternatives) {
         if (serakki::condition::evaluate(
-                alternative.condition_idx, serakki::condition::live(runtime, item_slot), scratch
+                alternative.condition_index, serakki::condition::live(runtime, item_slot), scratch
             ).active)
             return alternative.material_uid;
     }
