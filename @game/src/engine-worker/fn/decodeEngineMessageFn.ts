@@ -1560,7 +1560,6 @@ const controlReplyFn = (reader: Reader): unknown => {
 				},
 			};
 		case Skb3.Control["interaction.target"]:
-		case Skb3.Control["publication.reset"]:
 			return {
 				readSequence,
 				identityCursor,

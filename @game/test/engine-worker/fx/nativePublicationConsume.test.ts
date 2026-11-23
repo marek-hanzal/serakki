@@ -18,9 +18,25 @@ it.effect("keeps a reset generation pending against a receipt read before that r
 		expect(fixture.consumeFn(frame)).toEqual({
 			pending: false,
 		});
-		fixture.controlFn("publication.reset");
+		const board = frame.view.board!;
+		expect(
+			fixture.commandFn({
+				op: "space.reset",
+				payload: {
+					space: board.space,
+					spaceUid: board.spaceUid,
+				},
+			}).outcome.kind,
+		).toBe("ok");
 		expect(fixture.consumeFn(frame)).toEqual({
 			pending: true,
+		});
+		const reset = fixture.readFn();
+		expect(reset.viewRevision).toBe(frame.viewRevision);
+		expect(reset.liveCurrentSpaceChanged).toBeNull();
+		expect(reset.resetRevision).toBeGreaterThan(frame.resetRevision);
+		expect(fixture.consumeFn(reset)).toEqual({
+			pending: false,
 		});
 	}),
 );

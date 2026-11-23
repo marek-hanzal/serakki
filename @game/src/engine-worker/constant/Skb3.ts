@@ -49,7 +49,6 @@ export const Skb3 = {
 		"view.set": 128,
 		"interaction.target": 129,
 		"publication.consume": 130,
-		"publication.reset": 131,
 	},
 	ValueTag: {
 		Null: 0,

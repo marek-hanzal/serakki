@@ -6,7 +6,6 @@
 #include "interaction/fn/target.hpp"
 #include "presentation/fn/consume.hpp"
 #include "presentation/fn/observe.hpp"
-#include "presentation/fn/reset.hpp"
 #include "presentation/schema/state.hpp"
 #include "skb3-control/schema/operation.hpp"
 #include "skb3-message/schema/kind.hpp"
@@ -47,7 +46,7 @@ void handle(
     const std::uint64_t raw_operation = reader::varint(request);
     if (request.failed) reader::require_complete(request);
 
-    if (raw_operation < 128 || raw_operation > 131) {
+    if (raw_operation < 128 || raw_operation > 130) {
         reader::require_complete(request);
         if (raw_operation > 255) invalid("Invalid op code.");
         throw Failure(WireErrorCode::unsupported_operation, "Unknown control operation.");
@@ -102,12 +101,6 @@ void handle(
         );
         reply::begin(output, message::Kind::control, raw_operation, sequence, identity_cursor);
         writer::boolean(output, pending);
-        return;
-    }
-    case Operation::publication_reset: {
-        reader::require_complete(request);
-        serakki::presentation::reset(presentation);
-        reply::begin(output, message::Kind::control, raw_operation, sequence, identity_cursor);
         return;
     }
     }

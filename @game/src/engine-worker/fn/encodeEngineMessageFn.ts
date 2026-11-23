@@ -1040,9 +1040,6 @@ const encodeControlPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 			}
 			return;
 		}
-		case Skb3.Control["publication.reset"]:
-			checkKeysFn(writer, payload, []);
-			return;
 		default:
 			writer.invalid = true;
 	}
@@ -1129,7 +1126,7 @@ export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Res
 					writeHeaderFn(writer, Skb3.MessageKind.Query);
 					varintFn(writer, op);
 					encodeQueryPayloadFn(writer, op, payload);
-				} else if (op >= 128 && op <= 131) {
+				} else if (op >= 128 && op <= 130) {
 					if (!checkKeysFn(writer, input, ["op", "payload"])) return failure;
 					writeHeaderFn(writer, Skb3.MessageKind.Control);
 					varintFn(writer, op);

@@ -365,7 +365,6 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 | `128` | `view.set` | `viewRevision: varint`, `boardObservationRevision: null<varint>`, `detail: null<(watchId: varint, itemId: varint)>` | `viewRevision: varint` → `{ viewRevision }` |
 | `129` | `interaction.target` | `interactionId: varint`, `targetRevision: varint`, `target: null<SlotTarget>` | *(empty → `{}`)* |
 | `130` | `publication.consume` | `throughSequence: varint`, `viewRevision: varint`, `resetRevision: varint`, `navigationSequence: null<varint>` | `pending: bool` → `{ pending }` |
-| `131` | `publication.reset` | *(empty)* | *(empty → `{}`)* |
 
 ---
 
