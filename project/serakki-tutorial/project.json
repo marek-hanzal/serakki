@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1795429509862,
+	"revision": 1795433623266,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1148,25 +1148,25 @@
 					{
 						"itemUid": 101,
 						"x": 1,
-						"y": 2
-					},
-					{
-						"itemUid": 102,
-						"x": 3,
 						"y": 1
 					},
 					{
 						"itemUid": 102,
 						"x": 3,
+						"y": 0
+					},
+					{
+						"itemUid": 102,
+						"x": 2,
 						"y": 3
 					}
 				],
 				"description": "Drag the axe onto the log. The axe stays; the log changes.",
-				"height": 5,
+				"height": 4,
 				"mask": [],
 				"title": "From log to firewood",
 				"uid": 501,
-				"width": 5
+				"width": 4
 			},
 			{
 				"atmosphereUid": 601,
@@ -1174,20 +1174,20 @@
 					{
 						"itemUid": 108,
 						"x": 1,
-						"y": 2
+						"y": 1
 					},
 					{
 						"itemUid": 107,
-						"x": 3,
+						"x": 2,
 						"y": 2
 					}
 				],
 				"description": "Drag the pillow onto the puppy. It can take it from there.",
-				"height": 5,
+				"height": 4,
 				"mask": [],
 				"title": "The pillow has no chance",
 				"uid": 504,
-				"width": 5
+				"width": 4
 			},
 			{
 				"atmosphereUid": 601,
