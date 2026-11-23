@@ -96,8 +96,8 @@ export const renderSettingsFn = async (actualReceipt = false) => {
 		});
 		menuControl = menu;
 		settingsActions = actions;
-		return actions.panel === "settings" ? (
-			<GameMenuSettings onCloseFn={() => closeFn() && actions.closePanelFn()} />
+		return actions.settingsOpen ? (
+			<GameMenuSettings onCloseFn={() => closeFn() && actions.closeSettingsFn()} />
 		) : null;
 	};
 	const boardRoute = createRoute({

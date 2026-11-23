@@ -6,16 +6,23 @@ import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
 
-/** Settings covers the retained menu with a modal input boundary. */
+/** One paused-menu overlay (Settings, Load) covering the retained menu with a modal input boundary. */
 export const GameMenuPanel = ({
 	children,
 	onCloseFn,
 	dataUi,
 	disabled,
+	className,
+	saveShortcuts,
 }: PropsWithChildren<{
 	readonly onCloseFn: () => void;
 	readonly dataUi: string;
+	/** A pending command: the backdrop waits instead of closing. */
 	readonly disabled: boolean;
+	/** Panel sizing beside the shared menu panel style. */
+	readonly className: string;
+	/** `pass` leaves F5/F9 to the Menu's quick save and quick load; `swallow` suppresses them. */
+	readonly saveShortcuts: "pass" | "swallow";
 }>) => {
 	const focus = useOverlayFocus({
 		onCloseFn,
@@ -25,15 +32,17 @@ export const GameMenuPanel = ({
 			ref={focus.overlayRef}
 			tabIndex={-1}
 			onKeyDown={(event) => {
-				if ((event.key === "F5" || event.key === "F9") && !hasModifierKeyFn(event))
+				if ((event.key === "F5" || event.key === "F9") && !hasModifierKeyFn(event)) {
+					if (saveShortcuts === "pass") return;
 					event.preventDefault();
+				}
 				focus.onKeyDownFn(event);
 			}}
 			className="absolute inset-0 z-10 flex items-center justify-end overflow-hidden p-[var(--ak-viewport-padding)] outline-none"
 			{...readDataUiFn({
 				dataUi,
 				state: {
-					cursor: disabled ? "default" : "back",
+					cursor: disabled ? "wait" : "back",
 				},
 			})}
 			onPointerDown={(event) => {
@@ -45,7 +54,7 @@ export const GameMenuPanel = ({
 			data-ui-portal-root=""
 		>
 			<motion.div
-				className={`${MenuStyle.panel} h-[min(36rem,100%)] max-h-full w-full max-w-lg overflow-hidden`}
+				className={`${MenuStyle.panel} max-h-full w-full overflow-hidden ${className}`}
 				initial={{
 					opacity: 0,
 					x: 12,

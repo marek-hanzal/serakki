@@ -1,4 +1,3 @@
-// long-file: 280 lines; one action-claim regression group: panel receipts, navigation admission, reset confirmation and navigation failure all prove the exact-Game claim and its retirement.
 // @vitest-environment jsdom
 import { Cause, Effect } from "effect";
 import { act, createElement } from "react";
@@ -41,7 +40,7 @@ describe("GameMenu", () => {
 		await act(async () => trigger.click());
 		const card = container.querySelector<HTMLElement>('[data-ui="GameMenuSettings"]');
 		if (card === null || actions === undefined) throw new Error("Missing Settings card.");
-		const oldBackFn = actions.closePanelFn;
+		const oldBackFn = actions.closeSettingsFn;
 		expect(router.state.location.href).toBe(location);
 		expect(container.querySelector("#game-surface")).toBe(board);
 		expect(container.querySelector('[data-phase="open"]')).not.toBeNull();
@@ -95,10 +94,7 @@ describe("GameMenu", () => {
 			.mockImplementationOnce(() => successor.promise);
 		const { container, setGameFn } = await renderMenu({
 			navigation: {
-				captureLoadAdmissionFn: () => () => true,
 				mainMenuFn,
-				loadFn: async () => undefined,
-				hardResetFn: async () => undefined,
 			},
 		});
 		await openMenu(container);
@@ -132,9 +128,7 @@ describe("GameMenu", () => {
 		const { container, setGameFn } = await renderMenu({
 			game: createGame(Effect.sync(saveFn)),
 			navigation: {
-				captureLoadAdmissionFn: () => () => true,
 				mainMenuFn,
-				loadFn: async () => undefined,
 				hardResetFn,
 			},
 		});
@@ -187,10 +181,7 @@ describe("GameMenu", () => {
 			const { container, caughtFn } = await renderMenu({
 				game,
 				navigation: {
-					captureLoadAdmissionFn: () => () => true,
 					mainMenuFn: () => Promise.reject(cause),
-					loadFn: async () => undefined,
-					hardResetFn: async () => undefined,
 				},
 			});
 			await openMenu(container);
@@ -220,10 +211,7 @@ describe("GameMenu", () => {
 		const { container, setGameFn, caughtFn } = await renderMenu({
 			game: original,
 			navigation: {
-				captureLoadAdmissionFn: () => () => true,
 				mainMenuFn,
-				loadFn: async () => undefined,
-				hardResetFn: async () => undefined,
 			},
 		});
 		await openMenu(container);

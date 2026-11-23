@@ -42,7 +42,7 @@ const gameMenuTransition = {
 	] as const,
 };
 
-interface GameMenuDialogProps extends useGameMenuDialogController.Props {
+interface GameMenuDialogProps extends Omit<useGameMenuDialogController.Props, "settingsOpen"> {
 	readonly game: Game;
 	readonly actions: useGameMenuActions.Output;
 }
@@ -55,7 +55,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 	const controller = useGameMenuDialogController({
 		game,
 		phase,
-		panel: actions.panel,
+		settingsOpen: actions.settingsOpen,
 	});
 	const actionCursorIntent = actions.pending ? "wait" : undefined;
 	const backdropDisabled = phase === "exiting" || actions.pending;
@@ -97,11 +97,11 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 				{...readDataUiFn({
 					dataUi: "GameMenu",
 					state: {
-						covered: actions.panel !== undefined,
+						covered: actions.settingsOpen,
 					},
 				})}
 				hidden={saveMenu.open}
-				inert={saveMenu.open || actions.panel !== undefined}
+				inert={saveMenu.open || actions.settingsOpen}
 				style={{
 					viewTransitionName: gameMenuDialogViewTransitionName,
 				}}
@@ -120,7 +120,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					{...readDataUiFn({
 						dataUi: "GameMenuActions",
 						state: {
-							covered: actions.panel !== undefined,
+							covered: actions.settingsOpen,
 						},
 					})}
 				>
@@ -289,8 +289,8 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					onCloseFn={saveMenu.closeFn}
 				/>
 			) : null}
-			{actions.panel === "settings" ? (
-				<GameMenuSettings onCloseFn={actions.closePanelFn} />
+			{actions.settingsOpen ? (
+				<GameMenuSettings onCloseFn={actions.closeSettingsFn} />
 			) : null}
 		</motion.div>
 	);

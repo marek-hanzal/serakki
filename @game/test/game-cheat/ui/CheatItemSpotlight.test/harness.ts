@@ -253,7 +253,9 @@ export const renderSpotlight = async ({
 						},
 						createElement(
 							GameMenuProvider,
-							{},
+							{
+								keyboardEnabled: true,
+							},
 							createElement(
 								Boundary,
 								{

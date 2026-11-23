@@ -1,4 +1,4 @@
-// long-file: 359 lines; one GameMenu render harness: router tree, mount and Game-replacement switch, lifecycle stubs and menu helpers share one render lifetime.
+// long-file: 370 lines; one GameMenu render harness: router tree with its action-navigation stub, mount and Game-replacement switch, lifecycle stubs and menu helpers share one render lifetime.
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -26,10 +26,8 @@ import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
-import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
-import { GameMenu as HostGameMenu } from "~/game-menu/ui/GameMenu";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
-import { RoutedGameMenu as GameMenu } from "~/game-menu/ui/RoutedGameMenu";
+import { RoutedGameMenu } from "~/game-menu/ui/RoutedGameMenu";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
@@ -145,6 +143,13 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
+/** Settles the real router's action navigations in place of their route loaders. */
+interface MenuNavigationStub {
+	readonly mainMenuFn?: () => Promise<void>;
+	readonly loadFn?: (slot: unknown) => Promise<void>;
+	readonly hardResetFn?: () => Promise<void>;
+}
+
 export const renderMenu = async ({
 	game = createGame(),
 	cheatsAvailable = false,
@@ -154,7 +159,7 @@ export const renderMenu = async ({
 	readonly game?: Game;
 	readonly cheatsAvailable?: boolean;
 	readonly requestClose?: () => Promise<void>;
-	readonly navigation?: GameMenuNavigation;
+	readonly navigation?: MenuNavigationStub;
 } = {}) => {
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -209,14 +214,9 @@ export const renderMenu = async ({
 			? createElement(
 					MenuFailureBoundary,
 					null,
-					navigation === undefined
-						? createElement(GameMenu, {
-								game: engine,
-							})
-						: createElement(HostGameMenu, {
-								game: engine,
-								navigation,
-							}),
+					createElement(RoutedGameMenu, {
+						game: engine,
+					}),
 				)
 			: null;
 	};
@@ -228,7 +228,9 @@ export const renderMenu = async ({
 			},
 			createElement(
 				GameMenuProvider,
-				null,
+				{
+					keyboardEnabled: true,
+				},
 				createElement(
 					"button",
 					{
@@ -293,6 +295,17 @@ export const renderMenu = async ({
 		}),
 	});
 	await router.load();
+	if (navigation !== undefined)
+		vi.spyOn(router, "navigate").mockImplementation(async ({ to, search }) => {
+			if (to === "/game/$packageId/action/leave") await navigation.mainMenuFn?.();
+			else if (to === "/game/$packageId/action/reset") await navigation.hardResetFn?.();
+			else if (to === "/game/$packageId/action/load")
+				await navigation.loadFn?.(
+					typeof search === "object" && search !== null
+						? Reflect.get(search, "slot")
+						: undefined,
+				);
+		});
 	const caughtFn = vi.fn();
 	const root = createRoot(container, {
 		onCaughtError: caughtFn,
@@ -300,11 +313,9 @@ export const renderMenu = async ({
 	roots.push(root);
 	await act(async () => {
 		root.render(
-			navigation === undefined
-				? createElement(RouterProvider, {
-						router,
-					})
-				: createElement(GamePage),
+			createElement(RouterProvider, {
+				router,
+			}),
 		);
 	});
 	return {

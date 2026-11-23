@@ -41,9 +41,6 @@ describe("GameMenu", () => {
 		const { container, caughtFn } = await renderMenu({
 			game,
 			navigation: {
-				captureLoadAdmissionFn: () => () => true,
-				mainMenuFn: async () => undefined,
-				hardResetFn: async () => undefined,
 				loadFn,
 			},
 		});

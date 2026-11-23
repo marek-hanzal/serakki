@@ -36,8 +36,8 @@ export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (
 		if (current !== undefined) return null;
 	}
 	const { tutorialSeen } = yield* (yield* PlayerPreferences).readFx;
-	if (tutorialSeen && (loaded.payload.config.meta.introduction?.trim().length ?? 0) === 0)
-		return null;
+	const hasLetter = (loaded.payload.config.meta.introduction?.trim().length ?? 0) > 0;
+	if (tutorialSeen && !hasLetter) return null;
 	const urls = yield* Effect.acquireRelease(
 		createGameMediaUrlsFx(loaded.payload.resources),
 		(lease) => lease.releaseFx,
@@ -52,6 +52,7 @@ export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (
 	return {
 		config,
 		tutorialSeen,
+		hasLetter,
 		resolveResourceFn: (reference) =>
 			resourceTypes.get(reference.resourceUid) === reference.resourceType
 				? urls.getFn(reference.resourceUid)

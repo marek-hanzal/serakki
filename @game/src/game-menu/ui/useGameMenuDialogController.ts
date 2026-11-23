@@ -30,7 +30,7 @@ export namespace useGameMenuDialogController {
 	export interface Props {
 		readonly game: Pick<GameWorkerClient, "sessionId">;
 		readonly phase: Exclude<GameMenuControl.Phase, "closed">;
-		readonly panel?: GameMenuControl.Panel;
+		readonly settingsOpen: boolean;
 	}
 
 	export interface Output {
@@ -46,19 +46,18 @@ export namespace useGameMenuDialogController {
 export const useGameMenuDialogController = ({
 	game,
 	phase,
-	panel,
+	settingsOpen,
 }: useGameMenuDialogController.Props): useGameMenuDialogController.Output => {
 	const { completeEnterFn, completeExitFn, readPhaseFn } = useGameMenuControl();
 	const overlayRef = useRef<HTMLDivElement>(null);
 	const settingsTriggerRef = useRef<HTMLButtonElement>(null);
-	const previousPanel = useRef(panel);
+	const previousSettingsOpen = useRef(settingsOpen);
 	useLayoutEffect(() => {
 		// Return after the retained menu has left inert in this DOM commit.
-		if (previousPanel.current !== undefined && panel === undefined)
-			settingsTriggerRef.current?.focus();
-		previousPanel.current = panel;
+		if (previousSettingsOpen.current && !settingsOpen) settingsTriggerRef.current?.focus();
+		previousSettingsOpen.current = settingsOpen;
 	}, [
-		panel,
+		settingsOpen,
 	]);
 	const lifetime = useMemo<DialogLifetime>(
 		() => ({

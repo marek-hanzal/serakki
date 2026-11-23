@@ -100,6 +100,7 @@ const holdFirstTransitionFn = () => {
 
 const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): GameEntry => ({
 	tutorialSeen,
+	hasLetter: introduction.trim().length > 0,
 	resolveResourceFn: () => undefined,
 	config: prepareGameConfigFn({
 		groups: [],
@@ -175,6 +176,7 @@ const renderFn = async (
 			<Probe
 				key={packageId}
 				entryLease={lease}
+				readAdmittedFn={() => true}
 				onEnterFn={onEnterFn}
 				onReturnFn={onReturnFn}
 			/>,

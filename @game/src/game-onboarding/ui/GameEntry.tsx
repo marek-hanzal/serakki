@@ -49,7 +49,7 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 	const { entry, page, pending } = state;
 	const tutorialPage = page === "letter" ? undefined : TutorialPages[page];
 	const letter = tutorialPage === undefined;
-	const hasLetter = (entry.config.meta.introduction?.trim().length ?? 0) > 0;
+	const { hasLetter } = entry;
 	const lastPage = page === TutorialPages.length - 1;
 	const wide = tutorialPage?.layout === "production";
 	const copy =

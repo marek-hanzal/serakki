@@ -11,7 +11,6 @@ import { SettingsGame } from "~/settings/ui/SettingsGame";
 import { SettingsGraphics } from "~/settings/ui/SettingsGraphics";
 import { SettingsSound } from "~/settings/ui/SettingsSound";
 import { SettingsDev } from "~/settings/ui/SettingsDev";
-import { SettingsHardReset } from "~/settings/ui/SettingsHardReset";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
@@ -26,7 +25,8 @@ const sections = [
 
 /**
  * Borrows the same preferences and exact paused Game without leaving the Board route;
- * accepted commands remain with the shared settings model.
+ * accepted commands remain with the shared settings model. The app-wide Hard reset stays in the
+ * launcher Settings; the paused menu offers only its own Start over.
  */
 export const GameMenuSettings = ({ onCloseFn }: { readonly onCloseFn: () => boolean }) => {
 	const { translate } = useGameTranslation();
@@ -56,6 +56,8 @@ export const GameMenuSettings = ({ onCloseFn }: { readonly onCloseFn: () => bool
 			dataUi="GameMenuSettings"
 			disabled={model.blocked}
 			onCloseFn={closeFn}
+			className="h-[min(36rem,100%)] max-w-lg"
+			saveShortcuts="swallow"
 		>
 			<ModelContext value={model}>
 				<SettingsPanel
@@ -83,11 +85,7 @@ export const GameMenuSettings = ({ onCloseFn }: { readonly onCloseFn: () => bool
 						.with("Game", () => <SettingsGame />)
 						.with("Graphics", () => <SettingsGraphics />)
 						.with("Sound", () => <SettingsSound />)
-						.with("Dev", () => (
-							<SettingsDev>
-								<SettingsHardReset />
-							</SettingsDev>
-						))
+						.with("Dev", () => <SettingsDev />)
 						.exhaustive()}
 				</SettingsPanel>
 			</ModelContext>

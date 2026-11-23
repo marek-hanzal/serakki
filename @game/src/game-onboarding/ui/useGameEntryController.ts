@@ -11,7 +11,7 @@ import { TutorialPages } from "~/game-onboarding/constant/TutorialPages";
 export namespace useGameEntryController {
 	export interface Props {
 		readonly entryLease: RouteLease<GameEntry>;
-		readonly readAdmittedFn?: () => boolean;
+		readonly readAdmittedFn: () => boolean;
 		readonly onEnterFn: () => Promise<void>;
 		readonly onReturnFn: () => Promise<void>;
 	}
@@ -100,7 +100,7 @@ export const useGameEntryController = ({
 	]);
 
 	const changePageFn = (page: useGameEntryController.Page) => {
-		if (readAdmittedFn?.() === false) return;
+		if (!readAdmittedFn()) return;
 		const callbackOwner = callbackLifetime.controller;
 		if (
 			callbackOwner === null ||
@@ -113,7 +113,7 @@ export const useGameEntryController = ({
 			if (
 				callbackOwner.signal.aborted ||
 				ownerRef.current !== callbackOwner ||
-				readAdmittedFn?.() === false
+				!readAdmittedFn()
 			)
 				return;
 			flushSync(() =>
@@ -132,12 +132,16 @@ export const useGameEntryController = ({
 			updateFn();
 			return;
 		}
-		const forward = page === "letter" || (state.page !== "letter" && page > state.page);
+		const back = page !== "letter" && (state.page === "letter" || page < state.page);
 		const transition = document.startViewTransition({
-			types: [
-				"serakki-tutorial",
-				forward ? "tutorial-forward" : "tutorial-back",
-			],
+			types: back
+				? [
+						"serakki-tutorial",
+						"tutorial-back",
+					]
+				: [
+						"serakki-tutorial",
+					],
 			update: updateFn,
 		});
 		transitionRef.current = transition;
@@ -153,7 +157,7 @@ export const useGameEntryController = ({
 			});
 	};
 	const finishFn = (enter: boolean) => {
-		if (readAdmittedFn?.() === false) return;
+		if (!readAdmittedFn()) return;
 		const owner = callbackLifetime.controller;
 		if (ownerRef.current !== owner) return;
 		if (
@@ -178,7 +182,7 @@ export const useGameEntryController = ({
 					if (
 						owner.signal.aborted ||
 						ownerRef.current !== owner ||
-						readAdmittedFn?.() === false
+						!readAdmittedFn()
 					)
 						return;
 					yield* Effect.promise(onEnterFn);
@@ -197,7 +201,7 @@ export const useGameEntryController = ({
 	return {
 		state,
 		returnFn: () => {
-			if (readAdmittedFn?.() === false) return;
+			if (!readAdmittedFn()) return;
 			const owner = callbackLifetime.controller;
 			if (owner === null || owner.signal.aborted || ownerRef.current !== owner) return;
 			if (state.kind !== "ready" || pendingRef.current) return;
@@ -222,15 +226,12 @@ export const useGameEntryController = ({
 		nextFn: () => {
 			if (state.kind !== "ready" || pendingRef.current) return;
 			if (state.page === "letter" || state.page === TutorialPages.length - 1)
-				finishFn(
-					state.page === "letter" ||
-						(state.entry.config.meta.introduction?.trim().length ?? 0) === 0,
-				);
+				finishFn(state.page === "letter" || !state.entry.hasLetter);
 			else changePageFn(state.page + 1);
 		},
 		skipFn: () => {
 			if (state.kind !== "ready") return;
-			finishFn((state.entry.config.meta.introduction?.trim().length ?? 0) === 0);
+			finishFn(!state.entry.hasLetter);
 		},
 	};
 };

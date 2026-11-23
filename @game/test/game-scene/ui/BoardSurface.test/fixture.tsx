@@ -9,7 +9,7 @@ import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
-import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import { createGameInteractionControlFx } from "~/tile-interaction/fx/createGameInteractionControlFx";
 import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
@@ -222,11 +222,11 @@ export const renderBoardFn = async ({
 		game = next;
 		root.render(
 			<GameAudioContext.Provider value={audio}>
-				<GameEngineProvider game={game}>
+				<GameEngineContext value={game}>
 					<GameMenuProvider keyboardEnabled>
 						<Boundary game={game} />
 					</GameMenuProvider>
-				</GameEngineProvider>
+				</GameEngineContext>
 			</GameAudioContext.Provider>,
 		);
 	};

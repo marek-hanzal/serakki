@@ -1,17 +1,19 @@
-// long-file: 290 lines; one tutorial example family: production and preview variants share the practice provider stack, loading/unavailable status, reset-by-remount and the Preview frame.
+// long-file: 308 lines; one tutorial example family: production and preview variants share the practice provider stack and Board framing, loading/unavailable status, reset-by-remount and the Preview frame.
 import { match } from "ts-pattern";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { usePracticeGame } from "~/game-onboarding/ui/usePracticeGame";
-import { usePracticeBoardController } from "~/game-onboarding/ui/usePracticeBoardController";
+import { frameTutorialBoardFx } from "~/game-onboarding/fx/frameTutorialBoardFx";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 import type { TutorialPage } from "~/game-onboarding/type/TutorialPage";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
@@ -28,8 +30,24 @@ const silentAudio: GameAudioControl = {
 	playSfxEventFn: () => undefined,
 };
 
-function PracticeBoard(props: usePracticeBoardController.Props) {
-	const { onRuntimeReadyFn } = usePracticeBoardController(props);
+type PracticeBoardProps = Omit<frameTutorialBoardFx.Props, "runtime">;
+
+/** Each ready practice canvas gets its own framing, retired by the scene callback. */
+function PracticeBoard({ space, framing }: PracticeBoardProps) {
+	const onRuntimeReadyFn = useCallback(
+		(runtime: MainRuntime) =>
+			RendererRuntime.runSync(
+				frameTutorialBoardFx({
+					runtime,
+					space,
+					framing,
+				}),
+			),
+		[
+			space,
+			framing,
+		],
+	);
 	return (
 		<Canvas>
 			<PlayableGameShell routePresentation="embedded">
@@ -51,14 +69,14 @@ function PracticeGameProviders({
 		<GameCriticalFailureBoundary resource={resource}>
 			<GameAudioContext value={silentAudio}>
 				<GamePackTranslationProvider config={resource.game.config}>
-					<GameEngineProvider game={resource.game}>{children}</GameEngineProvider>
+					<GameEngineContext value={resource.game}>{children}</GameEngineContext>
 				</GamePackTranslationProvider>
 			</GameAudioContext>
 		</GameCriticalFailureBoundary>
 	);
 }
 
-/** Loading or an unavailable example occupies the Board's place; Try again retries the example. */
+/** Loading or an unavailable example occupies the Board's place; the example's own reset control stays beside it. */
 function PracticeStatus({ practice }: { readonly practice: usePracticeGame.State }) {
 	const { translate } = useGameTranslation();
 	return (
@@ -141,7 +159,7 @@ function SpacePreview({
 }: {
 	readonly game: GameEngine;
 	readonly space: GameConfig.Space;
-	readonly framing: usePracticeBoardController.Props["framing"];
+	readonly framing: PracticeBoardProps["framing"];
 	readonly resetFn: () => void;
 	readonly resetAction: string;
 }) {
@@ -227,7 +245,7 @@ function PreviewSession({
 	resetFn,
 }: {
 	readonly example: TutorialPage.Example;
-	readonly framing: usePracticeBoardController.Props["framing"];
+	readonly framing: PracticeBoardProps["framing"];
 	readonly resetFn: () => void;
 }) {
 	const practice = usePracticeGame(example);

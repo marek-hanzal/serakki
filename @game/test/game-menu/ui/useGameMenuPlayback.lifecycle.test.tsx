@@ -81,7 +81,7 @@ const createHarnessFn = () => {
 		renderFn: (game?: GameEngine) =>
 			act(async () =>
 				root.render(
-					<GameMenuProvider>
+					<GameMenuProvider keyboardEnabled>
 						<MenuProbe />
 						{game === undefined ? null : <Playback game={game} />}
 					</GameMenuProvider>,

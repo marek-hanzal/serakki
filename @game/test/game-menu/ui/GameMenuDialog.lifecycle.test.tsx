@@ -43,6 +43,7 @@ const renderDialogFn = async () => {
 		const controller = useGameMenuDialogController({
 			phase,
 			game,
+			settingsOpen: false,
 		});
 		completeFn = controller.completeMotionPhaseFn;
 		return (
@@ -74,7 +75,7 @@ const renderDialogFn = async () => {
 	const renderFn = (next = game) => {
 		game = next;
 		root.render(
-			<GameMenuProvider>
+			<GameMenuProvider keyboardEnabled>
 				<Shell game={game} />
 			</GameMenuProvider>,
 		);

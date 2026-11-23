@@ -1,4 +1,4 @@
-// long-file: 484 lines; one menu-intent owner: the action-claim lease, command and navigation settlement, panel receipts, F5/F9 admission and the settled notice read and retire one intent state.
+// long-file: 479 lines; one menu-intent owner: the action-claim lease, command and navigation settlement, the Settings receipt, F5/F9 admission and the settled notice read and retire one intent state.
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match, P } from "ts-pattern";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
@@ -48,10 +48,8 @@ interface NavigationFailure {
 
 interface MenuIntentState {
 	readonly supersededCommand?: object;
-	readonly panel?: {
-		readonly kind: GameMenuControl.Panel;
-		readonly completeFn: () => void;
-	};
+	/** The open Settings panel's own action receipt. */
+	readonly settingsCompleteFn?: () => void;
 	readonly resetConfirmation?: object;
 	readonly navigationFailure?: NavigationFailure;
 	readonly navigationCause?: Cause.Cause<unknown>;
@@ -92,9 +90,9 @@ export namespace useGameMenuActions {
 		readonly confirmingReset: boolean;
 		readonly setConfirmingResetFn: (value: boolean) => void;
 		readonly closeFn: () => void;
-		readonly panel: GameMenuControl.Panel | undefined;
+		readonly settingsOpen: boolean;
 		readonly openSettingsFn: () => void;
-		readonly closePanelFn: () => boolean;
+		readonly closeSettingsFn: () => boolean;
 		readonly requestMainMenuFn: () => void;
 		readonly requestSaveFn: () => void;
 		readonly requestLoadFn: (slot: GameSaveSlotSchema.Type) => void;
@@ -107,7 +105,7 @@ export namespace useGameMenuActions {
  * Orchestrates menu intent without taking Game lifecycle ownership. Local save
  * remains an exact-Game command; save-and-exit requests the application
  * close handshake; leave/reset delegate resource mutation to the selected host;
- * Settings retains a local panel receipt. The action claim serializes
+ * Settings retains a local receipt. The action claim serializes
  * these paths until their command or navigation request settles.
  */
 export const useGameMenuActions = ({
@@ -156,7 +154,7 @@ export const useGameMenuActions = ({
 			owner.stateRef.set({
 				...owner.stateRef.value,
 				resetConfirmation: undefined,
-				panel: undefined,
+				settingsCompleteFn: undefined,
 			});
 		};
 	}, [
@@ -270,7 +268,7 @@ export const useGameMenuActions = ({
 	};
 
 	const requestNavigationFn = (
-		action: Exclude<GameMenuControl.Action, "save" | "save-and-exit" | GameMenuControl.Panel>,
+		action: Exclude<GameMenuControl.Action, "save" | "save-and-exit" | "settings">,
 		requestFn: (lease: MenuLease) => Promise<unknown>,
 	) => {
 		const claim = claimActionFn(action);
@@ -286,32 +284,29 @@ export const useGameMenuActions = ({
 		})();
 	};
 
-	const panel = intent.panel;
-	const closePanelFn = useCallback(() => {
+	const { settingsCompleteFn } = intent;
+	const closeSettingsFn = useCallback(() => {
 		if (
-			panel === undefined ||
+			settingsCompleteFn === undefined ||
 			leaseRef.current?.owner !== owner ||
-			owner.stateRef.value.panel !== panel
+			owner.stateRef.value.settingsCompleteFn !== settingsCompleteFn
 		)
 			return false;
 		owner.stateRef.set({
 			supersededCommand: owner.stateRef.value.supersededCommand,
 		});
-		panel.completeFn();
+		settingsCompleteFn();
 		return true;
 	}, [
 		owner,
-		panel,
+		settingsCompleteFn,
 	]);
-	const openPanelFn = (kind: GameMenuControl.Panel) => {
-		const claim = claimActionFn(kind);
+	const openSettingsFn = () => {
+		const claim = claimActionFn("settings");
 		if (claim === undefined) return;
 		owner.stateRef.set({
 			supersededCommand: owner.stateRef.value.supersededCommand,
-			panel: {
-				kind,
-				completeFn: claim.completeFn,
-			},
+			settingsCompleteFn: claim.completeFn,
 		});
 	};
 
@@ -471,9 +466,9 @@ export const useGameMenuActions = ({
 		confirmingReset: resetConfirmation !== undefined,
 		setConfirmingResetFn,
 		closeFn: menu.closeFn,
-		panel: panel?.kind,
-		openSettingsFn: () => openPanelFn("settings"),
-		closePanelFn,
+		settingsOpen: settingsCompleteFn !== undefined,
+		openSettingsFn,
+		closeSettingsFn,
 		requestMainMenuFn,
 		requestSaveFn,
 		requestLoadFn,

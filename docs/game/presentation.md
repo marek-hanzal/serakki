@@ -137,7 +137,7 @@ Player-facing presentation and application behavior of the installed Game and St
 
 - The installed Board opens Game Menu on system suspend or screen lock. Game Menu pauses automatic Tick throughout entering, open and exiting phases; leaving Board pauses its exact session.
 - Newly loaded, restored and reset installed sessions start paused until Board is ready. Playback resumes only after completed menu closure on Board or an actual return to Board; time on other pages is discarded. Studio resumes its original mode, including Manual.
-- Settings and Load open local cards above the retained, inert menu without adding history or unmounting the Board. Back and Escape close only the active card. Each card keeps its menu action claim, so lower menu commands and F5/F9 cannot run behind it.
+- Settings and Load open local cards above the retained, inert menu without adding history or unmounting the Board. Back and Escape close only the active card. Settings keeps its menu action claim, so lower menu commands and F5/F9 cannot run behind it; the Load card leaves F5/F9 to quick save and quick load.
 - Preference commands keep their acceptance and persistence across card closure.
 
 ## Save and load controls
@@ -158,4 +158,4 @@ Slots and cadence belong to [version.md](../engineering/version.md#save-slots).
 ## Hard reset
 
 - Game Menu Hard reset is renderer lifecycle, not an authored Item command: it discards the exact Game without a final save, clears its complete save set (Current, Manual, checkpoints) and returns to entry, which then follows the `tutorialSeen` preference.
-- Settings Hard reset removes the whole selected data root through a main-process relaunch ([`requestApplicationHardResetFx`](../../@game/main/requestApplicationHardResetFx.ts)).
+- Launcher Settings Hard reset removes the whole selected data root through a main-process relaunch ([`requestApplicationHardResetFx`](../../@game/main/requestApplicationHardResetFx.ts)). Game Menu Settings omits it; its Start over is the in-game reset.

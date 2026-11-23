@@ -53,7 +53,16 @@ it("keeps the menu pause reason through motion and host interruptions without lo
 	const hostPauseFn = () => {
 		for (const listener of pauseListeners) listener();
 	};
-	const renderFn = () => root.render(createElement(GameMenuProvider, null, createElement(Probe)));
+	const renderFn = () =>
+		root.render(
+			createElement(
+				GameMenuProvider,
+				{
+					keyboardEnabled: true,
+				},
+				createElement(Probe),
+			),
+		);
 	try {
 		await updateFn(renderFn);
 		expect(pauseListeners.size).toBe(1);

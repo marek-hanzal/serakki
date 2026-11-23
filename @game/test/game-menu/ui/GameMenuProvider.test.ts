@@ -1,8 +1,4 @@
 // @vitest-environment jsdom
-
-// @vitest-environment jsdom
-// @vitest-environment jsdom
-// @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
@@ -34,7 +30,15 @@ describe("GameMenuProvider", () => {
 			return null;
 		};
 		await act(async () => {
-			root.render(createElement(GameMenuProvider, null, createElement(Probe)));
+			root.render(
+				createElement(
+					GameMenuProvider,
+					{
+						keyboardEnabled: true,
+					},
+					createElement(Probe),
+				),
+			);
 		});
 		if (menu === undefined) throw new Error("Expected game menu control.");
 

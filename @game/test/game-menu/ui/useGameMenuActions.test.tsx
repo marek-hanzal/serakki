@@ -66,7 +66,7 @@ const renderActionsFn = async (game: PackageGameEngine, navigation: GameMenuNavi
 	await act(async () => {
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<GameMenuProvider>
+				<GameMenuProvider keyboardEnabled>
 					<Probe />
 				</GameMenuProvider>
 			</RegistryContext.Provider>,
