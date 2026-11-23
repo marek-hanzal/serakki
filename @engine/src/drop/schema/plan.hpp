@@ -5,8 +5,8 @@
 #include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
 
-namespace neon {
-struct InteractionDef;
+namespace serakki::contact {
+struct Rule;
 }
 
 namespace serakki::drop {
@@ -39,7 +39,7 @@ struct Plan {
     /*
      * Matched rule borrowed from the Runtime's Config for a contact.
      */
-    const neon::InteractionDef *contact = nullptr;
+    const serakki::contact::Rule *contact = nullptr;
 };
 
 }

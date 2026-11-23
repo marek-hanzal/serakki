@@ -1,6 +1,6 @@
 #pragma once
 
-#include "config/config_types.hpp"
+#include "contact/schema/direction.hpp"
 #include "drop/schema/current_actor.hpp"
 #include "drop/schema/interacted_actor.hpp"
 #include "drop/schema/interacted_target.hpp"
@@ -20,7 +20,7 @@ struct Interacted {
     /*
      * Side whose definition authored the rule.
      */
-    neon::ContactOn on = neon::ContactOn::apply;
+    serakki::contact::Direction on = serakki::contact::Direction::apply;
 
     /*
      * Before and after references for the source.

@@ -1,8 +1,9 @@
 #include "drop/fn/execute.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
 #include "contact/fn/apply.hpp"
+#include "contact/schema/direction.hpp"
+#include "contact/schema/rule.hpp"
 #include "drop/fn/classify.hpp"
 #include "drop/schema/command.hpp"
 #include "drop/schema/current_actor.hpp"
@@ -40,11 +41,11 @@
 
 namespace serakki::drop {
 
-using neon::ContactOn;
 using neon::Failure;
 using neon::kNoSlot;
 using neon::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
+using serakki::contact::Direction;
 using serakki::identity::Identity;
 using serakki::item::record::InteractionRecord;
 using serakki::item::record::PlaceRecord;
@@ -163,15 +164,15 @@ Result execute_command(
                     source_uid,
                     target_identity,
                     target_uid,
-                    plan.contact->header.uid,
-                    plan.contact->header.on == ContactOn::receive,
+                    plan.contact->uid,
+                    plan.contact->on == Direction::receive,
                     false,
                     {},
                 }
             );
             return Interacted{
-                plan.contact->header.uid,
-                plan.contact->header.on,
+                plan.contact->uid,
+                plan.contact->on,
                 actor_result(command.source.id, source_revision, source_location, runtime),
                 {actor_result(target_identity, target_revision, target_location, runtime), target_uid},
             };

@@ -1,0 +1,23 @@
+#pragma once
+
+#include "kernel/types.hpp"
+
+namespace neon {
+struct ConfigBuilder;
+}
+
+namespace serakki::skb3::value {
+class Value;
+}
+
+namespace serakki::contact {
+
+struct Rule;
+
+/*
+ * Compiles one authored Apply/Receive rule. Claims its UID and admits the
+ * direction and selector before compiling the two optional Outcome branches.
+ */
+[[nodiscard]] Rule compile(skb3::value::Value authored, neon::DefIdx owner_item, neon::ConfigBuilder &builder);
+
+}

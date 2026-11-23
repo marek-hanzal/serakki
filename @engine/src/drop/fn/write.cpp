@@ -1,7 +1,7 @@
 #include "drop/fn/write.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
+#include "contact/schema/direction.hpp"
 #include "drop/schema/current_actor.hpp"
 #include "drop/schema/interacted_actor.hpp"
 #include "drop/schema/kind.hpp"
@@ -76,7 +76,7 @@ void write(serakki::skb3::Writer &writer, const serakki::drop::Result &result) {
             } else if constexpr (std::is_same_v<ResultType, serakki::drop::Interacted>) {
                 wire::writer::u8(writer, static_cast<std::uint8_t>(Kind::interaction));
                 wire::writer::varint(writer, entry.rule_uid);
-                wire::writer::u8(writer, entry.on == neon::ContactOn::apply ? 0U : 1U);
+                wire::writer::u8(writer, entry.on == serakki::contact::Direction::apply ? 0U : 1U);
                 write_interacted_actor(writer, entry.source);
                 write_interacted_actor(writer, entry.target.actor);
                 wire::writer::varint(writer, entry.target.def_uid);

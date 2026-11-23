@@ -7,6 +7,8 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "contact/schema/branch.hpp"
+#include "contact/schema/direction.hpp"
+#include "contact/schema/rule.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
@@ -34,10 +36,8 @@
 
 namespace serakki::contact {
 
-using neon::ContactOn;
 using neon::DefIdx;
 using neon::Failure;
-using neon::InteractionDef;
 using neon::InteractionRefusal;
 using neon::kNoSlot;
 using neon::OutcomeRefusal;
@@ -57,7 +57,7 @@ OutcomeStatus apply(
     Mark population_mark,
     Slot source_slot,
     Slot target_slot,
-    const InteractionDef &rule,
+    const Rule &rule,
     serakki::random::State &random,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs
@@ -70,7 +70,7 @@ OutcomeStatus apply(
 
     const auto &config = runtime.config();
     const Mark context_mark = runtime.undo_mark();
-    const Slot rule_owner = rule.header.on == ContactOn::apply ? source_slot : target_slot;
+    const Slot rule_owner = rule.on == Direction::apply ? source_slot : target_slot;
     const DefIdx owner_def = items.definition_index(rule_owner);
     const Identity owner_id = items.id(rule_owner);
     const DefIdx source_def = items.definition_index(source_slot);
@@ -109,7 +109,7 @@ OutcomeStatus apply(
             const auto gate = serakki::condition::evaluate(*program.available, context, scratch.condition, true);
             if (!gate.active) {
                 return std::unexpected(OutcomeRefusal{
-                    InteractionRefusal{rule.header.uid, receiver, 0, gate},
+                    InteractionRefusal{rule.uid, receiver, 0, gate},
                     "Selected interaction is unavailable.",
                 });
             }
@@ -124,7 +124,7 @@ OutcomeStatus apply(
         return {};
     };
 
-    const bool receiver_first = rule.header.on == ContactOn::receive;
+    const bool receiver_first = rule.on == Direction::receive;
     if (auto status = prepare_branch(receiver_first); !status) return status;
     if (auto status = prepare_branch(!receiver_first); !status) return status;
 
@@ -140,7 +140,7 @@ OutcomeStatus apply(
             if (live_subject == kNoSlot || items.definition_index(live_subject) != branch.subject_def) {
                 serakki::record::truncate(records, record_mark);
                 return std::unexpected(OutcomeRefusal{
-                    InteractionRefusal{rule.header.uid, branch.receiver, branch.subject_id, {}},
+                    InteractionRefusal{rule.uid, branch.receiver, branch.subject_id, {}},
                     "Selected interaction is unavailable.",
                 });
             }

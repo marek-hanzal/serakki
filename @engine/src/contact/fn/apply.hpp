@@ -4,10 +4,6 @@
 #include "runtime-undo/schema/mark.hpp"
 #include "slot/schema/slot.hpp"
 
-namespace neon {
-struct InteractionDef;
-}
-
 namespace serakki::production::input {
 struct Scratch;
 }
@@ -30,6 +26,8 @@ class Runtime;
 
 namespace serakki::contact {
 
+struct Rule;
+
 /*
  * Applies a selected contact to its source and target slots. Both branches
  * select Outcomes before the first write. Population predicates use the
@@ -44,7 +42,7 @@ namespace serakki::contact {
     serakki::runtime::undo::Mark population_mark,
     serakki::slot::Slot source_slot,
     serakki::slot::Slot target_slot,
-    const neon::InteractionDef &rule,
+    const Rule &rule,
     serakki::random::State &random,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs

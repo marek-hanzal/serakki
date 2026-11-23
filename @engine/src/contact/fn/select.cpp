@@ -2,13 +2,14 @@
 
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "contact/schema/rule.hpp"
 #include "kernel/types.hpp"
 
 #include <vector>
 
 namespace serakki::contact {
 
-const neon::InteractionDef *select(
+const Rule *select(
     const neon::Config &config,
     neon::DefIdx source_def,
     neon::DefIdx target_def

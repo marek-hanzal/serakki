@@ -1,9 +1,10 @@
 #include "receive/fn/execute.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
 #include "contact/fn/apply.hpp"
 #include "contact/fn/select.hpp"
+#include "contact/schema/direction.hpp"
+#include "contact/schema/rule.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
@@ -26,7 +27,6 @@
 
 namespace serakki::receive {
 
-using neon::ContactOn;
 using neon::Failure;
 using neon::FailureField;
 using neon::kNoSlot;
@@ -108,8 +108,8 @@ Result execute(
         source_uid,
         command.target,
         target_uid,
-        rule->header.uid,
-        rule->header.on == ContactOn::receive,
+        rule->uid,
+        rule->on == serakki::contact::Direction::receive,
         false,
         {},
     };

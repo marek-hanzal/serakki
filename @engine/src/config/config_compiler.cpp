@@ -1,8 +1,11 @@
-// long-file: 467 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 449 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "contact/fn/compile.hpp"
+#include "contact/schema/direction.hpp"
+#include "contact/schema/rule.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
 #include "clock/fn/admit.hpp"
@@ -19,11 +22,8 @@
 #include "location/schema/location.hpp"
 #include "recipe/fn/compile.hpp"
 #include "recipe/schema/recipe.hpp"
-#include "selector/fn/read.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
-#include "selector/schema/kind.hpp"
-#include "selector/schema/selector.hpp"
 
 #include <algorithm>
 #include <array>
@@ -87,19 +87,19 @@ Uid ConfigBuilder::read_opt_uid(Value obj, std::string_view key, bool null_ok) {
     return read_uid(*f);
 }
 
-InteractionHit Config::compute_interaction_hit(DefIdx dragged, DefIdx target) const noexcept {
-    const auto &src_rules = items_[dragged].interactions;
-    for (std::uint32_t i = 0; i < src_rules.size(); ++i) {
-        const auto &header = src_rules[i].header;
-        if (header.on == ContactOn::apply && matches(target, header.selector)) {
-            return {InteractionHit::kApply, i};
+InteractionHit Config::compute_interaction_hit(DefIdx source_def, DefIdx target_def) const noexcept {
+    const auto &source_rules = items_[source_def].interactions;
+    for (std::uint32_t rule_index = 0; rule_index < source_rules.size(); ++rule_index) {
+        const auto &rule = source_rules[rule_index];
+        if (rule.on == serakki::contact::Direction::apply && matches(target_def, rule.selector)) {
+            return {InteractionHit::kApply, rule_index};
         }
     }
-    const auto &dst_rules = items_[target].interactions;
-    for (std::uint32_t i = 0; i < dst_rules.size(); ++i) {
-        const auto &header = dst_rules[i].header;
-        if (header.on == ContactOn::receive && matches(dragged, header.selector)) {
-            return {InteractionHit::kReceive, i};
+    const auto &target_rules = items_[target_def].interactions;
+    for (std::uint32_t rule_index = 0; rule_index < target_rules.size(); ++rule_index) {
+        const auto &rule = target_rules[rule_index];
+        if (rule.on == serakki::contact::Direction::receive && matches(source_def, rule.selector)) {
+            return {InteractionHit::kReceive, rule_index};
         }
     }
     return {InteractionHit::kNone, 0};
@@ -425,29 +425,11 @@ Config Config::compile(Value cfg) {
         if ((item.ui == ItemUi::action || item.trigger == ItemTrigger::action) && item.recipes.size() != 1)
             bad_cfg("Item action UI or trigger requires exactly one Recipe.");
 
-        if (const auto ints = v.find("interactions"); ints && !ints->is_null()) {
-            if (!ints->is_array()) bad_cfg("item.interactions must be array.");
-            item.interactions.reserve(ints->size());
-            for (const auto iv : *ints) {
-                InteractionDef interaction;
-                auto &header = interaction.header;
-                header.uid = b.read_uid(iv.at("uid"));
-                b.own_uid(header.uid);
-                const auto on = iv.at("on").as_string();
-                if (on == "apply")
-                    header.on = ContactOn::apply;
-                else if (on == "receive")
-                    header.on = ContactOn::receive;
-                else
-                    bad_cfg("Invalid interaction.on.");
-                header.selector = serakki::selector::read(iv.at("selector"), b);
-                if (header.selector.kind != serakki::selector::Kind::any && !header.selector.target.found())
-                    bad_cfg("Interaction selector definition is missing.");
-                if (const auto dragged = iv.find("dragged"); dragged && !dragged->is_null())
-                    interaction.dragged = b.compile_outcome(*dragged, ConfigBuilder::OutcomeOwner::interaction, ii);
-                if (const auto receiver = iv.find("receiver"); receiver && !receiver->is_null())
-                    interaction.receiver = b.compile_outcome(*receiver, ConfigBuilder::OutcomeOwner::interaction, ii);
-                item.interactions.push_back(std::move(interaction));
+        if (const auto interactions = v.find("interactions"); interactions && !interactions->is_null()) {
+            if (!interactions->is_array()) bad_cfg("item.interactions must be array.");
+            item.interactions.reserve(interactions->size());
+            for (const auto interaction : *interactions) {
+                item.interactions.push_back(serakki::contact::compile(interaction, ii, b));
             }
         }
     }

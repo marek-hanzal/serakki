@@ -1,10 +1,11 @@
-// long-file: 376 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 363 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "grid-position/schema/position.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
+#include "contact/schema/rule.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "interval/schema/definitions.hpp"
 #include "kernel/types.hpp"
@@ -274,21 +275,7 @@ struct OutcomeProgram {
     bool fast_direct_counters = false;
 };
 
-// --- Interactions, Items, Spaces, Atmospheres ---
-
-enum class ContactOn : std::uint8_t { apply, receive };
-
-struct InteractionHeader {
-    serakki::uid::Uid uid = 0;
-    ContactOn on = ContactOn::apply;
-    serakki::selector::Selector selector{};
-};
-
-struct InteractionDef {
-    InteractionHeader header{};
-    std::optional<std::uint32_t> dragged;
-    std::optional<std::uint32_t> receiver;
-};
+// --- Items, Spaces, Atmospheres ---
 
 enum class ItemUi : std::uint8_t { detail, action, production };
 enum class ItemTrigger : std::uint8_t { open, action };
@@ -322,7 +309,7 @@ struct ItemDef {
     std::vector<DefIdx> conditions;
     std::vector<DefIdx> recipes;
     serakki::interval::Definitions intervals;
-    std::vector<InteractionDef> interactions;
+    std::vector<serakki::contact::Rule> interactions;
 };
 
 struct InitialBoardItem {

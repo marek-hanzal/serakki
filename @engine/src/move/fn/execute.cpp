@@ -1,9 +1,10 @@
 #include "move/fn/execute.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
 #include "contact/fn/apply.hpp"
 #include "contact/fn/select.hpp"
+#include "contact/schema/direction.hpp"
+#include "contact/schema/rule.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "move/schema/selection.hpp"
@@ -33,7 +34,6 @@
 
 namespace serakki::move {
 
-using neon::ContactOn;
 using neon::kNoSlot;
 using neon::MoveBlockReason;
 using neon::MoveRefusal;
@@ -119,8 +119,8 @@ OutcomeStatus execute(
             selection.owner_def.uid,
             target_id,
             target_uid,
-            contact->header.uid,
-            contact->header.on == ContactOn::receive,
+            contact->uid,
+            contact->on == serakki::contact::Direction::receive,
             true,
             target_location,
         }
