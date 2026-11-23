@@ -3,17 +3,9 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
 import { ProductionLineDetail } from "~studio/item-authoring/ui/ProductionLineDetail";
-import { ProductionLineOption } from "~studio/production-authoring/ui/ProductionLineOption";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 
-/** Projects Production-owned recipes. */
-export const ProductionDetail = ({
-	item,
-	selectedUid,
-}: {
-	readonly item: ItemSchema.Type;
-	readonly selectedUid?: number;
-}) => {
+/** Lists every Production-owned recipe in authored order; each card links to its Edit route. */
+export const ProductionDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	const production = item.production;
 	if (production === undefined)
 		return (
@@ -33,43 +25,13 @@ export const ProductionDetail = ({
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="StudioItemProductionDetail"
 		>
-			<StudioCollectionSelector
-				dataUi="StudioProductionBindingsDetail"
-				key={`${item.uid}:${selectedUid ?? 0}`}
-				initialSelectedIndex={Math.max(
-					0,
-					production.lines.findIndex(({ uid }) => uid === selectedUid),
-				)}
-				label="Production Lines"
-				navigationCard
-				count={production.lines.length}
-				itemLabelFn={(index) =>
-					production.lines[index].title || `Production Line ${index + 1}`
-				}
-				itemSearchTermsFn={(index) => [
-					production.lines[index].uid,
-					production.lines[index].available ?? "",
-					production.lines[index].runWhile ?? "",
-					production.lines[index].visible ?? "",
-				]}
-				renderItemContentFn={(index, label) => {
-					const line = production.lines[index];
-					return (
-						<ProductionLineOption
-							ownerItem={item}
-							line={line}
-							label={label}
-						/>
-					);
-				}}
-			>
-				{(index) => (
-					<ProductionLineDetail
-						item={item}
-						line={production.lines[index]}
-					/>
-				)}
-			</StudioCollectionSelector>
+			{production.lines.map((line) => (
+				<ProductionLineDetail
+					key={line.uid}
+					item={item}
+					line={line}
+				/>
+			))}
 		</div>
 	);
 };

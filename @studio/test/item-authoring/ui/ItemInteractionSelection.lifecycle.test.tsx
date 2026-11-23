@@ -4,16 +4,16 @@ import { act, type ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { DetailSectionRoute } from "~studio/item-authoring/ui/DetailSectionRoute";
-import type { InteractionsCollectionDetail } from "~studio/item-authoring/ui/InteractionsCollectionDetail";
-let current: ComponentProps<typeof InteractionsCollectionDetail>;
-vi.mock("~studio/item-authoring/ui/InteractionsCollectionDetail", () => ({
-	InteractionsCollectionDetail: (props: ComponentProps<typeof InteractionsCollectionDetail>) => {
+import { FormSectionRoute } from "~studio/item-authoring/ui/FormSectionRoute";
+import type { InteractionsSection } from "~studio/item-authoring/ui/InteractionsSection";
+let current: ComponentProps<typeof InteractionsSection>;
+vi.mock("~studio/item-authoring/ui/InteractionsSection", () => ({
+	InteractionsSection: (props: ComponentProps<typeof InteractionsSection>) => {
 		current = props;
 		return null;
 	},
 }));
-const pathFn = (uid = 101) => `/studio/view-a/items/${uid}/detail/apply`;
+const pathFn = (uid = 101) => `/studio/view-a/items/${uid}/form/apply`;
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
 	await fixture?.closeFn();
@@ -23,7 +23,7 @@ afterEach(async () => {
 const mountFn = async () => {
 	fixture = await createFixtureFn({
 		initialPath: pathFn(),
-		detailViewFn: () => <DetailSectionRoute />,
+		formViewFn: () => <FormSectionRoute />,
 	});
 	const atom = StudioProjectAtom("view-a");
 	const project = RendererAtomRegistry.get(atom);

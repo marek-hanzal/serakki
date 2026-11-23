@@ -7,7 +7,6 @@ import { TimerDetail } from "~studio/item-authoring/ui/TimerDetail";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { InteractionsCollectionDetail } from "~studio/item-authoring/ui/InteractionsCollectionDetail";
 import { getRouteApi } from "@tanstack/react-router";
-import { useInteractionIndexNavigation } from "~studio/item-authoring/ui/useInteractionIndexNavigation";
 import { DeleteSection } from "~studio/item-authoring/ui/DeleteSection";
 import { IdentityDetail } from "~studio/item-authoring/ui/IdentityDetail";
 import { GroupsDetail } from "~studio/item-authoring/ui/GroupsDetail";
@@ -19,14 +18,8 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 const route = getRouteApi("/_app/studio/$projectId/items/$itemUid/detail/$sectionId");
 
 export const DetailSectionRoute = createClientOnlyFn(() => {
-	const { projectId, itemUid, sectionId } = route.useParams();
+	const { itemUid, sectionId } = route.useParams();
 	const search = route.useSearch();
-	const selectInteractionFn = useInteractionIndexNavigation({
-		mode: "detail",
-		projectId,
-		itemUid,
-		sectionId,
-	});
 	const item = useStudioProject().config.itemById.get(itemUid);
 	const section = readSectionIdFn(sectionId);
 	if (item === undefined) return <NotFound uid={itemUid} />;
@@ -56,12 +49,7 @@ export const DetailSectionRoute = createClientOnlyFn(() => {
 				item={item}
 			/>
 		))
-		.with("interval", () => (
-			<TimerDetail
-				item={item}
-				selectedUid={search.intervalUid}
-			/>
-		))
+		.with("interval", () => <TimerDetail item={item} />)
 		.with("conditions", () => (
 			<ItemLogicDetail
 				item={item}
@@ -69,19 +57,12 @@ export const DetailSectionRoute = createClientOnlyFn(() => {
 			/>
 		))
 		.with("production", () => {
-			return (
-				<ProductionDetail
-					item={item}
-					selectedUid={search.productionUid}
-				/>
-			);
+			return <ProductionDetail item={item} />;
 		})
 		.with("apply", "receive", (direction) => (
 			<InteractionsCollectionDetail
 				item={item}
 				direction={direction}
-				selectedIndex={search.interaction}
-				onSelectedIndexChangeFn={selectInteractionFn}
 			/>
 		))
 		.with("delete", () => {

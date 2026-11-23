@@ -17,7 +17,6 @@ const route = getRouteApi("/_app/studio/$projectId/items/$itemUid/form/$sectionI
 export const FormSectionRoute = createClientOnlyFn(() => {
 	const { projectId, itemUid, sectionId } = route.useParams();
 	const selectInteractionFn = useInteractionIndexNavigation({
-		mode: "form",
 		projectId,
 		itemUid,
 		sectionId,

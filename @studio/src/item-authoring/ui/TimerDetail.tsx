@@ -4,16 +4,9 @@ import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { OutcomeDetail } from "~studio/item-authoring/ui/OutcomeDetail";
 import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
-import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 
 /** Every entry owns one period and action; authored order is execution order. */
-export const TimerDetail = ({
-	item,
-	selectedUid,
-}: {
-	readonly item: ItemSchema.Type;
-	readonly selectedUid?: number;
-}) => {
+export const TimerDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	const timers = item.interval ?? [];
 	if (!timers.length)
 		return (
@@ -30,30 +23,24 @@ export const TimerDetail = ({
 			</StudioRootCard>
 		);
 	return (
-		<StudioCollectionSelector
-			key={selectedUid}
-			initialSelectedIndex={Math.max(
-				0,
-				timers.findIndex(({ uid }) => uid === selectedUid),
-			)}
-			itemKeyFn={(index) => timers[index].uid}
-			dataUi="StudioIntervalsDetail"
-			label="Intervals"
-			navigationCard
-			count={timers.length}
-			itemLabelFn={(index) => `Every ${formatDurationFn(timers[index].intervalMs)}`}
-			itemSearchTermsFn={(index) => [
-				timers[index].uid,
-			]}
+		<div
+			className="grid gap-[var(--ak-viewport-gap)]"
+			data-ui="StudioIntervalsDetail"
 		>
-			{(index) => (
-				<StudioRootCard dataUi="StudioIntervalOutcomesCard">
+			{timers.map((timer) => (
+				<StudioRootCard
+					key={timer.uid}
+					dataUi="StudioIntervalOutcomesCard"
+				>
+					<h3 className="text-lg font-semibold leading-tight text-foreground">
+						Every {formatDurationFn(timer.intervalMs)}
+					</h3>
 					<OutcomeDetail
 						item={item}
-						outcome={timers[index]}
+						outcome={timer}
 					/>
 				</StudioRootCard>
-			)}
-		</StudioCollectionSelector>
+			))}
+		</div>
 	);
 };

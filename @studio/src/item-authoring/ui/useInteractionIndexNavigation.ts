@@ -4,16 +4,14 @@ import { useStudioCatalogNavigation } from "~studio/authoring-shell/ui/useStudio
 
 export namespace useInteractionIndexNavigation {
 	export interface Props {
-		readonly mode: "detail" | "form";
 		readonly projectId: string;
 		readonly itemUid: number;
 		readonly sectionId: string;
 	}
 }
 
-/** Replaces the selected interaction index of the current Apply/Receive visit under catalog admission. */
+/** Replaces the selected interaction index of the current Apply/Receive form visit under catalog admission. */
 export const useInteractionIndexNavigation = ({
-	mode,
 	projectId,
 	itemUid,
 	sectionId,
@@ -30,7 +28,7 @@ export const useInteractionIndexNavigation = ({
 		],
 	);
 	const navigation = useStudioCatalogNavigation({
-		routeId: `/_app/studio/$projectId/items/$itemUid/${mode}/$sectionId`,
+		routeId: "/_app/studio/$projectId/items/$itemUid/form/$sectionId",
 		projectId,
 		routeParams,
 	});
