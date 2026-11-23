@@ -1,11 +1,9 @@
-// long-file: 273 lines; immutable Condition and Outcome program values shared by compilation and execution.
 #pragma once
 
 #include "clock/schema/clock.hpp"
+#include "config/schema/slice.hpp"
 #include "counter/schema/value.hpp"
 #include "definition/schema/def_ref.hpp"
-#include "kernel/types.hpp"
-#include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
 #include "selector/schema/selector.hpp"
 #include "uid/schema/uid.hpp"
@@ -18,124 +16,12 @@
 
 namespace neon {
 
-struct Slice {
-    std::uint32_t begin = 0;
-    std::uint32_t count = 0;
-};
-
 struct DeferredFault {
     std::string message;
 };
 
 template <typename T>
 using Compiled = std::expected<T, DeferredFault>;
-
-// --- Conditions ---
-
-enum class CondOp : std::uint8_t {
-    group_and,
-    group_or,
-    has_counter,
-    counter_range,
-    clock_range,
-    pop_range,
-    pattern,
-    in_space,
-    atmo_phase,
-};
-
-struct PatternCell {
-    std::int8_t dx = 0;
-    std::int8_t dy = 0;
-    bool expect_empty = false;
-    serakki::selector::Selector selector{};
-};
-
-struct HasCounterOp {
-    DefRef counter{};
-};
-
-struct CounterRangeOp {
-    DefRef counter{};
-    std::optional<serakki::counter::Value> min_v;
-    std::optional<serakki::counter::Value> max_v;
-    bool min_inc = true;
-    bool max_inc = true;
-};
-
-struct ClockRangeOp {
-    serakki::clock::Clock from{};
-    serakki::clock::Clock until{};
-};
-
-struct PopRangeOp {
-    serakki::query::Query query{};
-    std::optional<std::uint64_t> min_c;
-    std::optional<std::uint64_t> max_c;
-};
-
-struct PatternOp {
-    Slice cells{};
-    std::uint16_t occ_req_mask = 0;
-    std::uint16_t occ_empty_mask = 0;
-    bool occupancy_only = false;
-};
-
-struct InSpaceOp {
-    DefRef space{};
-};
-
-struct AtmoPhaseOp {
-    DefRef named_space{}; // uid == 0 means origin space
-    DefRef atmosphere{};
-    DefRef phase{}; // uid == 0 means any phase
-};
-
-using CondOperand = std::variant<
-    std::monostate,
-    HasCounterOp,
-    CounterRangeOp,
-    ClockRangeOp,
-    PopRangeOp,
-    PatternOp,
-    InSpaceOp,
-    AtmoPhaseOp>;
-
-struct CondInstr {
-    CondOp op = CondOp::group_and;
-    bool inverted = false;
-    bool has_hint = false;
-    std::uint32_t operand = kNoDef;
-    std::uint32_t end = 0;
-    std::uint32_t last_hint = kNoDef;
-    serakki::uid::Uid group_uid = 0;
-    std::uint32_t rule_index = kNoDef;
-};
-
-enum class ProbeKind : std::uint8_t { origin, counter };
-
-struct CondProbe {
-    ProbeKind kind = ProbeKind::origin;
-    serakki::uid::Uid counter_uid = 0;
-    serakki::uid::Uid group_uid = 0;
-    std::uint32_t rule_index = kNoDef;
-};
-
-struct CounterPrereq {
-    DefRef counter{};
-    std::uint32_t instr = kNoDef;
-};
-
-struct CondProgram {
-    serakki::uid::Uid uid = 0;
-    DefIdx owner_item = kNoDef;
-    Slice code{};
-    Slice probes{};
-    Slice prereqs{};
-    std::uint32_t stack_depth = 0;
-    std::uint64_t prereq_mask64 = 0;
-    bool prereq_all_under64 = true;
-};
 
 // --- Outcomes ---
 

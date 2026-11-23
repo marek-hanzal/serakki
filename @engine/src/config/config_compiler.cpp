@@ -1,9 +1,11 @@
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "atmosphere/fn/compile.hpp"
 #include "atmosphere/schema/definition.hpp"
+#include "condition/fn/compile.hpp"
+#include "condition/schema/catalog.hpp"
+#include "condition/schema/program.hpp"
 #include "contact/fn/build.hpp"
 #include "contact/schema/index.hpp"
 #include "error/failure.hpp"
@@ -178,17 +180,17 @@ Config Config::compile(Value cfg) {
         serakki::space::compile(space_values[space_index], out.spaces_[space_index], b);
     }
 
-    for (DefIdx ii = 0; ii < out.items_.size(); ++ii) {
-        const auto v = item_vals[ii];
-        if (const auto conds = v.find("conditions")) {
-            if (!conds->is_array()) bad_cfg("item.conditions must be array.");
-            for (const auto cval : *conds) {
-                const Uid cuid = b.read_uid(cval.at("uid"));
-                b.own_uid(cuid);
-                const auto cidx = static_cast<DefIdx>(out.cond_programs_.size());
-                out.cond_by_uid_.insert_or_assign(cuid, cidx);
-                out.items_[ii].conditions.push_back(cidx);
-                out.cond_programs_.push_back(b.compile_condition(ii, cval));
+    for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
+        if (const auto conditions = item_vals[item_index].find("conditions")) {
+            if (!conditions->is_array()) bad_cfg("item.conditions must be array.");
+            for (const auto condition : *conditions) {
+                const Uid uid = b.read_uid(condition.at("uid"));
+                b.own_uid(uid);
+                const auto index = static_cast<DefIdx>(out.conditions_.programs.size());
+                out.conditions_.by_uid.insert_or_assign(uid, index);
+                out.conditions_.programs.push_back(
+                    serakki::condition::compile(condition, item_index, out.conditions_, b)
+                );
             }
         }
     }

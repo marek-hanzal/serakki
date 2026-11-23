@@ -1,16 +1,28 @@
-// long-file: 384 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 392 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "condition/fn/evaluate.hpp"
 
 #include "atmosphere/fn/effective.hpp"
 #include "atmosphere/fn/phase.hpp"
 #include "board-location/schema/location.hpp"
 #include "condition/fn/pattern.hpp"
+#include "condition/schema/atmosphere_phase.hpp"
+#include "condition/schema/catalog.hpp"
+#include "condition/schema/clock_range.hpp"
 #include "condition/schema/context.hpp"
+#include "condition/schema/counter_range.hpp"
 #include "condition/schema/group.hpp"
+#include "condition/schema/has_counter.hpp"
+#include "condition/schema/in_space.hpp"
+#include "condition/schema/instruction.hpp"
+#include "condition/schema/operation.hpp"
+#include "condition/schema/population_range.hpp"
+#include "condition/schema/prerequisite.hpp"
+#include "condition/schema/probe.hpp"
+#include "condition/schema/program.hpp"
 #include "condition/schema/scratch.hpp"
 #include "condition/schema/witness.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "config/schema/slice.hpp"
 #include "counter/fn/has.hpp"
 #include "counter/fn/value.hpp"
 #include "error/failure.hpp"
@@ -45,25 +57,16 @@
 
 namespace serakki::condition {
 
-using neon::AtmoPhaseOp;
+struct Pattern;
+
 using serakki::clock::Clock;
-using neon::ClockRangeOp;
-using neon::CondInstr;
-using neon::CondOp;
-using neon::CondProgram;
-using neon::CounterRangeOp;
 using neon::DefIdx;
 using neon::DefRef;
 using neon::Failure;
 using neon::FailureField;
 using neon::FailureRef;
-using neon::HasCounterOp;
-using neon::InSpaceOp;
 using neon::kNoDef;
 using neon::kNoSlot;
-using neon::PatternOp;
-using neon::PopRangeOp;
-using neon::ProbeKind;
 using serakki::query::Reach;
 using neon::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
@@ -95,7 +98,7 @@ namespace {
 }
 
 Result execute(
-    const neon::Config &config, const CondProgram *program, Uid condition_uid,
+    const neon::Config &config, const Program *program, Uid condition_uid,
     const Context &context, Scratch &scratch, bool explain
 ) {
     Runtime &runtime = context.runtime;
@@ -131,8 +134,9 @@ Result execute(
     }
     if (!program) reject(condition_uid, context.author.uid, "missing-condition");
 
-    const auto code = config.cond_code(program->code);
-    const auto instruction_at = [&](std::uint32_t address) -> const CondInstr & {
+    const auto &catalog = config.conditions();
+    const auto code = std::span<const Instruction>(catalog.code).subspan(program->code.begin, program->code.count);
+    const auto instruction_at = [&](std::uint32_t address) -> const Instruction & {
         return code[address - program->code.begin];
     };
 
@@ -156,9 +160,10 @@ Result execute(
         }
         return cached_origin_space;
     };
-    for (const auto &probe : config.cond_probes(program->probes)) {
+    const auto probes = std::span<const Probe>(catalog.probes).subspan(program->probes.begin, program->probes.count);
+    for (const auto &probe : probes) {
         const Witness witness{probe.group_uid, probe.rule_index};
-        if (probe.kind == ProbeKind::origin) {
+        if (probe.kind == Probe::Kind::origin) {
             if (origin_checked) continue;
             if (!context.origin) reject(condition_uid, context.author.uid, "missing-origin", witness);
             const auto check_origin = [&] {
@@ -202,18 +207,21 @@ Result execute(
      * Resolve missing numeric Counters before reading rule operands. The
      * mask handles the common case with no explanation to produce.
      */
-    if (program->prereqs.count > 0) {
+    if (program->prerequisites.count > 0) {
         const auto check_prerequisites = [&]() -> std::uint32_t {
-            if (!explain && program->prereq_all_under64) {
-                if ((items.counter_mask(self_slot) & program->prereq_mask64) == program->prereq_mask64)
+            if (!explain && program->prerequisites_fit_mask) {
+                if ((items.counter_mask(self_slot) & program->prerequisite_mask) == program->prerequisite_mask)
                     return kNoDef;
             }
             std::uint32_t missing_instruction = kNoDef;
-            for (const auto &prerequisite : config.cond_prereqs(program->prereqs)) {
+            const auto prerequisites = std::span<const Prerequisite>(catalog.prerequisites).subspan(
+                program->prerequisites.begin, program->prerequisites.count
+            );
+            for (const auto &prerequisite : prerequisites) {
                 if (serakki::counter::has(items, self_slot, prerequisite.counter.idx)) continue;
-                if (missing_instruction == kNoDef) missing_instruction = prerequisite.instr;
-                if (!explain || instruction_at(prerequisite.instr).has_hint) {
-                    missing_instruction = prerequisite.instr;
+                if (missing_instruction == kNoDef) missing_instruction = prerequisite.instruction;
+                if (!explain || instruction_at(prerequisite.instruction).has_hint) {
+                    missing_instruction = prerequisite.instruction;
                     break;
                 }
             }
@@ -229,36 +237,36 @@ Result execute(
 
     const Clock population_clock = same_snapshot ? runtime.time()
                                                 : with_mark(context.population_mark, [&] { return runtime.time(); });
-    const auto evaluate_rule = [&](const CondInstr &instruction) -> bool {
-        const auto &operand = config.cond_operand(instruction.operand);
-        switch (instruction.op) {
-        case CondOp::has_counter: {
-            const auto &rule = std::get<HasCounterOp>(operand);
+    const auto evaluate_rule = [&](const Instruction &instruction) -> bool {
+        const auto &operand = catalog.operands[instruction.operand];
+        switch (instruction.operation) {
+        case Operation::has_counter: {
+            const auto &rule = std::get<HasCounter>(operand);
             const auto has_counter = [&] { return serakki::counter::has(items, self_slot, rule.counter.idx); };
             return same_snapshot ? has_counter() : with_mark(self_mark, has_counter);
         }
-        case CondOp::counter_range: {
-            const auto &range = std::get<CounterRangeOp>(operand);
+        case Operation::counter_range: {
+            const auto &range = std::get<CounterRange>(operand);
             const auto read_counter = [&] { return serakki::counter::value(items, self_slot, range.counter.idx); };
             const auto value = same_snapshot ? read_counter() : with_mark(self_mark, read_counter);
             const std::int32_t units = value->units;
-            if (range.min_v && (range.min_inc ? units < range.min_v->units : units <= range.min_v->units))
+            if (range.minimum && (range.minimum_inclusive ? units < range.minimum->units : units <= range.minimum->units))
                 return false;
-            if (range.max_v && (range.max_inc ? units > range.max_v->units : units >= range.max_v->units))
+            if (range.maximum && (range.maximum_inclusive ? units > range.maximum->units : units >= range.maximum->units))
                 return false;
             return true;
         }
-        case CondOp::clock_range: {
-            const auto &range = std::get<ClockRangeOp>(operand);
+        case Operation::clock_range: {
+            const auto &range = std::get<ClockRange>(operand);
             const std::uint32_t now = population_clock.milliseconds;
             return range.from.milliseconds <= range.until.milliseconds
                        ? (now >= range.from.milliseconds && now < range.until.milliseconds)
                        : (now >= range.from.milliseconds || now < range.until.milliseconds);
         }
-        case CondOp::pop_range: {
-            const auto &range = std::get<PopRangeOp>(operand);
-            if (!range.max_c && range.min_c.value_or(0) == 0) return true;
-            const std::uint64_t stop_at = range.max_c ? (*range.max_c + 1) : range.min_c.value_or(0);
+        case Operation::population_range: {
+            const auto &range = std::get<PopulationRange>(operand);
+            if (!range.maximum && range.minimum.value_or(0) == 0) return true;
+            const std::uint64_t stop_at = range.maximum ? (*range.maximum + 1) : range.minimum.value_or(0);
             const BoardLocation origin = context.origin.value_or(BoardLocation{});
             const auto read_population = [&]() -> std::uint64_t {
                 if (range.query.reach == Reach::world) {
@@ -270,26 +278,26 @@ Result execute(
             };
             const std::uint64_t count = same_snapshot ? read_population()
                                                       : with_mark(context.population_mark, read_population);
-            return (!range.min_c || count >= *range.min_c) && (!range.max_c || count <= *range.max_c);
+            return (!range.minimum || count >= *range.minimum) && (!range.maximum || count <= *range.maximum);
         }
-        case CondOp::pattern: {
-            const auto &rule = std::get<PatternOp>(operand);
+        case Operation::pattern: {
+            const auto &rule = std::get<Pattern>(operand);
             const auto matches_pattern = [&] {
                 const Slot space_slot = same_snapshot ? resolve_origin_space() : spaces.find(context.origin->space);
                 return pattern(rule, *context.origin, space_slot == kNoSlot ? nullptr : &spaces[space_slot], config);
             };
             return same_snapshot ? matches_pattern() : with_mark(context.population_mark, matches_pattern);
         }
-        case CondOp::in_space: {
-            const auto &rule = std::get<InSpaceOp>(operand);
+        case Operation::in_space: {
+            const auto &rule = std::get<InSpace>(operand);
             const auto matches_space = [&] {
                 const Slot space_slot = same_snapshot ? resolve_origin_space() : spaces.find(context.origin->space);
                 return space_slot != kNoSlot && spaces[space_slot].active_def == rule.space.idx;
             };
             return same_snapshot ? matches_space() : with_mark(context.context_mark, matches_space);
         }
-        case CondOp::atmo_phase: {
-            const auto &rule = std::get<AtmoPhaseOp>(operand);
+        case Operation::atmosphere_phase: {
+            const auto &rule = std::get<AtmospherePhase>(operand);
             /*
              * The Space and its override belong to the context snapshot.
              * Its phase is evaluated at the pinned population clock.
@@ -306,8 +314,8 @@ Result execute(
             };
             return same_snapshot ? matches_phase() : with_mark(context.context_mark, matches_phase);
         }
-        case CondOp::group_and:
-        case CondOp::group_or:
+        case Operation::group_and:
+        case Operation::group_or:
             throw std::logic_error("Group instruction in primitive evaluator.");
         }
         std::unreachable();
@@ -331,7 +339,7 @@ Result execute(
     while (cursor != end) {
         const std::uint32_t address = cursor++;
         const auto &instruction = instruction_at(address);
-        if (instruction.op == CondOp::group_and || instruction.op == CondOp::group_or) {
+        if (instruction.operation == Operation::group_and || instruction.operation == Operation::group_or) {
             groups.push_back({address, kNoDef, kNoDef});
             continue;
         }
@@ -344,7 +352,7 @@ Result execute(
             if (!active && (group.rejected_witness == kNoDef ||
                             (!instruction_at(group.rejected_witness).has_hint && instruction_at(witness).has_hint)))
                 group.rejected_witness = witness;
-            const bool is_and = head.op == CondOp::group_and;
+            const bool is_and = head.operation == Operation::group_and;
             const bool decided =
                 is_and ? (group.rejected_witness != kNoDef &&
                           (!explain || instruction_at(group.rejected_witness).has_hint ||
@@ -370,14 +378,14 @@ Result execute(
 
 Result evaluate(DefRef reference, const Context &context, Scratch &scratch, bool explain) {
     const auto &config = context.runtime.config();
-    const CondProgram *program = reference.found() ? &config.condition(reference.idx) : nullptr;
+    const Program *program = reference.found() ? &config.conditions().programs[reference.idx] : nullptr;
     if (program && (program->owner_item != context.author.idx || program->uid != reference.uid)) program = nullptr;
     return execute(config, program, reference.uid, context, scratch, explain);
 }
 
 Result evaluate(DefIdx index, const Context &context, Scratch &scratch, bool explain) {
     const auto &config = context.runtime.config();
-    const auto &program = config.condition(index);
+    const auto &program = config.conditions().programs[index];
     return execute(config, &program, program.uid, context, scratch, explain);
 }
 

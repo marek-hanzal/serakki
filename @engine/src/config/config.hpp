@@ -1,7 +1,10 @@
 #pragma once
 
 #include "atmosphere/schema/definition.hpp"
+#include "condition/schema/catalog.hpp"
+#include "condition/schema/program.hpp"
 #include "config/config_types.hpp"
+#include "config/schema/slice.hpp"
 #include "contact/schema/index.hpp"
 #include "item-group/fn/contains.hpp"
 #include "item-group/schema/membership.hpp"
@@ -40,6 +43,7 @@ class Config {
     [[nodiscard]] std::span<const serakki::recipe::Recipe> recipes() const noexcept { return recipes_; }
     [[nodiscard]] const serakki::playlist::Catalog &playlists() const noexcept { return playlists_; }
     [[nodiscard]] const serakki::contact::Index &contacts() const noexcept { return contacts_; }
+    [[nodiscard]] const serakki::condition::Catalog &conditions() const noexcept { return conditions_; }
 
     [[nodiscard]] DefIdx find_counter(serakki::uid::Uid uid) const noexcept {
         const auto *p = counter_by_uid_.find(uid);
@@ -65,34 +69,17 @@ class Config {
     [[nodiscard]] const serakki::space::Definition &space(DefIdx i) const noexcept { return spaces_[i]; }
     [[nodiscard]] const serakki::atmosphere::Definition &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
     [[nodiscard]] const serakki::recipe::Recipe &recipe(DefIdx i) const noexcept { return recipes_[i]; }
-    [[nodiscard]] const CondProgram &condition(DefIdx i) const noexcept { return cond_programs_[i]; }
 
     [[nodiscard]] DefIdx find_condition(DefIdx item_idx, serakki::uid::Uid cond_uid) const noexcept {
-        const auto *p = cond_by_uid_.find(cond_uid);
+        const auto *p = conditions_.by_uid.find(cond_uid);
         if (!p) return kNoDef;
-        return cond_programs_[*p].owner_item == item_idx ? *p : kNoDef;
+        return conditions_.programs[*p].owner_item == item_idx ? *p : kNoDef;
     }
 
     [[nodiscard]] DefIdx find_recipe(DefIdx item_idx, serakki::uid::Uid recipe_uid) const noexcept {
         const auto *p = recipe_by_uid_.find(recipe_uid);
         if (!p) return kNoDef;
         return recipes_[*p].owner_item == item_idx ? *p : kNoDef;
-    }
-
-    [[nodiscard]] std::span<const CondInstr> cond_code(Slice s) const noexcept {
-        return std::span<const CondInstr>(cond_code_).subspan(s.begin, s.count);
-    }
-    [[nodiscard]] std::span<const CondProbe> cond_probes(Slice s) const noexcept {
-        return std::span<const CondProbe>(cond_probes_).subspan(s.begin, s.count);
-    }
-    [[nodiscard]] std::span<const CounterPrereq> cond_prereqs(Slice s) const noexcept {
-        return std::span<const CounterPrereq>(cond_prereqs_).subspan(s.begin, s.count);
-    }
-    [[nodiscard]] const CondOperand &cond_operand(std::uint32_t i) const noexcept {
-        return cond_operands_[i];
-    }
-    [[nodiscard]] std::span<const PatternCell> pattern_cells(Slice s) const noexcept {
-        return std::span<const PatternCell>(pattern_cells_).subspan(s.begin, s.count);
     }
 
     [[nodiscard]] const OutcomeProgram &outcome(std::uint32_t i) const noexcept {
@@ -142,21 +129,15 @@ class Config {
     std::vector<serakki::space::Definition> spaces_;
     std::vector<serakki::atmosphere::Definition> atmospheres_;
     std::vector<serakki::recipe::Recipe> recipes_;
-    std::vector<CondProgram> cond_programs_;
 
     FlatMap<serakki::uid::Uid, DefIdx> counter_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> group_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> item_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> space_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> atmosphere_by_uid_;
-    FlatMap<serakki::uid::Uid, DefIdx> cond_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> recipe_by_uid_;
 
-    std::vector<CondInstr> cond_code_;
-    std::vector<CondProbe> cond_probes_;
-    std::vector<CounterPrereq> cond_prereqs_;
-    std::vector<CondOperand> cond_operands_;
-    std::vector<PatternCell> pattern_cells_;
+    serakki::condition::Catalog conditions_;
 
     std::vector<OutcomeProgram> outcome_programs_;
     std::vector<ChoiceBranch> choices_;

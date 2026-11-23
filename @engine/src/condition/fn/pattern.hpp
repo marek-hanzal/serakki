@@ -2,7 +2,6 @@
 
 namespace neon {
 class Config;
-struct PatternOp;
 }
 
 namespace serakki::location {
@@ -15,6 +14,8 @@ struct SpaceRuntime;
 
 namespace serakki::condition {
 
+struct Pattern;
+
 /*
  * Tests the cells around an origin already admitted within the context
  * Board's dimensions. This bounds the bit shifts in the occupancy path.
@@ -22,7 +23,7 @@ namespace serakki::condition {
  * and cells in a missing Space are empty.
  */
 [[nodiscard]] bool pattern(
-    const neon::PatternOp &pattern,
+    const Pattern &pattern,
     const serakki::location::Location &origin,
     const serakki::space::runtime::SpaceRuntime *space,
     const neon::Config &config

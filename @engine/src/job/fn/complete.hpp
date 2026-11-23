@@ -27,6 +27,7 @@
 #include "recipe/schema/recipe.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
+#include "config/schema/slice.hpp"
 
 #include <optional>
 #include <span>

@@ -1,4 +1,4 @@
-// long-file: 296 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
+// long-file: 297 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
 #include "outcome-plan/fn/select.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -38,6 +38,7 @@
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
+#include "config/schema/slice.hpp"
 
 #include <cstdint>
 #include <optional>

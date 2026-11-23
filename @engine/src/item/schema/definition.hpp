@@ -41,9 +41,6 @@ struct Definition {
     /* Initial Counter values and bounds used on spawn, in Counter UID order. */
     std::vector<counter::Initial> initial_counters;
 
-    /* Indices of Conditions owned by this definition, in authored order. */
-    std::vector<neon::DefIdx> conditions;
-
     /* Indices of owned Recipes in authored order. Either Action setting requires exactly one. */
     std::vector<neon::DefIdx> recipes;
 

@@ -1,8 +1,11 @@
 #include "condition/fn/pattern.hpp"
 
 #include "board/fn/matches.hpp"
+#include "condition/schema/catalog.hpp"
+#include "condition/schema/pattern.hpp"
+#include "condition/schema/pattern_cell.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "config/schema/slice.hpp"
 #include "location/schema/location.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "selector/schema/selector.hpp"
@@ -14,7 +17,7 @@
 namespace serakki::condition {
 
 bool pattern(
-    const neon::PatternOp &pattern,
+    const Pattern &pattern,
     const serakki::location::Location &origin,
     const serakki::space::runtime::SpaceRuntime *space,
     const neon::Config &config
@@ -30,11 +33,12 @@ bool pattern(
                 window |= static_cast<std::uint16_t>((nearby & 7ULL) << static_cast<unsigned>((row_offset + 1) * 3));
             }
         }
-        return (window & pattern.occ_req_mask) == pattern.occ_req_mask && (window & pattern.occ_empty_mask) == 0;
+        return (window & pattern.required_mask) == pattern.required_mask && (window & pattern.empty_mask) == 0;
     }
-    for (const auto &cell : config.pattern_cells(pattern.cells)) {
-        const std::int64_t x = static_cast<std::int64_t>(origin.x) + cell.dx;
-        const std::int64_t y = static_cast<std::int64_t>(origin.y) + cell.dy;
+    const auto cells = std::span<const PatternCell>(config.conditions().pattern_cells);
+    for (const auto &cell : cells.subspan(pattern.cells.begin, pattern.cells.count)) {
+        const std::int64_t x = static_cast<std::int64_t>(origin.x) + cell.offset_x;
+        const std::int64_t y = static_cast<std::int64_t>(origin.y) + cell.offset_y;
         const bool hit = (space != nullptr && x >= 0 && y >= 0) &&
                          serakki::board::matches(
                              *space, config, static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y),
