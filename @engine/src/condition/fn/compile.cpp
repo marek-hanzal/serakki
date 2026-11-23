@@ -1,4 +1,4 @@
-// long-file: 303 lines; compiles and registers one Item's Condition programs and their shared tables.
+// long-file: 309 lines; compiles and registers one Item's Condition programs and their shared tables.
 #include "condition/fn/compile.hpp"
 
 #include "atmosphere/schema/definition.hpp"
@@ -24,6 +24,7 @@
 #include "config/config_builder.hpp"
 #include "config/schema/slice.hpp"
 #include "counter/fn/admit.hpp"
+#include "counter/fn/find.hpp"
 #include "counter/schema/value.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "error/failure.hpp"
@@ -60,6 +61,13 @@ namespace {
 }
 
 Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, ConfigBuilder &builder) {
+    const auto read_counter = [&counters = builder.out.counters()](Value rule) {
+        const Uid counter_uid = ConfigBuilder::read_uid(rule.at("counterUid"));
+        const DefRef counter{counter_uid, serakki::counter::find(counters, counter_uid)};
+        if (!counter.found()) bad_condition("Condition Counter definition is missing.");
+        return counter;
+    };
+
     Program program;
     program.uid = uid;
     program.owner_item = owner_item;
@@ -150,14 +158,12 @@ Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Co
 
         if (kind == "has-counter") {
             instruction.operation = Operation::has_counter;
-            const DefRef counter = builder.ref_counter(ConfigBuilder::read_uid(node.at("counterUid")));
-            if (!counter.found()) bad_condition("Condition Counter definition is missing.");
+            const DefRef counter = read_counter(node);
             operand = HasCounter{counter};
             catalog.probes.push_back({Probe::Kind::counter, counter.uid, group_uid, rule_index});
         } else if (kind == "counter") {
             instruction.operation = Operation::counter_range;
-            const DefRef counter = builder.ref_counter(ConfigBuilder::read_uid(node.at("counterUid")));
-            if (!counter.found()) bad_condition("Condition Counter definition is missing.");
+            const DefRef counter = read_counter(node);
             CounterRange range{};
             range.counter = counter;
             if (const auto minimum = node.find("min")) {

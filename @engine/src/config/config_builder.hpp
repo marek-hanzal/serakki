@@ -29,9 +29,6 @@ struct ConfigBuilder {
 
     [[nodiscard]] DefRef ref_item(serakki::uid::Uid uid) const noexcept { return {uid, out.find_item(uid)}; }
     [[nodiscard]] DefRef ref_space(serakki::uid::Uid uid) const noexcept { return {uid, out.find_space(uid)}; }
-    [[nodiscard]] DefRef ref_counter(serakki::uid::Uid uid) const noexcept {
-        return {uid, out.find_counter(uid)};
-    }
     [[nodiscard]] DefRef ref_atmo(serakki::uid::Uid uid) const noexcept {
         return {uid, out.find_atmosphere(uid)};
     }

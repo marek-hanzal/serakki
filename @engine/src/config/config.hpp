@@ -3,6 +3,7 @@
 #include "atmosphere/schema/definition.hpp"
 #include "condition/schema/catalog.hpp"
 #include "contact/schema/index.hpp"
+#include "counter/schema/catalog.hpp"
 #include "group/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
@@ -30,7 +31,7 @@ class Config {
     static Config compile(serakki::skb3::value::Value config_val);
 
     [[nodiscard]] const serakki::start::Definition &start() const noexcept { return start_; }
-    [[nodiscard]] std::span<const serakki::uid::Uid> counter_uids() const noexcept { return counter_uids_; }
+    [[nodiscard]] const serakki::counter::Catalog &counters() const noexcept { return counters_; }
     [[nodiscard]] const serakki::group::Catalog &groups() const noexcept { return groups_; }
     [[nodiscard]] std::span<const serakki::item::Definition> items() const noexcept { return items_; }
     [[nodiscard]] std::span<const serakki::space::Definition> spaces() const noexcept { return spaces_; }
@@ -41,10 +42,6 @@ class Config {
     [[nodiscard]] const serakki::condition::Catalog &conditions() const noexcept { return conditions_; }
     [[nodiscard]] const serakki::outcome::Catalog &outcomes() const noexcept { return outcomes_; }
 
-    [[nodiscard]] DefIdx find_counter(serakki::uid::Uid uid) const noexcept {
-        const auto *p = counter_by_uid_.find(uid);
-        return p ? *p : kNoDef;
-    }
     [[nodiscard]] DefIdx find_item(serakki::uid::Uid uid) const noexcept {
         const auto *p = item_by_uid_.find(uid);
         return p ? *p : kNoDef;
@@ -70,7 +67,7 @@ class Config {
 
     serakki::start::Definition start_{};
     serakki::playlist::Catalog playlists_{};
-    std::vector<serakki::uid::Uid> counter_uids_;
+    serakki::counter::Catalog counters_;
     serakki::group::Catalog groups_;
 
     std::vector<serakki::item::Definition> items_;
@@ -78,7 +75,6 @@ class Config {
     std::vector<serakki::atmosphere::Definition> atmospheres_;
     serakki::recipe::Catalog recipes_;
 
-    FlatMap<serakki::uid::Uid, DefIdx> counter_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> item_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> space_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> atmosphere_by_uid_;

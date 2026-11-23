@@ -1,10 +1,11 @@
-// long-file: 260 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 261 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "config/config.hpp"
+#include "counter/fn/find.hpp"
 #include "counter/fn/has.hpp"
 #include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
@@ -81,7 +82,7 @@ void test_world_savepoint_model(const Config &cfg) {
         world.set_current_space(home_id);
         const DefIdx item_def = cfg.find_item(2);
         constexpr serakki::uid::Uid counter_uid = 101;
-        const DefIdx counter = cfg.find_counter(counter_uid);
+        const DefIdx counter = serakki::counter::find(cfg.counters(), counter_uid);
         constexpr Bounds bounds{0, 2000, serakki::counter::kHasMin | serakki::counter::kHasMax};
         check(item_def != kNoDef && counter != kNoDef, "missing fixture definition");
 

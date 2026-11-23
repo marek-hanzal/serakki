@@ -1,4 +1,4 @@
-// long-file: 430 lines; lowers one authored Outcome into its choice, roll and effect tables.
+// long-file: 433 lines; lowers one authored Outcome into its choice, roll and effect tables.
 #include "outcome/fn/compile.hpp"
 
 #include "skb3-value/schema/value.hpp"
@@ -14,6 +14,7 @@
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
 #include "counter/fn/admit.hpp"
+#include "counter/fn/find.hpp"
 #include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
 #include "outcome/schema/catalog.hpp"
@@ -93,6 +94,12 @@ std::uint32_t compile(
         if (strict && ref.uid != 0 && !ref.found()) invalid_operand();
         return ref;
     };
+    auto read_counter = [&](Value effect) {
+        return compile_operand([&] {
+            const Uid counter_uid = ConfigBuilder::read_uid(effect.at("counterUid"));
+            return checked_reference({counter_uid, serakki::counter::find(config.counters(), counter_uid)});
+        });
+    };
     auto read_gate = [&](Value owner_value, bool present) -> Compiled<DefRef> {
         return compile_operand([&] {
             if (!present) return DefRef{};
@@ -145,9 +152,7 @@ std::uint32_t compile(
         const auto type = *tag;
         if (type == "counter") {
             effect.operation = Counter{
-                compile_operand([&] {
-                    return checked_reference(builder.ref_counter(ConfigBuilder::read_uid(authored_effect.at("counterUid"))));
-                }),
+                read_counter(authored_effect),
                 compile_operand([&] {
                     const auto delta = serakki::counter::admit(authored_effect.at("delta").as_integer());
                     if (!delta) invalid_operand();
@@ -155,9 +160,7 @@ std::uint32_t compile(
                 }),
             };
         } else if (type == "counter-transfer") {
-            effect.operation = Transfer{compile_operand([&] {
-                return checked_reference(builder.ref_counter(ConfigBuilder::read_uid(authored_effect.at("counterUid"))));
-            })};
+            effect.operation = Transfer{read_counter(authored_effect)};
         } else if (type == "time") {
             effect.operation = Time{compile_operand([&] {
                 const auto clock = serakki::clock::admit(authored_effect.at("timeOfDayMs").as_integer());

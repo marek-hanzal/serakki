@@ -67,7 +67,7 @@ void compile(
     }
 
     if (const auto counters = authored.find("counters")) {
-        definition.initial_counters = serakki::counter::compile(*counters, builder);
+        definition.initial_counters = serakki::counter::compile(*counters, builder.out.counters());
     }
 
     if (const auto production = authored.find("production"); production && !production->is_null()) {

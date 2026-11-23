@@ -1,4 +1,4 @@
-/* long-file: 277 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+/* long-file: 278 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
 #include "runtime-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -15,6 +15,7 @@
 #include "job-state/schema/job_state.hpp"
 #include "clock/constant/day_ms.hpp"
 #include "counter/fn/contains.hpp"
+#include "counter/fn/find.hpp"
 #include "counter/schema/value.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -179,7 +180,7 @@ void validate(const State &state, const Config &config) {
         if (it.counters) {
             std::unordered_set<Uid> seen_c;
             for (const auto &c : *it.counters) {
-                const bool known = config.find_counter(c.uid) != kNoDef;
+                const bool known = serakki::counter::find(config.counters(), c.uid) != kNoDef;
                 if (!known || !serakki::counter::contains(c.state.bounds, c.state.value))
                     issues.emplace_back(CounterIssue{it.id, c.uid, known});
                 if (!seen_c.insert(c.uid).second) malformed("Counter receipt UID is duplicated.");

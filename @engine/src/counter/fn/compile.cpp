@@ -4,13 +4,18 @@
 #include "counter/constant/bound_flags.hpp"
 #include "counter/fn/admit.hpp"
 #include "counter/fn/contains.hpp"
+#include "counter/fn/find.hpp"
 #include "counter/schema/bounds.hpp"
+#include "counter/schema/catalog.hpp"
 #include "counter/schema/initial.hpp"
 #include "counter/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "error/failure.hpp"
+#include "kernel/flat_map.hpp"
+#include "kernel/types.hpp"
 #include "skb3-value/schema/value.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -29,12 +34,27 @@ namespace {
 
 }
 
-std::vector<Initial> compile(skb3::value::Value authored, const neon::ConfigBuilder &builder) {
+Catalog compile(skb3::value::Value authored, neon::ConfigBuilder &builder) {
+    if (!authored.is_array()) invalid("counters must be array.");
+
+    Catalog catalog;
+    catalog.by_uid.reserve(authored.size());
+    for (const auto entry : authored) {
+        const uid::Uid counter_uid = neon::ConfigBuilder::read_uid(entry.at("uid"));
+        builder.own_uid(counter_uid);
+        const auto index = static_cast<neon::DefIdx>(catalog.by_uid.size());
+        catalog.by_uid.insert_or_assign(counter_uid, index);
+    }
+    return catalog;
+}
+
+std::vector<Initial> compile(skb3::value::Value authored, const Catalog &catalog) {
     if (!authored.is_array()) invalid("item.counters must be array.");
 
     std::vector<Initial> counters;
     for (const auto entry : authored) {
-        const auto counter = builder.ref_counter(neon::ConfigBuilder::read_uid(entry.at("uid")));
+        const uid::Uid counter_uid = neon::ConfigBuilder::read_uid(entry.at("uid"));
+        const neon::DefRef counter{counter_uid, find(catalog, counter_uid)};
         if (!counter.found()) invalid("Initial Counter definition is missing.");
         const auto initial = admit(entry.at("initial").as_integer());
         if (!initial) invalid("Invalid initial counter.");
@@ -55,9 +75,9 @@ std::vector<Initial> compile(skb3::value::Value authored, const neon::ConfigBuil
         if (!contains(bounds, *initial)) invalid("Initial Counter value or bounds are invalid.");
         counters.push_back({counter, {*initial, bounds}});
     }
-    const auto counter_uid = [](const Initial &entry) { return entry.counter.uid; };
-    std::ranges::sort(counters, {}, counter_uid);
-    if (std::ranges::adjacent_find(counters, {}, counter_uid) != counters.end())
+    const auto authored_uid = [](const Initial &entry) { return entry.counter.uid; };
+    std::ranges::sort(counters, {}, authored_uid);
+    if (std::ranges::adjacent_find(counters, {}, authored_uid) != counters.end())
         invalid("Initial Counter UIDs must be unique within an Item.");
     return counters;
 }

@@ -6,6 +6,8 @@
 #include "condition/fn/compile.hpp"
 #include "contact/fn/build.hpp"
 #include "contact/schema/index.hpp"
+#include "counter/fn/compile.hpp"
+#include "counter/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "group/fn/compile.hpp"
 #include "group/schema/catalog.hpp"
@@ -87,18 +89,7 @@ Config Config::compile(Value cfg) {
     Config out;
     ConfigBuilder b{out, {}, {}};
 
-    if (const auto cs = cfg.find("counters")) {
-        if (!cs->is_array()) bad_cfg("counters must be array.");
-        out.counter_uids_.reserve(cs->size());
-        out.counter_by_uid_.reserve(cs->size());
-        for (const auto entry : *cs) {
-            const Uid uid = b.read_uid(entry.at("uid"));
-            b.own_uid(uid);
-            const auto idx = static_cast<DefIdx>(out.counter_uids_.size());
-            out.counter_uids_.push_back(uid);
-            out.counter_by_uid_.insert_or_assign(uid, idx);
-        }
-    }
+    if (const auto counters = cfg.find("counters")) out.counters_ = serakki::counter::compile(*counters, b);
 
     if (const auto groups = cfg.find("groups")) out.groups_ = serakki::group::compile(*groups, b);
 

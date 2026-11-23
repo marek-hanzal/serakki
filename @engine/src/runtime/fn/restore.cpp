@@ -7,6 +7,7 @@
 #include "recipe/fn/find.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
+#include "counter/fn/find.hpp"
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
 #include "item-state/schema/item_counter_state.hpp"
@@ -57,7 +58,8 @@ void restore(Runtime &runtime, const state::State &state) {
         if (item_state.counters) {
             counters.reserve(static_cast<std::uint32_t>(item_state.counters->size()));
             for (const auto &counter_state : *item_state.counters) {
-                counters.push_back({counter_state.uid, config.find_counter(counter_state.uid), counter_state.state});
+                const auto counter_index = serakki::counter::find(config.counters(), counter_state.uid);
+                counters.push_back({counter_state.uid, counter_index, counter_state.state});
             }
         }
         serakki::item::runtime::Deadlines interval_deadlines;
