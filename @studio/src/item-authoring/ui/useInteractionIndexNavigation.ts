@@ -38,7 +38,7 @@ export const useInteractionIndexNavigation = ({
 		navigation.replaceFn(() =>
 			router.buildLocation({
 				to: ".",
-				search: (current) => ({
+				search: (current: Record<string, unknown>) => ({
 					...current,
 					interaction,
 				}),
