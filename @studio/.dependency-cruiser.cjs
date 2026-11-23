@@ -237,7 +237,6 @@ module.exports = {
 					"^src/project-authoring/serverfn/projectDeleteFn[.]ts$",
 					"^src/project-authoring/serverfn/projectDismissFn[.]ts$",
 					"^src/project-authoring/serverfn/projectItemsDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectItemsUpsertFn[.]ts$",
 					"^src/project-authoring/serverfn/projectListFn[.]ts$",
 					"^src/project-authoring/serverfn/projectPersistenceStatusFn[.]ts$",
 					"^src/project-authoring/serverfn/projectReadFn[.]ts$",

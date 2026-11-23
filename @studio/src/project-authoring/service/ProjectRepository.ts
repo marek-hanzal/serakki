@@ -7,7 +7,6 @@ import type { ProjectCommitPayloadSchema } from "~studio/project-authoring/schem
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectResourceReplacementSchema } from "~studio/project-authoring/schema/ProjectResourceReplacementSchema";
 import { Context } from "effect";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export namespace ProjectRepository {
@@ -17,14 +16,6 @@ export namespace ProjectRepository {
 
 	export interface OpenProjectProps {
 		readonly root: string;
-	}
-
-	export interface UpsertItemProps {
-		/** New-item admission must not reinterpret a random collision as an edit. */
-		readonly createOnly?: boolean;
-		readonly expectedRevision?: number;
-		readonly projectId: string;
-		readonly item: ItemSchema.Type;
 	}
 
 	export interface DeleteItemProps {
@@ -123,8 +114,5 @@ export namespace ProjectRepository {
 		readonly replaceResourceFx: (
 			props: ProjectRepository.ReplaceResourceProps,
 		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
-		readonly upsertItemFx: (
-			props: ProjectRepository.UpsertItemProps,
-		) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
 	}
 }

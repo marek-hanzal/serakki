@@ -8,6 +8,7 @@ import {
 	StudioTestUids as U,
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
+import { replaceProjectItemFn } from "~test/project-authoring/support/replaceProjectItemFn";
 
 let closeFn: (() => Promise<void>) | undefined;
 afterEach(async () => {
@@ -30,10 +31,8 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 		}),
 	);
 	await Effect.runPromise(
-		repository.upsertItemFx({
-			projectId: initial.projectId,
-			expectedRevision: initial.revision,
-			item: {
+		repository.replaceConfigFx(
+			replaceProjectItemFn(initial, {
 				...initial.config.itemById.get(U.water)!,
 				interval: [
 					{
@@ -47,8 +46,8 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 					lines: [],
 				},
 				ui: "production",
-			},
-		}),
+			}),
+		),
 	);
 	const project = await Effect.runPromise(repository.readProjectFx(initial.projectId));
 	if (project === null) throw new Error("Expected saved project.");

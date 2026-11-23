@@ -101,7 +101,6 @@ it("writes the exact native build and selected media in one pass", async () => {
 		listProjectsFx: Effect.die("Unexpected list"),
 		replaceConfigFx: () => Effect.die("Unexpected replace"),
 		replaceResourceFx: () => Effect.die("Unexpected replace"),
-		upsertItemFx: () => Effect.die("Unexpected upsert"),
 	};
 	const bodies = new Map<string, Uint8Array>();
 	bodies.set("hero-source", new Uint8Array(9).fill(9));

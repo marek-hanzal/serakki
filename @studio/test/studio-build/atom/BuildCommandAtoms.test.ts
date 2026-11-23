@@ -56,7 +56,6 @@ vi.mock("~/renderer/service/RendererRuntime", async () => {
 						listProjectsFx: Effect.die("Unexpected project list"),
 						replaceConfigFx: () => Effect.die("Unexpected config replacement"),
 						replaceResourceFx: () => Effect.die("Unexpected resource replacement"),
-						upsertItemFx: () => Effect.die("Unexpected item write"),
 					}),
 					Layer.effect(
 						StudioBoardGameResource,

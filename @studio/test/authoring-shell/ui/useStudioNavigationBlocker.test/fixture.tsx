@@ -101,7 +101,6 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 			listProjectsFx: Effect.die("Unexpected project list."),
 			replaceConfigFx: () => Effect.die("Unexpected config write."),
 			replaceResourceFx: () => Effect.die("Unexpected resource write."),
-			upsertItemFx: () => Effect.die("Unexpected item write."),
 			readProjectFx: () => Effect.succeed(project),
 		},
 	});

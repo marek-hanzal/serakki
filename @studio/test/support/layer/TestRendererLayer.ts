@@ -114,7 +114,6 @@ export const UnavailableStudioProjectRepository: ProjectRepository.Service = {
 	replaceConfigFx: () => unavailableStudioProjectRepositoryFx("replace-config"),
 	replaceResourceFx: () => unavailableStudioProjectRepositoryFx("replace-resource"),
 	deleteItemFx: () => unavailableStudioProjectRepositoryFx("delete-item"),
-	upsertItemFx: () => unavailableStudioProjectRepositoryFx("upsert-item"),
 };
 const UnavailableStudioBuildRepository: StudioBuildRepository.Service = {
 	buildProjectFx: () => Effect.die("This test did not provide a Studio Build repository."),

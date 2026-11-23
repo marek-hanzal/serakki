@@ -36,7 +36,6 @@ export const createTestProjectRepositoryFx = (
 		| "replaceConfigFn"
 		| "replaceResourceFn"
 		| "saveResourceMetadataFn"
-		| "upsertItemFn"
 	>,
 ) =>
 	Effect.gen(function* () {
@@ -129,15 +128,6 @@ export const createTestProjectRepositoryFx = (
 						"replace-resource",
 						() => readApiFn().replaceResourceFn(request),
 						ProjectPayloadSchema.parse,
-					),
-				),
-			upsertItemFx: (request) =>
-				writeFx(
-					"upsert-item",
-					callFx(
-						"upsert-item",
-						() => readApiFn().upsertItemFn(request),
-						ProjectCommitPayloadSchema.parse,
 					),
 				),
 		} satisfies ProjectRepository.Service;

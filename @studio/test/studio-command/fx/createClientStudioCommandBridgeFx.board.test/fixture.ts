@@ -108,7 +108,6 @@ export const createFixtureFn = async (
 							readProjectFx,
 							replaceConfigFx: () => Effect.die("Unexpected write."),
 							replaceResourceFx: () => Effect.die("Unexpected write."),
-							upsertItemFx: () => Effect.die("Unexpected write."),
 						}),
 					),
 					options,

@@ -69,7 +69,7 @@ it.each([
 				config,
 				resources: studioTestResources,
 			},
-			operation: "upsert-item" as const,
+			operation: "replace-config" as const,
 		},
 	]) {
 		const failure = await Effect.runPromise(admitProjectConfigFx(props).pipe(Effect.flip));

@@ -27,7 +27,6 @@ import { projectCreateFn } from "~studio/project-authoring/serverfn/projectCreat
 import { projectDeleteFn } from "~studio/project-authoring/serverfn/projectDeleteFn";
 import { projectRefreshFn } from "~studio/project-authoring/serverfn/projectRefreshFn";
 import { projectConfigFn } from "~studio/project-authoring/serverfn/projectConfigFn";
-import { projectItemsUpsertFn } from "~studio/project-authoring/serverfn/projectItemsUpsertFn";
 import { projectItemsDeleteFn } from "~studio/project-authoring/serverfn/projectItemsDeleteFn";
 import { projectResourcesMetadataFn } from "~studio/project-authoring/serverfn/projectResourcesMetadataFn";
 import { projectResourcesDeleteFn } from "~studio/project-authoring/serverfn/projectResourcesDeleteFn";
@@ -50,7 +49,6 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/projects/delete": projectDeleteFn,
 	"/api/projects/refresh": projectRefreshFn,
 	"/api/projects/config": projectConfigFn,
-	"/api/projects/items/upsert": projectItemsUpsertFn,
 	"/api/projects/items/delete": projectItemsDeleteFn,
 	"/api/projects/resources/metadata": projectResourcesMetadataFn,
 	"/api/projects/resources/delete": projectResourcesDeleteFn,

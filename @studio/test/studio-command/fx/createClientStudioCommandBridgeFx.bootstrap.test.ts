@@ -125,7 +125,6 @@ const createFixtureFn = async () => {
 							listProjectsFx: Effect.die("Unexpected list."),
 							replaceConfigFx: () => Effect.die("Unexpected write."),
 							replaceResourceFx: () => Effect.die("Unexpected write."),
-							upsertItemFx: () => Effect.die("Unexpected write."),
 							readProjectFx: () =>
 								Deferred.succeed(readEntered, undefined).pipe(
 									Effect.andThen(Deferred.await(readGate)),

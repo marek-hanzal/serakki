@@ -18,5 +18,4 @@ export type ProjectRepositoryOperation =
 	| "replace-resource"
 	| "refresh-project"
 	| "save-resource-metadata"
-	| "upsert-item"
 	| "upsert-resource";

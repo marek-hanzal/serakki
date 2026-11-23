@@ -122,7 +122,6 @@ export const runRefresh = async (
 		replaceConfigFx: () => Effect.die("Unexpected config write."),
 		replaceResourceFx: () => Effect.die("Unexpected resource write."),
 		deleteItemFx: () => Effect.die("Unexpected item delete."),
-		upsertItemFx: () => Effect.die("Unexpected item write."),
 	};
 	const unsaved = {
 		decideFn: async () => undefined,

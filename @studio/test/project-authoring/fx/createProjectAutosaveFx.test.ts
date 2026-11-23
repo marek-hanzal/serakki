@@ -7,6 +7,7 @@ import {
 	studioTestPayload,
 	StudioTestUids as U,
 } from "~test/project-authoring/support/studioTestPayload";
+import { replaceProjectItemFn } from "~test/project-authoring/support/replaceProjectItemFn";
 
 const snapshotFx = Effect.gen(function* () {
 	const repository = yield* createMemoryProjectRepositoryFx({
@@ -63,14 +64,12 @@ it.effect(
 			if (item === undefined) return yield* Effect.die(new Error("Missing Item fixture."));
 			armed = true;
 			const writing = yield* Effect.forkChild(
-				repository.upsertItemFx({
-					projectId: project.projectId,
-					expectedRevision: project.revision,
-					item: {
+				repository.replaceConfigFx(
+					replaceProjectItemFn(project, {
 						...item,
 						title: "Accepted",
-					},
-				}),
+					}),
+				),
 			);
 			return yield* Effect.gen(function* () {
 				yield* Deferred.await(entered);

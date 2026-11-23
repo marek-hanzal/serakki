@@ -67,7 +67,6 @@ export namespace TestRendererApi {
 			readonly onProjectChangedFn: (listenerFn: (projectId: string) => void) => () => void;
 			readonly replaceConfigFn: CallFn<ProjectRepository.ReplaceConfigProps, Commit>;
 			readonly replaceResourceFn: CallFn<ProjectRepository.ReplaceResourceProps, Project>;
-			readonly upsertItemFn: CallFn<ProjectRepository.UpsertItemProps, Commit>;
 		};
 		readonly studioMcp: {
 			readonly setProjectContextFn: (projectId: string) => Promise<void>;

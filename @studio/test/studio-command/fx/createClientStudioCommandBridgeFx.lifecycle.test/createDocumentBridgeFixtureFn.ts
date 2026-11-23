@@ -74,7 +74,6 @@ export const createDocumentBridgeFixtureFn = async (outcome: "success" | "failur
 			readProjectFx: () => Effect.die("Unexpected read."),
 			replaceConfigFx: () => Effect.die("Unexpected write."),
 			replaceResourceFx: () => Effect.die("Unexpected write."),
-			upsertItemFx: () => Effect.die("Unexpected write."),
 		}),
 		Layer.succeed(StudioProjectHost, {
 			...UnusedStudioProjectHost,

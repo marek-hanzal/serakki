@@ -107,7 +107,6 @@ export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository
 	),
 	replaceConfigFx: vi.fn(() => Effect.succeed(studioProjectIpcCommit)),
 	replaceResourceFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
-	upsertItemFx: vi.fn(() => Effect.succeed(studioProjectIpcCommit)),
 	upsertResourceFilesFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
 	closeFx: Effect.void,
 });

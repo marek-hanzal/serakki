@@ -119,7 +119,6 @@ export const createExportHarnessFn = () => {
 		listProjectsFx: Effect.die("Unexpected list"),
 		replaceConfigFx: () => Effect.die("Unexpected replace"),
 		replaceResourceFx: () => Effect.die("Unexpected replace"),
-		upsertItemFx: () => Effect.die("Unexpected upsert"),
 	};
 	const urls: ProjectResourceUrls = {
 		openSessionFx: () =>

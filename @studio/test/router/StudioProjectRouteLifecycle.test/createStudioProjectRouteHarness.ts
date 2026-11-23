@@ -82,7 +82,6 @@ const createRepository = (
 	replaceConfigFx: () => Effect.die("Unexpected replaceConfigFx call."),
 	replaceResourceFx: () => Effect.die("Unexpected replaceResourceFx call."),
 	deleteItemFx: () => Effect.die("Unexpected deleteItemFx call."),
-	upsertItemFx: () => Effect.die("Unexpected upsertItemFx call."),
 });
 export const createStudioProjectRouteHarness = async () => {
 	const scope = Effect.runSync(Scope.make());

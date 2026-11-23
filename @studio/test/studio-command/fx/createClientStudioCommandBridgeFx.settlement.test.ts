@@ -53,7 +53,6 @@ const createPropsFn = () => {
 						readProjectFx: () => Effect.die("Unexpected read."),
 						replaceConfigFx: () => Effect.die("Unexpected write."),
 						replaceResourceFx: () => Effect.die("Unexpected write."),
-						upsertItemFx: () => Effect.die("Unexpected write."),
 					}),
 				),
 				options,

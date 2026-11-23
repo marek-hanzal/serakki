@@ -245,8 +245,6 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 							readPersistenceStatusFx: autosave.readStatusFx,
 							readProjectFx: (projectId) =>
 								withPublicationPermitFx(core.readProjectFx(projectId)),
-							upsertItemFx: (props) =>
-								withPublicationPermitFx(core.upsertItemFx(props)),
 							deleteItemFx: (props) =>
 								withPublicationPermitFx(core.deleteItemFx(props)),
 							saveResourceMetadataFx: (props) =>

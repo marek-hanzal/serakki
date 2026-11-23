@@ -14,6 +14,7 @@ import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "./support/createProjectTestHarness";
+import { replaceProjectItemFn } from "~test/project-authoring/support/replaceProjectItemFn";
 
 let harness: ProjectTestHarness;
 
@@ -109,18 +110,16 @@ describe("filesystem Studio project writes", () => {
 		jsonReads.clear();
 		const water = requireConfigItem(created.config, U.water);
 		await Effect.runPromise(
-			repository.upsertItemFx({
-				projectId: created.projectId,
-				expectedRevision: created.revision,
-				item: {
+			repository.replaceConfigFx(
+				replaceProjectItemFn(created, {
 					...water,
 					title: "Fresh Water",
 					artwork: {
 						...water.artwork,
 						scale: 0.65,
 					},
-				},
-			}),
+				}),
+			),
 		);
 
 		expect([
@@ -142,14 +141,12 @@ describe("filesystem Studio project writes", () => {
 		const accepted = await Effect.runPromise(repository.readProjectFx(created.projectId));
 		if (accepted === null) throw new Error("Accepted project disappeared with its folder.");
 		const latest = await Effect.runPromise(
-			repository.upsertItemFx({
-				projectId: accepted.projectId,
-				expectedRevision: accepted.revision,
-				item: {
+			repository.replaceConfigFx(
+				replaceProjectItemFn(accepted, {
 					...requireConfigItem(accepted.config, U.water),
 					title: "Newest Water",
-				},
-			}),
+				}),
+			),
 		);
 		await mkdir(root);
 		await expect(Effect.runPromise(repository.awaitIdleFx)).rejects.toMatchObject({

@@ -12,6 +12,7 @@ import {
 	StudioTestUids as U,
 } from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { replaceProjectItemFn } from "~test/project-authoring/support/replaceProjectItemFn";
 
 it("publishes flat prepared textures with placement data and reuses them for uniform edits", async () => {
 	const entered = Deferred.makeUnsafe<void>(),
@@ -87,11 +88,9 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 	);
 	const canonical = JSON.stringify(serializeGameConfigFn(prepared.config));
 	const current = await Effect.runPromise(
-		repository.upsertItemFx({
-			projectId: prepared.projectId,
-			expectedRevision: prepared.revision,
-			item: requireConfigItem(prepared.config, U.water),
-		}),
+		repository.replaceConfigFx(
+			replaceProjectItemFn(prepared, requireConfigItem(prepared.config, U.water)),
+		),
 	);
 	expect(JSON.stringify(serializeGameConfigFn(current.config))).toBe(canonical);
 	const restored = ProjectCommitPayloadSchema.parse(serializeProjectFn(current));

@@ -1,4 +1,3 @@
-import { projectItemsUpsertFn } from "~studio/project-authoring/serverfn/projectItemsUpsertFn";
 import { projectResourcesReplaceFn } from "~studio/project-authoring/serverfn/projectResourcesReplaceFn";
 import { projectConfigFn } from "~studio/project-authoring/serverfn/projectConfigFn";
 import { projectReadFn } from "~studio/project-authoring/serverfn/projectReadFn";
@@ -175,16 +174,6 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 						data: request,
 					}),
 				ProjectPayloadSchema.parse,
-			),
-		upsertItemFx: (request) =>
-			writeFx(
-				"upsert-item",
-				() =>
-					projectItemsUpsertFn({
-						fetch: connection.fetchFn,
-						data: request,
-					}),
-				ProjectCommitPayloadSchema.parse,
 			),
 	} satisfies ProjectRepository.Service;
 });

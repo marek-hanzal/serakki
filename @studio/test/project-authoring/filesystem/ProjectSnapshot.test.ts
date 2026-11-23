@@ -5,6 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
+import { replaceProjectItemFn } from "~test/project-authoring/support/replaceProjectItemFn";
 
 let closeFn: (() => Promise<void>) | undefined;
 afterEach(async () => {
@@ -29,14 +30,12 @@ it("reads accepted native publications as detached copies without trusting the d
 	expect(fresh.authoringToken).toBe(first.authoringToken);
 	expect(fresh.project).toEqual(created);
 	const committed = await Effect.runPromise(
-		repository.upsertItemFx({
-			projectId: created.projectId,
-			expectedRevision: created.revision,
-			item: {
+		repository.replaceConfigFx(
+			replaceProjectItemFn(created, {
 				...requireConfigItem(created.config, StudioTestUids.water),
 				title: "Committed",
-			},
-		}),
+			}),
+		),
 	);
 	const next = await readFn();
 	expect(next.authoringToken).not.toBe(first.authoringToken);

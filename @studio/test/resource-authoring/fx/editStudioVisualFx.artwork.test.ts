@@ -57,7 +57,6 @@ const createRepository = (
 	replaceConfigFx: () => Effect.die("Unexpected config save."),
 	replaceResourceFx,
 	deleteItemFx: () => Effect.die("Unexpected item delete."),
-	upsertItemFx: () => Effect.die("Unexpected item save."),
 });
 
 afterEach(() => {

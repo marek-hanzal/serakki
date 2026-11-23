@@ -75,7 +75,6 @@ const createFixtureFn = () => {
 				replaceConfigFx: () => Effect.die("Unexpected config replacement."),
 				replaceResourceFx: () => Effect.die("Unexpected resource replacement."),
 				deleteItemFx: () => Effect.die("Unexpected item deletion."),
-				upsertItemFx: () => Effect.die("Unexpected item write."),
 			}),
 			Effect.provideService(AtomRegistry.AtomRegistry, registry),
 			Effect.provideService(StudioBoardGameResource, owner),

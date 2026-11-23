@@ -11,6 +11,7 @@ import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
+import { replaceProjectItemFn } from "~test/project-authoring/support/replaceProjectItemFn";
 
 const U = {
 	...StudioTestUids,
@@ -65,14 +66,18 @@ it("accepts exhausted seeds while rejecting Save without changing canonical Proj
 		}),
 	);
 	const finalCommit = await Effect.runPromise(
-		repository.upsertItemFx({
-			projectId: project.projectId,
-			expectedRevision: Number.MAX_SAFE_INTEGER - 1,
-			item: {
-				...requireConfigItem(project.config, U.water),
-				title: "Final revision",
-			},
-		}),
+		repository.replaceConfigFx(
+			replaceProjectItemFn(
+				{
+					...project,
+					revision: Number.MAX_SAFE_INTEGER - 1,
+				},
+				{
+					...requireConfigItem(project.config, U.water),
+					title: "Final revision",
+				},
+			),
+		),
 	);
 	expect(finalCommit.revision).toBe(Number.MAX_SAFE_INTEGER);
 	expect(ProjectCommitPayloadSchema.parse(serializeProjectFn(finalCommit)).revision).toBe(
@@ -91,19 +96,17 @@ it("accepts exhausted seeds while rejecting Save without changing canonical Proj
 	);
 	const rejected = await Effect.runPromise(
 		seeded
-			.upsertItemFx({
-				projectId: accepted.projectId,
-				expectedRevision: accepted.revision,
-				item: {
+			.replaceConfigFx(
+				replaceProjectItemFn(accepted, {
 					...requireConfigItem(accepted.config, U.water),
 					title: "Rejected revision",
-				},
-			})
+				}),
+			)
 			.pipe(Effect.result),
 	);
 	if (rejected._tag !== "Failure") throw new Error("Expected revision exhaustion.");
 	expect(rejected.failure).toBeInstanceOf(ProjectRepositoryError);
-	expect(rejected.failure.operation).toBe("upsert-item");
+	expect(rejected.failure.operation).toBe("replace-config");
 	expect(rejected.failure.cause).toBeUndefined();
 	expect(await Effect.runPromise(seeded.readProjectFx(accepted.projectId))).toEqual(accepted);
 	expect(seeded.readResourcesFn()).toEqual(resources);
@@ -123,14 +126,12 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 				"Second",
 			].map((title) =>
 				repository
-					.upsertItemFx({
-						projectId: project.projectId,
-						expectedRevision: project.revision,
-						item: {
+					.replaceConfigFx(
+						replaceProjectItemFn(project, {
 							...requireConfigItem(project.config, U.water),
 							title,
-						},
-					})
+						}),
+					)
 					.pipe(Effect.result),
 			),
 			{
@@ -160,21 +161,6 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 	expect(requireConfigItem(current.config, U.water).title).toBe(committedTitle);
 	expect(current.resources).toEqual(committedResources);
 	expect(current.revision).toBeGreaterThan(project.revision);
-	// Create intent must refuse a live collision rather than reinterpret it as an update.
-	await expect(
-		Effect.runPromise(
-			repository.upsertItemFx({
-				projectId: project.projectId,
-				expectedRevision: current.revision,
-				createOnly: true,
-				item: {
-					...requireConfigItem(current.config, U.water),
-					title: "Must not replace",
-				},
-			}),
-		),
-	).rejects.toThrow(`Item ${U.water} already exists.`);
-	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
 });
 
 it("refuses a config the write gate rejects without publishing it", async () => {
