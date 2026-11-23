@@ -48,7 +48,6 @@ struct ConfigBuilder {
 
     CondProgram compile_condition(DefIdx owner_item, serakki::skb3::value::Value cond_val);
     std::uint32_t compile_outcome(serakki::skb3::value::Value plan_val, OutcomeOwner owner, DefIdx owner_item);
-    void build_interaction_table();
 };
 
 } // namespace neon

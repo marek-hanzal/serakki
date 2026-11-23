@@ -1,4 +1,4 @@
-// long-file: 298 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 268 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -7,8 +7,9 @@
 #include "artwork/schema/definition.hpp"
 #include "atmosphere/fn/compile.hpp"
 #include "atmosphere/schema/definition.hpp"
+#include "contact/fn/build.hpp"
 #include "contact/fn/compile.hpp"
-#include "contact/schema/direction.hpp"
+#include "contact/schema/index.hpp"
 #include "contact/schema/rule.hpp"
 #include "error/failure.hpp"
 #include "counter/fn/compile.hpp"
@@ -31,7 +32,6 @@
 
 #include <algorithm>
 #include <charconv>
-#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <optional>
@@ -87,36 +87,6 @@ Uid ConfigBuilder::read_opt_uid(Value obj, std::string_view key, bool null_ok) {
     const auto f = obj.find(key);
     if (!f || (null_ok && f->is_null())) return 0;
     return read_uid(*f);
-}
-
-InteractionHit Config::compute_interaction_hit(DefIdx source_def, DefIdx target_def) const noexcept {
-    const auto &source_rules = items_[source_def].interactions;
-    for (std::uint32_t rule_index = 0; rule_index < source_rules.size(); ++rule_index) {
-        const auto &rule = source_rules[rule_index];
-        if (rule.on == serakki::contact::Direction::apply && matches(target_def, rule.selector)) {
-            return {InteractionHit::kApply, rule_index};
-        }
-    }
-    const auto &target_rules = items_[target_def].interactions;
-    for (std::uint32_t rule_index = 0; rule_index < target_rules.size(); ++rule_index) {
-        const auto &rule = target_rules[rule_index];
-        if (rule.on == serakki::contact::Direction::receive && matches(source_def, rule.selector)) {
-            return {InteractionHit::kReceive, rule_index};
-        }
-    }
-    return {InteractionHit::kNone, 0};
-}
-
-void ConfigBuilder::build_interaction_table() {
-    const std::size_t n = out.items_.size();
-    if (n == 0 || n > 512) return;
-    out.interaction_table_.resize(n * n);
-    for (DefIdx d = 0; d < n; ++d) {
-        for (DefIdx t = 0; t < n; ++t) {
-            out.interaction_table_[static_cast<std::size_t>(d) * n + t] =
-                out.compute_interaction_hit(d, t);
-        }
-    }
 }
 
 Config Config::compile(Value cfg) {
@@ -291,7 +261,7 @@ Config Config::compile(Value cfg) {
         out.total_interval_slots_ = std::max(out.total_interval_slots_, intervals->size());
     }
 
-    b.build_interaction_table();
+    out.contacts_ = serakki::contact::build(out);
     return out;
 }
 

@@ -2,6 +2,8 @@
 
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "contact/fn/lookup.hpp"
+#include "contact/schema/match.hpp"
 #include "contact/schema/rule.hpp"
 #include "kernel/types.hpp"
 
@@ -14,10 +16,10 @@ const Rule *select(
     neon::DefIdx source_def,
     neon::DefIdx target_def
 ) noexcept {
-    const neon::InteractionHit hit = config.lookup_interaction(source_def, target_def);
-    if (hit.kind == neon::InteractionHit::kNone) return nullptr;
-    const neon::DefIdx owner_def = hit.kind == neon::InteractionHit::kApply ? source_def : target_def;
-    return &config.item(owner_def).interactions[hit.rule_index];
+    const Match match = lookup(config, source_def, target_def);
+    if (match.kind == Match::Kind::none) return nullptr;
+    const neon::DefIdx owner_def = match.kind == Match::Kind::apply ? source_def : target_def;
+    return &config.item(owner_def).interactions[match.rule_index];
 }
 
 }

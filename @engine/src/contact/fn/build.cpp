@@ -1,0 +1,53 @@
+#include "contact/fn/build.hpp"
+
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "contact/fn/lookup.hpp"
+#include "contact/schema/direction.hpp"
+#include "contact/schema/index.hpp"
+#include "contact/schema/match.hpp"
+#include "contact/schema/rule.hpp"
+#include "kernel/types.hpp"
+
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+namespace serakki::contact {
+
+Match detail::scan(const neon::Config &config, neon::DefIdx source, neon::DefIdx target) noexcept {
+    const auto &source_rules = config.item(source).interactions;
+    for (std::uint32_t rule_index = 0; rule_index < source_rules.size(); ++rule_index) {
+        const auto &rule = source_rules[rule_index];
+        if (rule.on == Direction::apply && config.matches(target, rule.selector)) {
+            return {Match::Kind::apply, rule_index};
+        }
+    }
+    const auto &target_rules = config.item(target).interactions;
+    for (std::uint32_t rule_index = 0; rule_index < target_rules.size(); ++rule_index) {
+        const auto &rule = target_rules[rule_index];
+        if (rule.on == Direction::receive && config.matches(source, rule.selector)) {
+            return {Match::Kind::receive, rule_index};
+        }
+    }
+    return {};
+}
+
+Index build(const neon::Config &config) {
+    constexpr std::size_t max_indexed_definitions = 512;
+    const std::size_t definition_count = config.items().size();
+    Index index;
+    if (definition_count == 0 || definition_count > max_indexed_definitions) return index;
+
+    index.matches.resize(definition_count * definition_count);
+    for (neon::DefIdx source = 0; source < definition_count; ++source) {
+        for (neon::DefIdx target = 0; target < definition_count; ++target) {
+            index.matches[static_cast<std::size_t>(source) * definition_count + target] =
+                detail::scan(config, source, target);
+        }
+    }
+    return index;
+}
+
+}

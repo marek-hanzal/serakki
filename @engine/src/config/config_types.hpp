@@ -1,4 +1,4 @@
-// long-file: 309 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 300 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "artwork/schema/alternative.hpp"
@@ -295,15 +295,6 @@ struct ItemDef {
     std::vector<DefIdx> recipes;
     serakki::interval::Definitions intervals;
     std::vector<serakki::contact::Rule> interactions;
-};
-
-struct InteractionHit {
-    static constexpr std::uint8_t kNone = 0;
-    static constexpr std::uint8_t kApply = 1;
-    static constexpr std::uint8_t kReceive = 2;
-
-    std::uint8_t kind = kNone;
-    std::uint32_t rule_index = 0;
 };
 
 } // namespace neon

@@ -2,6 +2,7 @@
 
 #include "atmosphere/schema/definition.hpp"
 #include "config/config_types.hpp"
+#include "contact/schema/index.hpp"
 #include "item-group/fn/contains.hpp"
 #include "item-group/schema/membership.hpp"
 #include "kernel/flat_map.hpp"
@@ -18,7 +19,6 @@
 #include <cstdint>
 #include <span>
 #include <vector>
-#include <cstddef>
 
 namespace serakki::skb3::value {
 class Value;
@@ -38,6 +38,7 @@ class Config {
     [[nodiscard]] std::span<const serakki::atmosphere::Definition> atmospheres() const noexcept { return atmospheres_; }
     [[nodiscard]] std::span<const serakki::recipe::Recipe> recipes() const noexcept { return recipes_; }
     [[nodiscard]] const serakki::playlist::Catalog &playlists() const noexcept { return playlists_; }
+    [[nodiscard]] const serakki::contact::Index &contacts() const noexcept { return contacts_; }
 
     [[nodiscard]] DefIdx find_counter(serakki::uid::Uid uid) const noexcept {
         const auto *p = counter_by_uid_.find(uid);
@@ -124,21 +125,12 @@ class Config {
         return sel.target.found() && matches_bound(item_idx, sel.kind, sel.target.idx);
     }
 
-    [[nodiscard]] InteractionHit lookup_interaction(DefIdx dragged, DefIdx target) const noexcept {
-        if (!interaction_table_.empty()) {
-            return interaction_table_[static_cast<std::size_t>(dragged) * items_.size() + target];
-        }
-        return compute_interaction_hit(dragged, target);
-    }
-
     [[nodiscard]] std::uint32_t total_interval_slots() const noexcept {
         return total_interval_slots_;
     }
 
   private:
     friend struct ConfigBuilder;
-
-    [[nodiscard]] InteractionHit compute_interaction_hit(DefIdx dragged, DefIdx target) const noexcept;
 
     serakki::start::Definition start_{};
     serakki::playlist::Catalog playlists_{};
@@ -170,7 +162,7 @@ class Config {
     std::vector<ChanceGroup> chances_;
     std::vector<EffectInstr> effects_;
 
-    std::vector<InteractionHit> interaction_table_;
+    serakki::contact::Index contacts_;
     std::uint32_t total_interval_slots_ = 0;
 };
 

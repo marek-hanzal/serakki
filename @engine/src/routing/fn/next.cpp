@@ -3,7 +3,8 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "contact/fn/lookup.hpp"
+#include "contact/schema/match.hpp"
 #include "grid-position/schema/position.hpp"
 #include "kernel/types.hpp"
 #include "random/fn/integer.hpp"
@@ -30,7 +31,6 @@
 namespace serakki::routing {
 
 using neon::DefIdx;
-using neon::InteractionHit;
 using neon::kNoDef;
 using neon::kNoSlot;
 using serakki::selector::Selector;
@@ -130,7 +130,7 @@ std::optional<Step> next(
             const std::size_t cell_index = static_cast<std::size_t>(y) * width + x;
             const Slot occupant = space.cells[cell_index];
             if (occupant != kNoSlot && items.hold(occupant) == 0 &&
-                config.lookup_interaction(source_def, space.cell_defs[cell_index]).kind != InteractionHit::kNone) {
+                contact::lookup(config, source_def, space.cell_defs[cell_index]).kind != contact::Match::Kind::none) {
                 choices[count++] = {{static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y)}, occupant};
             }
         };
