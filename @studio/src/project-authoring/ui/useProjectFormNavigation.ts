@@ -11,7 +11,7 @@ export namespace useProjectFormNavigation {
 	export interface Output {
 		readonly canActFn: () => boolean;
 		readonly onInvalidSectionFn: (sectionId: ProjectSectionId) => Promise<void>;
-		readonly onSavedFn: () => Promise<void>;
+		readonly onSavedFn: (savedProjectId: string) => Promise<void>;
 		readonly discardFn: () => Promise<void>;
 	}
 }
@@ -43,12 +43,12 @@ export const useProjectFormNavigation = ({
 		],
 	);
 	const onSavedFn = useCallback(
-		() =>
+		(savedProjectId: string) =>
 			navigation.navigateFn(
 				router.buildLocation({
 					to: "/studio/$projectId/project/detail/$sectionId",
 					params: {
-						projectId,
+						projectId: savedProjectId,
 						sectionId,
 					},
 				}),
@@ -57,7 +57,6 @@ export const useProjectFormNavigation = ({
 		[
 			navigation.navigateFn,
 			router,
-			projectId,
 			sectionId,
 		],
 	);

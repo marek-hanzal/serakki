@@ -15,55 +15,43 @@ const HeldWriteAdmissions = Context.Reference<ReadonlyMap<symbol, number>>(
 export const createProjectWriteAdmissionFx = Effect.gen(function* () {
 	const writes = yield* Semaphore.make(1);
 	const identity = Symbol();
-	let activeOperation: "refresh-project" | "rename-project" | undefined;
-	const acquireFx = (
-		operation: NonNullable<typeof activeOperation>,
-		isNavigationPendingFn: () => boolean,
-	) =>
-		Effect.gen(function* () {
-			const repositoryOperation =
-				operation === "rename-project" ? "replace-config" : operation;
-			if (activeOperation !== undefined)
-				return yield* Effect.fail(
-					new ProjectRepositoryError({
-						operation: repositoryOperation,
-						message:
-							"Another Studio project replacement or identity rename is already running.",
-					}),
-				);
-			if (isNavigationPendingFn())
-				return yield* Effect.fail(
-					new ProjectRepositoryError({
-						operation: repositoryOperation,
-						message: "The Studio is navigating to another route.",
-					}),
-				);
-			activeOperation = operation;
-			// Close admission before draining accepted writes, including their preparation/publication.
-			yield* writes
-				.withPermits(1)(Effect.void)
-				.pipe(
-					Effect.onError(() =>
-						Effect.sync(() => {
-							activeOperation = undefined;
+	let replacing = false;
+	return {
+		isNavigationBlockedFn: () => replacing,
+		acquireReplacementFx: (isNavigationPendingFn) =>
+			Effect.gen(function* () {
+				if (replacing)
+					return yield* Effect.fail(
+						new ProjectRepositoryError({
+							operation: "refresh-project",
+							message: "Another Studio project replacement is already running.",
 						}),
-					),
-				);
-			let released = false;
-			return yield* Effect.succeed(
-				Effect.sync(() => {
+					);
+				if (isNavigationPendingFn())
+					return yield* Effect.fail(
+						new ProjectRepositoryError({
+							operation: "refresh-project",
+							message: "The Studio is navigating to another route.",
+						}),
+					);
+				replacing = true;
+				// Close admission before draining accepted writes, including their preparation/publication.
+				yield* writes
+					.withPermits(1)(Effect.void)
+					.pipe(
+						Effect.onError(() =>
+							Effect.sync(() => {
+								replacing = false;
+							}),
+						),
+					);
+				let released = false;
+				return Effect.sync(() => {
 					if (released) return;
 					released = true;
-					activeOperation = undefined;
-				}),
-			);
-		});
-	return {
-		isNavigationBlockedFn: () => activeOperation !== undefined,
-		acquireReplacementFx: (isNavigationPendingFn) =>
-			acquireFx("refresh-project", isNavigationPendingFn),
-		acquireIdentityRenameFx: (isNavigationPendingFn) =>
-			acquireFx("rename-project", isNavigationPendingFn),
+					replacing = false;
+				});
+			}),
 		admitWriteFx: <Value, Error, Requirements>(
 			operation: ProjectRepositoryOperation,
 			effect: Effect.Effect<Value, Error, Requirements>,
@@ -73,14 +61,13 @@ export const createProjectWriteAdmissionFx = Effect.gen(function* () {
 				const fiberId = yield* Effect.fiberId;
 				// An admitted command may call the same repository gate while Refresh drains it.
 				if (held.get(identity) === fiberId) return yield* effect;
-				if (activeOperation !== undefined && activeOperation !== "rename-project") {
+				if (replacing)
 					return yield* Effect.fail(
 						new ProjectRepositoryError({
 							operation,
 							message: "The Studio project is being refreshed from its saved state.",
 						}),
 					);
-				}
 				return yield* writes.withPermits(1)(
 					effect.pipe(
 						Effect.provideService(

@@ -157,13 +157,13 @@ it("lets a current shortcut supersede another workspace loader without a late ro
 	expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/items/list");
 });
 
-it("reads live rename admission before the rendered enabled flag changes", async () => {
+it("reads live replacement admission before the rendered enabled flag changes", async () => {
 	fixture = await createFixtureFn({
 		workspaceShortcuts: true,
 	});
 	const f = fixture;
 	const retainedFn = readShortcutFn();
-	const releaseFx = Effect.runSync(f.admission.acquireIdentityRenameFx(() => false));
+	const releaseFx = Effect.runSync(f.admission.acquireReplacementFx(() => false));
 	const navigate = vi.spyOn(f.router, "navigate");
 	try {
 		await act(async () => retainedFn());

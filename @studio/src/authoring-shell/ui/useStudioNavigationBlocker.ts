@@ -11,7 +11,7 @@ export namespace useStudioNavigationBlocker {
 	}
 }
 
-/** Holds the routed session through replacement or identity rename and checks its dirty drafts. */
+/** Holds the routed session through replacement and checks its dirty drafts. */
 export const useStudioNavigationBlocker = (): useStudioNavigationBlocker.Output => {
 	const router = useRouter();
 	const owner = useStudioUnsavedChangesOwner();

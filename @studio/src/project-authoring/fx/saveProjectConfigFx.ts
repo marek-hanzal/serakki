@@ -47,7 +47,8 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 					expectedRevision,
 					projectId,
 				});
-				const publicationFx = publishStudioProjectFx(projectId, {
+				// A changed meta.id publishes under its new identity; the old route retires on navigation.
+				const publicationFx = publishStudioProjectFx(commit.projectId, {
 					commit,
 				});
 				// Deletion leaves its canonical detail before publication can retire that reader.

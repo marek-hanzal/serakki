@@ -1,4 +1,3 @@
-// long-file: 294 lines; one real Studio router and runtime harness for the useProjectIdentityRenameController tests.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -21,13 +20,10 @@ import { afterAll, beforeAll, vi } from "vitest";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import { useProjectIdentityRenameController } from "~studio/project-authoring/ui/useProjectIdentityRenameController";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import {
 	studioTestResources,
@@ -69,19 +65,12 @@ const project: ProjectPayloadSchema.Type = {
 	resources: studioTestResources,
 };
 
-/** Native writes and loading are held; the Shell, router, unsaved owner and canonical publication stay real. */
-export const mountIdentityRenameFn = async (
-	outcome: "success" | "failure" = "success",
-	{
-		formViewFn,
-	}: {
-		readonly formViewFn?: (projectId: string, sectionId: string) => ReactNode;
-	} = {},
-) => {
-	const commit = Promise.withResolvers<void>();
-	const route = Promise.withResolvers<void>();
-	const routeStarted = Promise.withResolvers<void>();
-	let physicalId = project.projectId;
+/** Native writes are mocked; the Shell, router, unsaved owner and canonical publication stay real. */
+export const mountProjectRouteFn = async ({
+	formViewFn,
+}: {
+	readonly formViewFn: (projectId: string, sectionId: string) => ReactNode;
+}) => {
 	const releases = [
 		"project-one",
 		"project-two",
@@ -106,20 +95,10 @@ export const mountIdentityRenameFn = async (
 	});
 	const replaceConfigFn = vi.fn<TestRendererApi.Api["studio"]["replaceConfigFn"]>(
 		async (request) => {
-			await commit.promise;
-			if (outcome === "failure")
-				return {
-					type: "failure",
-					error: {
-						operation: "replace-config",
-						message: "Rename failed.",
-					},
-				};
-			physicalId = GameConfigSchema.parse(request.config).meta.id;
 			return {
 				type: "success",
 				value: {
-					projectId: physicalId,
+					projectId: GameConfigSchema.parse(request.config).meta.id,
 					version: project.version,
 					createdAtMs: 1,
 					updatedAtMs: 3,
@@ -168,7 +147,6 @@ export const mountIdentityRenameFn = async (
 			onProjectChangedFn: () => () => undefined,
 		},
 	});
-	let controller: useProjectIdentityRenameController.Output | undefined;
 	const rootRoute = createRootRoute();
 	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
@@ -186,25 +164,14 @@ export const mountIdentityRenameFn = async (
 	const studioRoute = createRoute({
 		getParentRoute: () => shellRoute,
 		path: "project/detail/$sectionId",
-		component: () => {
-			const project = useFixtureProject();
-			controller = useProjectIdentityRenameController({
-				project,
-			});
-			return <p>Identity</p>;
-		},
-		loader: async ({ params }) => {
-			if (params.projectId !== "project-two") return;
-			routeStarted.resolve();
-			await route.promise;
-		},
+		component: () => <p>Detail</p>,
 	});
 	const formRoute = createRoute({
 		getParentRoute: () => shellRoute,
 		path: "project/form/$sectionId",
 		component: () => {
 			const { projectId, sectionId } = formRoute.useParams();
-			return formViewFn?.(projectId, sectionId);
+			return formViewFn(projectId, sectionId);
 		},
 	});
 	const router = createRouter({
@@ -245,39 +212,10 @@ export const mountIdentityRenameFn = async (
 			</RegistryContext.Provider>,
 		),
 	);
-	const readControllerFn = () => {
-		if (controller === undefined) throw new Error("Rename did not mount.");
-		return controller;
-	};
-	await act(async () => readControllerFn().openFn());
-	const buttonFn = (dataUi: string) => {
-		const button = host.querySelector<HTMLButtonElement>(`[data-ui="${dataUi}"]`);
-		if (button === null) throw new Error(`Missing ${dataUi}.`);
-		return button;
-	};
 	return {
-		admission: RendererRuntime.runSync(ProjectWriteAdmission),
-		owner: RendererRuntime.runSync(StudioUnsavedChanges),
-		awaitIdleFn,
 		replaceConfigFn,
-		refreshProjectFn,
 		router,
-		host,
-		readControllerFn,
-		exitFn: () => buttonFn("StudioExit").click(),
-		refreshFn: () => buttonFn("StudioProjectRefresh").click(),
-		readPhysicalIdFn: () => physicalId,
-		releaseCommitFn: () => commit.resolve(),
-		releaseRouteFn: () => route.resolve(),
-		waitRouteFn: () => routeStarted.promise,
-		replaceProjectFn: (replacement: ProjectPayloadSchema.Type) =>
-			RendererAtomRegistry.set(StudioProjectAtom(replacement.projectId), {
-				replacement,
-			}),
-		project,
 		unmountFn: async () => {
-			commit.resolve();
-			route.resolve();
 			await act(async () => root.unmount());
 			for (const releaseFn of releases) releaseFn();
 			host.remove();

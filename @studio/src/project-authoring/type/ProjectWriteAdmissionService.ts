@@ -4,9 +4,6 @@ import type { ProjectRepositoryOperation } from "~studio/project-authoring/type/
 
 export interface ProjectWriteAdmissionService {
 	readonly isNavigationBlockedFn: () => boolean;
-	readonly acquireIdentityRenameFx: (
-		isNavigationPendingFn: () => boolean,
-	) => Effect.Effect<Effect.Effect<void, never, never>, ProjectRepositoryError, never>;
 	readonly acquireReplacementFx: (
 		isNavigationPendingFn: () => boolean,
 	) => Effect.Effect<Effect.Effect<void, never, never>, ProjectRepositoryError, never>;

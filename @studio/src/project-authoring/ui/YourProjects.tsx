@@ -30,9 +30,9 @@ export const YourProjects = () => {
 				<div className="pointer-events-auto">
 					{dialogs.createDialog === null ? null : (
 						<ProjectIdDialogForm
+							key={dialogs.createDialog.initialProjectId}
 							error={dialogs.createDialog.error}
 							initialProjectId={dialogs.createDialog.initialProjectId}
-							mode="create"
 							pending={dialogs.createDialog.pending}
 							onCancelFn={dialogs.createDialog.onCancelFn}
 							onSubmitFn={dialogs.createDialog.onCreateFn}

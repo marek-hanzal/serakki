@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
-import { mountIdentityRenameFn } from "../useProjectIdentityRenameController.test/fixture";
+import { mountProjectRouteFn } from "./harness";
 import { act } from "react";
 import { ProjectFormContext } from "~studio/project-authoring/ui/ProjectFormContext";
 import { useProjectFormController } from "~studio/project-authoring/ui/useProjectFormController";
@@ -42,7 +42,7 @@ export const mountProjectFormFn = async () => {
 			</ProjectFormContext>
 		);
 	};
-	const f = await mountIdentityRenameFn("success", {
+	const f = await mountProjectRouteFn({
 		formViewFn: (projectId, sectionId) => (
 			<Probe
 				projectId={projectId}
@@ -50,8 +50,6 @@ export const mountProjectFormFn = async () => {
 			/>
 		),
 	});
-	f.releaseRouteFn();
-	f.releaseCommitFn();
 	await act(async () =>
 		f.router.navigate({
 			href: "/studio/project-one/project/form/introduction",

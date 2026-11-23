@@ -5,6 +5,7 @@ import type { ProjectFormSchema } from "~studio/project-authoring/schema/Project
 export const readProjectFormValuesFn = (
 	project: Pick<ProjectPayloadSchema.Type, "config">,
 ): ProjectFormSchema.Type => ({
+	id: project.config.meta.id,
 	title: project.config.meta.title,
 	icon: project.config.resources.icon ?? 0,
 	introduction: project.config.meta.introduction ?? "",

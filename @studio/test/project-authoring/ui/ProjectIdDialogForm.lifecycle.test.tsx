@@ -4,7 +4,6 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { ProjectIdDialogForm } from "~studio/project-authoring/ui/ProjectIdDialogForm";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -37,7 +36,6 @@ const renderDialog = async () => {
 			root.render(
 				createElement(ProjectIdDialogForm, {
 					initialProjectId: "original",
-					mode: "rename",
 					onCancelFn: cancelFn,
 					onSubmitFn: submitFn,
 					pending: false,
@@ -78,39 +76,6 @@ const renderDialog = async () => {
 		cancelFn,
 	};
 };
-
-it("retains a dialog draft through failure publication but retires it and queued Save on replacement", async () => {
-	const dialog = await renderDialog();
-	await dialog.editFn("my-draft");
-	await dialog.clickSubmitFn();
-	expect(dialog.submitFn).toHaveBeenCalledExactlyOnceWith("my-draft");
-	await dialog.renderFn({
-		error: new ProjectRepositoryError({
-			operation: "replace-config",
-			message: "Studio project ID my-draft is already open.",
-		}),
-		onSubmitFn: (id) => dialog.submitFn(id),
-	});
-	expect(dialog.inputFn().value).toBe("my-draft");
-	expect(dialog.inputFn().dataset.uiInvalid).toBe("true");
-	await act(async () => {
-		const form = dialog.container.querySelector<HTMLFormElement>("form");
-		form?.requestSubmit();
-		form?.requestSubmit();
-	});
-	expect(dialog.submitFn).toHaveBeenCalledTimes(2);
-	const oldSaveFn = shortcut.saveFn;
-	await dialog.renderFn({
-		initialProjectId: "successor",
-	});
-	expect(dialog.inputFn().value).toBe("successor");
-	expect(dialog.inputFn().dataset.uiInvalid).toBe("false");
-	await dialog.editFn("successor-draft");
-	await act(async () => oldSaveFn());
-	expect(dialog.submitFn).toHaveBeenCalledTimes(2);
-	await act(async () => shortcut.saveFn());
-	expect(dialog.submitFn).toHaveBeenLastCalledWith("successor-draft");
-});
 
 it("revokes queued Save and Cancel while accepted work settles without replacing its draft", async () => {
 	const dialog = await renderDialog();

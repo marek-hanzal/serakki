@@ -10,9 +10,19 @@ export const ProjectGeneralSection = () => {
 	return (
 		<>
 			<StudioFormCard>
-				<form.AppField name="title">
-					{(field) => <field.TextField label="Title" />}
-				</form.AppField>
+				<div className="grid grid-cols-2 gap-4">
+					<form.AppField name="title">
+						{(field) => <field.TextField label="Title" />}
+					</form.AppField>
+					<form.AppField name="id">
+						{(field) => (
+							<field.TextField
+								label="Project ID"
+								description="Saved games belong to this ID. Changing it makes existing saves see a different game."
+							/>
+						)}
+					</form.AppField>
+				</div>
 				<div className="grid grid-cols-2 gap-4">
 					<form.AppField name="defaultSpaceSize.width">
 						{(field) => (

@@ -1,4 +1,4 @@
-// long-file: 343 lines; one Project form draft session: source capture, admitted Save with its one-shot invalid-field reveal, discard and unsaved-change registration share one native Form lifetime.
+// long-file: 347 lines; one Project form draft session: source capture, admitted Save with its one-shot invalid-field reveal, discard and unsaved-change registration share one native Form lifetime.
 import { P } from "ts-pattern";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
@@ -40,7 +40,8 @@ export namespace useProjectFormController {
 	export interface Props {
 		readonly canActFn: () => boolean;
 		readonly onInvalidSectionFn: (sectionId: ProjectSectionId) => void | Promise<void>;
-		readonly onSavedFn?: () => void | Promise<void>;
+		/** Receives the saved Project ID, which differs from the routed one after an ID change. */
+		readonly onSavedFn?: (projectId: string) => void | Promise<void>;
 	}
 
 	/** Inferred to preserve TanStack Form's configured hook API without mirroring generics. */
@@ -111,6 +112,7 @@ export const useProjectFormController = ({
 			canAdmitFn: (): boolean => false,
 			isCurrentFn: (): boolean => false,
 			notify: false,
+			savedProjectId: "",
 			succeeded: false,
 		},
 		onSubmit: async ({ formApi, value, meta: submission }) => {
@@ -141,6 +143,7 @@ export const useProjectFormController = ({
 			// Persistence survives the draft; completion UI belongs only to its original session.
 			if (!submission.isCurrentFn()) return;
 			submission.succeeded = true;
+			submission.savedProjectId = attempt.value.meta.id;
 			// Accepted normalization settles this draft even when its canonical semantic identity is unchanged.
 			formApi.reset(
 				readProjectFormValuesFn({
@@ -199,6 +202,7 @@ export const useProjectFormController = ({
 				canAdmitFn: notify ? canActFn : () => true,
 				isCurrentFn: session.captureFn(),
 				notify,
+				savedProjectId: "",
 				succeeded: false,
 			};
 			const values = form.state.values;
@@ -242,7 +246,7 @@ export const useProjectFormController = ({
 			if (submission.succeeded) {
 				setDraftSourceFn(undefined);
 				session.settleFn(session.expectedTokenRef.current);
-				if (submission.notify) await onSavedFn?.();
+				if (submission.notify) await onSavedFn?.(submission.savedProjectId);
 			}
 			return submission.succeeded;
 		},

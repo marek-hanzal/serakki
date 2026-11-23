@@ -40,3 +40,28 @@ it("locks delayed Board edits while the native Form's accepted Save settles", as
 		await f.unmountFn();
 	}
 });
+
+it("saves a changed Project ID under the routed project and lands on the new identity", async () => {
+	const f = await mountProjectFormFn();
+	try {
+		await act(async () => f.readFn().controller.form.setFieldValue("id", "project-three"));
+		await act(async () => {
+			expect(await f.readFn().controller.saveFn()).toBe(true);
+		});
+		expect(f.replaceConfigFn).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				projectId: "project-one",
+				config: expect.objectContaining({
+					meta: expect.objectContaining({
+						id: "project-three",
+					}),
+				}),
+			}),
+		);
+		expect(f.router.state.location.pathname).toBe(
+			"/studio/project-three/project/detail/introduction",
+		);
+	} finally {
+		await f.unmountFn();
+	}
+});

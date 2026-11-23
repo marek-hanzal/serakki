@@ -37,7 +37,7 @@ vi.mock("~studio/project-authoring/ui/ProjectIdDialogForm", async (importOrigina
 		await importOriginalFn<typeof import("~studio/project-authoring/ui/ProjectIdDialogForm")>();
 	return {
 		ProjectIdDialogForm: (props: ComponentProps<typeof original.ProjectIdDialogForm>) => {
-			if (props.mode === "create") observed.create = props;
+			observed.create = props;
 			return <original.ProjectIdDialogForm {...props} />;
 		},
 	};
