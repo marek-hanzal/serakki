@@ -3,11 +3,9 @@
 #include <memory>
 #include <string_view>
 
-namespace neon {
-class Session;
-}
-
 namespace serakki::session {
+
+struct Session;
 
 /*
  * Opens a Session from a host's SKB3 Construct. It keeps the compiled Config
@@ -15,6 +13,6 @@ namespace serakki::session {
  * the supplied seed. A restored Session resumes the saved Runtime, random
  * stream, identity cursor and publication sequence.
  */
-std::unique_ptr<neon::Session> create(std::string_view bytes);
+[[nodiscard]] std::unique_ptr<Session> create(std::string_view bytes);
 
 }

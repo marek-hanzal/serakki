@@ -15,8 +15,12 @@
 // The WASI runtime imports the clock for timed futex waits.
 #include "skb3-message/schema/kind.hpp"
 #include "error/failure.hpp"
+#include "session/fn/command.hpp"
+#include "session/fn/control.hpp"
 #include "session/fn/create.hpp"
-#include "session/session.hpp"
+#include "session/fn/inspect.hpp"
+#include "session/fn/query.hpp"
+#include "session/schema/session.hpp"
 #include "error/fn/write.hpp"
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
@@ -39,7 +43,7 @@ namespace {
     // One WebAssembly.Instance owns one engine and its reusable byte capacity. No
     // exported pointer is an engine handle or an independently issued identity.
     struct WasmSession {
-        std::unique_ptr<neon::Session> engine;
+        std::unique_ptr<serakki::session::Session> engine;
         std::unique_ptr<char[]> input;
         std::uint32_t capacity = 0, length = 0;
         serakki::skb3::Writer writer;
@@ -155,18 +159,18 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
         auto &engine = *session.engine;
         switch (operation) {
         case 1:
-            engine.command(input, session.writer);
+            serakki::session::command(engine, input, session.writer);
             break;
         case 2:
-            engine.handle_query(input, session.writer);
+            serakki::session::query(engine, input, session.writer);
             break;
         case 3:
-            engine.handle_control(input, session.writer);
+            serakki::session::control(engine, input, session.writer);
             break;
         case 6:
             if (!input.empty())
                 throw Failure(WireErrorCode::invalid_message, "WASM read has no input.");
-            engine.inspect(session.writer);
+            serakki::session::inspect(engine, session.writer);
             break;
         default:
             throw Failure(WireErrorCode::unsupported_operation, "Unknown WASM operation.");

@@ -1,12 +1,15 @@
-// long-file: 373 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
+// long-file: 377 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-query/schema/operation.hpp"
 #include "check.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
+#include "session/fn/command.hpp"
 #include "session/fn/create.hpp"
-#include "session/session.hpp"
+#include "session/fn/inspect.hpp"
+#include "session/fn/query.hpp"
+#include "session/schema/session.hpp"
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
@@ -33,6 +36,7 @@ namespace wire = serakki::skb3;
 
 using namespace neon;
 using serakki::identity::Identity;
+using serakki::session::Session;
 using serakki::uid::Uid;
 
 static std::string_view as_wire_string(const serakki::skb3::Writer &w) {
@@ -78,7 +82,7 @@ static serakki::skb3::Writer command(Session &session, serakki::skb3::command::O
     wire::writer::varint(w, static_cast<std::uint64_t>(op));
     write_payload(w);
     serakki::skb3::Writer reply;
-    session.command(as_wire_string(w), reply);
+    serakki::session::command(session, as_wire_string(w), reply);
     return reply;
 }
 
@@ -87,7 +91,7 @@ static serakki::skb3::Writer checkpoint(Session &session) {
     wire::writer::begin(q, serakki::skb3::message::Kind::query);
     wire::writer::varint(q, static_cast<std::uint64_t>(serakki::skb3::query::Operation::checkpoint_save));
     serakki::skb3::Writer reply;
-    session.handle_query(as_wire_string(q), reply);
+    serakki::session::query(session, as_wire_string(q), reply);
     return reply;
 }
 
@@ -245,7 +249,7 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     NEON_CHECK(continued.items[0].counters.size() == 1 && continued.items[0].counters[0].second == 18);
 
     serakki::skb3::Writer inspection;
-    restored->inspect(inspection);
+    serakki::session::inspect(*restored, inspection);
     auto ir = wire::reader::open(wire::writer::bytes(inspection));
     wire::reader::header(ir, serakki::skb3::message::Kind::inspection);
     NEON_CHECK(wire::reader::text(ir) == "engine");

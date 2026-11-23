@@ -1,6 +1,6 @@
 # C++ engine
 
-The [`@engine`](../../@engine/README.md) core owns one private [Runtime](../../@engine/src/runtime/service/runtime.hpp) per Session. The [Node-API addon](../../@napi/README.md) and the [WASM reactor](#wasm-reactor) host the core. [Engine Worker](engine-worker.md) owns the SKB3 boundary ([`docs/skb3.md`](../skb3.md)) and its TypeScript side.
+Each [`@engine`](../../@engine/README.md) instance is rooted in a [Session](../../@engine/src/session/schema/session.hpp) that owns its [Runtime](../../@engine/src/runtime/service/runtime.hpp). The [Node-API addon](../../@napi/README.md) and the [WASM reactor](#wasm-reactor) host the core. [Engine Worker](engine-worker.md) owns the SKB3 boundary ([`docs/skb3.md`](../skb3.md)) and its TypeScript side.
 
 ## Ownership
 
@@ -46,7 +46,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Interaction](../../@engine/src/interaction/schema/state.hpp) | Active host gesture and retirement boundary. [Start](../../@engine/src/interaction/fn/start.hpp), [cancel](../../@engine/src/interaction/fn/cancel.hpp) and [Drop](../../@engine/src/interaction/fn/drop.hpp) stage [changes](../../@engine/src/interaction/schema/pending.hpp) for the Session transaction and cleanup. |
 | [Presentation facts](../../@engine/src/presentation-fact/schema/fact.hpp) | Pending animation and audio facts from settled records. [Hint selection](../../@engine/src/presentation-hint/fn/select.hpp) matches them to the current observation. |
 | [Presentation state](../../@engine/src/presentation/schema/state.hpp) | Host observation and pending publication. [Prepare](../../@engine/src/presentation/fn/prepare.hpp) stages the delta before commit and [apply](../../@engine/src/presentation/fn/apply.hpp) publishes it after commit. |
-| [Session](../../@engine/src/session/session.hpp) | Command settlement and publication of [selected records](../../@engine/src/record/fn/select.hpp). The [factory](../../@engine/src/session/fn/create.hpp) opens a fresh or restored Session from `Construct`. |
+| [Session](../../@engine/src/session/schema/session.hpp) | Owns one instance's gameplay data, publication and working buffers. [Create](../../@engine/src/session/fn/create.hpp) opens it from `Construct`, and [command](../../@engine/src/session/fn/command.hpp) settles a transaction and publishes [selected records](../../@engine/src/record/fn/select.hpp). |
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,7 @@ flowchart LR
 
 - There is one canonical World; no arbitrary mutable State, field-writing callback, backend adapter, fallback engine, runtime handler registry or Effect interpreter.
 - Semantic writers own their invariants and update canonical values and derived indexes together, inside the caller's undo boundary. Every invariant has a named writer and a proof; command settlement never substitutes a whole-world scan.
-- The checkpoint reader validates saved state before World restore. Session's `inspect` captures live state, applies the same validator, then validates the World indexes.
+- The checkpoint reader validates saved state before World restore. [Session inspection](../../@engine/src/session/fn/inspect.cpp) captures live state, applies the same validator, then validates the World indexes.
 - An operation reads a pinned observation, then resolves, admits and plans in domain order before applying through semantic writers. Counter prerequisites are admitted before Condition evaluation.
 - [Outcome compilation](../../@engine/src/outcome/fn/compile.hpp) binds authored effects in order into the [catalog](../../@engine/src/outcome/schema/catalog.hpp). Interval operands are admitted at Construct. Faults deferred by Recipe and Contact compilation surface when selection reaches them.
 - [Condition compilation](../../@engine/src/condition/fn/compile.hpp) fills the [catalog](../../@engine/src/condition/schema/catalog.hpp) before Item compilation binds gates through [UID lookup](../../@engine/src/condition/fn/find.hpp). Evaluation resolves live origins and subjects against the pinned snapshot.

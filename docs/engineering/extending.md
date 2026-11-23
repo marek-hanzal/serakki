@@ -58,7 +58,7 @@ Trace [`ResetRecord`](../../@engine/src/space-record/schema/reset_record.hpp) �
 
 1. Define the struct in `@engine/src/<domain>-record/schema/` and add it to [`Record`](../../@engine/src/record/schema/record.hpp).
 2. Append the Record at the operation's writer, as in [Space reset](../../@engine/src/runtime-space/fn/reset.cpp).
-3. Select records for publication in `Session::project_records` in `@engine/src/session/session.cpp`.
+3. Select records for publication through [`record::select`](../../@engine/src/record/fn/select.hpp) during [command settlement](../../@engine/src/session/fn/command.cpp).
 4. Document the event in the [wire specification](../skb3.md#event-committed-command-facts), assign its [tag](../../@engine/src/skb3-event/schema/tag.hpp), and encode it in the [event writer](../../@engine/src/skb3-event/fn/write.cpp).
 5. `@game/src/engine-worker/constant/Skb3.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.
 6. `@game/src/game-event/schema/GameEventEnumSchema.ts` — event name.
@@ -75,7 +75,7 @@ Steps live in [game-worker.md](../domains/game-worker.md#changing-this-island) (
 2. `@game/src/game-worker/fx/createGameWorkerServerFx.ts`
 3. `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts`
 4. `@game/src/game-worker/fx/createGameWorkerClientFx.ts`
-5. For an engine op, document its layout in `docs/skb3.md` and mirror its code in the matching [C++ operation schema](../domains/engine-worker.md) and `@game/src/engine-worker/constant/Skb3.ts`. Update `@game/src/engine-worker/fn/encodeEngineMessageFn.ts`, `@game/src/engine-worker/fn/decodeEngineMessageFn.ts`, and the dispatch in `@engine/src/session/session_commands.cpp` or `session_queries.cpp`.
+5. For an engine op, document its layout in `docs/skb3.md` and mirror its code in the matching [C++ operation schema](../domains/engine-worker.md) and `@game/src/engine-worker/constant/Skb3.ts`. Update `@game/src/engine-worker/fn/encodeEngineMessageFn.ts`, `@game/src/engine-worker/fn/decodeEngineMessageFn.ts`, and the matching [command dispatch](../../@engine/src/skb3-command/fn/dispatch.cpp), [query handler](../../@engine/src/skb3-query/fn/handle.cpp) or [control handler](../../@engine/src/skb3-control/fn/handle.cpp).
 6. Add the row to the operations table in `docs/domains/game-worker.md`.
 7. Validate: `mise -C @engine run test` (engine op), `mise -C @game run test -- test/game-worker test/engine-worker`, `mise -C @web run test -- test/engine-worker` (WASM host), module `check`s.
 
@@ -84,7 +84,7 @@ Steps live in [game-worker.md](../domains/game-worker.md#changing-this-island) (
 Use these owners alongside the [persisted World state map](../domains/engine.md#adding-persisted-world-state).
 
 1. `@game/src/game-persistence/schema/StateItemSchema.ts` — when the field is per Item rather than per World.
-2. Add inspection when needed in `Session::inspect` in `@engine/src/session/session_queries.cpp`.
+2. Add inspection when needed in [`session::inspect`](../../@engine/src/session/fn/inspect.cpp).
 3. For a visible value, update the [C++ projection owner](../domains/engine.md#ownership) and `@game/src/game-view/schema/GameViewSchema.ts`.
 4. Save fixtures: State literals in Game tests (`grep -rl "currentSpace:" @game/test`, e.g. `@game/test/game-persistence/fx/SerakkiSaveCodec.test.ts`, `@game/test/game-persistence/fx/fromStateFx.test.ts`). No migration ([version.md](version.md)).
 5. Validate: `mise -C @engine run test` + `test-sanitize`, `mise -C @game run test -- test/game-persistence test/engine-worker`, module `check`s.
@@ -103,7 +103,7 @@ Example to trace: Simple mode (`simpleMode`). Preferences are host state, never 
 8. Live change: `@game/src/installed-game/fx/bindInstalledGamePreferencesFx.ts` — subscribe and compare the new field.
 9. Protocol: `@game/src/game-worker/schema/GameWorkerProtocolSchema.ts` — `openSchema.shape.preferences` (reused by `session.preferences`); `@game/src/game-worker/fx/createGameWorkerServerFx.ts` if the server reads it.
 10. `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts` — forwards `open.preferences` to engine create and the `session.preferences` command; usually unchanged.
-11. Read the preference in the [Construct reader](../../@engine/src/skb3-construct/fn/read.cpp). [Session creation](../../@engine/src/session/fn/create.cpp) initializes it, and the [`session_preferences` command](../../@engine/src/session/session_commands.cpp) changes it. The command [Draft](../../@engine/src/session/schema/draft.hpp) carries the candidate. [Session](../../@engine/src/session/session.hpp) owns the committed value.
+11. Read the preference in the [Construct reader](../../@engine/src/skb3-construct/fn/read.cpp). [Session creation](../../@engine/src/session/fn/create.cpp) initializes it, and the [`session_preferences` command](../../@engine/src/skb3-command/fn/dispatch.cpp) changes it. The command [Draft](../../@engine/src/session/schema/draft.hpp) carries the candidate. [Session](../../@engine/src/session/schema/session.hpp) owns the committed value.
 12. Every other session creator must supply the field: `@game/src/playable-game/fx/createExampleGameFx.ts` with its callers `@game/src/game-onboarding/fx/createTutorialGameFx.ts` and `@web/src/demo-game/fx/createDemoGameFx.ts` (the production demo's default; `@web/src/board-demo/fx/createDemoBoardFx.ts` forwards the Board demo's value), `@studio/src/game-config-validation/fx/validateStartStateFx.ts`, `@studio/src/studio-board/fx/createStudioBoardGameFx.ts`, and test support `createEngineFixtureFx.ts` in `@game/test/engine-worker/support/`, `@studio/test/engine-worker/support/`, `@web/test/engine-worker/support/`.
 13. Validate: `mise -C @engine run test`, `mise -C @game run check`, `mise -C @studio run check`, `mise -C @web run check`.
 

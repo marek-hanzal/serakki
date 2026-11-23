@@ -1,11 +1,15 @@
-// long-file: 276 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
+// long-file: 280 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
 #include "skb3-message/schema/kind.hpp"
 #include <node_api.h>
 
 #include "error/failure.hpp"
+#include "session/fn/command.hpp"
+#include "session/fn/control.hpp"
 #include "session/fn/create.hpp"
-#include "session/session.hpp"
+#include "session/fn/inspect.hpp"
+#include "session/fn/query.hpp"
+#include "session/schema/session.hpp"
 #include "error/fn/write.hpp"
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
@@ -26,8 +30,8 @@ namespace {
 namespace wire = serakki::skb3;
 
 using neon::Failure;
-using neon::Session;
 using neon::WireErrorCode;
+using serakki::session::Session;
 
 // Restrict native receiver access to objects constructed by this addon.
 constexpr napi_type_tag kEngineTag{0x4e454f4e53455241ULL, 0x4b4b493230323601ULL};
@@ -201,30 +205,30 @@ napi_value NAPI_CDECL js_construct(napi_env env, napi_callback_info info) noexce
 napi_value NAPI_CDECL js_command(napi_env env, napi_callback_info info) noexcept {
     return guard_napi(env, [&] {
         const Args args(env, info);
-        auto &h = unwrap_holder(env, args.recv);
-        auto &s = h.require();
-        s.command(read_bytes(env, args), h.writer);
-        return copy_out(env, h.writer);
+        auto &holder = unwrap_holder(env, args.recv);
+        auto &session = holder.require();
+        serakki::session::command(session, read_bytes(env, args), holder.writer);
+        return copy_out(env, holder.writer);
     });
 }
 
 napi_value NAPI_CDECL js_query(napi_env env, napi_callback_info info) noexcept {
     return guard_napi(env, [&] {
         const Args args(env, info);
-        auto &h = unwrap_holder(env, args.recv);
-        auto &s = h.require();
-        s.handle_query(read_bytes(env, args), h.writer);
-        return copy_out(env, h.writer);
+        auto &holder = unwrap_holder(env, args.recv);
+        auto &session = holder.require();
+        serakki::session::query(session, read_bytes(env, args), holder.writer);
+        return copy_out(env, holder.writer);
     });
 }
 
 napi_value NAPI_CDECL js_control(napi_env env, napi_callback_info info) noexcept {
     return guard_napi(env, [&] {
         const Args args(env, info);
-        auto &h = unwrap_holder(env, args.recv);
-        auto &s = h.require();
-        s.handle_control(read_bytes(env, args), h.writer);
-        return copy_out(env, h.writer);
+        auto &holder = unwrap_holder(env, args.recv);
+        auto &session = holder.require();
+        serakki::session::control(session, read_bytes(env, args), holder.writer);
+        return copy_out(env, holder.writer);
     });
 }
 
@@ -243,9 +247,9 @@ napi_value NAPI_CDECL js_free(napi_env env, napi_callback_info info) noexcept {
 napi_value NAPI_CDECL js_inspect(napi_env env, napi_callback_info info) noexcept {
     return guard_napi(env, [&] {
         const Args args(env, info);
-        auto &h = unwrap_holder(env, args.recv);
-        h.require().inspect(h.writer);
-        return copy_out(env, h.writer);
+        auto &holder = unwrap_holder(env, args.recv);
+        serakki::session::inspect(holder.require(), holder.writer);
+        return copy_out(env, holder.writer);
     });
 }
 
