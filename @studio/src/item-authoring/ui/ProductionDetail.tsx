@@ -4,7 +4,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
 import { ProductionLineDetail } from "~studio/item-authoring/ui/ProductionLineDetail";
-import { readCapabilityRelatedTermsFn } from "~studio/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { ProductionLineOption } from "~studio/production-authoring/ui/ProductionLineOption";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 
@@ -55,25 +54,6 @@ export const ProductionDetail = ({
 					production.lines[index].runWhile ?? "",
 					production.lines[index].visible ?? "",
 				]}
-				itemRelatedSearchTermsFn={(index) => {
-					const line = production.lines[index];
-					return readCapabilityRelatedTermsFn(
-						line,
-						project.config,
-						item,
-						[
-							production.lines[index].available,
-							production.lines[index].runWhile,
-							production.lines[index].visible,
-						].flatMap((uid) =>
-							uid === undefined
-								? []
-								: [
-										uid,
-									],
-						),
-					);
-				}}
 				renderItemContentFn={(index, label) => {
 					const line = production.lines[index];
 					return (

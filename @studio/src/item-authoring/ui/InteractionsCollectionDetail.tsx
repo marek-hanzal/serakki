@@ -47,7 +47,6 @@ export const InteractionsCollectionDetail = ({
 					key={`${item.uid}:${direction}`}
 					direction={direction}
 					entries={entries}
-					item={item}
 					selectedIndex={Math.max(
 						0,
 						entries.findIndex(({ index }) => index === selectedIndex),

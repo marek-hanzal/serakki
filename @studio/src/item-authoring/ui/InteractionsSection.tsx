@@ -51,7 +51,6 @@ export const InteractionsSection = ({
 						key={direction}
 						direction={direction}
 						entries={entries}
-						item={ownerItem}
 						panel={
 							panels === undefined
 								? undefined

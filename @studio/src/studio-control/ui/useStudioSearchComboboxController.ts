@@ -143,23 +143,13 @@ export const useStudioSearchComboboxController = <Value extends string | number>
 	const candidates = useMemo(
 		() =>
 			searchFn === undefined
-				? options.map(
-						({
-							id,
-							terms,
-							identityTerms,
-							descriptionTerms,
-							keywordTerms,
-							relatedTerms,
-						}) => ({
-							identity: id,
-							terms,
-							identityTerms,
-							descriptionTerms,
-							keywordTerms,
-							relatedTerms,
-						}),
-					)
+				? options.map(({ id, terms, identityTerms, descriptionTerms, keywordTerms }) => ({
+						identity: id,
+						terms,
+						identityTerms,
+						descriptionTerms,
+						keywordTerms,
+					}))
 				: [],
 		[
 			options,

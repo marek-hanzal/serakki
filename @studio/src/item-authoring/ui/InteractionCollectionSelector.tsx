@@ -3,8 +3,6 @@ import type { ProductionDraft } from "~studio/production-authoring/type/Producti
 import type { ReactNode } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import { readCapabilityRelatedTermsFn } from "~studio/item-authoring/fn/readCapabilityRelatedTermsFn";
-import type { FormValues } from "~studio/item-authoring/type/FormValues";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import type { useStudioCollectionSelectorController } from "~studio/studio-control/ui/useStudioCollectionSelectorController";
@@ -40,7 +38,6 @@ const readActionSummaryFn = (action: ProductionDraft.InteractionBranch | undefin
 export const InteractionCollectionSelector = ({
 	direction,
 	entries,
-	item,
 	selectedIndex,
 	panel,
 	onSelectedIndexChangeFn,
@@ -54,7 +51,6 @@ export const InteractionCollectionSelector = ({
 	readonly entries: readonly {
 		readonly interaction: ProductionDraft.Interaction;
 	}[];
-	readonly item: Pick<FormValues, "conditions">;
 	readonly selectedIndex: number;
 	readonly panel?: StudioCollectionPanel.Content;
 	readonly onSelectedIndexChangeFn: (index: number) => void;
@@ -97,9 +93,6 @@ export const InteractionCollectionSelector = ({
 			itemSearchTermsFn={(index) => [
 				entries[index].interaction.uid,
 			]}
-			itemRelatedSearchTermsFn={(index) =>
-				readCapabilityRelatedTermsFn(entries[index].interaction, project.config, item)
-			}
 			label={label}
 			panel={panel}
 			navigationCard

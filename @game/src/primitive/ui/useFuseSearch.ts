@@ -9,7 +9,6 @@ export namespace useFuseSearch {
 		readonly identityTerms?: readonly (string | number)[];
 		readonly descriptionTerms?: readonly (string | number)[];
 		readonly keywordTerms?: readonly (string | number)[];
-		readonly relatedTerms?: readonly (string | number)[];
 	}
 }
 
@@ -30,14 +29,12 @@ export const useFuseSearch = <Identity extends string | number>(
 								identityTerms,
 								descriptionTerms,
 								keywordTerms,
-								relatedTerms,
 							}) => [
 								identity,
 								terms,
 								identityTerms,
 								descriptionTerms,
 								keywordTerms,
-								relatedTerms,
 							],
 						),
 					)
@@ -60,13 +57,11 @@ export const useFuseSearch = <Identity extends string | number>(
 								identityTerms,
 								descriptionTerms,
 								keywordTerms,
-								relatedTerms,
 							}) => ({
 								terms,
 								identityTerms,
 								descriptionTerms,
 								keywordTerms,
-								relatedTerms,
 								value: identity,
 							}),
 						),

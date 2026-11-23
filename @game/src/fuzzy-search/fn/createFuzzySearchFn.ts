@@ -7,7 +7,6 @@ export namespace createFuzzySearchFn {
 		readonly identityTerms?: readonly (string | number)[];
 		readonly descriptionTerms?: readonly (string | number)[];
 		readonly keywordTerms?: readonly (string | number)[];
-		readonly relatedTerms?: readonly (string | number)[];
 		readonly value: Value;
 	}
 
@@ -44,7 +43,6 @@ export const createFuzzySearchFn = <Value>({
 			identityTerms: candidate.identityTerms?.map(String),
 			descriptionTerms: candidate.descriptionTerms?.map(String),
 			keywordTerms: candidate.keywordTerms?.map(String),
-			relatedTerms: candidate.relatedTerms?.map(String),
 			order,
 		}),
 	);
@@ -71,10 +69,6 @@ export const createFuzzySearchFn = <Value>({
 			{
 				name: "keywordTerms",
 				weight: 0.14,
-			},
-			{
-				name: "relatedTerms",
-				weight: 0.1,
 			},
 		],
 		includeScore: true,

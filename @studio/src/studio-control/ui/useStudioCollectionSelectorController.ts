@@ -14,7 +14,6 @@ export namespace useStudioCollectionSelectorController {
 		readonly count: number;
 		readonly itemLabelFn: (index: number) => string;
 		readonly itemMetaFn?: (index: number) => string | undefined;
-		readonly itemRelatedSearchTermsFn?: (index: number) => ReadonlyArray<string | number>;
 		readonly itemSearchTermsFn?: (index: number) => ReadonlyArray<string | number>;
 		readonly initialSelectedIndex?: number;
 		readonly selectedIndex?: number;
@@ -54,7 +53,6 @@ export const useStudioCollectionSelectorController = ({
 	count,
 	itemLabelFn,
 	itemMetaFn,
-	itemRelatedSearchTermsFn,
 	itemSearchTermsFn,
 	initialSelectedIndex = 0,
 	selectedIndex,
@@ -182,7 +180,6 @@ export const useStudioCollectionSelectorController = ({
 			const meta = itemMetaFn?.(index);
 			return {
 				id: String(index),
-				relatedTerms: itemRelatedSearchTermsFn?.(index),
 				label,
 				...(meta === undefined
 					? {}

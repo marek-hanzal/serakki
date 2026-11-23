@@ -6,5 +6,4 @@ export interface StudioSearchOption<Value extends string | number = string | num
 	readonly identityTerms?: readonly (string | number)[];
 	readonly descriptionTerms?: readonly (string | number)[];
 	readonly keywordTerms?: readonly (string | number)[];
-	readonly relatedTerms?: readonly (string | number)[];
 }
