@@ -49,7 +49,7 @@ Never disable, skip or bypass a test or gate (`.skip`, `.only`, narrowed include
 ## Test ownership and fixtures
 
 - C++ scenarios and fixtures live in [`@engine/test/`](../../@engine/test). TypeScript tests live in their module's `test/` (`@game`, `@studio`, `@web`, `@cli`), mirroring the production domain path where that helps navigation.
-- Each app owns its fixtures. Studio tests may consume Game production owners; CLI and Web may consume Game and Studio. Game tests never consume Studio source or fixtures. Web engine tests run its WASM image; native addon fixtures stay with Game.
+- Each app owns its fixtures. Studio tests may consume Game production owners and Game test support, including Game's Start server-function test runtime; CLI and Web may consume Game and Studio. Game tests never consume Studio source or fixtures. Web engine tests run its WASM image; native addon fixtures stay with Game.
 - Use the smallest representative synthetic fixture. Permanent tests never depend on `project/serakki`, generated official snapshots or packaging.
 - Test files follow the long-file rule in [AGENTS.md](../../AGENTS.md); move non-trivial fixtures beside `Foo.test.ts` under `Foo.test/`, without a global fixture DSL.
 - A Vitest `platform` project test must exercise a concrete native filesystem/path, subprocess, portable artifact I/O or real Electron-runtime boundary, selected by exact file in the module's Vitest configuration. A folder name, an Electron mock or a temporary fixture alone is not a reason to put a test there, and the platform subset never replaces focused tests or the closing gate.
