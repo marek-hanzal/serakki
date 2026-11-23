@@ -474,7 +474,7 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 						}
 					: outcome;
 			}
-			case "studio.boardText":
+			case "board.layout":
 				return readFn(
 					"query",
 					Skb3.Query[intent.op],
@@ -484,15 +484,15 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 								space: intent.space,
 							},
 				);
-			case "studio.instances": {
+			case "item.instances": {
 				const { op: _op, ...payload } = intent;
 				return readFn("query", Skb3.Query[intent.op], payload);
 			}
-			case "studio.productionStatus":
+			case "production.status":
 				return readFn("query", Skb3.Query[intent.op], {
 					ownerItemId: intent.ownerItemId,
 				});
-			case "studio.inspectState":
+			case "state.inspect":
 				return readFn("query", Skb3.Query[intent.op], {
 					focus:
 						intent.itemId === null

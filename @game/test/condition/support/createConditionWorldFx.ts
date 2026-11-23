@@ -131,7 +131,7 @@ export const createConditionWorldFx = Effect.fn("createConditionWorldFx")(functi
 					fixture.binding.decodeFn(
 						fixture.engine.query(
 							fixture.binding.encodeFn({
-								op: Skb3.Query["studio.productionStatus"],
+								op: Skb3.Query["production.status"],
 								payload: {
 									ownerItemId,
 								},

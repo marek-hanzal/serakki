@@ -1,4 +1,4 @@
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
 import type { RuntimeInspectionSchema } from "~studio/studio-board/schema/RuntimeInspectionSchema";
 
 export const formatRuntimeInspectionFn = (value: RuntimeInspectionSchema.Type): string => {

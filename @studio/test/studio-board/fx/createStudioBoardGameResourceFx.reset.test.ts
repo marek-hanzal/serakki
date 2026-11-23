@@ -43,7 +43,7 @@ it("resets into an explicit Space without changing Project Start, and rejects an
 		const live = await Effect.runPromise(SubscriptionRef.get(fixture.owner.state));
 		if (live.type !== "ready") throw new Error("Missing selected Board.");
 		const snapshot = await live.resource.game.requestFn({
-			op: "studio.inspectState",
+			op: "state.inspect",
 			payload: {
 				focus: {
 					kind: "world",

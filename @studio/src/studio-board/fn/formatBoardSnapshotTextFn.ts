@@ -1,29 +1,7 @@
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
-import type { PositionSchema } from "~/item-location/schema/PositionSchema";
-
-export namespace formatBoardSnapshotTextFn {
-	export type Props =
-		| {
-				readonly kind: "not-found" | "invalid-definition";
-				readonly space: number;
-		  }
-		| {
-				readonly kind: "ready";
-				readonly space: number;
-				readonly spaceUid: number;
-				readonly current: boolean;
-				readonly width: number;
-				readonly height: number;
-				readonly mask: readonly PositionSchema.Type[];
-				readonly items: readonly {
-					readonly itemId: number;
-					readonly itemUid: number;
-					readonly title: string;
-					readonly position: PositionSchema.Type;
-				}[];
-		  };
-}
+import type { BoardLayoutSchema } from "~/engine-worker/schema/BoardLayoutSchema";
+import type { z } from "zod";
 
 const symbolFn = (index: number) => {
 	let symbol = "";
@@ -32,13 +10,11 @@ const symbolFn = (index: number) => {
 	return symbol;
 };
 
-/** Formats pinned Board facts and static titles without reading a gameplay Runtime. */
-export const formatBoardSnapshotTextFn = (facts: formatBoardSnapshotTextFn.Props) => {
+/** Renders a pinned Board layout and authored titles for the Studio text receipt. */
+export const formatBoardSnapshotTextFn = (facts: z.infer<typeof BoardLayoutSchema>) => {
 	const { space } = facts;
-	if (facts.kind !== "ready")
-		return facts.kind === "not-found"
-			? `Space instance ${readSingleLineValueFn(space)} does not exist in this Board runtime.`
-			: `Space instance ${readSingleLineValueFn(space)} has no valid definition.`;
+	if (facts.kind === "not-found")
+		return `Space instance ${readSingleLineValueFn(space)} does not exist in this Board runtime.`;
 	const { items } = facts;
 	const size = facts;
 	const cells = new Map<string, string>();

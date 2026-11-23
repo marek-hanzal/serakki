@@ -1,16 +1,14 @@
-// long-file: 275 lines; one native query reply decoder: the private wire schemas and per-query projections share one envelope and item-title lookup.
+// long-file: 252 lines; one native query reply decoder: the private wire schemas and per-query projections share one envelope and item-title lookup.
 import { z } from "zod";
 import { match } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
+import { BoardLayoutSchema } from "~/engine-worker/schema/BoardLayoutSchema";
 import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
 import { RuntimeInstancesSchema } from "~/engine-worker/schema/RuntimeInstancesSchema";
 import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
 import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
-import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
-import { formatBoardSnapshotTextFn } from "~/engine-worker/fn/formatBoardSnapshotTextFn";
 import { ProductionLineRuleBlockerSchema } from "~/production/schema/ProductionLineRuleBlockerSchema";
 import { readEngineConditionHintFn } from "~/engine-worker/fn/readEngineConditionHintFn";
 
@@ -66,29 +64,11 @@ const nativeStatus = BoardLineStatusSchema.omit({
 			}),
 	),
 });
-const boardText = z.discriminatedUnion("kind", [
-	z.strictObject({
-		kind: z.enum([
-			"not-found",
-			"invalid-definition",
-		]),
-		space: NonNegativeIntegerSchema,
-	}),
-	z.strictObject({
-		kind: z.literal("ready"),
-		space: NonNegativeIntegerSchema,
-		spaceUid: IdSchema,
-		current: z.boolean(),
-		width: z.number().int().positive(),
-		height: z.number().int().positive(),
-		mask: z.array(PositionSchema),
-		items: z.array(
-			z.strictObject({
-				itemId: NonNegativeIntegerSchema,
-				itemUid: IdSchema,
-				position: PositionSchema,
-			}),
-		),
+const [missingBoard, readyBoard] = BoardLayoutSchema.options;
+const nativeBoardLayout = z.discriminatedUnion("kind", [
+	missingBoard,
+	readyBoard.extend({
+		items: z.array(readyBoard.shape.items.element.omit({ title: true })),
 	}),
 ]);
 
@@ -137,7 +117,7 @@ export const readEngineWorkerQueryFn = ({
 		)
 		.with(
 			{
-				op: "studio.instances",
+				op: "item.instances",
 			},
 			({ op }) => {
 				const rows = RuntimeInstancesSchema.extend({
@@ -164,7 +144,7 @@ export const readEngineWorkerQueryFn = ({
 		)
 		.with(
 			{
-				op: "studio.productionStatus",
+				op: "production.status",
 			},
 			({ op }) => {
 				const status = nativeStatus.parse(value);
@@ -221,7 +201,7 @@ export const readEngineWorkerQueryFn = ({
 		)
 		.with(
 			{
-				op: "studio.inspectState",
+				op: "state.inspect",
 			},
 			({ op }) => ({
 				op,
@@ -247,26 +227,23 @@ export const readEngineWorkerQueryFn = ({
 		)
 		.with(
 			{
-				op: "studio.boardText",
+				op: "board.layout",
 			},
 			({ op }) => {
-				const facts = boardText.parse(value);
+				const layout = nativeBoardLayout.parse(value);
 				return {
 					op,
 					value: {
 						readSequence,
-						space: facts.space,
-						text: formatBoardSnapshotTextFn(
-							facts.kind === "ready"
-								? {
-										...facts,
-										items: facts.items.map((row) => ({
-											...row,
-											title: titleFn(row.itemUid),
-										})),
-									}
-								: facts,
-						),
+						value: match(layout)
+							.with({ kind: "ready" }, (ready) => ({
+								...ready,
+								items: ready.items.map((row) => ({
+									...row,
+									title: titleFn(row.itemUid),
+								})),
+							}))
+							.otherwise((missing) => missing),
 					},
 				};
 			},

@@ -97,7 +97,7 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 				}),
 			})
 			.parse(
-				queryFn("studio.inspectState", {
+				queryFn("state.inspect", {
 					focus: {
 						kind: "world",
 					},

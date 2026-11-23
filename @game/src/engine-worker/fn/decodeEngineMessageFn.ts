@@ -1276,7 +1276,7 @@ const queryReplyFn = (reader: Reader): unknown => {
 						},
 			};
 		}
-		case Skb3.Query["studio.instances"]: {
+		case Skb3.Query["item.instances"]: {
 			const readSequence = safeIntFn(reader, false);
 			const identityCursor = safeIntFn(reader, false);
 			const instCount = countFn(reader, 7);
@@ -1318,7 +1318,7 @@ const queryReplyFn = (reader: Reader): unknown => {
 				},
 			};
 		}
-		case Skb3.Query["studio.productionStatus"]: {
+		case Skb3.Query["production.status"]: {
 			const readSequence = safeIntFn(reader, false);
 			const identityCursor = safeIntFn(reader, false);
 			const ownerItemId = safeIntFn(reader, true);
@@ -1420,7 +1420,7 @@ const queryReplyFn = (reader: Reader): unknown => {
 				},
 			};
 		}
-		case Skb3.Query["studio.boardText"]: {
+		case Skb3.Query["board.layout"]: {
 			const readSequence = safeIntFn(reader, false);
 			const identityCursor = safeIntFn(reader, false);
 			const ready = boolFn(reader);
@@ -1474,7 +1474,7 @@ const queryReplyFn = (reader: Reader): unknown => {
 				},
 			};
 		}
-		case Skb3.Query["studio.inspectState"]: {
+		case Skb3.Query["state.inspect"]: {
 			const readSequence = safeIntFn(reader, false);
 			const identityCursor = safeIntFn(reader, false);
 			const kind = byteFn(reader);

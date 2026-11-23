@@ -5,7 +5,7 @@ import { z } from "zod";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readDiagnosticLocationFn } from "~studio/game-config-diagnostic/fn/readDiagnosticLocationFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";

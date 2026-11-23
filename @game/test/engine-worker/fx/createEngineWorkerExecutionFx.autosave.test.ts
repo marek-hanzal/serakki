@@ -123,7 +123,7 @@ describe("C++ autosave cadence", () => {
 				]) {
 					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(delay));
 					yield* commandFx({
-						op: "studio.instances",
+						op: "item.instances",
 						payload: {},
 					});
 				}
@@ -135,7 +135,7 @@ describe("C++ autosave cadence", () => {
 					state: writes[1]?.checkpoint.state,
 				}).toEqual(stable);
 				yield* commandFx({
-					op: "studio.instances",
+					op: "item.instances",
 					payload: {},
 				});
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(80));

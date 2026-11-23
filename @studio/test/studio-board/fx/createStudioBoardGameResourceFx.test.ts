@@ -90,7 +90,7 @@ const initializeRemoteFx = (owner: StudioBoardGameResource, game: StudioBoardGam
 		} = yield* requestGameWorkerFx({
 			game,
 			request: {
-				op: "studio.instances",
+				op: "item.instances",
 				payload: {},
 			},
 		});
@@ -121,7 +121,7 @@ const initializeRemoteFx = (owner: StudioBoardGameResource, game: StudioBoardGam
 		const { value } = yield* requestGameWorkerFx({
 			game,
 			request: {
-				op: "studio.inspectState",
+				op: "state.inspect",
 				payload: {
 					focus: {
 						kind: "world",
@@ -499,7 +499,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const { value: resetWorld } = yield* requestGameWorkerFx({
 				game: after.resource.game,
 				request: {
-					op: "studio.inspectState",
+					op: "state.inspect",
 					payload: {
 						focus: {
 							kind: "world",
@@ -537,7 +537,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const start = yield* requestGameWorkerFx({
 				game: oldGame,
 				request: {
-					op: "studio.instances",
+					op: "item.instances",
 					payload: {},
 				},
 			});
@@ -564,7 +564,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const populated = yield* requestGameWorkerFx({
 				game: oldGame,
 				request: {
-					op: "studio.instances",
+					op: "item.instances",
 					payload: {},
 				},
 			});
@@ -584,7 +584,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const restored = yield* requestGameWorkerFx({
 				game: after.resource.game,
 				request: {
-					op: "studio.instances",
+					op: "item.instances",
 					payload: {},
 				},
 			});

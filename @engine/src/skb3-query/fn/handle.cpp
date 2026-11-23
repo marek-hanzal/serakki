@@ -10,7 +10,7 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "skb3-board-observation/fn/read.hpp"
-#include "skb3-board-text/fn/write.hpp"
+#include "skb3-board-layout/fn/write.hpp"
 #include "skb3-board/fn/write.hpp"
 #include "skb3-checkpoint/fn/read.hpp"
 #include "skb3-checkpoint/fn/write.hpp"
@@ -30,7 +30,7 @@
 #include "skb3-state/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/reader.hpp"
-#include "studio-instances/schema/filter.hpp"
+#include "item-instances/schema/filter.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -110,27 +110,27 @@ void handle(std::string_view bytes, Writer &output, const Context &context) try 
         }
         return;
     }
-    case Operation::studio_instances: {
+    case Operation::item_instances: {
         const auto filter = instances::read(request);
         reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
         instances::write(output, runtime, filter);
         return;
     }
-    case Operation::studio_production_status: {
+    case Operation::production_status: {
         const Identity owner = reader::safe_int(request, true);
         reader::require_complete(request);
         reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
         production::status::write(output, runtime, owner, context.conditions, context.inputs);
         return;
     }
-    case Operation::studio_board_text: {
+    case Operation::board_layout: {
         const Identity space = reader::boolean(request) ? reader::safe_int(request, true) : runtime.current_space();
         reader::require_complete(request);
         reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
-        board::text::write(output, runtime, space);
+        board::layout::write(output, runtime, space);
         return;
     }
-    case Operation::studio_inspect_state: {
+    case Operation::state_inspect: {
         const std::uint8_t focus_kind = reader::u8(request);
         if (focus_kind == 0U) {
             reader::require_complete(request);

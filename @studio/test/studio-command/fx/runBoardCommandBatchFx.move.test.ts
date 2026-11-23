@@ -117,7 +117,7 @@ it("pins both move participants from one current exact read after Counter commit
 		const readInstancesFn = async () =>
 			(
 				await client.requestFn({
-					op: "studio.instances",
+					op: "item.instances",
 					payload: {
 						itemIds: [
 							source.itemId,
@@ -192,7 +192,7 @@ it("pins both move participants from one current exact read after Counter commit
 				),
 		).toEqual([
 			"session.activate",
-			"studio.instances",
+			"item.instances",
 			"interaction.execute",
 		]);
 		const moved = await readInstancesFn();

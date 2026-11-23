@@ -1,4 +1,4 @@
-// long-file: 808 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
+// long-file: 810 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
 import { Deferred, Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
@@ -200,7 +200,7 @@ describe("createGameWorkerServerFx", () => {
 				},
 			});
 			const inspected = await fixture.requestFn({
-				op: "studio.inspectState",
+				op: "state.inspect",
 				payload: {
 					focus: {
 						kind: "item",
@@ -208,7 +208,7 @@ describe("createGameWorkerServerFx", () => {
 					},
 				},
 			});
-			if (inspected.op !== "studio.inspectState" || inspected.value.value.kind !== "item")
+			if (inspected.op !== "state.inspect" || inspected.value.value.kind !== "item")
 				throw new Error("Missing item diagnostic.");
 			expect(inspected.value.value.value.selectedItem.itemHoldId).toBeUndefined();
 			await fixture.requestFn({
@@ -349,13 +349,15 @@ describe("createGameWorkerServerFx", () => {
 			});
 			expect(
 				await fixture.requestFn({
-					op: "studio.boardText",
+					op: "board.layout",
 					payload: {},
 				}),
 			).toMatchObject({
-				op: "studio.boardText",
+				op: "board.layout",
 				value: {
-					text: expect.stringContaining("Board:"),
+					value: {
+						kind: "ready",
+					},
 				},
 			});
 			expect(

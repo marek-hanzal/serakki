@@ -38,14 +38,14 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 		});
 		const worldFn = async () => {
 			const result = await fixture.requestFn({
-				op: "studio.inspectState",
+				op: "state.inspect",
 				payload: {
 					focus: {
 						kind: "world",
 					},
 				},
 			});
-			if (result.op !== "studio.inspectState" || result.value.value.kind !== "world")
+			if (result.op !== "state.inspect" || result.value.value.kind !== "world")
 				throw new Error("Missing world read.");
 			return result.value.value.value;
 		};
@@ -103,13 +103,13 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 		expect(after.currentSpace).toBe(before.currentSpace);
 		expect(after.previousSpace).toBe(before.previousSpace);
 		const status = await fixture.requestFn({
-			op: "studio.productionStatus",
+			op: "production.status",
 			payload: {
 				ownerItemId: forgeId,
 			},
 		});
 		expect(status).toMatchObject({
-			op: "studio.productionStatus",
+			op: "production.status",
 			value: {
 				value: {
 					jobs: [
@@ -160,7 +160,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 			locationFn(secondRoom, 1),
 		);
 		const selected = await fixture.requestFn({
-			op: "studio.instances",
+			op: "item.instances",
 			payload: {
 				itemUids: [
 					U.forge,
@@ -168,7 +168,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 				],
 			},
 		});
-		if (selected.op !== "studio.instances") throw new Error("Missing instances.");
+		if (selected.op !== "item.instances") throw new Error("Missing instances.");
 		const current = await worldFn();
 		expect(selected.value.value.instances.map(({ itemId }) => itemId)).toEqual(
 			current.items
@@ -176,7 +176,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 				.map(({ id }) => id),
 		);
 		const intersected = await fixture.requestFn({
-			op: "studio.instances",
+			op: "item.instances",
 			payload: {
 				itemUids: [
 					U.forge,
@@ -189,7 +189,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 				space: secondRoom,
 			},
 		});
-		expect(intersected.op === "studio.instances" ? intersected.value : undefined).toMatchObject(
+		expect(intersected.op === "item.instances" ? intersected.value : undefined).toMatchObject(
 			{
 				value: {
 					instances: [
@@ -292,14 +292,14 @@ it("rejects fixture relocation outside a Manual ephemeral session before mutatio
 				code: "control-unavailable",
 			});
 			const read = await fixture.requestFn({
-				op: "studio.instances",
+				op: "item.instances",
 				payload: {
 					itemIds: [
 						forgeId,
 					],
 				},
 			});
-			expect(read.op === "studio.instances" ? read.value : undefined).toMatchObject({
+			expect(read.op === "item.instances" ? read.value : undefined).toMatchObject({
 				value: {
 					instances: [
 						{

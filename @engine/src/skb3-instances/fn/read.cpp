@@ -1,6 +1,6 @@
 #include "skb3-instances/fn/read.hpp"
 #include "error/failure.hpp"
-#include "studio-instances/schema/filter.hpp"
+#include "item-instances/schema/filter.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3/schema/reader.hpp"
@@ -12,8 +12,8 @@
 
 namespace serakki::skb3::instances {
 
-serakki::studio::instances::Filter read(Reader &reader) {
-    serakki::studio::instances::Filter filter{};
+serakki::item::instances::Filter read(Reader &reader) {
+    serakki::item::instances::Filter filter{};
     bool invalid_count = false;
     if (reader::boolean(reader)) {
         const std::size_t n = reader::count(reader, 1);

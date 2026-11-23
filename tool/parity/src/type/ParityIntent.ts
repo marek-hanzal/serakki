@@ -136,21 +136,21 @@ export type ParityIntent =
 			readonly space?: number;
 	  }
 	| {
-			readonly op: "studio.instances";
+			readonly op: "item.instances";
 			readonly itemIds?: readonly number[];
 			readonly itemUids?: readonly number[];
 			readonly space?: number;
 	  }
 	| {
-			readonly op: "studio.productionStatus";
+			readonly op: "production.status";
 			readonly ownerItemId: number;
 	  }
 	| {
-			readonly op: "studio.boardText";
+			readonly op: "board.layout";
 			readonly space?: number;
 	  }
 	| {
-			readonly op: "studio.inspectState";
+			readonly op: "state.inspect";
 			readonly itemId: number | null;
 	  }
 	| {

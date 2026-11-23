@@ -86,7 +86,7 @@ const setupFx = Effect.fn(function* (config: ReturnType<typeof configFn>) {
 				engine.binding.decodeFn(
 					engine.engine.query(
 						engine.binding.encodeFn({
-							op: Skb3.Query["studio.productionStatus"],
+							op: Skb3.Query["production.status"],
 							payload: {
 								ownerItemId: owner.id,
 							},

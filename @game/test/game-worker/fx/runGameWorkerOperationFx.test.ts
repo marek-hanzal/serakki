@@ -294,7 +294,7 @@ describe("C++ Worker finite operation admission", () => {
 					if (started.op !== "production.start") throw new Error("Missing Job receipt.");
 					const jobId = started.value.jobId;
 					const status = yield* f.requestFx({
-						op: "studio.productionStatus",
+						op: "production.status",
 						payload: {
 							ownerItemId: f.owner.id,
 						},
@@ -381,7 +381,7 @@ describe("C++ Worker finite operation admission", () => {
 					const f = yield* fixtureFx();
 					const before = yield* f.inspectFx;
 					const inspectFx = f.requestFx({
-						op: "studio.inspectState",
+						op: "state.inspect",
 						payload: {
 							focus: {
 								kind: "item",
@@ -405,7 +405,7 @@ describe("C++ Worker finite operation admission", () => {
 							},
 						},
 					});
-					if (initial.op !== "studio.inspectState" || initial.value.value.kind !== "item")
+					if (initial.op !== "state.inspect" || initial.value.value.kind !== "item")
 						throw new Error("Missing Item diagnostic.");
 					expect(initial.value.value.value.selectedItem).not.toHaveProperty("item");
 					const frame = {
@@ -456,7 +456,7 @@ describe("C++ Worker finite operation admission", () => {
 							},
 						});
 					const world = yield* f.requestFx({
-						op: "studio.inspectState",
+						op: "state.inspect",
 						payload: {
 							focus: {
 								kind: "world",
@@ -490,7 +490,7 @@ describe("C++ Worker finite operation admission", () => {
 							payload: {},
 						},
 						{
-							op: "studio.instances",
+							op: "item.instances",
 							payload: {
 								itemIds: [
 									f.owner.id,
@@ -498,13 +498,13 @@ describe("C++ Worker finite operation admission", () => {
 							},
 						},
 						{
-							op: "studio.productionStatus",
+							op: "production.status",
 							payload: {
 								ownerItemId: f.owner.id,
 							},
 						},
 						{
-							op: "studio.inspectState",
+							op: "state.inspect",
 							payload: {
 								focus: {
 									kind: "world",

@@ -1,10 +1,10 @@
-// long-file: 650 lines; one ordered Board command batch: every command branch shares the replaceable session, direction pacing, step log and Markdown result it builds.
+// long-file: 652 lines; one ordered Board command batch: every command branch shares the replaceable session, direction pacing, step log and Markdown result it builds.
 import { match } from "ts-pattern";
 import type { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDirectionFx";
 import { readRuntimeInspectionFn } from "~studio/studio-board/fn/readRuntimeInspectionFn";
 import { formatRuntimeInspectionFn } from "~studio/studio-board/fn/formatRuntimeInspectionFn";
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
-import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLineSeparatorsFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
+import { escapeJsonLineSeparatorsFn } from "~studio/single-line-text/fn/escapeJsonLineSeparatorsFn";
 import type { StudioBoardModeSchema } from "~studio/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Clock, Effect, Exit, Option } from "effect";
@@ -16,6 +16,7 @@ import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 import type { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
 import { formatBoardLineStatusFn } from "~studio/studio-board/fn/formatBoardLineStatusFn";
+import { formatBoardSnapshotTextFn } from "~studio/studio-board/fn/formatBoardSnapshotTextFn";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
@@ -71,7 +72,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		});
 	const readInstanceFx = (itemId: number) =>
 		requestFx({
-			op: "studio.instances",
+			op: "item.instances",
 			payload: {
 				itemIds: [
 					itemId,
@@ -405,7 +406,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					const {
 						value: { instances },
 					} = yield* requestFx({
-						op: "studio.instances",
+						op: "item.instances",
 						payload: {},
 					});
 					const source = instances.find((item) => item.itemId === itemId);
@@ -498,14 +499,15 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					};
 				}
 				case "board": {
-					const { space, text } = yield* requestFx({
-						op: "studio.boardText",
+					const { value: layout } = yield* requestFx({
+						op: "board.layout",
 						payload: command.data ?? {},
 					});
+					const text = formatBoardSnapshotTextFn(layout);
 					return {
 						type: "board" as const,
 						result: {
-							space,
+							space: layout.space,
 							text,
 						},
 						text,
@@ -513,7 +515,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				}
 				case "line_status": {
 					const { value } = yield* requestFx({
-						op: "studio.productionStatus",
+						op: "production.status",
 						payload: command.data,
 					});
 					const status = value;
@@ -525,7 +527,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				}
 				case "runtime": {
 					const { value } = yield* requestFx({
-						op: "studio.inspectState",
+						op: "state.inspect",
 						payload: {
 							focus:
 								command.data?.itemId === undefined
@@ -564,7 +566,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				}
 				case "instances": {
 					const { value: result } = yield* requestFx({
-						op: "studio.instances",
+						op: "item.instances",
 						payload: command.data ?? {},
 					});
 					return {

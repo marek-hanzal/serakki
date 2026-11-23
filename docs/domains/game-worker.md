@@ -44,7 +44,8 @@ Every envelope has `protocol: 1` and an opaque `sessionId`; each load, restore o
 
 - UI never evaluates Conditions, selects materials, plans production, validates a drop or reconstructs Job state.
 - Board-origin intents carry exact Item ID, definition UID and cell. C++ rechecks them and the gameplay rules inside its World transaction. Counter changes do not retire the reference; transform, relocation, removal or replacement does.
-- Tool-origin `interaction.execute` (`exact`) and `item.remove` carry revisions from a pinned `studio.instances` query, never from the UI projection. The Worker never refreshes a caller's expected revision.
+- Tool-origin `interaction.execute` (`exact`) and `item.remove` carry revisions from a pinned `item.instances` query, never from the UI projection. The Worker never refreshes a caller's expected revision.
+- The `board.layout` reply carries [structured Board facts](../../@game/src/engine-worker/schema/BoardLayoutSchema.ts). Studio's [formatter](../../@studio/src/studio-board/fn/formatBoardSnapshotTextFn.ts) owns the text receipt.
 - Direct `interaction.execute` variants (`semantic`, `exact`) cannot bypass another interaction's hold.
 - An interaction owns its source and hold independently of input method, displayed Board and navigation. The host cancels it when its input flow retires. Close retires ownership even when a frozen session refuses release.
 - Closing the originating watch or panel cannot revoke an accepted mutation.

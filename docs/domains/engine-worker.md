@@ -26,7 +26,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 - Configuration, constructor input, commands, replies, queries, controls, inspection and failures all use SKB3 (`serakki-binary-3`); there is no other format.
 - Readers validate complete consumption, canonical varints, lengths, tags and UTF-8. Malformed bytes fail their single codec and no partial reply escapes.
 - Command, query and control use disjoint numeric `op` codes; a code from another channel is rejected. Query and control use one pinned read fence and never advance RNG or identity or clear command records.
-- `checkpoint.save` reads the durable checkpoint without transient holds; `studio.inspectState` reads the live World including holds.
+- `checkpoint.save` reads the durable checkpoint without transient holds; `state.inspect` reads the live World including holds.
 - Errors are unsigned 32-bit codes (family in the upper word); deciding references use `[code, [fieldId, value], ...]` ([`failure.hpp`](../../@engine/src/error/failure.hpp)). Human error text belongs to the presenting consumer.
 - Deciding error references carry numeric field IDs until the public error projection adds names for Game Worker errors.
 - Expected command refusal leaves its owner usable. A WASM trap makes that Instance terminal.

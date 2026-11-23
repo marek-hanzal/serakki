@@ -88,7 +88,7 @@ it.each([
 			};
 			const readSourceFn = async () => {
 				const snapshot = await client.requestFn({
-					op: "studio.inspectState",
+					op: "state.inspect",
 					payload: {
 						focus: {
 							kind: "item",

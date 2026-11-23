@@ -365,10 +365,10 @@ export const createEngineWorkerExecutionFx = (
 					{
 						op: P.union(
 							"board.read",
-							"studio.instances",
-							"studio.productionStatus",
-							"studio.inspectState",
-							"studio.boardText",
+							"item.instances",
+							"production.status",
+							"state.inspect",
+							"board.layout",
 						),
 					},
 					operation,

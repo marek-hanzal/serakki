@@ -15,7 +15,7 @@ import { z } from "zod";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
 import { readCurrentProjectIdFx } from "~studio/authoring-mcp/fx/readCurrentProjectIdFx";
 import { registerBoardToolsFx } from "~studio/authoring-mcp/fx/registerBoardToolsFx";
 import { registerKnowledgeToolsFx } from "~studio/authoring-mcp/fx/registerKnowledgeToolsFx";

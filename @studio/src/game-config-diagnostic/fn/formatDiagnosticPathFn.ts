@@ -1,4 +1,4 @@
-import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLineSeparatorsFn";
+import { escapeJsonLineSeparatorsFn } from "~studio/single-line-text/fn/escapeJsonLineSeparatorsFn";
 
 /** Keep exact object keys and numeric indices distinct in one diagnostic text line. */
 export const formatDiagnosticPathFn = (path: readonly PropertyKey[]): string =>

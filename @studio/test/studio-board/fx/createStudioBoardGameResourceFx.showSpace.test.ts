@@ -61,7 +61,7 @@ it("shows initialized Spaces in order before capture without rebuilding world st
 		await vi.waitFor(() => expect(game.getViewFn().view.board?.space).toBe(home));
 		const snapshotFn = () =>
 			game.requestFn({
-				op: "studio.inspectState",
+				op: "state.inspect",
 				payload: {
 					focus: {
 						kind: "world",

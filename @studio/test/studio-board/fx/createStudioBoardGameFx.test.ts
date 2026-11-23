@@ -108,7 +108,7 @@ describe("Studio Board createStudioBoardGameFx", () => {
 			},
 		});
 		const instances = await game.requestFn({
-			op: "studio.instances",
+			op: "item.instances",
 			payload: {},
 		});
 		expect(instances.value.instances).toHaveLength(2);

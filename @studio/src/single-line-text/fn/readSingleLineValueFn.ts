@@ -1,4 +1,4 @@
-import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLineSeparatorsFn";
+import { escapeJsonLineSeparatorsFn } from "~studio/single-line-text/fn/escapeJsonLineSeparatorsFn";
 
 /** Quote values that could break a text row or look like an already quoted value. */
 export const readSingleLineValueFn = (candidate: string | number) => {

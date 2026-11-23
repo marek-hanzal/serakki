@@ -9,7 +9,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "identity/schema/identity.hpp"
-#include "studio-instances/schema/filter.hpp"
+#include "item-instances/schema/filter.hpp"
 #include "uid/schema/uid.hpp"
 #include "skb3-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
@@ -30,7 +30,7 @@ using serakki::slot::Slot;
 
 using serakki::uid::Uid;
 
-void write(Writer &writer, const serakki::runtime::Runtime &world, const serakki::studio::instances::Filter &filter) {
+void write(Writer &writer, const serakki::runtime::Runtime &world, const serakki::item::instances::Filter &filter) {
     const auto &items = world.items();
     std::unordered_set<Uid> def_set(filter.definitions.begin(), filter.definitions.end());
     std::vector<Slot> matched;

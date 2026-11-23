@@ -256,10 +256,10 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 | `65` | `publication.context` | *(empty)* | `Context` |
 | `66` | `publication.read` | `previousBoard: null<(boardEpoch: varint, space: varint, actors: array<(id: varint, itemUid: varint, materialUid: varint)>)>` | `Publication` |
 | `67` | `board.read` | `space: opt<varint>` | `ReadReply<BoardRead>` |
-| `68` | `studio.instances` | `itemIds: opt<array<varint>>`, `itemUid: opt<varint>`, `itemUids: opt<array<varint>>`, `space: opt<varint>` | `ReadReply<Instances>` |
-| `69` | `studio.productionStatus` | `ownerItemId: varint` | `ReadReply<ProductionStatus>` |
-| `70` | `studio.boardText` | `space: opt<varint>` | `ReadReply<BoardText>` |
-| `71` | `studio.inspectState` | `focusKind: u8` (`0` = world, `1` = item + `itemId: varint`) | `ReadReply<InspectState>` |
+| `68` | `item.instances` | `itemIds: opt<array<varint>>`, `itemUid: opt<varint>`, `itemUids: opt<array<varint>>`, `space: opt<varint>` | `ReadReply<Instances>` |
+| `69` | `production.status` | `ownerItemId: varint` | `ReadReply<ProductionStatus>` |
+| `70` | `board.layout` | `space: opt<varint>` | `ReadReply<BoardLayout>` |
+| `71` | `state.inspect` | `focusKind: u8` (`0` = world, `1` = item + `itemId: varint`) | `ReadReply<InspectState>` |
 | `72` | `checkpoint.validate` | `Checkpoint` | `ReadReply<Empty>` (empty object `{}`) |
 
 ### Query reply layouts
@@ -336,7 +336,7 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
   - `lines: array<(productionUid: varint, flags: u8 [bit 0: shown, bit 1: enabled, bit 2: inputsReady, bit 3: startAllowed], runtimeMs: varint, inputs: array<(inputIndex: varint, ready: bool, availableQuantity: varint, missingQuantity: varint)>, ruleBlockers: array<ConditionWitness>, startBlockers: array<StartBlocker>)>`
     - `StartBlocker`: `kind: u8` (`0` = `availability-unmet` + `ConditionWitness`, `1` = `missing-material` + `inputIndex: varint` + `missingQuantity: varint`, `2` = `owner-busy`)
 
-- **`BoardText`** (op `70`):
+- **`BoardLayout`** (op `70`):
   - `ready: bool`, `space: varint`
   - If `ready`: `spaceUid: varint`, `current: bool`, `width: varint`, `height: varint`, `mask: array<(x: varint, y: varint)>`, `items: array<(itemId: varint, itemUid: varint, x: varint, y: varint)>`
 

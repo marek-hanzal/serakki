@@ -2,7 +2,7 @@
 import { Effect } from "effect";
 import { z } from "zod";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";

@@ -7,9 +7,7 @@ struct Writer;
 namespace serakki::runtime {
 class Runtime;
 }
-namespace neon {
-}
-namespace serakki::studio::instances {
+namespace serakki::item::instances {
 struct Filter;
 }
 
@@ -17,9 +15,9 @@ namespace serakki::skb3::instances {
 
 /*
  * Streams matching Items in Runtime order, including their live Interval
- * phase when scheduled. Appends requested identities absent from Runtime
- * so Studio can report them alongside the successful matches.
+ * phase when scheduled. Reports missing requested identities separately
+ * from Items excluded by the definition or Space filters.
  */
-void write(Writer &writer, const serakki::runtime::Runtime &world, const serakki::studio::instances::Filter &filter);
+void write(Writer &writer, const serakki::runtime::Runtime &world, const serakki::item::instances::Filter &filter);
 
 }

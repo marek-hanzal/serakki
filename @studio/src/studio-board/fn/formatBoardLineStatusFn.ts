@@ -1,6 +1,6 @@
 import type { z } from "zod";
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
-import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLineSeparatorsFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
+import { escapeJsonLineSeparatorsFn } from "~studio/single-line-text/fn/escapeJsonLineSeparatorsFn";
 import type { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
 
 /** Human and machine status share one projection; text adds no admission decisions. */

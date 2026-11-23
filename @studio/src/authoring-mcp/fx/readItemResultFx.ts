@@ -1,5 +1,5 @@
 import { Effect, Order } from "effect";
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { McpReadSuggestionError } from "~studio/authoring-mcp/error/McpReadSuggestionError";
 import { readItemEntriesFn } from "~studio/authoring-mcp/fn/readItemEntriesFn";

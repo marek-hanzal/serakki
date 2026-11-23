@@ -64,10 +64,10 @@ export namespace GameWorkerExecution {
 		{
 			op:
 				| "board.read"
-				| "studio.boardText"
-				| "studio.instances"
-				| "studio.productionStatus"
-				| "studio.inspectState";
+				| "board.layout"
+				| "item.instances"
+				| "production.status"
+				| "state.inspect";
 		}
 	>;
 	export type QueryResult = Extract<

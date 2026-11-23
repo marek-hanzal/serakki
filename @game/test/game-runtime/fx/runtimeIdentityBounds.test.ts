@@ -62,7 +62,7 @@ it.effect("resolves the maximum 32-bit Item UID exactly beside an ordinary Item 
 			fixture.binding.decodeFn(
 				fixture.engine.query(
 					fixture.binding.encodeFn({
-						op: Skb3.Query["studio.instances"],
+						op: Skb3.Query["item.instances"],
 						payload: {
 							itemUid: maxItemUid,
 						},

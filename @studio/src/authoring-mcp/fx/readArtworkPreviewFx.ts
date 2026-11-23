@@ -1,4 +1,4 @@
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 

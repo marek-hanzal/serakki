@@ -48,10 +48,10 @@ const queryFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 	match(op)
 		.with(
 			"board.read",
-			"studio.boardText",
-			"studio.instances",
-			"studio.productionStatus",
-			"studio.inspectState",
+			"board.layout",
+			"item.instances",
+			"production.status",
+			"state.inspect",
 			"save.validate",
 			() => true,
 		)

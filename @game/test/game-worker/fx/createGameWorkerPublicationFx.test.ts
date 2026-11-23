@@ -323,7 +323,7 @@ describe("Worker publication credit", () => {
 				},
 			});
 			const read = await fixture.requestFn({
-				op: "studio.instances",
+				op: "item.instances",
 				payload: {
 					itemIds: [
 						spawned.value.itemId,
@@ -331,7 +331,7 @@ describe("Worker publication credit", () => {
 				},
 			});
 			expect(read).toMatchObject({
-				op: "studio.instances",
+				op: "item.instances",
 				value: {
 					value: {
 						missingItemIds: [

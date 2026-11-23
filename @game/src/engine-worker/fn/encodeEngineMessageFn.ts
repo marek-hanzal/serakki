@@ -900,7 +900,7 @@ const encodeQueryPayloadFn = (writer: Writer, op: number, rawPayload: unknown): 
 			return;
 		}
 		case Skb3.Query["board.read"]:
-		case Skb3.Query["studio.boardText"]: {
+		case Skb3.Query["board.layout"]: {
 			if (!checkKeysFn(writer, payload, ["space"])) return;
 			const space = propFn(writer, payload, "space");
 			if (space === undefined) {
@@ -911,7 +911,7 @@ const encodeQueryPayloadFn = (writer: Writer, op: number, rawPayload: unknown): 
 			}
 			return;
 		}
-		case Skb3.Query["studio.instances"]: {
+		case Skb3.Query["item.instances"]: {
 			if (!checkKeysFn(writer, payload, ["itemIds", "itemUid", "itemUids", "space"])) return;
 			const itemIds = propFn(writer, payload, "itemIds");
 			if (itemIds === undefined) byteFn(writer, 0);
@@ -939,11 +939,11 @@ const encodeQueryPayloadFn = (writer: Writer, op: number, rawPayload: unknown): 
 			}
 			return;
 		}
-		case Skb3.Query["studio.productionStatus"]:
+		case Skb3.Query["production.status"]:
 			if (!checkKeysFn(writer, payload, ["ownerItemId"])) return;
 			safeIntFn(writer, propFn(writer, payload, "ownerItemId"), true);
 			return;
-		case Skb3.Query["studio.inspectState"]: {
+		case Skb3.Query["state.inspect"]: {
 			if (!checkKeysFn(writer, payload, ["focus"])) return;
 			const focus = requirePlainFn(writer, propFn(writer, payload, "focus"));
 			if (focus === undefined) return;

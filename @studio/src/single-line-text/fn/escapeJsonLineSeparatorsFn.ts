@@ -1,3 +1,4 @@
+/** Keep JSON embedded in Studio text on one physical line. */
 export const escapeJsonLineSeparatorsFn = (json: string) =>
 	json
 		.replaceAll("\u0085", "\\u0085")

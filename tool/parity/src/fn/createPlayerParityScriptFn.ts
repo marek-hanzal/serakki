@@ -286,20 +286,20 @@ export const createPlayerParityScriptFn = ({
 						op: "board.read",
 					},
 					{
-						op: "studio.instances",
+						op: "item.instances",
 						itemIds: [
 							item.itemId,
 						],
 					},
 					{
-						op: "studio.productionStatus",
+						op: "production.status",
 						ownerItemId: item.itemId,
 					},
 					{
-						op: "studio.boardText",
+						op: "board.layout",
 					},
 					{
-						op: "studio.inspectState",
+						op: "state.inspect",
 						itemId: chanceFn(0.5) ? item.itemId : null,
 					},
 				]) ?? {

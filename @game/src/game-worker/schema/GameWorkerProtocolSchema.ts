@@ -13,6 +13,7 @@ import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
+import { BoardLayoutSchema } from "~/engine-worker/schema/BoardLayoutSchema";
 import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
 import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
 import { RuntimeInstancesSchema } from "~/engine-worker/schema/RuntimeInstancesSchema";
@@ -254,8 +255,8 @@ const playerOwnerFields = {
  * compensation). `view.set` selects the Board and at most one Detail watch.
  * `session.preferences` carries host assistance and is never saved. Engine-forwarded
  * commands follow docs/skb3.md. `space.select` requires an ephemeral session;
- * `item.relocate` also requires manual admission. `board.read` and the Studio
- * queries are explicit pinned tool reads, never a UI subscription.
+ * `item.relocate` also requires manual admission. Queries read pinned state
+ * for one request. `view.set` owns the live UI observation.
  */
 const operationSchema = z.discriminatedUnion("op", [
 	z
@@ -482,7 +483,7 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("studio.boardText"),
+			op: z.literal("board.layout"),
 			payload: z
 				.object({
 					space: RuntimeIdSchema.optional(),
@@ -502,13 +503,13 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("studio.instances"),
+			op: z.literal("item.instances"),
 			payload: RuntimeInstancesInputSchema,
 		})
 		.strict(),
 	z
 		.object({
-			op: z.literal("studio.productionStatus"),
+			op: z.literal("production.status"),
 			payload: z
 				.object({
 					ownerItemId: RuntimeIdSchema,
@@ -518,7 +519,7 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("studio.inspectState"),
+			op: z.literal("state.inspect"),
 			payload: z
 				.object({
 					focus: z.discriminatedUnion("kind", [
@@ -812,12 +813,11 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("studio.boardText"),
+			op: z.literal("board.layout"),
 			value: z
 				.object({
 					readSequence: counterSchema,
-					space: RuntimeIdSchema,
-					text: z.string(),
+					value: BoardLayoutSchema,
 				})
 				.strict(),
 		})
@@ -835,7 +835,7 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("studio.instances"),
+			op: z.literal("item.instances"),
 			value: z
 				.object({
 					readSequence: counterSchema,
@@ -846,7 +846,7 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("studio.productionStatus"),
+			op: z.literal("production.status"),
 			value: z
 				.object({
 					readSequence: counterSchema,
@@ -857,7 +857,7 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("studio.inspectState"),
+			op: z.literal("state.inspect"),
 			value: z
 				.object({
 					readSequence: counterSchema,

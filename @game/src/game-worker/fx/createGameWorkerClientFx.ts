@@ -56,11 +56,11 @@ const needsObservationFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 			"save.flush",
 			"save.manual",
 			"board.read",
-			"studio.instances",
-			"studio.productionStatus",
-			"studio.inspectState",
+			"item.instances",
+			"production.status",
+			"state.inspect",
 			"save.validate",
-			"studio.boardText",
+			"board.layout",
 			() => true,
 		)
 		.otherwise(() => false);

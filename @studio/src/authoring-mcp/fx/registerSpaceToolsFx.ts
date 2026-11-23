@@ -1,4 +1,4 @@
-// long-file: 371 lines; one Space MCP tool surface: collection, read with its cell map, create, edit, cell edits and delete share the Space input schemas and one project snapshot read.
+// long-file: 373 lines; one Space MCP tool surface: collection, read with its cell map, create, edit, cell edits and delete share the Space input schemas and one project snapshot read.
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -6,7 +6,7 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { readCollectionPageFn } from "~studio/authoring-mcp/fn/readCollectionPageFn";
-import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";

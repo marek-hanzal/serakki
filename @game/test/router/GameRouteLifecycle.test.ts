@@ -219,7 +219,7 @@ describe("game route lifecycle", () => {
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
 				const readTimeFn = async () => {
 					const snapshot = await client.requestFn({
-						op: "studio.inspectState",
+						op: "state.inspect",
 						payload: {
 							focus: {
 								kind: "world",
