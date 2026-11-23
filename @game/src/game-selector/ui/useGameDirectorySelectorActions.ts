@@ -62,7 +62,7 @@ export const useGameDirectorySelectorActions = (): useGameDirectorySelectorActio
 		if (AsyncResult.isFailure(current) && Option.isNone(readExactCauseFailureFn(current.cause)))
 			return true;
 		const catalogState = registry.get(CatalogAtom);
-		return catalogState.type === "loading" || catalogState.type === "fatal";
+		return catalogState.type === "loading";
 	}, [
 		registry,
 		commandAtom,

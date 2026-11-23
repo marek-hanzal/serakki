@@ -1,7 +1,6 @@
-import { Cause, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect";
+import { Cause, Effect, Exit, Semaphore, SubscriptionRef } from "effect";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 /** Creates one shared catalog owner over authoritative GameDirectory storage operations. */
 export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalogFx")(() =>
@@ -13,97 +12,40 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 		});
 
 		const { listFx, importFx, removeFx } = storage;
-		const publishStateFx = Effect.fn("GameDirectoryCatalog.publishStateFx")(
-			(next: GameDirectoryCatalog.State) =>
-				SubscriptionRef.modifySome(
+		const publishCatalogFx = Effect.exit(listFx).pipe(
+			Effect.tap((catalog) =>
+				SubscriptionRef.set(
 					state,
-					(current) =>
-						[
-							undefined,
-							current === next ||
-							(current.type === "loading" && next.type === "loading")
-								? Option.none()
-								: Option.some(next),
-						] as const,
+					Exit.isSuccess(catalog)
+						? {
+								type: "ready",
+								games: catalog.value,
+							}
+						: {
+								type: "failed",
+								error: Cause.squash(catalog.cause),
+							},
 				),
+			),
 		);
-		const publishFailureFx = (cause: Cause.Cause<unknown>) =>
-			Effect.gen(function* () {
-				if (Cause.hasInterruptsOnly(cause)) return yield* Effect.failCause(cause);
-				const failure = readExactCauseFailureFn(cause);
-				if (Option.isNone(failure)) {
-					yield* publishStateFx({
-						type: "fatal",
-						cause,
-					});
-					return yield* Effect.failCause(cause);
-				}
-				yield* publishStateFx({
-					type: "failed",
-					error: failure.value,
-				});
-			});
-		const recoverCatalogFx = Effect.fn("GameDirectoryCatalog.recoverCatalogFx")(
-			(cause: Cause.Cause<unknown>) =>
-				Effect.gen(function* () {
-					yield* publishFailureFx(cause);
-					const recovery = yield* Effect.exit(listFx);
-					if (Exit.isFailure(recovery)) {
-						if (Option.isNone(readExactCauseFailureFn(recovery.cause)))
-							return yield* publishFailureFx(recovery.cause);
-						return false;
-					}
-					yield* publishStateFx({
-						type: "ready",
-						games: recovery.value,
-					});
-					return true;
-				}),
-		);
-		const runCatalogOperationFx = <Result>(
-			operationFx: Effect.Effect<Result, unknown, never>,
-			admissionFx: Effect.Effect<void, unknown, never> = Effect.void,
-			publishLoading = true,
-		) =>
+		// Every mutation re-lists, so the published catalog reflects storage even after a failed operation.
+		const runCatalogOperationFx = <Result>(operationFx: Effect.Effect<Result, unknown, never>) =>
 			lock.withPermits(1)(
 				Effect.gen(function* () {
-					const current = yield* SubscriptionRef.get(state);
-					if (current.type === "fatal") return yield* Effect.failCause(current.cause);
-					yield* admissionFx;
-					return yield* Effect.gen(function* () {
-						if (publishLoading)
-							yield* publishStateFx({
-								type: "loading",
-							});
-						const operation = yield* Effect.exit(operationFx);
-						if (Exit.isFailure(operation)) {
-							yield* recoverCatalogFx(operation.cause);
-							return yield* Effect.failCause(operation.cause);
-						}
-						const catalog = yield* Effect.exit(listFx);
-						if (Exit.isFailure(catalog)) {
-							if (yield* recoverCatalogFx(catalog.cause)) return operation.value;
-							return yield* Effect.failCause(catalog.cause);
-						}
-						yield* publishStateFx({
-							type: "ready",
-							games: catalog.value,
-						});
-						return operation.value;
-					}).pipe(Effect.uninterruptible);
-				}),
+					const operation = yield* Effect.exit(operationFx);
+					yield* publishCatalogFx;
+					return yield* operation;
+				}).pipe(Effect.uninterruptible),
 			);
 
 		return {
 			awaitIdleFx: lock.withPermits(1)(Effect.void),
 			state,
-			refreshFx: runCatalogOperationFx(Effect.void, Effect.void, false),
+			refreshFx: lock.withPermits(1)(
+				publishCatalogFx.pipe(Effect.flatMap((catalog) => catalog)),
+			),
 			importFileFx: Effect.fn("GameDirectoryCatalog.importFileFx")((sourcePath: string) =>
-				runCatalogOperationFx(
-					Effect.suspend(() => importFx(sourcePath)),
-					Effect.void,
-					false,
-				),
+				runCatalogOperationFx(Effect.suspend(() => importFx(sourcePath))),
 			),
 			removeFx: Effect.fn("GameDirectoryCatalog.removeFx")((packageId: string) =>
 				runCatalogOperationFx(Effect.suspend(() => removeFx(packageId))),

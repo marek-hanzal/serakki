@@ -1,7 +1,7 @@
-// long-file: 328 lines; six filesystem catalog scenarios on one owner that share one temporary root, game writer and catalog factory.
+// long-file: 246 lines; five filesystem catalog scenarios on one owner that share one temporary root, game writer and catalog factory.
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
-import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
-import { access, mkdtemp, readdir, realpath, readFile, rm, writeFile } from "node:fs/promises";
+import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
+import { access, mkdtemp, realpath, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -92,10 +92,9 @@ it("plays bundled directories in place and resolves the exact external override"
 				cs: "Zkušební hra",
 			},
 			source: "user",
-			isDefault: true,
-			overridesBundled: true,
 		}),
 	);
+	expect(loaded).not.toHaveProperty("isDefault");
 	expect(loaded?.config.meta.title).toBe("Test game");
 	const session = loaded?.resourceSessionId;
 	if (session === undefined) throw new Error("Missing resource session");
@@ -134,8 +133,6 @@ it("plays bundled directories in place and resolves the exact external override"
 	expect(fallback).toEqual(
 		expect.objectContaining({
 			source: "bundled",
-			isDefault: true,
-			overridesBundled: false,
 		}),
 	);
 });
@@ -246,83 +243,4 @@ it("failed directory admission leaves the registered game unchanged", async () =
 	expect(await readFile(join(root, "catalog", "directories.json"), "utf8")).toBe(before);
 	rejectRead = false;
 	expect(await run(faulted.listFx)).toHaveLength(1);
-});
-
-it("settles a rejected catalog replacement and retains its pending cleanup Cause before releasing the lock", async () => {
-	const kept = await writeGame(join(root, "kept"), "kept");
-	const incoming = await writeGame(join(root, "incoming"), "incoming");
-	await run((await createCatalog()).importFx(kept));
-	const target = join(root, "catalog", "directories.json");
-	const before = await readFile(target, "utf8");
-	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)));
-	const failure = PlatformError.systemError({
-		_tag: "PermissionDenied",
-		module: "FileSystem",
-		method: "rename",
-	});
-	const cleanupFailure = PlatformError.systemError({
-		_tag: "PermissionDenied",
-		module: "FileSystem",
-		method: "remove",
-	});
-	const defect = new Error("Pending cleanup defect");
-	const cleanupCause = Cause.combine(
-		Cause.combine(Cause.fail(cleanupFailure), Cause.die(defect)),
-		Cause.interrupt(474),
-	);
-	const cleanupEntered = Effect.runSync(Deferred.make<void>());
-	const finishCleanup = Effect.runSync(Deferred.make<void>());
-	const faulted = await createCatalog("game", {
-		...native,
-		rename: () => Effect.fail(failure),
-		remove: (path, options) =>
-			String(path).endsWith(".pending")
-				? Deferred.succeed(cleanupEntered, undefined).pipe(
-						Effect.andThen(Deferred.await(finishCleanup)),
-						Effect.andThen(Effect.failCause(cleanupCause)),
-					)
-				: native.remove(path, options),
-	});
-	const importing = Effect.runFork(faulted.importFx(incoming));
-	await run(Deferred.await(cleanupEntered));
-	try {
-		expect(importing.pollUnsafe()).toBeUndefined();
-		expect(await readFile(target, "utf8")).toBe(before);
-		expect(await run(native.exists(join(root, "catalog", "directories.lock")))).toBe(true);
-	} finally {
-		Effect.runSync(Deferred.succeed(finishCleanup, undefined));
-	}
-	const exit = await run(Fiber.await(importing));
-	if (Exit.isSuccess(exit)) throw new Error("Rejected replacement was accepted");
-	expect(exit.cause.reasons).toHaveLength(2);
-	expect(exit.cause.reasons[0]).toMatchObject({
-		_tag: "Die",
-		defect: failure,
-	});
-	expect(exit.cause.reasons.find(Cause.isDieReason)?.defect).toBe(failure);
-	const cleanup = exit.cause.reasons[1];
-	if (!Cause.isDieReason(cleanup) || !Cause.isCause(cleanup.defect))
-		throw new Error("Pending cleanup Cause was hidden");
-	expect(cleanup.defect.reasons).toMatchObject(
-		cleanupCause.reasons.map(({ annotations: _, ...reason }) => reason),
-	);
-	expect(cleanup.defect.reasons.find(Cause.isFailReason)?.error).toBe(cleanupFailure);
-	expect(cleanup.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
-	expect(await run(native.exists(join(root, "catalog", "directories.lock")))).toBe(false);
-	expect(await readFile(target, "utf8")).toBe(before);
-	const pending = (await readdir(join(root, "catalog"))).filter((path) =>
-		path.endsWith(".pending"),
-	);
-	expect(pending).toHaveLength(1);
-	const [pendingFile] = pending;
-	if (pendingFile === undefined) throw new Error("Missing failed replacement bytes");
-	await run(native.remove(join(root, "catalog", pendingFile)));
-	await run((await createCatalog()).importFx(incoming));
-	expect(JSON.parse(await readFile(target, "utf8"))).toEqual([
-		kept,
-		incoming,
-	]);
-	expect(
-		(await readdir(join(root, "catalog"))).filter((path) => path.endsWith(".pending")),
-	).toEqual([]);
 });

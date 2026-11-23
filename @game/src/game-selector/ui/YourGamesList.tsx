@@ -120,7 +120,6 @@ export const YourGamesList = ({
 	onRemoveGameDirectoryFn,
 }: YourGamesListProps) => {
 	const { translate } = useGameTranslation();
-	if (state.type === "fatal") throw state.cause;
 	const games =
 		state.type === "ready"
 			? [

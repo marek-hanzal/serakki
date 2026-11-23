@@ -1,4 +1,4 @@
-import { type Cause, Context, type Effect, type SubscriptionRef } from "effect";
+import { Context, type Effect, type SubscriptionRef } from "effect";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 
 export namespace GameDirectoryCatalog {
@@ -13,10 +13,6 @@ export namespace GameDirectoryCatalog {
 		| {
 				readonly type: "failed";
 				readonly error: unknown;
-		  }
-		| {
-				readonly type: "fatal";
-				readonly cause: Cause.Cause<unknown>;
 		  };
 }
 

@@ -98,7 +98,7 @@ describe("createGameDirectoryCatalogFx concurrency", () => {
 					}),
 				);
 				const observed = yield* SubscriptionRef.changes(catalog.state).pipe(
-					Stream.take(5),
+					Stream.take(4),
 					Stream.runCollect,
 					Effect.forkChild,
 				);
@@ -130,7 +130,6 @@ describe("createGameDirectoryCatalogFx concurrency", () => {
 					"loading",
 					"ready",
 					"ready",
-					"loading",
 					"ready",
 				]);
 				expect(yield* SubscriptionRef.get(catalog.state)).toEqual({
