@@ -1,4 +1,4 @@
-// long-file: 293 lines; one tutorial example family: production and preview variants share the practice provider stack, loading/unavailable status, reset-by-remount and the Preview frame.
+// long-file: 290 lines; one tutorial example family: production and preview variants share the practice provider stack, loading/unavailable status, reset-by-remount and the Preview frame.
 import { match } from "ts-pattern";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 import { useState, type ReactNode } from "react";
@@ -33,10 +33,7 @@ function PracticeBoard(props: usePracticeBoardController.Props) {
 	return (
 		<Canvas>
 			<PlayableGameShell routePresentation="embedded">
-				<BoardSurface
-					edgePan={false}
-					onRuntimeReadyFn={onRuntimeReadyFn}
-				/>
+				<BoardSurface onRuntimeReadyFn={onRuntimeReadyFn} />
 			</PlayableGameShell>
 		</Canvas>
 	);

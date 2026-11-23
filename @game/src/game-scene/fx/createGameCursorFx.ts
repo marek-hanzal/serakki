@@ -1,9 +1,8 @@
-// long-file: 367 lines; one cursor overlay: slot priority readers, layered artwork, pointer and gesture listeners, image loading and finalizers share one anchor element, gesture slots and scope.
+// long-file: 338 lines; one cursor overlay: slot priority readers, layered artwork, pointer and gesture listeners, image loading and finalizers share one anchor element, gesture slots and scope.
 import { Effect, Exit, Scope } from "effect";
 import { match } from "ts-pattern";
 
 import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
-import { BoardEdgePanEvent } from "~/game-scene/constant/BoardEdgePanEvent";
 import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
@@ -22,11 +21,10 @@ const readCursorSlotFn = (
 	panning: boolean,
 	drag: BuiltinGameCursors.Slot | null,
 	control: BuiltinGameCursors.Slot | null,
-	edge: BuiltinGameCursors.Slot | null,
 	hover: BuiltinGameCursors.Slot | null,
 ): BuiltinGameCursors.Slot => {
 	if (panning) return "pan";
-	return drag ?? control ?? edge ?? hover ?? "default";
+	return drag ?? control ?? hover ?? "default";
 };
 
 const readDragSlotFn = (detail: unknown): BuiltinGameCursors.Slot | null | undefined =>
@@ -35,15 +33,6 @@ const readDragSlotFn = (detail: unknown): BuiltinGameCursors.Slot | null | undef
 		.with("interaction", () => "drag-apply-receive" as const)
 		.with("swap", () => "drag-swap" as const)
 		.with("reject", () => "blocked" as const)
-		.with(null, () => null)
-		.otherwise(() => undefined);
-
-const readEdgeSlotFn = (detail: unknown): BuiltinGameCursors.Slot | null | undefined =>
-	match(detail)
-		.with("left", () => "edge-left" as const)
-		.with("right", () => "edge-right" as const)
-		.with("up", () => "edge-up" as const)
-		.with("down", () => "edge-down" as const)
 		.with(null, () => null)
 		.otherwise(() => undefined);
 
@@ -117,10 +106,6 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			readonly canvas: HTMLCanvasElement;
 			readonly slot: BuiltinGameCursors.Slot;
 		} | null = null;
-		let edge: {
-			readonly canvas: HTMLCanvasElement;
-			readonly slot: BuiltinGameCursors.Slot;
-		} | null = null;
 		let hover: {
 			readonly canvas: HTMLCanvasElement;
 			readonly slot: BuiltinGameCursors.Slot;
@@ -154,7 +139,6 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				panCanvas !== null && host.contains(panCanvas),
 				drag !== null && host.contains(drag.canvas) ? drag.slot : null,
 				readControlCursorFn(),
-				edge !== null && host.contains(edge.canvas) ? edge.slot : null,
 				hover !== null && host.contains(hover.canvas) ? hover.slot : null,
 			);
 			const selected =
@@ -232,17 +216,6 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 									slot,
 								};
 				})
-				.with(BoardEdgePanEvent, () => {
-					const slot = readEdgeSlotFn(detail);
-					if (slot === undefined || (slot === null && edge?.canvas !== canvas)) return;
-					edge =
-						slot === null
-							? null
-							: {
-									canvas,
-									slot,
-								};
-				})
 				.with(ItemHoverEvent, () => {
 					const slot = readHoverSlotFn(detail);
 					if (slot === undefined || (slot === null && hover?.canvas !== canvas)) return;
@@ -293,7 +266,6 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 				host.removeEventListener("scroll", paintFn, true);
 				host.removeEventListener(BoardPanEvent, gestureFn);
 				host.removeEventListener(ItemDragEvent, gestureFn);
-				host.removeEventListener(BoardEdgePanEvent, gestureFn);
 				host.removeEventListener(ItemHoverEvent, gestureFn);
 				host.removeEventListener(ItemDropPendingEvent, gestureFn);
 				window.removeEventListener("blur", hideFn);
@@ -322,7 +294,6 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 		host.addEventListener("scroll", paintFn, true);
 		host.addEventListener(BoardPanEvent, gestureFn);
 		host.addEventListener(ItemDragEvent, gestureFn);
-		host.addEventListener(BoardEdgePanEvent, gestureFn);
 		host.addEventListener(ItemHoverEvent, gestureFn);
 		host.addEventListener(ItemDropPendingEvent, gestureFn);
 		window.addEventListener("blur", hideFn);

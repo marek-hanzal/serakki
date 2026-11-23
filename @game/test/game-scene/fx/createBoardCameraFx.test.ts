@@ -21,7 +21,7 @@ it("sets a Board-relative absolute view while preserving the held Item, yielding
 		y: 0.3,
 		zoom: 0.8,
 	});
-	expect(mounted.edgeFrames.size).toBe(0);
+	expect(mounted.scheduledFrames.size).toBe(0);
 	const center = mounted.unprojectFn({
 		x: 500,
 		y: 400,
@@ -70,7 +70,7 @@ it("sets a Board-relative absolute view while preserving the held Item, yielding
 		zoom: 1,
 	});
 	expect(mounted.stage.scale).toBe(1);
-	expect(mounted.edgeFrames.size).toBe(0);
+	expect(mounted.scheduledFrames.size).toBe(0);
 	expect(mounted.cancelFn).not.toHaveBeenCalled();
 	mounted.screen.width = 1200;
 	mounted.screen.height = 900;
@@ -87,23 +87,4 @@ it("sets a Board-relative absolute view while preserving the held Item, yielding
 	});
 	expect(resizedCenter.x).toBeCloseTo(center.x);
 	expect(resizedCenter.y).toBeCloseTo(center.y);
-	const held = {
-		x: mounted.stage.x,
-		y: mounted.stage.y,
-		scale: mounted.stage.scale,
-	};
-	mounted.pointerFn("pointermove", 25, 440, 0, 0);
-	expect(mounted.edgeFrames.size).toBe(0);
-	expect({
-		x: mounted.stage.x,
-		y: mounted.stage.y,
-		scale: mounted.stage.scale,
-	}).toEqual(held);
-	mounted.inputFn(null);
-	expect(mounted.edgeFrames.size).toBe(1);
-	for (const frameFn of [
-		...mounted.edgeFrames,
-	])
-		frameFn();
-	expect(mounted.stage.x).toBeGreaterThan(held.x);
 });

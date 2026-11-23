@@ -62,7 +62,7 @@ export const mountFn = (
 	};
 	let resizeFn = () => {};
 	const frameTime = 0;
-	const edgeFrames = new Set<() => void>();
+	const scheduledFrames = new Set<() => void>();
 	const camera = Effect.runSync(
 		createBoardCameraFx({
 			dragThreshold: 5,
@@ -90,9 +90,9 @@ export const mountFn = (
 					invalidateFx: Effect.void,
 					scheduleFx: (workFn: () => void) =>
 						Effect.sync(() => {
-							edgeFrames.add(workFn);
+							scheduledFrames.add(workFn);
 							return () => {
-								edgeFrames.delete(workFn);
+								scheduledFrames.delete(workFn);
 							};
 						}),
 				},
@@ -167,7 +167,7 @@ export const mountFn = (
 					detail,
 				}),
 			),
-		edgeFrames,
+		scheduledFrames,
 		stage,
 		screen,
 		cancelFn,

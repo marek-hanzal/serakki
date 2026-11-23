@@ -31,13 +31,12 @@ Player-facing presentation and application behavior of the installed Game and St
 ## Board cursor
 
 - The Board draws application-owned cursor artwork ([`BuiltinGameCursors`](../../@game/src/game-scene/constant/BuiltinGameCursors.ts)) across the playable shell and its overlays; outside its viewport and on other screens ordinary cursors resume. Cursor presentation changes no hit geometry or command admission.
-- Priority: right-button Pan, Item drag/preview, current DOM surface/control, edge navigation, Item hover, Default.
+- Priority: right-button Pan, Item drag/preview, current DOM surface/control, Item hover, Default.
 - Hover cues: default arrow on empty cells and non-interactive shell; open hand on a grabbable Item; pointing hand on an idle Item with the Action trigger whose sole recipe can currently start; Wait on an Item with a running Job, before either idle cue. Unavailable Action recipes fall back to the open hand.
 - Cursor selection follows the canonical Item under the pointer, even while its artwork settles. Metadata and camera changes refresh hover under a stationary pointer; modifier keys do not change hover. Overlays, pointer exit and teardown retire hover.
 - Controls: enabled controls in Item Detail and Game Menu show the pointing hand, unavailable ones the prohibition symbol, and an accepted UI command awaiting settlement the hourglass, which wins over a control disabled by that operation. The renderer follows actual disabled/inert state.
 - The dismissible backdrop around Item Detail and the cheat picker shows a return arrow on the exact backdrop target only; an exiting Item Detail offers no return.
 - Pan crossfades to a move cross after the pan threshold. Drag uses a pinch; the drop preview shows sparkles for interaction, exchange arrows for Swap and prohibition for Reject. Released drops show Wait over their own canvas until confirmation settles; cancellation returns directly to hover; source removal, blocking and teardown clear it immediately.
-- Edge navigation shows the actual camera motion direction while movement is available; the stronger axis wins at corners, horizontal on ties.
 - Transitions never delay input. Wait artwork flips around its hotspot in a CSS cycle and pauses while hidden.
 - Cursor size ([Player settings](#player-settings)) scales images, hotspots, shadows and animation together, independent of Board zoom.
 

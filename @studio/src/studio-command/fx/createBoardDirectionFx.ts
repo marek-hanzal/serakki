@@ -1,4 +1,4 @@
-// long-file: 442 lines; one directed-playback session on one mounted canvas: camera and pointer tracks, Item locate bindings, button contact and close share pose, pointer point, held state and the activity guard.
+// long-file: 435 lines; one directed-playback session on one mounted canvas: camera and pointer tracks, Item locate bindings, button contact and close share pose, pointer point, held state and the activity guard.
 import { boardCellSize } from "~/game-scene/constant/boardCellSize";
 import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
@@ -430,13 +430,6 @@ export const createBoardDirectionFx = Effect.fn("createBoardDirectionFx")(functi
 			if (held && point !== undefined)
 				yield* dispatchPointerFx("pointercancel", false).pipe(Effect.orDie);
 			held = false;
-			yield* Effect.sync(() =>
-				canvas.dispatchEvent(
-					new CustomEvent(CameraEvent, {
-						detail: null,
-					}),
-				),
-			);
 		}),
 	} satisfies createBoardDirectionFx.Output;
 });

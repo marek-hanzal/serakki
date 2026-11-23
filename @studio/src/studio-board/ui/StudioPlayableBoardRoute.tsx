@@ -23,11 +23,7 @@ const StudioPlayableBoard = () => {
 		],
 	);
 	return (
-		<PlayableBoard
-			authoringTools
-			edgePan={false}
-			onBoardRuntimeReadyFn={onBoardRuntimeReadyFn}
-		/>
+		<PlayableBoard authoringTools onBoardRuntimeReadyFn={onBoardRuntimeReadyFn} />
 	);
 };
 export const StudioPlayableBoardRoute = createClientOnlyFn(StudioPlayableBoard);

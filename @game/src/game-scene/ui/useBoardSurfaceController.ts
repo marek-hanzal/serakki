@@ -23,8 +23,6 @@ export namespace useBoardSurfaceController {
 	export interface Props {
 		/** UI policy deciding whether Delete or Backspace during a drag removes the dragged Item; never by default. */
 		readonly canRemoveItemsFn?: () => boolean;
-		/** Automatic camera movement near canvas edges; enabled unless explicitly disabled. */
-		readonly edgePan?: boolean;
 		/** Total padding added to each axis of the projected Board when fitting the camera. */
 		readonly fitPadding?: number;
 		readonly onRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
@@ -42,7 +40,6 @@ const neverFn = () => false;
 /** Binds desktop activation, audio and diagnostics to the existing scene lifetime owner. */
 export const useBoardSurfaceController = ({
 	canRemoveItemsFn = neverFn,
-	edgePan,
 	fitPadding,
 	onRuntimeReadyFn,
 	reveal,
@@ -115,7 +112,6 @@ export const useBoardSurfaceController = ({
 						),
 					),
 				dragThreshold: PointerDragThreshold,
-				edgePan,
 				fitPadding,
 				game,
 				host,
@@ -127,7 +123,6 @@ export const useBoardSurfaceController = ({
 		[
 			activateFn,
 			canRemoveItemsFn,
-			edgePan,
 			fitPadding,
 			game,
 			graphics,

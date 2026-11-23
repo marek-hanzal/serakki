@@ -17,12 +17,10 @@ import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 export const PlayableBoard = createClientOnlyFn(
 	({
 		authoringTools,
-		edgePan,
 		onBoardRuntimeReadyFn,
 		reveal,
 	}: {
 		readonly authoringTools?: boolean;
-		readonly edgePan?: boolean;
 		readonly onBoardRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
 		readonly reveal?: boolean;
 	}) => {
@@ -70,7 +68,6 @@ export const PlayableBoard = createClientOnlyFn(
 				>
 					<BoardSurface
 						canRemoveItemsFn={canRemoveItemsFn}
-						edgePan={edgePan}
 						reveal={reveal}
 						onRuntimeReadyFn={bindRuntimeFn}
 					/>

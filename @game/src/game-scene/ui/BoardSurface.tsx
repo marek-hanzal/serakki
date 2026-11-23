@@ -11,14 +11,12 @@ interface BoardSurfaceProps extends useBoardSurfaceController.Props {}
  */
 export const BoardSurface = ({
 	canRemoveItemsFn,
-	edgePan,
 	fitPadding,
 	onRuntimeReadyFn,
 	reveal,
 }: BoardSurfaceProps) => {
 	const { hostRef, pending } = useBoardSurfaceController({
 		canRemoveItemsFn,
-		edgePan,
 		fitPadding,
 		onRuntimeReadyFn,
 		reveal,

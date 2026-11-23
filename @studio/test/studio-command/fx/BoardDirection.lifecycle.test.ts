@@ -2,7 +2,6 @@
 
 import { Effect, SubscriptionRef } from "effect";
 import { expect, it, vi } from "vitest";
-import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 import { createFixtureFn } from "./createClientStudioCommandBridgeFx.board.test/fixture";
@@ -34,10 +33,6 @@ it("cancels a held directed gesture on interruption without releasing it as a dr
 			events.push(type);
 			if (type === "pointerdown") pressedFn();
 		});
-	const camera: unknown[] = [];
-	canvas.addEventListener(CameraEvent, (event) => {
-		if (event instanceof CustomEvent) camera.push(event.detail);
-	});
 	const state = await Effect.runPromise(SubscriptionRef.get(fixture.owner.state));
 	if (state.type !== "ready") throw new Error("Missing live Board.");
 	const unobserveFn = state.resource.game.observeBoardFn();
@@ -109,7 +104,6 @@ it("cancels a held directed gesture on interruption without releasing it as a dr
 			"pointerdown",
 			"pointercancel",
 		]);
-		expect(camera.at(-1)).toBeNull();
 	} finally {
 		controller.abort();
 		await running;

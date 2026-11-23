@@ -8,10 +8,6 @@ import dragUrl from "~/game-scene/asset/drag-cursor.png?url";
 import interactionUrl from "~/game-scene/asset/apply-receive-cursor.png?url";
 import swapUrl from "~/game-scene/asset/swap-cursor.png?url";
 import blockedUrl from "~/game-scene/asset/blocked-cursor.png?url";
-import leftUrl from "~/game-scene/asset/edge-left-cursor.png?url";
-import rightUrl from "~/game-scene/asset/edge-right-cursor.png?url";
-import upUrl from "~/game-scene/asset/edge-up-cursor.png?url";
-import downUrl from "~/game-scene/asset/edge-down-cursor.png?url";
 
 /**
  * Application-owned artwork and click point of every Board cursor slot, in paint order.
@@ -76,30 +72,6 @@ export const BuiltinGameCursors = [
 	{
 		slot: "blocked",
 		url: blockedUrl,
-		hotspotX: 50,
-		hotspotY: 50,
-	},
-	{
-		slot: "edge-left",
-		url: leftUrl,
-		hotspotX: 50,
-		hotspotY: 50,
-	},
-	{
-		slot: "edge-right",
-		url: rightUrl,
-		hotspotX: 50,
-		hotspotY: 50,
-	},
-	{
-		slot: "edge-up",
-		url: upUrl,
-		hotspotX: 50,
-		hotspotY: 50,
-	},
-	{
-		slot: "edge-down",
-		url: downUrl,
 		hotspotX: 50,
 		hotspotY: 50,
 	},

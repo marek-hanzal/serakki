@@ -33,10 +33,7 @@ export function NativeBoard(props: useNativeBoardController.Props) {
 				<GameEngineProvider game={session.game}>
 					<Canvas>
 						<PlayableGameShell routePresentation="embedded">
-							<BoardSurface
-								edgePan={false}
-								fitPadding={props.demo === "gameplay" ? undefined : 64}
-							/>
+							<BoardSurface fitPadding={props.demo === "gameplay" ? undefined : 64} />
 						</PlayableGameShell>
 					</Canvas>
 				</GameEngineProvider>

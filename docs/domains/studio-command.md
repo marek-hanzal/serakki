@@ -18,7 +18,7 @@ This domain owns execution against the currently open project and its ephemeral 
 - `mode`, `reset` and `show_space` are explicit commands. `reset` may take `data: {spaceUid}` to start from that authored Space without changing Project Start; `show_space` only selects an initialized runtime Space ID.
 - Gameplay clocks and randomness keep their ordinary owners; this is directing, not deterministic replay.
 - An editor, hidden/unfocused window, retired canvas/game or changed displayed Space stops directing.
-- The request scope cancels a held gesture before releasing camera ownership; cancellation never becomes a pointer-up/drop.
+- Closing the request scope cancels a held gesture; cancellation never becomes a pointer-up/drop.
 - Bridge timeout, disconnect and settlement semantics apply unchanged to every consumer.
 
 ## JSONL playback
