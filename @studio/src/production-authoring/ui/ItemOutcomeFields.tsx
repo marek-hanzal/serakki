@@ -5,7 +5,7 @@ import { match, P } from "ts-pattern";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import { StudioItemReferenceControl } from "~studio/authoring-form/ui/StudioItemReferenceControl";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { DropTargetFields } from "~studio/production-authoring/ui/DropTargetFields";
 import { QuantityControl } from "~studio/production-authoring/ui/QuantityControl";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
@@ -38,16 +38,18 @@ const coerceSelfDropDestinationFn = (
 
 /** Subject, quantity, drop target and destination choices rewrite one Item Outcome together. */
 export const ItemOutcomeFields = ({
+	path,
 	onChangeFn,
 	value,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value: z.infer<typeof ItemOutcomeSchema>;
 	readonly onChangeFn: (value: z.infer<typeof ItemOutcomeSchema>) => void;
 }) => {
 	const project = useStudioProject();
 	const { ownerIsSelf, interaction } = useLineAuthoring();
 	const selfCanUseInventory = !ownerIsSelf && interaction?.branch !== "receiver";
-	const issues = useFormValidationIssues(value);
+	const { issues } = useFormValidation(path);
 	const common = {
 		type: value.type,
 		placement: value.placement,
@@ -376,8 +378,11 @@ export const ItemOutcomeFields = ({
 				</>
 			) : (
 				<DropTargetFields
+					path={[
+						...path,
+						"target",
+					]}
 					target={value.target}
-					issues={issues}
 					onChangeFn={(target) => {
 						if (value.subject !== "item") return;
 						const { destination: _destination, ...spawn } = value;

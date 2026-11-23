@@ -7,7 +7,7 @@ import { InteractionDraftDefault } from "~studio/item-authoring/ui/InteractionDr
 import { InteractionField } from "~studio/item-authoring/ui/InteractionField";
 import { InteractionCollectionSelector } from "~studio/item-authoring/ui/InteractionCollectionSelector";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
-import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 
 /** Direction filters presentation; every edit still addresses the complete canonical collection. */
 export const InteractionsSection = ({
@@ -44,8 +44,10 @@ export const InteractionsSection = ({
 			interactions: next.length === 0 ? undefined : next,
 		});
 	};
-	const invalidFocus = useFormValidationFocus(ownerItem.interactions);
-	const invalidIndex = entries.findIndex(({ index }) => index === invalidFocus?.index);
+	const { focusRequest } = useFormValidation([
+		"interactions",
+	]);
+	const invalidIndex = entries.findIndex(({ index }) => index === focusRequest?.index);
 	return (
 		<div
 			className="flex min-h-0 flex-1 flex-col"
@@ -114,16 +116,20 @@ export const InteractionsSection = ({
 					);
 				}}
 				focusRequest={
-					invalidFocus === undefined || invalidIndex < 0
+					focusRequest === undefined || invalidIndex < 0
 						? undefined
 						: {
 								index: invalidIndex,
-								attempt: invalidFocus.attempt,
+								attempt: focusRequest.attempt,
 							}
 				}
 			>
 				{(index) => (
 					<InteractionField
+						path={[
+							"interactions",
+							entries[index].index,
+						]}
 						interaction={entries[index].interaction}
 						onChangeFn={(interaction) => {
 							const changed = entries[index].index;

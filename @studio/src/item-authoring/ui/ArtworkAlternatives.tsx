@@ -2,8 +2,7 @@ import { Layers3 } from "lucide-react";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import type { FormValues } from "~studio/item-authoring/type/FormValues";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
-import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { MaterialSelector } from "~studio/material-authoring/ui/MaterialSelector";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
@@ -15,8 +14,10 @@ export const ArtworkAlternatives = () => {
 		value: { artwork, conditions },
 		updateFn,
 	} = useFormSession();
-	const issues = useFormValidationIssues(artwork);
-	const validationFocus = useFormValidationFocus(artwork.alternatives);
+	const { issues, focusRequest } = useFormValidation([
+		"artwork",
+		"alternatives",
+	]);
 	const alternatives = artwork.alternatives ?? [];
 	const editAlternativesFn = (
 		edit: (
@@ -50,10 +51,8 @@ export const ArtworkAlternatives = () => {
 			dataUi="StudioArtworkAlternatives"
 			label="Variants"
 			count={alternatives.length}
-			focusRequest={validationFocus}
-			error={
-				issues.find(({ path }) => path.length === 1 && path[0] === "alternatives")?.message
-			}
+			focusRequest={focusRequest}
+			error={issues.find(({ path }) => path.length === 0)?.message}
 			panel={{
 				title: "Variants",
 				entryTitle: "Variant",
@@ -108,12 +107,7 @@ export const ArtworkAlternatives = () => {
 								conditionUid,
 							})
 						}
-						error={readStudioFormValidationErrorFn(
-							issues,
-							"alternatives",
-							index,
-							"conditionUid",
-						)}
+						error={readStudioFormValidationErrorFn(issues, index, "conditionUid")}
 					/>
 					<MaterialSelector
 						label="Material"
@@ -123,12 +117,7 @@ export const ArtworkAlternatives = () => {
 								materialUid,
 							})
 						}
-						error={readStudioFormValidationErrorFn(
-							issues,
-							"alternatives",
-							index,
-							"materialUid",
-						)}
+						error={readStudioFormValidationErrorFn(issues, index, "materialUid")}
 					/>
 				</div>
 			)}

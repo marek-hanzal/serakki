@@ -11,19 +11,20 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { readRequiredStudioCollectionErrorFn } from "~studio/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
-import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readOutcomeCollectionSummaryFn } from "~studio/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { RollControl } from "~studio/production-authoring/ui/RollControl";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
 export const RollList = ({
+	path,
 	initialRollIndex,
 	initialOutcomeIndex,
 	onChangeFn,
 	value,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly initialRollIndex?: number;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (rolls: ProductionDraft.Roll[]) => void;
@@ -37,8 +38,7 @@ export const RollList = ({
 		selection: { outcomeIndex },
 	} = useLineAuthoring();
 
-	const validationIssues = useFormValidationIssues(value);
-	const invalidRollFocus = useFormValidationFocus(value);
+	const { issues: validationIssues, focusRequest } = useFormValidation(path);
 	const rollSummaries = value.map((roll) =>
 		readOutcomeCollectionSummaryFn({
 			ownerItem,
@@ -129,11 +129,15 @@ export const RollList = ({
 						index: rollIndex,
 					})
 				}
-				focusRequest={invalidRollFocus}
+				focusRequest={focusRequest}
 			>
 				{(rollIndex) => (
 					<RollControl
 						key={outcomeIndex}
+						path={[
+							...path,
+							rollIndex,
+						]}
 						value={value[rollIndex]}
 						initialOutcomeIndex={
 							rollIndex === initialRollIndex ? initialOutcomeIndex : undefined

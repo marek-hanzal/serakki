@@ -2,7 +2,7 @@ import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceRefe
 import { EyeOff, List } from "lucide-react";
 import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationControl";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
@@ -20,13 +20,15 @@ export namespace ProductionFields {
 
 /** Edits one Production Line recipe and its timing and gates; the Item draft owns the edits. */
 export const ProductionFields = ({
+	path,
 	line,
 	onChangeFn,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly line: ProductionDraft.Production;
 	readonly onChangeFn: (change: ProductionFields.Change) => void;
 }) => {
-	const issues = useFormValidationIssues(line);
+	const { issues } = useFormValidation(path);
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -54,6 +56,10 @@ export const ProductionFields = ({
 			>
 				<FormSectionDivider title="Inputs and outcomes" />
 				<InputsControl
+					path={[
+						...path,
+						"input",
+					]}
 					value={line.input}
 					onChangeFn={(input) =>
 						onChangeFn({
@@ -75,6 +81,10 @@ export const ProductionFields = ({
 						}
 					/>
 					<OutcomeControl
+						path={[
+							...path,
+							"outcome",
+						]}
 						value={line.outcome}
 						onChangeFn={(outcome) =>
 							onChangeFn({

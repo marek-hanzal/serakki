@@ -3,11 +3,9 @@ import { Target } from "lucide-react";
 import { useContext } from "react";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { readFormValuePathFn } from "~studio/item-authoring/fn/readFormValuePathFn";
-import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { SpaceSelector } from "~studio/space-authoring/ui/SpaceSelector";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
-import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
@@ -15,29 +13,23 @@ import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpen
 
 /** Drop target coordinates open in their own detail panel when the form provides panels. */
 export const DropTargetFields = ({
+	path,
 	target,
-	issues,
 	onChangeFn,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly target: z.infer<typeof DropTargetSchema>;
-	readonly issues: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (target: z.infer<typeof DropTargetSchema>) => void;
 }) => {
 	const project = useStudioProject();
 	const panels = useContext(StudioFormPanelsContext);
-	const { value: item, submission } = useFormSession();
-	const path = readFormValuePathFn(item, target);
-	const firstIssue = submission.issues[0];
-	const focusAttempt =
-		firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
-			? submission.attempt
-			: undefined;
+	const { issues, focus } = useFormValidation(path);
 	const fields = (
 		<>
 			<SpaceSelector
 				spaces={project.config.spaces}
 				value={target.spaceUid}
-				error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
+				error={readStudioFormValidationErrorFn(issues, "spaceUid")}
 				onChangeFn={(spaceUid) =>
 					onChangeFn({
 						...target,
@@ -61,7 +53,7 @@ export const DropTargetFields = ({
 						min={0}
 						value={target[axis]}
 						clearLabel="Clear"
-						error={readStudioFormValidationErrorFn(issues, "target", axis)}
+						error={readStudioFormValidationErrorFn(issues, axis)}
 						onChangeFn={(coordinate) =>
 							onChangeFn({
 								...target,
@@ -79,7 +71,7 @@ export const DropTargetFields = ({
 			title="Target settings"
 			icon={Target}
 			selectionKey={`drop-target:${target.type}`}
-			focusAttempt={focusAttempt}
+			focusAttempt={focus?.attempt}
 			triggerFn={(openFn) => (
 				<StudioPanelOpenButton
 					data-action="open drop target settings"

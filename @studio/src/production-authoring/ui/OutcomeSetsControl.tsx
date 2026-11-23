@@ -9,8 +9,7 @@ import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollec
 import { OutcomeSetControl } from "~studio/production-authoring/ui/OutcomeSetControl";
 import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { useStudioItemOptionLabel } from "~studio/authoring-form/ui/useStudioItemOptionLabel";
-import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readRequiredStudioCollectionErrorFn } from "~studio/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { Dice5, Layers, Sparkles } from "lucide-react";
 import { useContext } from "react";
@@ -29,12 +28,13 @@ const readLeadingOutcomeLabelFn = (
 		.join(", ");
 
 interface OutcomeSetsControlProps {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly onChangeFn: (outcome: ProductionDraft.OutcomeSet[]) => void;
 	readonly value: ProductionDraft.OutcomeSet[];
 }
 
 /** Each weighted alternative authors either direct Outcomes or chance Rolls. */
-export const OutcomeSetsControl = ({ onChangeFn, value: sets }: OutcomeSetsControlProps) => {
+export const OutcomeSetsControl = ({ path, onChangeFn, value: sets }: OutcomeSetsControlProps) => {
 	const project = useStudioProject();
 	const panelWorkspace = useContext(StudioFormPanelsContext);
 
@@ -43,8 +43,7 @@ export const OutcomeSetsControl = ({ onChangeFn, value: sets }: OutcomeSetsContr
 		selection: { outcomeSetIndex, outcomeRollIndex, outcomeIndex },
 	} = useLineAuthoring();
 	const readItemLabelFn = useStudioItemOptionLabel();
-	const validationIssues = useFormValidationIssues(sets);
-	const invalidSetFocus = useFormValidationFocus(sets);
+	const { issues: validationIssues, focusRequest } = useFormValidation(path);
 	const collections = sets.map((set) =>
 		readOutcomeCollectionSummaryFn({
 			ownerItem,
@@ -158,13 +157,17 @@ export const OutcomeSetsControl = ({ onChangeFn, value: sets }: OutcomeSetsContr
 						index,
 					})
 				}
-				focusRequest={invalidSetFocus}
+				focusRequest={focusRequest}
 			>
 				{(index) => {
 					const set = sets[index];
 					return set === undefined ? null : (
 						<OutcomeSetControl
 							key={outcomeRollIndex}
+							path={[
+								...path,
+								index,
+							]}
 							showWeight={sets.length > 1}
 							initialRollIndex={
 								index === outcomeSetIndex ? outcomeRollIndex : undefined

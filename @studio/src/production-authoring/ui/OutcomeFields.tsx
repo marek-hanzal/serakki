@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { CounterPicker } from "~studio/counter/ui/CounterPicker";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { AtmosphereOutcomeFields } from "~studio/production-authoring/ui/AtmosphereOutcomeFields";
 import { CounterOutcomeFields } from "~studio/production-authoring/ui/CounterOutcomeFields";
 import { ItemOutcomeFields } from "~studio/production-authoring/ui/ItemOutcomeFields";
@@ -19,13 +19,15 @@ import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 
 /** Controlled Outcome fields remain independent of collection selection and panel placement. */
 export const OutcomeFields = ({
+	path,
 	onChangeFn,
 	value,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly onChangeFn: (outcome: z.infer<typeof OutcomeSchema>) => void;
 	readonly value: z.infer<typeof OutcomeSchema>;
 }) => {
-	const validationIssues = useFormValidationIssues(value);
+	const { issues: validationIssues } = useFormValidation(path);
 	const changeOperationFn = (outcome: z.infer<typeof OutcomeSchema>) =>
 		onChangeFn({
 			...outcome,
@@ -56,6 +58,7 @@ export const OutcomeFields = ({
 					},
 					(outcome) => (
 						<OrderOutcomeFields
+							path={path}
 							value={outcome}
 							onChangeFn={changeOperationFn}
 						/>
@@ -67,6 +70,7 @@ export const OutcomeFields = ({
 					},
 					(outcome) => (
 						<AtmosphereOutcomeFields
+							path={path}
 							value={outcome}
 							onChangeFn={changeOperationFn}
 						/>
@@ -110,6 +114,7 @@ export const OutcomeFields = ({
 					},
 					(outcome) => (
 						<CounterOutcomeFields
+							path={path}
 							value={outcome}
 							onChangeFn={changeOperationFn}
 						/>
@@ -140,6 +145,7 @@ export const OutcomeFields = ({
 					},
 					(outcome) => (
 						<ReplaceOutcomeFields
+							path={path}
 							value={outcome}
 							onChangeFn={changeOperationFn}
 						/>
@@ -157,6 +163,7 @@ export const OutcomeFields = ({
 					},
 					(outcome) => (
 						<PlaylistOutcomeFields
+							path={path}
 							value={outcome}
 							onChangeFn={changeOperationFn}
 						/>
@@ -168,6 +175,7 @@ export const OutcomeFields = ({
 					},
 					(outcome) => (
 						<MoveOutcomeFields
+							path={path}
 							value={outcome}
 							onChangeFn={changeOperationFn}
 						/>
@@ -179,6 +187,7 @@ export const OutcomeFields = ({
 					},
 					(outcome) => (
 						<ItemOutcomeFields
+							path={path}
 							value={outcome}
 							onChangeFn={changeOperationFn}
 						/>
@@ -190,6 +199,7 @@ export const OutcomeFields = ({
 					},
 					(outcome) => (
 						<SpaceOutcomeFields
+							path={path}
 							value={outcome}
 							onChangeFn={changeOperationFn}
 						/>
@@ -201,6 +211,7 @@ export const OutcomeFields = ({
 					},
 					(outcome) => (
 						<SpaceResetOutcomeFields
+							path={path}
 							value={outcome}
 							onChangeFn={changeOperationFn}
 						/>

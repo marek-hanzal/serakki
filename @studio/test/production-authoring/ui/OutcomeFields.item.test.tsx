@@ -89,6 +89,14 @@ const mountFn = async (initial: ItemOutcome) => {
 		await act(async () =>
 			root.render(
 				<OutcomeFields
+					path={[
+						"production",
+						"lines",
+						0,
+						"outcome",
+						"outcome",
+						0,
+					]}
 					value={current}
 					onChangeFn={(value) => {
 						current = value;

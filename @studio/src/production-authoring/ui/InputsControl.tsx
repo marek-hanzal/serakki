@@ -13,19 +13,20 @@ import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { InputControl } from "~studio/production-authoring/ui/InputControl";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
-import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
 interface InputsControlProps {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly onChangeFn: (inputs: z.infer<typeof LineInputSchema>[]) => void;
 	readonly value: ReadonlyArray<z.infer<typeof LineInputSchema>>;
 }
 
 /** Authors the material cohort consumed atomically at Production start. */
-export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
+export const InputsControl = ({ path, onChangeFn, value }: InputsControlProps) => {
 	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const project = useStudioProject();
-	const invalidInputFocus = useFormValidationFocus(value);
+	const { focusRequest } = useFormValidation(path);
 	const replaceAtFn = (index: number, input: z.infer<typeof LineInputSchema>) => {
 		onChangeFn(
 			value.map((current, currentIndex) => (currentIndex === index ? input : current)),
@@ -131,10 +132,14 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				onRemoveFn={(index) =>
 					onChangeFn(value.filter((_current, currentIndex) => currentIndex !== index))
 				}
-				focusRequest={invalidInputFocus}
+				focusRequest={focusRequest}
 			>
 				{(index) => (
 					<InputControl
+						path={[
+							...path,
+							index,
+						]}
 						input={value[index]}
 						onChangeFn={(next) => replaceAtFn(index, next)}
 					/>

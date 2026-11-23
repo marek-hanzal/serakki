@@ -2,20 +2,22 @@ import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { OutcomeList } from "~studio/production-authoring/ui/OutcomeList";
 
 /** Composes controlled Roll values and Outcomes without owning a panel host or draft. */
 export const RollControl = ({
+	path,
 	initialOutcomeIndex,
 	onChangeFn,
 	value: roll,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (roll: ProductionDraft.Roll) => void;
 	readonly value: ProductionDraft.Roll;
 }) => {
-	const validationIssues = useFormValidationIssues(roll);
+	const { issues: validationIssues } = useFormValidation(path);
 
 	return (
 		<div
@@ -43,6 +45,10 @@ export const RollControl = ({
 				}
 			/>
 			<OutcomeList
+				path={[
+					...path,
+					"outcome",
+				]}
 				value={roll.outcome}
 				initialOutcomeIndex={initialOutcomeIndex}
 				onChangeFn={(outcome) =>

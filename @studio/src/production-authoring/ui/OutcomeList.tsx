@@ -14,8 +14,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { readRequiredStudioCollectionErrorFn } from "~studio/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
-import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readOutcomePresentationFn } from "~studio/outcome/fn/readOutcomePresentationFn";
 import { readOutcomeTitleFn } from "~studio/outcome/fn/readOutcomeTitleFn";
 import { OutcomeFields } from "~studio/production-authoring/ui/OutcomeFields";
@@ -39,11 +38,13 @@ const outcomeTypeLabels = {
 } satisfies Record<z.infer<typeof OutcomeSchema>["type"], string>;
 
 export const OutcomeList = ({
+	path,
 	inline = false,
 	initialOutcomeIndex,
 	onChangeFn,
 	value,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly inline?: boolean;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (outcomes: z.infer<typeof OutcomeSchema>[]) => void;
@@ -58,8 +59,7 @@ export const OutcomeList = ({
 	const { selfSubjects } = useLineAuthoringItems();
 	const selfItemUid = selfSubjects.length === 1 ? selfSubjects[0].uid : null;
 
-	const validationIssues = useFormValidationIssues(value);
-	const invalidOutcomeFocus = useFormValidationFocus(value);
+	const { issues: validationIssues, focusRequest } = useFormValidation(path);
 	const presentations = value.map((outcome) =>
 		readOutcomePresentationFn({
 			selfItemUid,
@@ -182,10 +182,14 @@ export const OutcomeList = ({
 						index,
 					})
 				}
-				focusRequest={invalidOutcomeFocus}
+				focusRequest={focusRequest}
 			>
 				{(index) => (
 					<OutcomeFields
+						path={[
+							...path,
+							index,
+						]}
 						value={value[index]}
 						onChangeFn={(next) =>
 							onEditFn({

@@ -3,7 +3,7 @@ import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthori
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { ConditionFields } from "~studio/condition/ui/ConditionFields";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 
@@ -45,11 +45,19 @@ export const ConditionControl = (props: ConditionControlProps) => {
 		triggerHidden = false,
 		optional = false,
 	} = props;
-	const { value: item, onConditionChangeFn, onConditionClearFn, submission } = useFormSession();
+	const { value: item, onConditionChangeFn, onConditionClearFn } = useFormSession();
 	const { selection } = useLineAuthoring();
-	const condition = item.conditions.find(({ uid }) => uid === value);
-	const validationIssues = useFormValidationIssues(condition);
-	const submittedIssues = useFormValidationIssues(condition, submission.issues);
+	const index = item.conditions.findIndex(({ uid }) => uid === value);
+	const condition = item.conditions[index];
+	// Every consumer edits the Item's one registry entry, so the path comes from the registry.
+	const validation = useFormValidation(
+		index < 0
+			? undefined
+			: [
+					"conditions",
+					index,
+				],
+	);
 	return (
 		<div
 			hidden={triggerHidden}
@@ -68,8 +76,8 @@ export const ConditionControl = (props: ConditionControlProps) => {
 							value={condition}
 							ownerItem={item}
 							ruleSetUid={initialOpen ? selection.ruleSetUid : undefined}
-							validationIssues={validationIssues}
-							submittedIssues={submittedIssues}
+							validationIssues={validation.issues}
+							focus={validation.focus}
 							initialOpen={initialOpen}
 							openLabel={condition === undefined ? "Set up rules" : "View rules"}
 							openAction={`edit condition ${label.toLowerCase()}`}

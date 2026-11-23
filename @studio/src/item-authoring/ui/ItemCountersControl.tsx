@@ -3,8 +3,7 @@ import { Gauge } from "lucide-react";
 import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { CounterFields } from "~studio/counter/ui/CounterFields";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
-import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
@@ -22,9 +21,9 @@ export const ItemCountersControl = ({
 	// A collection edit and its selection change arrive in one event, before the draft re-renders.
 	const latestRef = useRef(values);
 	latestRef.current = values;
-	const issues = useFormValidationIssues(values);
-	const invalidFocus = useFormValidationFocus(values);
-	const focusRequest = invalidFocus;
+	const { issues, focusRequest } = useFormValidation([
+		"counters",
+	]);
 	const [editorUid, setEditorUidFn] = useState(counterUid ?? values[0]?.uid);
 	const lastFocusAttempt = useRef<number | undefined>(undefined);
 	useLayoutEffect(() => {

@@ -2,21 +2,23 @@ import type { z } from "zod";
 import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
 import { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioTimeInput } from "~studio/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { Markdown } from "~/primitive/ui/Markdown";
 
 export const AtmosphereOutcomeFields = ({
+	path,
 	value,
 	onChangeFn,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value: z.infer<typeof AtmosphereOutcomeSchema>;
 	readonly onChangeFn: (value: z.infer<typeof AtmosphereOutcomeSchema>) => void;
 }) => {
 	const project = useStudioProject();
-	const issues = useFormValidationIssues(value);
+	const { issues } = useFormValidation(path);
 	const durationError = readStudioFormValidationErrorFn(issues, "durationMs");
 	return (
 		<div

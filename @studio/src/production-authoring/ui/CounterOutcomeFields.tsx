@@ -1,18 +1,20 @@
 import type { z } from "zod";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { CounterPicker } from "~studio/counter/ui/CounterPicker";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 
 export const CounterOutcomeFields = ({
+	path,
 	onChangeFn,
 	value,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value: z.infer<typeof CounterOutcomeSchema>;
 	readonly onChangeFn: (value: z.infer<typeof CounterOutcomeSchema>) => void;
 }) => {
-	const validationIssues = useFormValidationIssues(value);
+	const { issues: validationIssues } = useFormValidation(path);
 	return (
 		<>
 			<CounterPicker

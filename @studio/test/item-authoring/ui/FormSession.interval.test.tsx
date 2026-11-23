@@ -13,6 +13,9 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 		session = authoring;
 		return (
 			<IntervalCollectionControl
+				path={[
+					"interval",
+				]}
 				value={authoring.value.interval}
 				onChangeFn={(interval) =>
 					authoring.editFn({

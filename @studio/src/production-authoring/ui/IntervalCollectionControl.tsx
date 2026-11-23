@@ -2,8 +2,7 @@ import { useRef } from "react";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
-import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
@@ -21,10 +20,12 @@ import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthori
  * form selection.
  */
 export const IntervalCollectionControl = ({
+	path,
 	value,
 	error,
 	onChangeFn,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value?: readonly ProductionDraft.Interval[];
 	readonly error?: string;
 	readonly onChangeFn: (value: ProductionDraft.Interval[]) => void;
@@ -34,8 +35,7 @@ export const IntervalCollectionControl = ({
 	currentValue.current = value;
 	const { selection } = useLineAuthoring();
 	const timers = value ?? [];
-	const issues = useFormValidationIssues(value);
-	const focusRequest = useFormValidationFocus(value);
+	const { issues, focusRequest } = useFormValidation(path);
 	const selectedIndex = timers.findIndex(({ uid }) => uid === selection.intervalUid);
 
 	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Interval>) =>
@@ -147,6 +147,10 @@ export const IntervalCollectionControl = ({
 								}
 							/>
 							<OutcomeControl
+								path={[
+									...path,
+									index,
+								]}
 								optional
 								value={timer.type === undefined ? undefined : timer}
 								initialOpen={timerSelection.outcomeIndex !== undefined}

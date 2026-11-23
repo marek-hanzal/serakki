@@ -1,4 +1,4 @@
-// long-file: 306 lines; one OutcomeControl nested-selection scenario; the bulk is the module mocks, the Item-rooted form session and a literal roll-set plan driven through edits, moves and a failed-Save submission on route invalidation.
+// long-file: 316 lines; one OutcomeControl nested-selection scenario; the bulk is the module mocks, the Item-rooted form session and a literal roll-set plan driven through edits, moves and a failed-Save submission on route invalidation.
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 
@@ -211,6 +211,12 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 			return (
 				<StudioFormPanels title="Line">
 					<OutcomeControl
+						path={[
+							"production",
+							"lines",
+							0,
+							"outcome",
+						]}
 						value={table}
 						onChangeFn={(next) => {
 							onChangeFn(next);

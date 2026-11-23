@@ -128,6 +128,12 @@ it("keeps the selected direct Outcome bound through edits and reordering", async
 			return (
 				<StudioFormPanels title="Line">
 					<OutcomeControl
+						path={[
+							"production",
+							"lines",
+							0,
+							"outcome",
+						]}
 						value={value}
 						onChangeFn={(next) => {
 							onChangeFn(next);

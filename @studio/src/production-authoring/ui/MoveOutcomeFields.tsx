@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { Shuffle, Target } from "lucide-react";
 import { match } from "ts-pattern";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import { SelectorControl } from "~studio/item-definition/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
@@ -9,13 +9,15 @@ import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceContr
 
 /** Destination and selector belong directly to this Move Outcome. */
 export const MoveOutcomeFields = ({
+	path,
 	value,
 	onChangeFn,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value: z.infer<typeof MoveOutcomeSchema>;
 	readonly onChangeFn: (value: z.infer<typeof MoveOutcomeSchema>) => void;
 }) => {
-	const issues = useFormValidationIssues(value);
+	const { issues } = useFormValidation(path);
 	return (
 		<div
 			className="grid min-w-0 gap-4"

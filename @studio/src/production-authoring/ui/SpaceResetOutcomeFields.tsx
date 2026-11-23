@@ -2,21 +2,23 @@ import type { z } from "zod";
 import { Map as MapIcon, MapPin } from "lucide-react";
 import type { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcomeSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { SpaceSelector } from "~studio/space-authoring/ui/SpaceSelector";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 import { Markdown } from "~/primitive/ui/Markdown";
 
 export const SpaceResetOutcomeFields = ({
+	path,
 	onChangeFn,
 	value,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value: z.infer<typeof SpaceResetOutcomeSchema>;
 	readonly onChangeFn: (value: z.infer<typeof SpaceResetOutcomeSchema>) => void;
 }) => {
 	const project = useStudioProject();
-	const validationIssues = useFormValidationIssues(value);
+	const { issues: validationIssues } = useFormValidation(path);
 	return (
 		<div className="grid min-w-0 grid-cols-2 gap-x-[var(--ak-panel-padding)]">
 			<SpaceSelector

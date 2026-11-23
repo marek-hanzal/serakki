@@ -5,6 +5,9 @@ export const TimerSection = () => {
 	const { value, editFn, validationIssues } = useFormSession();
 	return (
 		<IntervalCollectionControl
+			path={[
+				"interval",
+			]}
 			value={value.interval}
 			error={
 				validationIssues.find(({ path }) => path.length === 1 && path[0] === "interval")

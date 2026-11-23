@@ -2,20 +2,22 @@ import type { z } from "zod";
 import { ListMusic } from "lucide-react";
 import type { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 
 export const PlaylistOutcomeFields = ({
+	path,
 	onChangeFn,
 	value,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value: z.infer<typeof PlaylistOutcomeSchema>;
 	readonly onChangeFn: (value: z.infer<typeof PlaylistOutcomeSchema>) => void;
 }) => {
 	const project = useStudioProject();
 
-	const validationIssues = useFormValidationIssues(value);
+	const { issues: validationIssues } = useFormValidation(path);
 	return (
 		<StudioSearchCombobox
 			label="Playlist"

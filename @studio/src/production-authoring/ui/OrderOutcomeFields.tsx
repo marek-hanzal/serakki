@@ -3,7 +3,7 @@ import { Box, ListOrdered, Search } from "lucide-react";
 import { match } from "ts-pattern";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import { StudioItemReferenceControl } from "~studio/authoring-form/ui/StudioItemReferenceControl";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { QueryDistanceControl } from "~studio/item-query/ui/QueryDistanceControl";
 import { useLineAuthoringItems } from "~studio/production-authoring/ui/useLineAuthoringItems";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
@@ -14,14 +14,16 @@ import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 
 /** Exact Production recipe authoring; Self follows the actual Item subject. */
 export const OrderOutcomeFields = ({
+	path,
 	value,
 	onChangeFn,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value: z.infer<typeof OrderOutcomeSchema>;
 	readonly onChangeFn: (outcome: z.infer<typeof OrderOutcomeSchema>) => void;
 }) => {
 	const { items, selfItem, selfSubjects } = useLineAuthoringItems();
-	const issues = useFormValidationIssues(value);
+	const { issues } = useFormValidation(path);
 	const selfProductions = (selfSubjects[0]?.production?.lines ?? []).filter((production) =>
 		selfSubjects.every((subject) =>
 			subject.production?.lines.some(({ uid }) => uid === production.uid),

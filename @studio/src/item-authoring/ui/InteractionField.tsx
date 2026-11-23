@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { SelectorControl } from "~studio/item-definition/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
@@ -13,11 +13,13 @@ import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthori
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 
 const BranchAction = ({
+	path,
 	branch,
 	interaction,
 	thisItemLabel,
 	onChangeFn,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly branch: InteractionParticipant;
 	readonly interaction: ProductionDraft.Interaction;
 	readonly thisItemLabel?: string;
@@ -54,7 +56,7 @@ const BranchAction = ({
 			branch,
 		],
 	);
-	const issues = useFormValidationIssues(value);
+	const { issues } = useFormValidation(path);
 	const dragged = branch === "dragged";
 	return (
 		<StudioRootCard
@@ -91,6 +93,7 @@ const BranchAction = ({
 					/>
 				)}
 				<OutcomeControl
+					path={path}
 					optional
 					value={value}
 					initialOpen={authoring.selection.interactionBranch === branch}
@@ -112,13 +115,15 @@ const BranchAction = ({
 
 /** Each participant owns one action and executes it with its exact Self. */
 export const InteractionField = ({
+	path,
 	interaction,
 	onChangeFn,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly interaction: ProductionDraft.Interaction;
 	readonly onChangeFn: (interaction: ProductionDraft.Interaction) => void;
 }) => {
-	const issues = useFormValidationIssues(interaction);
+	const { issues } = useFormValidation(path);
 	const { value: item } = useFormSession();
 	const itemTitle = item.title.trim();
 	const thisItemLabel = itemTitle ? `This Item · ${itemTitle}` : "This Item";
@@ -149,6 +154,10 @@ export const InteractionField = ({
 			).map((branch) => (
 				<BranchAction
 					key={branch}
+					path={[
+						...path,
+						branch,
+					]}
 					branch={branch}
 					thisItemLabel={branch === selfBranch ? thisItemLabel : undefined}
 					interaction={interaction}

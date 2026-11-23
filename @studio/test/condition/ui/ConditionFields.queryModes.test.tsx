@@ -1,4 +1,4 @@
-// long-file: 306 lines; one ConditionFields duplication/indent scenario; the bulk is the hoisted module mocks that vi.mock requires in the test file and a literal nested Condition.
+// long-file: 301 lines; one ConditionFields duplication/indent scenario; the bulk is the hoisted module mocks that vi.mock requires in the test file and a literal nested Condition.
 import type { z } from "zod";
 // @vitest-environment jsdom
 import { act, useState, type ComponentProps } from "react";
@@ -19,10 +19,6 @@ vi.mock("~studio/authoring-session/ui/useStudioProject", () => ({
 }));
 vi.mock("~studio/item-authoring/ui/useFormSession", () => {
 	const session = {
-		submission: {
-			attempt: 0,
-			issues: [],
-		},
 		conditionRuleKeys: new WeakMap(),
 	};
 	return {
@@ -150,7 +146,6 @@ it("keeps exact Rule settings through duplication and successive nested indents 
 			<ConditionFields
 				value={value}
 				validationIssues={[]}
-				submittedIssues={[]}
 				onChangeFn={setValue}
 			/>
 		);

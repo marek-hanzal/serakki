@@ -2,7 +2,7 @@ import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidC
 import { useContext } from "react";
 import { Factory } from "lucide-react";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
-import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { ProductionFields } from "~studio/production-authoring/ui/ProductionFields";
 import { ProductionLineOption } from "~studio/production-authoring/ui/ProductionLineOption";
@@ -15,13 +15,15 @@ export const ProductionBindingsControl = () => {
 	const {
 		value: ownerItem,
 		updateFn,
-		validationIssues,
 		selection: { productionUid },
 	} = useFormSession();
 	const creation = useStudioUidCreation();
 	const panels = useContext(StudioFormPanelsContext);
 	const productions = ownerItem.production?.lines ?? [];
-	const focusRequest = useFormValidationFocus(ownerItem.production?.lines);
+	const { issues, focusRequest } = useFormValidation([
+		"production",
+		"lines",
+	]);
 	const editLinesFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Production>) =>
 		updateLinesFn((lines) => editStudioCollectionFn(lines, edit));
 	const updateLinesFn = (
@@ -56,13 +58,7 @@ export const ProductionBindingsControl = () => {
 						}
 			}
 			count={productions.length}
-			error={
-				creation.error ??
-				validationIssues.find(
-					({ path }) =>
-						path.length === 2 && path[0] === "production" && path[1] === "lines",
-				)?.message
-			}
+			error={creation.error ?? issues.find(({ path }) => path.length === 0)?.message}
 			focusRequest={focusRequest}
 			initialSelectedIndex={Math.max(
 				0,
@@ -128,6 +124,11 @@ export const ProductionBindingsControl = () => {
 				const line = productions[index];
 				return (
 					<ProductionFields
+						path={[
+							"production",
+							"lines",
+							index,
+						]}
 						line={line}
 						onChangeFn={(change) =>
 							updateLinesFn((lines) =>

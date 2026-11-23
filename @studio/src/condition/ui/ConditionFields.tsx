@@ -17,6 +17,7 @@ import { readRulePresentationFn } from "~studio/rule/fn/readRulePresentationFn";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
+import type { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { StudioAddChoice } from "~studio/studio-control/ui/StudioAddChoice";
 import { StudioAddChoiceOptions } from "~studio/studio-control/ui/StudioAddChoiceOptions";
 import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
@@ -50,7 +51,7 @@ export const ConditionFields = ({
 	ownerItem,
 	ruleSetUid,
 	validationIssues,
-	submittedIssues,
+	focus,
 	initialOpen,
 	openLabel = "View rules",
 	openAction = "open condition rules",
@@ -63,29 +64,28 @@ export const ConditionFields = ({
 	readonly ownerItem?: ConditionTree.OwnerItem;
 	readonly ruleSetUid?: number;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
-	/** The latest Save attempt's issues inside this Condition; only they select a Rule. */
-	readonly submittedIssues: readonly StudioFormValidationIssue[];
+	/** The latest failed Save's first issue inside this Condition; only it selects a Rule. */
+	readonly focus?: useFormValidation.Focus;
 	readonly onChangeFn: (value: z.infer<typeof ConditionSchema>) => void;
 }) => {
 	const creation = useStudioUidCreation();
 	const currentValue = useRef(value);
 	currentValue.current = value;
 	const panels = useContext(StudioFormPanelsContext);
-	const { submission, conditionRuleKeys: keys } = useFormSession();
+	const { conditionRuleKeys: keys } = useFormSession();
 	const [selected, setSelectedFn] = useState<number | object | undefined>(ruleSetUid);
 	const [visit, setVisitFn] = useState(0);
 	const queryModes = useRef(new WeakMap<RuleSchema.Type, readRuleQueryModeFn.QueryMode>());
 	const handledAttempt = useRef<number | undefined>(undefined);
 	const rows = value === undefined ? [] : readConditionNodesFn(value.root);
-	const firstIssue = submittedIssues[0];
 	const issueIndex = rows.findLastIndex(({ path }) =>
-		path.every((segment, index) => firstIssue?.path[index] === segment),
+		path.every((segment, index) => focus?.path[index] === segment),
 	);
 	const focusRequest =
-		issueIndex >= 0
+		focus !== undefined && issueIndex >= 0
 			? {
 					index: issueIndex,
-					attempt: submission.attempt,
+					attempt: focus.attempt,
 				}
 			: undefined;
 	const selectFn = (node: ConditionSchema.Node) => {

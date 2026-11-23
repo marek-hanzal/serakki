@@ -1,5 +1,4 @@
-// long-file: 282 lines; one Outcome plan control: the plan type choice, the sequence/roll/set bodies and the detail-panel trigger share Props, line selection and validation issues.
-import { readFormValuePathFn } from "~studio/item-authoring/fn/readFormValuePathFn";
+// long-file: 291 lines; one Outcome plan control: the plan type choice, the sequence/roll/set bodies and the detail-panel trigger share Props, line selection and validation issues.
 import { useContext } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Dice5, Layers, Sparkles } from "lucide-react";
@@ -9,8 +8,7 @@ import { OutcomeSetsControl } from "~studio/production-authoring/ui/OutcomeSetsC
 import { RollList } from "~studio/production-authoring/ui/RollList";
 import { OutcomeList } from "~studio/production-authoring/ui/OutcomeList";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
-import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
@@ -21,6 +19,7 @@ import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpen
 type PlanType = ProductionDraft.OutcomeTable["type"];
 
 type Props = {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly initialOpen?: boolean;
 } & (
 	| {
@@ -82,9 +81,11 @@ const createPlanFn = (type: PlanType): ProductionDraft.OutcomeTable => {
 
 /** Root forms expose only their authored selection and probability layers. */
 const OutcomeFields = ({
+	path,
 	value,
 	onChangeFn,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value: ProductionDraft.OutcomeTable;
 	readonly onChangeFn: (value: ProductionDraft.OutcomeTable) => void;
 }) => {
@@ -97,6 +98,10 @@ const OutcomeFields = ({
 			(root) => (
 				<OutcomeList
 					inline
+					path={[
+						...path,
+						"outcome",
+					]}
 					value={root.outcome}
 					initialOutcomeIndex={selection.outcomeIndex}
 					onChangeFn={(outcome) =>
@@ -114,6 +119,10 @@ const OutcomeFields = ({
 			},
 			(root) => (
 				<OutcomeSetsControl
+					path={[
+						...path,
+						"sets",
+					]}
 					value={root.sets}
 					onChangeFn={(sets) =>
 						onChangeFn({
@@ -134,6 +143,10 @@ const OutcomeFields = ({
 					data-ui="StudioOutcomeRollFields"
 				>
 					<RollList
+						path={[
+							...path,
+							"roll",
+						]}
 						value={root.roll}
 						initialRollIndex={selection.outcomeRollIndex}
 						initialOutcomeIndex={selection.outcomeIndex}
@@ -152,17 +165,10 @@ const OutcomeFields = ({
 
 /** The plan type choice creates or switches the plan; a direct sequence opens its list in the root pane. */
 export const OutcomeControl = (props: Props) => {
-	const { value, initialOpen } = props;
+	const { path, value, initialOpen } = props;
 	const panels = useContext(StudioFormPanelsContext);
 	const { selection } = useLineAuthoring();
-	const { value: item, submission } = useFormSession();
-	const issues = useFormValidationIssues(value);
-	const path = value === undefined ? undefined : readFormValuePathFn(item, value);
-	const firstIssue = submission.issues[0];
-	const focusAttempt =
-		firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
-			? submission.attempt
-			: undefined;
+	const { issues, focus } = useFormValidation(path);
 	const planChoice = (
 		<StudioChoiceControl
 			label="Outcome plan"
@@ -201,6 +207,7 @@ export const OutcomeControl = (props: Props) => {
 				>
 					<StudioPanelControls className="grid min-h-0 min-w-0 border-0 p-0">
 						<OutcomeFields
+							path={path}
 							value={value}
 							onChangeFn={props.onChangeFn}
 						/>
@@ -230,7 +237,7 @@ export const OutcomeControl = (props: Props) => {
 						selection.outcomeRollIndex !== undefined ||
 						selection.outcomeIndex !== undefined
 					}
-					focusAttempt={focusAttempt}
+					focusAttempt={focus?.attempt}
 					fill={value.type !== "roll"}
 					showHeading={value.type === "roll"}
 					triggerFn={(openFn) => (

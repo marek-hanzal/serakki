@@ -1,17 +1,19 @@
 import type { z } from "zod";
 import type { ReplaceOutcomeSchema } from "~/outcome/schema/ReplaceOutcomeSchema";
 import { StudioItemReferenceControl } from "~studio/authoring-form/ui/StudioItemReferenceControl";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 
 export const ReplaceOutcomeFields = ({
+	path,
 	onChangeFn,
 	value,
 }: {
+	readonly path: ReadonlyArray<PropertyKey>;
 	readonly value: z.infer<typeof ReplaceOutcomeSchema>;
 	readonly onChangeFn: (value: z.infer<typeof ReplaceOutcomeSchema>) => void;
 }) => {
-	const validationIssues = useFormValidationIssues(value);
+	const { issues: validationIssues } = useFormValidation(path);
 	return (
 		<StudioItemReferenceControl
 			label="Item"
