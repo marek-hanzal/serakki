@@ -174,11 +174,10 @@ it("settles a menu pause requested while the previous playback reply drains", as
 		client.setSimulationModeFn("automatic"),
 		pause,
 	]);
-	expect(client.getStatusFn().playback).toMatchObject({
-		mode: "automatic",
-		paused: true,
-		running: false,
-	});
+	expect(client.getStatusFn().playback.running).toBe(false);
+	// The automatic mode applied behind the pause resumes once the menu releases it.
+	await client.setPauseReasonFn("menu", false);
+	expect(client.getStatusFn().playback.running).toBe(true);
 });
 
 it("publishes an Item Detail opened while the previous Board selection reply drains", async () => {
@@ -360,9 +359,7 @@ it("cancels a queued mutation behind a protected host save without cancelling th
 		code: "cancelled",
 	});
 	writing.resolveFn();
-	await expect(save).resolves.toMatchObject({
-		status: "written",
-	});
+	await expect(save).resolves.toEqual({});
 	expect(client.getStatusFn().timeOfDayMs).not.toBe(12_345);
 });
 

@@ -1,4 +1,4 @@
-// long-file: 1137 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
+// long-file: 1083 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
@@ -6,7 +6,7 @@ import { z } from "zod";
 import { isMatching, P } from "ts-pattern";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
+import { RuntimeDiagnosticSchema } from "~/engine-worker/schema/RuntimeDiagnosticSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
@@ -139,12 +139,6 @@ const viewSelectionSchema = z
 	);
 const playbackSchema = z
 	.object({
-		revision: counterSchema,
-		mode: z.enum([
-			"automatic",
-			"manual",
-		]),
-		paused: z.boolean(),
 		running: z.boolean(),
 		speedMultiplier: z
 			.number()
@@ -153,14 +147,6 @@ const playbackSchema = z
 			.describe(
 				"Wall-clock multiplier of automatic simulation. Temporary Worker playback state: never saved, and every opened session starts at 1.",
 			),
-	})
-	.strict();
-const persistenceSchema = z
-	.object({
-		enabled: z.boolean(),
-		dirty: z.boolean(),
-		writePending: z.boolean(),
-		durableThroughSequence: counterSchema.nullable(),
 	})
 	.strict();
 const controlSchema = z
@@ -174,7 +160,6 @@ const controlSchema = z
 			"closed",
 		]),
 		playback: playbackSchema,
-		persistence: persistenceSchema,
 	})
 	.strict();
 const sessionSchema = controlSchema.extend({
@@ -573,35 +558,6 @@ const hostSaveReceiptSchema = z
 		savedAtUnixMs: z.number().finite(),
 	})
 	.strict();
-const saveReceiptSchema = z
-	.object({
-		coveredSequence: counterSchema,
-		status: z.enum([
-			"written",
-			"already-current",
-		]),
-		...hostSaveReceiptSchema.shape,
-	})
-	.strict();
-const diagnosticSchema = z.discriminatedUnion("kind", [
-	z
-		.object({
-			kind: z.literal("world"),
-			value: RuntimeSnapshotSchema.options[0],
-		})
-		.strict(),
-	z
-		.object({
-			kind: z.literal("item"),
-			value: RuntimeSnapshotSchema.options[1],
-		})
-		.strict(),
-	z
-		.object({
-			kind: z.literal("not-found"),
-		})
-		.strict(),
-]);
 const boardReadSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
@@ -639,12 +595,7 @@ const resultSchema = z.discriminatedUnion("op", [
 	z
 		.object({
 			op: z.literal("session.close"),
-			value: z
-				.object({
-					commitSequence: counterSchema,
-					save: saveReceiptSchema.nullable(),
-				})
-				.strict(),
+			value: emptySchema,
 		})
 		.strict(),
 	z
@@ -656,11 +607,7 @@ const resultSchema = z.discriminatedUnion("op", [
 	z
 		.object({
 			op: z.literal("request.cancel"),
-			value: z.enum([
-				"cancelled-before-commit",
-				"too-late",
-				"already-settled",
-			]),
+			value: emptySchema,
 		})
 		.strict(),
 	z
@@ -861,7 +808,7 @@ const resultSchema = z.discriminatedUnion("op", [
 			value: z
 				.object({
 					readSequence: counterSchema,
-					value: diagnosticSchema,
+					value: RuntimeDiagnosticSchema,
 				})
 				.strict(),
 		})
@@ -869,13 +816,13 @@ const resultSchema = z.discriminatedUnion("op", [
 	z
 		.object({
 			op: z.literal("save.flush"),
-			value: saveReceiptSchema,
+			value: emptySchema,
 		})
 		.strict(),
 	z
 		.object({
 			op: z.literal("save.manual"),
-			value: saveReceiptSchema,
+			value: emptySchema,
 		})
 		.strict(),
 	z
@@ -1131,7 +1078,6 @@ export namespace GameWorkerProtocolSchema {
 	export type Frame = z.infer<typeof frameSchema>;
 	export type BoardPatch = z.infer<typeof boardPatchSchema>;
 
-	export type SaveReceipt = z.infer<typeof saveReceiptSchema>;
 	export type HostSave = z.infer<typeof hostSaveSchema>;
 	export type HostSaveReceipt = z.infer<typeof hostSaveReceiptSchema>;
 }

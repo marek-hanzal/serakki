@@ -1,4 +1,3 @@
-// long-file: 252 lines; one native query reply decoder: the private wire schemas and per-query projections share one envelope and item-title lookup.
 import { z } from "zod";
 import { match } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -7,16 +6,12 @@ import { BoardLayoutSchema } from "~/engine-worker/schema/BoardLayoutSchema";
 import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
 import { RuntimeInstancesSchema } from "~/engine-worker/schema/RuntimeInstancesSchema";
 import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
-import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
+import { RuntimeDiagnosticSchema } from "~/engine-worker/schema/RuntimeDiagnosticSchema";
+import { EngineReadReplySchema } from "~/engine-worker/schema/EngineReadReplySchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { ProductionLineRuleBlockerSchema } from "~/production/schema/ProductionLineRuleBlockerSchema";
 import { readEngineConditionHintFn } from "~/engine-worker/fn/readEngineConditionHintFn";
 
-const envelope = z.strictObject({
-	readSequence: NonNegativeIntegerSchema,
-	identityCursor: NonNegativeIntegerSchema,
-	value: z.unknown(),
-});
 const blocker = ProductionLineRuleBlockerSchema.omit({
 	hint: true,
 }).extend({
@@ -82,7 +77,7 @@ export const readEngineWorkerQueryFn = ({
 	readonly operation: GameWorkerExecution.Query;
 	readonly reply: unknown;
 }): GameWorkerExecution.QueryResult => {
-	const { readSequence, value } = envelope.parse(reply);
+	const { readSequence, value } = EngineReadReplySchema.parse(reply);
 	const titleFn = (itemUid: number) => {
 		const item = config.itemById.get(itemUid);
 		if (item === undefined) throw new Error("C++ query references an unknown Item definition.");
@@ -207,21 +202,7 @@ export const readEngineWorkerQueryFn = ({
 				op,
 				value: {
 					readSequence,
-					value: z
-						.discriminatedUnion("kind", [
-							z.strictObject({
-								kind: z.literal("world"),
-								value: RuntimeSnapshotSchema.options[0],
-							}),
-							z.strictObject({
-								kind: z.literal("item"),
-								value: RuntimeSnapshotSchema.options[1],
-							}),
-							z.strictObject({
-								kind: z.literal("not-found"),
-							}),
-						])
-						.parse(value),
+					value: RuntimeDiagnosticSchema.parse(value),
 				},
 			}),
 		)

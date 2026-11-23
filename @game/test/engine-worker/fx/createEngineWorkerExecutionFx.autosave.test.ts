@@ -65,13 +65,6 @@ describe("C++ autosave cadence", () => {
 								yield* Deferred.succeed(entered, undefined);
 								yield* Deferred.await(release);
 							}
-							return {
-								status: "written" as const,
-								slot: save.slot,
-								coveredSequence: save.capturedAtSequence,
-								writeId: "saved:" + saves.length,
-								savedAtUnixMs: Date.now(),
-							};
 						}),
 				});
 				yield* startFx;

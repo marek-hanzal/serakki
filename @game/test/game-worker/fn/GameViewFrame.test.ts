@@ -223,7 +223,7 @@ it("restores a clock-only update from the acknowledged session and carries coale
 			...tick,
 			playback: {
 				...tick.playback,
-				revision: tick.playback.revision + 1,
+				running: !tick.playback.running,
 			},
 		},
 	])

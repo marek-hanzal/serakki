@@ -173,13 +173,6 @@ export const createSessionFixtureFx = Effect.fnUntraced(function* ({
 				writeSaveFx?.(save) ??
 				Effect.sync(() => {
 					writes.push(save);
-					return {
-						status: "written" as const,
-						slot: save.slot,
-						coveredSequence: save.capturedAtSequence,
-						writeId: "save:" + writes.length,
-						savedAtUnixMs: Date.now(),
-					};
 				})
 			);
 		},

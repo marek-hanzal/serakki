@@ -93,9 +93,6 @@ describe("Studio Board Manual settlement", () => {
 						throw new Error("Expected ready Board.");
 					expect(after.resource.game).not.toBe(before.resource.game);
 					expect(after.resource.game.projectRevision).toBe(2);
-					expect(after.resource.game.getStatusFn().playback.mode).toBe(
-						manual ? "manual" : "automatic",
-					);
 					const result = yield* owner.runCommandsFx(
 						{
 							...project,

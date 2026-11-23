@@ -1,4 +1,4 @@
-// long-file: 780 lines; one execution closure: native World lifetime, tick pacing, save settlement, finite command admission and first-failure freeze share the native handle, context, save mutex and lifecycle flags.
+// long-file: 765 lines; one execution closure: native World lifetime, tick pacing, save settlement, finite command admission and first-failure freeze share the native handle, context, save mutex and lifecycle flags.
 import { Cause, Clock, Effect, FiberSet, Option, Semaphore } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { isMatching, match, P } from "ts-pattern";
@@ -11,6 +11,7 @@ import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
+import { GameWorkerCancelledError } from "~/game-worker/constant/GameWorkerCancelledError";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
@@ -45,10 +46,6 @@ const relocation = z.strictObject({
 	previousLocation: BoardLocationSchema,
 	location: BoardLocationSchema,
 });
-const cancelled: GameWorkerErrorSchema.Type = {
-	code: "cancelled",
-	message: "The request was cancelled before commit.",
-};
 
 /** One C++ world on either host. JS retains static content, scalar context and delivered DTOs. */
 export const createEngineWorkerExecutionFx = (
@@ -69,6 +66,20 @@ export const createEngineWorkerExecutionFx = (
 						random: yield* createGameRandomStateFx(),
 					};
 		const clock = yield* Clock.Clock;
+		const nativeErrorFn = (cause: unknown) => {
+			if (
+				isMatching(
+					{
+						nativeError: P.instanceOf(Uint8Array),
+					},
+					cause,
+				)
+			)
+				return readEngineRequestErrorFn(
+					EngineErrorSchema.parse(binding.decodeFn(cause.nativeError)),
+				);
+			return cause;
+		};
 		let released = false;
 		const native = yield* Effect.acquireRelease(
 			Effect.try({
@@ -80,21 +91,10 @@ export const createEngineWorkerExecutionFx = (
 							initial,
 						}),
 					),
-				catch: (cause) => {
-					const failure = isMatching(
-						{
-							nativeError: P.instanceOf(Uint8Array),
-						},
-						cause,
-					)
-						? readEngineRequestErrorFn(
-								EngineErrorSchema.parse(binding.decodeFn(cause.nativeError)),
-							)
-						: cause;
-					return open.initial.kind === "restore"
-						? normalizeGameWorkerErrorFn(failure, "saved-state-rejected")
-						: failure;
-				},
+				catch: (cause) =>
+					open.initial.kind === "restore"
+						? normalizeGameWorkerErrorFn(nativeErrorFn(cause), "saved-state-rejected")
+						: nativeErrorFn(cause),
 			}),
 			(owned) =>
 				Effect.sync(() => {
@@ -160,20 +160,6 @@ export const createEngineWorkerExecutionFx = (
 					/* The first failure owns this session. */
 				}
 			});
-		};
-		const nativeErrorFn = (cause: unknown) => {
-			if (
-				isMatching(
-					{
-						nativeError: P.instanceOf(Uint8Array),
-					},
-					cause,
-				)
-			)
-				return readEngineRequestErrorFn(
-					EngineErrorSchema.parse(binding.decodeFn(cause.nativeError)),
-				);
-			return cause;
 		};
 		const readFn = (op: keyof typeof Skb3.Query, payload: unknown = {}) => {
 			try {
@@ -416,7 +402,7 @@ export const createEngineWorkerExecutionFx = (
 								message:
 									"Selecting a Space requires an ephemeral session.",
 							} satisfies GameWorkerErrorSchema.Type;
-						if (!onCommitFn()) throw cancelled;
+						if (!onCommitFn()) throw GameWorkerCancelledError;
 						return match(operation)
 							.returnType<GameWorkerExecution.Result>()
 							.with(
@@ -649,7 +635,6 @@ export const createEngineWorkerExecutionFx = (
 		return {
 			readSnapshotFn: () => ({
 				sequence: context.readSequence,
-				projectionSequence: context.readSequence,
 				session: context.session,
 				boardEpoch: context.boardEpoch,
 				detail: context.detail,

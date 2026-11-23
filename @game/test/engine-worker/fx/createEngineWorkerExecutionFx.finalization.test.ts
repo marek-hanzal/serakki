@@ -43,19 +43,12 @@ describe("C++ execution final save lifecycle", () => {
 			let writes = 0;
 			const { execution } = yield* createSessionFixtureFx({
 				persist: true,
-				writeSaveFx: (save) =>
+				writeSaveFx: () =>
 					Deferred.succeed(entered, undefined).pipe(
 						Effect.andThen(Deferred.await(release)),
 						Effect.andThen(
 							Effect.sync(() => {
 								writes++;
-								return {
-									status: "written" as const,
-									slot: save.slot,
-									coveredSequence: save.capturedAtSequence,
-									writeId: "joined",
-									savedAtUnixMs: 0,
-								};
 							}),
 						),
 					),
@@ -99,13 +92,7 @@ describe("C++ execution final save lifecycle", () => {
 							saves.push(save);
 							return saves.length === 1
 								? Effect.fail(new Error("unavailable"))
-								: Effect.succeed({
-										status: "written" as const,
-										slot: save.slot,
-										coveredSequence: save.capturedAtSequence,
-										writeId: "retry",
-										savedAtUnixMs: 0,
-									});
+								: Effect.void;
 						}),
 				});
 				yield* startFx;

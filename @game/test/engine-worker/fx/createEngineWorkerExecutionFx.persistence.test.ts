@@ -2,15 +2,7 @@
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "@effect/vitest";
 import { createSessionFixtureFx } from "~test/engine-worker/support/createSessionFixtureFx";
-import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
-const receiptFn = (save: GameWorkerProtocolSchema.HostSave) => ({
-	status: "written" as const,
-	slot: save.slot,
-	coveredSequence: save.capturedAtSequence,
-	writeId: "persisted",
-	savedAtUnixMs: Date.now(),
-});
 describe("C++ persistence settlement", () => {
 	beforeEach(() =>
 		vi.useFakeTimers({
@@ -162,7 +154,6 @@ describe("C++ persistence settlement", () => {
 								yield* Deferred.await(release);
 							}
 							writes.push(save.slot + ":end");
-							return receiptFn(save);
 						}),
 				});
 				const manual = yield* execution.saveManualFx.pipe(
@@ -206,12 +197,11 @@ describe("C++ persistence settlement", () => {
 				let writes = 0;
 				const { execution, commandFx } = yield* createSessionFixtureFx({
 					persist: true,
-					writeSaveFx: (save) =>
+					writeSaveFx: () =>
 						Effect.gen(function* () {
 							writes++;
 							yield* Deferred.succeed(entered, undefined);
 							yield* Deferred.await(release);
-							return receiptFn(save);
 						}),
 				});
 				const first = yield* execution.closeFx("flush").pipe(

@@ -1,10 +1,8 @@
-// long-file: 810 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
+// long-file: 752 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
 import { Deferred, Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { applyGameViewFrameFn } from "~/game-worker/fn/applyGameViewFrameFn";
-import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
@@ -107,10 +105,7 @@ describe("createGameWorkerServerFx", () => {
 					kind: "ok",
 					result: {
 						op: "session.close",
-						value: {
-							commitSequence: 0,
-							save: null,
-						},
+						value: {},
 					},
 				});
 				expect(fixture.messages.some((message) => message.kind === "host-request")).toBe(
@@ -180,7 +175,7 @@ describe("createGameWorkerServerFx", () => {
 				}),
 			).toEqual({
 				op: "request.cancel",
-				value: "too-late",
+				value: {},
 			});
 			await fixture.requestFn({
 				op: "interaction.cancel",
@@ -380,29 +375,20 @@ describe("createGameWorkerServerFx", () => {
 					message.kind === "host-request" && message.hostRequestId > write.hostRequestId,
 			);
 			fixture.acknowledgeSaveFn(retry);
+			expect(retry.payload.capturedAtSequence).toBe(write.payload.capturedAtSequence);
 			expect((await fixture.replyFn(retryId)).outcome).toMatchObject({
 				kind: "ok",
-				result: {
-					value: {
-						coveredSequence: write.payload.capturedAtSequence,
-					},
-				},
 			});
-			expect(
-				await fixture.requestFn({
-					op: "session.close",
-					payload: {
-						save: "flush",
-					},
-				}),
-			).toMatchObject({
+			await fixture.requestFn({
 				op: "session.close",
-				value: {
-					save: {
-						status: "already-current",
-					},
+				payload: {
+					save: "flush",
 				},
 			});
+			// The retried checkpoint is already current, so the final flush writes nothing.
+			expect(
+				fixture.messages.filter((message) => message.kind === "host-request"),
+			).toHaveLength(2);
 		} finally {
 			await fixture.disposeFn();
 		}
@@ -478,10 +464,6 @@ describe("createGameWorkerServerFx", () => {
 				).toMatchObject({
 					control: {
 						lifecycle: "frozen",
-						persistence: {
-							writePending: false,
-							durableThroughSequence: null,
-						},
 					},
 					error: {
 						code: alreadyFrozen ? "presentation-failed" : "invalid-message",
@@ -503,9 +485,7 @@ describe("createGameWorkerServerFx", () => {
 							kind: "ok",
 							result: {
 								op: "session.close",
-								value: {
-									save: null,
-								},
+								value: {},
 							},
 						},
 					}),
@@ -534,11 +514,7 @@ describe("createGameWorkerServerFx", () => {
 					session: {
 						lifecycle: "prepared",
 						playback: {
-							paused: true,
 							running: false,
-						},
-						persistence: {
-							enabled: false,
 						},
 					},
 				},
@@ -570,11 +546,9 @@ describe("createGameWorkerServerFx", () => {
 					save: "flush",
 				},
 			});
-			expect(close).toMatchObject({
+			expect(close).toEqual({
 				op: "session.close",
-				value: {
-					save: null,
-				},
+				value: {},
 			});
 			expect(
 				fixture.messages.filter((message) => message.kind === "host-request"),
@@ -641,7 +615,7 @@ describe("createGameWorkerServerFx", () => {
 				}),
 			).toEqual({
 				op: "request.cancel",
-				value: "too-late",
+				value: {},
 			});
 			expect(
 				await fixture.requestFn({
@@ -652,7 +626,7 @@ describe("createGameWorkerServerFx", () => {
 				}),
 			).toEqual({
 				op: "request.cancel",
-				value: "cancelled-before-commit",
+				value: {},
 			});
 			expect((await fixture.replyFn(queued[0])).outcome).toMatchObject({
 				kind: "error",
@@ -672,7 +646,7 @@ describe("createGameWorkerServerFx", () => {
 			).toMatchObject({
 				op: "playback.set",
 				value: {
-					paused: true,
+					running: false,
 				},
 			});
 			const closeId = fixture.sendFn({
@@ -692,20 +666,12 @@ describe("createGameWorkerServerFx", () => {
 				kind: "ok",
 				result: {
 					op: "save.flush",
-					value: {
-						coveredSequence: write.payload.capturedAtSequence,
-					},
 				},
 			});
 			expect((await fixture.replyFn(closeId)).outcome).toMatchObject({
 				kind: "ok",
 				result: {
 					op: "session.close",
-					value: {
-						save: {
-							status: "already-current",
-						},
-					},
 				},
 			});
 			expect(
@@ -717,7 +683,7 @@ describe("createGameWorkerServerFx", () => {
 		}
 	});
 
-	it("keeps Tick independent of a host save and acknowledges only the captured snapshot", async () => {
+	it("keeps Tick independent of a host save", async () => {
 		const fixture = await Effect.runPromise(
 			createGameWorkerServerFixtureFx({
 				autoSave: false,
@@ -761,42 +727,15 @@ describe("createGameWorkerServerFx", () => {
 					message.frame.throughSequence > write.payload.capturedAtSequence,
 			);
 			expect(later.frame.simulationStep).toBeGreaterThan(0);
-			let pinned: GameWorkerClient.View | undefined;
-			for (const message of fixture.messages) {
-				if (message.kind !== "view") continue;
-				const applied = applyGameViewFrameFn({
-					previous: pinned,
-					frame: message.frame,
-				});
-				if (applied.kind !== "applied") throw new Error("Unexpected frame resync.");
-				pinned = applied.value;
-				if (pinned.publicationId === later.frame.publicationId) break;
-			}
-			expect(pinned?.session.persistence.writePending).toBe(true);
 			fixture.acknowledgeSaveFn(write);
 			const reply = await fixture.replyFn(saveId);
 			expect(reply.outcome).toMatchObject({
 				kind: "ok",
 				result: {
 					op: "save.flush",
-					value: {
-						coveredSequence: write.payload.capturedAtSequence,
-					},
 				},
 			});
 			expect(reply.settledThroughSequence).toBeGreaterThan(write.payload.capturedAtSequence);
-			const lastStatus = fixture.messages
-				.filter((message) => message.kind === "status")
-				.at(-1);
-			expect(lastStatus).toMatchObject({
-				control: {
-					persistence: {
-						dirty: true,
-						writePending: false,
-						durableThroughSequence: write.payload.capturedAtSequence,
-					},
-				},
-			});
 			await fixture.requestFn({
 				op: "session.close",
 				payload: {

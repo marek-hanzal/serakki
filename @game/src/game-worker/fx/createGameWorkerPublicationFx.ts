@@ -41,7 +41,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	readonly postFrameFn: (frame: GameWorkerProtocolSchema.Frame) => void;
 	readonly failFn: (cause: unknown) => void;
 }) {
-	let observedSequence = execution.readSnapshotFn().projectionSequence;
+	let observedSequence = execution.readSnapshotFn().sequence;
 	let dirty = false;
 	let stopped = false;
 	let publicationId = 0;
@@ -61,8 +61,8 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	let subscribed = false;
 	const unsubscribeFn = execution.subscribeFn(() => {
 		const snapshot = execution.readSnapshotFn();
-		if (snapshot.projectionSequence > observedSequence) {
-			observedSequence = snapshot.projectionSequence;
+		if (snapshot.sequence > observedSequence) {
+			observedSequence = snapshot.sequence;
 			Deferred.doneUnsafe(advanced, Effect.void);
 			advanced = Deferred.makeUnsafe<void>();
 		}

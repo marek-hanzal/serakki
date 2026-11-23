@@ -1,7 +1,6 @@
 import { createRequire } from "node:module";
 import { Effect } from "effect";
-import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
-import { encodeEngineMessageFn } from "~/engine-worker/fn/encodeEngineMessageFn";
+import { createEngineBindingFn } from "~/engine-worker/fn/createEngineBindingFn";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 
@@ -15,24 +14,9 @@ export const loadNativeGameEngineFx = (filename: string): Effect.Effect<EngineBi
 				readonly NativeEngine: new (input: Uint8Array) => GameEngine;
 				readonly wireFormat?: unknown;
 			} = requireNativeFn(filename);
-			const wireFormat = binding.wireFormat;
-			if (wireFormat !== "serakki-binary-3")
+			if (binding.wireFormat !== "serakki-binary-3")
 				throw new Error("Unsupported native wire format.");
-			return {
-				host: "native",
-				createFn: (input: Uint8Array): GameEngine => new binding.NativeEngine(input),
-				wireFormat,
-				encodeFn: (value: unknown): Uint8Array => {
-					const result = encodeEngineMessageFn(value);
-					if (!result.ok) throw new Error(result.diagnostic);
-					return result.value;
-				},
-				decodeFn: (bytes: Uint8Array): unknown => {
-					const result = decodeEngineMessageFn(bytes);
-					if (!result.ok) throw new Error(result.diagnostic);
-					return result.value;
-				},
-			} satisfies EngineBinding;
+			return createEngineBindingFn((input) => new binding.NativeEngine(input));
 		},
 		catch: (cause) => cause,
 	});

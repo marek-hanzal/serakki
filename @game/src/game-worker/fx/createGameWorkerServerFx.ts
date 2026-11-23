@@ -1,4 +1,4 @@
-// long-file: 1074 lines; one process-session server: request admission, queue, cancellation, open/close, freeze and host-write settlement share the single mutable session state, request map and owner scope.
+// long-file: 1007 lines; one process-session server: request admission, queue, cancellation, open/close, freeze and host-write settlement share the single mutable session state, request map and owner scope.
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope, Semaphore } from "effect";
@@ -7,6 +7,7 @@ import { z } from "zod";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
+import { GameWorkerCancelledError } from "~/game-worker/constant/GameWorkerCancelledError";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
 import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
 import { isGameWorkerControlFn } from "~/game-worker/fn/isGameWorkerControlFn";
@@ -31,7 +32,6 @@ type ReplyOutcome = Extract<
 		kind: "reply";
 	}
 >["outcome"];
-type CloseResult = GameWorkerProtocolSchema.Value<"session.close">;
 interface PendingRequest {
 	readonly message: Request;
 	readonly ordinary: boolean;
@@ -56,10 +56,6 @@ const queryFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 			() => true,
 		)
 		.otherwise(() => false);
-const cancelled: GameWorkerErrorSchema.Type = {
-	code: "cancelled",
-	message: "The request was cancelled before commit.",
-};
 
 /** Interrupted protected work cannot promise rollback; known admission errors remain recoverable. */
 const readRequestFailureFn = (request: PendingRequest, failure: Cause.Cause<unknown>) => {
@@ -71,7 +67,7 @@ const readRequestFailureFn = (request: PendingRequest, failure: Cause.Cause<unkn
 						code: "outcome-unknown",
 						message: "The protected operation lost its settlement channel.",
 					}
-				: cancelled;
+				: GameWorkerCancelledError;
 		return {
 			cause,
 			error,
@@ -169,10 +165,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	let mode: "automatic" | "manual" = "automatic";
 	let paused = true;
 	let speedMultiplier = 1;
-	let lastCheckpointChangeSequence = 0;
-	let lastCurrentReceipt: GameWorkerProtocolSchema.SaveReceipt | null = null;
 	let hostRequestId = 0;
-	let lastCurrentWrite = 0;
 	let hostWrite: {
 		id: number;
 		slot: "current" | "manual";
@@ -184,8 +177,8 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	let lastRequestId = -1;
 	let ordinaryCount = 0;
 	let running: PendingRequest | null = null;
-	let closeAttempt: Deferred.Deferred<CloseResult, unknown> | null = null;
-	let closedResult: CloseResult | null = null;
+	let closeAttempt: Deferred.Deferred<void, unknown> | null = null;
+	let closed = false;
 	const requests = new Map<number, PendingRequest>();
 	const queue: PendingRequest[] = [];
 
@@ -198,20 +191,8 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 		statusRevision,
 		lifecycle,
 		playback: {
-			revision: playbackRevision,
-			mode,
-			paused,
 			running: lifecycle === "active" && mode === "automatic" && !paused,
 			speedMultiplier,
-		},
-		persistence: {
-			enabled: activated && opened?.persistence.kind === "host",
-			dirty:
-				opened?.persistence.kind === "host" &&
-				(lastCurrentReceipt === null ||
-					lastCheckpointChangeSequence > lastCurrentReceipt.coveredSequence),
-			writePending: hostWrite !== null,
-			durableThroughSequence: lastCurrentReceipt?.coveredSequence ?? null,
 		},
 	});
 	const readSessionFn = (
@@ -234,7 +215,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 		const signature = JSON.stringify({
 			lifecycle: control.lifecycle,
 			playback: control.playback,
-			persistence: control.persistence,
 			fatal,
 		});
 		if (statusSignature === signature) return;
@@ -367,7 +347,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				slot,
 				result,
 			};
-			statusFn();
 			postFn({
 				protocol: 1,
 				sessionId,
@@ -384,7 +363,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				Effect.ensuring(
 					Effect.sync(() => {
 						hostWrite = null;
-						statusFn();
 					}),
 				),
 			);
@@ -403,46 +381,37 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					{
 						kind: "ok",
 					},
-					({ receipt: written }) =>
-						Effect.sync(() => {
-							const receipt: GameWorkerProtocolSchema.SaveReceipt = {
-								...written,
-								status: "written",
-								coveredSequence: capturedAtSequence,
-							};
-							if (slot === "current") {
-								lastCurrentReceipt = receipt;
-								lastCurrentWrite = id;
-							}
-							statusFn();
-							return receipt;
-						}),
+					() => Effect.void,
 				)
 				.exhaustive();
 		});
 	const cancelFx = (targetRequestId: number) =>
 		Effect.gen(function* () {
 			const target = requests.get(targetRequestId);
-			if (target === undefined || target.phase === "settled")
-				return "already-settled" as const;
-			if (!target.ordinary || target.phase === "protected") return "too-late" as const;
+			// Settled, control and protected requests are past their cancellation point.
+			if (
+				target === undefined ||
+				target.phase === "settled" ||
+				target.phase === "protected" ||
+				!target.ordinary
+			)
+				return;
 			target.phase = "cancelled";
 			if (target.fiber === null) {
 				const index = queue.indexOf(target);
 				if (index >= 0) queue.splice(index, 1);
 				replyFn(target, {
 					kind: "error",
-					error: cancelled,
+					error: GameWorkerCancelledError,
 				});
 			} else yield* Fiber.interrupt(target.fiber);
-			return "cancelled-before-commit" as const;
 		});
-	const closeFx = (save: "flush" | "discard"): Effect.Effect<CloseResult, unknown> =>
+	const closeFx = (save: "flush" | "discard"): Effect.Effect<void, unknown> =>
 		Effect.uninterruptible(
 			Effect.gen(function* () {
-				if (closedResult !== null) return closedResult;
+				if (closed) return;
 				if (closeAttempt !== null) return yield* Deferred.await(closeAttempt);
-				const result = yield* Deferred.make<CloseResult, unknown>();
+				const result = yield* Deferred.make<void, unknown>();
 				closeAttempt = result;
 				const wasFrozen = lifecycle === "frozen";
 				lifecycle = "closing";
@@ -453,19 +422,14 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				for (const request of queue.splice(0))
 					replyFn(request, {
 						kind: "error",
-						error: cancelled,
+						error: GameWorkerCancelledError,
 					});
-				// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Close joins the opening and active requests, releases interaction ownership and settles the final save in this exact order.
 				const attempt = Effect.gen(function* () {
 					if (opening?.fiber !== null && opening?.fiber !== undefined) {
 						if (!openReady) yield* Fiber.interrupt(opening.fiber);
 						else yield* Fiber.join(opening.fiber);
 					}
-					if (execution === null)
-						return {
-							commitSequence: 0,
-							save: null,
-						} satisfies CloseResult;
+					if (execution === null) return;
 					if (!wasFrozen && execution.readSnapshotFn().fatal === null)
 						yield* execution.setPlaybackFx(true);
 					const current = running;
@@ -475,26 +439,12 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						yield* Fiber.join(current.fiber);
 					}
 					if (fatalQuiesceDone !== null) yield* Deferred.await(fatalQuiesceDone);
-					const previousWrite = lastCurrentWrite;
 					yield* execution.closeFx(activated && save === "flush" ? "flush" : "discard");
-					return {
-						commitSequence: sequenceFn(),
-						save:
-							activated && save === "flush" && lastCurrentReceipt !== null
-								? {
-										...lastCurrentReceipt,
-										status:
-											lastCurrentWrite === previousWrite
-												? ("already-current" as const)
-												: ("written" as const),
-									}
-								: null,
-					} satisfies CloseResult;
 				});
 				const exit = yield* Effect.exit(attempt);
 				closeAttempt = null;
 				if (Exit.isSuccess(exit)) {
-					closedResult = exit.value;
+					closed = true;
 					lifecycle = "closed";
 				} else {
 					lifecycle = "frozen";
@@ -525,11 +475,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				execution: created,
 				readSessionFn,
 				followFn: (snapshot) => {
-					const before = readControlFn().persistence.dirty;
-					lastCheckpointChangeSequence = Math.max(
-						lastCheckpointChangeSequence,
-						snapshot.sequence,
-					);
 					if (snapshot.fatal !== null)
 						freezeFn(
 							snapshot.fatal.cause,
@@ -538,7 +483,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 								.with("presentation", () => "presentation-failed" as const)
 								.otherwise(() => "invalid-runtime" as const),
 						);
-					if (before !== readControlFn().persistence.dirty) statusFn();
 				},
 				postFrameFn: (frame) => {
 					if (sessionId !== null)
@@ -625,10 +569,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					},
 					({ op, payload }) =>
 						closeFx(payload.save).pipe(
-							Effect.map((value) => ({
+							Effect.as({
 								op,
-								value,
-							})),
+								value: {},
+							}),
 						),
 				)
 				.with(
@@ -637,10 +581,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					},
 					({ op, payload }) =>
 						cancelFx(payload.targetRequestId).pipe(
-							Effect.map((value) => ({
+							Effect.as({
 								op,
-								value,
-							})),
+								value: {},
+							}),
 						),
 				)
 				.with(
@@ -803,21 +747,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 									message: "This session has no save capability.",
 								} satisfies GameWorkerErrorSchema.Type);
 							protectFn();
-							const previous = lastCurrentWrite;
 							yield* execution.flushSaveFx;
-							if (lastCurrentReceipt === null)
-								return yield* Effect.die(
-									new Error("A current save completed without a receipt."),
-								);
 							return {
 								op,
-								value: {
-									...lastCurrentReceipt,
-									status:
-										previous === lastCurrentWrite
-											? "already-current"
-											: "written",
-								},
+								value: {},
 							};
 						}),
 				)
@@ -833,10 +766,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 									message: "This session has no save capability.",
 								} satisfies GameWorkerErrorSchema.Type);
 							protectFn();
-							const receipt = yield* execution.saveManualFx;
+							yield* execution.saveManualFx;
 							return {
 								op,
-								value: receipt,
+								value: {},
 							};
 						}),
 				)

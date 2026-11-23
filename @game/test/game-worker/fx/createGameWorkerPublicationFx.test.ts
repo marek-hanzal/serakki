@@ -127,17 +127,8 @@ describe("Worker publication credit", () => {
 						statusRevision: 0,
 						lifecycle: "active",
 						playback: {
-							revision: 0,
-							mode: "manual",
-							paused: true,
 							running: false,
 							speedMultiplier: 1,
-						},
-						persistence: {
-							enabled: false,
-							dirty: false,
-							writePending: false,
-							durableThroughSequence: null,
 						},
 					}),
 					followFn: () => undefined,

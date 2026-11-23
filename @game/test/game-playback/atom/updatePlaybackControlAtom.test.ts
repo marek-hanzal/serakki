@@ -12,9 +12,6 @@ import { createGameEngineFixture } from "~test/game-presentation/support/createG
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const playback = {
-	revision: 0,
-	mode: "automatic",
-	paused: false,
 	running: true,
 	speedMultiplier: GameplaySpeedUpMultiplier,
 } satisfies GameWorkerProtocolSchema.Control["playback"];

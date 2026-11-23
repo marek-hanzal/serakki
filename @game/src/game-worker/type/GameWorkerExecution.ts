@@ -16,7 +16,7 @@ export interface GameWorkerExecution {
 	/** Sets the wall-clock multiplier of automatic simulation; temporary playback state, never saved. */
 	readonly setSpeedFx: (speedMultiplier: number) => Effect.Effect<void, unknown>;
 	readonly flushSaveFx: Effect.Effect<void, unknown>;
-	readonly saveManualFx: Effect.Effect<GameWorkerProtocolSchema.SaveReceipt, unknown>;
+	readonly saveManualFx: Effect.Effect<void, unknown>;
 	/** Retires interaction ownership before final flush/discard and backend release. */
 	readonly closeFx: (save: "flush" | "discard") => Effect.Effect<void, unknown>;
 	readonly freezeFn: (source: GameWorkerExecution.FatalSource, cause: unknown) => void;
@@ -89,8 +89,6 @@ export namespace GameWorkerExecution {
 	>;
 	export interface Snapshot {
 		readonly sequence: number;
-		/** The backend has folded every exact commit through this sequence into its view semantics. */
-		readonly projectionSequence: number;
 		readonly session: SessionFacts;
 		readonly boardEpoch: number;
 		readonly detail: {
@@ -116,7 +114,7 @@ export namespace GameWorkerExecution {
 		readonly isSavingEnabledFn: () => boolean;
 		readonly writeSaveFx: (
 			save: GameWorkerProtocolSchema.HostSave,
-		) => Effect.Effect<GameWorkerProtocolSchema.SaveReceipt, unknown>;
+		) => Effect.Effect<void, unknown>;
 	}
 	/** Bootstrap is complete on return; failed/interrupted acquisition releases its private backend. */
 	export type FactoryFx = (

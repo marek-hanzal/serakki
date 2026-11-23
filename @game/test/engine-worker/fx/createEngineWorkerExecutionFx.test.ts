@@ -66,13 +66,7 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 							return Effect.fail(new Error("Synthetic host write refusal."));
 						}
 						writes.push(save);
-						return Effect.succeed({
-							coveredSequence: save.capturedAtSequence,
-							status: "written" as const,
-							writeId: `native-save:${writes.length}`,
-							slot: save.slot,
-							savedAtUnixMs: Date.now(),
-						});
+						return Effect.void;
 					});
 				const factory = createEngineWorkerExecutionFx(loadTestEngineBindingFx());
 				const execution = yield* factory({
