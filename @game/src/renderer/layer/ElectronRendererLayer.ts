@@ -1,7 +1,6 @@
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { createElectronGameWorkerTransportFx } from "~/game-worker/fx/createElectronGameWorkerTransportFx";
 import { Effect, Layer } from "effect";
-import { match, P } from "ts-pattern";
 import { DeveloperMode } from "~/renderer/service/DeveloperMode";
 import { BackendConnection } from "~/client/service/BackendConnection";
 import { createBackendConnectionFx } from "~/client/fx/createBackendConnectionFx";
@@ -93,42 +92,14 @@ const BackendLayer = Layer.unwrap(
 	}),
 );
 
-/** The open Game, a failed opening or a frozen fail-stop Game names the saves a support export carries. */
-const readOpenPackageIdFn = (state: GameEngineResourceFx.State): string | null =>
-	match(state)
-		.with(
-			{
-				_tag: "Active",
-			},
-			({ resource }) => resource.game.directory.packageId,
-		)
-		.with(
-			{
-				_tag: "Failed",
-			},
-			({ failure }) => failure.packageId,
-		)
-		.with(
-			{
-				_tag: "Broken",
-			},
-			({ frozen }) => frozen?.game.directory.packageId ?? null,
-		)
-		.with(
-			{
-				_tag: P.union("Idle", "Closed"),
-			},
-			() => null,
-		)
-		.exhaustive();
-
+/** The last Game this run opened, still open or not, names the saves a support export carries. */
 const DiagnosticsFilesLayer = Layer.effect(
 	DiagnosticsFiles,
 	Effect.gen(function* () {
 		const games = yield* GameEngineResourceFx;
 		return yield* createElectronDiagnosticsFilesFx(
 			() => window.serakki.diagnostics,
-			games.currentFx.pipe(Effect.map(readOpenPackageIdFn)),
+			games.lastPackageIdFx,
 		);
 	}),
 );

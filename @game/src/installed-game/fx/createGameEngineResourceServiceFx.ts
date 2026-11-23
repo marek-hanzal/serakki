@@ -1,4 +1,4 @@
-// long-file: 394 lines; one serialized Game lifetime owner: every operation is a transition over the same state, FIFO queue and close/retire flags, and splitting them would scatter the single-writer invariant.
+// long-file: 398 lines; one serialized Game lifetime owner: every operation is a transition over the same state, FIFO queue and close/retire flags, and splitting them would scatter the single-writer invariant.
 import { Cause, Deferred, Effect, Exit, Option, Queue, Result } from "effect";
 import { match } from "ts-pattern";
 import { type CriticalGameLifecycleOperation } from "~/playable-game/type/CriticalGameLifecycleOperation";
@@ -49,6 +49,8 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			const queue = yield* Queue.unbounded<Effect.Effect<void>>();
 			let state: State = IdleState;
 			// Set synchronously by the caller: closing refuses later opens, retired refuses all later work.
+			// Support exports carry this package's saves even after its Game was left or lost.
+			let lastPackageId: string | null = null;
 			let closing = false;
 			let retired = false;
 			let closed: Deferred.Deferred<GameEngineResourceFx.CloseResult> | undefined;
@@ -143,6 +145,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 
 			const createFx = (packageId: string) =>
 				Effect.gen(function* () {
+					lastPackageId = packageId;
 					const exit = yield* Effect.exit(
 						Effect.suspend(() => createResourceFx(packageId)),
 					);
@@ -337,6 +340,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 
 			return {
 				currentFx: Effect.sync(() => state),
+				lastPackageIdFx: Effect.sync(() => lastPackageId),
 				settledFx: Effect.suspend(() => {
 					const readFx = Effect.sync(() => state);
 					// Retirement or shutdown is the last admitted operation; its failure is already in state.

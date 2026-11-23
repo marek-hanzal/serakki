@@ -23,7 +23,7 @@ export namespace exportDiagnosticsBundleFx {
 		readonly client: NativeClientAdmission;
 		readonly diagnostics: Pick<DiagnosticLog, "snapshotFx">;
 		readonly display: Display;
-		/** The game open at export time; without it the archive carries no saves. */
+		/** The last game the renderer opened this run; without it the archive carries no saves. */
 		readonly game?: Game;
 		readonly window: BrowserWindow;
 	}

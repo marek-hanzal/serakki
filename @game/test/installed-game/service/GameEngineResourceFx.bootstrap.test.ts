@@ -68,4 +68,24 @@ describe("GameEngineResourceFx / bootstrap failure", () => {
 		await harness.discardFailed(harness.failure());
 		expect(clearSaveFx).not.toHaveBeenCalled();
 	});
+	it("names the last admitted package for support exports after its Game is gone", async () => {
+		const resource = makeResource({
+			packageId: "package:played",
+		});
+		const createResourceFx = vi
+			.fn()
+			.mockReturnValueOnce(Effect.succeed(resource))
+			.mockReturnValueOnce(Effect.fail(new Error("bootstrap failed")));
+		const harness = createHarness(createResourceFx);
+		const lastPackageId = () => Effect.runSync(harness.service.lastPackageIdFx);
+		expect(lastPackageId()).toBeNull();
+
+		await harness.open("package:played");
+		await harness.release(resource);
+		expect(harness.current()._tag).toBe("Idle");
+		expect(lastPackageId()).toBe("package:played");
+
+		await expect(harness.open("package:failed")).rejects.toThrow("bootstrap failed");
+		expect(lastPackageId()).toBe("package:failed");
+	});
 });

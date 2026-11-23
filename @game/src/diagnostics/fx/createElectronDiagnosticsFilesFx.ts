@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import type { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 
-/** `readPackageIdFx` names the game open at export time; null exports diagnostics without saves. */
+/** `readPackageIdFx` names the last game opened this run; null exports diagnostics without saves. */
 export const createElectronDiagnosticsFilesFx = Effect.fn("createElectronDiagnosticsFilesFx")(
 	(
 		readApiFn: () => Window["serakki"]["diagnostics"],

@@ -66,6 +66,8 @@ export namespace GameEngineResourceFx {
 	export interface Service {
 		/** Lock-free snapshot; it may precede operations already admitted. */
 		readonly currentFx: Effect.Effect<GameEngineResourceFx.State>;
+		/** Lock-free package of the last Game whose creation this run admitted, open or not. */
+		readonly lastPackageIdFx: Effect.Effect<string | null>;
 		/** State after every operation admitted before this read settles. */
 		readonly settledFx: Effect.Effect<GameEngineResourceFx.State>;
 		/** Returns the same-package Game, or saves and releases another one before creating the requested package. */
