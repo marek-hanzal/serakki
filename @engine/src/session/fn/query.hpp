@@ -11,8 +11,8 @@ namespace serakki::session {
 struct Session;
 
 /*
- * Reads a SKB3 projection of the current Session. Query evaluation reuses
- * the Session's scratch buffers and leaves the committed state intact.
+ * Admits one SKB3 query and writes the reply from the settled Session.
+ * Projections reuse Session buffers and can temporarily rewind for pinned reads.
  */
 void query(Session &session, std::string_view bytes, skb3::Writer &writer);
 
