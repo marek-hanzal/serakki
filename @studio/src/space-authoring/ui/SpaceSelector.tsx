@@ -44,7 +44,6 @@ export const SpaceSelector = ({
 			emptyLabel="No matching spaces"
 			emptyIcon={MapIcon}
 			emptyDescription="Create a Space in Game → Spaces, then return here to choose it."
-			displaySelectedLabel
 			value={value}
 			error={error}
 			onChangeFn={onChangeFn}

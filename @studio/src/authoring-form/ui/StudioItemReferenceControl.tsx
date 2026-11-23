@@ -66,7 +66,6 @@ export const StudioItemReferenceControl = ({
 	return (
 		<StudioSearchCombobox
 			onClearFn={() => onChangeFn(0)}
-			displaySelectedLabel
 			missingLabel="Missing Item"
 			placeholder="Choose an Item…"
 			clearLabel={clearLabel}

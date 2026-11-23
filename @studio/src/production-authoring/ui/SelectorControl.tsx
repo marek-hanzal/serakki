@@ -143,7 +143,6 @@ export const SelectorControl = ({
 					({ groupUid }) => (
 						<StudioSearchCombobox
 							clearLabel={clearLabel}
-							displaySelectedLabel
 							emptyLabel="No Groups found. Create one in Game → Groups."
 							error={error}
 							label={referenceLabel ?? "Group"}

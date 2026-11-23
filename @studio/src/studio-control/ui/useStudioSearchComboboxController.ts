@@ -29,7 +29,6 @@ import { useFuseSearch } from "~/primitive/ui/useFuseSearch";
 export namespace useStudioSearchComboboxController {
 	export interface Props<Value extends string | number> {
 		readonly disabled?: boolean;
-		readonly displaySelectedLabel?: boolean;
 		readonly missingLabel?: string;
 		readonly options: readonly StudioSearchOption<Value>[];
 		readonly searchFn?: (query: string) => readonly Value[];
@@ -67,7 +66,6 @@ export namespace useStudioSearchComboboxController {
 /** Owns an open search draft, its exact choice capability and the floating menu's DOM lifetime. */
 export const useStudioSearchComboboxController = <Value extends string | number>({
 	disabled = false,
-	displaySelectedLabel = false,
 	missingLabel = "Missing selection",
 	options,
 	searchFn,
@@ -77,9 +75,9 @@ export const useStudioSearchComboboxController = <Value extends string | number>
 	onClearFn,
 }: useStudioSearchComboboxController.Props<Value>): useStudioSearchComboboxController.Output<Value> => {
 	const selectedOption = options.find((option) => option.id === value);
-	const selectedLabel = displaySelectedLabel
-		? (selectedOption?.label ?? (value === "" || value === 0 ? "" : missingLabel))
-		: String(value);
+	// An empty value reads as blank; a value without an option names the gap, never a raw identity.
+	const selectedLabel =
+		selectedOption?.label ?? (value === "" || value === 0 ? "" : missingLabel);
 	// Undefined is closed; only an open search owns a draft, including the empty query.
 	const [search, setSearchFn] = useState<string>();
 	const open = search !== undefined && !disabled;

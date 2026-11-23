@@ -52,7 +52,6 @@ export const MaterialSelector = ({
 			label={label}
 			clearLabel="Clear"
 			description={description}
-			displaySelectedLabel
 			emptyLabel="No materials found"
 			emptyDescription="Create a Material in Visuals → Materials, then return here to choose it."
 			placeholder="Select a material"

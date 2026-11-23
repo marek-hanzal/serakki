@@ -23,7 +23,6 @@ export const CounterPicker = ({
 			description={description}
 			placeholder="Choose a Counter"
 			emptyLabel="No matching Counters. Create one under Counters."
-			displaySelectedLabel
 			value={value}
 			error={error}
 			options={config.counters.map(({ uid, title }) => ({

@@ -8,7 +8,6 @@ import { useStudioProjectSearch } from "~studio/authoring-session/ui/useStudioPr
 
 export namespace useResourceReferenceController {
 	export interface Props {
-		readonly value: number;
 		readonly resourceType?: ResourceTypeSchema.Type;
 		readonly includeResourceFn?: (
 			resource: z.infer<typeof ResourceProjectionSchema>,
@@ -17,13 +16,11 @@ export namespace useResourceReferenceController {
 	export interface Output {
 		readonly options: ReadonlyArray<StudioSearchOption<number>>;
 		readonly searchFn: ((query: string) => ReadonlyArray<number>) | undefined;
-		readonly displaySelectedLabel: boolean;
 	}
 }
 
 /** The catalog and search capability project the current publication; the caller owns the selected UID. */
 export const useResourceReferenceController = ({
-	value,
 	resourceType,
 	includeResourceFn,
 }: useResourceReferenceController.Props): useResourceReferenceController.Output => {
@@ -68,8 +65,5 @@ export const useResourceReferenceController = ({
 	return {
 		options,
 		searchFn: resourceType === undefined ? undefined : searchFn,
-		displaySelectedLabel: project.resources.some(
-			(resource) => resource.uid === value && resource.title !== undefined,
-		),
 	};
 };

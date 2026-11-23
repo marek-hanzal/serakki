@@ -20,7 +20,6 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 				className="grid-cols-2 items-start gap-4"
 			>
 				<StudioSearchCombobox
-					displaySelectedLabel
 					emptyLabel="No configured Space matches this search."
 					emptyDescription="Create a Space in Game → Spaces, then return here to choose it."
 					label="Space"

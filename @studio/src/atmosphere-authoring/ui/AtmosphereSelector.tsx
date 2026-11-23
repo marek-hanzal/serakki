@@ -29,7 +29,6 @@ export const AtmosphereSelector = ({
 		emptyLabel="No matching atmospheres"
 		emptyIcon={CloudSun}
 		emptyDescription="Create an Atmosphere in Game → Atmospheres, then return here to choose it."
-		displaySelectedLabel
 		value={value}
 		error={error}
 		onChangeFn={onChangeFn}

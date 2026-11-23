@@ -39,7 +39,6 @@ export const StudioSearchCombobox = <Value extends string | number>({
 	density = "default",
 	description,
 	disabled = false,
-	displaySelectedLabel = false,
 	emptyLabel,
 	emptyDescription,
 	emptyIcon = SearchX,
@@ -85,7 +84,6 @@ export const StudioSearchCombobox = <Value extends string | number>({
 		clearFn,
 	} = useStudioSearchComboboxController({
 		disabled,
-		displaySelectedLabel,
 		missingLabel,
 		options,
 		searchFn,

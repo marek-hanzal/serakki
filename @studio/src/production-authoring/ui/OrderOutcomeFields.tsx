@@ -185,7 +185,6 @@ export const OrderOutcomeFields = ({
 						production.title,
 					],
 				}))}
-				displaySelectedLabel
 				required
 				placeholder="Choose a Production Line…"
 				emptyLabel="No Production Lines on this target."

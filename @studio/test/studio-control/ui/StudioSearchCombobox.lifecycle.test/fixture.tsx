@@ -49,7 +49,6 @@ export const mountFn = async (initial: Partial<PickerProps> = {}) => {
 		emptyLabel: "No matches",
 		options,
 		value: 11,
-		displaySelectedLabel: true,
 		onChangeFn,
 		onClearFn: () => onChangeFn(0),
 		renderPreviewFn: () => null,

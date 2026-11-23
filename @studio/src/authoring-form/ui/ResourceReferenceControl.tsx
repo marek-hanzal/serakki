@@ -13,6 +13,7 @@ interface ResourceReferenceControlProps extends useResourceReferenceController.P
 	readonly resourceType?: ResourceTypeSchema.Type;
 	readonly showSelectedPreview?: boolean;
 	readonly error?: string;
+	readonly value: number;
 	readonly onChangeFn: (resourceUid: number) => void;
 }
 
@@ -30,8 +31,7 @@ export const ResourceReferenceControl = ({
 	showSelectedPreview = true,
 	resourceType,
 }: ResourceReferenceControlProps) => {
-	const { options, searchFn, displaySelectedLabel } = useResourceReferenceController({
-		value,
+	const { options, searchFn } = useResourceReferenceController({
 		resourceType,
 		includeResourceFn,
 	});
@@ -39,7 +39,6 @@ export const ResourceReferenceControl = ({
 		<StudioSearchCombobox
 			onClearFn={() => onChangeFn(0)}
 			clearLabel={clearLabel}
-			displaySelectedLabel={displaySelectedLabel}
 			label={label}
 			description={description}
 			emptyLabel={emptyLabel}

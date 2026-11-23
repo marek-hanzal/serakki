@@ -6,9 +6,8 @@ import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { Status } from "~/primitive/ui/Status";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
-interface StudioCapabilityStatusProps {
+interface DisabledCapabilityStatusProps {
 	readonly actionLabel: string;
-	readonly dataUi?: string;
 	readonly icon: LucideIcon;
 	readonly onEnableFn: () => void;
 	readonly size?: "normal" | "large";
@@ -16,16 +15,15 @@ interface StudioCapabilityStatusProps {
 	readonly title: string;
 }
 
-/** Explains one disabled Studio capability before atomically creating its form subtree. */
-export const StudioCapabilityStatus = ({
+/** The form counterpart of DisabledCapabilityDetail: explains one disabled capability and enables it in place, also on E. */
+export const DisabledCapabilityStatus = ({
 	actionLabel,
-	dataUi,
 	icon,
 	onEnableFn,
 	size = "normal",
 	summary,
 	title,
-}: StudioCapabilityStatusProps) => {
+}: DisabledCapabilityStatusProps) => {
 	const present = useIsPresent();
 	useSectionShortcuts({
 		enabled: present,
@@ -51,7 +49,6 @@ export const StudioCapabilityStatus = ({
 					{actionLabel}
 				</PrimaryButton>
 			}
-			dataUi={dataUi}
 			icon={icon}
 			size={size}
 			description={summary}

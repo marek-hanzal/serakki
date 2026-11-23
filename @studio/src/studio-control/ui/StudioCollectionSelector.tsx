@@ -137,7 +137,6 @@ export const StudioCollectionSelector = ({
 					<StudioSearchCombobox
 						sortBy={false}
 						disabled={activeIndex === undefined}
-						displaySelectedLabel
 						emptyLabel="No matches found."
 						error={error}
 						label={label}

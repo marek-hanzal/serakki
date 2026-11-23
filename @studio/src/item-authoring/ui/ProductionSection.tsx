@@ -2,7 +2,7 @@ import { Factory } from "lucide-react";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { ProductionBindingsControl } from "~studio/item-authoring/ui/ProductionBindingsControl";
 import { StudioCapabilityTransition } from "~studio/studio-control/ui/StudioCapabilityTransition";
-import { StudioCapabilityStatus } from "~studio/studio-control/ui/StudioCapabilityStatus";
+import { DisabledCapabilityStatus } from "~studio/item-authoring/ui/DisabledCapabilityStatus";
 
 /** Production owns its recipes and work settings. */
 export const ProductionSection = () => {
@@ -17,7 +17,7 @@ export const ProductionSection = () => {
 				data-ui="StudioProductionSection"
 			>
 				{production === undefined ? (
-					<StudioCapabilityStatus
+					<DisabledCapabilityStatus
 						icon={Factory}
 						title="No Production configured"
 						summary="Add Production Lines players can start on this Item."

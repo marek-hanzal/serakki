@@ -460,9 +460,6 @@ export const StudioCollectionPanel = ({
 							transition={{
 								duration: 0.3,
 							}}
-							ref={controller.childRef}
-							tabIndex={-1}
-							onKeyDown={controller.onChoiceKeyDownFn}
 							className="col-start-1 row-start-1 grid min-w-0 content-start gap-4"
 							data-ui="StudioCollectionEntryPanel"
 							data-ui-title={content.entryTitle}
@@ -497,6 +494,7 @@ export const StudioCollectionPanel = ({
 												<StudioAddChoiceOptions
 													options={controller.choiceOptions}
 													onChooseFn={controller.chooseFn}
+													focusShortcuts
 												/>
 											) : null}
 											{!controller.creating && activeIndex !== undefined ? (

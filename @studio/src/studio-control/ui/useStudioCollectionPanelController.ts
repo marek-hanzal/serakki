@@ -1,24 +1,13 @@
-// long-file: 410 lines; one collection visit: list and entry panel slots, create-choice admission, search and row commands share the panel slot and its navigation guard.
+// long-file: 382 lines; one collection visit: list and entry panel slots, create-choice admission, search and row commands share the panel slot and its navigation guard.
 import { match } from "ts-pattern";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import {
-	useCallback,
-	useContext,
-	useId,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useState,
-	type KeyboardEvent,
-	type RefObject,
-} from "react";
+import { useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { StudioFormPanelScopeContext } from "~studio/studio-control/ui/StudioFormPanelScopeContext";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
 import type { useStudioCollectionSelectorController } from "~studio/studio-control/ui/useStudioCollectionSelectorController";
 import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
-import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 import { useFuseSearch } from "~/primitive/ui/useFuseSearch";
 
 export namespace useStudioCollectionPanelController {
@@ -53,7 +42,6 @@ export namespace useStudioCollectionPanelController {
 		readonly choiceOptions: readonly StudioAddChoiceOption[];
 		readonly target: HTMLDivElement | null;
 		readonly childTarget: HTMLDivElement | null;
-		readonly childRef: RefObject<HTMLElement | null>;
 		readonly matchingOptions: readonly StudioSearchOption[];
 		readonly query: string;
 		readonly setQueryFn: (query: string) => void;
@@ -65,7 +53,6 @@ export namespace useStudioCollectionPanelController {
 		readonly removeFn: (index: number) => void;
 		readonly moveFn: (index: number, direction: -1 | 1) => void;
 		readonly chooseFn: (option: StudioAddChoiceOption) => void;
-		readonly onChoiceKeyDownFn: (event: KeyboardEvent<HTMLElement>) => void;
 	}
 }
 
@@ -162,7 +149,6 @@ export const useStudioCollectionPanelController = ({
 		router.state.location === source && navigation.canNavigateFn() && isCurrentFn(scope);
 	const [creating, setCreatingFn] = useState(false);
 	const [query, setQueryFn] = useState("");
-	const childRef = useRef<HTMLElement | null>(null);
 	const chooseRef = useRef<((id: string) => void | Promise<void>) | undefined>(undefined);
 	const lastFocusAttempt = useRef<number | undefined>(undefined);
 	const open =
@@ -271,15 +257,6 @@ export const useStudioCollectionPanelController = ({
 		child,
 		isCurrentFn,
 	]);
-	useLayoutEffect(() => {
-		if (childOpen && creating)
-			childRef.current?.focus({
-				preventScroll: true,
-			});
-	}, [
-		childOpen,
-		creating,
-	]);
 	const completeExitFn = useCallback(
 		() => completePanelExitFn(panelId, childDepth),
 		[
@@ -325,20 +302,6 @@ export const useStudioCollectionPanelController = ({
 		(option: StudioAddChoiceOption) => chooseRef.current?.(option.id),
 		[],
 	);
-	const onChoiceKeyDownFn = (event: KeyboardEvent<HTMLElement>) => {
-		if (
-			!creating ||
-			event.defaultPrevented ||
-			hasModifierKeyFn(event) ||
-			!/^[1-9]$/.test(event.key)
-		)
-			return;
-		event.preventDefault();
-		event.stopPropagation();
-		if (event.repeat || event.nativeEvent.isComposing) return;
-		const option = appendOptions?.[Number(event.key) - 1];
-		if (option !== undefined) chooseFn(option);
-	};
 	return {
 		open,
 		childOpen,
@@ -357,7 +320,6 @@ export const useStudioCollectionPanelController = ({
 		choiceOptions: appendOptions ?? [],
 		target,
 		childTarget,
-		childRef,
 		matchingOptions,
 		query,
 		setQueryFn,
@@ -408,6 +370,5 @@ export const useStudioCollectionPanelController = ({
 			onMoveFn(index, index + direction);
 		},
 		chooseFn,
-		onChoiceKeyDownFn,
 	};
 };

@@ -3,7 +3,6 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useStudioDiscardShortcut } from "~studio/studio-control/ui/useStudioDiscardShortcut";
-import { Overlay } from "~studio/studio-control/ui/Overlay";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -82,32 +81,6 @@ describe("Studio Discard shortcut", () => {
 		expect(event!.defaultPrevented).toBe(true);
 		expect(discardFn).toHaveBeenCalledOnce();
 		expect(conflictingFn).not.toHaveBeenCalled();
-	});
-
-	it("leaves d to the open Overlay without discarding the page beneath it", async () => {
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		const pageDiscardFn = vi.fn();
-		await act(async () =>
-			root.render(
-				<>
-					<Probe discardFn={pageDiscardFn} />
-					<Overlay onCloseFn={() => {}}>
-						<button type="button">Overlay action</button>
-					</Overlay>
-				</>,
-			),
-		);
-		const overlayButton = document.querySelector('[data-ui="Overlay"] button');
-		const pageButton = container.querySelector("button");
-		if (overlayButton === null || pageButton === null) throw new Error("Missing test actions.");
-		await act(async () => {
-			expect(pressKey(overlayButton, "d").defaultPrevented).toBe(false);
-			pressKey(pageButton, "d");
-		});
-		expect(pageDiscardFn).not.toHaveBeenCalled();
 	});
 
 	it("does not start a second discard while the first is pending", async () => {

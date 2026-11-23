@@ -137,7 +137,6 @@ export const AtmospherePhaseRuleFields = ({
 						atmosphere === undefined ? "Choose an Atmosphere first" : "Atmosphere only"
 					}
 					emptyLabel="No matching phases"
-					displaySelectedLabel
 					optionContentLayout="inline"
 					value={rule.phaseUid ?? 0}
 					error={readStudioFormValidationErrorFn(validationIssues, "phaseUid")}

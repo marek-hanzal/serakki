@@ -21,7 +21,6 @@ export const PlaylistOutcomeFields = ({
 			label="Playlist"
 			placeholder="Search playlists…"
 			emptyLabel="No matching playlists"
-			displaySelectedLabel
 			value={value.playlistUid}
 			error={readStudioFormValidationErrorFn(validationIssues, "playlistUid")}
 			options={Object.entries(project.config.music?.playlists ?? {}).map(
