@@ -1,13 +1,10 @@
 import { type AnyRouter, type RegisteredRouter, useRouter } from "@tanstack/react-router";
 import type { RoutePaths } from "@tanstack/router-core";
-import { useCallback, useLayoutEffect, useMemo } from "react";
+import { useCallback } from "react";
 import { isMatching, P } from "ts-pattern";
 
 export namespace useRouteVisit {
-	/**
-	 * The routed visit that delayed actions belong to; any change to it retires the previous visit.
-	 * Plain param and search values identify the visit; its patterns stay fixed for its lifetime.
-	 */
+	/** The routed visit that delayed actions belong to, matched against the Router at call time. */
 	export interface Route {
 		/** Exact full path of the routed visit. */
 		readonly path: RoutePaths<RegisteredRouter["routeTree"]>;
@@ -17,73 +14,39 @@ export namespace useRouteVisit {
 		readonly search?: Readonly<Record<string, P.Pattern<unknown>>>;
 	}
 	export interface Props {
-		/**
-		 * Rendered Shell and caller admission; false refuses a routed call and a change retires the
-		 * visit.
-		 */
+		/** Rendered Shell and caller admission; false refuses a routed call. */
 		readonly enabled: boolean;
 		/** Live Shell admission, read on every call; a routed visit requires it. */
 		readonly canNavigateFn?: () => boolean;
-		/** Values outside the route that also identify the visit. */
-		readonly deps?: ReadonlyArray<unknown>;
 		/** Local actions omit it: they belong to no routed visit and every call owns it. */
 		readonly route?: Route;
 	}
 }
 
 /**
- * Owns one routed visit for delayed actions: a shortcut, click, dialog confirm or finished import.
- * The returned `ownsVisitFn` keeps its identity while the visit and `canNavigateFn` do, and admits
- * a call only while this instance is mounted, Studio navigation is admitted and the Router's
- * current or pending location still matches the route. A pending navigation must retire the visit
- * before React unmounts it: the old surface stays mounted and its callbacks stay reachable until
- * the successor commits, so only the Router location shows that they no longer own it.
+ * Admits a delayed action (a shortcut, click, dialog confirm or finished import) only while Studio
+ * navigation is admitted and the Router's current or pending location still matches its route.
+ * A pending navigation keeps the old surface mounted until the successor commits, so only the
+ * Router location shows that its callbacks no longer own the visit.
  */
 export const useRouteVisit = ({
 	enabled,
 	canNavigateFn,
-	deps = [],
 	route,
 }: useRouteVisit.Props): (() => boolean) => {
 	// Local actions (Board tools, capability toggles) also render outside the router and the Shell.
 	const router: AnyRouter | null = useRouter({
 		warn: false,
 	});
-	const shell =
-		router === null || canNavigateFn === undefined
-			? undefined
-			: {
-					router,
-					canNavigateFn,
-				};
-	if (route !== undefined && shell === undefined)
+	if (route !== undefined && (router === null || canNavigateFn === undefined))
 		throw new Error("A routed visit needs the router and Shell navigation.");
-	const visit = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			route === undefined ? undefined : JSON.stringify(route),
-			enabled,
-			router,
-			...deps,
-		],
-	);
-	useLayoutEffect(() => {
-		visit.active = true;
-		return () => {
-			visit.active = false;
-		};
-	}, [
-		visit,
-	]);
-	// The visit already keys the route's plain values, admission and Router.
+	// Route patterns are plain literals; their serialized form keys the callback identity.
+	const routeKey = route === undefined ? undefined : JSON.stringify(route);
 	return useCallback(() => {
 		if (route === undefined) return true;
-		if (!visit.active || !enabled || shell === undefined) return false;
-		if (!shell.canNavigateFn()) return false;
-		// A pending navigation can replace the visit before React retires it.
-		return shell.router.matchRoutes(shell.router.state.location).some(
+		if (!enabled || router === null || canNavigateFn === undefined || !canNavigateFn())
+			return false;
+		return router.matchRoutes(router.state.location).some(
 			isMatching({
 				fullPath: route.path,
 				params: route.params,
@@ -91,7 +54,9 @@ export const useRouteVisit = ({
 			}),
 		);
 	}, [
-		visit,
+		routeKey,
+		enabled,
+		router,
 		canNavigateFn,
 	]);
 };

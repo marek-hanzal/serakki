@@ -34,61 +34,6 @@ afterEach(async () => {
 	fixture = undefined;
 });
 
-it.each([
-	"Exit",
-	"Refresh",
-])(
-	"retires assign, clear and drag callbacks during/after %s and admits fresh actions",
-	async (command) => {
-		fixture = await mountFn();
-		const f = fixture;
-		const old = readFn();
-		await act(async () => old.setDraggedResourceUidFn(Uids.unusedSfx));
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		try {
-			await act(async () => {
-				if (command === "Exit") f.exitFn();
-				else f.refreshFn();
-				old.assignResourceFn("job:started", Uids.unusedSfx);
-				old.assignResourceFn("item:spawned", undefined);
-			});
-			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(f.replaceConfigFn).not.toHaveBeenCalled();
-			expect(readFn().draggedResourceUid).toBeUndefined();
-			expect(
-				f.host.querySelector<HTMLButtonElement>('[data-ui="StudioSfxUnassign"]')?.disabled,
-			).toBe(true);
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-		await act(async () => {
-			old.assignResourceFn("job:started", Uids.unusedSfx);
-			old.setDraggedResourceUidFn(Uids.unusedSfx);
-		});
-		expect(f.replaceConfigFn).not.toHaveBeenCalled();
-		expect(readFn().draggedResourceUid).toBeUndefined();
-		await act(async () => readFn().assignResourceFn("job:started", Uids.unusedSfx));
-		await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledOnce());
-		await act(async () => {
-			await f.drainFn();
-			await vi.waitFor(() => expect(readFn().assignmentPending).toBe(false));
-		});
-		expect(projectFn().config.sfx?.events["job:started"]).toBe(Uids.unusedSfx);
-		await act(async () => readFn().assignResourceFn("job:started", undefined));
-		await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledTimes(2));
-		await act(async () => f.drainFn());
-		expect(projectFn().config.sfx?.events["job:started"]).toBeUndefined();
-	},
-);
-
 it("rejects old actions during project replacement and drops from the retiring drag after replacement", async () => {
 	const gate = Promise.withResolvers<void>();
 	const loaderFn = vi.fn((id: string) => (id === "visual-b" ? gate.promise : undefined));

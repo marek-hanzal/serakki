@@ -42,31 +42,6 @@ const shortcutFn = (key: string) => {
 		);
 };
 
-it("retires C after Artwork identity or title replacement without redirecting the old seed", async () => {
-	const path = pathFn("c");
-	fixture = await createFixtureFn({
-		initialPath: path,
-	});
-	const f = fixture;
-	const oldResourceFn = shortcutFn("c");
-	await f.navigateFn(path.replace(String(U.artA), String(U.artB)));
-	await f.navigateFn(path);
-	const oldTitleFn = shortcutFn("c");
-	await f.renameArtworkFn();
-	const navigate = vi.spyOn(f.router, "navigate");
-	await act(async () => {
-		oldResourceFn();
-		oldTitleFn();
-	});
-	expect(navigate).not.toHaveBeenCalled();
-	await act(async () => shortcutFn("c")());
-	expect(f.router.state.location.search).toEqual({
-		create: true,
-		defaultTitle: "Renamed art",
-		resourceUid: U.artA,
-	});
-});
-
 it.each([
 	{
 		key: "n",

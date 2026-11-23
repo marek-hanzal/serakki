@@ -3,10 +3,13 @@ import { useCallback, useLayoutEffect, useMemo } from "react";
 
 export namespace useStudioReturnNavigation {
 	export interface Props {
+		/** Identifies the routed owner; replacing it releases its waiting native blocker. */
 		readonly owner: object;
+		/** Live ownership of the source location, read at call time and by the native blocker. */
 		readonly ownsSourceFn: () => boolean;
 	}
 	export interface Output {
+		/** The caller's `ownsSourceFn`. */
 		readonly isCurrentFn: () => boolean;
 		readonly returnFn: (target: ParsedLocation, replace?: boolean) => Promise<void>;
 	}
@@ -20,7 +23,6 @@ export const useStudioReturnNavigation = ({
 	const router = useRouter();
 	const lease = useMemo(
 		() => ({
-			active: false,
 			releaseFn: (): void => undefined,
 		}),
 		[
@@ -28,32 +30,23 @@ export const useStudioReturnNavigation = ({
 			router,
 		],
 	);
-	useLayoutEffect(() => {
-		lease.active = true;
-		return () => {
-			lease.active = false;
-			lease.releaseFn();
-		};
-	}, [
-		lease,
-	]);
-	const isCurrentFn = useCallback(
-		() => lease.active && ownsSourceFn(),
+	// A retired owner stops its native blocker at once instead of after the waiting commit settles.
+	useLayoutEffect(
+		() => () => lease.releaseFn(),
 		[
 			lease,
-			ownsSourceFn,
 		],
 	);
 	const returnFn = useCallback(
 		async (target: ParsedLocation, replace = false) => {
-			if (!isCurrentFn()) return;
+			if (!ownsSourceFn()) return;
 			const origin = router.history.location;
 			let active = true;
 			const stopFn = router.history.block({
 				enableBeforeUnload: false,
 				blockerFn: ({ nextLocation }) =>
 					nextLocation.href === target.publicHref &&
-					(!active || !isCurrentFn() || router.history.location !== origin),
+					(!active || !ownsSourceFn() || router.history.location !== origin),
 			});
 			const releaseFn = () => {
 				// Native history may already hold this blocker across an awaited leave decision.
@@ -72,12 +65,12 @@ export const useStudioReturnNavigation = ({
 		},
 		[
 			lease,
-			isCurrentFn,
+			ownsSourceFn,
 			router,
 		],
 	);
 	return {
-		isCurrentFn,
+		isCurrentFn: ownsSourceFn,
 		returnFn,
 	};
 };

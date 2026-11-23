@@ -12,7 +12,6 @@ import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcu
 export namespace useCreateItemLinkController {
 	export interface Props {
 		readonly projectId: string;
-		readonly defaultTitle?: string;
 		readonly resourceUid?: number;
 		readonly shortcut?: string;
 	}
@@ -23,13 +22,13 @@ export namespace useCreateItemLinkController {
 	}
 }
 
-/** Owns one creation identity and its source lease; Router and Shell retain navigation admission and settlement. */
+/** Admits creation from its source route; Router and Shell retain navigation admission and settlement. */
 export const useCreateItemLinkController = (
-	{ projectId, defaultTitle, resourceUid, shortcut }: useCreateItemLinkController.Props,
+	{ projectId, resourceUid, shortcut }: useCreateItemLinkController.Props,
 	forwardedRef: ForwardedRef<HTMLAnchorElement>,
 ): useCreateItemLinkController.Output => {
 	const navigation = useStudioShellNavigation();
-	// Pending replacement or departure retires the source before its anchor is unmounted.
+	// Pending replacement or departure disowns the source before its anchor is unmounted.
 	const canCreateFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
@@ -48,11 +47,6 @@ export const useCreateItemLinkController = (
 							resourceUid,
 						},
 					},
-		// A changed seed title or shortcut also retires the source.
-		deps: [
-			defaultTitle,
-			shortcut,
-		],
 	});
 
 	const linkRef = useRef<HTMLAnchorElement>(null);

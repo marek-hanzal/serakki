@@ -1,6 +1,6 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { type ParsedLocation, useRouter, useRouterState } from "@tanstack/react-router";
-import { use, useCallback, useLayoutEffect, useMemo } from "react";
+import { use, useCallback, useMemo } from "react";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { useStudioUnsavedChangesOwner } from "~studio/authoring-session/ui/useStudioUnsavedChangesOwner";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
@@ -32,6 +32,7 @@ export const useStudioFormNavigation = ({
 	const source = useRouterState({
 		select: (state) => state.resolvedLocation ?? state.location,
 	});
+	// One routed form session owns its in-flight leave and the return waiting in native history.
 	const owner = useMemo(
 		() => ({
 			pending: false,
@@ -44,23 +45,6 @@ export const useStudioFormNavigation = ({
 			router,
 		],
 	);
-	const entry = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			owner,
-			navigation.enabled,
-		],
-	);
-	useLayoutEffect(() => {
-		entry.active = true;
-		return () => {
-			entry.active = false;
-		};
-	}, [
-		entry,
-	]);
 	const ownsSourceFn = useCallback(
 		() =>
 			registry.get(epochAtom) === epoch &&
@@ -80,9 +64,8 @@ export const useStudioFormNavigation = ({
 		ownsSourceFn,
 	});
 	const canActFn = useCallback(
-		() => entry.active && navigation.enabled && isCurrentFn() && !owner.pending,
+		() => navigation.enabled && isCurrentFn() && !owner.pending,
 		[
-			entry,
 			navigation.enabled,
 			isCurrentFn,
 			owner,
@@ -94,7 +77,7 @@ export const useStudioFormNavigation = ({
 			owner.pending = true;
 			try {
 				if (discard && !(await unsaved.requestLeaveFn())) return;
-				// A discard opens its own Shell prompt. Its decision keeps the form lease, not the entry lease.
+				// A discard opens its own Shell prompt; the form must still own its source after the decision.
 				if (!isCurrentFn()) return;
 				await returnFn(target, replace);
 			} finally {

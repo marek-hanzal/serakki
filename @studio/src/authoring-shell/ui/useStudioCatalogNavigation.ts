@@ -1,7 +1,7 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { type ParsedLocation, useRouter } from "@tanstack/react-router";
-import { use, useCallback, useLayoutEffect, useMemo } from "react";
+import { use, useCallback, useMemo } from "react";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 
@@ -30,30 +30,19 @@ export const useStudioCatalogNavigation = ({
 	const registry = use(RegistryContext);
 	const epochAtom = StudioProjectReplacementEpochAtom(projectId);
 	const epoch = useAtomValue(epochAtom);
+	// One routed catalog visit owns the guarded replace waiting in native history.
 	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
+		() => ({}),
 		[
 			routeId,
 			projectId,
 			routeParams,
 			epoch,
-			navigation.enabled,
 			router,
 		],
 	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	const canActFn = useCallback(
 		() =>
-			owner.active &&
 			navigation.enabled &&
 			navigation.canNavigateFn() &&
 			registry.get(epochAtom) === epoch &&
@@ -70,7 +59,6 @@ export const useStudioCatalogNavigation = ({
 							)),
 				),
 		[
-			owner,
 			navigation,
 			registry,
 			epochAtom,

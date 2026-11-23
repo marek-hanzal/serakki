@@ -52,21 +52,6 @@ const mountFn = async () => {
 	);
 	return fixture;
 };
-it("keeps an old Item interaction selection retired after returning from another Item", async () => {
-	const f = await mountFn();
-	const oldFn = current.onSelectedIndexChangeFn;
-	for (const next of [
-		pathFn(102),
-		pathFn(),
-	]) {
-		await f.navigateFn(next);
-		await act(async () => oldFn(3));
-		expect(f.router.state.location.pathname).toBe(next);
-		expect(f.router.state.location.search).not.toHaveProperty("interaction", 3);
-	}
-	await act(async () => current.onSelectedIndexChangeFn(2));
-	expect(f.router.state.location.search).toHaveProperty("interaction", 2);
-});
 it("rejects an interaction selection held in native history after another Item wins", async () => {
 	const f = await mountFn();
 	const gate = Promise.withResolvers<boolean>();

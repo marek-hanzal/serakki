@@ -7,6 +7,7 @@ interface CreateItemLinkProps extends useCreateItemLinkController.Props {
 	readonly children: ReactNode;
 	readonly className?: string;
 	readonly dataUi?: string;
+	readonly defaultTitle?: string;
 	readonly variant: "primary" | "link";
 }
 
@@ -19,7 +20,6 @@ export const CreateItemLink = forwardRef<HTMLAnchorElement, CreateItemLinkProps>
 		const controller = useCreateItemLinkController(
 			{
 				projectId,
-				defaultTitle,
 				resourceUid,
 				shortcut,
 			},

@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { mountItemSaveFn } from "./ItemSaveCompletion.test/mountItemSaveFn";
 
@@ -50,7 +49,6 @@ it("returns an accepted new Item Save to Detail after canonical adoption before 
 it.each([
 	"section round trip",
 	"replacement",
-	"Exit",
 ] as const)(
 	"settles the published creation without a Detail return after %s retires its visit",
 	async (retirement) => {
@@ -61,19 +59,11 @@ it.each([
 		if (retirement === "section round trip") {
 			await f.navigateFn(`/studio/view-a/items/${f.itemUid}/form/production?create=true`);
 			await f.navigateFn(`/studio/view-a/items/${f.itemUid}/form/artwork?create=true`);
-		} else if (retirement === "replacement") {
-			await f.replaceFn();
 		} else {
-			await act(async () => f.exitFn());
+			await f.replaceFn();
 		}
 		const location = f.router.state.location;
 		await f.settleFn();
-		if (retirement === "Exit") {
-			await act(async () => {
-				await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-			});
-			expect(f.leaveFn).toHaveBeenCalledOnce();
-		}
 		expect(f.router.state.location).toBe(location);
 		expect(f.readProjectFn().config.itemById.get(f.itemUid)?.title).toBe("Created");
 		expect(f.writeFn).toHaveBeenCalledOnce();

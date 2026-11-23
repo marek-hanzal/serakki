@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, type KeyboardEvent, type RefObject } from "react";
+import type { KeyboardEvent, RefObject } from "react";
 import { match } from "ts-pattern";
 
 import type { StudioUnsavedChangesService } from "~studio/authoring-session/type/StudioUnsavedChangesService";
@@ -28,25 +28,9 @@ export const useStudioUnsavedChangesDialogController = ({
 	state,
 }: useStudioUnsavedChangesDialogController.Props): useStudioUnsavedChangesDialogController.Output => {
 	const owner = useStudioUnsavedChangesOwner();
-	const lifetime = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			owner,
-		],
-	);
-	useLayoutEffect(() => {
-		lifetime.active = true;
-		return () => {
-			lifetime.active = false;
-		};
-	}, [
-		lifetime,
-	]);
 	const decideFn: StudioUnsavedChangesService["decideFn"] = async (decision) => {
 		// Published snapshots are immutable: a replacement or pending Save retires this exact decision view.
-		if (!lifetime.active || owner.getSnapshotFn() !== state) return;
+		if (owner.getSnapshotFn() !== state) return;
 		await owner.decideFn(decision);
 	};
 	const saveFn = () => decideFn("save");

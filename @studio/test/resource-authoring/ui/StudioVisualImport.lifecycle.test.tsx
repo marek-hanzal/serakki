@@ -103,63 +103,6 @@ describe.each([
 		return input;
 	};
 
-	it.each([
-		family === "artwork" ? "Exit" : "Refresh",
-	])(
-		"rejects old picker results and openings during/after %s, preserving accepted settlement",
-		async (command) => {
-			fixture = await createFixtureFn({
-				family,
-			});
-			const f = fixture;
-			const input = inputFn();
-			const click = vi.spyOn(input, "click");
-			const oldOpenFn = openFn();
-			const oldChangeFn = controllerFn().onFilesChangeFn;
-			await act(async () => oldOpenFn());
-			click.mockClear();
-			const gate = Promise.withResolvers<void>();
-			f.awaitIdleFn.mockImplementation(async () => {
-				await gate.promise;
-				return {
-					type: "success",
-					value: undefined,
-				};
-			});
-			try {
-				await act(async () => {
-					if (command === "Exit") f.exitFn();
-					else f.refreshFn();
-					oldOpenFn();
-					oldChangeFn(selectionFn(input));
-				});
-				await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-				expect(click).not.toHaveBeenCalled();
-				expect(f.importResourcesFn).not.toHaveBeenCalled();
-				expect(
-					f.host.querySelector<HTMLButtonElement>('[data-action^="import "]')?.disabled,
-				).toBe(true);
-			} finally {
-				await act(async () => gate.resolve());
-			}
-			await vi.waitFor(() =>
-				expect(command === "Exit" ? f.leaveFn : f.refreshProjectFn).toHaveBeenCalledOnce(),
-			);
-			await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-			await act(async () => {
-				oldOpenFn();
-				oldChangeFn(selectionFn(input));
-				controllerFn().onFilesChangeFn(selectionFn(inputFn()));
-			});
-			expect(f.importResourcesFn).not.toHaveBeenCalled();
-			await act(async () => {
-				openFn()();
-				controllerFn().onFilesChangeFn(selectionFn(inputFn()));
-			});
-			await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledOnce());
-		},
-	);
-
 	it("rejects both retained and newly rebound change callbacks across a pending project replacement", async () => {
 		const gate = Promise.withResolvers<void>();
 		const loaderFn = vi.fn((id: string) => (id === "visual-b" ? gate.promise : undefined));

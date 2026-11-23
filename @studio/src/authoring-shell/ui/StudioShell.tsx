@@ -29,13 +29,12 @@ export const StudioShell = ({ children }: PropsWithChildren) => {
 	const navigation = useMemo(
 		() => ({
 			enabled: shortcutsEnabled && !itemSpotlight.open,
-			canNavigateFn: () => commands.canNavigateFn() && !itemSpotlight.isOpenFn(),
+			canNavigateFn: () => commands.canNavigateFn() && !itemSpotlight.open,
 		}),
 		[
 			shortcutsEnabled,
 			itemSpotlight.open,
 			commands.canNavigateFn,
-			itemSpotlight.isOpenFn,
 		],
 	);
 	useStudioWorkspaceShortcuts({

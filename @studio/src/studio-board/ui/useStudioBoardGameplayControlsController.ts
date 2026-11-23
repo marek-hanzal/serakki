@@ -62,11 +62,6 @@ export const useStudioBoardGameplayControlsController = ({
 				projectId: project.projectId,
 			},
 		},
-		// A replaced Board or project payload also retires the toolbar.
-		deps: [
-			game,
-			project,
-		],
 	});
 	const canActFn = useCallback(() => {
 		if (!ownsVisitFn()) return false;

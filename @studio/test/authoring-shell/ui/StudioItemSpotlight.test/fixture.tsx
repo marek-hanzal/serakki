@@ -119,7 +119,7 @@ export const createFixtureFn = async ({
 					!blocker.promptOpen &&
 					!spotlight.open
 				}
-				canNavigateFn={() => shellCommands.canNavigateFn() && !spotlight.isOpenFn()}
+				canNavigateFn={() => shellCommands.canNavigateFn() && !spotlight.open}
 			/>
 		) : null;
 	};

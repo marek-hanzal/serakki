@@ -137,7 +137,7 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 		],
 	);
 	const drag = useAtomValue(owner.drag);
-	// One live drag per visit: it keys the visit, so a replacement retires the drag and callbacks.
+	// Drag and drop callbacks belong to the routed SFX visit.
 	const ownsVisitFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
@@ -148,9 +148,6 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 				audioType: "sfx",
 			},
 		},
-		deps: [
-			owner,
-		],
 	});
 	const isCurrentFn = () =>
 		ownsVisitFn() && registry.get(StudioProjectAtom(project.projectId)) === project;

@@ -96,7 +96,7 @@ export const useStudioResourceImport = ({
 	const result = useAtomValue(commandAtom);
 	const importFn = useAtomSet(commandAtom);
 	const isImportPendingFn = () => registry.get(commandAtom).waiting;
-	// One picker lease per visit: it keys the visit, so a pick opened by a predecessor is refused.
+	// One picker lease per visit: a pick opened under a predecessor lease is refused.
 	const owner = useMemo(
 		(): {
 			pickerInput: HTMLInputElement | null;
@@ -115,9 +115,6 @@ export const useStudioResourceImport = ({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
 		route: readImportRouteFn(type, projectId),
-		deps: [
-			owner,
-		],
 	});
 	const canImportFn = () => ownsVisitFn() && !isImportBlockedFn?.() && !isImportPendingFn();
 	const openFilesImportFn = () => {
