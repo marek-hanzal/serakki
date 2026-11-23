@@ -1,8 +1,9 @@
-// long-file: 332 lines; decodes commands and routes them inside the Session transaction.
+// long-file: 329 lines; decodes commands and routes them inside the Session transaction.
 #include "interaction/fn/cancel.hpp"
 #include "interaction/fn/drop.hpp"
 #include "interaction/fn/start.hpp"
 #include "skb3-command/schema/operation.hpp"
+#include "session/schema/draft.hpp"
 #include "session/session.hpp"
 #include "drop/fn/execute.hpp"
 #include "drop/schema/command.hpp"
@@ -63,10 +64,6 @@ struct Reader;
 }  // namespace skb3
 }  // namespace serakki
 
-namespace serakki::random {
-class RandomService;
-}
-
 namespace neon {
 
 namespace wire = serakki::skb3;
@@ -80,7 +77,7 @@ using serakki::command::result::CommandResult;
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
 using serakki::uid::Uid;
-using serakki::random::RandomService;
+using serakki::session::Draft;
 
 namespace {
 
@@ -111,7 +108,7 @@ serakki::item::reference::Board read_production_owner(Reader &reader) noexcept {
 
 } // namespace
 
-CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &candidate_rng) {
+CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
     switch (op) {
     case Operation::ui_item_activate:
     case Operation::ui_production_start:
@@ -119,12 +116,12 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
     case Operation::ui_interaction_start:
     case Operation::ui_interaction_cancel:
     case Operation::ui_interaction_execute:
-        return dispatch_ui_command(op, r, candidate_rng);
+        return dispatch_ui_command(op, r, draft);
 
     case Operation::session_preferences: {
-        const bool simple = wire::reader::boolean(r);
+        const bool simple_mode = wire::reader::boolean(r);
         require_wire_complete(r);
-        cand_simple_mode_ = simple;
+        draft.simple_mode = simple_mode;
         return std::monostate{};
     }
     case Operation::world_set_time: {
@@ -146,7 +143,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         if (wire::reader::boolean(r)) origin = wire::location::read(r);
         require_wire_complete(r);
         return serakki::item::spawn::execute(
-            runtime_, records_, item_uid, origin, candidate_rng, placement_scratch_
+            runtime_, records_, item_uid, origin, draft.random, placement_scratch_
         );
     }
     case Operation::interaction_hold: {
@@ -223,7 +220,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         require_wire_complete(r);
         if (steps > 6000) bad_msg("Simulation advancement exceeds 6000 steps.");
         serakki::simulation::advance(
-            runtime_, records_, candidate_rng, steps, simulation_scratch_, outcome_scratch_, input_scratch_
+            runtime_, records_, draft.random, steps, simulation_scratch_, outcome_scratch_, input_scratch_
         );
         return serakki::command::result::AdvanceResult{steps, steps * kStepMs};
     }
@@ -240,14 +237,14 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         }
         require_wire_complete(r);
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, outcome_scratch_, input_scratch_
+            runtime_, records_, command, draft.random, outcome_scratch_, input_scratch_
         );
     }
     case Operation::internal_apply_receive: {
         const auto command = serakki::skb3::receive::read(r);
         require_wire_complete(r);
         return serakki::receive::execute(
-            runtime_, records_, command, candidate_rng, outcome_scratch_, input_scratch_
+            runtime_, records_, command, draft.random, outcome_scratch_, input_scratch_
         );
     }
     }
@@ -255,7 +252,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
     throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
 }
 
-CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomService &candidate_rng) {
+CommandResult Session::dispatch_ui_command(Operation op, Reader &r, Draft &draft) {
     switch (op) {
     case Operation::ui_item_activate: {
         const OriginKind origin = serakki::skb3::origin::read(r);
@@ -291,13 +288,13 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
         check_ui_origin(origin);
         if (ref.exact) bad_msg("Interaction start requires semantic identity.");
         return serakki::interaction::start(
-            runtime_, interaction_, interaction_pending_, interaction_id, {ref.item, ref.definition, ref.location}
+            runtime_, interaction_, draft.interaction, interaction_id, {ref.item, ref.definition, ref.location}
         );
     }
     case Operation::ui_interaction_cancel: {
         const std::uint64_t interaction_id = wire::reader::safe_int(r, false);
         require_wire_complete(r);
-        serakki::interaction::cancel(runtime_, interaction_, interaction_pending_, interaction_id);
+        serakki::interaction::cancel(runtime_, interaction_, draft.interaction, interaction_id);
         return std::monostate{};
     }
     case Operation::ui_interaction_execute: {
@@ -307,7 +304,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             const std::uint64_t interaction_id = wire::reader::safe_int(r, false);
             const auto target = serakki::skb3::drop::read_target(r);
             require_wire_complete(r);
-            command = serakki::interaction::drop(interaction_, interaction_pending_, interaction_id, target);
+            command = serakki::interaction::drop(interaction_, draft.interaction, interaction_id, target);
         } else if (kind == 1U) {
             const OriginKind origin = serakki::skb3::origin::read(r);
             command = serakki::skb3::drop::read_semantic(r, 0);
@@ -321,7 +318,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             require_wire_complete(r);
         }
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, outcome_scratch_, input_scratch_
+            runtime_, records_, command, draft.random, outcome_scratch_, input_scratch_
         );
     }
     default:

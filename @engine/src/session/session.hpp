@@ -1,6 +1,5 @@
 #pragma once
 
-#include "interaction/schema/pending.hpp"
 #include "interaction/schema/state.hpp"
 #include "identity/schema/identity.hpp"
 #include "condition/schema/scratch.hpp"
@@ -37,6 +36,10 @@ struct Reader;
 struct Writer;
 }
 
+namespace serakki::session {
+struct Draft;
+}
+
 namespace neon {
 
 class Session {
@@ -67,10 +70,10 @@ class Session {
     static void require_wire_complete(const serakki::skb3::Reader &r);
 
     serakki::command::result::CommandResult dispatch_command(
-        serakki::skb3::command::Operation op, serakki::skb3::Reader &r, serakki::random::RandomService &candidate_rng
+        serakki::skb3::command::Operation op, serakki::skb3::Reader &r, serakki::session::Draft &draft
     );
     serakki::command::result::CommandResult dispatch_ui_command(
-        serakki::skb3::command::Operation op, serakki::skb3::Reader &r, serakki::random::RandomService &candidate_rng
+        serakki::skb3::command::Operation op, serakki::skb3::Reader &r, serakki::session::Draft &draft
     );
 
     void cleanup_interaction(std::uint64_t id);
@@ -90,12 +93,10 @@ class Session {
     serakki::random::RandomService rng_;
     std::uint64_t seq_ = 0;
     bool simple_mode_ = false;
-    bool cand_simple_mode_ = false;
 
     serakki::record::Records records_;
     std::vector<std::uint32_t> published_;
     serakki::record::Scratch record_scratch_;
-    serakki::interaction::Pending interaction_pending_;
 };
 
 } // namespace neon

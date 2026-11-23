@@ -21,6 +21,7 @@
 #include "presentation/schema/command.hpp"
 #include "presentation/schema/delta.hpp"
 #include "record/fn/select.hpp"
+#include "session/schema/draft.hpp"
 #include "command-result/schema/advance.hpp"
 #include "command-result/schema/result.hpp"
 #include "skb3-command/fn/write.hpp"
@@ -57,7 +58,6 @@ using serakki::interaction::view::Invalidation;
 using serakki::identity::Identity;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
-using serakki::random::RandomService;
 
 namespace {
 
@@ -75,15 +75,13 @@ void Session::command(std::string_view bytes, Writer &writer) {
     records_.clear();
     published_.clear();
     const Identity base_cursor = runtime_.identity_cursor();
-    cand_simple_mode_ = simple_mode_;
-    interaction_pending_.retire.reset();
-    interaction_pending_.start.reset();
 
     auto r = wire::reader::open(bytes);
     wire::reader::header(r, serakki::skb3::message::Kind::command);
     const std::uint64_t operation_code = wire::reader::varint(r);
     if (r.failed) wire::reader::require_complete(r);
 
+    serakki::session::Draft draft{.random = rng_, .simple_mode = simple_mode_, .interaction = {}};
     serakki::command::result::CommandResult result;
     std::optional<Failure> failure;
     try {
@@ -95,7 +93,6 @@ void Session::command(std::string_view bytes, Writer &writer) {
         }
         const auto op = static_cast<serakki::skb3::command::Operation>(operation_code);
 
-        RandomService candidate_rng = rng_;
         const Identity orig_current = runtime_.current_space();
         const Uid orig_def = [&]() -> Uid {
             const Slot s = runtime_.spaces().find(orig_current);
@@ -104,7 +101,7 @@ void Session::command(std::string_view bytes, Writer &writer) {
         runtime_.clear_dirty();
         Savepoint sp(runtime_);
 
-        result = dispatch_command(op, r, candidate_rng);
+        result = dispatch_command(op, r, draft);
         const auto *adv = std::get_if<serakki::command::result::AdvanceResult>(&result);
 
         auto &gesture = interaction_.active;
@@ -125,7 +122,7 @@ void Session::command(std::string_view bytes, Writer &writer) {
         }
 
         const bool changed =
-            runtime_.dirty() || !published_.empty() || candidate_rng.words() != rng_.words();
+            runtime_.dirty() || !published_.empty() || draft.random.words() != rng_.words();
         if (changed && seq_ == kMaxSafeInt)
             throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
 
@@ -148,16 +145,16 @@ void Session::command(std::string_view bytes, Writer &writer) {
 
         sp.commit();
         if (changed) ++seq_;
-        rng_ = candidate_rng;
-        simple_mode_ = cand_simple_mode_;
+        rng_ = draft.random;
+        simple_mode_ = draft.simple_mode;
         serakki::presentation::apply(presentation_, std::move(delta));
         if (invalidation != Invalidation::none) {
             gesture->invalidated = invalidation;
             gesture->hold = 0;
         }
-        if (interaction_pending_.start) {
-            gesture = *interaction_pending_.start;
-            interaction_pending_.retire.reset();
+        if (draft.interaction.start) {
+            gesture = *draft.interaction.start;
+            draft.interaction.retire.reset();
         }
     } catch (const WireInvalidMessage &) {
         bad_msg("Malformed SKB3 command.");
@@ -173,7 +170,7 @@ void Session::command(std::string_view bytes, Writer &writer) {
         published_.clear();
         records_.clear();
     }
-    if (interaction_pending_.retire) cleanup_interaction(*interaction_pending_.retire);
+    if (draft.interaction.retire) cleanup_interaction(*draft.interaction.retire);
     serakki::skb3::command::write(
         writer,
         {operation_code, seq_, runtime_, records_, published_, result, failure ? &*failure : nullptr}

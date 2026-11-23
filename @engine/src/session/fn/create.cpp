@@ -42,8 +42,7 @@ Session::Session(
       outcome_scratch_{condition_scratch_, plan_scratch_, placement_scratch_},
       rng_(random_words),
       seq_(sequence),
-      simple_mode_(simple_mode),
-      cand_simple_mode_(simple_mode) {
+      simple_mode_(simple_mode) {
     presentation_.facts.reserve(serakki::presentation::fact::kLimit);
     runtime_.set_identity_cursor(identity_cursor);
     runtime_.set_time(cfg_->start().time);
