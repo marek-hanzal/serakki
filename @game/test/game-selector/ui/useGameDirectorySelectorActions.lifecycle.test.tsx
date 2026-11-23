@@ -1,4 +1,4 @@
-// long-file: 257 lines; one selector lifecycle regression group: picker retirement, same-tick admission and accepted catalog settlement share one harness.
+// long-file: 264 lines; one selector lifecycle regression group: picker retirement, same-tick admission and accepted catalog settlement share one harness.
 // @vitest-environment jsdom
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Deferred, Effect, Layer, SubscriptionRef } from "effect";
@@ -50,13 +50,14 @@ afterEach(async () => {
 	navigation.invalidateFn.mockClear();
 });
 
-const descriptor = (packageId: string): GameDirectoryDescriptor => ({
+const descriptor = (packageId: string): GameDirectoryDescriptor.Listed => ({
 	packageId,
 	contentHash: "a".repeat(64),
 	title: packageId,
 	version: "1.0",
 	serakki: "1",
 	source: "user",
+	isDefault: false,
 	overridesBundled: false,
 });
 const createCatalogFn = (overrides: Partial<GameDirectoryCatalog> = {}): GameDirectoryCatalog => ({

@@ -26,7 +26,6 @@ const createFileFn = (
 	},
 	resources: [],
 	source: "user",
-	overridesBundled: true,
 	...props,
 });
 

@@ -35,6 +35,7 @@ describe("GameDirectorySelector pending actions", () => {
 					version: "1.0",
 					serakki: "1",
 					source: "user" as const,
+					isDefault: false,
 					overridesBundled: false,
 				},
 			],

@@ -105,6 +105,8 @@ export const mountMainMenuNavigationFn = async ({
 				version: "1.0",
 				serakki: "0.5.2",
 				source: "bundled" as const,
+				isDefault: false,
+				overridesBundled: false,
 			},
 		],
 	};

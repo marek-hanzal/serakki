@@ -29,7 +29,6 @@ const fileFn = (packageId: string, empty = false): GameDirectoryStorage.Installe
 	serakki: SerakkiAppVersion,
 	resourceSessionId: `${packageId}:resources`,
 	source: "bundled",
-	overridesBundled: false,
 	config: {
 		...testGameDirectoryConfig,
 		meta: {

@@ -11,7 +11,7 @@ describe("createGameDirectoryCatalogFx lifecycle", () => {
 		"re-lists after every operation and returns the operation's own result or failure",
 		() =>
 			Effect.gen(function* () {
-				let descriptors: readonly GameDirectoryDescriptor[] = [
+				let descriptors: readonly GameDirectoryDescriptor.Listed[] = [
 					builtIn,
 				];
 				const listFailure = new Error("Catalog read rejected");
@@ -67,7 +67,7 @@ describe("createGameDirectoryCatalogFx lifecycle", () => {
 
 	it.effect("keeps cards during import and removal and joins settlement before releasing idle", () =>
 		Effect.gen(function* () {
-			let descriptors: readonly GameDirectoryDescriptor[] = [
+			let descriptors: readonly GameDirectoryDescriptor.Listed[] = [
 				builtIn,
 			];
 			const importStarted = yield* Deferred.make<void>();

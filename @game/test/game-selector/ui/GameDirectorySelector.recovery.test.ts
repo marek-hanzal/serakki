@@ -17,13 +17,14 @@ afterEach(async () => {
 
 describe("GameDirectorySelector action recovery", () => {
 	it("deduplicates import and releases it after a rejected mutation for retry", async () => {
-		const imported: GameDirectoryDescriptor = {
+		const imported: GameDirectoryDescriptor.Listed = {
 			packageId: "package:imported",
 			contentHash: "c".repeat(64),
 			title: "Imported package",
 			version: "1.0",
 			serakki: "1",
 			source: "user",
+			isDefault: false,
 			overridesBundled: false,
 		};
 		const importFileFx = vi

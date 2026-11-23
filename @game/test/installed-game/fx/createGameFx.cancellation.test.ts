@@ -42,14 +42,17 @@ it.effect(
 				config,
 				resources: [],
 				source: "user",
-				overridesBundled: false,
 				resourceSessionId: "installation:cancelled-bootstrap",
 			};
 			const releaseResourcesFx = vi.fn(() => Effect.void);
 			const storage: GameDirectoryStorage = {
 				...UnusedGameDirectoryStorage,
 				listFx: Effect.succeed([
-					file,
+					{
+						...file,
+						isDefault: false,
+						overridesBundled: false,
+					},
 				]),
 				readFx: () => Effect.succeed(file),
 				removeFx: () => Effect.void,

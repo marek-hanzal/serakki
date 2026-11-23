@@ -9,7 +9,7 @@ import { builtIn, imported } from "~test/game-catalog/fx/createGameDirectoryCata
 describe("createGameDirectoryCatalogFx concurrency", () => {
 	it.effect("settles an admitted operation before honoring caller interruption", () =>
 		Effect.gen(function* () {
-			let descriptors: readonly GameDirectoryDescriptor[] = [
+			let descriptors: readonly GameDirectoryDescriptor.Listed[] = [
 				builtIn,
 			];
 			const importStarted = yield* Deferred.make<void>();
@@ -60,7 +60,7 @@ describe("createGameDirectoryCatalogFx concurrency", () => {
 		"serializes concurrent refresh, import, and remove without reordering catalog truth",
 		() =>
 			Effect.gen(function* () {
-				let descriptors: readonly GameDirectoryDescriptor[] = [
+				let descriptors: readonly GameDirectoryDescriptor.Listed[] = [
 					builtIn,
 				];
 				let listAttempt = 0;

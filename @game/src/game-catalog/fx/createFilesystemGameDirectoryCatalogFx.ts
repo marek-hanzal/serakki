@@ -218,7 +218,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 							: {
 									iconUrl,
 								}),
-					} satisfies GameDirectoryDescriptor;
+					} satisfies GameDirectoryDescriptor.Listed;
 				}),
 			);
 		}),

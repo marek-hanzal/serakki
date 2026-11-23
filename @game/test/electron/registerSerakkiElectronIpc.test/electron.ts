@@ -8,6 +8,15 @@ const electronHarness = vi.hoisted(() => {
 	const powerListeners = new Map<string, () => void>();
 	const requestWindowMode = vi.fn();
 	const openPath = vi.fn(() => Promise.resolve(""));
+	const showSaveDialog = vi.fn(
+		(): Promise<{
+			canceled: boolean;
+			filePath?: string;
+		}> =>
+			Promise.resolve({
+				canceled: true,
+			}),
+	);
 	const preferredSystemLanguages: {
 		value: ReadonlyArray<string>;
 	} = {
@@ -18,6 +27,12 @@ const electronHarness = vi.hoisted(() => {
 	};
 	const browserWindow = {
 		once: vi.fn(),
+		getBounds: () => ({
+			x: 0,
+			y: 0,
+			width: 1,
+			height: 1,
+		}),
 		webContents: {
 			isDestroyed: () => false,
 			getURL: () => "serakki://app/",
@@ -34,6 +49,7 @@ const electronHarness = vi.hoisted(() => {
 		browserWindow,
 		handlers,
 		openPath,
+		showSaveDialog,
 		preferredSystemLanguages,
 		requestWindowMode,
 		userDataPath,
@@ -76,6 +92,18 @@ const electronHarness = vi.hoisted(() => {
 			},
 			shell: {
 				openPath,
+			},
+			dialog: {
+				showSaveDialog,
+			},
+			screen: {
+				getDisplayMatching: () => ({
+					size: {
+						width: 1,
+						height: 1,
+					},
+					scaleFactor: 1,
+				}),
 			},
 		},
 	};

@@ -37,6 +37,7 @@ const mountFn = async () => {
 						version: "1.0",
 						serakki: "1",
 						source: "user",
+						isDefault: false,
 						overridesBundled: false,
 					},
 				],

@@ -16,7 +16,7 @@ export namespace GameDirectoryStorage {
 
 /** Effect-native renderer capability for installed GameDirectory persistence. */
 export interface GameDirectoryStorage {
-	readonly listFx: Effect.Effect<ReadonlyArray<GameDirectoryDescriptor>, unknown, never>;
+	readonly listFx: Effect.Effect<ReadonlyArray<GameDirectoryDescriptor.Listed>, unknown, never>;
 	/** The one directory the host selected for this package; `null` when it is not registered. */
 	readonly readFx: (
 		packageId: string,

@@ -8,7 +8,7 @@ export namespace GameDirectoryCatalog {
 		  }
 		| {
 				readonly type: "ready";
-				readonly games: ReadonlyArray<GameDirectoryDescriptor>;
+				readonly games: ReadonlyArray<GameDirectoryDescriptor.Listed>;
 		  }
 		| {
 				readonly type: "failed";

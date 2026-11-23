@@ -14,7 +14,13 @@ export interface GameDirectoryDescriptor {
 	readonly version: GameVersionSchema.Type;
 	readonly serakki: SerakkiVersionSchema.Type;
 	readonly source: GameDirectorySource;
-	/** Host designation of the fixed bundled default directory slot, inherited by its user override. */
-	readonly isDefault?: boolean;
-	readonly overridesBundled?: boolean;
+}
+
+export namespace GameDirectoryDescriptor {
+	/** One catalog listing entry; only the listing knows the bundled default slot and user overrides. */
+	export interface Listed extends GameDirectoryDescriptor {
+		/** Host designation of the fixed bundled default directory slot, inherited by its user override. */
+		readonly isDefault: boolean;
+		readonly overridesBundled: boolean;
+	}
 }

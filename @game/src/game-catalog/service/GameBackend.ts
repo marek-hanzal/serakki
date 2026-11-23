@@ -18,7 +18,7 @@ export namespace GameBackend {
 
 export interface GameBackend {
 	/** One entry per package: a user copy replaces its bundled directory. */
-	readonly listFx: Effect.Effect<readonly GameDirectoryDescriptor[], unknown>;
+	readonly listFx: Effect.Effect<readonly GameDirectoryDescriptor.Listed[], unknown>;
 	/** The user override, else the bundled directory; `null` when neither is admitted. */
 	readonly readFx: (
 		packageId: string,

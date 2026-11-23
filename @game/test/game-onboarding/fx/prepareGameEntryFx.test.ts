@@ -46,7 +46,6 @@ it("lets Current bypass preferences, while a fresh, absent or unreadable save fo
 			},
 		],
 		source: "user",
-		overridesBundled: false,
 	};
 	const checkpoint = await Effect.runPromise(
 		Effect.scoped(

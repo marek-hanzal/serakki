@@ -60,7 +60,7 @@ const GameDirectoryCardContent = ({
 	readBlockedFn,
 	onRemoveFn,
 }: {
-	readonly directory: GameDirectoryDescriptor;
+	readonly directory: GameDirectoryDescriptor.Listed;
 	readonly blocked: boolean;
 	readonly readBlockedFn?: () => boolean;
 	readonly onRemoveFn?: (packageId: string) => void;

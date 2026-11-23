@@ -14,6 +14,7 @@ import { registerDesktopApplicationIpcFx } from "~electron/main/registerDesktopA
 import { registerSerakkiElectronIpcFx } from "~electron/main/registerSerakkiElectronIpcFx";
 import { createSerakkiUserDataPathsFn } from "~/data/fn/createSerakkiUserDataPathsFn";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
+import type { FilesystemGameSaveFiles } from "~/game-persistence/service/FilesystemGameSaveFiles";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 
 export { invokeArguments } from "./invokeArguments";
@@ -70,6 +71,7 @@ export const createRegisteredIpcHarness = async () => {
 		registerWindowFx: () => Effect.void,
 	};
 	const openDiagnosticDirectory = vi.fn();
+	const savesSnapshot = vi.fn<FilesystemGameSaveFiles["snapshotFx"]>();
 
 	await Effect.runPromise(
 		Effect.gen(function* () {
@@ -91,7 +93,15 @@ export const createRegisteredIpcHarness = async () => {
 				},
 				saves: yield* createFilesystemGameSaveFilesFx({
 					root: userDataPaths.game.saves,
-				}),
+				}).pipe(
+					Effect.map((saves) => {
+						savesSnapshot.mockImplementation(saves.snapshotFx);
+						return {
+							...saves,
+							snapshotFx: savesSnapshot,
+						};
+					}),
+				),
 				userDataRoot: userDataPaths.root,
 			});
 			return yield* registerSerakkiElectronIpcFx({
@@ -127,10 +137,13 @@ export const createRegisteredIpcHarness = async () => {
 		},
 		openDiagnosticDirectory,
 		openPath: electronHarness.openPath,
+		savesSnapshot,
+		showSaveDialog: electronHarness.showSaveDialog,
 		preferredSystemLanguages: electronHarness.preferredSystemLanguages,
 		requestWindowMode: electronHarness.requestWindowMode,
 		trustedEvent: createInvokeEvent("serakki://app/game/serakki"),
 		untrustedEvent: createInvokeEvent("https://example.com/"),
+		userDataPath,
 		userDataPaths,
 	};
 };

@@ -108,13 +108,16 @@ export const createStorages = async (version = "1.0", introduction?: string) => 
 			},
 		],
 		source: "user",
-		overridesBundled: false,
 	};
 	const directoryStorage: GameDirectoryStorage = {
 		...UnusedGameDirectoryStorage,
 		releaseResourcesFx,
 		listFx: Effect.succeed([
-			file,
+			{
+				...file,
+				isDefault: false,
+				overridesBundled: false,
+			},
 		]),
 		readFx: (packageId) => Effect.succeed(packageId === file.packageId ? file : null),
 		removeFx: () => Effect.void,

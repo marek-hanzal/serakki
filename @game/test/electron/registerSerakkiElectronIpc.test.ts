@@ -1,4 +1,7 @@
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
+import { unzipSync } from "fflate";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	cleanupRegisteredIpcHarnesses,
@@ -39,5 +42,49 @@ describe("registerSerakkiElectronIpcFx authorization", () => {
 			],
 		});
 		expect(harness.exit).toHaveBeenCalledWith(0);
+	});
+
+	it("admits the export's game identity before the save dialog and snapshots exactly that key", async () => {
+		const harness = await createRegisteredIpcHarness();
+		for (const malformed of [
+			"",
+			42,
+		]) {
+			await expect(
+				harness.invoke(
+					SerakkiElectronApi.channels.diagnosticsExport,
+					harness.trustedEvent,
+					malformed,
+				),
+			).rejects.toThrow();
+		}
+		expect(harness.showSaveDialog).not.toHaveBeenCalled();
+
+		const readArchiveFn = async (candidate: unknown) => {
+			const filePath = join(harness.userDataPath, "diagnostics.zip");
+			harness.showSaveDialog.mockResolvedValueOnce({
+				canceled: false,
+				filePath,
+			});
+			await expect(
+				harness.invoke(
+					SerakkiElectronApi.channels.diagnosticsExport,
+					harness.trustedEvent,
+					candidate,
+				),
+			).resolves.toBe(true);
+			return Object.keys(unzipSync(await readFile(filePath)));
+		};
+
+		expect(await readArchiveFn(null)).toEqual([
+			"manifest.json",
+		]);
+		expect(harness.savesSnapshot).not.toHaveBeenCalled();
+
+		await readArchiveFn("package:open");
+		expect(harness.savesSnapshot).toHaveBeenCalledExactlyOnceWith({
+			packageId: "package:open",
+		});
+		expect(harness.showSaveDialog).toHaveBeenCalledTimes(2);
 	});
 });

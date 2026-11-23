@@ -15,8 +15,8 @@ export namespace TestRendererApi {
 		readonly version: string;
 		readonly serakki: string;
 		readonly source: "bundled" | "user";
-		/** Host designation of the fixed bundled default directory slot, inherited by its user override. */
-		readonly isDefault?: boolean;
+		/** Listing designations; reads ignore them like the production catalog read. */
+		readonly isDefault: boolean;
 		readonly overridesBundled: boolean;
 	}
 
