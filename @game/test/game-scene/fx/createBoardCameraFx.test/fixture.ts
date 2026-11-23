@@ -4,7 +4,6 @@ import { afterEach, vi } from "vitest";
 import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 import { createBoardCameraFx } from "~/game-scene/fx/createBoardCameraFx";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
-import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 
@@ -24,12 +23,7 @@ export const keyFn = (type: "keydown" | "keyup", key: string, options: KeyboardE
 	return event;
 };
 
-export const mountFn = (
-	surfaces: readonly [
-		SurfaceLayout,
-		...SurfaceLayout[],
-	],
-) => {
+export const mountFn = (layout: SurfaceLayout) => {
 	const canvas = document.createElement("canvas");
 	const host = document.createElement("div");
 	host.dataset.ui = "BoardSurface";
@@ -65,7 +59,6 @@ export const mountFn = (
 	const scheduledFrames = new Set<() => void>();
 	const camera = Effect.runSync(
 		createBoardCameraFx({
-			dragThreshold: 5,
 			application: {
 				canvas,
 				screen,
@@ -75,17 +68,19 @@ export const mountFn = (
 					x: stage.x + x * stage.scale,
 					y: stage.y + y * stage.scale,
 				}),
-				readProjectedBoundsFn: (bounds: SurfaceLayout) => bounds,
-				readCanvasPointFn: (clientX: number, clientY: number) =>
-					Effect.runSync(
-						readCanvasPointFx({
-							canvas,
-							width: screen.width,
-							height: screen.height,
-							clientX,
-							clientY,
-						}),
-					),
+				readProjectedBoundsFn: ({ width, height }: SurfaceLayout) => ({
+					x: 0,
+					y: 0,
+					width,
+					height,
+				}),
+				readCanvasPointFn: (clientX: number, clientY: number) => {
+					const bounds = canvas.getBoundingClientRect();
+					return {
+						x: ((clientX - bounds.left) * screen.width) / bounds.width,
+						y: ((clientY - bounds.top) * screen.height) / bounds.height,
+					};
+				},
 				frames: {
 					invalidateFx: Effect.void,
 					scheduleFx: (workFn: () => void) =>
@@ -111,7 +106,7 @@ export const mountFn = (
 				refreshPointerFx: (pointer) => Effect.sync(() => refreshPointerFn(pointer)),
 				setInteractionBlockedFx: () => Effect.void,
 			},
-			surfaces,
+			layout,
 		}).pipe(
 			Effect.provideService(Clock.Clock, {
 				currentTimeMillisUnsafe: () => frameTime,

@@ -1,12 +1,97 @@
 import { Effect } from "effect";
-import { Mesh, MeshBasicNodeMaterial, MultiplyBlending, PlaneGeometry } from "three/webgpu";
+import {
+	CanvasTexture,
+	LinearFilter,
+	Mesh,
+	MeshBasicNodeMaterial,
+	MultiplyBlending,
+	PlaneGeometry,
+} from "three/webgpu";
 import { float, materialColor, materialOpacity, mix, texture, vec3 } from "three/tsl";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 import { readSurfaceMaskShapesFn } from "~/game-scene/fn/readSurfaceMaskShapesFn";
-import { createBoardOcclusionMaskFx } from "~/game-scene/fx/createBoardOcclusionMaskFx";
 import type { ArtworkShadowMask } from "~/tile-rendering/type/ArtworkShadowMask";
+
+/** Blurs the Board silhouette, already at most 512 px, into a padded contact-occlusion texture. */
+const bakeOcclusionMaskFx = (source: HTMLCanvasElement) =>
+	Effect.try((): ArtworkShadowMask => {
+		const blurScale = 0.25;
+		const fadeStartFromBottom = 0.9;
+		const { width, height } = source;
+		const maximumBlur = Math.max(1, Math.max(width, height) * 0.04);
+		const maximumContactBlur = Math.max(1, maximumBlur * blurScale);
+		const padding = Math.ceil(maximumBlur * 3);
+		const silhouette = document.createElement("canvas");
+		const output = document.createElement("canvas");
+		const layer = document.createElement("canvas");
+		silhouette.width = output.width = layer.width = width + padding * 2;
+		silhouette.height = output.height = layer.height = height + padding * 2;
+		const shape = silhouette.getContext("2d");
+		const pass = layer.getContext("2d");
+		const target = output.getContext("2d");
+		if (shape === null || pass === null || target === null)
+			throw new Error("Board occlusion canvas is unavailable.");
+		shape.drawImage(source, padding, padding, width, height);
+		shape.globalCompositeOperation = "source-in";
+		shape.fillStyle = "white";
+		shape.fillRect(0, 0, silhouette.width, silhouette.height);
+		target.globalCompositeOperation = "lighter";
+		for (const [index, blur] of [
+			maximumContactBlur,
+			Math.max(1, maximumContactBlur * 0.3),
+			1,
+		].entries()) {
+			pass.globalCompositeOperation = "source-over";
+			pass.clearRect(0, 0, layer.width, layer.height);
+			pass.filter = `blur(${blur}px)`;
+			pass.drawImage(silhouette, 0, 0);
+			pass.filter = "none";
+			const weight = pass.createLinearGradient(0, padding, 0, padding + height);
+			weight.addColorStop(0, index === 0 ? "white" : "#FFFFFF00");
+			weight.addColorStop(0.55, index === 1 ? "white" : "#FFFFFF00");
+			weight.addColorStop(1, index === 2 ? "white" : "#FFFFFF00");
+			pass.globalCompositeOperation = "destination-in";
+			pass.fillStyle = weight;
+			pass.fillRect(0, 0, layer.width, layer.height);
+			target.drawImage(layer, 0, 0);
+		}
+		const fade = target.createLinearGradient(
+			0,
+			padding,
+			0,
+			padding + height * (1 - fadeStartFromBottom),
+		);
+		for (let index = 0; index <= 32; index += 1) {
+			const progress = index / 32;
+			const smooth = progress * progress * (3 - 2 * progress);
+			fade.addColorStop(progress, `rgba(255,255,255,${0.96 * smooth ** 1.2})`);
+		}
+		target.globalCompositeOperation = "destination-in";
+		target.fillStyle = fade;
+		target.fillRect(0, 0, output.width, output.height);
+
+		const occlusion = document.createElement("canvas");
+		occlusion.width = output.width;
+		occlusion.height = output.height;
+		const contact = occlusion.getContext("2d");
+		if (contact === null) throw new Error("Board contact-shadow canvas is unavailable.");
+		contact.filter = `blur(${Math.max(1, Math.max(width, height) * 0.018 * blurScale)}px)`;
+		contact.globalCompositeOperation = "lighter";
+		// Saturate the interior while preserving the baked upward fade and soft outer edge.
+		contact.drawImage(output, 0, 0);
+		contact.drawImage(output, 0, 0);
+		const maskTexture = new CanvasTexture(occlusion);
+		maskTexture.generateMipmaps = false;
+		maskTexture.minFilter = maskTexture.magFilter = LinearFilter;
+		return {
+			texture: maskTexture,
+			width,
+			height,
+			padding,
+		};
+	});
 
 /** The authored exterior Board contact darkens only its decorative surroundings. */
 export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(function* ({
@@ -14,15 +99,13 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 	readLayoutFn,
 	readGeometryFn,
 	readColorFn,
-	readEnabledFn = () => true,
-	enabled = true,
+	readEnabledFn,
 }: {
 	readonly application: SceneApplication;
 	readonly readLayoutFn: () => SurfaceLayout;
 	readonly readGeometryFn: () => SpaceGeometry.Prepared;
 	readonly readColorFn: () => number;
-	readonly readEnabledFn?: () => boolean;
-	readonly enabled?: boolean;
+	readonly readEnabledFn: () => boolean;
 }) {
 	const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
 	const material = new MeshBasicNodeMaterial({
@@ -46,7 +129,7 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 		const layout = readLayoutFn(),
 			geometry = readGeometryFn(),
 			color = readColorFn();
-		mesh.visible = enabled && readEnabledFn() && color !== 0xffffff;
+		mesh.visible = readEnabledFn() && color !== 0xffffff;
 		if (!mesh.visible) return;
 		const changedMask =
 			previous?.width !== geometry.width ||
@@ -69,15 +152,15 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 			})) {
 				context.beginPath();
 				context.roundRect(
-					(shape.x - layout.x) * ratio,
-					(shape.y - layout.y) * ratio,
+					shape.x * ratio,
+					shape.y * ratio,
 					shape.width * ratio,
 					shape.height * ratio,
 					shape.radius * ratio,
 				);
 				context.fill();
 			}
-			const nextMask = yield* createBoardOcclusionMaskFx(canvas).pipe(Effect.orDie);
+			const nextMask = yield* bakeOcclusionMaskFx(canvas).pipe(Effect.orDie);
 			mask?.texture.dispose();
 			mask = nextMask;
 			mask.texture.flipY = false;
@@ -98,8 +181,8 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 				1,
 			);
 			mesh.position.set(
-				layout.x + layout.width / 2,
-				-(layout.y + layout.height / 2 + Math.max(layout.width, layout.height) * 0.000625),
+				layout.width / 2,
+				-(layout.height / 2 + Math.max(layout.width, layout.height) * 0.000625),
 				0,
 			);
 			previous = geometry;

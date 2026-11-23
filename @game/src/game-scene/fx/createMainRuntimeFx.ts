@@ -1,9 +1,8 @@
-// long-file: 654 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
-import { readBoardAtmosphereFn } from "~/game-scene/fn/readBoardAtmosphereFn";
+// long-file: 621 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
 import { readGameSceneFrameFn } from "~/game-scene/fn/readGameSceneFrameFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
-import { Context, Effect, Exit, Schedule, Scope } from "effect";
+import { Context, Effect, Exit, Scope } from "effect";
 import { createBoardCaptureFx } from "~/game-scene/fx/createBoardCaptureFx";
 import { match } from "ts-pattern";
 
@@ -37,7 +36,9 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import { prepareBoardFrameFx } from "~/game-scene/fx/prepareBoardFrameFx";
-import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
+import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
@@ -52,21 +53,43 @@ import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsS
 interface CreateMainRuntimeProps {
 	/** UI policy deciding whether Delete or Backspace during a drag removes the dragged Item. */
 	readonly canRemoveItemsFn: () => boolean;
-	readonly dragThreshold: number;
 	readonly fitPadding?: number;
 	readonly game: GameEngine;
 	readonly host: HTMLElement;
 	readonly onActivateFn: (item: TileActorItem) => void | PromiseLike<void>;
-	readonly onRejectedDropFn?: () => void;
+	readonly onRejectedDropFn: () => void;
 	readonly textures: TextureStore;
 	readonly reveal?: boolean;
-	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
-	readonly onMemoryDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
 	readonly graphics: {
 		readonly readFn: () => GraphicsSettingsSchema.Type;
 		readonly subscribeFn: (onChangeFn: () => void) => () => void;
 	};
 }
+
+/** Hydrates immutable lighting selected by the canonical Board view. */
+const readBoardAtmosphereFn = ({
+	config,
+	environment,
+}: {
+	readonly config: GameConfig;
+	readonly environment: GameViewSchema.Environment;
+}): AtmosphereEnvironment => {
+	const readLightingFn = (uid: number | null) =>
+		config.atmospheres.find((definition) => definition.uid === uid)?.lighting;
+	const transition = environment.transition;
+	return {
+		atmosphereUid: environment.atmosphereUid ?? undefined,
+		lighting: readLightingFn(environment.atmosphereUid),
+		...(transition === undefined
+			? {}
+			: {
+					transition: {
+						from: readLightingFn(transition.fromAtmosphereUid),
+						progress: transition.elapsedMs / transition.durationMs,
+					},
+				}),
+	};
+};
 
 /**
  * Composes the main scene's explicit owner graph without taking ownership of gameplay state.
@@ -77,7 +100,6 @@ interface CreateMainRuntimeProps {
  */
 export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	canRemoveItemsFn,
-	dragThreshold,
 	fitPadding,
 	game,
 	host,
@@ -85,8 +107,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	onRejectedDropFn,
 	textures,
 	reveal = false,
-	onCaptureDiagnosticFn,
-	onMemoryDiagnosticFn,
 	graphics,
 }: CreateMainRuntimeProps) {
 	const context = yield* Effect.context<never>();
@@ -176,10 +196,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			);
 		});
 		let observedTransition = latestTransition;
-		let atmosphereEnvironment = readBoardAtmosphereFn({
-			config: game.config,
-			environment: latestTransition.board.environment,
-		});
 		const application = yield* Effect.uninterruptibleMask((restoreFx) =>
 			restoreFx(
 				createApplicationOwnerFx({
@@ -220,9 +236,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		);
 		const animatorContext = Context.add(animationContext, ActorAnimator, animator);
 		const dropFeedback = yield* acquireOwnerFx(
-			createDropFeedbackFx({
-				label: "DropFeedbackLayer",
-			}).pipe(Effect.provideContext(animatorContext)),
+			createDropFeedbackFx().pipe(Effect.provideContext(animatorContext)),
 		);
 		const surface = yield* Effect.uninterruptibleMask((restoreFx) =>
 			restoreFx(
@@ -265,7 +279,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		).pipe(Scope.provide(scope));
 		observeFrameFn();
 		latestTransition = observedTransition;
-		atmosphereEnvironment = readBoardAtmosphereFn({
+		let atmosphereEnvironment = readBoardAtmosphereFn({
 			config: game.config,
 			environment: latestTransition.board.environment,
 		});
@@ -370,7 +384,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				application,
 				canRemoveItemsFn,
 				cursorGrab,
-				dragThreshold,
 				dropPresentation,
 				dropSubmission,
 				game,
@@ -380,19 +393,15 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
 		const initialGeometry = surface.readGeometryFn();
-		const layout = readMainLayoutFn({
-			boardHeight: initialGeometry.height,
-			boardWidth: initialGeometry.width,
-		});
 		const camera = yield* acquireOwnerFx(
 			createBoardCameraFx({
 				application,
 				drag,
-				dragThreshold,
 				fitPadding,
-				surfaces: [
-					layout,
-				],
+				layout: readMainLayoutFn({
+					boardHeight: initialGeometry.height,
+					boardWidth: initialGeometry.width,
+				}),
 			}).pipe(Effect.provideContext(presentationContext)),
 		);
 		const reconcileContext = Context.add(
@@ -441,15 +450,12 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			if (mode !== "present" || boundsChanged || previousGeometry.mask !== nextGeometry.mask)
 				runSyncFn(surface.redrawFx);
 			if (mode === "board-arrive" || boundsChanged) {
-				const nextLayout = readMainLayoutFn({
-					boardHeight: nextGeometry.height,
-					boardWidth: nextGeometry.width,
-				});
 				runSyncFn(
-					camera.setSurfacesFx(
-						[
-							nextLayout,
-						],
+					camera.setLayoutFx(
+						readMainLayoutFn({
+							boardHeight: nextGeometry.height,
+							boardWidth: nextGeometry.width,
+						}),
 						{
 							animate: mode !== "board-arrive",
 						},
@@ -548,7 +554,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			),
 			game,
 			readAppliedFrameFn: () => latestTransition,
-			onDiagnosticFn: onCaptureDiagnosticFn,
 		}).pipe(
 			Effect.tap((owner) =>
 				Effect.sync(() => {
@@ -576,44 +581,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			await game.setPauseReasonFn("board", false);
 		});
 
-		if (onMemoryDiagnosticFn !== undefined) {
-			yield* Effect.try(() => {
-				const {
-					textures: uploadedTextures,
-					texturesSize,
-					total,
-					geometries,
-					renderTargets,
-				} = application.renderer.info.memory;
-				onMemoryDiagnosticFn({
-					category: [
-						"game",
-						"presentation",
-					],
-					event: "board-memory-sample",
-					level: "info",
-					sessionId: game.diagnosticSessionId,
-					data: {
-						textures: uploadedTextures,
-						textureBytes: texturesSize,
-						estimatedGpuBytes: total,
-						geometries,
-						renderTargets,
-						actors: actorStore.actors.size,
-						exitingActors: actorStore.exitingActors.size,
-						canvasWidth: application.canvas.width,
-						canvasHeight: application.canvas.height,
-						...textures.readMemoryFn(),
-					},
-				});
-			}).pipe(
-				Effect.ignore,
-				Effect.repeat(Schedule.spaced("60 seconds")),
-				Effect.delay("5 seconds"),
-				Effect.forkIn(scope),
-			);
-		}
-
 		return {
 			canvas: application.canvas,
 			readViewportCenterLocationFx: Effect.gen(function* () {
@@ -631,14 +598,14 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 							0,
 							Math.min(
 								layout.columns - 1,
-								Math.floor((point.x - layout.x) / layout.cellSize),
+								Math.floor(point.x / layout.cellSize),
 							),
 						),
 						y: Math.max(
 							0,
 							Math.min(
 								layout.rows - 1,
-								Math.floor((point.y - layout.y) / layout.cellSize),
+								Math.floor(point.y / layout.cellSize),
 							),
 						),
 					},

@@ -4,9 +4,8 @@ import type { PointLight } from "~/lighting/type/PointLight";
 import type { LightSourceIndex } from "~/tile-rendering/type/LightSourceIndex";
 
 export namespace createLightSourceIndexFx {
+	/** Board size in cells; the Board is anchored at the origin. */
 	export interface Bounds {
-		readonly x: number;
-		readonly y: number;
 		readonly width: number;
 		readonly height: number;
 	}
@@ -24,8 +23,6 @@ const span = 2,
 	maximumReferences = 65_536;
 
 interface Grid {
-	readonly originX: number;
-	readonly originY: number;
 	readonly columns: number;
 	readonly rows: number;
 }
@@ -33,21 +30,21 @@ interface Grid {
 // Float32 source coordinates match the two existing GPU tables. A small margin includes
 // border candidates conservatively; the original per-fragment radius test remains authoritative.
 const readCellsFn = (source: PointLight, grid: Grid) => {
-	const { originX, originY, columns, rows } = grid;
+	const { columns, rows } = grid;
 	const x = Math.fround(source.x),
 		y = Math.fround(source.y),
 		radius = Math.abs(Math.fround(source.radius));
 	const margin = 1e-5 * Math.max(1, Math.abs(x), Math.abs(y), radius),
 		reach = radius + margin;
-	const left = Math.max(0, Math.floor((x - reach - originX) / span)),
-		right = Math.min(columns - 1, Math.floor((x + reach - originX) / span));
-	const top = Math.max(0, Math.floor((y - reach - originY) / span)),
-		bottom = Math.min(rows - 1, Math.floor((y + reach - originY) / span));
+	const left = Math.max(0, Math.floor((x - reach) / span)),
+		right = Math.min(columns - 1, Math.floor((x + reach) / span));
+	const top = Math.max(0, Math.floor((y - reach) / span)),
+		bottom = Math.min(rows - 1, Math.floor((y + reach) / span));
 	const cells: number[] = [];
 	for (let cy = top; cy <= bottom; cy++)
 		for (let cx = left; cx <= right; cx++) {
-			const minX = originX + cx * span,
-				minY = originY + cy * span;
+			const minX = cx * span,
+				minY = cy * span;
 			const dx = Math.max(minX - x, 0, x - minX - span),
 				dy = Math.max(minY - y, 0, y - minY - span);
 			if (dx * dx + dy * dy <= reach * reach) cells.push(cy * columns + cx);
@@ -76,18 +73,14 @@ export const createLightSourceIndexFx = Effect.fn("createLightSourceIndexFx")(fu
 			area: createLightSourceIndexFx.Bounds,
 		) {
 			if (closed) return;
-			const originX = Math.floor(area.x / span) * span,
-				originY = Math.floor(area.y / span) * span;
-			const columns = Math.max(1, Math.ceil((area.x + area.width - originX) / span)),
-				rows = Math.max(1, Math.ceil((area.y + area.height - originY) / span));
+			const columns = Math.max(1, Math.ceil(area.width / span)),
+				rows = Math.max(1, Math.ceil(area.height / span));
 			if (sources.length < 8 || columns * rows > maximumCells) {
 				layout.w = 0;
 				previous = [];
 				return;
 			}
 			const key = [
-				originX,
-				originY,
 				columns,
 				rows,
 				...sources.flatMap(({ x, y, radius }) => [
@@ -104,8 +97,6 @@ export const createLightSourceIndexFx = Effect.fn("createLightSourceIndexFx")(fu
 				words = Math.ceil(sources.length / 32);
 			if (cells * words > maximumTexels) return;
 			const grid = {
-					originX,
-					originY,
 					columns,
 					rows,
 				},
@@ -140,7 +131,7 @@ export const createLightSourceIndexFx = Effect.fn("createLightSourceIndexFx")(fu
 				height,
 			};
 			texture.needsUpdate = true;
-			bounds.set(originX, originY, span, columns);
+			bounds.set(0, 0, span, columns);
 			layout.set(rows, words, textureWidth, 1);
 		}),
 		closeFx: Effect.sync(() => {

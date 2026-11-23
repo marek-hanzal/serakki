@@ -1,4 +1,4 @@
-// long-file: 310 lines; one frame's ordered light publication: every face's illumination and Material surface inputs, then the light field, fog and bloom, all from one sampled frame.
+// long-file: 305 lines; one frame's ordered light publication: every face's illumination and Material surface inputs, then the light field, fog and bloom, all from one sampled frame.
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
@@ -107,8 +107,8 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 }: {
 	readonly application: SceneApplication;
 	readonly field: createLightFieldFx.Owner;
-	readonly sourceIndex?: createLightSourceIndexFx.Owner;
-	readonly surfaceLighting?: publishLightFrameFx.SurfaceLighting;
+	readonly sourceIndex: createLightSourceIndexFx.Owner;
+	readonly surfaceLighting: publishLightFrameFx.SurfaceLighting;
 	readonly advancedMaterials: boolean;
 	readonly layout: SurfaceLayout;
 	readonly sources: readonly PointLight[];
@@ -120,15 +120,12 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 	readonly fog: Pick<createAtmosphereFogFx.Frame, "field" | "height"> | undefined;
 	readonly bloomEnabled: boolean;
 }) {
-	yield* sourceIndex?.updateFx(sources, {
-		x: layout.x / layout.cellSize,
-		y: layout.y / layout.cellSize,
+	yield* sourceIndex.updateFx(sources, {
 		width: layout.width / layout.cellSize,
 		height: layout.height / layout.cellSize,
-	}) ?? Effect.void;
-	const surfaceSettings = advancedMaterials ? surfaceLighting?.readSettingsFn() : undefined;
+	});
+	const surfaceSettings = advancedMaterials ? surfaceLighting.readSettingsFn() : undefined;
 	const artworkSources =
-		surfaceLighting !== undefined &&
 		faces.some(
 			({ visual }) =>
 				!visual.advancedMapsPending &&
@@ -154,8 +151,8 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 		.otherwise(() => undefined);
 	for (const { visual, x, y, ownerId, scale } of faces) {
 		const sample = sampleFn(
-			(x * layout.cellSize - layout.x) / layout.width,
-			(y * layout.cellSize - layout.y) / layout.height,
+			(x * layout.cellSize) / layout.width,
+			(y * layout.cellSize) / layout.height,
 		);
 		const illumination = sample.lighting;
 		const local = {
@@ -244,7 +241,7 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 			emissive,
 			bloom,
 			surface: {
-				sourceIndex: sourceIndex?.frame,
+				sourceIndex: sourceIndex.frame,
 				normal,
 				transmission: visual.primaryTransmission,
 				surface: packed,
@@ -273,8 +270,6 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 	yield* field.updateFx({
 		cellSize: layout.cellSize,
 		board: {
-			x: layout.x,
-			y: layout.y,
 			width: layout.width,
 			height: layout.height,
 		},

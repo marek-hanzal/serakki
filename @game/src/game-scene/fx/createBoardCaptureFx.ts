@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx";
 import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
@@ -17,9 +16,8 @@ interface Props {
 	readonly presentation: Pick<PresentationRuntime, "isSettledFx">;
 	readonly transitionSettledFx: Effect.Effect<boolean>;
 	readonly lightingSettledFx: Effect.Effect<boolean>;
-	readonly game: Pick<GameEngine, "getFatalErrorFn" | "diagnosticSessionId">;
+	readonly game: Pick<GameEngine, "getFatalErrorFn">;
 	readonly readAppliedFrameFn: () => GameSceneFrame;
-	readonly onDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
 }
 
 export namespace createBoardCaptureFx {
@@ -42,47 +40,12 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 	lightingSettledFx,
 	game,
 	readAppliedFrameFn,
-	onDiagnosticFn,
 }: Props) {
 	const context = yield* Effect.context<never>();
 	const runSyncFn = Effect.runSyncWith(context);
 	const runPromiseFn = Effect.runPromiseWith(context);
 	let closed = false;
 	const pendingCaptures = new Set<() => void>();
-
-	// Observe the visible frame only; diagnostics never participate in capture settlement.
-	const recordDiagnosticFx = Effect.sync(() => {
-		if (onDiagnosticFn === undefined) return;
-		const frame = readAppliedFrameFn();
-		onDiagnosticFn({
-			category: [
-				"game",
-				"presentation",
-			],
-			event: "board-screenshot-frame",
-			level: "info",
-			sessionId: game.diagnosticSessionId,
-			data: {
-				sequence: frame.throughSequence,
-				space: frame.board.space,
-				expectedItemIds: frame.board.actors.map((item) => item.id),
-				actors: Array.from(actorStore.actors.values(), (actor) => ({
-					itemId: actor.item.id,
-					instanceId: actor.instanceId,
-					parent: actor.container.parent?.name ?? null,
-					alpha: actor.opacity,
-					scaleX: actor.container.scale.x,
-					scaleY: actor.container.scale.y,
-					visible: actor.container.visible,
-					visualAlpha: actor.currentVisual.primary.material.opacity,
-					visualX: actor.currentVisual.primary.matrixWorld.elements[12],
-					visualY: actor.currentVisual.primary.matrixWorld.elements[13],
-					textureState: actor.currentVisual.textureState,
-					textureUid: actor.currentVisual.primary.material.map?.uuid ?? null,
-				})),
-			},
-		});
-	}).pipe(Effect.catchCause(() => Effect.void));
 
 	const settleFrameFx = (space?: number) =>
 		Effect.callback<string, Error>((resumeFn) => {
@@ -160,7 +123,6 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 						return;
 					}
 					const { width, height } = application.screen;
-					runSyncFn(recordDiagnosticFx);
 					void runPromiseFn(
 						copyRenderedCanvasPngFx({
 							canvas: application.canvas,

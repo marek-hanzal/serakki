@@ -1,4 +1,4 @@
-// long-file: 794 lines; one Board camera: pointer, wheel, keyboard and director pose input, fit animation and bounded zoom/pan math drive one transform, navigation frame and listener lifetime.
+// long-file: 766 lines; one Board camera: pointer, wheel, keyboard and director pose input, fit animation and bounded zoom/pan math drive one transform, navigation frame and listener lifetime.
 import { BoardPanEvent } from "~/game-scene/constant/BoardPanEvent";
 import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 import { CameraPoseSchema } from "~/game-scene/schema/CameraPoseSchema";
@@ -9,6 +9,7 @@ import type { SceneApplication } from "~/tile-rendering/service/SceneApplication
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { PointerDragThreshold } from "~/primitive/constant/PointerDragThreshold";
 
 interface Props {
 	readonly application: SceneApplication;
@@ -16,12 +17,16 @@ interface Props {
 		MainDragController,
 		"cancelInteractionFx" | "refreshHoverAtFx" | "refreshPointerFx" | "setInteractionBlockedFx"
 	>;
-	readonly dragThreshold: number;
 	readonly fitPadding?: number;
-	readonly surfaces: readonly [
-		SurfaceLayout,
-		...SurfaceLayout[],
-	];
+	readonly layout: SurfaceLayout;
+}
+
+/** Screen-space rectangle of the projected Board at unit scale. */
+interface ProjectedBounds {
+	readonly x: number;
+	readonly y: number;
+	readonly width: number;
+	readonly height: number;
 }
 
 interface KeyboardInput {
@@ -44,29 +49,6 @@ interface NavigationTransform extends CameraTransform {
 	readonly keyboardVelocity?: KeyboardVelocity;
 }
 
-const readCameraEnvelopeFn = (
-	firstSurface: SurfaceLayout,
-	projectedBounds: ReadonlyArray<Pick<SurfaceLayout, "x" | "y" | "width" | "height">>,
-) => {
-	const left = Math.min(...projectedBounds.map(({ x }) => x));
-	const top = Math.min(...projectedBounds.map(({ y }) => y));
-	const right = Math.max(...projectedBounds.map(({ x, width }) => x + width));
-	const bottom = Math.max(...projectedBounds.map(({ y, height }) => y + height));
-	return {
-		left,
-		top,
-		right,
-		bottom,
-		cameraSurface: {
-			...firstSurface,
-			x: left,
-			y: top,
-			width: right - left,
-			height: bottom - top,
-		},
-	};
-};
-
 const readBoundedAxisFn = (
 	position: number,
 	start: number,
@@ -83,7 +65,7 @@ const readBoundedAxisFn = (
 /** Both axes share half the longer projected Board dimension as their centered travel. */
 const readBoundedTransformFn = (
 	next: CameraTransform,
-	board: SurfaceLayout,
+	board: ProjectedBounds,
 	width: number,
 	height: number,
 ): CameraTransform => {
@@ -158,8 +140,8 @@ export namespace createBoardCameraFx {
 	export interface Output {
 		readonly cancelInteractionFx: Effect.Effect<void>;
 		readonly setInteractionBlockedFx: (blocked: boolean) => Effect.Effect<void>;
-		readonly setSurfacesFx: (
-			surfaces: Props["surfaces"],
+		readonly setLayoutFx: (
+			layout: SurfaceLayout,
 			options: {
 				readonly animate: boolean;
 			},
@@ -180,9 +162,8 @@ export namespace createBoardCameraFx {
 export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	application,
 	drag,
-	dragThreshold,
 	fitPadding = 256,
-	surfaces,
+	layout: initialLayout,
 }: Props) {
 	const animationDriver = yield* AnimationDriver;
 	const context = yield* Effect.context();
@@ -230,10 +211,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		x: number;
 		y: number;
 	} | null = null;
-	let { left, top, right, bottom, cameraSurface } = readCameraEnvelopeFn(
-		surfaces[0],
-		surfaces.map((surface) => application.readProjectedBoundsFn(surface)),
-	);
+	let layout = initialLayout;
+	let bounds = application.readProjectedBoundsFn(layout);
 
 	const invalidateFn = () => {
 		runSyncFn(application.updateViewFx);
@@ -244,7 +223,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			// Director poses and fit animation keep exact unrestricted canvas-pixel framing.
 			const next = directing
 				? requested
-				: readBoundedTransformFn(requested, cameraSurface, width, height);
+				: readBoundedTransformFn(requested, bounds, width, height);
 			stage.x = next.x;
 			stage.y = next.y;
 			stage.scale = next.scale;
@@ -290,7 +269,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			const next = readZoomFn(stage, scale, wheelZoom.anchor);
 			if (next.scale === target) wheelZoom = null;
 			else wheelZoom.remaining = Math.log(target / next.scale);
-			return readBoundedTransformFn(next, cameraSurface, width, height);
+			return readBoundedTransformFn(next, bounds, width, height);
 		});
 	const readNavigationTransformFx = (deltaMs: number, current: CameraTransform) =>
 		Effect.sync((): NavigationTransform => {
@@ -302,7 +281,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 					x: current.x - keyboardVelocity.x,
 					y: current.y - keyboardVelocity.y,
 				},
-				cameraSurface,
+				bounds,
 				width,
 				height,
 			);
@@ -316,7 +295,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				keyboardInput,
 				deltaMs,
 			);
-			const next = readBoundedTransformFn(requested, cameraSurface, width, height);
+			const next = readBoundedTransformFn(requested, bounds, width, height);
 			// Retire outward velocity at contact, including contact on an exact endpoint.
 			const continued = readBoundedTransformFn(
 				{
@@ -324,7 +303,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 					x: next.x - requested.keyboardVelocity.x,
 					y: next.y - requested.keyboardVelocity.y,
 				},
-				cameraSurface,
+				bounds,
 				width,
 				height,
 			);
@@ -404,13 +383,9 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		if (panKeys.size > 0 || pan !== null) return;
 		if (document.activeElement?.closest("input, textarea, select, [contenteditable]")) return;
 		const pose = parsed.data;
-		const minX = Math.min(...surfaces.map((surface) => surface.x)),
-			minY = Math.min(...surfaces.map((surface) => surface.y));
-		const maxX = Math.max(...surfaces.map((surface) => surface.x + surface.width)),
-			maxY = Math.max(...surfaces.map((surface) => surface.y + surface.height));
 		const center = application.projectFn({
-			x: minX + (maxX - minX) * pose.x,
-			y: minY + (maxY - minY) * pose.y,
+			x: layout.width * pose.x,
+			y: layout.height * pose.y,
 		});
 		const next = {
 			x: width / 2 - ((center.x - stage.x) / stage.scale) * pose.zoom,
@@ -457,12 +432,12 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const fitFn = (animate = false) => {
 		stopFitFn();
 		const scale = Math.min(
-			width / (right - left + fitPadding),
-			height / (bottom - top + fitPadding),
+			width / (bounds.width + fitPadding),
+			height / (bounds.height + fitPadding),
 			1,
 		);
-		const x = (width - (right + left) * scale) / 2;
-		const y = (height - (bottom + top) * scale) / 2;
+		const x = (width - (2 * bounds.x + bounds.width) * scale) / 2;
+		const y = (height - (2 * bounds.y + bounds.height) * scale) / 2;
 		if (!animate) {
 			runSyncFn(
 				applyTransformFx({
@@ -633,7 +608,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		trackNavigationPointerFn(event);
 		if (pan === null || event.pointerId !== pan.pointerId) return;
 		if (pan.phase === "pressed") {
-			if (Math.hypot(event.clientX - pan.x, event.clientY - pan.y) < dragThreshold) return;
+			if (Math.hypot(event.clientX - pan.x, event.clientY - pan.y) < PointerDragThreshold) return;
 			// Claim the right button only after the pan threshold; a short click stays inert.
 			pan.phase = "dragging";
 			canvas.dispatchEvent(
@@ -743,14 +718,11 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 
 	return {
 		cancelInteractionFx: cancelFx,
-		setSurfacesFx: (nextSurfaces, options) =>
+		setLayoutFx: (nextLayout, options) =>
 			Effect.sync(() => {
 				cancelFn();
-				surfaces = nextSurfaces;
-				({ left, top, right, bottom, cameraSurface } = readCameraEnvelopeFn(
-					nextSurfaces[0],
-					nextSurfaces.map((surface) => application.readProjectedBoundsFn(surface)),
-				));
+				layout = nextLayout;
+				bounds = application.readProjectedBoundsFn(layout);
 				runSyncFn(
 					applyTransformFx({
 						x: stage.x,

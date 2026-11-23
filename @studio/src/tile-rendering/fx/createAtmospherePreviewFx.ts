@@ -296,7 +296,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				readLayoutFn: () => layout,
 				readGeometryFn: () => geometry,
 				readColorFn: () => lighting.readFn().boardOcclusionColor,
-				enabled: composition === "board",
+				readEnabledFn: () => composition === "board",
 			}),
 			(owner) => owner.closeFx,
 		);

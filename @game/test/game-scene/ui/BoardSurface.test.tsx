@@ -4,7 +4,9 @@ import { Cause, Deferred, Effect } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 
-import { createGameFn, observers, renderBoardFn } from "./useBoardRuntime.test/fixture";
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
+import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import { createGameFn, observers, renderBoardFn } from "./BoardSurface.test/fixture";
 
 it("keeps overlapping Menu and Detail admission blocked until both owners finish leaving", async () => {
 	const { runtimes, readMenuFn, readDetailFn } = await renderBoardFn();
@@ -142,4 +144,61 @@ it("retires an acquiring scene before parent release and never publishes its rea
 	await act(async () => renderFn(successor));
 	expect(runtimes).toHaveLength(1);
 	expect(readyFn).not.toHaveBeenCalled();
+});
+
+it("interrupts pending Board acquisition when its mounted surface retires", async () => {
+	const { runtimes, registration, unmountFn } = await renderBoardFn({
+		acquisition: Deferred.makeUnsafe<void>(),
+	});
+	const runtime = runtimes[0];
+	if (runtime === undefined) throw new Error("Missing pending scene.");
+	await act(async () => unmountFn());
+	await vi.waitFor(() => expect(runtime.interruptedFn).toHaveBeenCalledOnce());
+	await vi.waitFor(() => expect(registration.unregistered).toBe(1));
+	expect(registration.registered).toBe(1);
+	expect(runtime.closeFn).not.toHaveBeenCalled();
+});
+
+it("passes exact identity and Open feedback to canonical activation", async () => {
+	const { runtimes, activations, readDetailFn } = await renderBoardFn();
+	const runtime = runtimes[0];
+	if (runtime === undefined) throw new Error("Missing scene.");
+	const producer = {
+		id: 1,
+		itemUid: 1033,
+		location: {
+			space: 9001,
+			position: {
+				x: 0,
+				y: 0,
+			},
+		},
+		shortcutAvailable: false,
+		running: true,
+		artworkScale: 0.8,
+		material: createTestArtworkMaterial({
+			materialUid: 301,
+			artworkUid: 302,
+			albedo: "resource:producer",
+		}),
+	} satisfies TileActorItem;
+	await act(async () => runtime.props.onActivateFn(producer));
+	expect(activations).toHaveLength(1);
+	const command = activations[0];
+	expect(command).toMatchObject({
+		item: {
+			itemId: producer.id,
+			itemUid: producer.itemUid,
+			location: producer.location,
+		},
+	});
+	if (command === undefined) throw new Error("Missing activation.");
+	expect(readDetailFn().state.phase).toBe("closed");
+	await act(async () => Effect.runPromise(command.onOpenFx));
+	expect(readDetailFn().state).toMatchObject({
+		phase: "entering",
+		target: {
+			itemId: producer.id,
+		},
+	});
 });

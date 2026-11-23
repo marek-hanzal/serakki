@@ -36,7 +36,6 @@ export const transition = (
 	currentSpace = space;
 	return {
 		publicationId: sequence,
-		throughSequence: sequence,
 		simulationStep: 0,
 		timeOfDayMs: 43_200_000,
 		presentation: "continue",
@@ -77,7 +76,7 @@ export const harness = (initialReveal: boolean) => {
 	let latest = transition(0, rooms.home);
 	const applied: string[] = [];
 	const applyFn = vi.fn((snapshot: GameSceneFrame, mode: string) => {
-		applied.push(`${snapshot.throughSequence}:${snapshot.board.space}:${mode}`);
+		applied.push(`${snapshot.publicationId}:${snapshot.board.space}:${mode}`);
 	});
 	const blocked: boolean[] = [];
 	const loading: boolean[] = [];

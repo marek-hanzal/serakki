@@ -38,12 +38,8 @@ export interface SceneApplication {
 		readonly x: number;
 		readonly y: number;
 	};
-	readonly readProjectedBoundsFn: (bounds: {
-		readonly x: number;
-		readonly y: number;
-		readonly width: number;
-		readonly height: number;
-	}) => {
+	/** Screen-space bounds at unit scale of a Board rectangle anchored at the world origin. */
+	readonly readProjectedBoundsFn: (board: { readonly width: number; readonly height: number }) => {
 		readonly x: number;
 		readonly y: number;
 		readonly width: number;

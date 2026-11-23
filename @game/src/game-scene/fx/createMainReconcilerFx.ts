@@ -1,4 +1,4 @@
-// long-file: 1151 lines; one Board-to-actor reconciler: hydrate, transition reconcile, move-contact queues, drop settlement, arrival and locate share the actor store, pending move/travel maps and one close lifetime.
+// long-file: 1157 lines; one Board-to-actor reconciler: hydrate, transition reconcile, move-contact queues, drop settlement, arrival and locate share the actor store, pending move/travel maps and one close lifetime.
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Effect } from "effect";
 
@@ -274,6 +274,37 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			if (actorStore.exitingActors.has(actor)) yield* actorStore.destroyExitingActorFx(actor);
 		});
 
+	// Only the store's live actor lands in its latest pose layer; hover then re-reads the settled scene.
+	const landActorFn = (actor: TileActor) => {
+		if (actorStore.actors.get(actor.item.id) !== actor || actor.closed) return;
+		const latest = runSyncFn(surface.readActorPoseFx(actor.item));
+		if (latest !== null) latest.layer.add(actor.container);
+		runSyncFn(drag.refreshHoverFx);
+	};
+
+	const travelActorFx = ({
+		actor,
+		swap = false,
+		target,
+		readTargetFn,
+	}: {
+		readonly actor: TileActor;
+		readonly swap?: boolean;
+		readonly target: PresentationRuntime.Target;
+		readonly readTargetFn: () => PresentationRuntime.Target | null;
+	}) =>
+		Effect.gen(function* () {
+			yield* drag.clearHoverFx(actor);
+			surface.transientActorLayer.add(actor.container);
+			yield* presentation.travelFx({
+				actor,
+				swap,
+				target,
+				readTargetFn,
+				onCompleteFn: () => landActorFn(actor),
+			});
+		});
+
 	const placeActorFx = Effect.fnUntraced(function* ({
 		actor,
 		item,
@@ -315,7 +346,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			: targetActor;
 		pendingTravel.delete(actor);
 		if (shouldTravel) {
-			yield* drag.clearHoverFx(actor);
 			if (previousSize !== pose.size) {
 				yield* animator.setFx({
 					actor,
@@ -326,8 +356,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					z: actor.container.position.z,
 				});
 			}
-			surface.transientActorLayer.add(actor.container);
-			yield* presentation.travelFx({
+			yield* travelActorFx({
 				actor,
 				swap,
 				target: readContactPoseFn({
@@ -353,12 +382,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						moving: actor,
 						target: latest,
 					});
-				},
-				onCompleteFn: () => {
-					if (actorStore.actors.get(item.id) !== actor || actor.closed) return;
-					const latest = runSyncFn(surface.readActorPoseFx(actor.item));
-					if (latest !== null) latest.layer.add(actor.container);
-					runSyncFn(drag.refreshHoverFx);
 				},
 			});
 			return;
@@ -514,9 +537,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					item: latestSource,
 					pose,
 				});
-				yield* drag.clearHoverFx(actor);
-				surface.transientActorLayer.add(actor.container);
-				yield* presentation.travelFx({
+				yield* travelActorFx({
 					actor,
 					target: readContactPoseFn({
 						moving: actor,
@@ -535,12 +556,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 									moving: actor,
 									target: latestPose,
 								});
-					},
-					onCompleteFn: () => {
-						if (actorStore.actors.get(actor.item.id) !== actor) return;
-						const latestPose = runSyncFn(surface.readActorPoseFx(actor.item));
-						if (latestPose !== null) latestPose.layer.add(actor.container);
-						runSyncFn(drag.refreshHoverFx);
 					},
 				});
 				return;
@@ -1010,16 +1025,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 									actorStore.actors.get(item.id) === created
 										? runSyncFn(surface.readActorPoseFx(created.item))
 										: null,
-								onCompleteFn: () => {
-									if (
-										actorStore.actors.get(item.id) !== created ||
-										created.closed
-									)
-										return;
-									const latest = runSyncFn(surface.readActorPoseFx(created.item));
-									if (latest !== null) latest.layer.add(created.container);
-									runSyncFn(drag.refreshHoverFx);
-								},
+								onCompleteFn: () => landActorFn(created),
 							});
 						} else
 							yield* presentation.appearFx({

@@ -599,7 +599,6 @@ export const transition = (
 	hints: GameViewSchema.Hint[] = [],
 ): GameSceneFrame => ({
 	publicationId: sequence,
-	throughSequence: sequence,
 	simulationStep: 0,
 	timeOfDayMs: 43_200_000,
 	presentation: "continue",

@@ -267,8 +267,8 @@ export const createAtmosphereFogFx = Effect.fn("createAtmosphereFogFx")(function
 						field.needsUpdate = true;
 					}
 					board.value.set(
-						layout.x / cell,
-						layout.y / cell,
+						0,
+						0,
 						layout.width / cell,
 						layout.height / cell,
 					);

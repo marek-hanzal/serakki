@@ -6,7 +6,6 @@ export const readGameSceneFrameFn = (frame: GameWorkerClient.View): GameSceneFra
 		? null
 		: {
 				publicationId: frame.publicationId,
-				throughSequence: frame.throughSequence,
 				simulationStep: frame.simulationStep,
 				timeOfDayMs: frame.session.timeOfDayMs,
 				presentation: frame.presentation,

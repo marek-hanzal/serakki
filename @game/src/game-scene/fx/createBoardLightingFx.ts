@@ -1,11 +1,11 @@
-// long-file: 726 lines; one Board lighting clock: committed-time acceptance, retarget coalescing and the bounded handoff share one generation and the mutable handoff whose sampler, light-field LUTs and background every refresh projects.
+// long-file: 766 lines; one Board lighting clock: committed-time acceptance, retarget coalescing and the bounded handoff share one generation and the mutable handoff whose sampler, light-field LUTs and background every refresh projects. The material celestial key is private to its samplers.
 import { GameClock } from "~/game-time/constant/GameClock";
 import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import type { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import { match, P } from "ts-pattern";
 import { captureAtmosphereLightingFn } from "~/game-scene/fn/captureAtmosphereLightingFn";
-import { readCelestialLightFn } from "~/game-scene/fn/readCelestialLightFn";
+import { blendCelestialLightFn } from "~/lighting/fn/blendCelestialLightFn";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 import { Effect, Exit, Scope } from "effect";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
@@ -29,6 +29,51 @@ import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBackgroundSample";
 
+const celestialMaterialArcTiltDegrees = 80;
+
+/** Material Sun and Moon keys: each body's arc tilts toward the fixed camera, in its exact billboard basis. */
+const readCelestialLightFn = (lighting: AtmosphereLighting): CelestialLight => {
+	const readBodyFn = (
+		kind: "sun" | "moon",
+	): readonly [
+		number,
+		number,
+		number,
+		number,
+	] => {
+		let x = 0,
+			y = 0,
+			z = 0,
+			strength = 0;
+		for (const body of lighting.bodies) {
+			if (body.kind !== kind) continue;
+			// A vertical arc across the image leans toward the viewer; ground shadows keep their own orbit.
+			const phase = ((315 - body.angle) * Math.PI) / 180;
+			const tilt = (celestialMaterialArcTiltDegrees * Math.PI) / 180;
+			const side = -Math.cos(phase);
+			const forward = Math.sin(phase) * Math.cos(tilt);
+			const dx = (side + forward) * Math.SQRT1_2;
+			const dy = (-side + forward) * Math.SQRT1_2;
+			const dz = Math.sin(phase) * Math.sin(tilt);
+			// The fixed camera's exact billboard basis, after authored Board Y reflection.
+			x += (dx - dy) * Math.SQRT1_2 * body.strength;
+			y += ((-(dx + dy) * Math.SQRT1_2) / 2 + (dz * Math.sqrt(3)) / 2) * body.strength;
+			z += ((dx + dy) * Math.sqrt(3 / 8) + dz / 2) * body.strength;
+			strength += body.strength;
+		}
+		return [
+			x,
+			y,
+			z,
+			strength,
+		];
+	};
+	return [
+		...readBodyFn("sun"),
+		...readBodyFn("moon"),
+	];
+};
+
 const readCelestialSampleFn = (
 	lighting: AtmosphereLighting,
 ): captureAtmosphereLightingFn.Sample => ({
@@ -47,20 +92,20 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	surfaceLighting,
 	readAdditionalSourcesFn,
 	readGraphicsSettingsFn = () => defaultGraphicsSettings,
-	captureBackgroundFx = () => Effect.succeed([]),
+	captureBackgroundFx,
 	sourceIndex,
 }: {
-	readonly captureBackgroundFx?: (
+	readonly captureBackgroundFx: (
 		samples: readonly AtmosphereBackgroundSample[],
 	) => Effect.Effect<readonly AtmosphereBackgroundSample[]>;
-	readonly sourceIndex?: createLightSourceIndexFx.Owner;
+	readonly sourceIndex: createLightSourceIndexFx.Owner;
 	readonly time: GameTimeSchema.Type;
 	readonly readEnvironmentFn: () => AtmosphereEnvironment;
 	readonly application: SceneApplication;
 	readonly surface: Pick<MainSurface, "ground" | "readLayoutFn">;
 	readonly readGraphicsSettingsFn?: () => GraphicsSettingsSchema.Type;
 	readonly readAdditionalSourcesFn?: () => readonly PointLight[];
-	readonly surfaceLighting?: publishLightFrameFx.SurfaceLighting;
+	readonly surfaceLighting: publishLightFrameFx.SurfaceLighting;
 }) {
 	const driver = yield* AnimationDriver;
 	const store = yield* MainActorStore;
@@ -135,7 +180,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			createLightFieldFx({
 				application,
 				ground: surface.ground,
-				sourceIndex: sourceIndex?.frame,
+				sourceIndex: sourceIndex.frame,
 			}),
 			(field) => field.closeFx,
 		);
@@ -297,20 +342,16 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 									bodies: targetSample.bodies,
 								},
 								get celestialLight(): CelestialLight {
-									const start = from.celestialLight;
-									const end = readCelestialLightFn(targetSample);
-									const blendFn = (channel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) =>
-										start[channel] + (end[channel] - start[channel]) * progress;
-									return [
-										blendFn(0),
-										blendFn(1),
-										blendFn(2),
-										blendFn(3),
-										blendFn(4),
-										blendFn(5),
-										blendFn(6),
-										blendFn(7),
-									];
+									return blendCelestialLightFn([
+										{
+											light: from.celestialLight,
+											weight: 1 - progress,
+										},
+										{
+											light: readCelestialLightFn(targetSample),
+											weight: progress,
+										},
+									]);
 								},
 							};
 						};
@@ -417,8 +458,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				...faces,
 				...casters,
 			].map(({ x, y }) => ({
-				x: (x * layout.cellSize - layout.x) / layout.width,
-				y: (y * layout.cellSize - layout.y) / layout.height,
+				x: (x * layout.cellSize) / layout.width,
+				y: (y * layout.cellSize) / layout.height,
 			}));
 			runSyncFn(
 				publishLightFrameFx({

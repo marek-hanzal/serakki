@@ -20,14 +20,6 @@ export namespace TextureStore {
 		readonly glowBloomTextureFx?: Effect.Effect<Texture | undefined, unknown, never>;
 		readonly maskTextureFx: Effect.Effect<ArtworkShadowMask | undefined, unknown, never>;
 	}
-	export interface Memory {
-		readonly activeDecodedTextureBytes: number;
-		readonly idleDecodedTextureBytes: number;
-		readonly activeDecodedTextures: number;
-		readonly idleDecodedTextures: number;
-		readonly pendingTextureLoads: number;
-		readonly idleTextureBudgetBytes: number;
-	}
 	export interface Materials {
 		readonly acquireMaterialFn: (
 			material: ArtworkMaterial,
@@ -41,6 +33,5 @@ export namespace TextureStore {
 }
 
 export interface TextureStore extends TextureStore.Materials {
-	readonly readMemoryFn: () => TextureStore.Memory;
 	readonly closeFx: Effect.Effect<void, unknown, never>;
 }

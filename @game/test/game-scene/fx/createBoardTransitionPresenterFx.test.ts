@@ -32,7 +32,6 @@ describe("Board fade and readiness ownership", () => {
 		scene.presentFn({
 			...scene.readLatestFn(),
 			publicationId: 1,
-			throughSequence: 1,
 		});
 		await drainFn();
 		expect(scene.requests[0]!.cancelFn).toHaveBeenCalledOnce();

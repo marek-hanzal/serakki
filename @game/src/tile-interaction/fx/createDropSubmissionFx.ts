@@ -22,7 +22,7 @@ interface Props {
 	readonly dropPresentation: DropPresentation;
 	readonly game: Pick<GameEngine, "reportCriticalFailureFn" | "requestFn">;
 	readonly onSettledDropFn: (actor: TileActor, swap?: boolean) => void;
-	readonly onRejectedDropFn?: () => void;
+	readonly onRejectedDropFn: () => void;
 	readonly surface: MainInteractionSurface;
 }
 
@@ -146,7 +146,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 					const finalizeResultFn = (result: DropItemResult) => {
 						if (closed) return;
 						try {
-							if (result.kind === DropItemResultKind.Reject) onRejectedDropFn?.();
+							if (result.kind === DropItemResultKind.Reject) onRejectedDropFn();
 							if (closed) return;
 							const swap = runSyncFn(dropPresentation.settleFx(generation));
 							const retainedSource =

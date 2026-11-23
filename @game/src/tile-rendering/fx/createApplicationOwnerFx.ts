@@ -321,9 +321,9 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 					y: -horizontal * rightX + vertical * Math.SQRT2,
 				};
 			},
-			readProjectedBoundsFn: ({ x, y, width, height }) => ({
-				x: (x - y - height) * rightX,
-				y: -(x + y) * upXY,
+			readProjectedBoundsFn: ({ width, height }) => ({
+				x: -height * rightX,
+				y: 0,
 				width: (width + height) * rightX,
 				height: -(width + height) * upXY,
 			}),

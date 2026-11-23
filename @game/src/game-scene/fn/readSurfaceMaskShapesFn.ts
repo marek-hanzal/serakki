@@ -7,15 +7,14 @@ export const readSurfaceMaskShapesFn = ({
 	surface,
 	geometry,
 }: {
-	readonly surface: SurfaceLayout | null;
+	readonly surface: SurfaceLayout;
 	readonly geometry: SpaceGeometry.Prepared;
 }) => {
-	if (surface === null) return [];
 	if (geometry.mask.length === 0)
 		return [
 			{
-				x: surface.x,
-				y: surface.y,
+				x: 0,
+				y: 0,
 				width: surface.width,
 				height: surface.height,
 				// A rectangular surface keeps its rounded grid outline.
@@ -40,8 +39,8 @@ export const readSurfaceMaskShapesFn = ({
 		// biome-ignore lint/plugin/review-long-condition: Only an open run can emit a shape. Row changes, gaps and the terminal sentinel all end that run.
 		if (start !== undefined && (cell === undefined || cell.y !== row || cell.x !== end + 1)) {
 			shapes.push({
-				x: surface.x + start * surface.cellSize,
-				y: surface.y + row * surface.cellSize,
+				x: start * surface.cellSize,
+				y: row * surface.cellSize,
 				width: (end - start + 1) * surface.cellSize,
 				height: surface.cellSize,
 				radius: 0,

@@ -17,7 +17,5 @@ export const readMainLayoutFn = ({
 		height: boardHeight * boardCellSize,
 		rows: boardHeight,
 		width: boardWidth * boardCellSize,
-		x: 0,
-		y: 0,
 	};
 };

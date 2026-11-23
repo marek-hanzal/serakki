@@ -1,4 +1,4 @@
-// long-file: 360 lines; one main-scene surface: layers, geometry, layout, hit testing, drop-target facts and feedback paint share the current Board, layout revision and close state.
+// long-file: 358 lines; one main-scene surface: layers, geometry, layout, hit testing, drop-target facts and feedback paint share the current Board, layout revision and close state.
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
@@ -22,7 +22,6 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
-import { readSlotFn } from "~/game-scene/fn/readSlotFn";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
@@ -86,8 +85,8 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					return {
 						layer: boardActorLayer,
 						size: layout.cellSize,
-						x: layout.x + location.position.x * layout.cellSize,
-						y: layout.y + location.position.y * layout.cellSize,
+						x: location.position.x * layout.cellSize,
+						y: location.position.y * layout.cellSize,
 					};
 				}
 				return null;
@@ -149,21 +148,20 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				x: number,
 				y: number,
 			): MainInteractionSurface.DropTarget | null => {
-				const boardSlot = readSlotFn({
-					surface: layout,
-					x,
-					y,
-				});
-				return boardSlot === null ||
-					!isSpaceCellFn({
-						geometry,
-						position: boardSlot,
-					})
-					? null
-					: {
+				if (x < 0 || x > layout.width || y < 0 || y > layout.height) return null;
+				const position = {
+					x: Math.min(layout.columns - 1, Math.floor(x / layout.cellSize)),
+					y: Math.min(layout.rows - 1, Math.floor(y / layout.cellSize)),
+				};
+				return isSpaceCellFn({
+					geometry,
+					position,
+				})
+					? {
 							layout,
-							...boardSlot,
-						};
+							...position,
+						}
+					: null;
 			};
 
 			const raycaster = new Raycaster(),

@@ -2,7 +2,11 @@ import { GameClock } from "~/game-time/constant/GameClock";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
-/** The circular clock segment that presentation lighting blends across. A blend includes its opening instant. */
+/**
+ * The circular clock segment that presentation lighting blends across: the whole scene shares one
+ * linear daily blend from the current phase toward the next one. A blend opens at elapsed zero,
+ * which still reads as the current phase alone.
+ */
 export const readAtmosphereTimelineSegmentFn = (
 	lighting: AtmosphereLightingSchema.Type | undefined,
 	time: GameTimeSchema.Type,
@@ -10,23 +14,21 @@ export const readAtmosphereTimelineSegmentFn = (
 	const phases = lighting?.phases;
 	if (phases === undefined || phases.length < 2)
 		return {
-			phase: phases?.[0],
-			blend: undefined,
+			from: phases?.[0],
 		};
 
 	const next = phases.findIndex((phase) => phase.timeOfDayMs > time);
-	const target = phases[next < 0 ? 0 : next]!;
-	const phase = phases.at(next <= 0 ? -1 : next - 1)!;
-	const { durationMs } = target.blend;
-	const start = target.timeOfDayMs + (next < 0 ? GameClock.DayMs : 0) - durationMs;
+	const to = phases[next < 0 ? 0 : next]!;
+	const from = phases.at(next <= 0 ? -1 : next - 1)!;
+	const { durationMs } = to.blend;
+	const start = to.timeOfDayMs + (next < 0 ? GameClock.DayMs : 0) - durationMs;
+	if (time <= start)
+		return {
+			from,
+		};
 	return {
-		phase,
-		blend:
-			time < start
-				? undefined
-				: {
-						target,
-						elapsed: (time - start) / durationMs,
-					},
+		from,
+		to,
+		progress: (time - start) / durationMs,
 	};
 };

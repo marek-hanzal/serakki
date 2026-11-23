@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { readAtmosphereTimelineFn } from "~/atmosphere/fn/readAtmosphereTimelineFn";
+import { readAtmosphereTimelineSegmentFn } from "~/atmosphere/fn/readAtmosphereTimelineSegmentFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { GameClock } from "~/game-time/constant/GameClock";
 
@@ -52,9 +52,9 @@ const timelineFn = (precedingHour: number, blendDurationMs: number) => {
 it.each([22, 23])("samples the full midnight handoff with a preceding phase at %d:00", (hour) => {
 	const lighting = AtmosphereLightingSchema.parse(timelineFn(hour, durationMs));
 	const [morning, night] = lighting.phases;
-	const from = night.frame;
-	const to = morning.frame;
-	const readFn = (timeOfDayMs: number) => readAtmosphereTimelineFn(lighting, timeOfDayMs);
+	const from = night;
+	const to = morning;
+	const readFn = (timeOfDayMs: number) => readAtmosphereTimelineSegmentFn(lighting, timeOfDayMs);
 
 	expect(readFn(openingMs - 1)).toEqual({ from: hour === 23 ? to : from });
 	expect(readFn(openingMs)).toEqual({ from });

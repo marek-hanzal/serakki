@@ -1,4 +1,4 @@
-// long-file: 1019 lines; one lighting-frame owner: shadow-footprint culling, the ground WGSL, mask atlas, history targets and version-keyed invalidation share one caster geometry and GPU resource set behind updateFx.
+// long-file: 1014 lines; one lighting-frame owner: shadow-footprint culling, the ground WGSL, mask atlas, history targets and version-keyed invalidation share one caster geometry and GPU resource set behind updateFx.
 import { LightFalloffProfiles } from "~/lighting/constant/LightFalloffProfiles";
 import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
@@ -72,9 +72,8 @@ export namespace createLightFieldFx {
 	}
 	export interface Frame {
 		readonly cellSize: number;
+		/** Board size in world pixels; the Board is anchored at the world origin. */
 		readonly board: {
-			readonly x: number;
-			readonly y: number;
 			readonly width: number;
 			readonly height: number;
 		};
@@ -552,8 +551,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			}
 			const cellSize = frame.cellSize;
 			board.value.set(
-				frame.board.x / cellSize,
-				frame.board.y / cellSize,
+				0,
+				0,
 				frame.board.width / cellSize,
 				frame.board.height / cellSize,
 			);
@@ -686,8 +685,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 						y: previous.y,
 					});
 				const illumination = frame.lighting.sampleFn(
-					(caster.x * cellSize - frame.board.x) / frame.board.width,
-					(caster.y * cellSize - frame.board.y) / frame.board.height,
+					(caster.x * cellSize) / frame.board.width,
+					(caster.y * cellSize) / frame.board.height,
 				);
 				// Exact receiver inputs own fill; Sun pose, image size and camera motion do not.
 				const fills =
@@ -757,16 +756,12 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					strength,
 				]),
 			]);
-			maskCamera.left = frame.board.x;
-			maskCamera.right = frame.board.x + frame.board.width;
-			maskCamera.bottom = frame.board.y;
-			maskCamera.top = frame.board.y + frame.board.height;
+			maskCamera.left = 0;
+			maskCamera.right = frame.board.width;
+			maskCamera.bottom = 0;
+			maskCamera.top = frame.board.height;
 			maskCamera.updateProjectionMatrix();
-			blank.position.set(
-				frame.board.x + frame.board.width / 2,
-				frame.board.y + frame.board.height / 2,
-				-1,
-			);
+			blank.position.set(frame.board.width / 2, frame.board.height / 2, -1);
 			blank.scale.set(frame.board.width, frame.board.height, 1);
 			const nextKeys: CoverageKey[] = [];
 			const previousTarget = renderer.getRenderTarget(),

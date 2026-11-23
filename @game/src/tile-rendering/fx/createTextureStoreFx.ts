@@ -1,4 +1,4 @@
-// long-file: 421 lines; one leased texture cache: per-store leases, process-shared entries, idle decoded budget, load permits and material texture sets share the same entry maps and unload lifecycle.
+// long-file: 398 lines; one leased texture cache: per-store leases, process-shared entries, idle decoded budget, load permits and material texture sets share the same entry maps and unload lifecycle.
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { MaterialBakeSchema } from "~/artwork-material/schema/MaterialBakeSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -366,29 +366,6 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					};
 				},
 				acquireAdvancedMaterialFn,
-				readMemoryFn: () => {
-					let activeDecodedTextureBytes = 0,
-						activeDecodedTextures = 0,
-						idleDecodedTextures = 0,
-						pendingTextureLoads = 0;
-					for (const entry of entries.values()) {
-						if (entry.decodedBytes === undefined) pendingTextureLoads++;
-						else if (entry.leases === 0) {
-							idleDecodedTextures++;
-						} else {
-							activeDecodedTextures++;
-							activeDecodedTextureBytes += entry.decodedBytes;
-						}
-					}
-					return {
-						activeDecodedTextureBytes,
-						idleDecodedTextureBytes,
-						activeDecodedTextures,
-						idleDecodedTextures,
-						pendingTextureLoads,
-						idleTextureBudgetBytes: idleBudgetBytes,
-					};
-				},
 				closeFx: Effect.tryPromise({
 					try: async () => {
 						if (!closed) {

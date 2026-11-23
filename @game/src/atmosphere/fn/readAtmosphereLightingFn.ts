@@ -1,7 +1,7 @@
 import { GameClock } from "~/game-time/constant/GameClock";
 import { readCelestialBodiesFn } from "~/lighting/fn/readCelestialBodiesFn";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
-import { readAtmosphereTimelineFn } from "~/atmosphere/fn/readAtmosphereTimelineFn";
+import { readAtmosphereTimelineSegmentFn } from "~/atmosphere/fn/readAtmosphereTimelineSegmentFn";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
@@ -40,13 +40,13 @@ export const readAtmosphereLightingFn = (
 	lighting: AtmosphereLightingSchema.Type | undefined,
 	gameTime: GameTimeSchema.Type,
 ): AtmosphereLighting => {
-	const { from, to, progress } = readAtmosphereTimelineFn(lighting, gameTime);
+	const { from, to, progress } = readAtmosphereTimelineSegmentFn(lighting, gameTime);
 	const shadowCapacity = lighting?.shadowCapacity ?? 1;
-	if (to === undefined || progress === 0) return readFrameFn(from, shadowCapacity, gameTime);
-	if (progress === 1) return readFrameFn(to, shadowCapacity, gameTime);
+	if (to === undefined) return readFrameFn(from?.frame, shadowCapacity, gameTime);
+	if (progress === 1) return readFrameFn(to.frame, shadowCapacity, gameTime);
 	return blendAtmosphereLightingFn(
-		readFrameFn(from, shadowCapacity, gameTime),
-		readFrameFn(to, shadowCapacity, gameTime),
+		readFrameFn(from.frame, shadowCapacity, gameTime),
+		readFrameFn(to.frame, shadowCapacity, gameTime),
 		progress,
 	);
 };

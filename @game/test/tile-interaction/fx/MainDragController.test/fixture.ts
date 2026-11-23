@@ -550,7 +550,6 @@ export const mountController = ({
 					// biome-ignore lint/nursery/noUnsafeTypeAssertion: This gesture fixture supplies the canvas, coordinate and scheduling capabilities it exercises; GPU composition has its own native validation.
 				} as unknown as SceneApplication,
 				cursorGrab,
-				dragThreshold: 6,
 				dropPresentation,
 				dropSubmission,
 				game,

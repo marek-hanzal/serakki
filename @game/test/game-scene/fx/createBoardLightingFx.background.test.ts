@@ -8,6 +8,8 @@ import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { GameClock } from "~/game-time/constant/GameClock";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
+import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
+import { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createApplication, initialBoard } from "./createMainSurfaceFx.test/fixture";
@@ -23,7 +25,6 @@ vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
 
 const frameFn = (step: number, timeOfDayMs: number): GameSceneFrame => ({
 	publicationId: step + 1,
-	throughSequence: step + 1,
 	simulationStep: step,
 	timeOfDayMs,
 	presentation: "continue",
@@ -99,6 +100,16 @@ it.effect("interpolates a seven-hour Background repeat continuously across midni
 		};
 
 		const boardLighting = yield* createBoardLightingFx({
+			captureBackgroundFx: () => Effect.succeed([]),
+			sourceIndex: yield* createLightSourceIndexFx(),
+			surfaceLighting: {
+				sources: yield* createArtworkLightSourcesFx(),
+				readSettingsFn: () => ({
+					enabled: true,
+					height: 2,
+					view: "lit",
+				}),
+			},
 			time: beforeMidnight,
 			readEnvironmentFn: () => environment,
 			application: {
@@ -116,8 +127,6 @@ it.effect("interpolates a seven-hour Background repeat continuously across midni
 					height: 1,
 					columns: 1,
 					rows: 1,
-					x: 0,
-					y: 0,
 				}),
 			},
 		}).pipe(

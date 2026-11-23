@@ -1,4 +1,4 @@
-// long-file: 672 lines; one background owner: the offscreen appearance bake and the palette, UV poses and captures that use its targets share the optical padding contract, render targets and appearance scopes.
+// long-file: 690 lines; one background owner: the offscreen appearance bake and the palette, UV poses and captures that use its targets share the optical padding contract, render targets and appearance scopes. The quarter-depth background camera is private to its pose pass.
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { Effect, Exit, Fiber, Scope } from "effect";
 import { match, P } from "ts-pattern";
@@ -36,9 +36,27 @@ import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
-import { readBackgroundCameraFn } from "~/game-scene/fn/readBackgroundCameraFn";
 import { boardCellSize } from "~/game-scene/constant/boardCellSize";
 import { readArtworkMaterialKeyFn } from "~/artwork-material/fn/readArtworkMaterialKeyFn";
+
+/** Affine quarter-depth projection: every screen pan/zoom displacement is one quarter of the Board's. */
+const readBackgroundCameraFn = ({
+	x,
+	y,
+	zoom,
+	width,
+	height,
+}: {
+	readonly x: number;
+	readonly y: number;
+	readonly zoom: number;
+	readonly width: number;
+	readonly height: number;
+}) => ({
+	x: width / 2 + (x - width / 2) * 0.25,
+	y: height / 2 + (y - height / 2) * 0.25,
+	zoom: 0.75 + zoom * 0.25,
+});
 
 export namespace createAtmosphereBackgroundFx {
 	export interface Owner {

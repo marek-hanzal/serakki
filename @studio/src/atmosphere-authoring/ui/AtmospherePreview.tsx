@@ -98,7 +98,7 @@ export const AtmospherePreview = ({
 			lighting,
 		],
 	);
-	const { phase, blend } = readAtmosphereTimelineSegmentFn(validation.data, time);
+	const { from: phase, to: nextPhase } = readAtmosphereTimelineSegmentFn(validation.data, time);
 	const renderPhaseLinkFn = (phase: z.infer<typeof AtmospherePhaseSchema>) => {
 		const title = phase.title.trim() || "Untitled phase";
 		return (
@@ -143,10 +143,10 @@ export const AtmospherePreview = ({
 							<span className="flex min-w-0 items-center gap-1">
 								<span className="text-subtle">·</span>
 								{renderPhaseLinkFn(phase)}
-								{blend === undefined || blend.elapsed === 0 ? null : (
+								{nextPhase === undefined ? null : (
 									<>
 										<span className="text-subtle">→</span>
-										{renderPhaseLinkFn(blend.target)}
+										{renderPhaseLinkFn(nextPhase)}
 									</>
 								)}
 							</span>

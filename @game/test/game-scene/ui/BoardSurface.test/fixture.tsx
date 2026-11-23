@@ -9,10 +9,12 @@ import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
+import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { createGameInteractionControlFx } from "~/tile-interaction/fx/createGameInteractionControlFx";
 import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
-import { useBoardRuntime } from "~/game-scene/ui/useBoardRuntime";
+import type { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
+import { BoardSurface } from "~/game-scene/ui/BoardSurface";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
@@ -26,10 +28,19 @@ import { createGameWorkerClientFixture } from "~test/game-presentation/support/c
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const observerState = vi.hoisted(() => ({
+type CreateMainRuntimeProps = Parameters<typeof createMainRuntimeFx>[0];
+
+const sceneState = vi.hoisted(() => ({
 	callbacks: Array<() => void>(),
+	activations: Array<{
+		readonly item: unknown;
+		readonly onOpenFx: Effect.Effect<void>;
+	}>(),
+	createRuntimeFx: (_props: never): Effect.Effect<unknown, unknown> => {
+		throw new Error("Missing scene runtime.");
+	},
 }));
-export const observers = observerState;
+export const observers = sceneState;
 // Retain real owner notifications solely to replay an already-detached callback after retirement.
 vi.mock("~/game-menu/ui/useGameMenuControl", async (importOriginal) => {
 	const original = await importOriginal<typeof import("~/game-menu/ui/useGameMenuControl")>();
@@ -54,11 +65,34 @@ vi.mock("~/game-menu/ui/useGameMenuControl", async (importOriginal) => {
 	};
 });
 let interaction: GameInteractionControl;
+// Scene acquisition keys on capability identity, so the harness keeps one stable texture owner.
+const textures = {};
 vi.mock("~/game-scene/ui/useGameSceneRuntime", () => ({
 	useGameSceneRuntime: () => ({
 		interaction,
+		textures,
 	}),
 }));
+const audio = {
+	playSfxEventFn: () => undefined,
+};
+// The canvas owner is native; this harness proves only the React lifetime around its acquisition.
+vi.mock("~/game-scene/fx/createMainRuntimeFx", () => ({
+	createMainRuntimeFx: (props: never) => Effect.suspend(() => sceneState.createRuntimeFx(props)),
+}));
+// Activation admission has its own Atom owner; the surface only forwards exact identity to it.
+vi.mock("~/tile-interaction/atom/TileItemActivationAtom", async () => {
+	const Atom = await import("effect/reactivity/Atom");
+	const activation = Atom.writable(
+		() => new Set<number>(),
+		(_context, command: (typeof sceneState.activations)[number]) => {
+			sceneState.activations.push(command);
+		},
+	);
+	return {
+		TileItemActivationAtom: () => activation,
+	};
+});
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const games: GameEngine[] = [];
@@ -71,6 +105,7 @@ afterEach(async () => {
 	});
 	for (const game of games.splice(0)) await Effect.runPromiseExit(game.disposeWithoutSaveFx);
 	observers.callbacks.length = 0;
+	sceneState.activations.length = 0;
 	document.body.replaceChildren();
 });
 
@@ -104,37 +139,55 @@ export const renderBoardFn = async ({
 	let game = await createGameFn();
 	let menu: GameMenuControl | undefined;
 	let detail: ItemDetailControl | undefined;
-	interaction = Effect.runSync(createGameInteractionControlFx());
+	const control = Effect.runSync(createGameInteractionControlFx());
+	const registration = {
+		registered: 0,
+		unregistered: 0,
+	};
+	interaction = {
+		...control,
+		registerFx: (scene) =>
+			control.registerFx(scene).pipe(
+				Effect.map((unregisterFn) => {
+					if (unregisterFn === null) return null;
+					registration.registered += 1;
+					return () => {
+						registration.unregistered += 1;
+						unregisterFn();
+					};
+				}),
+			),
+	};
 	const runtimes: Array<{
+		readonly props: CreateMainRuntimeProps;
 		readonly blocks: boolean[];
 		readonly closeFn: ReturnType<typeof vi.fn>;
+		readonly interruptedFn: ReturnType<typeof vi.fn>;
 		readonly blockFailure: {
 			cause?: unknown;
-		};
-		readonly closing: {
-			waitFx?: Effect.Effect<void>;
 		};
 	}> = [];
 	const readyFn = vi.fn(() => {
 		if (readyDefect !== undefined) throw readyDefect;
 		return () => undefined;
 	});
-	const createRuntimeFx = (_host: HTMLElement) =>
+	sceneState.createRuntimeFx = (props: CreateMainRuntimeProps) =>
 		Effect.gen(function* () {
 			const blockFailure: {
 				cause?: unknown;
 			} = {};
-			const closing: {
-				waitFx?: Effect.Effect<void>;
-			} = {};
 			const instance = {
+				props,
 				blocks: Array<boolean>(),
 				closeFn: vi.fn(),
+				interruptedFn: vi.fn(),
 				blockFailure,
-				closing,
 			};
 			runtimes.push(instance);
-			if (acquisition !== undefined) yield* Deferred.await(acquisition);
+			if (acquisition !== undefined)
+				yield* Deferred.await(acquisition).pipe(
+					Effect.onInterrupt(() => Effect.sync(instance.interruptedFn)),
+				);
 			return {
 				cancelInteractionFx: Effect.void,
 				setInteractionBlockedFx: (blocked: boolean) =>
@@ -143,19 +196,12 @@ export const renderBoardFn = async ({
 							throw instance.blockFailure.cause;
 						instance.blocks.push(blocked);
 					}),
-				closeFx: Effect.sync(instance.closeFn).pipe(
-					Effect.andThen(Effect.suspend(() => instance.closing.waitFx ?? Effect.void)),
-				),
+				closeFx: Effect.sync(instance.closeFn),
 			};
 		});
-	const Scene = ({ game }: { readonly game: GameEngine }) => {
+	const Scene = () => {
 		detail = useItemDetailControl();
-		const { hostRef } = useBoardRuntime({
-			createRuntimeFx,
-			game,
-			onRuntimeReadyFn: readyFn,
-		});
-		return <div ref={hostRef} />;
+		return <BoardSurface onRuntimeReadyFn={readyFn} />;
 	};
 	const Boundary = ({ game }: { readonly game: GameEngine }) => {
 		menu = useGameMenuControl();
@@ -164,7 +210,7 @@ export const renderBoardFn = async ({
 				game={game}
 				gameMenu={menu}
 			>
-				<Scene game={game} />
+				<Scene />
 			</ItemDetailProvider>
 		);
 	};
@@ -175,24 +221,25 @@ export const renderBoardFn = async ({
 	const renderFn = (next = game) => {
 		game = next;
 		root.render(
-			<GameAudioContext.Provider
-				value={{
-					playSfxEventFn: () => undefined,
-				}}
-			>
-				<GameMenuProvider>
-					<Boundary game={game} />
-				</GameMenuProvider>
+			<GameAudioContext.Provider value={audio}>
+				<GameEngineProvider game={game}>
+					<GameMenuProvider keyboardEnabled>
+						<Boundary game={game} />
+					</GameMenuProvider>
+				</GameEngineProvider>
 			</GameAudioContext.Provider>,
 		);
 	};
 	await act(async () => renderFn());
 	return {
 		interaction,
+		registration,
 		game,
 		readyFn,
 		runtimes,
 		renderFn,
+		activations: sceneState.activations,
+		unmountFn: () => root.unmount(),
 		readMenuFn: () => {
 			if (menu === undefined) throw new Error("Missing Menu.");
 			return menu;

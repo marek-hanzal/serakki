@@ -1,4 +1,4 @@
-// long-file: 830 lines; one pointer-gesture state machine: press, hover, drag preview, release, Item removal and close share the single gesture slot, pointer sampler and listener lifetimes.
+// long-file: 829 lines; one pointer-gesture state machine: press, hover, drag preview, release, Item removal and close share the single gesture slot, pointer sampler and listener lifetimes.
 import { createMainDragAssistanceFx } from "~/tile-interaction/fx/createMainDragAssistanceFx";
 import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import { Cause, Effect, Exit, Option } from "effect";
@@ -20,13 +20,13 @@ import type { SceneApplication } from "~/tile-rendering/service/SceneApplication
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import type { DropPresentation } from "~/tile-interaction/type/DropPresentation";
+import { PointerDragThreshold } from "~/primitive/constant/PointerDragThreshold";
 
 interface Props {
 	readonly application: SceneApplication;
 	/** UI policy deciding whether Delete or Backspace during a drag removes the dragged Item. */
 	readonly canRemoveItemsFn: () => boolean;
 	readonly cursorGrab: CursorGrabMotion;
-	readonly dragThreshold: number;
 	readonly dropPresentation: Pick<DropPresentation, "isPendingActorFx" | "readSwapFx">;
 	readonly dropSubmission: DropSubmission;
 	readonly game: GameEngine;
@@ -69,7 +69,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	application,
 	canRemoveItemsFn,
 	cursorGrab,
-	dragThreshold,
 	dropPresentation,
 	dropSubmission,
 	game,
@@ -429,7 +428,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		// threshold below the drag threshold and mistake a held left gesture for a click.
 		thresholdCrossed =
 			Math.hypot(pointer.x - drag.pressScreenX, pointer.y - drag.pressScreenY) >=
-			dragThreshold;
+			PointerDragThreshold;
 	};
 
 	const recoverPointerFailureFn = (cause: unknown, fallbackDrag?: ActiveDrag) => {

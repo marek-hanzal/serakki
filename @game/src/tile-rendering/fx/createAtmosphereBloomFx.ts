@@ -79,7 +79,7 @@ export const createAtmosphereBloomFx = Effect.fn("createAtmosphereBloomFx")(func
 			if (closed) return;
 			enabled = frame.enabled;
 			field.value = frame.field;
-			board.value.set(frame.board.x, frame.board.y, frame.board.width, frame.board.height);
+			board.value.set(0, 0, frame.board.width, frame.board.height);
 			view.value.set(frame.view.x, frame.view.y, frame.view.scale, 0);
 			viewport.value.set(
 				frame.width,

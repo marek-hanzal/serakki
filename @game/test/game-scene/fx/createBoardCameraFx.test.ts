@@ -10,9 +10,7 @@ const mainLayout = readMainLayoutFn({
 });
 
 it("sets a Board-relative absolute view while preserving the held Item, yielding to held keys and rejecting invalid framing atomically", () => {
-	const mounted = mountFn([
-		mainLayout,
-	]);
+	const mounted = mountFn(mainLayout);
 	mounted.pointerFn("pointerdown", 520, 440, 0, 1);
 	mounted.pointerFn("pointermove", 540, 440, 0, 1);
 	mounted.inputFn({
@@ -26,8 +24,8 @@ it("sets a Board-relative absolute view while preserving the held Item, yielding
 		x: 500,
 		y: 400,
 	});
-	expect(center.x).toBeCloseTo(mainLayout.x + mainLayout.width * 0.7);
-	expect(center.y).toBeCloseTo(mainLayout.y + mainLayout.height * 0.3);
+	expect(center.x).toBeCloseTo(mainLayout.width * 0.7);
+	expect(center.y).toBeCloseTo(mainLayout.height * 0.3);
 	expect(mounted.stage.scale).toBe(0.8);
 	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
 		pointerId: 1,

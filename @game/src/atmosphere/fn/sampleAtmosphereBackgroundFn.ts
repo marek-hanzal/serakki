@@ -1,19 +1,19 @@
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBackgroundSample";
-import { readAtmosphereTimelineFn } from "~/atmosphere/fn/readAtmosphereTimelineFn";
+import { readAtmosphereTimelineSegmentFn } from "~/atmosphere/fn/readAtmosphereTimelineSegmentFn";
 import { readAtmosphereSweepFn } from "~/atmosphere/fn/readAtmosphereSweepFn";
 
 const sampleDefinitionFn = (
 	lighting: AtmosphereLightingSchema.Type | undefined,
 	time: number,
 ): AtmosphereBackgroundSample[] => {
-	const { from, to, progress } = readAtmosphereTimelineFn(lighting, time);
+	const { from, to, progress } = readAtmosphereTimelineSegmentFn(lighting, time);
 	const periodMs = lighting?.backgroundPeriodMs || undefined;
-	if (to === undefined || progress === 0)
+	if (to === undefined)
 		return [
 			{
-				background: from?.background,
+				background: from?.frame.background,
 				weight: 1,
 				periodMs,
 			},
@@ -21,19 +21,19 @@ const sampleDefinitionFn = (
 	if (progress === 1)
 		return [
 			{
-				background: to.background,
+				background: to.frame.background,
 				weight: 1,
 				periodMs,
 			},
 		];
 	return [
 		{
-			background: from?.background,
+			background: from.frame.background,
 			weight: 1 - progress,
 			periodMs,
 		},
 		{
-			background: to.background,
+			background: to.frame.background,
 			weight: progress,
 			periodMs,
 		},

@@ -11,14 +11,10 @@ interface FeedbackLayer {
 }
 
 /** Hover and drop share two retained ground markers; derivative widths stay readable through zoom. */
-export const createDropFeedbackFx = Effect.fn("createDropFeedbackFx")(function* ({
-	label,
-}: {
-	readonly label: string;
-}) {
+export const createDropFeedbackFx = Effect.fn("createDropFeedbackFx")(function* () {
 	const driver = yield* AnimationDriver;
 	const container = new Group();
-	container.name = label;
+	container.name = "DropFeedbackLayer";
 	const layers: FeedbackLayer[] = [
 		0,
 		1,
@@ -138,8 +134,8 @@ export const createDropFeedbackFx = Effect.fn("createDropFeedbackFx")(function* 
 			const incoming = layers[index]!;
 			key = nextKey;
 			yield* stopFx(incoming);
-			const x = surface.x + slot.x * surface.cellSize,
-				y = surface.y + slot.y * surface.cellSize,
+			const x = slot.x * surface.cellSize,
+				y = slot.y * surface.cellSize,
 				size = surface.cellSize;
 			incoming.marker.position.set(x + size / 2, y + size / 2, 1);
 			incoming.marker.scale.set(size, size, 1);

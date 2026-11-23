@@ -107,6 +107,7 @@ describe("main reconciliation / drop settlement", () => {
 				},
 				onSettledDropFn: (actor, swap) =>
 					Effect.runSync(harness.reconciler.settleDroppedActorFx(actor, swap)),
+				onRejectedDropFn: () => undefined,
 				surface: harness.surface,
 			}).pipe(
 				Effect.provideService(MainActorStore, harness.store),

@@ -98,7 +98,7 @@ describe("main scene ownership", () => {
 					};
 				});
 				yield* Effect.acquireRelease(
-					createFx(undefined, game),
+					createFx(game),
 					(runtime) => runtime.closeFx,
 				);
 				expect(retiredView).toHaveBeenCalledOnce();
@@ -133,7 +133,7 @@ describe("main scene ownership", () => {
 						}
 						return setPauseReasonFn(reason, paused);
 					});
-				const pending = yield* Effect.forkChild(createFx(undefined, game));
+				const pending = yield* Effect.forkChild(createFx(game));
 				try {
 					yield* Effect.promise(() => entered.promise);
 					expect(game.getStatusFn().lifecycle).toBe("active");

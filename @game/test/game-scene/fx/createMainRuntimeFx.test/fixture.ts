@@ -291,7 +291,7 @@ vi.mock("~/game-scene/fx/createBoardCameraFx", () => ({
 			...owner,
 			cancelInteractionFx: Effect.void,
 			setInteractionBlockedFx: () => Effect.void,
-			setSurfacesFx: () => Effect.void,
+			setLayoutFx: () => Effect.void,
 		})),
 }));
 vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({
@@ -330,7 +330,6 @@ vi.mock("~/game-scene/fx/createBoardTransitionPresenterFx", () => ({
 
 export const transition: GameSceneFrame = {
 	publicationId: 0,
-	throughSequence: 0,
 	simulationStep: 0,
 	timeOfDayMs: 43_200_000,
 	presentation: "continue",
@@ -417,7 +416,7 @@ const game = {
 	getViewFn: () => ({
 		...fixture.client.getViewFn(),
 		publicationId: snapshotControl.current.publicationId,
-		throughSequence: snapshotControl.current.throughSequence,
+		throughSequence: snapshotControl.current.publicationId,
 		simulationStep: snapshotControl.current.simulationStep,
 		session: {
 			...fixture.client.getStatusFn(),
@@ -445,10 +444,7 @@ const game = {
 	presentation: Effect.runSync(createGamePresentationFx()),
 } satisfies GameEngine;
 export const sceneConfig = game.config;
-export const createFx = (
-	onCaptureDiagnosticFn?: Parameters<typeof createMainRuntimeFx>[0]["onCaptureDiagnosticFn"],
-	selectedGame: GameEngine = game,
-) =>
+export const createFx = (selectedGame: GameEngine = game) =>
 	createMainRuntimeFx({
 		canRemoveItemsFn: () => false,
 		graphics: {
@@ -461,15 +457,13 @@ export const createFx = (
 				};
 			},
 		},
-		onCaptureDiagnosticFn,
-		dragThreshold: 6,
 		game: selectedGame,
 		host: document.createElement("div"),
 		onActivateFn: () => undefined,
+		onRejectedDropFn: () => undefined,
 		textures: {
 			acquireMaterialFn: unavailable,
 			acquireAdvancedMaterialFn: unavailable,
-			readMemoryFn: unavailable,
 			closeFx: Effect.sync(state.textureClose),
 		},
 	});
