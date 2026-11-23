@@ -10,9 +10,9 @@ namespace serakki::skb3 {
 struct Reader;
 }
 
-namespace neon {
-struct SemanticDropCommand;
-struct ExactDropCommand;
+namespace serakki::drop {
+struct SemanticCommand;
+struct ExactCommand;
 }
 
 namespace serakki::skb3::drop {
@@ -23,7 +23,7 @@ namespace serakki::skb3::drop {
  * exact variant reads revisions for the source and a present occupant.
  */
 serakki::interaction::view::Target read_target(Reader &reader) noexcept;
-neon::SemanticDropCommand read_semantic(Reader &reader, serakki::identity::Identity hold) noexcept;
-neon::ExactDropCommand read_exact(Reader &reader) noexcept;
+serakki::drop::SemanticCommand read_semantic(Reader &reader, serakki::identity::Identity hold) noexcept;
+serakki::drop::ExactCommand read_exact(Reader &reader) noexcept;
 
 }

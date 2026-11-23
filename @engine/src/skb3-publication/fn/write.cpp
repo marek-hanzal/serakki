@@ -49,7 +49,7 @@ void write(Writer &writer, const Reply &reply) {
     if (watch_id) detail::write(writer, runtime, reply.projection, *watch_id, presentation.watched_subject());
 
     if (const auto &interaction = presentation.interaction()) {
-        interaction::view::write(writer, runtime, *interaction, reply.movement, reply.simple_mode);
+        interaction::view::write(writer, runtime, *interaction, reply.simple_mode);
     } else {
         writer::boolean(writer, false);
     }

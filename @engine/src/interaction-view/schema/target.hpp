@@ -1,7 +1,7 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
-#include "movement/movement.hpp"
+#include "drop/schema/semantic_occupant.hpp"
 
 #include <optional>
 
@@ -13,7 +13,7 @@ namespace serakki::interaction::view {
  */
 struct Target {
     serakki::board::location::Location location{};
-    std::optional<neon::SemanticDropOccupant> occupant;
+    std::optional<serakki::drop::SemanticOccupant> occupant;
 };
 
 }

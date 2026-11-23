@@ -1,7 +1,7 @@
 #include "skb3-command/fn/write.hpp"
 
 #include "skb3-message/schema/kind.hpp"
-#include "movement/movement.hpp"
+#include "drop/schema/result.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "skb3-command/schema/reply.hpp"
@@ -83,7 +83,7 @@ void write(Writer &writer, const Reply &reply) {
                     writer::varint(writer, e.def_uid);
                     location::write(writer, e.previous);
                     location::write(writer, e.location);
-                } else if constexpr (std::is_same_v<T, neon::DropResult>) {
+                } else if constexpr (std::is_same_v<T, serakki::drop::Result>) {
                     serakki::skb3::drop::write(writer, e);
                 } else if constexpr (std::is_same_v<T, serakki::receive::Result>) {
                     serakki::skb3::receive::write(writer, e, reply.records);

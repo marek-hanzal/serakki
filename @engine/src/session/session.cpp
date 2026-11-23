@@ -1,5 +1,6 @@
-// long-file: 330 lines; owns Session startup and command settlement, including Record selection at the transaction boundary.
+// long-file: 332 lines; owns Session startup and command settlement, including Record selection at the transaction boundary.
 #include "session/session.hpp"
+
 #include "interaction-view/schema/invalidation.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
@@ -26,6 +27,7 @@
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3/schema/reader.hpp"
+#include "item-reference/schema/board.hpp"
 
 #include <array>
 #include <span>

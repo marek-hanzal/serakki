@@ -1,0 +1,214 @@
+#include "drop/fn/execute.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "config/config_types.hpp"
+#include "contact/fn/apply.hpp"
+#include "drop/fn/classify.hpp"
+#include "drop/schema/command.hpp"
+#include "drop/schema/current_actor.hpp"
+#include "drop/schema/ignored.hpp"
+#include "drop/schema/interacted.hpp"
+#include "drop/schema/interacted_actor.hpp"
+#include "drop/schema/kind.hpp"
+#include "drop/schema/moved.hpp"
+#include "drop/schema/plan.hpp"
+#include "drop/schema/reason.hpp"
+#include "drop/schema/rejected.hpp"
+#include "drop/schema/result.hpp"
+#include "drop/schema/swapped.hpp"
+#include "error/failure.hpp"
+#include "identity/schema/identity.hpp"
+#include "kernel/types.hpp"
+#include "record/service/records.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <cstdint>
+#include <optional>
+#include <utility>
+#include <variant>
+
+namespace serakki::drop {
+
+using neon::ContactOn;
+using neon::Failure;
+using neon::kNoSlot;
+using neon::WireErrorCode;
+using BoardLocation = serakki::board::location::Location;
+using serakki::identity::Identity;
+using serakki::item::record::InteractionRecord;
+using serakki::item::record::PlaceRecord;
+using serakki::item::record::SwapRecord;
+using serakki::random::RandomService;
+using serakki::record::Records;
+using serakki::runtime::Runtime;
+using serakki::slot::Slot;
+using serakki::uid::Uid;
+
+namespace {
+
+/*
+ * Resolves the original actor after contact so its reply can indicate
+ * whether that identity survived and where it is now.
+ */
+InteractedActor actor_result(
+    Identity id,
+    Identity previous_revision,
+    BoardLocation previous_location,
+    const Runtime &runtime
+) {
+    InteractedActor result{id, previous_revision, previous_location, {}};
+    const auto &items = runtime.items();
+    if (const Slot live = items.find(id); live != kNoSlot) {
+        result.current = CurrentActor{id, runtime.item_uid(live), items.revision(live), items.location(live)};
+    }
+    return result;
+}
+
+/*
+ * Applies the decision for one command form. Both forms consume a matching
+ * hold even when later admission rejects the Drop.
+ */
+template <typename DropCommand>
+Result execute_command(
+    Runtime &runtime,
+    Records &records,
+    const DropCommand &command,
+    RandomService &random,
+    neon::ConditionEvaluator &conditions,
+    neon::OutcomePlanner &planner,
+    neon::OutcomeExecutor &executor
+) {
+    const auto &items = runtime.items();
+    const Identity target_id = command.occupant ? command.occupant->id : 0;
+    if (command.hold) {
+        const Slot source = items.find(command.source.id);
+        if (source == kNoSlot || items.hold(source) != command.hold) {
+            return Rejected{Reason::stale_source, command.source.id, target_id};
+        }
+        runtime.release_hold(source);
+    }
+
+    DropCommand unheld_command = command;
+    unheld_command.hold = 0;
+    const Plan plan = classify(runtime, unheld_command);
+
+    const auto record_mark = records.mark();
+    try {
+        switch (plan.kind) {
+        case Kind::ignored:
+            return Ignored{command.source.id, command.source.location};
+        case Kind::reject:
+            return Rejected{plan.reason, command.source.id, target_id};
+        case Kind::move: {
+            const Slot source = plan.source_slot;
+            const BoardLocation previous = items.location(source);
+            const Uid source_uid = runtime.item_uid(source);
+            const Slot destination = runtime.spaces().find(command.target.space);
+            runtime.relocate_item(source, destination, command.target.x, command.target.y, true);
+            records.append(PlaceRecord{command.source.id, source_uid, previous, command.target, command.source.id});
+            return Moved{{command.source.id, items.revision(source), previous, command.target}};
+        }
+        case Kind::swap: {
+            const Slot source = plan.source_slot;
+            const Slot target = plan.target_slot;
+            const BoardLocation source_previous = items.location(source);
+            const BoardLocation target_previous = items.location(target);
+            const Uid source_uid = runtime.item_uid(source);
+            const Uid target_uid = runtime.item_uid(target);
+            const Identity target_identity = items.id(target);
+            runtime.swap_items(source, target);
+            records.append(SwapRecord{
+                command.source.id, source_uid, target_identity, target_uid, source_previous, target_previous,
+            });
+            return Swapped{
+                {command.source.id, items.revision(source), source_previous, target_previous},
+                {target_identity, items.revision(target), target_previous, source_previous},
+            };
+        }
+        case Kind::interaction: {
+            const Slot source = plan.source_slot;
+            const Slot target = plan.target_slot;
+            const Identity target_identity = items.id(target);
+            const Identity source_revision = items.revision(source);
+            const Identity target_revision = items.revision(target);
+            const BoardLocation source_location = items.location(source);
+            const BoardLocation target_location = items.location(target);
+            const Uid source_uid = runtime.item_uid(source);
+            const Uid target_uid = runtime.item_uid(target);
+
+            const std::uint32_t contact_record = records.reserve();
+            const auto population_mark = runtime.undo_mark();
+            const auto status = serakki::contact::apply(
+                runtime, records, population_mark, source, target, *plan.contact, random, conditions, planner, executor
+            );
+            if (!status) {
+                records.truncate(record_mark);
+                return Rejected{Reason::blocked, command.source.id, target_identity};
+            }
+
+            records.fill(
+                contact_record,
+                InteractionRecord{
+                    source_location.space,
+                    command.source.id,
+                    source_uid,
+                    target_identity,
+                    target_uid,
+                    plan.contact->header.uid,
+                    plan.contact->header.on == ContactOn::receive,
+                    false,
+                    {},
+                }
+            );
+            return Interacted{
+                plan.contact->header.uid,
+                plan.contact->header.on,
+                actor_result(command.source.id, source_revision, source_location, runtime),
+                {actor_result(target_identity, target_revision, target_location, runtime), target_uid},
+            };
+        }
+        }
+    } catch (const Failure &error) {
+        records.truncate(record_mark);
+        if (error.wire_code() == WireErrorCode::interaction_same_item) {
+            return Rejected{Reason::blocked, command.source.id, target_id};
+        }
+        if (error.wire_code() == WireErrorCode::interaction_rule_not_found) {
+            return Rejected{Reason::invalid_target, command.source.id, target_id};
+        }
+        if (error.wire_code() == WireErrorCode::item_not_found) {
+            const Identity missing = error.item_id().value_or(0);
+            return Rejected{
+                missing == target_id ? Reason::stale_target : Reason::stale_source,
+                command.source.id,
+                target_id,
+            };
+        }
+        throw;
+    }
+    std::unreachable();
+}
+
+}
+
+Result execute(
+    Runtime &runtime,
+    Records &records,
+    const Command &command,
+    RandomService &random,
+    neon::ConditionEvaluator &conditions,
+    neon::OutcomePlanner &planner,
+    neon::OutcomeExecutor &executor
+) {
+    return std::visit(
+        [&](const auto &intent) {
+            return execute_command(runtime, records, intent, random, conditions, planner, executor);
+        },
+        command
+    );
+}
+
+}

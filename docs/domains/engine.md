@@ -15,7 +15,8 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
 | [Runtime state capture](../../@engine/src/runtime-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
 | [Runtime state validator](../../@engine/src/runtime-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live Runtime inspection. |
-| [Movement](../../@engine/src/movement/movement.hpp) | Executes Board moves and drops. |
+| [Movement](../../@engine/src/movement/movement.hpp) | Applies one Move Outcome using Routing and Contact. |
+| [Drop](../../@engine/src/drop/fn/execute.hpp) | Classifies and settles Board gestures and exact Drops. |
 | [Contact](../../@engine/src/contact/fn/apply.hpp) | Applies both sides of an Apply/Receive rule in one transaction. |
 | [Receive](../../@engine/src/receive/fn/execute.hpp) | Admits an exact Item pair and captures the result of `internal.applyReceive`. |
 | [Routing](../../@engine/src/routing/fn/next.hpp) | Chooses the next Board step for a targeted Move or Wander. |

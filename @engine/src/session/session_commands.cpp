@@ -1,4 +1,4 @@
-// long-file: 595 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 604 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "skb3-command/schema/operation.hpp"
@@ -10,10 +10,14 @@
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "drop/fn/execute.hpp"
+#include "drop/schema/command.hpp"
+#include "drop/schema/exact_command.hpp"
+#include "drop/schema/semantic_command.hpp"
+#include "drop/schema/semantic_occupant.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
-#include "movement/movement.hpp"
 #include "outcome/outcome_types.hpp"
 #include "placement/fn/plan.hpp"
 #include "production/production.hpp"
@@ -22,6 +26,7 @@
 #include "receive/schema/command.hpp"
 #include "receive/schema/result.hpp"
 #include "item-reference/schema/reference.hpp"
+#include "item-reference/schema/board.hpp"
 #include "skb3-drop/fn/read.hpp"
 #include "skb3-item-reference/fn/read.hpp"
 #include "skb3-origin/fn/read.hpp"
@@ -427,17 +432,19 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
     }
     case Operation::interaction_drop: {
         const std::uint8_t kind = wire::reader::u8(r);
-        DropCommand cmd;
+        serakki::drop::Command command;
         if (kind == 0U) {
             const Identity hold = wire::reader::boolean(r) ? wire::reader::safe_int(r, true) : 0;
-            cmd = serakki::skb3::drop::read_semantic(r, hold);
+            command = serakki::skb3::drop::read_semantic(r, hold);
         } else if (kind == 1U) {
-            cmd = serakki::skb3::drop::read_exact(r);
+            command = serakki::skb3::drop::read_exact(r);
         } else {
             wire::reader::fail(r);
         }
         require_wire_complete(r);
-        return move_.execute_drop(runtime_, records_, cmd, candidate_rng, exec_);
+        return serakki::drop::execute(
+            runtime_, records_, command, candidate_rng, cond_, planner_, exec_
+        );
     }
     case Operation::internal_apply_receive: {
         const auto command = serakki::skb3::receive::read(r);
@@ -562,7 +569,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
     }
     case Operation::ui_interaction_execute: {
         const std::uint8_t kind = wire::reader::u8(r);
-        DropCommand cmd;
+        serakki::drop::Command command;
         if (kind == 0U) {
             const std::uint64_t id = wire::reader::safe_int(r, false);
             const auto tgt = serakki::skb3::drop::read_target(r);
@@ -572,20 +579,22 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             if (!v || v->id != id || v->invalidated != serakki::interaction::view::Invalidation::none || !v->hold) {
                 throw Failure(WireErrorCode::interaction_retired, "Interaction no longer owns its source.");
             }
-            cmd = SemanticDropCommand{v->hold, v->source, tgt.location, tgt.occupant};
+            command = serakki::drop::SemanticCommand{v->hold, v->source, tgt.location, tgt.occupant};
         } else if (kind == 1U) {
             const OriginKind origin = serakki::skb3::origin::read(r);
-            cmd = serakki::skb3::drop::read_semantic(r, 0);
+            command = serakki::skb3::drop::read_semantic(r, 0);
             require_wire_complete(r);
             check_ui_origin(origin);
         } else if (kind == 2U) {
-            cmd = serakki::skb3::drop::read_exact(r);
+            command = serakki::skb3::drop::read_exact(r);
             require_wire_complete(r);
         } else {
             wire::reader::fail(r);
             require_wire_complete(r);
         }
-        return move_.execute_drop(runtime_, records_, cmd, candidate_rng, exec_);
+        return serakki::drop::execute(
+            runtime_, records_, command, candidate_rng, cond_, planner_, exec_
+        );
     }
     default:
         throw Failure(WireErrorCode::unsupported_operation, "Unknown UI command.");

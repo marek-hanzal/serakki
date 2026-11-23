@@ -1,15 +1,19 @@
 #include "skb3-interaction-view/fn/write.hpp"
 
 #include "contact/fn/select.hpp"
+#include "drop/fn/classify.hpp"
+#include "drop/schema/plan.hpp"
+#include "drop/schema/semantic_command.hpp"
+#include "drop/schema/semantic_occupant.hpp"
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
+#include "item-reference/schema/board.hpp"
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "identity/schema/identity.hpp"
-#include "movement/movement.hpp"
 #include "board-location/schema/location.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "skb3-writer/fn/write.hpp"
@@ -26,13 +30,11 @@ using serakki::slot::Slot;
 
 using neon::DefIdx;
 using serakki::interaction::view::Invalidation;
-using neon::SemanticDropCommand;
 
 void write(
     Writer &writer,
     const serakki::runtime::Runtime &world,
     const serakki::interaction::view::View &inter,
-    const neon::MovementService &movement,
     bool simple_mode
 ) {
     if (inter.invalidated != serakki::interaction::view::Invalidation::none) {
@@ -54,11 +56,11 @@ void write(
     writer::varint(writer, inter.target_rev);
     writer::boolean(writer, inter.target.has_value());
     if (inter.target) {
-        const auto kind = movement.preview_drop(
+        const auto plan = serakki::drop::classify(
             world,
-            SemanticDropCommand{inter.hold, inter.source, inter.target->location, inter.target->occupant}
+            serakki::drop::SemanticCommand{inter.hold, inter.source, inter.target->location, inter.target->occupant}
         );
-        writer::u8(writer, static_cast<std::uint8_t>(kind));
+        writer::u8(writer, static_cast<std::uint8_t>(plan.kind));
     }
     writer::boolean(writer, simple_mode);
     std::vector<Identity> candidates;

@@ -8,8 +8,8 @@
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
+#include "item-reference/schema/board.hpp"
 #include "kernel/flat_map.hpp"
-#include "movement/movement.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
@@ -70,15 +70,15 @@ class Presentation {
         serakki::uid::Uid item_uid = 0;
     };
     struct MoveContactFact {
-        SemanticDropSource source{};
-        SemanticDropSource target{};
+        serakki::item::reference::Board source{};
+        serakki::item::reference::Board target{};
     };
     struct PlaceOriginFact {
         struct Origin {
             serakki::identity::Identity item = 0;
             serakki::board::location::Location location{};
         };
-        SemanticDropSource item{};
+        serakki::item::reference::Board item{};
         std::optional<Origin> origin;
     };
     struct AudioFact {

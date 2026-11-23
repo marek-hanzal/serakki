@@ -3,7 +3,7 @@
 #include "identity/schema/identity.hpp"
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/target.hpp"
-#include "movement/movement.hpp"
+#include "item-reference/schema/board.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -17,7 +17,7 @@ namespace serakki::interaction::view {
 struct View {
     std::uint64_t id = 0;
     serakki::identity::Identity hold = 0;
-    neon::SemanticDropSource source{};
+    serakki::item::reference::Board source{};
     std::uint64_t target_rev = 0;
     std::optional<Target> target;
     Invalidation invalidated = Invalidation::none;

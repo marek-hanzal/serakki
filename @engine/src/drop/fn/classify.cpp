@@ -1,0 +1,111 @@
+#include "drop/fn/classify.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "board/fn/occupant.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "contact/fn/select.hpp"
+#include "drop/schema/exact_command.hpp"
+#include "drop/schema/kind.hpp"
+#include "drop/schema/plan.hpp"
+#include "drop/schema/reason.hpp"
+#include "drop/schema/semantic_command.hpp"
+#include "error/failure.hpp"
+#include "kernel/types.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+
+#include <type_traits>
+
+namespace serakki::drop {
+
+using neon::Failure;
+using neon::FailureField;
+using neon::kNoSlot;
+using neon::WireErrorCode;
+using serakki::runtime::Runtime;
+using serakki::slot::Slot;
+
+namespace {
+
+/*
+ * Shares admission and failure precedence across the two command forms.
+ * Exact drops to the source cell are ignored after the hold check, even
+ * if the observed revision no longer matches.
+ */
+template <typename DropCommand>
+Plan classify_command(const Runtime &runtime, const DropCommand &command) {
+    constexpr bool exact = std::is_same_v<DropCommand, ExactCommand>;
+    auto reject = [](Reason reason) -> Plan { return {Kind::reject, reason, kNoSlot, kNoSlot, {}}; };
+
+    const auto &items = runtime.items();
+    const Slot source = items.find(command.source.id);
+    if (command.hold && (source == kNoSlot || items.hold(source) != command.hold))
+        return reject(Reason::stale_source);
+
+    const bool same_location = (command.source.location == command.target);
+    if constexpr (exact) {
+        if (same_location) return {Kind::ignored, {}, kNoSlot, kNoSlot, {}};
+    }
+    if (source == kNoSlot) return reject(Reason::stale_source);
+    if constexpr (exact) {
+        if (items.revision(source) != command.source.revision) return reject(Reason::stale_source);
+    } else {
+        if (runtime.item_uid(source) != command.source.def_uid) return reject(Reason::stale_source);
+    }
+    if (items.hold(source) != 0 && items.hold(source) != command.hold)
+        return reject(Reason::blocked);
+    if (items.location(source) != command.source.location) return reject(Reason::stale_source);
+    if (same_location) return {Kind::ignored, {}, source, kNoSlot, {}};
+
+    if (!command.occupant) {
+        if (items.location(source).space != command.target.space)
+            return reject(Reason::invalid_target);
+        const Slot space = runtime.spaces().find(command.target.space);
+        if (space == kNoSlot) {
+            throw Failure(
+                WireErrorCode::space_not_found,
+                {{FailureField::space, command.target.space}},
+                "Space instance is missing."
+            );
+        }
+        const auto &board = runtime.spaces()[space];
+        const Slot occupant = serakki::board::occupant(board, command.target.x, command.target.y);
+        if (occupant != kNoSlot && items.id(occupant) != command.source.id)
+            return reject(Reason::occupied);
+        if (!runtime.config().space(board.active_def).contains(command.target.x, command.target.y))
+            return reject(Reason::invalid_target);
+        return {Kind::move, {}, source, kNoSlot, {}};
+    }
+
+    const Slot target = items.find(command.occupant->id);
+    if (target == kNoSlot) return reject(Reason::stale_target);
+    if constexpr (exact) {
+        if (items.revision(target) != command.occupant->revision) return reject(Reason::stale_target);
+    } else {
+        if (runtime.item_uid(target) != command.occupant->def_uid) return reject(Reason::stale_target);
+    }
+    if (items.hold(target) != 0) return reject(Reason::blocked);
+    if (items.location(target) != command.target) return reject(Reason::stale_target);
+    if (items.location(source).space != command.target.space)
+        return reject(Reason::invalid_target);
+    const auto *contact = serakki::contact::select(
+        runtime.config(), items.definition_index(source), items.definition_index(target)
+    );
+    return {contact ? Kind::interaction : Kind::swap, {}, source, target, contact};
+}
+
+}
+
+Plan classify(const Runtime &runtime, const SemanticCommand &command) {
+    return classify_command(runtime, command);
+}
+
+Plan classify(const Runtime &runtime, const ExactCommand &command) {
+    return classify_command(runtime, command);
+}
+
+}

@@ -103,7 +103,7 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
     }
     case QueryOperation::publication_read: {
         const auto prev = serakki::skb3::board::observation::read(r);
-        serakki::skb3::publication::write(w, {pres_, proj_, move_, runtime_, prev ? &*prev : nullptr, seq_, simple_mode_});
+        serakki::skb3::publication::write(w, {pres_, proj_, runtime_, prev ? &*prev : nullptr, seq_, simple_mode_});
         return;
     }
     case QueryOperation::board_read: {

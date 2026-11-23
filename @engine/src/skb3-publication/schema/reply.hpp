@@ -11,7 +11,6 @@ struct Board;
 }  // namespace serakki
 
 namespace neon {
-class MovementService;
 class ProjectionService;
 class Presentation;
 }
@@ -30,7 +29,6 @@ namespace serakki::skb3::publication {
 struct Reply {
     const neon::Presentation &presentation;
     neon::ProjectionService &projection;
-    const neon::MovementService &movement;
     serakki::runtime::Runtime &runtime;
     const serakki::board::observation::Board *previous;
     std::uint64_t sequence;

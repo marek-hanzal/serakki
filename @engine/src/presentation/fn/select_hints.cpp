@@ -4,7 +4,7 @@
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
-#include "movement/movement.hpp"
+#include "item-reference/schema/board.hpp"
 #include "presentation-hint/schema/hint.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
@@ -42,7 +42,7 @@ const Actor *find_actor(const std::vector<Actor> &actors, Identity id, Uid uid) 
 std::optional<Uid> find_material(
     const serakki::board::observation::Board &prev,
     const serakki::board::view::View &cur,
-    const SemanticDropSource &actor
+    const serakki::item::reference::Board &actor
 ) noexcept {
     if (const auto *b = find_actor(prev.actors, actor.id, actor.def_uid)) return b->material_uid;
     if (const auto *a = find_actor(cur.actors, actor.id, actor.def_uid)) return a->material_uid;

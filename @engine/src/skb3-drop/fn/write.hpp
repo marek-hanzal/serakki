@@ -1,6 +1,6 @@
 #pragma once
 
-#include "movement/movement.hpp"
+#include "drop/schema/result.hpp"
 
 namespace serakki::skb3 {
 struct Writer;
@@ -13,6 +13,6 @@ namespace serakki::skb3::drop {
  * ui.interaction.execute. The kind byte selects the fields the host
  * uses to settle a move, swap, interaction, ignored or rejected drop.
  */
-void write(Writer &writer, const neon::DropResult &result);
+void write(Writer &writer, const serakki::drop::Result &result);
 
 }

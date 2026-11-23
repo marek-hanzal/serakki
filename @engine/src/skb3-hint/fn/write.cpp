@@ -1,7 +1,7 @@
 #include "skb3-hint/fn/write.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "movement/movement.hpp"
+#include "item-reference/schema/board.hpp"
 #include "presentation-hint/schema/hint.hpp"
 #include "session/presentation.hpp"
 #include "uid/schema/uid.hpp"
@@ -15,7 +15,7 @@
 namespace serakki::skb3::hint {
 namespace {
 
-void write_hint_actor(Writer &writer, const neon::SemanticDropSource &actor, serakki::uid::Uid material_uid) {
+void write_hint_actor(Writer &writer, const serakki::item::reference::Board &actor, serakki::uid::Uid material_uid) {
     writer::varint(writer, actor.id);
     location::write(writer, actor.location);
     writer::varint(writer, actor.def_uid);

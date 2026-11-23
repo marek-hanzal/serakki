@@ -2,10 +2,11 @@
 
 #include <cstdint>
 
-namespace serakki::skb3::drop {
+namespace serakki::drop {
 
 /*
- * Discriminates a drop settlement and the corresponding preview.
+ * Decision made by Drop classification. Values also identify the preview
+ * and result alternatives in SKB3.
  */
 enum class Kind : std::uint8_t {
     move = 1,

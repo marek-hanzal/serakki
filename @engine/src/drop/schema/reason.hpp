@@ -2,10 +2,10 @@
 
 #include <cstdint>
 
-namespace serakki::skb3::drop {
+namespace serakki::drop {
 
 /*
- * Explains a rejected drop without a gameplay mutation.
+ * Reason a Drop cannot settle. Values are also used in SKB3 rejections.
  */
 enum class Reason : std::uint8_t {
     occupied = 1,

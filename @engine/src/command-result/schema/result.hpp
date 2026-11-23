@@ -6,7 +6,7 @@
 #include "command-result/schema/job.hpp"
 #include "command-result/schema/relocation.hpp"
 #include "command-result/schema/terminal.hpp"
-#include "movement/movement.hpp"
+#include "drop/schema/result.hpp"
 #include "receive/schema/result.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -28,7 +28,7 @@ using CommandResult = std::variant<
     JobSnapshot,
     std::optional<HoldResult>,
     RelocationResult,
-    neon::DropResult,
+    serakki::drop::Result,
     serakki::receive::Result,
     serakki::skb3::activation::Result,
     AdvanceResult>;

@@ -1,21 +1,10 @@
 #pragma once
 
-#include "skb3-drop/schema/kind.hpp"
-#include "skb3-drop/schema/reason.hpp"
-#include "board-location/schema/location.hpp"
-#include "runtime-undo/schema/mark.hpp"
-#include "identity/schema/identity.hpp"
 #include "outcome/outcome_types.hpp"
-#include "config/config_types.hpp"
-#include "kernel/types.hpp"
-#include "location/schema/location.hpp"
 #include "routing/schema/scratch.hpp"
-#include "uid/schema/uid.hpp"
-#include "slot/schema/slot.hpp"
+#include "runtime-undo/schema/mark.hpp"
 
 #include <cstdint>
-#include <optional>
-#include <variant>
 
 namespace serakki::runtime {
 class Runtime;
@@ -36,116 +25,13 @@ class OutcomeExecutor;
 class ConditionEvaluator;
 class Config;
 
-struct SemanticDropSource {
-    serakki::identity::Identity id = 0;
-    serakki::uid::Uid def_uid = 0;
-    serakki::board::location::Location location{};
-};
-
-struct ExactDropSource {
-    serakki::identity::Identity id = 0;
-    serakki::identity::Identity rev = 0;
-    serakki::board::location::Location location{};
-};
-
-struct SemanticDropOccupant {
-    serakki::identity::Identity id = 0;
-    serakki::uid::Uid def_uid = 0;
-};
-
-struct ExactDropOccupant {
-    serakki::identity::Identity id = 0;
-    serakki::identity::Identity rev = 0;
-};
-
-struct SemanticDropCommand {
-    serakki::identity::Identity hold = 0;
-    SemanticDropSource source{};
-    serakki::board::location::Location target{};
-    std::optional<SemanticDropOccupant> occupant;
-};
-
-struct ExactDropCommand {
-    serakki::identity::Identity hold = 0;
-    ExactDropSource source{};
-    serakki::board::location::Location target{};
-    std::optional<ExactDropOccupant> occupant;
-};
-
-using DropCommand = std::variant<SemanticDropCommand, ExactDropCommand>;
-
-struct MovedActor {
-    serakki::identity::Identity id = 0;
-    serakki::identity::Identity rev = 0;
-    serakki::board::location::Location previous{};
-    serakki::board::location::Location location{};
-};
-
-struct CurrentActor {
-    serakki::identity::Identity id = 0;
-    serakki::uid::Uid def_uid = 0;
-    serakki::identity::Identity rev = 0;
-    serakki::board::location::Location location{};
-};
-
-struct InteractedActor {
-    serakki::identity::Identity id = 0;
-    serakki::identity::Identity prev_rev = 0;
-    serakki::board::location::Location previous{};
-    std::optional<CurrentActor> current;
-};
-
-struct InteractedTarget {
-    InteractedActor actor{};
-    serakki::uid::Uid def_uid = 0;
-};
-
-struct DropMoved {
-    MovedActor actor{};
-};
-
-struct DropSwapped {
-    MovedActor source{};
-    MovedActor target{};
-};
-
-struct DropInteracted {
-    serakki::uid::Uid rule_uid = 0;
-    ContactOn on = ContactOn::apply;
-    InteractedActor source{};
-    InteractedTarget target{};
-};
-
-struct DropIgnored {
-    serakki::identity::Identity id = 0;
-    serakki::board::location::Location location{};
-};
-
-struct DropRejected {
-    serakki::skb3::drop::Reason reason = serakki::skb3::drop::Reason::blocked;
-    serakki::identity::Identity id = 0;
-    serakki::identity::Identity target = 0;
-};
-
-using DropResult = std::variant<DropMoved, DropSwapped, DropInteracted, DropIgnored, DropRejected>;
-
 /*
- * Settles Board moves and drops, including the contacts they trigger.
+ * Applies Move Outcomes using reusable routing storage and shared contact rules.
  */
 class MovementService {
   public:
     MovementService(const Config &cfg, ConditionEvaluator &cond, OutcomePlanner &planner)
         : cfg_(cfg), cond_(cond), planner_(planner) {}
-
-    [[nodiscard]] serakki::skb3::drop::Kind preview_drop(const serakki::runtime::Runtime &world, const DropCommand &cmd) const;
-
-    DropResult execute_drop(
-        serakki::runtime::Runtime &world,
-        serakki::record::Records &records,
-        const DropCommand &cmd,
-        serakki::random::RandomService &random,
-        OutcomeExecutor &executor
-    );
 
     /*
      * Spends one Move evaluation on a live, unheld owner within the caller's
@@ -162,26 +48,6 @@ class MovementService {
     );
 
   private:
-    struct DropPlan {
-        serakki::skb3::drop::Kind kind = serakki::skb3::drop::Kind::reject;
-        serakki::skb3::drop::Reason reason = serakki::skb3::drop::Reason::blocked;
-        serakki::slot::Slot source_slot = kNoSlot;
-        serakki::slot::Slot target_slot = kNoSlot;
-        const InteractionDef *contact = nullptr;
-    };
-
-    template <typename Cmd>
-    DropPlan classify_drop(const serakki::runtime::Runtime &world, const Cmd &cmd) const;
-
-    template <typename Cmd>
-    DropResult run_drop(
-        serakki::runtime::Runtime &world,
-        serakki::record::Records &records,
-        const Cmd &cmd,
-        serakki::random::RandomService &random,
-        OutcomeExecutor &executor
-    );
-
     const Config &cfg_;
     ConditionEvaluator &cond_;
     OutcomePlanner &planner_;
