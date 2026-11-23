@@ -8,7 +8,7 @@
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "counter-state/schema/counter_state.hpp"
+#include "counter/fn/apply.hpp"
 #include "item-remove/fn/apply.hpp"
 #include "item-replace/fn/apply.hpp"
 #include "item-replace/schema/replacement.hpp"
@@ -73,8 +73,6 @@ namespace outcome_plan = serakki::outcome::plan;
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::Savepoint;
 
-using serakki::counter::record::CounterChangeRecord;
-
 using serakki::uid::Uid;
 using serakki::slot::Slot;
 using serakki::random::RandomService;
@@ -92,19 +90,15 @@ OutcomeStatus OutcomeExecutor::attempt(
     if (prog.fast_direct_counters && condition.self_slot != kNoSlot &&
         condition.self_mark == world.undo_mark() && condition.subject_id != 0 &&
         world.items().id(condition.self_slot) == condition.subject_id) {
-        const Slot s = condition.self_slot;
-        if (world.items().hold(s) != 0) return std::unexpected(held(condition.subject_id));
-        const Uid suid = cfg_.item(world.items().definition_index(s)).uid;
-        const auto &cb = cfg_.choices(*prog.choices)[0];
-        for (const auto &ef : cfg_.effects(*cb.entries)) {
-            const auto &ce = std::get<CounterEff>(ef.body);
-            if (const auto res = world.apply_counter_delta(s, ce.counter->idx, *ce.delta)) {
-                if (res->first != res->second) {
-                    records.append(
-                        CounterChangeRecord{condition.subject_id, suid, ce.counter->uid, res->first, res->second}
-                    );
-                }
-            }
+        const Slot owner_slot = condition.self_slot;
+        if (world.items().hold(owner_slot) != 0) return std::unexpected(held(condition.subject_id));
+        const Uid owner_uid = cfg_.item(world.items().definition_index(owner_slot)).uid;
+        const auto &choice = cfg_.choices(*prog.choices)[0];
+        for (const auto &effect : cfg_.effects(*choice.entries)) {
+            const auto &adjustment = std::get<CounterEff>(effect.body);
+            serakki::counter::apply(
+                world, records, owner_slot, {condition.subject_id, owner_uid, *adjustment.counter, *adjustment.delta}
+            );
         }
         return {};
     }
@@ -118,16 +112,11 @@ OutcomeStatus OutcomeExecutor::attempt(
     // Fast path for pure direct-counter sequences (no rollback needed if unheld).
     if (prog.fast_direct_counters) {
         if (world.spaces().find(attempt_plan_.origin.space) == kNoSlot) return {};
-        const Slot s = world.items().find(attempt_plan_.origin_item);
-        if (s == kNoSlot || world.items().definition_index(s) != attempt_plan_.owner_def.idx) return {};
-        if (world.items().hold(s) != 0) return std::unexpected(held(attempt_plan_.origin_item));
-        for (const auto &ef : attempt_plan_.effects) {
-            const auto &sc = std::get<outcome_plan::Counter>(ef);
-            if (const auto res = world.apply_counter_delta(s, sc.counter.idx, sc.delta)) {
-                if (res->first != res->second) {
-                    records.append(CounterChangeRecord{sc.owner_id, sc.owner_uid, sc.counter.uid, res->first, res->second});
-                }
-            }
+        const Slot owner_slot = world.items().find(attempt_plan_.origin_item);
+        if (owner_slot == kNoSlot || world.items().definition_index(owner_slot) != attempt_plan_.owner_def.idx) return {};
+        if (world.items().hold(owner_slot) != 0) return std::unexpected(held(attempt_plan_.origin_item));
+        for (const auto &effect : attempt_plan_.effects) {
+            serakki::counter::apply(world, records, owner_slot, std::get<outcome_plan::Counter>(effect));
         }
         return {};
     }
@@ -178,16 +167,11 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                 using T = std::decay_t<decltype(e)>;
 
                 if constexpr (std::is_same_v<T, outcome_plan::Counter>) {
-                    const Slot s = world.items().find(e.owner_id);
-                    if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
-                    if (world.items().hold(s) != 0) return std::unexpected(held(e.owner_id));
-                    if (const auto res = world.apply_counter_delta(s, e.counter.idx, e.delta)) {
-                        if (res->first != res->second) {
-                            records.append(
-                                CounterChangeRecord{e.owner_id, e.owner_uid, e.counter.uid, res->first, res->second}
-                            );
-                        }
-                    }
+                    const Slot owner_slot = world.items().find(e.owner_id);
+                    if (owner_slot == kNoSlot || world.items().definition_index(owner_slot) != plan.owner_def.idx)
+                        return {};
+                    if (world.items().hold(owner_slot) != 0) return std::unexpected(held(e.owner_id));
+                    serakki::counter::apply(world, records, owner_slot, e);
                     return {};
                 } else if constexpr (std::is_same_v<T, outcome_plan::Transfer>) {
                     return serakki::counter::transfer::apply(world, e, last_replacement);

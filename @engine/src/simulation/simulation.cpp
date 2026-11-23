@@ -7,7 +7,7 @@
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "counter-state/schema/counter_state.hpp"
+#include "counter/fn/apply.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "job-handle/schema/job_handle.hpp"
 #include "kernel/counter.hpp"
@@ -15,6 +15,7 @@
 #include "outcome/executor.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
+#include "outcome-plan/schema/counter.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -29,7 +30,6 @@
 #include <functional>
 #include <optional>
 #include <span>
-#include <utility>
 #include <variant>
 
 namespace serakki::random {
@@ -41,7 +41,6 @@ namespace neon {
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::Savepoint;
 
-using serakki::counter::record::CounterChangeRecord;
 using serakki::job::record::JobRecord;
 
 using serakki::identity::Identity;
@@ -71,14 +70,12 @@ void Simulation::complete_job(
     if (prog.fast_direct_counters) {
         world.erase_job(job_slot);
         records.append(JobRecord{JobRecord::Kind::completed, orig.space, handle.id, owner_id, def_uid, recipe.uid});
-        const auto &cb = cfg_.choices(*prog.choices)[0];
-        for (const auto &ef : cfg_.effects(*cb.entries)) {
-            const auto &ce = std::get<CounterEff>(ef.body);
-            if (const auto res = world.apply_counter_delta(owner, ce.counter->idx, *ce.delta)) {
-                if (res->first != res->second) {
-                    records.append(CounterChangeRecord{owner_id, def_uid, ce.counter->uid, res->first, res->second});
-                }
-            }
+        const auto &choice = cfg_.choices(*prog.choices)[0];
+        for (const auto &effect : cfg_.effects(*choice.entries)) {
+            const auto &adjustment = std::get<CounterEff>(effect.body);
+            serakki::counter::apply(
+                world, records, owner, {owner_id, def_uid, *adjustment.counter, *adjustment.delta}
+            );
         }
         return;
     }
