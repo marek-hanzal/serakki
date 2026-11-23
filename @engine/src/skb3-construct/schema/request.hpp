@@ -2,7 +2,7 @@
 
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config.hpp"
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 
 #include <memory>
 #include <variant>
@@ -16,7 +16,7 @@ namespace serakki::skb3::construct {
  */
 struct Request {
     std::unique_ptr<neon::Config> config;
-    std::variant<serakki::random::RandomService::Words, serakki::checkpoint::Checkpoint> initial;
+    std::variant<serakki::random::State::Words, serakki::checkpoint::Checkpoint> initial;
     bool simple_mode;
 };
 

@@ -44,7 +44,6 @@ using neon::OutcomeStatus;
 using neon::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
-using serakki::random::RandomService;
 using serakki::record::Records;
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::Mark;
@@ -58,7 +57,7 @@ OutcomeStatus apply(
     Slot source_slot,
     Slot target_slot,
     const InteractionDef &rule,
-    RandomService &random,
+    serakki::random::State &random,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs
 ) {

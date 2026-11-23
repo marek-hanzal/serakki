@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 #include "runtime-state/schema/state.hpp"
 
 #include <cstdint>
@@ -39,7 +39,7 @@ struct Checkpoint {
      * Restoring these words resumes the exact draw sequence for Outcomes
      * and placement.
      */
-    random::RandomService::Words random_words{};
+    random::State::Words random_words{};
 };
 
 }

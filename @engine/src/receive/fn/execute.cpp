@@ -41,7 +41,7 @@ Result execute(
     serakki::runtime::Runtime &runtime,
     serakki::record::Records &records,
     const Command &command,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs
 ) {

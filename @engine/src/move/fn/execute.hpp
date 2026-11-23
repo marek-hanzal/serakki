@@ -14,7 +14,7 @@ struct Scratch;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::record {
@@ -41,7 +41,7 @@ struct Selection;
     serakki::record::Records &records,
     const Selection &selection,
     serakki::runtime::undo::Mark population_mark,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     std::uint16_t &remaining_moves,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs

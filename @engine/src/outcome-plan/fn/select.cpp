@@ -1,4 +1,4 @@
-// long-file: 293 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
+// long-file: 294 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
 #include "outcome-plan/fn/select.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -30,7 +30,8 @@
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome-plan/schema/scratch.hpp"
-#include "random/service/random_service.hpp"
+#include "random/fn/below.hpp"
+#include "random/fn/integer.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "runtime/service/runtime.hpp"
@@ -54,14 +55,13 @@ using neon::FailureField;
 using neon::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
-using serakki::random::RandomService;
 using serakki::runtime::undo::RewindGuard;
 using serakki::uid::Uid;
 
 void select(
     const neon::OutcomeProgram &program,
     const Context &context,
-    RandomService &random,
+    serakki::random::State &random,
     serakki::condition::Scratch &condition_scratch,
     Scratch &scratch,
     Plan &plan
@@ -118,7 +118,7 @@ void select(
         } else {
             std::uint64_t total = 0;
             for (const auto *choice : eligible) total += require(choice->weight);
-            const auto ticket = random.below(total);
+            const auto ticket = serakki::random::below(random, total);
             std::uint64_t boundary = 0;
             chosen = eligible.back();
             for (const auto *choice : eligible) {
@@ -250,8 +250,9 @@ void select(
                     } else {
                         placement.item = require(operation.item);
                         const auto range = require(operation.qty);
-                        placement.quantity =
-                            range.min_q == range.max_q ? range.min_q : random.integer(range.min_q, range.max_q, false);
+                        placement.quantity = range.min_q == range.max_q
+                            ? range.min_q
+                            : serakki::random::integer(random, range.min_q, range.max_q);
                     }
                     if (dest) {
                         placement.dest = destination(*dest, context, self_id);
@@ -281,7 +282,7 @@ void select(
         for (const auto &roll : config.chances(entries)) {
             const auto percent = require(roll.chance);
             if (percent == neon::ChanceGroup::kPercentScale ||
-                (percent != 0 && random.below(neon::ChanceGroup::kPercentScale) < percent)) {
+                (percent != 0 && serakki::random::below(random, neon::ChanceGroup::kPercentScale) < percent)) {
                 for (const auto &effect : config.effects(require(roll.effects))) resolve_effect(effect);
             }
         }

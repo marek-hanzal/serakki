@@ -38,7 +38,7 @@ neon::OutcomeStatus attempt(
     serakki::record::Records &records,
     std::uint32_t program_idx,
     const plan::Context &context,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     Scratch &scratch,
     serakki::production::input::Scratch &inputs
 ) {

@@ -9,7 +9,7 @@ struct Scratch;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::record {
@@ -38,7 +38,7 @@ struct Scratch;
     serakki::record::Records &records,
     std::uint32_t program_idx,
     const serakki::outcome::plan::Context &context,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     Scratch &scratch,
     serakki::production::input::Scratch &inputs
 );

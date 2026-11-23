@@ -11,7 +11,7 @@
 #include "config/config_types.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 #include "kernel/types.hpp"
 #include "outcome/fn/apply.hpp"
 #include "outcome/schema/scratch.hpp"
@@ -247,7 +247,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     plan.effects.emplace_back(serakki::outcome::plan::Time{*serakki::clock::admit(21'600'000)});
 
     serakki::record::Records records;
-    serakki::random::RandomService random({1, 2, 3, 4});
+    serakki::random::State random{.words = {1, 2, 3, 4}};
     Savepoint transaction(world);
     NEON_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, input_scratch));
     transaction.commit();

@@ -11,7 +11,7 @@
 #include "presentation-fact/constant/limit.hpp"
 #include "presentation-fact/schema/fact.hpp"
 #include "presentation/schema/state.hpp"
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 #include "runtime/fn/restore.hpp"
 #include "runtime/service/runtime.hpp"
 #include "session/session.hpp"
@@ -31,7 +31,7 @@ namespace neon {
 
 Session::Session(
     std::unique_ptr<Config> config,
-    serakki::random::RandomService::Words random_words,
+    serakki::random::State::Words random_words,
     serakki::identity::Identity identity_cursor,
     std::uint64_t sequence,
     bool simple_mode
@@ -40,7 +40,7 @@ Session::Session(
       runtime_(*cfg_),
       condition_scratch_(serakki::condition::prepare(*cfg_)),
       outcome_scratch_{condition_scratch_, plan_scratch_, placement_scratch_},
-      rng_(random_words),
+      random_{.words = random_words},
       seq_(sequence),
       simple_mode_(simple_mode) {
     presentation_.facts.reserve(serakki::presentation::fact::kLimit);
@@ -56,7 +56,7 @@ namespace serakki::session {
 
 std::unique_ptr<neon::Session> create(std::string_view bytes) try {
     auto request = serakki::skb3::construct::read(bytes);
-    if (const auto *seed = std::get_if<serakki::random::RandomService::Words>(&request.initial)) {
+    if (const auto *seed = std::get_if<serakki::random::State::Words>(&request.initial)) {
         return std::unique_ptr<neon::Session>(
             new neon::Session(std::move(request.config), *seed, 0, 0, request.simple_mode)
         );

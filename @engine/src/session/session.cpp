@@ -77,7 +77,7 @@ void Session::command(std::string_view bytes, Writer &writer) {
     const std::uint64_t operation_code = wire::reader::varint(r);
     if (r.failed) wire::reader::require_complete(r);
 
-    serakki::session::Draft draft{.random = rng_, .simple_mode = simple_mode_, .interaction = {}};
+    serakki::session::Draft draft{.random = random_, .simple_mode = simple_mode_, .interaction = {}};
     serakki::command::result::CommandResult result;
     std::optional<Failure> failure;
     try {
@@ -113,8 +113,7 @@ void Session::command(std::string_view bytes, Writer &writer) {
             serakki::record::select(runtime_, records_, before_space.id, base_cursor, published_, record_scratch_);
         }
 
-        const bool changed =
-            runtime_.dirty() || !published_.empty() || draft.random.words() != rng_.words();
+        const bool changed = runtime_.dirty() || !published_.empty() || draft.random.words != random_.words;
         if (changed && seq_ == kMaxSafeInt)
             throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
 
@@ -136,7 +135,7 @@ void Session::command(std::string_view bytes, Writer &writer) {
 
         sp.commit();
         if (changed) ++seq_;
-        rng_ = draft.random;
+        random_ = draft.random;
         simple_mode_ = draft.simple_mode;
         serakki::presentation::apply(presentation_, std::move(delta));
         if (invalidation != Invalidation::none) {

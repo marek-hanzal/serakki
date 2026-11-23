@@ -38,7 +38,7 @@ struct Plan;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::job {
@@ -52,7 +52,7 @@ namespace serakki::job {
 inline void complete(
     serakki::runtime::Runtime &runtime,
     serakki::record::Records &records,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     serakki::job::handle::JobHandle handle,
     serakki::outcome::plan::Plan &plan,
     serakki::outcome::Scratch &outcomes,

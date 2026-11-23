@@ -12,7 +12,7 @@ struct Scratch;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::record {
@@ -34,7 +34,7 @@ namespace serakki::drop {
     serakki::runtime::Runtime &runtime,
     serakki::record::Records &records,
     const Command &command,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs
 );

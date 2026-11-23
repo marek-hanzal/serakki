@@ -4,7 +4,7 @@
 #include "grid-position/schema/position.hpp"
 #include "location/schema/location.hpp"
 #include "placement/schema/scratch.hpp"
-#include "random/service/random_service.hpp"
+#include "random/fn/integer.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 
 #include <algorithm>
@@ -91,7 +91,7 @@ std::optional<std::span<const Position>> plan(
     neon::PlacementKind kind,
     std::uint64_t quantity,
     std::optional<Position> ignored_location,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     Scratch &scratch
 ) {
     auto &positions = scratch.positions;
@@ -127,7 +127,7 @@ std::optional<std::span<const Position>> plan(
      */
     const auto &enabled = definition.enabled_cells;
     for (std::uint64_t index = 0; index < quantity; ++index) {
-        const auto draw = static_cast<std::size_t>(random.integer(0, enabled.size(), true));
+        const auto draw = static_cast<std::size_t>(serakki::random::integer(random, 0, enabled.size(), true));
         const Position random_anchor = enabled[draw];
         collect_nearest(
             available_rows, definition.width, definition.height,

@@ -6,7 +6,7 @@
 #include "config/config_types.hpp"
 #include "grid-position/schema/position.hpp"
 #include "kernel/types.hpp"
-#include "random/service/random_service.hpp"
+#include "random/fn/integer.hpp"
 #include "routing/schema/queue_entry.hpp"
 #include "routing/schema/scratch.hpp"
 #include "routing/schema/step.hpp"
@@ -56,7 +56,7 @@ std::optional<Step> next(
     const Runtime &runtime,
     Slot source_slot,
     const std::optional<Selector> &target,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     Scratch &scratch
 ) {
     const auto &items = runtime.items();
@@ -144,7 +144,7 @@ std::optional<Step> next(
         add_choice(origin_x, origin_y + 1, true);
         add_choice(origin_x + 1, origin_y + 1, origin_right_open && origin_down_open);
         if (count == 0) return {};
-        return choices[static_cast<std::size_t>(random.integer(0, count, true))];
+        return choices[static_cast<std::size_t>(serakki::random::integer(random, 0, count, true))];
     }
 
     const Selector &selector = *target;

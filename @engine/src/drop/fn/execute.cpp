@@ -49,7 +49,6 @@ using serakki::identity::Identity;
 using serakki::item::record::InteractionRecord;
 using serakki::item::record::PlaceRecord;
 using serakki::item::record::SwapRecord;
-using serakki::random::RandomService;
 using serakki::record::Records;
 using serakki::runtime::Runtime;
 using serakki::slot::Slot;
@@ -84,7 +83,7 @@ Result execute_command(
     Runtime &runtime,
     Records &records,
     const DropCommand &command,
-    RandomService &random,
+    serakki::random::State &random,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs
 ) {
@@ -205,7 +204,7 @@ Result execute(
     Runtime &runtime,
     Records &records,
     const Command &command,
-    RandomService &random,
+    serakki::random::State &random,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs
 ) {

@@ -11,7 +11,7 @@ struct Scratch;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::record {
@@ -35,7 +35,7 @@ struct Scratch;
 void advance(
     serakki::runtime::Runtime &runtime,
     serakki::record::Records &records,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     std::uint64_t steps,
     Scratch &scratch,
     serakki::outcome::Scratch &outcomes,

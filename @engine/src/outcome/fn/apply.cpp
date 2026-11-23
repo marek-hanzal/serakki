@@ -55,7 +55,7 @@ neon::OutcomeStatus apply(
     serakki::runtime::Runtime &runtime,
     serakki::record::Records &records,
     const plan::Plan &plan,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     Scratch &scratch,
     serakki::production::input::Scratch &inputs
 ) {

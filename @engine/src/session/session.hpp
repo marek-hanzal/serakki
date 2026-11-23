@@ -5,7 +5,7 @@
 #include "condition/schema/scratch.hpp"
 #include "command-result/schema/result.hpp"
 #include "config/config.hpp"
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "outcome-plan/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
@@ -61,7 +61,7 @@ class Session {
 
     Session(
         std::unique_ptr<Config> config,
-        serakki::random::RandomService::Words random_words,
+        serakki::random::State::Words random_words,
         serakki::identity::Identity identity_cursor,
         std::uint64_t sequence,
         bool simple_mode
@@ -90,7 +90,7 @@ class Session {
     serakki::presentation::Scratch presentation_scratch_;
     serakki::interaction::State interaction_;
 
-    serakki::random::RandomService rng_;
+    serakki::random::State random_;
     std::uint64_t seq_ = 0;
     bool simple_mode_ = false;
 

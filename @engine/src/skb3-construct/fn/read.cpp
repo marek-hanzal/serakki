@@ -8,7 +8,8 @@
 #include "skb3-construct/schema/request.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config.hpp"
-#include "random/service/random_service.hpp"
+#include "random/fn/valid.hpp"
+#include "random/schema/state.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3/schema/reader.hpp"
@@ -30,7 +31,7 @@ namespace {
 }
 
 Request read(std::string_view bytes) {
-    using serakki::random::RandomService;
+    using serakki::random::State;
     auto r = reader::open(bytes);
     reader::header(r, serakki::skb3::message::Kind::construct);
     tree::Tree config_tree;
@@ -40,16 +41,16 @@ Request read(std::string_view bytes) {
     if (r.failed) reader::require_complete(r);
 
     if (init_kind == 0U) {
-        RandomService::Words words{};
-        for (std::uint32_t i = 0; i < 4; ++i) {
+        State::Words words{};
+        for (auto &word : words) {
             const auto encoded_word = reader::safe_int(r, false);
-            if (encoded_word > std::numeric_limits<RandomService::Word>::max())
+            if (encoded_word > std::numeric_limits<State::Word>::max())
                 invalid_message("Random word out of u32 range.");
-            words[i] = static_cast<RandomService::Word>(encoded_word);
+            word = static_cast<State::Word>(encoded_word);
         }
         reader::require_complete(r);
         auto cfg = std::make_unique<neon::Config>(neon::Config::compile(tree::root(config_tree)));
-        (void)RandomService(words);
+        if (!serakki::random::valid(words)) invalid_message("Invalid Engine input.");
         return {std::move(cfg), words, simple};
     }
     if (init_kind == 1U) {

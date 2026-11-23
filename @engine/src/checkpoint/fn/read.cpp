@@ -5,7 +5,8 @@
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
-#include "random/service/random_service.hpp"
+#include "random/fn/valid.hpp"
+#include "random/schema/state.hpp"
 #include "runtime-state/fn/validate.hpp"
 #include "runtime-state/schema/state.hpp"
 #include "runtime-state/fn/read.hpp"
@@ -13,7 +14,6 @@
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 
-#include <cstdint>
 #include <limits>
 #include <utility>
 #include <vector>
@@ -27,20 +27,19 @@ serakki::checkpoint::Checkpoint read(serakki::skb3::Reader &reader, const neon::
     using neon::Failure;
     using neon::WireErrorCode;
     using serakki::identity::Identity;
-    using serakki::random::RandomService;
+    using serakki::random::State;
 
     const auto sequence = wire::reader::safe_int(reader, false);
     const auto identity_cursor = wire::reader::safe_int(reader, false);
-    RandomService::Words random_words{};
+    State::Words random_words{};
     bool random_word_out_of_range = false;
-    for (std::uint32_t word_index = 0; word_index < 4; ++word_index) {
+    for (auto &word : random_words) {
         const auto encoded_word = wire::reader::safe_int(reader, false);
-        if (encoded_word > std::numeric_limits<RandomService::Word>::max()) random_word_out_of_range = true;
-        random_words[word_index] = static_cast<RandomService::Word>(encoded_word);
+        if (encoded_word > std::numeric_limits<State::Word>::max()) random_word_out_of_range = true;
+        word = static_cast<State::Word>(encoded_word);
     }
 
-    bool has_invalid_numeric_value =
-        random_word_out_of_range || ((random_words[0] | random_words[1] | random_words[2] | random_words[3]) == 0);
+    bool has_invalid_numeric_value = random_word_out_of_range || !serakki::random::valid(random_words);
     auto runtime_state = serakki::runtime::state::skb3::read(reader, has_invalid_numeric_value);
     wire::reader::require_complete(reader);
     if (has_invalid_numeric_value) {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 
 #include <cstdint>
 
@@ -23,7 +23,7 @@ void write(
     serakki::skb3::Writer &writer,
     const serakki::runtime::Runtime &runtime,
     std::uint64_t sequence,
-    const serakki::random::RandomService::Words &random_words
+    const serakki::random::State::Words &random_words
 );
 
 }

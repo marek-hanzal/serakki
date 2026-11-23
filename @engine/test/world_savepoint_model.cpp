@@ -1,4 +1,4 @@
-// long-file: 258 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 259 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -14,7 +14,8 @@
 #include "counter/constant/bound_flags.hpp"
 #include "counter/schema/bounds.hpp"
 #include "counter/schema/value.hpp"
-#include "random/service/random_service.hpp"
+#include "random/fn/word.hpp"
+#include "random/schema/state.hpp"
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -54,7 +55,7 @@ void test_world_savepoint_model(const Config &cfg) {
     using Board = std::array<std::array<Item, 4>, 4>;
 
     constexpr unsigned seed = 0x5eeda11U;
-    serakki::random::RandomService random({seed, 2, 3, 4});
+    serakki::random::State random{.words = {seed, 2, 3, 4}};
     unsigned round = 0;
     unsigned step = 0;
     const char *phase = "fixture";
@@ -133,10 +134,10 @@ void test_world_savepoint_model(const Config &cfg) {
 
         for (; round < 32; ++round) {
             step = 0;
-            const auto from_x = random.word() % 4;
-            const auto to_x = random.word() % 4;
-            const Value initial{100 + static_cast<std::int32_t>(random.word() % 400)};
-            const Value delta{1 + static_cast<std::int32_t>(random.word() % 75)};
+            const auto from_x = serakki::random::word(random) % 4;
+            const auto to_x = serakki::random::word(random) % 4;
+            const Value initial{100 + static_cast<std::int32_t>(serakki::random::word(random) % 400)};
+            const Value delta{1 + static_cast<std::int32_t>(serakki::random::word(random) % 75)};
             const bool commit = round % 2 != 0;
             const Board before_outer = live;
 

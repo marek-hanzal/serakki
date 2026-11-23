@@ -23,7 +23,7 @@ struct Scratch;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::record {
@@ -41,7 +41,7 @@ namespace serakki::interval {
 inline void pulse(
     serakki::runtime::Runtime &runtime,
     serakki::record::Records &records,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     serakki::slot::Slot owner_slot,
     neon::DefIdx interval_index,
     serakki::outcome::Scratch &outcomes,

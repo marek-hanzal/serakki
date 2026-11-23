@@ -16,7 +16,7 @@
 #include "clock/schema/clock.hpp"
 #include "counter/schema/bounds.hpp"
 #include "counter/schema/value.hpp"
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 #include "kernel/types.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "outcome-plan/schema/scratch.hpp"
@@ -56,7 +56,7 @@ using serakki::runtime::undo::RewindGuard;
 using serakki::runtime::undo::Savepoint;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
-using serakki::random::RandomService;
+using serakki::random::State;
 
 void test_world_interval_credit_rollback();
 
@@ -346,7 +346,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     std::int32_t expected_after_15 = 0;
     {
         Savepoint tx(world);
-        RandomService rng({1, 2, 3, 4});
+        State rng{.words = {1, 2, 3, 4}};
         serakki::simulation::advance(world, records, rng, 15, simulation_scratch, outcome_scratch, input_scratch);
         NEON_CHECK(world.time() != start_time);
         const auto c_mid = serakki::counter::value(world.items(), it0, 0);
@@ -361,7 +361,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     // Re-running the same 15 steps after rollback must fire timers identically.
     {
         Savepoint tx(world);
-        RandomService rng({1, 2, 3, 4});
+        State rng{.words = {1, 2, 3, 4}};
         serakki::record::clear(records);
         serakki::simulation::advance(world, records, rng, 15, simulation_scratch, outcome_scratch, input_scratch);
         const auto c_re = serakki::counter::value(world.items(), it0, 0);

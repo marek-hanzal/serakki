@@ -3,7 +3,7 @@
 #include "error/failure.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 #include "runtime-index/fn/validate.hpp"
 #include "runtime-state/fn/capture.hpp"
 #include "runtime-state/fn/validate.hpp"
@@ -37,7 +37,7 @@ void Session::handle_query(std::string_view bytes, Writer &writer) {
             .conditions = condition_scratch_,
             .inputs = input_scratch_,
             .sequence = seq_,
-            .random_words = rng_.words(),
+            .random_words = random_.words,
             .simple_mode = simple_mode_,
         }
     );

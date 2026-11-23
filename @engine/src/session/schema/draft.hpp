@@ -1,7 +1,7 @@
 #pragma once
 
 #include "interaction/schema/pending.hpp"
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 
 namespace serakki::session {
 
@@ -13,7 +13,7 @@ namespace serakki::session {
  */
 struct Draft {
     /* Starts from the Session stream so rejected commands can discard their draws. */
-    serakki::random::RandomService random;
+    serakki::random::State random;
 
     /* Starts from the committed preference so only a preference command changes it. */
     bool simple_mode;

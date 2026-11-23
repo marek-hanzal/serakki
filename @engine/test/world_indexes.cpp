@@ -16,7 +16,7 @@
 #include "item-handle/schema/item_handle.hpp"
 #include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 #include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
 #include "outcome/schema/scratch.hpp"
@@ -343,7 +343,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
 
     const auto finish_job = [&] {
         serakki::record::Records records;
-        serakki::random::RandomService random({1, 2, 3, 4});
+        serakki::random::State random{.words = {1, 2, 3, 4}};
         serakki::simulation::advance(world, records, random, 3, simulation_scratch, outcome_scratch, input_scratch);
         NEON_CHECK(serakki::counter::value(world.items(), owner, counter) == Value{6});
         serakki::simulation::advance(
@@ -390,7 +390,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     NEON_CHECK(world.job_remaining_ms(new_job) == runtime_ms);
 
     serakki::record::Records records;
-    serakki::random::RandomService random({1, 2, 3, 4});
+    serakki::random::State random{.words = {1, 2, 3, 4}};
     serakki::simulation::advance(
         world, records, random, due_step - 1, simulation_scratch, outcome_scratch, input_scratch
     );

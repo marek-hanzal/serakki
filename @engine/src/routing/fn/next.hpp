@@ -10,7 +10,7 @@ struct Selector;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::runtime {
@@ -34,7 +34,7 @@ struct Scratch;
     const serakki::runtime::Runtime &runtime,
     serakki::slot::Slot source_slot,
     const std::optional<neon::Selector> &target,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     Scratch &scratch
 );
 

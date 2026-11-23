@@ -43,7 +43,6 @@ using serakki::identity::Identity;
 using serakki::item::record::InteractionRecord;
 using serakki::item::record::MoveRecord;
 using serakki::item::record::PlaceRecord;
-using serakki::random::RandomService;
 using serakki::record::Records;
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::Mark;
@@ -55,7 +54,7 @@ OutcomeStatus execute(
     Records &records,
     const Selection &selection,
     Mark population_mark,
-    RandomService &random,
+    serakki::random::State &random,
     std::uint16_t &remaining_moves,
     serakki::outcome::Scratch &scratch,
     serakki::production::input::Scratch &inputs

@@ -12,7 +12,7 @@ struct Scratch;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::record {
@@ -36,7 +36,7 @@ namespace serakki::outcome::placement {
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect,
     neon::DefIdx expected_definition,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     serakki::placement::Scratch &scratch
 );
 

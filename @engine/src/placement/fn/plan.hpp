@@ -12,7 +12,7 @@ struct SpaceDef;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::space::runtime {
@@ -39,7 +39,7 @@ struct Scratch;
     neon::PlacementKind kind,
     std::uint64_t quantity,
     std::optional<serakki::grid::Position> ignored_location,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     Scratch &scratch
 );
 

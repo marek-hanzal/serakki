@@ -255,7 +255,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 
 ### Gameplay randomness
 
-- Gameplay randomness is one persisted [xoshiro128** stream](../../@engine/src/random/service/random_service.hpp), seeded once per new session by the host and restored exactly from a checkpoint.
+- Gameplay randomness is one persisted [xoshiro128** stream](../../@engine/src/random/schema/state.hpp), seeded once per new session by the host and restored exactly from a checkpoint.
 - Each outer canonical write owns one candidate stream shared by its nested operations; complete rejection or interruption discards it, an accepted write keeps all draws. A retried interaction draws from the current stream. Audio never alters gameplay randomness.
 - The order of draws is part of the save contract: changing which operation draws, or in what order, changes every saved game's future. Operations without draws leave the stream unchanged; an accepted draw-only write still advances the publication sequence.
 - Dead, held and allowance-exhausted Move non-admissions draw nothing.

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "random/service/random_service.hpp"
+#include "random/schema/state.hpp"
 
 #include <cstdint>
 
@@ -45,7 +45,7 @@ struct Context {
 
     /* Commit observed by the query and generator state captured by save. */
     std::uint64_t sequence;
-    const serakki::random::RandomService::Words &random_words;
+    const serakki::random::State::Words &random_words;
 
     /* Host setting for gesture assistance during publication. */
     bool simple_mode;

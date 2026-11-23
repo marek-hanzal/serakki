@@ -10,7 +10,7 @@ struct Scratch;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::record {
@@ -35,7 +35,7 @@ struct Result;
     serakki::record::Records &records,
     serakki::uid::Uid item_uid,
     const std::optional<serakki::board::location::Location> &origin,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     serakki::placement::Scratch &scratch
 );
 

@@ -71,7 +71,7 @@ neon::OutcomeStatus apply(
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect,
     neon::DefIdx expected_definition,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     serakki::placement::Scratch &scratch
 ) {
     const auto &items = runtime.items();

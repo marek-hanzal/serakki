@@ -9,7 +9,7 @@ struct Scratch;
 }
 
 namespace serakki::random {
-class RandomService;
+struct State;
 }
 
 namespace serakki::outcome::plan {
@@ -27,7 +27,7 @@ struct Scratch;
 void select(
     const neon::OutcomeProgram &program,
     const Context &context,
-    serakki::random::RandomService &random,
+    serakki::random::State &random,
     serakki::condition::Scratch &condition_scratch,
     Scratch &scratch,
     Plan &plan
