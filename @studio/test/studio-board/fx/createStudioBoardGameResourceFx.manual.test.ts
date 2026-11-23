@@ -3,6 +3,7 @@ import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoard
 import { Deferred, Effect, Exit, Fiber, SubscriptionRef } from "effect";
 import { afterEach, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
@@ -93,6 +94,26 @@ describe("Studio Board Manual settlement", () => {
 						throw new Error("Expected ready Board.");
 					expect(after.resource.game).not.toBe(before.resource.game);
 					expect(after.resource.game.projectRevision).toBe(2);
+					const successor = transport.workers.at(-1);
+					if (successor === undefined) throw new Error("Missing successor Worker.");
+					const open = successor.toWorker
+						.flatMap((message) => {
+							const parsed = GameWorkerProtocolSchema.safeParse(message);
+							return parsed.success
+								? [
+										parsed.data,
+									]
+								: [];
+						})
+						.find(
+							(message) =>
+								message.kind === "request" && message.operation.op === "session.open",
+						);
+					if (open?.kind !== "request" || open.operation.op !== "session.open")
+						throw new Error("Missing successor session.open.");
+					expect(open.operation.payload.simulation.mode).toBe(
+						manual ? "manual" : "automatic",
+					);
 					const result = yield* owner.runCommandsFx(
 						{
 							...project,

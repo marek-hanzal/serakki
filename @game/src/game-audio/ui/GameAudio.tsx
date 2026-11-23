@@ -1,6 +1,5 @@
-// long-file: 255 lines; one exact-session audio binding: the borrowed mixer lease, its retirement, playlist, unlock and cue routing share one atom lifetime.
 import { useAtomMount, useAtomSet } from "@effect/atom-react";
-import { Cause, Effect, Option } from "effect";
+import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
@@ -13,8 +12,8 @@ import {
 } from "react";
 import { match } from "ts-pattern";
 
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
+import { reportGameAudioFailureFx } from "~/game-audio/fx/reportGameAudioFailureFx";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { GameAudioLease } from "~/game-audio/type/GameAudioLease";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -32,20 +31,6 @@ export namespace GameAudio {
 		readonly acquireFx: (game: GameEngine) => Effect.Effect<GameAudioLease, unknown, unknown>;
 	}
 }
-
-const logGameAudioFailureFx = (message: string, cause: Cause.Cause<unknown>) =>
-	Effect.sync(() => {
-		const failure = readExactCauseFailureFn(cause);
-		console.error(message, Option.isSome(failure) ? failure.value : cause);
-	});
-
-/** Audio is best effort: a non-interrupt failure is logged and gameplay continues. */
-const reportGameAudioFailureFx = <A, E, R>(effect: Effect.Effect<A, E, R>, message: string) =>
-	effect.pipe(
-		Effect.catchCause((cause) =>
-			Cause.hasInterruptsOnly(cause) ? Effect.void : logGameAudioFailureFx(message, cause),
-		),
-	);
 
 const useGameAudioAtoms = (game: GameEngine, acquireFx: GameAudio.Props["acquireFx"]) =>
 	useMemo(() => {
@@ -76,12 +61,11 @@ const useGameAudioAtoms = (game: GameEngine, acquireFx: GameAudio.Props["acquire
 					active = false;
 				}).pipe(
 					Effect.andThen(audio.closeFx),
-					Effect.catchCause((cause) =>
-						logGameAudioFailureFx(
+					(retire) =>
+						reportGameAudioFailureFx(
+							retire,
 							"Serakki game audio retirement failed; gameplay continues.",
-							cause,
 						),
-					),
 				);
 				unregisterFn = yield* game.presentation.registerFx(retireAudioFx);
 				if (unregisterFn === null) {

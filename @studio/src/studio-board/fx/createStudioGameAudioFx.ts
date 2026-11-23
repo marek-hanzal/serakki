@@ -1,22 +1,9 @@
-import { Cause, Effect, Option } from "effect";
+import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
+import { reportGameAudioFailureFx } from "~/game-audio/fx/reportGameAudioFailureFx";
 import type { GameAudioLease } from "~/game-audio/type/GameAudioLease";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
-
-/** Audio is best effort: a non-interrupt failure is logged and the Board continues. */
-const reportFailureFx = (effect: Effect.Effect<void, unknown>, message: string) =>
-	effect.pipe(
-		Effect.catchCause((cause) =>
-			Cause.hasInterruptsOnly(cause)
-				? Effect.void
-				: Effect.sync(() => {
-						const failure = readExactCauseFailureFn(cause);
-						console.error(message, Option.isSome(failure) ? failure.value : cause);
-					}),
-		),
-	);
 
 /**
  * Studio has no native package playback, so each Board session owns its mixer: it follows the
@@ -37,7 +24,7 @@ export const createStudioGameAudioFx = Effect.fn("createStudioGameAudioFx")(func
 	const unlockFn = () => {
 		if (active)
 			runForkFn(
-				reportFailureFx(
+				reportGameAudioFailureFx(
 					audio.unlockFx,
 					"Studio game audio unlock failed; the Board continues.",
 				),
@@ -46,7 +33,7 @@ export const createStudioGameAudioFx = Effect.fn("createStudioGameAudioFx")(func
 	const applySoundFn = () => {
 		if (active)
 			runSyncFn(
-				reportFailureFx(
+				reportGameAudioFailureFx(
 					audio.setSoundFx(registry.get(SoundSettingsAtom)),
 					"Studio game audio sound update failed; the Board continues.",
 				),
