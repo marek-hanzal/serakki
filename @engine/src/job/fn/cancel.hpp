@@ -4,7 +4,7 @@
 #include "slot/schema/slot.hpp"
 
 namespace serakki::record {
-class Records;
+struct Records;
 }
 
 namespace serakki::runtime {

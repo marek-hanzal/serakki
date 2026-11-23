@@ -11,7 +11,7 @@ class Runtime;
 
 namespace serakki::record {
 
-class Records;
+struct Records;
 struct Scratch;
 
 /*

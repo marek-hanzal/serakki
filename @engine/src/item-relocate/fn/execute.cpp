@@ -7,7 +7,8 @@
 #include "error/failure.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "kernel/types.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
@@ -75,7 +76,9 @@ Result execute(
         (void)runtime.revise_item(item_slot);
     else
         runtime.relocate_item(item_slot, destination_slot, destination.x, destination.y, true);
-    records.append(serakki::item::record::PlaceRecord{item, definition_uid, previous, destination, item});
+    serakki::record::append(
+        records, serakki::item::record::PlaceRecord{item, definition_uid, previous, destination, item}
+    );
     return {item, definition_uid, previous, destination};
 }
 

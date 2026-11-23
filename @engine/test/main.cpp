@@ -21,7 +21,7 @@
 #include "outcome-plan/schema/time.hpp"
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
-#include "record/service/records.hpp"
+#include "record/schema/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"

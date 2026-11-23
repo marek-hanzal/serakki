@@ -3,7 +3,8 @@
 #include "board-location/schema/location.hpp"
 #include "kernel/types.hpp"
 #include "record/schema/scratch.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-space/schema/spaces.hpp"
@@ -41,13 +42,13 @@ void select(
 ) {
     const auto &items = runtime.items();
     published.clear();
-    const std::size_t count = records.size();
+    const std::size_t count = records.entries.size();
 
-    if (records.has_job_starts()) {
+    if (records.has_job_starts) {
         for (std::size_t word : scratch.touched_words) scratch.terminal_job_bits[word] = 0;
         scratch.touched_words.clear();
         for (std::size_t index = 0; index < count; ++index) {
-            const auto *job_record = std::get_if<JobRecord>(&records.at(index));
+            const auto *job_record = std::get_if<JobRecord>(&records.entries[index]);
             if (!job_record || job_record->kind == JobRecord::Kind::started || job_record->job <= base_cursor) continue;
             const std::uint64_t offset = job_record->job - base_cursor - 1;
             const auto word = static_cast<std::size_t>(offset / 64);
@@ -78,7 +79,7 @@ void select(
                 } else if constexpr (std::is_same_v<Entry, CounterChangeRecord>) {
                     return before_member(entry.item) || final_member(entry.item);
                 } else if constexpr (std::is_same_v<Entry, RemoveRecord>) {
-                    return before_member(records.capture(entry.capture).id);
+                    return before_member(records.captures[entry.capture].id);
                 } else if constexpr (std::is_same_v<Entry, DisappearRecord>) {
                     return before_member(entry.item) && entry.visible && !final_member(entry.item) &&
                            (!entry.successor || !final_member(entry.successor));
@@ -96,7 +97,7 @@ void select(
                     return true;
                 }
             },
-            records.at(index)
+            records.entries[index]
         );
         if (keep) published.push_back(static_cast<std::uint32_t>(index));
     }
@@ -104,7 +105,7 @@ void select(
     const Identity final_space = runtime.current_space();
     if (before_space != final_space) {
         if (runtime.spaces().find(before_space) != kNoSlot) destroyed_def = 0;
-        published.push_back(records.append(NavigationRecord{before_space, final_space, destroyed_def}));
+        published.push_back(append(records, NavigationRecord{before_space, final_space, destroyed_def}));
     }
 }
 

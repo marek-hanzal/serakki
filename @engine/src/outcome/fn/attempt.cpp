@@ -17,7 +17,9 @@
 #include "outcome/fn/apply.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/schema/scratch.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/mark.hpp"
+#include "record/fn/truncate.hpp"
+#include "record/schema/mark.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -80,18 +82,18 @@ neon::OutcomeStatus attempt(
         return {};
     }
 
-    const auto record_mark = records.mark();
+    const auto record_mark = serakki::record::mark(records);
     serakki::runtime::undo::Savepoint savepoint(runtime);
     try {
         auto status = apply(runtime, records, selected, random, scratch, inputs);
         if (status) {
             savepoint.commit();
         } else {
-            records.truncate(record_mark);
+            serakki::record::truncate(records, record_mark);
         }
         return status;
     } catch (...) {
-        records.truncate(record_mark);
+        serakki::record::truncate(records, record_mark);
         throw;
     }
 }

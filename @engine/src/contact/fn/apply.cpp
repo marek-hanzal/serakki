@@ -16,7 +16,9 @@
 #include "outcome/fn/held.hpp"
 #include "outcome/outcome_types.hpp"
 #include "outcome/schema/scratch.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/mark.hpp"
+#include "record/fn/truncate.hpp"
+#include "record/schema/mark.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -126,7 +128,7 @@ OutcomeStatus apply(
     if (auto status = prepare_branch(receiver_first); !status) return status;
     if (auto status = prepare_branch(!receiver_first); !status) return status;
 
-    const auto record_mark = records.mark();
+    const auto record_mark = serakki::record::mark(records);
     Savepoint savepoint(runtime);
     try {
         if (const Slot live_owner = items.find(owner_id); live_owner != kNoSlot) {
@@ -136,20 +138,20 @@ OutcomeStatus apply(
             const Branch &branch = branches[branch_index];
             const Slot live_subject = items.find(branch.subject_id);
             if (live_subject == kNoSlot || items.definition_index(live_subject) != branch.subject_def) {
-                records.truncate(record_mark);
+                serakki::record::truncate(records, record_mark);
                 return std::unexpected(OutcomeRefusal{
                     InteractionRefusal{rule.header.uid, branch.receiver, branch.subject_id, {}},
                     "Selected interaction is unavailable.",
                 });
             }
             if (auto status = serakki::outcome::apply(runtime, records, branch.plan, random, scratch, inputs); !status) {
-                records.truncate(record_mark);
+                serakki::record::truncate(records, record_mark);
                 return status;
             }
         }
         savepoint.commit();
     } catch (...) {
-        records.truncate(record_mark);
+        serakki::record::truncate(records, record_mark);
         throw;
     }
     return {};

@@ -18,6 +18,7 @@
 #include "presentation/fn/prepare.hpp"
 #include "presentation/schema/command.hpp"
 #include "presentation/schema/delta.hpp"
+#include "record/fn/clear.hpp"
 #include "record/fn/select.hpp"
 #include "session/schema/draft.hpp"
 #include "command-result/schema/advance.hpp"
@@ -67,7 +68,7 @@ void Session::require_wire_complete(const Reader &r) {
 }
 
 void Session::command(std::string_view bytes, Writer &writer) {
-    records_.clear();
+    serakki::record::clear(records_);
     published_.clear();
     const Identity base_cursor = runtime_.identity_cursor();
 
@@ -158,7 +159,7 @@ void Session::command(std::string_view bytes, Writer &writer) {
 
     if (failure) {
         published_.clear();
-        records_.clear();
+        serakki::record::clear(records_);
     }
     if (draft.interaction.retire) cleanup_interaction(*draft.interaction.retire);
     serakki::skb3::command::write(

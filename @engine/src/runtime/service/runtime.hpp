@@ -55,7 +55,7 @@ struct Value;
 }
 
 namespace serakki::record {
-class Records;
+struct Records;
 }
 
 namespace serakki::runtime::undo {

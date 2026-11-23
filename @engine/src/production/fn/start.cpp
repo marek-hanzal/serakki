@@ -13,7 +13,11 @@
 #include "production-input/schema/claim.hpp"
 #include "production/schema/start_block.hpp"
 #include "production/schema/start_refusal.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/fn/append_retirement.hpp"
+#include "record/fn/fill.hpp"
+#include "record/fn/reserve.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
@@ -79,7 +83,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
         return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, payment.error()});
 
     const auto origin = items.location(owner_slot);
-    const auto start_record = records.reserve();
+    const auto start_record = serakki::record::reserve(records);
     const auto job_slot = runtime.create_job(owner_slot, recipe_index);
     const auto job_id = runtime.jobs()[job_slot].id;
     const auto home_uid = config.start().current_space.uid;
@@ -88,14 +92,16 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
             throw std::logic_error("Admitted material cohort became stale.");
         const auto location = items.location(claim.item_slot);
         const auto item_uid = runtime.item_uid(claim.item_slot);
-        records.append_item_retirement(runtime.retire_item_tree(claim.item_slot, home_uid));
-        records.append(serakki::item::record::ConsumeRecord{location.space, claim.item_id, owner_id, item_uid, location});
+        serakki::record::append_retirement(records, runtime.retire_item_tree(claim.item_slot, home_uid));
+        serakki::record::append(
+            records, serakki::item::record::ConsumeRecord{location.space, claim.item_id, owner_id, item_uid, location}
+        );
     }
     if (runtime.jobs().find(job_id) == neon::kNoSlot)
         throw std::logic_error("Material cleanup destroyed its consumer.");
     using serakki::job::record::JobRecord;
-    records.fill(
-        start_record, JobRecord{JobRecord::Kind::started, origin.space, job_id, owner_id, owner_uid, recipe.uid}
+    serakki::record::fill(
+        records, start_record, JobRecord{JobRecord::Kind::started, origin.space, job_id, owner_id, owner_uid, recipe.uid}
     );
     return job_slot;
 }

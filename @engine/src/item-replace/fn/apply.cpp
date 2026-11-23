@@ -9,7 +9,9 @@
 #include "outcome-plan/schema/replace.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/outcome_types.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/fn/append_retirement.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 
@@ -45,9 +47,13 @@ std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
     const auto successor_slot = runtime.spawn_item(effect.next_item.idx, space_slot, location.x, location.y);
     const auto successor_id = items.id(successor_slot);
 
-    records.append_item_retirement(std::move(retirement));
-    records.append(serakki::item::record::DisappearRecord{effect.owner_id, source_uid, location, successor_id, true});
-    records.append(serakki::item::record::SpawnRecord{successor_id, effect.next_item.uid, effect.owner_id, location});
+    serakki::record::append_retirement(records, std::move(retirement));
+    serakki::record::append(
+        records, serakki::item::record::DisappearRecord{effect.owner_id, source_uid, location, successor_id, true}
+    );
+    serakki::record::append(
+        records, serakki::item::record::SpawnRecord{successor_id, effect.next_item.uid, effect.owner_id, location}
+    );
     return Replacement{effect.owner_id, successor_id, std::move(captured)};
 }
 

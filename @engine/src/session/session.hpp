@@ -14,7 +14,7 @@
 #include "presentation/schema/state.hpp"
 #include "simulation/schema/scratch.hpp"
 #include "record/schema/scratch.hpp"
-#include "record/service/records.hpp"
+#include "record/schema/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "session/fn/create.hpp" // IWYU pragma: keep
 

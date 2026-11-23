@@ -21,7 +21,7 @@
 #include "presentation/schema/delta.hpp"
 #include "presentation/schema/scratch.hpp"
 #include "presentation/schema/state.hpp"
-#include "record/service/records.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -81,9 +81,9 @@ void resolve_origins(const Items &items, const serakki::record::Records &records
     const auto record_first = [&](Identity id, BoardLocation location) {
         if (std::ranges::binary_search(origins, id)) (void)old_locations.try_emplace(id, location);
     };
-    const std::size_t record_count = records.size();
+    const std::size_t record_count = records.entries.size();
     for (std::size_t index = 0; index < record_count && old_locations.size() < origins.size(); ++index) {
-        const auto &record = records.at(index);
+        const auto &record = records.entries[index];
         if (std::holds_alternative<CounterChangeRecord>(record)) continue;
         if (const auto *move = std::get_if<MoveRecord>(&record)) {
             record_first(move->item, move->previous);
@@ -93,7 +93,7 @@ void resolve_origins(const Items &items, const serakki::record::Records &records
             record_first(swap->source, swap->source_loc);
             record_first(swap->target, swap->target_loc);
         } else if (const auto *removal = std::get_if<RemoveRecord>(&record)) {
-            const auto &capture = records.capture(removal->capture);
+            const auto &capture = records.captures[removal->capture];
             record_first(capture.id, capture.location);
         }
     }
@@ -154,7 +154,7 @@ void collect(const State &state, const Items &items, Identity space, const Comma
     };
 
     for (std::uint32_t index : command.published) {
-        const auto &record = command.records.at(index);
+        const auto &record = command.records.entries[index];
         if (std::holds_alternative<CounterChangeRecord>(record)) continue;
         std::visit(
             [&](const auto &entry) {

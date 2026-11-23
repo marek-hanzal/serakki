@@ -21,7 +21,13 @@
 #include "item-hold/fn/release.hpp"
 #include "item-hold/schema/hold.hpp"
 #include "kernel/types.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/fn/fill.hpp"
+#include "record/fn/mark.hpp"
+#include "record/fn/reserve.hpp"
+#include "record/fn/truncate.hpp"
+#include "record/schema/mark.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -93,7 +99,7 @@ Result execute_command(
     unheld_command.hold = 0;
     const Plan plan = classify(runtime, unheld_command);
 
-    const auto record_mark = records.mark();
+    const auto record_mark = serakki::record::mark(records);
     try {
         switch (plan.kind) {
         case Kind::ignored:
@@ -106,7 +112,9 @@ Result execute_command(
             const Uid source_uid = runtime.item_uid(source);
             const Slot destination = runtime.spaces().find(command.target.space);
             runtime.relocate_item(source, destination, command.target.x, command.target.y, true);
-            records.append(PlaceRecord{command.source.id, source_uid, previous, command.target, command.source.id});
+            serakki::record::append(
+                records, PlaceRecord{command.source.id, source_uid, previous, command.target, command.source.id}
+            );
             return Moved{{command.source.id, items.revision(source), previous, command.target}};
         }
         case Kind::swap: {
@@ -118,7 +126,7 @@ Result execute_command(
             const Uid target_uid = runtime.item_uid(target);
             const Identity target_identity = items.id(target);
             runtime.swap_items(source, target);
-            records.append(SwapRecord{
+            serakki::record::append(records, SwapRecord{
                 command.source.id, source_uid, target_identity, target_uid, source_previous, target_previous,
             });
             return Swapped{
@@ -137,17 +145,18 @@ Result execute_command(
             const Uid source_uid = runtime.item_uid(source);
             const Uid target_uid = runtime.item_uid(target);
 
-            const std::uint32_t contact_record = records.reserve();
+            const std::uint32_t contact_record = serakki::record::reserve(records);
             const auto population_mark = runtime.undo_mark();
             const auto status = serakki::contact::apply(
                 runtime, records, population_mark, source, target, *plan.contact, random, scratch, inputs
             );
             if (!status) {
-                records.truncate(record_mark);
+                serakki::record::truncate(records, record_mark);
                 return Rejected{Reason::blocked, command.source.id, target_identity};
             }
 
-            records.fill(
+            serakki::record::fill(
+                records,
                 contact_record,
                 InteractionRecord{
                     source_location.space,
@@ -170,7 +179,7 @@ Result execute_command(
         }
         }
     } catch (const Failure &error) {
-        records.truncate(record_mark);
+        serakki::record::truncate(records, record_mark);
         if (error.wire_code() == WireErrorCode::interaction_same_item) {
             return Rejected{Reason::blocked, command.source.id, target_id};
         }

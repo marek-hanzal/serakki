@@ -1,4 +1,4 @@
-// long-file: 412 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 413 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -28,7 +28,8 @@
 #include "runtime-state/fn/write.hpp"
 #include "simulation/fn/advance.hpp"
 #include "simulation/schema/scratch.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/clear.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-state/fn/capture.hpp"
 #include "runtime-state/schema/state.hpp"
 #include "runtime/service/runtime.hpp"
@@ -394,10 +395,10 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         world, records, random, due_step - 1, simulation_scratch, outcome_scratch, input_scratch
     );
     NEON_CHECK(world.job_remaining_ms(new_job) == kStepMs);
-    records.clear();
+    serakki::record::clear(records);
     serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
-    NEON_CHECK(records.size() > 0);
-    const auto *completion = std::get_if<JobRecord>(&records.at(0));
+    NEON_CHECK(records.entries.size() > 0);
+    const auto *completion = std::get_if<JobRecord>(&records.entries[0]);
     NEON_CHECK(completion && completion->kind == JobRecord::Kind::completed && completion->job == new_job_id);
     NEON_CHECK(completion->owner == replacement_id);
     NEON_CHECK(world.jobs().find(new_job_id) == kNoSlot && world.items().job_slot(replacement) == kNoSlot);

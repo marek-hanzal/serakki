@@ -4,7 +4,8 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "counter/schema/value.hpp"
 #include "outcome-plan/schema/counter.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/schema/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -31,7 +32,7 @@ inline void apply(
     if (!change || change->first == change->second) return;
 
     const auto &[previous, current] = *change;
-    records.append(serakki::counter::record::CounterChangeRecord{
+    serakki::record::append(records, serakki::counter::record::CounterChangeRecord{
         effect.owner_id, effect.owner_uid, effect.counter.uid, previous, current,
     });
 }

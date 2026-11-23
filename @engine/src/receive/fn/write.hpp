@@ -9,7 +9,7 @@ struct Result;
 }
 
 namespace serakki::record {
-class Records;
+struct Records;
 }
 
 namespace serakki::receive::skb3 {

@@ -4,7 +4,8 @@
 #include "identity/schema/identity.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-space/schema/inventory_list.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
@@ -112,7 +113,7 @@ Slot Runtime::ensure_global_space(DefIdx def_idx, serakki::record::Records *reco
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(0, uid, def_idx);
     populate_space_initial(s);
-    if (records) records->append(ResetRecord{spaces_.rows[s].id, uid, true});
+    if (records) serakki::record::append(*records, ResetRecord{spaces_.rows[s].id, uid, true});
     return s;
 }
 
@@ -125,7 +126,7 @@ Slot Runtime::ensure_inventory_space(Identity owner_id, DefIdx def_idx, serakki:
     if (const Slot owner_slot = items_.find(owner_id); owner_slot != kNoSlot) {
         (void)revise_item(owner_slot);
     }
-    if (records) records->append(ResetRecord{spaces_.rows[s].id, uid, true});
+    if (records) serakki::record::append(*records, ResetRecord{spaces_.rows[s].id, uid, true});
     return s;
 }
 

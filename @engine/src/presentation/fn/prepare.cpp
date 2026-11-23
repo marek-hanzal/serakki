@@ -17,7 +17,7 @@
 #include "presentation/schema/navigation.hpp"
 #include "presentation/schema/scratch.hpp"
 #include "presentation/schema/state.hpp"
-#include "record/service/records.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
@@ -57,8 +57,8 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
     if (state.watch && !subject.removed && items.find(subject.item_id) == neon::kNoSlot) {
         const serakki::item::state::ItemState *removed = nullptr;
         for (std::uint32_t index : command.published) {
-            if (const auto *removal = std::get_if<RemoveRecord>(&records.at(index))) {
-                const auto &capture = records.capture(removal->capture);
+            if (const auto *removal = std::get_if<RemoveRecord>(&records.entries[index])) {
+                const auto &capture = records.captures[removal->capture];
                 if (capture.id == subject.item_id) removed = &capture;
             }
         }
@@ -85,7 +85,7 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
     scratch.moved_items.clear();
     const bool want_hints = !state.reset_pending && (state.observation || state.watch);
     for (std::uint32_t index : command.published) {
-        const auto &record = records.at(index);
+        const auto &record = records.entries[index];
         if (std::holds_alternative<CounterChangeRecord>(record)) continue;
         if (const auto *reset = std::get_if<ResetRecord>(&record)) {
             if (reset->space == space) {

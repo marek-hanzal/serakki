@@ -14,7 +14,8 @@
 #include "outcome/fn/held.hpp"
 #include "outcome/outcome_types.hpp"
 #include "placement/fn/plan.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
@@ -125,11 +126,13 @@ neon::OutcomeStatus apply(
         } else {
             runtime.relocate_item(self_slot, target.space_slot, cell.x, cell.y, true);
         }
-        records.append(serakki::item::record::PlaceRecord{effect.self_id, uid, previous, next, effect.self_id});
+        serakki::record::append(
+            records, serakki::item::record::PlaceRecord{effect.self_id, uid, previous, next, effect.self_id}
+        );
     } else {
         for (const Position cell : *cells) {
             const Slot spawned = runtime.spawn_item(effect.item.idx, target.space_slot, cell.x, cell.y);
-            records.append(serakki::item::record::SpawnRecord{
+            serakki::record::append(records, serakki::item::record::SpawnRecord{
                 items.id(spawned), effect.item.uid, effect.origin_item, {cell, space_id}
             });
         }

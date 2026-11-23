@@ -7,7 +7,7 @@ struct Reset;
 }
 
 namespace serakki::record {
-class Records;
+struct Records;
 }
 
 namespace serakki::runtime {

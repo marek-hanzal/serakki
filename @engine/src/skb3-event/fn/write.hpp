@@ -7,7 +7,7 @@ struct Writer;
 }
 
 namespace serakki::record {
-class Records;
+struct Records;
 }
 
 namespace serakki::skb3::event {

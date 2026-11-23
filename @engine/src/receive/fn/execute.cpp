@@ -11,7 +11,10 @@
 #include "outcome/fn/held.hpp"
 #include "receive/schema/command.hpp"
 #include "receive/schema/result.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/fill.hpp"
+#include "record/fn/reserve.hpp"
+#include "record/fn/store_capture.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -82,8 +85,8 @@ Result execute(
     if (!rule) throw Failure(WireErrorCode::interaction_rule_not_found, "No interaction rule matches.");
 
     Result result{};
-    result.source_before = records.store_capture(runtime.read_item_state(source, true));
-    result.target_before = records.store_capture(runtime.read_item_state(target, true));
+    result.source_before = serakki::record::store_capture(records, runtime.read_item_state(source, true));
+    result.target_before = serakki::record::store_capture(records, runtime.read_item_state(target, true));
     const BoardLocation source_location = items.location(source);
     const Uid source_uid = runtime.item_uid(source);
     const Uid target_uid = runtime.item_uid(target);
@@ -92,7 +95,7 @@ Result execute(
      * Reserve the parent record first so it is published before records
      * made by its branches.
      */
-    const std::uint32_t record_index = records.reserve();
+    const std::uint32_t record_index = serakki::record::reserve(records);
     const auto population_mark = runtime.undo_mark();
     const auto status = serakki::contact::apply(
         runtime, records, population_mark, source, target, *rule, random, scratch, inputs
@@ -110,11 +113,11 @@ Result execute(
         false,
         {},
     };
-    records.fill(record_index, result.interaction);
+    serakki::record::fill(records, record_index, result.interaction);
     if (const Slot live = items.find(command.source); live != kNoSlot)
-        result.source_after = records.store_capture(runtime.read_item_state(live, true));
+        result.source_after = serakki::record::store_capture(records, runtime.read_item_state(live, true));
     if (const Slot live = items.find(command.target); live != kNoSlot)
-        result.target_after = records.store_capture(runtime.read_item_state(live, true));
+        result.target_after = serakki::record::store_capture(records, runtime.read_item_state(live, true));
     return result;
 }
 

@@ -16,7 +16,7 @@ struct Plan;
 }
 
 namespace serakki::record {
-class Records;
+struct Records;
 }
 
 namespace serakki::runtime {

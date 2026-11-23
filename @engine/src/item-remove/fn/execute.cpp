@@ -8,7 +8,9 @@
 #include "item-reference/fn/resolve.hpp"
 #include "item-reference/schema/reference.hpp"
 #include "item-remove/schema/result.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/fn/append_retirement.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -44,9 +46,14 @@ Result execute(
     if (items.hold(item_slot) != 0)
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, item_id}}, "Item is held.");
 
-    records.append(serakki::item::record::DisappearRecord{item_id, runtime.item_uid(item_slot), location, 0, true});
+    serakki::record::append(
+        records,
+        serakki::item::record::DisappearRecord{item_id, runtime.item_uid(item_slot), location, 0, true}
+    );
     const auto home_uid = runtime.config().start().current_space.uid;
-    const auto root_capture = records.append_item_retirement(runtime.retire_item_tree(item_slot, home_uid));
+    const auto root_capture = serakki::record::append_retirement(
+        records, runtime.retire_item_tree(item_slot, home_uid)
+    );
     if (!root_capture) throw std::logic_error("Exact retirement lost its terminal capture.");
     return {*root_capture};
 }

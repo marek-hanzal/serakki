@@ -4,7 +4,9 @@
 #include "config/config_types.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/types.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/fn/store_capture.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-item/schema/order_key.hpp"
 #include "runtime-retirement/schema/aborted_job.hpp"
@@ -72,11 +74,13 @@ void Runtime::reset_space(Slot space_slot, DefIdx new_def_idx, serakki::record::
     }
     for (auto &d : descendants) combined.items.push_back(std::move(d.second));
     if (combined.evacuated_from) {
-        records.append(NavigationRecord{combined.evacuated_from, combined.evacuated_to, combined.evacuated_def});
+        serakki::record::append(
+            records, NavigationRecord{combined.evacuated_from, combined.evacuated_to, combined.evacuated_def}
+        );
     }
     for (auto &ci : combined.items) {
-        const auto cap = records.store_capture(std::move(ci));
-        records.append(RemoveRecord{cap});
+        const auto cap = serakki::record::store_capture(records, std::move(ci));
+        serakki::record::append(records, RemoveRecord{cap});
     }
 
     /* 2. Clear atmosphere override. */
@@ -96,7 +100,7 @@ void Runtime::reset_space(Slot space_slot, DefIdx new_def_idx, serakki::record::
     /* 4. Populate fresh initial items and record ResetRecord. */
     populate_space_initial(space_slot);
     const Uid new_uid = config_.space(new_def_idx).uid;
-    records.append(ResetRecord{spaces_.rows[space_slot].id, new_uid, false});
+    serakki::record::append(records, ResetRecord{spaces_.rows[space_slot].id, new_uid, false});
     dirty_ = true;
 }
 

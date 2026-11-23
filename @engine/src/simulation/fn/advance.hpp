@@ -15,7 +15,7 @@ class RandomService;
 }
 
 namespace serakki::record {
-class Records;
+struct Records;
 }
 
 namespace serakki::runtime {

@@ -1,7 +1,7 @@
 #include "skb3-event/fn/write.hpp"
 
 #include "record/schema/record.hpp"
-#include "record/service/records.hpp"
+#include "record/schema/records.hpp"
 #include "counter-state/fn/write.hpp"
 #include "skb3-event/schema/tag.hpp"
 #include "item-record/fn/write.hpp"
@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <type_traits>
 #include <variant>
+#include <vector>
 
 namespace serakki::skb3::event {
 
@@ -99,7 +100,7 @@ void write(Writer &writer, const serakki::record::Record &record, const serakki:
                 serakki::counter::state::skb3::write(writer, entry.state);
             } else if constexpr (std::is_same_v<RecordType, RemoveRecord>) {
                 writer::u8(writer, static_cast<std::uint8_t>(Tag::item_removed));
-                serakki::item::state::skb3::write(writer, records.capture(entry.capture));
+                serakki::item::state::skb3::write(writer, records.captures[entry.capture]);
             } else if constexpr (std::is_same_v<RecordType, SpawnRecord>) {
                 writer::u8(writer, static_cast<std::uint8_t>(Tag::item_spawned));
                 writer::varint(writer, entry.item);

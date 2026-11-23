@@ -7,7 +7,8 @@
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
@@ -37,7 +38,9 @@ void cancel(
     const auto job_id = job.id;
     runtime.erase_job(job_slot);
     using serakki::job::record::JobRecord;
-    records.append(JobRecord{JobRecord::Kind::cancelled, space_id, job_id, owner_id, owner_uid, recipe_uid});
+    serakki::record::append(
+        records, JobRecord{JobRecord::Kind::cancelled, space_id, job_id, owner_id, owner_uid, recipe_uid}
+    );
 }
 
 bool cancel(

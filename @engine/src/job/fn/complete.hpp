@@ -13,7 +13,13 @@
 #include "outcome-plan/schema/counter.hpp"
 #include "outcome/fn/apply.hpp"
 #include "outcome/schema/scratch.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/fn/fill.hpp"
+#include "record/fn/mark.hpp"
+#include "record/fn/reserve.hpp"
+#include "record/fn/truncate.hpp"
+#include "record/schema/mark.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-undo/service/savepoint.hpp"
@@ -69,7 +75,9 @@ inline void complete(
     using serakki::job::record::JobRecord;
     if (program.fast_direct_counters) {
         runtime.erase_job(job_slot);
-        records.append(JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid});
+        serakki::record::append(
+            records, JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid}
+        );
         const auto &choice = config.choices(*program.choices)[0];
         for (const auto &effect : config.effects(*choice.entries)) {
             const auto &adjustment = std::get<neon::CounterEff>(effect.body);
@@ -85,24 +93,25 @@ inline void complete(
         runtime, mark, mark, mark, owner_slot, owner_id, origin, {owner_uid, definition_index},
     };
     const serakki::outcome::plan::Context plan_context{context, origin, 0};
-    const auto record_mark = records.mark();
+    const auto record_mark = serakki::record::mark(records);
     try {
         serakki::outcome::plan::select(program, plan_context, random, outcomes.condition, outcomes.selection, plan);
 
         serakki::runtime::undo::Savepoint savepoint(runtime);
-        const auto completion = records.reserve();
+        const auto completion = serakki::record::reserve(records);
         runtime.erase_job(job_slot);
         if (!serakki::outcome::apply(runtime, records, plan, random, outcomes, inputs)) {
-            records.truncate(record_mark);
+            serakki::record::truncate(records, record_mark);
             return;
         }
-        records.fill(
+        serakki::record::fill(
+            records,
             completion,
             JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid}
         );
         savepoint.commit();
     } catch (...) {
-        records.truncate(record_mark);
+        serakki::record::truncate(records, record_mark);
         throw;
     }
 }

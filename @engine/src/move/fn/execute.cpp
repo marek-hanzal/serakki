@@ -10,7 +10,13 @@
 #include "outcome/fn/held.hpp"
 #include "outcome/outcome_types.hpp"
 #include "outcome/schema/scratch.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/fn/fill.hpp"
+#include "record/fn/mark.hpp"
+#include "record/fn/reserve.hpp"
+#include "record/fn/truncate.hpp"
+#include "record/schema/mark.hpp"
+#include "record/schema/records.hpp"
 #include "routing/fn/next.hpp"
 #include "routing/schema/step.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -69,8 +75,10 @@ OutcomeStatus execute(
     if (step->contact_slot == kNoSlot) {
         const Slot space = items.space_slot(source);
         runtime.relocate_item(source, space, destination.x, destination.y, true);
-        records.append(MoveRecord{selection.owner_id, selection.owner_def.uid, previous, destination});
-        records.append(PlaceRecord{
+        serakki::record::append(
+            records, MoveRecord{selection.owner_id, selection.owner_def.uid, previous, destination}
+        );
+        serakki::record::append(records, PlaceRecord{
             selection.owner_id, selection.owner_def.uid, previous, destination, selection.owner_id,
         });
         return {};
@@ -89,18 +97,21 @@ OutcomeStatus execute(
         );
     }
 
-    const auto record_mark = records.mark();
-    const std::uint32_t move_record = records.reserve();
-    const std::uint32_t contact_record = records.reserve();
+    const auto record_mark = serakki::record::mark(records);
+    const std::uint32_t move_record = serakki::record::reserve(records);
+    const std::uint32_t contact_record = serakki::record::reserve(records);
     auto status = serakki::contact::apply(
         runtime, records, population_mark, source, target, *contact, random, scratch, inputs
     );
     if (!status) {
-        records.truncate(record_mark);
+        serakki::record::truncate(records, record_mark);
         return status;
     }
-    records.fill(move_record, MoveRecord{selection.owner_id, selection.owner_def.uid, previous, destination});
-    records.fill(
+    serakki::record::fill(
+        records, move_record, MoveRecord{selection.owner_id, selection.owner_def.uid, previous, destination}
+    );
+    serakki::record::fill(
+        records,
         contact_record,
         InteractionRecord{
             previous.space,

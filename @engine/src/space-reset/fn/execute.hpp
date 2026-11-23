@@ -4,7 +4,7 @@
 #include "uid/schema/uid.hpp"
 
 namespace serakki::record {
-class Records;
+struct Records;
 }
 
 namespace serakki::runtime {

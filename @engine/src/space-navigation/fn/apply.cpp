@@ -5,7 +5,8 @@
 #include "outcome-plan/schema/destination.hpp"
 #include "outcome-plan/schema/navigation.hpp"
 #include "outcome/outcome_types.hpp"
-#include "record/service/records.hpp"
+#include "record/fn/append.hpp"
+#include "record/schema/records.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -47,7 +48,7 @@ neon::OutcomeStatus apply(
     const auto target_space = spaces[target_slot].id;
     if (current_space == target_space) return {};
     runtime.set_current_space(target_space);
-    records.append(serakki::space::record::NavigationRecord{current_space, target_space, 0});
+    serakki::record::append(records, serakki::space::record::NavigationRecord{current_space, target_space, 0});
     return {};
 }
 
