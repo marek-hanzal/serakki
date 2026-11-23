@@ -1,5 +1,6 @@
 // long-file: 285 lines; the native test entry builds the shared authored Config and runs every suite against it.
-#include "skb3-value/service/document.hpp"
+#include "skb3-tree/fn/root.hpp"
+#include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
 #include "board/fn/occupant.hpp"
@@ -215,9 +216,9 @@ static serakki::skb3::Writer make_test_config(std::span<const AuthoredBoardCell>
 }
 
 static Config compile_test_config(const serakki::skb3::Writer &writer) {
-    serakki::skb3::value::Document document;
-    wire::fixture::parse(document, wire::writer::bytes(writer));
-    return Config::compile(document.root());
+    wire::tree::Tree tree;
+    wire::fixture::parse(tree, wire::writer::bytes(writer));
+    return Config::compile(wire::tree::root(tree));
 }
 
 static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {

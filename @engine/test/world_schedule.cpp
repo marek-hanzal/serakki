@@ -1,4 +1,5 @@
-#include "skb3-value/service/document.hpp"
+#include "skb3-tree/fn/root.hpp"
+#include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -76,9 +77,9 @@ static Config make_schedule_config() {
     wire::fixture::array(writer, 1);
     wire::fixture::integer(writer, 10);
 
-    serakki::skb3::value::Document document;
-    wire::fixture::parse(document, wire::writer::bytes(writer));
-    return Config::compile(document.root());
+    wire::tree::Tree tree;
+    wire::fixture::parse(tree, wire::writer::bytes(writer));
+    return Config::compile(wire::tree::root(tree));
 }
 
 void test_world_interval_credit_rollback() {

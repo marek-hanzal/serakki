@@ -6,21 +6,23 @@
 #include <optional>
 #include <string_view>
 
-namespace serakki::skb3::value {
+namespace serakki::skb3::tree {
+struct Tree;
+}
 
-class Document;
+namespace serakki::skb3::value {
 
 /*
  * Borrowed view of one parsed value. Nested values and keys share the
- * source Document and must be consumed while it and its input are alive.
+ * source Tree and must be consumed while it and its input are alive.
  */
 class Value {
   public:
     Value() = default;
-    Value(const Document *doc, std::uint32_t node, std::string_view key = {}) noexcept
-        : doc_(doc), node_(node), key_(key) {}
+    Value(const tree::Tree *tree, std::uint32_t node_index, std::string_view key = {}) noexcept
+        : tree_(tree), node_index_(node_index), key_(key) {}
 
-    [[nodiscard]] bool valid() const noexcept { return doc_ != nullptr; }
+    [[nodiscard]] bool valid() const noexcept { return tree_ != nullptr; }
     [[nodiscard]] std::string_view key() const noexcept { return key_; }
 
     [[nodiscard]] Tag tag() const noexcept;
@@ -47,25 +49,25 @@ class Value {
     [[nodiscard]] Value elem(std::uint32_t i) const noexcept;
 
     struct Iterator {
-        const Document *doc = nullptr;
-        std::uint32_t begin = 0;
-        std::uint32_t pos = 0;
-        bool is_obj = false;
+        const tree::Tree *source = nullptr;
+        std::uint32_t first_slot = 0;
+        std::uint32_t position = 0;
+        bool is_object = false;
 
         Value operator*() const noexcept;
         Iterator &operator++() noexcept {
-            ++pos;
+            ++position;
             return *this;
         }
-        friend bool operator==(Iterator a, Iterator b) noexcept { return a.pos == b.pos; }
+        friend bool operator==(Iterator left, Iterator right) noexcept { return left.position == right.position; }
     };
 
     [[nodiscard]] Iterator begin() const noexcept;
     [[nodiscard]] Iterator end() const noexcept;
 
   private:
-    const Document *doc_ = nullptr;
-    std::uint32_t node_ = 0;
+    const tree::Tree *tree_ = nullptr;
+    std::uint32_t node_index_ = 0;
     std::string_view key_{};
 };
 

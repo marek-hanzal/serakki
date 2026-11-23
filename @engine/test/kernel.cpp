@@ -1,4 +1,5 @@
-#include "skb3-value/service/document.hpp"
+#include "skb3-tree/fn/root.hpp"
+#include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
 #include "error/failure.hpp"
@@ -131,9 +132,9 @@ static void test_skb3_roundtrip() {
     wire::fixture::string(w, "hello");
     wire::fixture::null(w);
 
-    serakki::skb3::value::Document document;
-    wire::fixture::parse(document, wire::writer::bytes(w));
-    const auto r = document.root();
+    wire::tree::Tree tree;
+    wire::fixture::parse(tree, wire::writer::bytes(w));
+    const auto r = wire::tree::root(tree);
     NEON_CHECK(r.is_object() && r.size() == 4);
     NEON_CHECK(r.at("min").as_integer() == -max_integer);
     NEON_CHECK(r.at("max").as_integer() == max_integer);
@@ -204,12 +205,12 @@ static void test_skb3_tagged_admission() {
         "\x05\xff\xff\xff\xff\x0f"sv,                // array count beyond remaining input
     };
     serakki::skb3::Writer writer;
-    serakki::skb3::value::Document document;
+    wire::tree::Tree tree;
     for (const auto payload : malformed) {
         wire::writer::begin(writer, serakki::skb3::message::Kind::value);
         for (const char byte : payload) wire::writer::u8(writer, static_cast<std::uint8_t>(byte));
         try {
-            wire::fixture::parse(document, wire::writer::bytes(writer));
+            wire::fixture::parse(tree, wire::writer::bytes(writer));
             NEON_CHECK(false);
         } catch (const Failure &failure) {
             NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_message);
@@ -220,8 +221,8 @@ static void test_skb3_tagged_admission() {
     wire::writer::begin(writer, serakki::skb3::message::Kind::value);
     for (int level = 0; level < depth; ++level) wire::fixture::array(writer, 1);
     wire::fixture::null(writer);
-    wire::fixture::parse(document, wire::writer::bytes(writer));
-    auto value = document.root();
+    wire::fixture::parse(tree, wire::writer::bytes(writer));
+    auto value = wire::tree::root(tree);
     for (int level = 0; level < depth; ++level) {
         NEON_CHECK(value.is_array() && value.size() == 1);
         value = value.elem(0);

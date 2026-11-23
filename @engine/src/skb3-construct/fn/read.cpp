@@ -1,5 +1,7 @@
 #include "skb3-construct/fn/read.hpp"
-#include "skb3-value/service/document.hpp"
+#include "skb3-tree/fn/read.hpp"
+#include "skb3-tree/fn/root.hpp"
+#include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "error/failure.hpp"
 #include "checkpoint/fn/read.hpp"
@@ -31,8 +33,8 @@ Request read(std::string_view bytes) {
     using serakki::random::RandomService;
     auto r = reader::open(bytes);
     reader::header(r, serakki::skb3::message::Kind::construct);
-    serakki::skb3::value::Document cfg_doc;
-    cfg_doc.parse_value(r);
+    tree::Tree config_tree;
+    tree::read(r, config_tree);
     const bool simple = reader::boolean(r);
     const std::uint8_t init_kind = reader::u8(r);
     if (r.failed) reader::require_complete(r);
@@ -46,12 +48,12 @@ Request read(std::string_view bytes) {
             words[i] = static_cast<RandomService::Word>(encoded_word);
         }
         reader::require_complete(r);
-        auto cfg = std::make_unique<neon::Config>(neon::Config::compile(cfg_doc.root()));
+        auto cfg = std::make_unique<neon::Config>(neon::Config::compile(tree::root(config_tree)));
         (void)RandomService(words);
         return {std::move(cfg), words, simple};
     }
     if (init_kind == 1U) {
-        auto cfg = std::make_unique<neon::Config>(neon::Config::compile(cfg_doc.root()));
+        auto cfg = std::make_unique<neon::Config>(neon::Config::compile(tree::root(config_tree)));
         auto checkpoint = serakki::checkpoint::skb3::read(r, *cfg);
         return {std::move(cfg), std::move(checkpoint), simple};
     }

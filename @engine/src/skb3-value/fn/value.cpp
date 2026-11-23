@@ -1,9 +1,9 @@
 #include "skb3-value/schema/value.hpp"
 
-#include "skb3-value/schema/member.hpp"
-#include "skb3-value/schema/node.hpp"
+#include "skb3-tree/schema/member.hpp"
+#include "skb3-tree/schema/node.hpp"
+#include "skb3-tree/schema/tree.hpp"
 #include "skb3-value/schema/tag.hpp"
-#include "skb3-value/service/document.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -15,7 +15,7 @@
 namespace serakki::skb3::value {
 
 Tag Value::tag() const noexcept {
-    return doc_->nodes_[node_].tag;
+    return tree_->nodes[node_index_].tag;
 }
 
 bool Value::as_bool() const {
@@ -27,27 +27,27 @@ bool Value::as_bool() const {
 
 std::int64_t Value::as_integer() const {
     if (!is_integer()) throw std::invalid_argument("Expected integer.");
-    return doc_->nodes_[node_].integer;
+    return tree_->nodes[node_index_].integer;
 }
 
 std::string_view Value::as_string() const {
     if (tag() != Tag::string_v) throw std::invalid_argument("Expected string.");
-    const auto &n = doc_->nodes_[node_];
-    return std::string_view(doc_->raw_base_ + n.offset, n.length);
+    const auto &node = tree_->nodes[node_index_];
+    return std::string_view(tree_->input_begin + node.offset, node.length);
 }
 
 std::uint32_t Value::size() const noexcept {
-    const auto &n = doc_->nodes_[node_];
-    return (n.tag == Tag::array_v || n.tag == Tag::object_v) ? n.length : 0;
+    const auto &node = tree_->nodes[node_index_];
+    return (node.tag == Tag::array_v || node.tag == Tag::object_v) ? node.length : 0;
 }
 
 std::optional<Value> Value::find(std::string_view name) const noexcept {
-    const auto &n = doc_->nodes_[node_];
-    if (n.tag != Tag::object_v) return std::nullopt;
-    for (std::uint32_t i = n.offset + n.length; i-- > n.offset;) {
-        const auto &m = doc_->object_members_[i];
-        const std::string_view k(doc_->raw_base_ + m.key_offset, m.key_length);
-        if (k == name) return Value{doc_, m.value_index, k};
+    const auto &node = tree_->nodes[node_index_];
+    if (node.tag != Tag::object_v) return std::nullopt;
+    for (std::uint32_t index = node.offset + node.length; index-- > node.offset;) {
+        const auto &member = tree_->object_members[index];
+        const std::string_view key(tree_->input_begin + member.key_offset, member.key_length);
+        if (key == name) return Value{tree_, member.value_index, key};
     }
     return std::nullopt;
 }
@@ -62,29 +62,29 @@ bool Value::flag(std::string_view name, bool fallback) const {
     return fallback;
 }
 
-Value Value::elem(std::uint32_t i) const noexcept {
-    const auto &n = doc_->nodes_[node_];
-    if (n.tag == Tag::array_v) return Value{doc_, doc_->array_items_[n.offset + i]};
-    const auto &m = doc_->object_members_[n.offset + i];
-    return Value{doc_, m.value_index, std::string_view(doc_->raw_base_ + m.key_offset, m.key_length)};
+Value Value::elem(std::uint32_t index) const noexcept {
+    const auto &node = tree_->nodes[node_index_];
+    if (node.tag == Tag::array_v) return Value{tree_, tree_->array_children[node.offset + index]};
+    const auto &member = tree_->object_members[node.offset + index];
+    return Value{tree_, member.value_index, std::string_view(tree_->input_begin + member.key_offset, member.key_length)};
 }
 
 Value Value::Iterator::operator*() const noexcept {
-    if (is_obj) {
-        const auto &m = doc->object_members_[begin + pos];
-        return Value{doc, m.value_index, std::string_view(doc->raw_base_ + m.key_offset, m.key_length)};
+    if (is_object) {
+        const auto &member = source->object_members[first_slot + position];
+        return Value{source, member.value_index, std::string_view(source->input_begin + member.key_offset, member.key_length)};
     }
-    return Value{doc, doc->array_items_[begin + pos]};
+    return Value{source, source->array_children[first_slot + position]};
 }
 
 Value::Iterator Value::begin() const noexcept {
-    const auto &n = doc_->nodes_[node_];
-    return {doc_, n.offset, 0, n.tag == Tag::object_v};
+    const auto &node = tree_->nodes[node_index_];
+    return {tree_, node.offset, 0, node.tag == Tag::object_v};
 }
 
 Value::Iterator Value::end() const noexcept {
-    const auto &n = doc_->nodes_[node_];
-    return {doc_, n.offset, n.length, n.tag == Tag::object_v};
+    const auto &node = tree_->nodes[node_index_];
+    return {tree_, node.offset, node.length, node.tag == Tag::object_v};
 }
 
 }
