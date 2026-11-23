@@ -1,4 +1,4 @@
-// long-file: 277 lines; one parametrized drop-settlement regression: each swap and interaction variant runs the same reconciler, presenter and submission timeline.
+// long-file: 278 lines; one parametrized drop-settlement regression: each swap and interaction variant runs the same reconciler, presenter and submission timeline.
 // @vitest-environment jsdom
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";

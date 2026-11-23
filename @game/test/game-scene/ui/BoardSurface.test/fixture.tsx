@@ -1,3 +1,4 @@
+// long-file: 253 lines; one BoardSurface harness: real Menu, Detail, interaction and Game owners plus the stubbed scene runtime are shared by every acquisition, admission and activation scenario.
 import { Deferred, Effect } from "effect";
 import { act, useCallback } from "react";
 import { createRoot } from "react-dom/client";
