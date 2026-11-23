@@ -32,15 +32,14 @@ describe("GameEngineResourceFx / failed-save recovery", () => {
 		expect(Exit.isFailure(replacement) && replacement.cause).toEqual(receipt.cause);
 		expect(clearSaveFx).not.toHaveBeenCalled();
 		expect(createAfterRecovery).toHaveBeenCalledOnce();
-		await expect(harness.discardFailed(receipt)).rejects.toThrow("Verified save failures");
 		await expect(
-			harness.recoverFailedSave({
+			harness.discardFailed({
 				...receipt,
 			}),
-		).rejects.toThrow("exact verified bootstrap save failure");
-		await expect(harness.recoverFailedSave(receipt)).rejects.toThrow("clear failed");
+		).rejects.toThrow("exact failed bootstrap receipt");
+		await expect(harness.discardFailed(receipt)).rejects.toThrow("clear failed");
 		expect(harness.failure()).toBe(receipt);
-		await harness.recoverFailedSave(receipt);
+		await harness.discardFailed(receipt);
 		expect(clearSaveFx).toHaveBeenNthCalledWith(1, saveFailure.saveKey);
 		expect(clearSaveFx).toHaveBeenNthCalledWith(2, saveFailure.saveKey);
 		expect(clear).toHaveBeenCalledOnce();
@@ -59,7 +58,7 @@ describe("GameEngineResourceFx / failed-save recovery", () => {
 		const harness = createHarness(createResourceFx, clearSaveFx);
 		await expect(harness.open("package:save")).rejects.toBe(saveFailure);
 
-		const interruptedCaller = harness.startRecovery(harness.failure());
+		const interruptedCaller = harness.startDiscard(harness.failure());
 		void interruptedCaller.promise.catch(() => undefined);
 		await vi.waitFor(() => expect(clearSaveFx).toHaveBeenCalledOnce());
 		await interruptedCaller.interrupt();

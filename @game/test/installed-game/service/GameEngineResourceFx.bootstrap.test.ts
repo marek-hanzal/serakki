@@ -22,7 +22,7 @@ describe("GameEngineResourceFx / bootstrap failure", () => {
 			harness.discardFailed({
 				...receipt,
 			}),
-		).rejects.toThrow("exact failed bootstrap resource");
+		).rejects.toThrow("exact failed bootstrap receipt");
 
 		await expect(harness.open("package:second")).rejects.toBe(bootstrapFailure);
 		expect(createResourceFx).toHaveBeenCalledOnce();
@@ -31,7 +31,7 @@ describe("GameEngineResourceFx / bootstrap failure", () => {
 		await expect(harness.open("package:second")).resolves.toBe(secondResource);
 		expect(createResourceFx).toHaveBeenCalledTimes(2);
 	});
-	it("rejects save recovery when bootstrap failure also contains a defect", async () => {
+	it("keeps the save when bootstrap failure also contains a defect", async () => {
 		const saveFailure = new GameSaveBootstrapError({
 			cause: new Error("invalid save"),
 			saveKey: {
@@ -51,11 +51,7 @@ describe("GameEngineResourceFx / bootstrap failure", () => {
 			expect(Cause.hasFails(exit.cause)).toBe(true);
 			expect(Cause.hasDies(exit.cause)).toBe(true);
 		}
-		const receipt = harness.failure();
-		await expect(harness.recoverFailedSave(receipt)).rejects.toThrow(
-			"exact verified bootstrap save failure",
-		);
+		await harness.discardFailed(harness.failure());
 		expect(clearSaveFx).not.toHaveBeenCalled();
-		await harness.discardFailed(receipt);
 	});
 });

@@ -18,7 +18,7 @@ import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
  */
 export const Route = createFileRoute("/_app/game/$packageId/_scene")({
 	onLeave: ({ context }) => {
-		void context.rendererRuntime.runPromise(pauseDepartingGameFx(context.gameEngine));
+		void context.rendererRuntime.runPromise(pauseDepartingGameFx(context.gameEngineResource.game));
 	},
 	component: createClientOnlyFn(() => {
 		const game = usePackageGameEngine();

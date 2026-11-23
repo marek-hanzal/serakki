@@ -4,7 +4,6 @@ import { match, P } from "ts-pattern";
 
 import { GameLeaveDestinationSchema } from "~/routing/schema/GameLeaveDestinationSchema";
 import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
-import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { holdWhileClosingFx } from "~/installed-game/fx/holdWhileClosingFx";
 
@@ -13,15 +12,9 @@ export const Route = createFileRoute("/_app/game/$packageId/action/leave")({
 	loaderDeps: ({ search }) => search,
 	loader: async ({ abortController: { signal }, context, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
-			waitForActiveViewTransitionFx().pipe(
-				Effect.andThen(
-					holdWhileClosingFx(
-						GameEngineResourceFx.pipe(
-							Effect.flatMap((service) =>
-								service.releaseFx(context.gameEngineResource),
-							),
-						),
-					),
+			holdWhileClosingFx(
+				GameEngineResourceFx.pipe(
+					Effect.flatMap((service) => service.releaseFx(context.gameEngineResource)),
 				),
 			),
 			{

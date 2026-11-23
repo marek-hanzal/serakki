@@ -8,31 +8,32 @@ import { resolveRouteViewTransitionTypesFx } from "~/routing/fx/resolveRouteView
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 it("retains the document-owned activation when a route waiter aborts, then reentry joins the same host", async () => {
-	const scope = Scope.makeUnsafe();
 	const started = Deferred.makeUnsafe<void>();
 	const ready = Deferred.makeUnsafe<void>();
 	const retiredFn = vi.fn();
 	const output = {
 		rendererRuntime: RendererRuntime,
 	};
-	const activationFx = Effect.acquireRelease(Effect.void, () => Effect.sync(retiredFn)).pipe(
-		Effect.andThen(Deferred.succeed(started, undefined)),
-		Effect.andThen(Deferred.await(ready)),
-		Effect.as(output),
-		Effect.provideService(Scope.Scope, scope),
+	const activateFn = vi.fn(
+		({ context }: { readonly context: { readonly documentScope: Scope.Scope } }) =>
+			Effect.acquireRelease(Effect.void, () => Effect.sync(retiredFn)).pipe(
+				Effect.andThen(Deferred.succeed(started, undefined)),
+				Effect.andThen(Deferred.await(ready)),
+				Effect.as(output),
+				Effect.provideService(Scope.Scope, context.documentScope),
+			),
 	);
-	const activateFn = vi.fn(() => activationFx);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
 			routeTree,
 			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
-			documentScope: scope,
 			retainAppRoutes: true,
 			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
 			activateDocumentFx: activateFn,
 		}),
 	);
+	const scope = router.options.context.documentScope;
 	const operationFx = router.options.context.documentActivationFx;
 	const controller = new AbortController();
 	try {
@@ -56,7 +57,6 @@ it("retains the document-owned activation when a route waiter aborts, then reent
 });
 
 it("document retirement interrupts pending activation and never installs its late host", async () => {
-	const scope = Scope.makeUnsafe();
 	const started = Deferred.makeUnsafe<void>();
 	const interruptedFn = vi.fn();
 	const installFn = vi.fn();
@@ -81,12 +81,12 @@ it("document retirement interrupts pending activation and never installs its lat
 			routeTree,
 			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
-			documentScope: scope,
 			retainAppRoutes: true,
 			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
 			activateDocumentFx: () => activationFx,
 		}),
 	);
+	const scope = router.options.context.documentScope;
 	const waiting = Effect.runPromiseExit(router.options.context.documentActivationFx);
 	await Effect.runPromise(Deferred.await(started));
 	await Effect.runPromise(Scope.close(scope, Exit.void));

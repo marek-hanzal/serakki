@@ -8,7 +8,6 @@ import { GameEngineContext } from "~/game-presentation/context/GameEngineContext
 import { PackageGameEngineContext } from "~/game-presentation/context/PackageGameEngineContext";
 import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
-import type { PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
 import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 
 /**
@@ -26,7 +25,6 @@ export const Route = createFileRoute("/_app/game/$packageId")({
 		context,
 		params,
 	}): Promise<{
-		readonly gameEngine: PackageGameEngine;
 		readonly gameEngineResource: InstalledGameEngineResource;
 	}> => {
 		const state = await context.rendererRuntime.runPromise(
@@ -44,12 +42,12 @@ export const Route = createFileRoute("/_app/game/$packageId")({
 			});
 		state.resource.assertUsableFn();
 		return {
-			gameEngine: state.resource.game,
 			gameEngineResource: state.resource,
 		};
 	},
 	component: createClientOnlyFn(() => {
-		const { gameEngine, gameEngineResource } = Route.useRouteContext();
+		const { gameEngineResource } = Route.useRouteContext();
+		const gameEngine = gameEngineResource.game;
 		return (
 			<GameCriticalFailureBoundary resource={gameEngineResource}>
 				{/* The installed-package capability is published alongside shared gameplay. */}

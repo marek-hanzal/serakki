@@ -10,7 +10,7 @@ import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 export namespace useRootFatalErrorController {
 	export interface Props {
 		readonly error: unknown;
-		readonly onCloseFn?: () => void;
+		readonly onCloseFn: () => void;
 	}
 
 	export interface Output {
@@ -19,7 +19,7 @@ export namespace useRootFatalErrorController {
 		readonly openDiagnosticsFn: () => void;
 		readonly exportDiagnosticsFn: () => void;
 		readonly exportResult: AsyncResult.AsyncResult<boolean, unknown>;
-		readonly closeFn: (() => void) | undefined;
+		readonly closeFn: () => void;
 	}
 }
 
@@ -136,14 +136,11 @@ export const useRootFatalErrorController = ({
 			}
 		});
 	};
-	const closeFn =
-		onCloseFn === undefined
-			? undefined
-			: () => {
-					if (admission.current.closed) return;
-					admission.current.closed = true;
-					onCloseFn();
-				};
+	const closeFn = () => {
+		if (admission.current.closed) return;
+		admission.current.closed = true;
+		onCloseFn();
+	};
 	return {
 		diagnosticsAvailable,
 		openDiagnosticsFn,

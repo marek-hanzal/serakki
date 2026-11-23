@@ -194,7 +194,6 @@ describe("game exit action route", () => {
 		const loggedCause = vi.mocked(console.error).mock.calls[0]?.[1];
 		expect(loggedCause).toBeInstanceOf(CriticalGameLifecycleError);
 		expect(loggedCause).toMatchObject({
-			operation: "game-leave",
 			cause: failure,
 		});
 		expect(readStateFn(rendererRuntime)).toMatchObject({

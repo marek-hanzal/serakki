@@ -81,7 +81,7 @@ it("retires the old package's Retry and targets only the current recovery match"
 	const f = await mountFailureFn();
 	await act(async () => {
 		const change = f.router.navigate({
-			to: "/action/recover-game-save",
+			to: "/action/discard-failed-game",
 			search: {
 				packageId: "another-package",
 			},
@@ -92,7 +92,7 @@ it("retires the old package's Retry and targets only the current recovery match"
 	});
 	const invalidation = vi.spyOn(f.router, "invalidate");
 	const current = f.router.state.matches.find(
-		(match) => match.routeId === "/_app/action/recover-game-save",
+		(match) => match.routeId === "/_app/action/discard-failed-game",
 	);
 	if (!current) throw new Error("Missing recovery match.");
 	const matchId = current.id;
@@ -180,7 +180,7 @@ it("ignores a retired retry's unexpected rejection after the package changes", a
 	try {
 		await act(async () => {
 			const change = f.router.navigate({
-				to: "/action/recover-game-save",
+				to: "/action/discard-failed-game",
 				search: {
 					packageId: "replacement",
 				},

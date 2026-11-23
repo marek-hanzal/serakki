@@ -1,4 +1,4 @@
-// long-file: 422 lines; one serialized Game lifetime owner: every operation is a transition over the same state, FIFO queue and close/retire flags, and splitting them would scatter the single-writer invariant.
+// long-file: 401 lines; one serialized Game lifetime owner: every operation is a transition over the same state, FIFO queue and close/retire flags, and splitting them would scatter the single-writer invariant.
 import { Cause, Deferred, Effect, Exit, Option, Queue, Result } from "effect";
 import { match } from "ts-pattern";
 import { type CriticalGameLifecycleOperation } from "~/playable-game/type/CriticalGameLifecycleOperation";
@@ -28,7 +28,6 @@ const ClosedState: State = {
 const retiredMessage = "The renderer Game owner is retired.";
 const closedMessage = "The renderer Game owner is closed.";
 const staleResourceMessage = "Game Engine operation requires the exact active Game.";
-const recoveryMessage = "Game save recovery requires an exact verified bootstrap save failure.";
 
 const readCauseErrorFn = (cause: Cause.Cause<unknown>) =>
 	Option.getOrElse(readExactCauseFailureFn(cause), () => cause);
@@ -136,13 +135,10 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					(current) => current._tag === "Active" && current.resource === resource,
 					staleResourceMessage,
 				);
-			const requireFailedFx = (
-				failure: GameEngineResourceFx.BootstrapFailure,
-				message: string,
-			) =>
+			const requireFailedFx = (failure: GameEngineResourceFx.BootstrapFailure) =>
 				requireFx(
 					(current) => current._tag === "Failed" && current.failure === failure,
-					message,
+					"Failed Game discard requires one exact failed bootstrap receipt.",
 				);
 
 			const createFx = (packageId: string) =>
@@ -371,33 +367,16 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				discardFailedFx: (failure) =>
 					submitFx(
 						Effect.gen(function* () {
-							yield* requireFailedFx(
-								failure,
-								"Failed Game exit requires one exact failed bootstrap resource.",
-							);
+							yield* requireFailedFx(failure);
 							const error = Option.getOrUndefined(
 								readExactCauseFailureFn(failure.cause),
 							);
-							if (error instanceof GameSaveBootstrapError)
-								return yield* failFx(
-									"Verified save failures require exact save cleanup before exit.",
-								);
-							state = IdleState;
-						}),
-					),
-				recoverFailedSaveFx: (failure) =>
-					submitFx(
-						Effect.gen(function* () {
-							yield* requireFailedFx(failure, recoveryMessage);
-							const error = Option.getOrUndefined(
-								readExactCauseFailureFn(failure.cause),
-							);
+							// A mixed Cause or a foreign save key never authorizes clearing a save.
 							if (
-								!(error instanceof GameSaveBootstrapError) ||
-								error.saveKey.packageId !== failure.packageId
+								error instanceof GameSaveBootstrapError &&
+								error.saveKey.packageId === failure.packageId
 							)
-								return yield* failFx(recoveryMessage);
-							yield* clearSaveFx(error.saveKey);
+								yield* clearSaveFx(error.saveKey);
 							state = IdleState;
 						}),
 					),

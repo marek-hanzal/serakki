@@ -33,14 +33,12 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 								Export diagnostics
 							</PrimaryButton>
 						) : null}
-						{controller.closeFn === undefined ? null : (
-							<PrimaryButton
-								data-action="close serakki"
-								onClick={controller.closeFn}
-							>
-								Close Serakki
-							</PrimaryButton>
-						)}
+						<PrimaryButton
+							data-action="close serakki"
+							onClick={controller.closeFn}
+						>
+							Close Serakki
+						</PrimaryButton>
 					</div>
 					{controller.diagnosticsAvailable ? (
 						<LinkButton

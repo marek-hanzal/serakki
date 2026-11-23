@@ -13,7 +13,6 @@ export namespace createSerakkiRouterFx {
 	export interface Props<Tree extends AnyRoute, Activation extends RootContext.Activation> {
 		readonly routeTree: Tree;
 		readonly rendererRuntime: RootContext["rendererRuntime"];
-		readonly documentScope?: Scope.Closeable;
 		readonly pendingComponent: RouteComponent;
 		/**
 		 * `_app` routes without their own pending component keep the presented route until the target is ready;
@@ -69,7 +68,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 		props: createSerakkiRouterFx.Props<Tree, Activation>,
 	) =>
 		Effect.sync(() => {
-			const documentScope = props.documentScope ?? Scope.makeUnsafe();
+			const documentScope = Scope.makeUnsafe();
 			const supportsTypedViewTransitions =
 				typeof window !== "undefined" &&
 				typeof window.CSS?.supports === "function" &&

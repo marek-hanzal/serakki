@@ -54,33 +54,6 @@ describe("createGameEngineResourceFx", () => {
 		expect(() => resource.assertUsableFn()).toThrow(first);
 	});
 
-	it.each([
-		[
-			"save-failed",
-			"game-save",
-		],
-		[
-			"presentation-failed",
-			"game-presentation",
-		],
-		[
-			"invalid-runtime",
-			"game-runtime",
-		],
-	] as const)("projects the finite %s failure into %s", (code, operation) => {
-		const { resource, publishFatalFn } = createResourceHarness();
-		const failure = {
-			code,
-			message: "Worker session frozen",
-		};
-		publishFatalFn(failure);
-		expect(resource.getCriticalFailureFn()).toMatchObject({
-			operation,
-			cause: failure,
-		});
-		expect(() => resource.assertUsableFn()).toThrow(resource.getCriticalFailureFn()!);
-	});
-
 	it("requests fail-stop before publication and preserves a complete local Cause through a reentrant finite fatal", () => {
 		const { resource, client, publishFatalFn } = createResourceHarness();
 		const order: string[] = [];
@@ -105,7 +78,6 @@ describe("createGameEngineResourceFx", () => {
 			"fail-stop",
 			"publication",
 		]);
-		expect(first?.operation).toBe("game-presentation");
 		expect(first?.cause).toBe(cause);
 		publishFatalFn({
 			code: "internal-failure",

@@ -1,6 +1,9 @@
 import { useAtomRef } from "@effect/atom-react";
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
-import { Cause } from "effect";
+import { Cause, Effect, Option } from "effect";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
+import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { useMemo } from "react";
@@ -8,9 +11,10 @@ import { useMemo } from "react";
 export namespace useFailedGameActionController {
 	export interface Props {
 		readonly error: unknown;
-		readonly from: "/_app/action/recover-game-save" | "/_app/action/discard-failed-game";
 	}
 	export interface Output {
+		/** The visit's receipt is an exact verified save failure, so Retry clears that save. */
+		readonly saveFailure: boolean;
 		readonly blocked: boolean;
 		readonly retryFn: () => void;
 	}
@@ -19,11 +23,10 @@ export namespace useFailedGameActionController {
 /** Owns one failure visit's retry consent; Router and the installed resource retain cleanup settlement. */
 export const useFailedGameActionController = ({
 	error,
-	from,
 }: useFailedGameActionController.Props): useFailedGameActionController.Output => {
 	const router = useRouter();
 	const match = useMatch({
-		from,
+		from: "/_app/action/discard-failed-game",
 		structuralSharing: false,
 	});
 	const location = useRouterState({
@@ -33,6 +36,7 @@ export const useFailedGameActionController = ({
 	const routePending = useRouterState({
 		select: (state) => state.status === "pending",
 	});
+	const { rendererRuntime } = match.context;
 	// One failure visit owns its rejection; a late rejection after the visit reaches no reader.
 	const failureRef = useMemo(
 		() => AtomRef.make<Cause.Cause<unknown> | undefined>(undefined),
@@ -43,6 +47,21 @@ export const useFailedGameActionController = ({
 			location,
 		],
 	);
+	// The receipt kind this visit presents; a later failure needs its own visit.
+	const saveFailure = useMemo(() => {
+		const state = rendererRuntime.runSync(
+			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
+		);
+		if (state._tag !== "Failed") return false;
+		const receiptError = Option.getOrUndefined(readExactCauseFailureFn(state.failure.cause));
+		return receiptError instanceof GameSaveBootstrapError;
+	}, [
+		router,
+		match,
+		error,
+		location,
+		rendererRuntime,
+	]);
 	const failure = useAtomRef(failureRef);
 	// A controller/render failure cannot become another failed-Game action offer.
 	if (match.error !== error) throw error;
@@ -73,6 +92,7 @@ export const useFailedGameActionController = ({
 		}
 	};
 	return {
+		saveFailure,
 		blocked: routePending,
 		retryFn,
 	};

@@ -1,11 +1,9 @@
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
-import { Effect } from "effect";
 import { z } from "zod";
 
 import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
-import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { runFailedGameActionFx } from "~/installed-game/fx/runFailedGameActionFx";
 import { FailedGameActionErrorPage } from "~/installed-game/ui/FailedGameActionErrorPage";
 
@@ -15,16 +13,13 @@ const FailedGameDiscardSearchSchema = z
 	})
 	.strict();
 
+/** One exit for a failed bootstrap; the owner decides from the receipt whether its save is cleared. */
 export const Route = createFileRoute("/_app/action/discard-failed-game")({
 	validateSearch: FailedGameDiscardSearchSchema,
 	loaderDeps: ({ search }) => search,
 	loader: async ({ abortController: { signal }, context, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
-			waitForActiveViewTransitionFx().pipe(
-				Effect.andThen(
-					runFailedGameActionFx(deps.packageId, (service) => service.discardFailedFx),
-				),
-			),
+			runFailedGameActionFx(deps.packageId),
 			{
 				signal,
 			},
@@ -38,9 +33,6 @@ export const Route = createFileRoute("/_app/action/discard-failed-game")({
 	},
 	pendingMs: Infinity,
 	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => (
-		<FailedGameActionErrorPage
-			from="/_app/action/discard-failed-game"
-			error={props.error}
-		/>
+		<FailedGameActionErrorPage error={props.error} />
 	)),
 });

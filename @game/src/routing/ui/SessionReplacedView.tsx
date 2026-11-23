@@ -2,13 +2,7 @@ import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { FailureScreen } from "~/primitive/ui/FailureScreen";
 
 /** Remains usable after the replaced renderer's router and runtime have been disposed. */
-export const SessionReplacedView = ({
-	onCloseFn,
-	onContinueFn,
-}: {
-	readonly onCloseFn?: () => void;
-	readonly onContinueFn: () => void;
-}) => (
+export const SessionReplacedView = ({ onContinueFn }: { readonly onContinueFn: () => void }) => (
 	<FailureScreen
 		dataUi="SessionReplacedPage"
 		title="Serakki's already running elsewhere."
@@ -21,22 +15,12 @@ export const SessionReplacedView = ({
 			</>
 		}
 		action={
-			<div className="flex flex-wrap justify-center gap-3">
-				<PrimaryButton
-					data-action="continue in this session"
-					onClick={onContinueFn}
-				>
-					Continue here
-				</PrimaryButton>
-				{onCloseFn === undefined ? null : (
-					<PrimaryButton
-						data-action="close serakki"
-						onClick={onCloseFn}
-					>
-						Close Serakki
-					</PrimaryButton>
-				)}
-			</div>
+			<PrimaryButton
+				data-action="continue in this session"
+				onClick={onContinueFn}
+			>
+				Continue here
+			</PrimaryButton>
 		}
 	/>
 );

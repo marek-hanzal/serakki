@@ -2,9 +2,9 @@ import { readCurrentGameForEntryFx } from "~/game-onboarding/fx/readCurrentGameF
 import { PackageRouteParamsSchema } from "~/routing/schema/PackageRouteParamsSchema";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Cause, Effect, Exit, Option, Scope } from "effect";
+import { Effect, Exit, Scope } from "effect";
 import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
+import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameEntry } from "~/game-onboarding/ui/GameEntry";
 import { useGameEntryErrorController } from "~/game-onboarding/ui/useGameEntryErrorController";
@@ -101,11 +101,11 @@ export const Route = createFileRoute("/_app/enter-game/$packageId")({
 				value: exit.value.value,
 			};
 		}
-		const failure = readExactCauseFailureFn(exit.cause);
-		if (Option.isSome(failure)) throw failure.value;
-		if (Cause.hasInterruptsOnly(exit.cause) && abortController.signal.aborted)
-			throw abortController.signal.reason;
-		throw exit.cause;
+		throw readActionRouteFailureFn(
+			exit,
+			abortController.signal.aborted,
+			abortController.signal.reason,
+		)?.error;
 	},
 	component: createClientOnlyFn(() => {
 		const { packageId } = Route.useParams();

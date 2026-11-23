@@ -140,7 +140,7 @@ it.each([
 		expect(navigating).toHaveBeenCalledOnce();
 		expect(navigating).toHaveBeenCalledWith(
 			expect.objectContaining({
-				to: saveFailure ? "/action/recover-game-save" : "/action/discard-failed-game",
+				to: "/action/discard-failed-game",
 				search: {
 					packageId,
 				},

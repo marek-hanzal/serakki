@@ -4,7 +4,7 @@ import { type InstalledGameEngineResource } from "~/installed-game/type/Installe
 import { type GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 
 export namespace GameEngineResourceFx {
-	/** Sticky bootstrap receipt; its identity authorizes exactly one discard or save recovery. */
+	/** Sticky bootstrap receipt; its identity authorizes exactly one discard. */
 	export interface BootstrapFailure {
 		readonly packageId: string;
 		readonly cause: Cause.Cause<unknown>;
@@ -79,10 +79,8 @@ export namespace GameEngineResourceFx {
 			readonly resource: InstalledGameEngineResource;
 			readonly slot: GameSaveSlotSchema.Type;
 		}) => Effect.Effect<void, unknown>;
+		/** Discards the exact receipt; an exact verified save failure of its package also clears that save. */
 		readonly discardFailedFx: (
-			failure: GameEngineResourceFx.BootstrapFailure,
-		) => Effect.Effect<void, unknown>;
-		readonly recoverFailedSaveFx: (
 			failure: GameEngineResourceFx.BootstrapFailure,
 		) => Effect.Effect<void, unknown>;
 		/** True once close was requested; lifecycle routes and failure presentation yield to the exit frame. */

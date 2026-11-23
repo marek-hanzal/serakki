@@ -1,8 +1,6 @@
 import { type CriticalGameLifecycleOperation } from "~/playable-game/type/CriticalGameLifecycleOperation";
 /** Ends the current renderer run after one critical Game Engine ownership failure. */
 export class CriticalGameLifecycleError extends Error {
-	readonly operation: CriticalGameLifecycleOperation;
-
 	constructor({
 		operation,
 		cause,
@@ -19,6 +17,5 @@ export class CriticalGameLifecycleError extends Error {
 			},
 		);
 		this.name = "CriticalGameLifecycleError";
-		this.operation = operation;
 	}
 }

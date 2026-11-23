@@ -3,9 +3,8 @@ import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/r
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { PackageRouteParamsSchema } from "~/routing/schema/PackageRouteParamsSchema";
 
-import { Cause, Effect, Exit, Option } from "effect";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
+import { Effect, Exit } from "effect";
+import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
 import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
 import { GameEngineErrorView } from "~/game-presentation/ui/GameEngineErrorView";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -45,18 +44,14 @@ export const Route = createFileRoute("/_app/action/load-game/$packageId")({
 	},
 	loader: async ({ abortController, context, params, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
-			waitForActiveViewTransitionFx().pipe(
-				Effect.andThen(
-					holdWhileClosingFx(
-						GameEngineResourceFx.pipe(
-							Effect.flatMap((service) =>
-								service.openFx({
-									packageId: params.packageId,
-									// Enter already acknowledged this package's New Game consent.
-									fresh: deps.newGame,
-								}),
-							),
-						),
+			holdWhileClosingFx(
+				GameEngineResourceFx.pipe(
+					Effect.flatMap((service) =>
+						service.openFx({
+							packageId: params.packageId,
+							// Enter already acknowledged this package's New Game consent.
+							fresh: deps.newGame,
+						}),
 					),
 				),
 			),
@@ -64,17 +59,12 @@ export const Route = createFileRoute("/_app/action/load-game/$packageId")({
 				signal: abortController.signal,
 			},
 		);
-		if (Exit.isFailure(completed)) {
-			const failure = readExactCauseFailureFn(completed.cause);
-			if (Option.isSome(failure)) throw failure.value;
-			if (Cause.hasInterruptsOnly(completed.cause) && abortController.signal.aborted) {
-				throw (
-					abortController.signal.reason ??
-					new DOMException("Game Engine loading was aborted.", "AbortError")
-				);
-			}
-			throw completed.cause;
-		}
+		if (Exit.isFailure(completed))
+			throw readActionRouteFailureFn(
+				completed,
+				abortController.signal.aborted,
+				abortController.signal.reason,
+			)?.error;
 		completed.value.assertUsableFn();
 		throw redirect({
 			to: "/game/$packageId/board",

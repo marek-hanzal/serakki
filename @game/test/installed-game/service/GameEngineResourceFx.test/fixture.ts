@@ -89,10 +89,8 @@ export const createHarness = (
 		retire: () => runtime.runPromise(service.retireFx),
 		discardFailed: (failure: GameEngineResourceFx.BootstrapFailure) =>
 			runtime.runPromise(service.discardFailedFx(failure)),
-		recoverFailedSave: (failure: GameEngineResourceFx.BootstrapFailure) =>
-			runtime.runPromise(service.recoverFailedSaveFx(failure)),
-		startRecovery: (failure: GameEngineResourceFx.BootstrapFailure) => {
-			const fiber = runtime.runFork(service.recoverFailedSaveFx(failure));
+		startDiscard: (failure: GameEngineResourceFx.BootstrapFailure) => {
+			const fiber = runtime.runFork(service.discardFailedFx(failure));
 			return {
 				interrupt: () => Effect.runPromise(Fiber.interrupt(fiber)),
 				promise: Effect.runPromise(Fiber.join(fiber)),

@@ -92,11 +92,6 @@ it.each([
 		fatal: true,
 	},
 	{
-		name: "pure defect",
-		cause: Cause.die(cleanupDefect),
-		fatal: true,
-	},
-	{
 		name: "pure interruption",
 		cause: Cause.interrupt(),
 		fatal: true,

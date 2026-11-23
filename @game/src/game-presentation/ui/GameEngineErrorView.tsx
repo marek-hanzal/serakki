@@ -16,9 +16,6 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 	});
 	const { failedPackageId } = controller;
 	const recoverSave = error instanceof GameSaveBootstrapError && failedPackageId !== null;
-	const failedGameRoute = recoverSave
-		? "/action/recover-game-save"
-		: "/action/discard-failed-game";
 	return (
 		<ActionErrorPage
 			description={translate(
@@ -36,7 +33,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 				onClick={(event) => {
 					if (!controller.canExitFn()) event.preventDefault();
 				}}
-				to={failedPackageId === null ? "/main-menu" : failedGameRoute}
+				to={failedPackageId === null ? "/main-menu" : "/action/discard-failed-game"}
 				search={
 					failedPackageId === null
 						? {}

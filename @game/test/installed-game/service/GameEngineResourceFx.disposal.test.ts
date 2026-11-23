@@ -90,7 +90,6 @@ describe("GameEngineResourceFx / reset and disposal", () => {
 		const firstFailure = await harness.reset(resource).catch((cause: unknown) => cause);
 		expect(firstFailure).toBeInstanceOf(CriticalGameLifecycleError);
 		expect(firstFailure).toMatchObject({
-			operation: "game-reset",
 			cause: clearFailure,
 		});
 		expect(harness.current()).toMatchObject({

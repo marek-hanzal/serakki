@@ -140,7 +140,6 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 	];
 	expect(cause.reasons).toEqual(reasons);
 	expect(resource.game.failStopFn).toHaveBeenCalledWith("presentation", cause);
-	expect(resource.getCriticalFailureFn()?.operation).toBe("game-presentation");
 	expect(resource.getCriticalFailureFn()?.cause).toBe(cause);
 
 	const retirement = await Effect.runPromiseExit(resource.game.presentation.retireFx);
