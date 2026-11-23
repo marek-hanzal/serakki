@@ -74,18 +74,6 @@ export const mountFn = async (initial: Partial<PickerProps> = {}) => {
 		},
 	};
 };
-export const typeFn = async (input: HTMLInputElement, value: string) => {
-	const setValueFn = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-	if (setValueFn === undefined) throw new Error("Missing native input value setter.");
-	await act(async () => {
-		setValueFn.call(input, value);
-		input.dispatchEvent(
-			new Event("input", {
-				bubbles: true,
-			}),
-		);
-	});
-};
 export const keyFn = (input: HTMLInputElement, key: string) =>
 	act(async () => {
 		input.dispatchEvent(

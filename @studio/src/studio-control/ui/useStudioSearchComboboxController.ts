@@ -1,4 +1,4 @@
-// long-file: 393 lines; one search draft: query, debounced Fuse matches, result cursor, virtual menu scroll and committed choice share one open lifetime.
+// long-file: 361 lines; one search draft: query, debounced Fuse matches, result cursor, virtual menu scroll and the choice share one open lifetime.
 import { sortOptionsByLabelFn } from "~/primitive/fn/sortOptionsByLabelFn";
 import { match } from "ts-pattern";
 import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
@@ -87,15 +87,11 @@ export const useStudioSearchComboboxController = <Value extends string | number>
 		readonly index: number;
 	}>();
 	const keyboardScrollPendingRef = useRef(false);
-	const committedChooseRef = useRef<((option: StudioSearchOption<Value>) => void) | undefined>(
-		undefined,
-	);
 	const handleOpenChangeFn = useCallback(
 		(nextOpen: boolean) => {
 			if (nextOpen) {
 				if (!disabled) setSearchFn((current) => current ?? "");
 			} else {
-				committedChooseRef.current = undefined;
 				keyboardScrollPendingRef.current = false;
 				setSearchFn(undefined);
 				setCursorFn(undefined);
@@ -267,31 +263,20 @@ export const useStudioSearchComboboxController = <Value extends string | number>
 		virtualizer,
 	]);
 
+	// Results of a superseded query stay visible until the debounce settles but cannot be chosen.
 	const chooseFn = useCallback(
 		(option: StudioSearchOption<Value>): void => {
-			if (committedChooseRef.current !== chooseFn) return;
-			if (disabled || !open || searchPending || !matches.includes(option)) return;
+			if (disabled || searchPending) return;
 			handleOpenChangeFn(false);
 			onChangeFn(option.id);
 		},
 		[
 			disabled,
-			open,
-			matches,
 			handleOpenChangeFn,
 			onChangeFn,
 			searchPending,
 		],
 	);
-	useLayoutEffect(() => {
-		// Only the exact committed menu may choose; close and unmount retire this capability.
-		committedChooseRef.current = chooseFn;
-		return () => {
-			committedChooseRef.current = undefined;
-		};
-	}, [
-		chooseFn,
-	]);
 	const beginSearchFn = () => handleOpenChangeFn(true);
 	const clearFn = () => {
 		if (disabled || value === "" || value === 0) return;
