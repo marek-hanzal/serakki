@@ -1,11 +1,10 @@
 import { Effect } from "effect";
-import { constants, createReadStream, type ReadStream } from "node:fs";
-import { open, realpath, stat } from "node:fs/promises";
+import { type BigIntStats, createReadStream, type ReadStream } from "node:fs";
+import { realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { Readable } from "node:stream";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
-import { readResourceFileVersionFn } from "~/resource-delivery/fn/readResourceFileVersionFn";
 
 const readByteRangeFn = (
 	range: string | null,
@@ -37,15 +36,42 @@ const readByteRangeFn = (
 	};
 };
 
-/** Repository admission supplies the exact resource; this boundary owns native streaming and byte ranges. */
-export const serveResourceFx = (
-	request: Request,
-	location: {
+export namespace serveResourceFx {
+	export interface Location {
 		readonly root: string;
 		readonly path: string;
 		readonly type: ResourceTypeSchema.Type;
-		readonly fileVersion?: string;
-	},
+	}
+	/** One native file opened for a response; its stream reads the file its metadata describes. */
+	export interface File {
+		readonly metadata: BigIntStats;
+		readonly createReadStreamFn: (range: {
+			readonly start: number;
+			readonly end: number;
+		}) => ReadStream;
+		/** Releases the file when no stream took it over. */
+		readonly closeFn: () => Promise<void>;
+	}
+	/** Opens the contained file, or answers in its place before any header is written. */
+	export type OpenFileFn = (file: string) => Promise<File | Response>;
+}
+
+const openPathFn: serveResourceFx.OpenFileFn = async (file) => ({
+	metadata: await stat(file, {
+		bigint: true,
+	}),
+	createReadStreamFn: (range) => createReadStream(file, range),
+	closeFn: async () => undefined,
+});
+
+/**
+ * Repository admission supplies the exact resource; this boundary owns containment, native
+ * streaming and byte ranges. `openFileFn` lets an extension pin the file it admitted.
+ */
+export const serveResourceFx = (
+	request: Request,
+	location: serveResourceFx.Location,
+	openFileFn: serveResourceFx.OpenFileFn = openPathFn,
 ) =>
 	Effect.tryPromise({
 		try: async (signal) => {
@@ -61,40 +87,17 @@ export const serveResourceFx = (
 				return new Response(null, {
 					status: 404,
 				});
-			const handle =
-				location.fileVersion === undefined
-					? undefined
-					: await open(file, constants.O_RDONLY | constants.O_NONBLOCK);
+			signal.throwIfAborted();
+			const opened = await openFileFn(file);
+			if (opened instanceof Response) return opened;
+			const { metadata } = opened;
 			let stream: ReadStream | undefined;
 			try {
-				signal.throwIfAborted();
-				const metadata =
-					handle === undefined
-						? await stat(file, {
-								bigint: true,
-							})
-						: await handle.stat({
-								bigint: true,
-							});
 				if (!metadata.isFile())
 					return new Response(null, {
 						status: 404,
 					});
 				const size = Number(metadata.size);
-				if (
-					location.fileVersion !== undefined &&
-					readResourceFileVersionFn({
-						size,
-						mtimeMs: metadata.mtime.getTime(),
-						birthtimeMs: metadata.birthtime.getTime(),
-						// Effect's Node FileSystem exposes these identities as unsigned 64-bit values.
-						dev: BigInt.asUintN(64, metadata.dev),
-						ino: BigInt.asUintN(64, metadata.ino),
-					}) !== location.fileVersion
-				)
-					return new Response("Studio resource version is outdated.", {
-						status: 409,
-					});
 				const headers = new Headers({
 					"Content-Type": readResourceContentTypeFn(location.type),
 					"Cache-Control": "no-store",
@@ -122,18 +125,10 @@ export const serveResourceFx = (
 						headers,
 					});
 				signal.throwIfAborted();
-				// Native autosave replaces the directory entry. This stream keeps the verified inode.
-				stream =
-					handle === undefined
-						? createReadStream(file, {
-								start,
-								end,
-							})
-						: handle.createReadStream({
-								start,
-								end,
-								signal: request.signal,
-							});
+				stream = opened.createReadStreamFn({
+					start,
+					end,
+				});
 				// biome-ignore lint/nursery/noUnsafeTypeAssertion: Node declares its web adapter independently of DOM streams; the adapter emits the file's Uint8Array chunks and implements cancellation.
 				const body = Readable.toWeb(stream) as ReadableStream<Uint8Array>;
 				return new Response(body, {
@@ -144,7 +139,7 @@ export const serveResourceFx = (
 				stream?.destroy();
 				throw cause;
 			} finally {
-				if (stream === undefined) await handle?.close();
+				if (stream === undefined) await opened.closeFn();
 			}
 		},
 		catch: (cause) => cause,

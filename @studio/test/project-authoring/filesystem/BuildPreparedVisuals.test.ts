@@ -8,7 +8,7 @@ import { expect, it } from "vitest";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
+import { serveStudioResourceFx } from "~studio/resource-delivery/fx/serveStudioResourceFx";
 
 it("filesystem Studio copies prepared visuals without reusing a stale Build projection", async () => {
 	const harness = await createProjectTestHarness("serakki-studio-prepared-visual-");
@@ -111,7 +111,7 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		);
 		expect(preview.path).not.toBe(prepared);
 		const response = await Effect.runPromise(
-			serveResourceFx(new Request("http://localhost/api/media/studio"), preview),
+			serveStudioResourceFx(new Request("http://localhost/api/media/studio"), preview),
 		);
 		expect(response.status).toBe(200);
 		expect(Buffer.from(await response.arrayBuffer())).toEqual(
@@ -237,7 +237,7 @@ it("serves a newly saved Material bake from native staging while autosave is blo
 			)?.version,
 		);
 		const response = await Effect.runPromise(
-			serveResourceFx(new Request("http://localhost/api/media/studio"), location),
+			serveStudioResourceFx(new Request("http://localhost/api/media/studio"), location),
 		);
 		expect(response.status).toBe(200);
 		expect(response.headers.get("Content-Type")).toBe("application/octet-stream");

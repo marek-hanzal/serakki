@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Route as StudioMediaRoute } from "~studio/@routes/api/media/studio";
 import { invokeServerRouteTestFn } from "~electron/test/server/serverfn/mockStartServerFunctions";
-import { readResourceFileVersionFn } from "~/resource-delivery/fn/readResourceFileVersionFn";
+import { readResourceFileVersionFn } from "~studio/resource-delivery/fn/readResourceFileVersionFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 let root = "";

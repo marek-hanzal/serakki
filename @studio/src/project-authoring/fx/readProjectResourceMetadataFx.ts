@@ -3,7 +3,7 @@ import { Effect, FileSystem, Option } from "effect";
 
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import { readResourceFileVersionFn } from "~/resource-delivery/fn/readResourceFileVersionFn";
+import { readResourceFileVersionFn } from "~studio/resource-delivery/fn/readResourceFileVersionFn";
 
 /** Reads resource presentation and cache identity without opening or decoding media bodies. */
 export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetadataFx")(function* (

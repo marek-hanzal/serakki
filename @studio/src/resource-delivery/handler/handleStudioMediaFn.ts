@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
 import type { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
-import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
+import { serveStudioResourceFx } from "~studio/resource-delivery/fx/serveStudioResourceFx";
 const StudioMediaRequestSchema = z.strictObject({
 	projectId: z.string().transform((value, context) => {
 		try {
@@ -49,7 +49,7 @@ export const handleStudioMediaFn = async (request: Request, local: StudioLocalBa
 			status: 409,
 		});
 	try {
-		return await Effect.runPromise(serveResourceFx(request, resource), {
+		return await Effect.runPromise(serveStudioResourceFx(request, resource), {
 			signal: request.signal,
 		});
 	} catch {
