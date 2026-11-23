@@ -1,0 +1,37 @@
+#pragma once
+
+#include "identity/schema/identity.hpp"
+#include "outcome/outcome_types.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <expected>
+
+namespace neon {
+struct DefRef;
+}
+
+namespace serakki::record {
+class Records;
+}
+
+namespace serakki::runtime {
+class Runtime;
+}
+
+namespace serakki::space::destination {
+
+/*
+ * Finds or initializes a Global Space or an Item's Inventory for an
+ * Outcome. It checks the definition reference first. Owner zero selects
+ * a Global Space. A missing Inventory owner yields kNoSlot. An existing
+ * Inventory is usable when its owner is held. Initializing a Space appends
+ * its Record inside the caller's transaction.
+ */
+[[nodiscard]] std::expected<serakki::slot::Slot, neon::OutcomeRefusal> ensure(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    neon::DefRef definition,
+    serakki::identity::Identity owner_id
+);
+
+}

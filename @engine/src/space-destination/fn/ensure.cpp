@@ -1,0 +1,42 @@
+#include "space-destination/fn/ensure.hpp"
+
+#include "config/config_types.hpp"
+#include "identity/schema/identity.hpp"
+#include "kernel/types.hpp"
+#include "outcome/fn/held.hpp"
+#include "outcome/outcome_types.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <expected>
+#include <string>
+
+namespace serakki::space::destination {
+
+std::expected<serakki::slot::Slot, neon::OutcomeRefusal> ensure(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    neon::DefRef definition,
+    serakki::identity::Identity owner_id
+) {
+    if (!definition.found()) {
+        return std::unexpected(neon::OutcomeRefusal{
+            neon::SpaceRefusal{0, definition.uid}, "Space definition is missing."
+        });
+    }
+    if (owner_id == 0)
+        return runtime.ensure_global_space(definition.idx, &records);
+
+    const auto &items = runtime.items();
+    const auto owner_slot = items.find(owner_id);
+    if (owner_slot == neon::kNoSlot) return neon::kNoSlot;
+    const auto existing = runtime.spaces().find(owner_id, definition.uid);
+    if (existing != neon::kNoSlot) return existing;
+    if (items.hold(owner_slot) != 0)
+        return std::unexpected(serakki::outcome::held(owner_id));
+    return runtime.ensure_inventory_space(owner_id, definition.idx, &records);
+}
+
+}

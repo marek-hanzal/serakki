@@ -1,4 +1,4 @@
-// long-file: 503 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
+// long-file: 345 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
 #include "outcome/executor.hpp"
 
 #include "counter-transfer/fn/apply.hpp"
@@ -15,27 +15,25 @@
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "move/fn/execute.hpp"
+#include "outcome-placement/fn/apply.hpp"
 #include "outcome-plan/fn/require.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome-plan/schema/counter.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome/fn/held.hpp"
-#include "placement/fn/plan.hpp"
 #include "production/production.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
-#include "grid-position/schema/position.hpp"
-#include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "space-destination/fn/ensure.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
 
-#include <stdexcept>
 #include <type_traits>
 #include <expected>
 #include <optional>
@@ -77,13 +75,10 @@ using serakki::runtime::undo::Savepoint;
 
 using serakki::counter::record::CounterChangeRecord;
 using serakki::item::record::DisappearRecord;
-using serakki::item::record::PlaceRecord;
-using serakki::item::record::SpawnRecord;
 using serakki::space::record::NavigationRecord;
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
-using serakki::grid::Position;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
 using serakki::random::RandomService;
@@ -93,25 +88,6 @@ namespace {
 
 OutcomeRefusal space_err(Identity sp, Uid uid, const char *msg) {
     return {SpaceRefusal{sp, uid}, msg};
-}
-
-OutcomeRefusal dest_err(DestFailReason r, const char *msg) {
-    return {DestRefusal{r}, msg};
-}
-
-bool contains_owner_in_ancestry(const Runtime &world, Identity owner_id, Slot dest_space_slot) {
-    Slot cur = dest_space_slot;
-    std::uint32_t steps = 0;
-    const auto &spaces = world.spaces();
-    while (cur != kNoSlot && spaces[cur].owner_id != 0) {
-        if (++steps > spaces.count()) throw std::logic_error("Inventory containment cycle.");
-        const Identity o = spaces[cur].owner_id;
-        if (o == owner_id) return true;
-        const Slot parent_item = world.items().find(o);
-        if (parent_item == kNoSlot) throw std::logic_error("Inventory owner missing.");
-        cur = world.items().space_slot(parent_item);
-    }
-    return false;
 }
 
 } // namespace
@@ -207,20 +183,6 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
     const Uid home_uid = cfg_.start().current_space.uid;
     std::optional<serakki::item::replace::Replacement> last_replacement;
 
-    auto init_space_for = [&](DefRef sp_ref, Identity owner_id) -> std::expected<Slot, OutcomeRefusal> {
-        if (!sp_ref.found())
-            return std::unexpected(space_err(0, sp_ref.uid, "Space definition is missing."));
-        if (owner_id != 0) {
-            const Slot owner_slot = world.items().find(owner_id);
-            if (owner_slot == kNoSlot) return kNoSlot;
-            const Slot existing = spaces.find(owner_id, sp_ref.uid);
-            if (existing != kNoSlot) return existing;
-            if (world.items().hold(owner_slot) != 0) return std::unexpected(held(owner_id));
-            return world.ensure_inventory_space(owner_id, sp_ref.idx, &records);
-        }
-        return world.ensure_global_space(sp_ref.idx, &records);
-    };
-
     for (const auto &effect : plan.effects) {
         // Retired Space slots stay reserved until the enclosing transaction settles.
         if (!spaces[origin_slot].alive) break;
@@ -281,15 +243,17 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         if (dst_slot == kNoSlot) return {};
                         break;
                     case DestKind::global: {
-                        auto r = init_space_for(e.dest.space, 0);
-                        if (!r) return std::unexpected(r.error());
-                        dst_slot = *r;
+                        auto target_space = serakki::space::destination::ensure(world, records, e.dest.space, 0);
+                        if (!target_space) return std::unexpected(std::move(target_space.error()));
+                        dst_slot = *target_space;
                         break;
                     }
                     case DestKind::inventory: {
-                        auto r = init_space_for(e.dest.space, e.dest.owner_id);
-                        if (!r) return std::unexpected(r.error());
-                        dst_slot = *r;
+                        auto target_space = serakki::space::destination::ensure(
+                            world, records, e.dest.space, e.dest.owner_id
+                        );
+                        if (!target_space) return std::unexpected(std::move(target_space.error()));
+                        dst_slot = *target_space;
                         if (dst_slot == kNoSlot) return {};
                         break;
                     }
@@ -365,131 +329,9 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     }
                     return std::unexpected(OutcomeRefusal{OrderRefusal{}, "order-unavailable"});
                 } else if constexpr (std::is_same_v<T, outcome_plan::Placement>) {
-                    Slot self_slot = kNoSlot;
-                    if (e.is_self) {
-                        self_slot = world.items().find(e.self_id);
-                        if (self_slot == kNoSlot || world.items().definition_index(self_slot) != plan.owner_def.idx)
-                            return {};
-                        if (world.items().hold(self_slot) != 0) return std::unexpected(held(e.self_id));
-                    } else if (e.dest && e.dest->kind == DestKind::inventory && e.dest->owner_is_self &&
-                               world.items().find(e.dest->owner_id) == kNoSlot) {
-                        return {};
-                    }
-
-                    // Resolve destination space & anchor.
-                    Slot dst_slot = kNoSlot;
-                    Position anchor = e.anchor;
-                    const bool is_dest_err = e.dest.has_value();
-
-                    if (e.target) {
-                        auto r = init_space_for(e.target->space, 0);
-                        if (!r) return std::unexpected(r.error());
-                        dst_slot = *r;
-                        anchor = {e.target->x, e.target->y};
-                    } else if (!e.dest) {
-                        dst_slot = spaces.find(e.anchor.space);
-                        if (dst_slot == kNoSlot) return {}; // Destroyed inventory anchor -> skip
-                    } else {
-                        const auto &d = *e.dest;
-                        switch (d.kind) {
-                        case DestKind::parent: {
-                            const Slot orig_sp = spaces.find(d.captured_space);
-                            const Slot owner_slot =
-                                (orig_sp != kNoSlot && spaces[orig_sp].owner_id != 0)
-                                    ? world.items().find(spaces[orig_sp].owner_id)
-                                    : kNoSlot;
-                            if (owner_slot == kNoSlot) {
-                                return std::unexpected(dest_err(DestFailReason::missing_owner, "missing-owner"));
-                            }
-                            const BoardLocation oloc = world.items().location(owner_slot);
-                            dst_slot = world.items().space_slot(owner_slot);
-                            anchor = oloc;
-                            break;
-                        }
-                        case DestKind::previous: {
-                            if (d.captured_space == 0) {
-                                return std::unexpected(dest_err(DestFailReason::missing_previous, "missing-previous"));
-                            }
-                            dst_slot = spaces.find(d.captured_space);
-                            if (dst_slot == kNoSlot) {
-                                return std::unexpected(dest_err(DestFailReason::missing_previous, "missing-previous"));
-                            }
-                            const auto &sdef = cfg_.space(spaces[dst_slot].active_def);
-                            anchor = {sdef.width / 2U, sdef.height / 2U};
-                            break;
-                        }
-                        case DestKind::global: {
-                            auto r = init_space_for(d.space, 0);
-                            if (!r) return std::unexpected(r.error());
-                            dst_slot = *r;
-                            const auto &sdef = cfg_.space(spaces[dst_slot].active_def);
-                            anchor = {sdef.width / 2U, sdef.height / 2U};
-                            break;
-                        }
-                        case DestKind::inventory: {
-                            if (world.items().find(d.owner_id) == kNoSlot) {
-                                return std::unexpected(dest_err(DestFailReason::missing_owner, "missing-owner"));
-                            }
-                            auto r = init_space_for(d.space, d.owner_id);
-                            if (!r) return std::unexpected(r.error());
-                            dst_slot = *r;
-                            if (dst_slot == kNoSlot) {
-                                return std::unexpected(dest_err(DestFailReason::missing_owner, "missing-owner"));
-                            }
-                            const auto &sdef = cfg_.space(spaces[dst_slot].active_def);
-                            anchor = {sdef.width / 2U, sdef.height / 2U};
-                            break;
-                        }
-                        }
-                    }
-
-                    if (!e.is_self && !e.item.found()) {
-                        throw Failure(
-                            WireErrorCode::item_not_found,
-                            {{FailureField::item_uid, e.item.uid}},
-                            "Drop Item definition is missing."
-                        );
-                    }
-
-                    if (e.is_self && contains_owner_in_ancestry(world, e.self_id, dst_slot)) {
-                        return std::unexpected(dest_err(DestFailReason::self_inventory, "self-inventory"));
-                    }
-
-                    const auto &destination = spaces[dst_slot];
-                    const std::optional<Position> ignored_location =
-                        e.is_self && world.items().space_slot(self_slot) == dst_slot
-                            ? std::optional<Position>{world.items().location(self_slot)}
-                            : std::nullopt;
-                    const auto cells = serakki::placement::plan(
-                        destination, cfg_.space(destination.active_def), anchor, e.placement, e.quantity,
-                        ignored_location, random, placement_scratch_
+                    return serakki::outcome::placement::apply(
+                        world, records, e, plan.owner_def.idx, random, placement_scratch_
                     );
-                    if (!cells) {
-                        if (is_dest_err) return std::unexpected(dest_err(DestFailReason::full, "full"));
-                        return std::unexpected(OutcomeRefusal{FullRefusal{}, "board:full"});
-                    }
-
-                    const Identity dst_sp_id = destination.id;
-                    if (e.is_self) {
-                        const Position pt = (*cells)[0];
-                        const BoardLocation prev_loc = world.items().location(self_slot);
-                        const BoardLocation next_loc{pt, dst_sp_id};
-                        const Uid uid = world.item_uid(self_slot);
-                        if (prev_loc == next_loc) {
-                            (void)world.revise_item(self_slot);
-                        } else {
-                            world.relocate_item(self_slot, dst_slot, pt.x, pt.y, true);
-                        }
-                        records.append(PlaceRecord{e.self_id, uid, prev_loc, next_loc, e.self_id});
-                    } else {
-                        for (const Position pt : *cells) {
-                            const Slot spawned = world.spawn_item(e.item.idx, dst_slot, pt.x, pt.y);
-                            records.append(
-                                SpawnRecord{world.items().id(spawned), e.item.uid, e.origin_item, {pt, dst_sp_id}}
-                            );
-                        }
-                    }
-                    return {};
                 }
             },
             effect

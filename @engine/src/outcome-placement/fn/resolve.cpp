@@ -1,0 +1,92 @@
+#include "outcome-placement/fn/resolve.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
+#include "outcome-placement/schema/target.hpp"
+#include "outcome-plan/schema/destination.hpp"
+#include "outcome-plan/schema/placement.hpp"
+#include "outcome/outcome_types.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-destination/fn/ensure.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+
+#include <expected>
+#include <optional>
+#include <string>
+#include <utility>
+
+namespace serakki::outcome::placement {
+
+using neon::DestFailReason;
+using neon::DestKind;
+using neon::DestRefusal;
+using neon::kNoSlot;
+using neon::OutcomeRefusal;
+using serakki::slot::Slot;
+
+std::expected<std::optional<Target>, OutcomeRefusal> resolve(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::outcome::plan::Placement &effect
+) {
+    if (effect.target) {
+        auto space = serakki::space::destination::ensure(runtime, records, effect.target->space, 0);
+        if (!space) return std::unexpected(std::move(space.error()));
+        return Target{*space, {effect.target->x, effect.target->y}};
+    }
+
+    const auto &spaces = runtime.spaces();
+    if (!effect.dest) {
+        const Slot space_slot = spaces.find(effect.anchor.space);
+        if (space_slot == kNoSlot) return std::nullopt;
+        return Target{space_slot, effect.anchor};
+    }
+
+    const auto &destination = *effect.dest;
+    const auto &items = runtime.items();
+    Slot space_slot = kNoSlot;
+    switch (destination.kind) {
+    case DestKind::parent: {
+        const Slot inventory_slot = spaces.find(destination.captured_space);
+        const Slot owner_slot = inventory_slot != kNoSlot && spaces[inventory_slot].owner_id != 0
+            ? items.find(spaces[inventory_slot].owner_id)
+            : kNoSlot;
+        if (owner_slot == kNoSlot)
+            return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_owner}, "missing-owner"});
+        return Target{items.space_slot(owner_slot), items.location(owner_slot)};
+    }
+    case DestKind::previous:
+        if (destination.captured_space != 0)
+            space_slot = spaces.find(destination.captured_space);
+        if (space_slot == kNoSlot)
+            return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_previous}, "missing-previous"});
+        break;
+    case DestKind::global: {
+        auto space = serakki::space::destination::ensure(runtime, records, destination.space, 0);
+        if (!space) return std::unexpected(std::move(space.error()));
+        space_slot = *space;
+        break;
+    }
+    case DestKind::inventory: {
+        if (items.find(destination.owner_id) != kNoSlot) {
+            auto space = serakki::space::destination::ensure(runtime, records, destination.space, destination.owner_id);
+            if (!space) return std::unexpected(std::move(space.error()));
+            if (*space != kNoSlot) {
+                space_slot = *space;
+                break;
+            }
+        }
+        return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_owner}, "missing-owner"});
+    }
+    }
+
+    const auto &definition = runtime.config().space(spaces[space_slot].active_def);
+    return Target{space_slot, {definition.width / 2U, definition.height / 2U}};
+}
+
+}
