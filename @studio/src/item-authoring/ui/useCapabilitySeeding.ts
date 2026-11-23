@@ -8,7 +8,7 @@ export namespace useCapabilitySeeding {
 	export interface Props {
 		/** The capability the form route asked to enable; seeded once per draft session. */
 		readonly enableCapability?: OptionalCapability;
-		readonly createFn: ReturnType<typeof useStudioUidCreation>["createFn"];
+		readonly createFn: useStudioUidCreation.Output["createFn"];
 		readonly updateFn: (update: (current: FormValues) => FormValues) => void;
 	}
 	export interface Output {

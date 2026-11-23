@@ -27,7 +27,7 @@ export namespace prepareItemForSaveFn {
 		readonly config: GameConfig;
 		readonly referenceBaseline?: GameConfig;
 		/** The validator already prepared for `config`; a form reuses it across its parses instead of rebuilding it. */
-		readonly validateFn?: ReturnType<typeof createItemAuthoringValidatorFn>;
+		readonly validateFn?: createItemAuthoringValidatorFn.Validate;
 	}
 }
 

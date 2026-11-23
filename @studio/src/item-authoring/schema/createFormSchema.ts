@@ -71,7 +71,7 @@ const readSchemaIssueFn = (issue: z.core.$ZodIssue): z.core.$ZodIssue =>
  * feedback parses on every edit, so the config-wide validator is prepared once, on first parse.
  */
 export const createFormSchema = (config: GameConfig) => {
-	let validateFn: ReturnType<typeof createItemAuthoringValidatorFn> | undefined;
+	let validateFn: createItemAuthoringValidatorFn.Validate | undefined;
 	return z.custom<FormValues>().transform((value, context) => {
 		validateFn ??= createItemAuthoringValidatorFn(config);
 		const result = prepareItemForSaveFn({

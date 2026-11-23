@@ -4,8 +4,22 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
 
+export namespace useStudioUidCreation {
+	export interface Output {
+		/** Allocates one UID; `acceptFn` returning `false` rejects it. Returns whether it was accepted. */
+		readonly createFn: (acceptFn: (uid: number) => void | boolean) => boolean;
+		/** Allocates `count` distinct UIDs in one batch; `acceptFn` returning `false` rejects them all. */
+		readonly createManyFn: (
+			count: number,
+			acceptFn: (uids: readonly number[]) => void | boolean,
+		) => boolean;
+		/** The latest allocation failure, cleared by the next accepted allocation. */
+		readonly error?: string;
+	}
+}
+
 /** A synchronous draft batch excludes the current Project and its own newly generated UIDs. */
-export const useStudioUidCreation = () => {
+export const useStudioUidCreation = (): useStudioUidCreation.Output => {
 	const project = useStudioProject();
 	const [error, setErrorFn] = useState<string>();
 	const createManyFn = useCallback(

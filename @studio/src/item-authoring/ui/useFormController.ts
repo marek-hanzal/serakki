@@ -1,4 +1,3 @@
-// long-file: 273 lines; one Item draft session: the catalogue draft, its save decision with invalid-section focus and the discard destination bind the same Item draft.
 import { type RefObject, useCallback, useMemo, useRef, useState } from "react";
 import { match, P } from "ts-pattern";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -19,10 +18,8 @@ import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCap
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import { useCapabilitySeeding } from "~studio/item-authoring/ui/useCapabilitySeeding";
 import { useItemFormNavigation } from "~studio/item-authoring/ui/useItemFormNavigation";
-import type { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioFormIssuesFn";
 import { revealStudioInvalidFieldFx } from "~studio/studio-control/fx/revealStudioInvalidFieldFx";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 
@@ -42,7 +39,7 @@ export namespace useFormController {
 		/** The currently accepted Item, or the create seed. */
 		readonly saved: FormValues;
 		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
-		readonly submission: LineAuthoringContext.Submission;
+		readonly submission: useStudioCatalogEntryDraft.Submission;
 		readonly editFn: (change: Partial<Omit<FormValues, "uid">>) => void;
 		readonly updateFn: (update: (current: FormValues) => FormValues) => void;
 	}
@@ -141,6 +138,43 @@ export const useFormController = ({
 			uid,
 		],
 	);
+	// Reveal belongs to the failed Save that requested it while its issues still stand unedited.
+	const submissionRef = useRef<useStudioCatalogEntryDraft.Submission>(undefined);
+	const { openInvalidSectionFn } = navigation;
+	const onInvalidSaveFn = useCallback(
+		async (submission: useStudioCatalogEntryDraft.Submission, value: FormValues) => {
+			const issue = submission.issues[0];
+			if (issue === undefined) return;
+			const section = readSectionForPathFn(issue.path, value);
+			await openInvalidSectionFn(
+				section,
+				issue.path,
+				match(issue.path)
+					.with(
+						[
+							"conditions",
+							P.select(P.number),
+							...P.array(),
+						],
+						(index) => value.conditions[index]?.uid,
+					)
+					.otherwise(() => undefined),
+			);
+			RendererRuntime.runFork(
+				revealStudioInvalidFieldFx({
+					readRootFn: () => rootRef.current,
+					isCurrentFn: (root) =>
+						submissionRef.current?.issues === submission.issues &&
+						shell.canNavigateFn() &&
+						root.dataset.uiItemSection === section,
+				}),
+			);
+		},
+		[
+			openInvalidSectionFn,
+			shell.canNavigateFn,
+		],
+	);
 	const draft = useStudioCatalogEntryDraft<FormValues, ItemSchema.Type>({
 		commandName: "item",
 		uid,
@@ -162,105 +196,24 @@ export const useFormController = ({
 			},
 		},
 		returnToDetail: true,
+		onInvalidSaveFn,
 	});
-	const { value, updateFn, saveFn: saveDraftFn } = draft;
-	// Each Save attempt owns its found issues for focus until the draft value changes.
-	const [attempt, setAttemptFn] = useState<{
-		readonly count: number;
-		readonly value: FormValues;
-		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
-	}>({
-		count: 0,
-		value,
-		issues: [],
-	});
-	const latestRef = useRef({
-		value,
-		attempt,
-	});
-	latestRef.current = {
-		value,
-		attempt,
-	};
-	const submission = useMemo(
-		() => ({
-			attempt: attempt.count,
-			issues: attempt.value === value ? attempt.issues : [],
-		}),
-		[
-			attempt,
-			value,
-		],
-	);
+	const { value, updateFn } = draft;
+	submissionRef.current = draft.submission;
 	const { enableIntervalFn, enableProductionFn } = useCapabilitySeeding({
 		enableCapability,
 		createFn: creation.createFn,
 		updateFn,
 	});
-	const { openInvalidSectionFn } = navigation;
-	const saveFn = useCallback(async () => {
-		const parsed = schema.safeParse(value);
-		const current = {
-			count: latestRef.current.attempt.count + 1,
-			value,
-			issues: readStudioFormIssuesFn({
-				errors: parsed.success
-					? undefined
-					: {
-							save: parsed.error.issues,
-						},
-			}),
-		};
-		setAttemptFn(current);
-		const saved = await saveDraftFn();
-		if (saved || parsed.success) return saved;
-		const issue = current.issues[0];
-		if (issue === undefined) return false;
-		const isAttemptCurrentFn = () =>
-			latestRef.current.attempt === current && latestRef.current.value === current.value;
-		const section = readSectionForPathFn(issue.path, value);
-		await openInvalidSectionFn(
-			section,
-			issue.path,
-			match(issue.path)
-				.with(
-					[
-						"conditions",
-						P.select(P.number),
-						...P.array(),
-					],
-					(index) => value.conditions[index]?.uid,
-				)
-				.otherwise(() => undefined),
-		);
-		RendererRuntime.runFork(
-			revealStudioInvalidFieldFx({
-				readRootFn: () => rootRef.current,
-				isCurrentFn: (root) =>
-					isAttemptCurrentFn() &&
-					shell.canNavigateFn() &&
-					root.dataset.uiItemSection === section,
-			}),
-		);
-		return false;
-	}, [
-		value,
-		schema,
-		saveDraftFn,
-		openInvalidSectionFn,
-		shell.canNavigateFn,
-	]);
 	const interactions = value.interactions;
 	return {
 		...draft,
 		rootRef,
 		project,
 		saved: canonical ?? fallback,
-		submission,
 		enableIntervalFn,
 		enableProductionFn,
 		error: creation.error ?? draft.error,
-		saveFn,
 		discardFn: () => {
 			const selected =
 				interactions?.find(

@@ -1,4 +1,4 @@
-// long-file: 360 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
+// long-file: 419 lines; one catalog-entry draft: local edits, the failed-Save record with its live validation, the exclusive save/delete commit and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useMemo, useState } from "react";
@@ -25,6 +25,26 @@ interface CatalogEntryIdentity {
 	readonly uid: number;
 }
 
+interface SaveAttempt<Draft, Value> {
+	/** Failed Saves over this draft's lifetime; each one is a distinct focus request. */
+	readonly attempt: number;
+	/** The latest failed Save's parse; absent before it and after Save or Discard. */
+	readonly rejected?: {
+		readonly value: Draft;
+		readonly schema: z.ZodType<Value>;
+		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
+	};
+}
+
+const readSaveIssuesFn = (issues: ReadonlyArray<readStudioFormValidationMessageFn.Issue>) =>
+	readStudioFormIssuesFn({
+		errors: {
+			save: issues,
+		},
+		readMessageFn: (issue) =>
+			issue.origin === "array" ? issue.message : readStudioFormValidationMessageFn(issue),
+	});
+
 export namespace useStudioCatalogEntryDraft {
 	/** `Value` is what Save parses the local draft into; a draft may hold incomplete field values. */
 	export interface Props<Draft extends CatalogEntryIdentity, Value = Draft> {
@@ -43,6 +63,13 @@ export namespace useStudioCatalogEntryDraft {
 		readonly route: useStudioUnsavedChangesRegistration.Route;
 		/** Explicit Save/Discard exits the editor; leave-guard callbacks retain their own destination. */
 		readonly returnToDetail?: boolean;
+		/** Runs when the save schema rejects a Save, with its record and draft; that Save settles after it. */
+		readonly onInvalidSaveFn?: (submission: Submission, value: Draft) => Promise<void>;
+	}
+	/** The latest failed Save and its issues; an edit retires the issues, so typing never moves focus. */
+	export interface Submission {
+		readonly attempt: number;
+		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
 	}
 	export interface State {
 		readonly isNew: boolean;
@@ -60,6 +87,8 @@ export namespace useStudioCatalogEntryDraft {
 		readonly value: Draft;
 		/** Empty before the first failed Save; from then on, the current draft's issues under the current schema. */
 		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
+		/** Focus requests follow only this, never the live `validationIssues`. */
+		readonly submission: Submission;
 		readonly editFn: (change: Partial<Omit<Draft, "uid">>) => void;
 		/** Composes successive edits from the latest local draft, e.g. pointer strokes or toggles. */
 		readonly updateFn: (update: (current: Draft) => Draft) => void;
@@ -79,6 +108,7 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 	detailLocation,
 	route,
 	returnToDetail = false,
+	onInvalidSaveFn,
 }: useStudioCatalogEntryDraft.Props<Draft, Value>): useStudioCatalogEntryDraft.Output<Draft> => {
 	const project = useStudioProject();
 	const identity = `${commandName}:${project.projectId}:${uid}`;
@@ -91,28 +121,35 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 	const [draft, setDraftFn] = useState<Draft>();
 	const [error, setErrorFn] = useState<unknown>();
 	// A failed Save keeps feedback live until the draft is saved or discarded.
-	const [attempted, setAttemptedFn] = useState(false);
+	const [saveAttempt, setSaveAttemptFn] = useState<SaveAttempt<Draft, Value>>({
+		attempt: 0,
+	});
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const action = useExclusiveAction<{
 		readonly kind: "save" | "delete";
 		readonly value: Draft;
 	}>();
 	const value = draft ?? action.active?.value ?? canonical;
-	// Revalidation follows the draft value and its (possibly project-relative) schema, not renders.
-	const validationIssues = useMemo(
-		() =>
-			readStudioFormIssuesFn({
-				errors: attempted
-					? {
-							save: schema.safeParse(value).error?.issues ?? [],
-						}
-					: undefined,
-				readMessageFn: (issue) =>
-					issue.origin === "array" ? issue.message : readStudioFormValidationMessageFn(issue),
-			}),
+	const { rejected } = saveAttempt;
+	// Revalidation follows the draft value and its (possibly project-relative) schema, not renders;
+	// the failed Save's own parse stands until either changes.
+	const validationIssues = useMemo(() => {
+		if (rejected === undefined) return [];
+		if (rejected.value === value && rejected.schema === schema) return rejected.issues;
+		return readSaveIssuesFn(schema.safeParse(value).error?.issues ?? []);
+	}, [
+		rejected,
+		schema,
+		value,
+	]);
+	const submission = useMemo(
+		() => ({
+			attempt: saveAttempt.attempt,
+			issues: rejected?.value === value ? rejected.issues : [],
+		}),
 		[
-			attempted,
-			schema,
+			saveAttempt.attempt,
+			rejected,
 			value,
 		],
 	);
@@ -163,7 +200,9 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 	const clearDraftFn = useCallback(() => {
 		setDraftFn(undefined);
 		setErrorFn(undefined);
-		setAttemptedFn(false);
+		setSaveAttemptFn(({ attempt }) => ({
+			attempt,
+		}));
 		session.resetFn();
 	}, [
 		session.resetFn,
@@ -193,7 +232,22 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 					result,
 				)
 			) {
-				setAttemptedFn(true);
+				const next = {
+					attempt: saveAttempt.attempt + 1,
+					rejected: {
+						value,
+						schema,
+						issues: readSaveIssuesFn(result.parsed.error.issues),
+					},
+				};
+				setSaveAttemptFn(next);
+				await onInvalidSaveFn?.(
+					{
+						attempt: next.attempt,
+						issues: next.rejected.issues,
+					},
+					value,
+				);
 				return false;
 			}
 			const replacement = match(result)
@@ -253,7 +307,9 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 				if (!saved.saved || !isCurrentFn()) return false;
 				session.settleFn(session.expectedTokenRef.current);
 				setDraftFn(undefined);
-				setAttemptedFn(false);
+				setSaveAttemptFn(({ attempt }) => ({
+					attempt,
+				}));
 				if (kind === "delete") await openListFn();
 				return true;
 			} catch (cause) {
@@ -274,6 +330,8 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 			isCurrentFn,
 			schema,
 			value,
+			saveAttempt.attempt,
+			onInvalidSaveFn,
 			action.claimFn,
 			action.releaseFn,
 			session.saveWithConfirmationFn,
@@ -344,6 +402,7 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 	return {
 		value,
 		validationIssues,
+		submission,
 		editFn,
 		updateFn,
 		isNew,

@@ -1,4 +1,4 @@
-// long-file: 298 lines; one ConditionFields duplication/indent scenario; the bulk is the hoisted module mocks that vi.mock requires in the test file and a literal nested Condition.
+// long-file: 302 lines; one ConditionFields duplication/indent scenario; the bulk is the hoisted module mocks that vi.mock requires in the test file and a literal nested Condition.
 import type { z } from "zod";
 // @vitest-environment jsdom
 import { act, useState, type ComponentProps } from "react";

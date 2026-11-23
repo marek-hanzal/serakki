@@ -14,13 +14,15 @@ export namespace createItemAuthoringValidatorFn {
 		readonly path: readonly PropertyKey[];
 		readonly message: string;
 	}
+	/** Checks one parsed Item against the config the validator was prepared for. */
+	export type Validate = (item: ItemSchema.Type) => Issue[];
 }
 
 /** Prepares project-relative checks for one published config, shared by forms and writes. */
 export const createItemAuthoringValidatorFn = (
 	config: GameConfig,
 	referenceBaseline: GameConfig = config,
-) => {
+): createItemAuthoringValidatorFn.Validate => {
 	const provenance = {
 		itemSourceById: new Map<IdSchema.Type, string>(),
 	};
@@ -46,7 +48,7 @@ export const createItemAuthoringValidatorFn = (
 			lineOwners.set(line.uid, owners);
 		}
 
-	return (item: ItemSchema.Type): createItemAuthoringValidatorFn.Issue[] => {
+	return (item) => {
 		const issues: createItemAuthoringValidatorFn.Issue[] = [];
 		const entries = readItemLineEntriesFn({
 			itemUid: item.uid,

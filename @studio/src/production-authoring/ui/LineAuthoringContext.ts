@@ -6,15 +6,11 @@ import type { FormValues } from "~studio/item-authoring/type/FormValues";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
+import type { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 
 export namespace LineAuthoringContext {
-	/** The latest Save attempt and the issues it found; an edit retires them, so live feedback never moves selection. */
-	export interface Submission {
-		readonly attempt: number;
-		readonly issues: readonly StudioFormValidationIssue[];
-	}
 	export interface Value {
 		readonly lineUid?: number;
 		readonly ownerIsSelf?: boolean;
@@ -31,7 +27,7 @@ export namespace LineAuthoringContext {
 		readonly values: object;
 		readonly validationIssues: readonly StudioFormValidationIssue[];
 		/** Focus requests follow only this, never the live `validationIssues`. */
-		readonly submission: Submission;
+		readonly submission: useStudioCatalogEntryDraft.Submission;
 		readonly selection: FormSelection;
 	}
 }

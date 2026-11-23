@@ -8,6 +8,7 @@ import { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import type { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import {
 	studioTestConfig,
@@ -40,6 +41,12 @@ vi.mock("~studio/authoring-session/ui/useStudioUnsavedChangesRegistration", () =
 }));
 vi.mock("~studio/authoring-session/ui/useStudioDraftWrite", () => ({
 	useStudioDraftWrite: () => Effect.runPromise,
+}));
+vi.mock("~studio/authoring-session/fx/readStudioProjectSourceFx", () => ({
+	readStudioProjectSourceFx: () => Effect.succeed(project),
+}));
+vi.mock("~studio/project-authoring/fx/saveProjectConfigFx", () => ({
+	saveProjectConfigFx: (props: saveProjectConfigFx.Props) => Effect.succeed(props.config),
 }));
 
 const EntrySchema = z.object({
@@ -105,6 +112,12 @@ it("keeps Save issues live from the first failed Save until the draft is discard
 				"title",
 			],
 		]);
+		// The failed Save's own parse is both its record and the first live feedback.
+		expect(parseSpy).toHaveBeenCalledOnce();
+		expect(readFn().submission).toEqual({
+			attempt: 1,
+			issues: readFn().validationIssues,
+		});
 		expect(readFn().error).toBe("Check the form before saving.");
 		await act(async () =>
 			readFn().editFn({
@@ -112,6 +125,11 @@ it("keeps Save issues live from the first failed Save until the draft is discard
 			}),
 		);
 		expect(pathsFn()).toEqual([]);
+		// An edit retires the attempt's issues for focus; its number stays.
+		expect(readFn().submission).toEqual({
+			attempt: 1,
+			issues: [],
+		});
 		expect(readFn().error).toBeUndefined();
 		await act(async () =>
 			readFn().editFn({
@@ -148,6 +166,28 @@ it("keeps Save issues live from the first failed Save until the draft is discard
 			}),
 		);
 		expect(readFn().validationIssues).toEqual([]);
+		await act(async () => {
+			expect(await readFn().saveFn()).toBe(false);
+		});
+		await act(async () =>
+			readFn().editFn({
+				title: "Fixed",
+			}),
+		);
+		await act(async () => {
+			expect(await readFn().saveFn()).toBe(true);
+		});
+		// A successful Save ends the attempt: a new invalid edit shows nothing until the next Save.
+		await act(async () =>
+			readFn().editFn({
+				title: "",
+			}),
+		);
+		expect(readFn().validationIssues).toEqual([]);
+		expect(readFn().submission).toEqual({
+			attempt: 2,
+			issues: [],
+		});
 	} finally {
 		await act(async () => root.unmount());
 		parseSpy.mockRestore();

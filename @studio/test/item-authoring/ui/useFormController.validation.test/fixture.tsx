@@ -137,6 +137,10 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 		writeFn,
 		readControllerFn,
 		onInvalidSectionFn: navigation.openInvalidSectionFn,
+		/** Whether routed form actions are admitted; restored to `true` by `disposeFn`. */
+		setCanActFn: (canAct: boolean) => {
+			navigation.canAct = canAct;
+		},
 		unsaved,
 		changeTitleFn: async (title: string) => {
 			await act(async () =>
@@ -155,6 +159,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 			});
 		},
 		disposeFn: async () => {
+			navigation.canAct = true;
 			await act(async () => root.unmount());
 			releaseFn();
 			host.remove();
@@ -166,13 +171,14 @@ beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 const navigation = vi.hoisted(() => ({
+	canAct: true,
 	openInvalidSectionFn: vi.fn(async () => undefined),
 }));
 
-// Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
+// Routed action admission is covered by the lifecycle suite; this fixture only toggles its verdict.
 vi.mock("~studio/authoring-shell/ui/useStudioFormNavigation", () => ({
 	useStudioFormNavigation: () => ({
-		canActFn: () => true,
+		canActFn: () => navigation.canAct,
 		navigateFn: async () => undefined,
 		discardFn: async () => undefined,
 	}),
