@@ -1,4 +1,4 @@
-// long-file: 455 lines; routes commands and admits their operation-specific references in transaction order.
+// long-file: 449 lines; routes commands and admits their operation-specific references in transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
@@ -113,12 +113,6 @@ void check_ui_origin(OriginKind k) {
 }
 
 } // namespace
-
-void Session::cancel_job(Slot job_slot) {
-    if (auto res = serakki::job::cancel(runtime_, records_, job_slot); !res) {
-        throw Failure(WireErrorCode::item_held, {{FailureField::item_id, res.error()}}, "Item is held.");
-    }
-}
 
 CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &candidate_rng) {
     const auto &items = runtime_.items();
@@ -258,9 +252,9 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         const Identity job_id = wire::reader::safe_int(r, true);
         require_wire_complete(r);
         check_non_ui_origin(origin);
-        const Slot js = runtime_.jobs().find(job_id);
-        if (js == kNoSlot || items.id(runtime_.jobs()[js].owner_slot) != owner_id) return false;
-        cancel_job(js);
+        const Slot job_slot = runtime_.jobs().find(job_id);
+        if (job_slot == kNoSlot || items.id(runtime_.jobs()[job_slot].owner_slot) != owner_id) return false;
+        serakki::job::cancel(runtime_, records_, job_slot);
         return true;
     }
     case Operation::simulation_advance: {
@@ -374,7 +368,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             );
         }
         if (is_cancel) {
-            cancel_job(job_slot);
+            serakki::job::cancel(runtime_, records_, job_slot);
             return true;
         }
         return serakki::job::start(runtime_, records_, owner, ridx, false, condition_scratch_, input_scratch_);

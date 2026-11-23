@@ -18,7 +18,6 @@
 #include "record/schema/scratch.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
-#include "slot/schema/slot.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -81,7 +80,6 @@ class Session {
         serakki::skb3::command::Operation op, serakki::skb3::Reader &r, serakki::random::RandomService &candidate_rng
     );
 
-    void cancel_job(serakki::slot::Slot job_slot);
     void cleanup_interaction(std::uint64_t id);
 
     std::unique_ptr<Config> cfg_;

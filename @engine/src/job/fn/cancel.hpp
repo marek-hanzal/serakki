@@ -1,9 +1,6 @@
 #pragma once
 
-#include "identity/schema/identity.hpp"
 #include "slot/schema/slot.hpp"
-
-#include <expected>
 
 namespace serakki::record {
 class Records;
@@ -17,10 +14,10 @@ namespace serakki::job {
 
 /*
  * Cancels the admitted live Job and records its cancellation in the
- * caller's transaction. Paid material stays consumed. A hold returns the
- * owner identity before the Job changes.
+ * caller's transaction. Paid material stays consumed. A hold on the owner
+ * refuses cancellation before the Job changes.
  */
-[[nodiscard]] std::expected<void, serakki::identity::Identity> cancel(
+void cancel(
     serakki::runtime::Runtime &runtime,
     serakki::record::Records &records,
     serakki::slot::Slot job_slot

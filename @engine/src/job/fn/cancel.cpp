@@ -3,7 +3,7 @@
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "identity/schema/identity.hpp"
+#include "error/failure.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "record/service/records.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -11,11 +11,11 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 
-#include <expected>
+#include <string>
 
 namespace serakki::job {
 
-std::expected<void, serakki::identity::Identity> cancel(
+void cancel(
     serakki::runtime::Runtime &runtime,
     serakki::record::Records &records,
     serakki::slot::Slot job_slot
@@ -24,7 +24,10 @@ std::expected<void, serakki::identity::Identity> cancel(
     const auto &items = runtime.items();
     const auto owner_slot = job.owner_slot;
     const auto owner_id = items.id(owner_slot);
-    if (items.hold(owner_slot) != 0) return std::unexpected(owner_id);
+    if (items.hold(owner_slot) != 0)
+        throw neon::Failure(
+            neon::WireErrorCode::item_held, {{neon::FailureField::item_id, owner_id}}, "Item is held."
+        );
 
     const auto space_id = items.location(owner_slot).space;
     const auto owner_uid = runtime.item_uid(owner_slot);
@@ -33,7 +36,6 @@ std::expected<void, serakki::identity::Identity> cancel(
     runtime.erase_job(job_slot);
     using serakki::job::record::JobRecord;
     records.append(JobRecord{JobRecord::Kind::cancelled, space_id, job_id, owner_id, owner_uid, recipe_uid});
-    return {};
 }
 
 }
