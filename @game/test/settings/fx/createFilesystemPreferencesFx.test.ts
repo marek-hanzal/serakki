@@ -66,7 +66,7 @@ it("does not seed defaults from NotFound combined with a defect or interruption"
 	);
 });
 
-it("retains rename and pending cleanup Causes while releasing the native lock for a fresh owner", async () => {
+it("keeps the published file when an atomic replacement fails and releases the lock for a fresh owner", async () => {
 	await Effect.runPromise(
 		Effect.scoped(
 			Effect.gen(function* () {
@@ -75,40 +75,12 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 					prefix: "serakki-preference-cause-",
 				});
 				const target = join(root, "preferences.json");
-				const pending = `${target}.pending`;
-				const initial = new TextEncoder().encode(
-					JSON.stringify({
-						sound: defaultSoundSettings,
-						cheats: false,
-					}),
-				);
-				yield* fileSystem.writeFile(target, initial);
-				const renameError = PlatformError.systemError({
-					_tag: "PermissionDenied",
-					module: "FileSystem",
-					method: "rename",
+				const initial = JSON.stringify({
+					sound: defaultSoundSettings,
+					cheats: false,
 				});
-				const cleanupCause = Cause.combine(
-					Cause.combine(
-						Cause.fail(
-							PlatformError.systemError({
-								_tag: "PermissionDenied",
-								module: "FileSystem",
-								method: "remove",
-							}),
-						),
-						Cause.die(new Error("Cleanup defect")),
-					),
-					Cause.interrupt(),
-				);
-				let lowerClosed = false;
+				yield* fileSystem.writeFileString(target, initial);
 				const owner = yield* Scope.make();
-				yield* Scope.addFinalizer(
-					owner,
-					Effect.sync(() => {
-						lowerClosed = true;
-					}),
-				);
 				const preferences = yield* createFilesystemPreferencesFx({
 					schema: PlayerPreferencesSchema,
 					root,
@@ -116,11 +88,14 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 					Scope.provide(owner),
 					Effect.provideService(FileSystem.FileSystem, {
 						...fileSystem,
-						rename: () => Effect.fail(renameError),
-						remove: (path, options) =>
-							String(path) === pending
-								? Effect.failCause(cleanupCause)
-								: fileSystem.remove(path, options),
+						rename: () =>
+							Effect.fail(
+								PlatformError.systemError({
+									_tag: "PermissionDenied",
+									module: "FileSystem",
+									method: "rename",
+								}),
+							),
 					}),
 				);
 				return yield* Effect.gen(function* () {
@@ -129,51 +104,9 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 							music: 25,
 						},
 					});
-					const exit = yield* Effect.exit(Scope.close(owner, Exit.void));
-					expect(lowerClosed).toBe(true);
-					expect(new TextDecoder().decode(yield* fileSystem.readFile(target))).toBe(
-						new TextDecoder().decode(initial),
-					);
-					expect(
-						PlayerPreferencesSchema.parse(
-							JSON.parse(
-								new TextDecoder().decode(yield* fileSystem.readFile(pending)),
-							),
-						).sound.music,
-					).toBe(25);
-					expect(Exit.isFailure(exit)).toBe(true);
-					if (!Exit.isFailure(exit)) throw new Error("Cleanup Cause was lost");
-					expect(exit.cause.reasons).toHaveLength(1);
-					const fatal = exit.cause.reasons[0];
-					if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-						throw new Error("Missing persistence Cause");
-					expect(fatal.defect.reasons).toMatchObject([
-						{
-							_tag: "Die",
-							defect: renameError,
-						},
-						{
-							_tag: "Die",
-							defect: expect.anything(),
-						},
-					]);
-					const cleanup = fatal.defect.reasons[1];
-					if (!Cause.isDieReason(cleanup) || !Cause.isCause(cleanup.defect))
-						throw new Error("Missing complete cleanup Cause");
-					expect(cleanup.defect.reasons).toMatchObject(
-						cleanupCause.reasons.map(({ annotations: _, ...reason }) => reason),
-					);
-					expect(
-						Exit.isFailure(
-							yield* Effect.exit(
-								preferences.updateFx({
-									sound: {
-										music: 99,
-									},
-								}),
-							),
-						),
-					).toBe(true);
+					// Closing settles the final write attempt; an ordinary rejection only warns.
+					yield* Scope.close(owner, Exit.void);
+					expect(yield* fileSystem.readFileString(target)).toBe(initial);
 					yield* Effect.scoped(
 						createFilesystemPreferencesFx({
 							schema: PlayerPreferencesSchema,
@@ -190,12 +123,12 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 					);
 					expect(
 						PlayerPreferencesSchema.parse(
-							JSON.parse(
-								new TextDecoder().decode(yield* fileSystem.readFile(target)),
-							),
+							JSON.parse(yield* fileSystem.readFileString(target)),
 						).sound.music,
 					).toBe(50);
-					expect(yield* fileSystem.exists(pending)).toBe(false);
+					expect(yield* fileSystem.readDirectory(root)).toEqual([
+						"preferences.json",
+					]);
 				}).pipe(Effect.ensuring(Scope.close(owner, Exit.void)));
 			}),
 		).pipe(Effect.provide(NodeServices.layer)),

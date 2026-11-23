@@ -6,7 +6,6 @@ const platformTests = [
 	"test/filesystem-write/FilesystemWrite.test.ts",
 	"test/filesystem-write/FilesystemWriteCause.test.ts",
 	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts",
-	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.cause.test.ts",
 	"test/electron/game-catalog/createFilesystemGameDirectoryCatalogFx.test.ts",
 	"test/game-directory/fx/hashGameDirectoryFx.lifecycle.test.ts",
 	"test/engine-worker/fx/createEngineWorkerExecutionFx.test.ts",

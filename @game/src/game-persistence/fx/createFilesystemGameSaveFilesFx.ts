@@ -2,31 +2,17 @@ import { Cause, Clock, Data, Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
 import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
-import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { FilesystemGameSaveFiles } from "~/game-persistence/service/FilesystemGameSaveFiles";
+/** Each rolling checkpoint independently initializes or refreshes after its own interval. */
 const checkpointIntervals = {
 	"5-min": 300_000,
 	"30-min": 1_800_000,
 	"4-hour": 14_400_000,
 } as const;
-
-/** Each rolling checkpoint independently initializes or refreshes after its own interval. */
-const isGameSaveCheckpointDueFn = ({
-	slot,
-	savedAt,
-	nowMs,
-}: {
-	readonly slot: GameSaveSlotSchema.Type;
-	readonly savedAt: number | null;
-	readonly nowMs: number;
-}): boolean =>
-	slot !== "current" &&
-	slot !== "manual" &&
-	(savedAt === null || nowMs - savedAt >= checkpointIntervals[slot]);
 
 class GameSaveFilesError extends Data.TaggedError("GameSaveFilesError")<{
 	readonly operation: string;
@@ -54,14 +40,22 @@ interface Props {
 	readonly root: string;
 }
 
-/** All slots share one package lock; each timestamp is published atomically with its bytes. */
+interface SaveDirectory {
+	readonly lock: string;
+	readonly directory: string;
+}
+
+/**
+ * All slots share one package lock: each slot's bytes replace it atomically and its timestamp is set
+ * before the lock is released, so locked readers never see one without the other.
+ */
 export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSaveFilesFx")(
 	function* ({ root }: Props) {
 		const fileSystem = yield* FileSystem.FileSystem;
 		const filesystemWrite = yield* createFilesystemWriteFx();
 		const withKeyLockFx = <A, E>(
 			key: GameSaveStorage.Key,
-			operationFx: (directory: string) => Effect.Effect<A, E>,
+			operationFx: (save: SaveDirectory) => Effect.Effect<A, E>,
 		) =>
 			Effect.gen(function* () {
 				if (!OpaqueIdSchema.safeParse(key?.packageId).success)
@@ -72,33 +66,27 @@ export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSa
 						}),
 					);
 				const name = encodeGameProjectFileStemFn(key.packageId);
+				const lock = join(root, `.${name}.lock`);
 				return yield* filesystemWrite.withLockFx(
-					join(root, `.${name}.lock`),
-					operationFx(join(root, name)),
+					lock,
+					operationFx({
+						lock,
+						directory: join(root, name),
+					}),
 				);
 			}).pipe(Effect.catchCause((cause) => failSaveFilesFx("access game save", cause)));
-		const pathFx = (directory: string, slot: GameSaveSlotSchema.Type) =>
-			Effect.gen(function* () {
-				const parsed = GameSaveSlotSchema.safeParse(slot);
-				if (!parsed.success)
-					return yield* Effect.fail(
-						new GameSaveFilesError({
-							operation: "invalid save slot",
-							cause: slot,
-						}),
-					);
-				return join(directory, `${parsed.data}.serasave`);
-			});
+		const pathFn = (directory: string, slot: GameSaveSlotSchema.Type) =>
+			join(directory, `${slot}.serasave`);
 		const readSlotFx = (directory: string, slot: GameSaveSlotSchema.Type) =>
 			Effect.gen(function* () {
-				const path = yield* pathFx(directory, slot);
+				const path = pathFn(directory, slot);
 				return (yield* fileSystem.exists(path))
 					? Uint8Array.from(yield* fileSystem.readFile(path))
 					: null;
 			});
 		const timestampFx = (directory: string, slot: GameSaveSlotSchema.Type) =>
 			Effect.gen(function* () {
-				const path = yield* pathFx(directory, slot);
+				const path = pathFn(directory, slot);
 				if (!(yield* fileSystem.exists(path))) return null;
 				return Option.match((yield* fileSystem.stat(path)).mtime, {
 					onNone: () => null,
@@ -106,77 +94,47 @@ export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSa
 				});
 			});
 		const replaceFx = (
-			directory: string,
+			{ lock, directory }: SaveDirectory,
 			slot: GameSaveSlotSchema.Type,
 			bytes: Uint8Array,
 			now: number,
 		) =>
 			Effect.gen(function* () {
-				if (!(bytes instanceof Uint8Array))
-					return yield* Effect.fail(
-						new GameSaveFilesError({
-							operation: "invalid save bytes",
-							cause: bytes,
-						}),
-					);
-				const target = yield* pathFx(directory, slot);
-				const pending = `${target}.pending`;
-				yield* fileSystem.makeDirectory(directory, {
-					recursive: true,
+				const target = pathFn(directory, slot);
+				// Failed writes never truncate a live slot.
+				yield* filesystemWrite.replaceFileFx({
+					lock,
+					target,
+					bytes,
+					atomic: true,
 				});
-				// The package lock owns this fixed temporary path. Failed writes never truncate a live slot.
-				yield* Effect.gen(function* () {
-					yield* fileSystem.writeFile(pending, bytes);
-					yield* fileSystem.utimes(pending, new Date(now), new Date(now));
-					yield* fileSystem.rename(pending, target);
-				}).pipe(
-					Effect.catchCause((cause) => failSaveFilesFx(`replace ${slot} save`, cause)),
-					Effect.ensuring(
-						cleanupFilesystemPendingFileFx({
-							fileSystem,
-							pending,
-						}),
-					),
-				);
-			});
+				yield* fileSystem.utimes(target, new Date(now), new Date(now));
+			}).pipe(Effect.catchCause((cause) => failSaveFilesFx(`replace ${slot} save`, cause)));
 		const readFx = (key: GameSaveStorage.Key, slot: GameSaveSlotSchema.Type = "current") =>
-			withKeyLockFx(key, (directory) => readSlotFx(directory, slot));
+			withKeyLockFx(key, ({ directory }) => readSlotFx(directory, slot));
 		const writeFx = (
 			key: GameSaveStorage.Key,
 			bytes: Uint8Array,
 			slot: "current" | "manual" = "current",
 		) =>
-			withKeyLockFx(key, (directory) =>
+			withKeyLockFx(key, (save) =>
 				Effect.gen(function* () {
-					if (slot !== "current" && slot !== "manual")
-						return yield* Effect.fail(
-							new GameSaveFilesError({
-								operation: "invalid writable save slot",
-								cause: slot,
-							}),
-						);
 					const now = yield* Clock.currentTimeMillis;
-					yield* replaceFx(directory, slot, bytes, now);
+					yield* replaceFx(save, slot, bytes, now);
 					if (slot === "manual") return;
 					for (const checkpoint of [
 						"5-min",
 						"30-min",
 						"4-hour",
 					] as const) {
-						const savedAt = yield* timestampFx(directory, checkpoint);
-						if (
-							isGameSaveCheckpointDueFn({
-								slot: checkpoint,
-								savedAt,
-								nowMs: now,
-							})
-						)
-							yield* replaceFx(directory, checkpoint, bytes, now);
+						const savedAt = yield* timestampFx(save.directory, checkpoint);
+						if (savedAt === null || now - savedAt >= checkpointIntervals[checkpoint])
+							yield* replaceFx(save, checkpoint, bytes, now);
 					}
 				}),
 			);
 		const listFx = (key: GameSaveStorage.Key) =>
-			withKeyLockFx(key, (directory) =>
+			withKeyLockFx(key, ({ directory }) =>
 				Effect.forEach(GameSaveSlotSchema.options, (slot) =>
 					timestampFx(directory, slot).pipe(
 						Effect.map((savedAt) => ({
@@ -187,7 +145,7 @@ export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSa
 				),
 			);
 		const snapshotFx = (key: GameSaveStorage.Key) =>
-			withKeyLockFx(key, (directory) =>
+			withKeyLockFx(key, ({ directory }) =>
 				Effect.gen(function* () {
 					const snapshot: FilesystemGameSaveFiles.Snapshot[] = [];
 					for (const slot of GameSaveSlotSchema.options) {
@@ -203,13 +161,13 @@ export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSa
 				}),
 			);
 		const restoreFx = (key: GameSaveStorage.Key, bytes: Uint8Array) =>
-			withKeyLockFx(key, (directory) =>
+			withKeyLockFx(key, (save) =>
 				Effect.gen(function* () {
-					yield* replaceFx(directory, "current", bytes, yield* Clock.currentTimeMillis);
+					yield* replaceFx(save, "current", bytes, yield* Clock.currentTimeMillis);
 				}),
 			);
 		const clearFx = (key: GameSaveStorage.Key) =>
-			withKeyLockFx(key, (directory) =>
+			withKeyLockFx(key, ({ directory }) =>
 				fileSystem.remove(directory, {
 					recursive: true,
 					force: true,

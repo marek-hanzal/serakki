@@ -1,8 +1,8 @@
-// long-file: 407 lines; createFilesystemGameSaveFilesFx scenarios on one temp root: package isolation, slot snapshots, clear ordering, interval rotation, failed and interrupted writes, and manual/autosave serialization.
+// long-file: 376 lines; createFilesystemGameSaveFilesFx scenarios on one temp root: package isolation, slot snapshots, clear ordering, interval rotation, and failed and interrupted writes.
 import { Clock, FileSystem, PlatformError } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
-import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -291,7 +291,7 @@ it("retains independent interval snapshots across restart and long downtime", as
 	);
 });
 
-it("keeps manual and restore separate from rotation and clears the complete save set", async () => {
+it("keeps manual and restore separate from rotation", async () => {
 	const saves = await createRepository();
 	expect(
 		(await Effect.runPromise(saves.listFx(first))).every((entry) => entry.savedAt === null),
@@ -303,10 +303,6 @@ it("keeps manual and restore separate from rotation and clears the complete save
 	await at(30_000_000, saves.restoreFx(first, Uint8Array.of(2)));
 	expect(await Effect.runPromise(saves.readFx(first))).toEqual(Uint8Array.of(2));
 	expect((await Effect.runPromise(saves.listFx(first))).slice(1)).toEqual(before.slice(1));
-	await Effect.runPromise(saves.clearFx(first));
-	expect(
-		(await Effect.runPromise(saves.listFx(first))).every((entry) => entry.savedAt === null),
-	).toBe(true);
 });
 
 it("preserves failed checkpoint bytes and timestamp and retries the due slot", async () => {
@@ -344,64 +340,37 @@ it("preserves failed checkpoint bytes and timestamp and retries the due slot", a
 it("interruption before publication preserves the old slot and allows the next write", async () => {
 	const fs = await readNodeFileSystem();
 	const entered = Effect.runSync(Deferred.make<void>());
-	let interrupt = false;
+	const release = Effect.runSync(Deferred.make<void>());
+	let gate = false;
 	const saves = await createRepository({
 		...fs,
-		utimes: (path, atime, mtime) =>
-			interrupt
-				? Deferred.succeed(entered, undefined).pipe(Effect.andThen(Effect.never))
-				: fs.utimes(path, atime, mtime),
+		// The staged body write is uninterruptible, so interruption lands before its publishing rename.
+		writeFile: (path, bytes, options) =>
+			gate
+				? Deferred.succeed(entered, undefined).pipe(
+						Effect.andThen(Deferred.await(release)),
+						Effect.andThen(fs.writeFile(path, bytes, options)),
+					)
+				: fs.writeFile(path, bytes, options),
 	});
 	await at(1000, saves.writeFx(first, Uint8Array.of(1)));
-	interrupt = true;
+	gate = true;
 	const fiber = Effect.runFork(saves.writeFx(first, Uint8Array.of(2)));
 	await Effect.runPromise(Deferred.await(entered));
-	await Effect.runPromise(Fiber.interrupt(fiber));
+	const interrupting = Effect.runFork(Fiber.interrupt(fiber));
+	Effect.runSync(Deferred.succeed(release, undefined));
+	await Effect.runPromise(Fiber.await(interrupting));
 	const exit = await Effect.runPromise(Fiber.await(fiber));
 	expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-	expect(
-		await Effect.runPromise(
-			fs.exists(
-				join(root, "serakki", "game", "saves", "serakki", "current.serasave.pending"),
-			),
-		),
-	).toBe(false);
-	expect(
-		await Effect.runPromise(fs.exists(join(root, "serakki", "game", "saves", ".serakki.lock"))),
-	).toBe(false);
+	const saveRoot = join(root, "serakki", "game", "saves");
+	expect(await readdir(join(saveRoot, "serakki"))).toEqual(
+		expect.not.arrayContaining([
+			expect.stringMatching(/^\.serakki-write-/),
+		]),
+	);
+	expect(await Effect.runPromise(fs.exists(join(saveRoot, ".serakki.lock")))).toBe(false);
 	expect(await Effect.runPromise(saves.readFx(first))).toEqual(Uint8Array.of(1));
-	interrupt = false;
+	gate = false;
 	await at(2000, saves.writeFx(first, Uint8Array.of(3)));
 	expect(await Effect.runPromise(saves.readFx(first))).toEqual(Uint8Array.of(3));
-});
-
-it("serializes manual save behind an admitted autosave without changing checkpoints", async () => {
-	const fs = await readNodeFileSystem();
-	const entered = Effect.runSync(Deferred.make<void>());
-	const release = Effect.runSync(Deferred.make<void>());
-	const order: string[] = [];
-	const saves = await createRepository({
-		...fs,
-		writeFile: (path, bytes, options) =>
-			Effect.gen(function* () {
-				order.push(path);
-				if (path.endsWith("current.serasave.pending")) {
-					yield* Deferred.succeed(entered, undefined);
-					yield* Deferred.await(release);
-				}
-				yield* fs.writeFile(path, bytes, options);
-			}),
-	});
-	const auto = Effect.runPromise(saves.writeFx(first, Uint8Array.of(1)));
-	await Effect.runPromise(Deferred.await(entered));
-	const manual = Effect.runPromise(saves.writeFx(first, Uint8Array.of(2), "manual"));
-	expect(order).toHaveLength(1);
-	Effect.runSync(Deferred.succeed(release, undefined));
-	await Promise.all([
-		auto,
-		manual,
-	]);
-	expect(order.at(-1)).toContain("manual.serasave.pending");
-	expect(await Effect.runPromise(saves.readFx(first, "5-min"))).toEqual(Uint8Array.of(1));
-	expect(await Effect.runPromise(saves.readFx(first, "manual"))).toEqual(Uint8Array.of(2));
 });

@@ -1,7 +1,7 @@
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -78,5 +78,35 @@ describe("FilesystemWrite Cause boundaries", () => {
 		rejectWrite = false;
 		await expect(Effect.runPromise(replaceFx)).resolves.toBeUndefined();
 		await expect(readFile(target, "utf8")).resolves.toBe("new");
+	});
+
+	it("publishes an atomic replacement only by rename and removes its staging on failure", async () => {
+		const target = join(root, "target.json"),
+			lock = join(root, ".target.lock");
+		await writeFile(target, "old");
+		const native = await readNativeFn();
+		let rejectRename = true;
+		const owner = await createWriteFn({
+			...native,
+			rename: (from, to) =>
+				rejectRename ? Effect.fail(failureFn("rename")) : native.rename(from, to),
+		});
+		const replaceFx = owner.replaceFileFx({
+			lock,
+			target,
+			bytes: encoder.encode("new"),
+			atomic: true,
+		});
+		await expect(Effect.runPromise(replaceFx)).rejects.toThrow("replacement failed");
+		await expect(readFile(target, "utf8")).resolves.toBe("old");
+		expect(await readdir(root)).toEqual([
+			"target.json",
+		]);
+		rejectRename = false;
+		await expect(Effect.runPromise(replaceFx)).resolves.toBeUndefined();
+		await expect(readFile(target, "utf8")).resolves.toBe("new");
+		expect(await readdir(root)).toEqual([
+			"target.json",
+		]);
 	});
 });

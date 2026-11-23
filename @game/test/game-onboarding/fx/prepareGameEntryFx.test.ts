@@ -110,9 +110,12 @@ it("lets Current bypass preferences, while a fresh, absent or unreadable save fo
 		);
 
 	expect(await Effect.runPromise(prepareFx())).toBeNull();
-	expect(readSaveFx).toHaveBeenCalledExactlyOnceWith({
-		packageId,
-	});
+	expect(readSaveFx).toHaveBeenCalledExactlyOnceWith(
+		{
+			packageId,
+		},
+		"current",
+	);
 	expect(readPreferenceFx).not.toHaveBeenCalled();
 
 	readSaveFx
@@ -130,9 +133,12 @@ it("lets Current bypass preferences, while a fresh, absent or unreadable save fo
 	const absent = await Effect.runPromise(prepareFx());
 	expect(absent?.config.meta.introduction).toBe(config.meta.introduction);
 	expect(absent?.tutorialSeen).toBe(false);
-	expect(readSaveFx).toHaveBeenCalledExactlyOnceWith({
-		packageId,
-	});
+	expect(readSaveFx).toHaveBeenCalledExactlyOnceWith(
+		{
+			packageId,
+		},
+		"current",
+	);
 
 	readSaveFx.mockReturnValue(
 		Effect.succeed(

@@ -13,7 +13,7 @@ import type { VersionSchema } from "~/game-version/schema/VersionSchema";
 export const readGameSaveStateFx = Effect.fn("readGameSaveStateFx")(function* ({
 	saveKey,
 	version,
-	slot,
+	slot = "current",
 }: {
 	readonly saveKey: GameSaveStorage.Key;
 	readonly version: VersionSchema.Type;
