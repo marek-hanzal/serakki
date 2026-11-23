@@ -9,7 +9,8 @@ import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/cr
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import { createMemoryStudioLayerFx } from "~web/studio-demo/fx/createMemoryStudioLayerFx";
-import { saveFx } from "~studio/item-authoring/fx/saveFx";
+import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
 import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
@@ -115,14 +116,16 @@ it("wires memory creation and authoring publication into the routed Board and le
 				expect(revokeObjectUrlFn).toHaveBeenCalledExactlyOnceWith("blob:memory-artwork");
 				const item = project.config.itemById.get(101);
 				if (item === undefined) throw new Error("Seed item is missing");
-				yield* saveFx({
+				yield* saveProjectConfigFx({
 					projectId: project.projectId,
 					expectedRevision: project.revision,
-					config: project.config,
-					item: {
-						...item,
-						title: "A tiny ocean",
-					},
+					config: serializeGameConfigFn({
+						...project.config,
+						itemById: new Map(project.config.itemById).set(item.uid, {
+							...item,
+							title: "A tiny ocean",
+						}),
+					}),
 				});
 				const saved = yield* repository.readProjectFx(project.projectId);
 				const published = RendererAtomRegistry.get(atom);

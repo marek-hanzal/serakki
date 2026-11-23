@@ -17,8 +17,11 @@ export const ItemCountersControl = ({
 	readonly counterUid?: number;
 	readonly initialOpen?: boolean;
 }) => {
-	const { value, updateFn, project } = useFormSession();
+	const { value, editFn: editDraftFn, updateFn, project } = useFormSession();
 	const values = value.counters;
+	// A collection edit and its selection change arrive in one event, before the draft re-renders.
+	const latestRef = useRef(values);
+	latestRef.current = values;
 	const issues = useFormValidationIssues(values);
 	const invalidFocus = useFormValidationFocus(values);
 	const focusRequest = invalidFocus;
@@ -34,11 +37,13 @@ export const ItemCountersControl = ({
 	]);
 	const selectedIndex = values.findIndex(({ uid }) => uid === editorUid);
 	const referencedCounter = values.find(({ uid }) => uid === counterUid);
-	const editFn = (edit: editStudioCollectionFn.Edit<InitialCounterSchema.Type>) =>
-		updateFn((current) => ({
-			...current,
-			counters: editStudioCollectionFn(current.counters, edit),
-		}));
+	const editFn = (edit: editStudioCollectionFn.Edit<InitialCounterSchema.Type>) => {
+		const counters = editStudioCollectionFn(latestRef.current, edit);
+		latestRef.current = counters;
+		editDraftFn({
+			counters,
+		});
+	};
 	return (
 		<StudioCollectionSelector
 			dataUi="StudioItemCountersCollection"
@@ -55,7 +60,7 @@ export const ItemCountersControl = ({
 			}}
 			selectedIndex={Math.max(0, selectedIndex)}
 			focusRequest={focusRequest}
-			onSelectedIndexChangeFn={(index) => setEditorUidFn(values[index]?.uid)}
+			onSelectedIndexChangeFn={(index) => setEditorUidFn(latestRef.current[index]?.uid)}
 			error={issues.find(({ path }) => path.length === 0)?.message}
 			itemKeyFn={(index) => values[index].uid}
 			itemLabelFn={(index) =>

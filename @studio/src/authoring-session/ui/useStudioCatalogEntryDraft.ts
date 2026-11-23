@@ -1,7 +1,7 @@
-// long-file: 374 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
+// long-file: 381 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { isMatching, match, P } from "ts-pattern";
 import { z } from "zod";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -115,7 +115,14 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 		readonly value: Draft;
 	}>();
 	const value = draft ?? action.active?.value ?? canonical;
-	const saveIssues = readSaveIssuesFn(rejected, schema, value);
+	const saveIssues = useMemo(
+		() => readSaveIssuesFn(rejected, schema, value),
+		[
+			rejected,
+			schema,
+			value,
+		],
+	);
 	const validationIssues = readStudioFormIssuesFn({
 		errors:
 			saveIssues === undefined

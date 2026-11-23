@@ -38,27 +38,32 @@ export const ItemSectionDisableControl = ({
 				className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
 				disabled={pending}
 				onClick={() =>
-					updateFn((current) =>
-						match(capability)
-							.with("apply", "receive", (direction) => {
+					updateFn((current) => {
+						switch (capability) {
+							case "apply":
+							case "receive": {
 								const next = current.interactions?.filter(
-									({ on }) => on !== direction,
+									({ on }) => on !== capability,
 								);
 								return {
 									...current,
 									interactions: next?.length === 0 ? undefined : next,
 								};
-							})
-							.with("production", () => ({
-								...current,
-								production: undefined,
-							}))
-							.with("interval", () => ({
-								...current,
-								interval: undefined,
-							}))
-							.exhaustive(),
-					)
+							}
+							case "production":
+								return {
+									...current,
+									production: undefined,
+								};
+							case "interval":
+								return {
+									...current,
+									interval: undefined,
+								};
+							default:
+								return capability satisfies never;
+						}
+					})
 				}
 			>
 				<PowerOff className="size-4" />

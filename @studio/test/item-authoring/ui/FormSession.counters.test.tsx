@@ -1,4 +1,4 @@
-// long-file: 275 lines; one catalogue Counter binding regression: both scenarios pick catalogue Counters through the same Rule and Outcome pickers.
+// long-file: 309 lines; one catalogue Counter suite: its scenarios pick initial, Rule and Outcome Counters through the same Item draft fixture and catalogue pickers.
 // @vitest-environment jsdom
 import {
 	item,
@@ -99,6 +99,40 @@ describe("item section form session", () => {
 		});
 		expect(session!.value.counters).toEqual([]);
 		expect(state.saveItem).not.toHaveBeenCalled();
+	});
+
+	it("keeps the initial Counter editor on the Counter just added or moved", async () => {
+		setFixtureItem(
+			ItemSchema.parse({
+				...item,
+				counters: [
+					{
+						uid: U.sharedCharge,
+						initial: 1,
+						min: 0,
+					},
+				],
+			}),
+		);
+		const { container } = await render(<ItemCountersControl />);
+		const clickFn = async (selector: string) => {
+			const button = container.querySelector<HTMLButtonElement>(selector);
+			if (button === null) throw new Error(`Missing button ${selector}.`);
+			await act(async () => button.click());
+		};
+		const countersPanel = '[data-ui="StudioCollectionPanel"][data-ui-title="Initial Counters"]';
+		const editorFn = () =>
+			container.querySelector<HTMLInputElement>(
+				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] input[name$="-initial"]',
+			)?.name;
+		await clickFn('[data-action="open item initial counters"]');
+		await clickFn(`${countersPanel} [data-ui="StudioCollectionAdd"]`);
+		await clickFn('[data-action="choose target charge"]');
+		expect(editorFn()).toBe(`counter-${U.targetCharge}-initial`);
+		await clickFn(
+			`${countersPanel} [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="1"] [data-ui="StudioCollectionMoveUp"]`,
+		);
+		expect(editorFn()).toBe(`counter-${U.targetCharge}-initial`);
 	});
 
 	it("binds catalogue Counters to a counterpart branch with Item and Group selectors", async () => {

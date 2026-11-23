@@ -36,27 +36,26 @@ export const Route = createFileRoute("/_app/studio/$projectId")({
 			projectId: encodeRouteIdFn(projectId),
 		}),
 	},
-	// A destination still naming a changed Project ID moves to the new ID; arriving there retires the rename.
+	// A destination still naming a changed Project ID, such as a leave prompt's continuation, moves to the new ID.
 	beforeLoad: ({ buildLocation, location, params, preload }) => {
 		if (preload) return;
 		const renames = RendererAtomRegistry.get(StudioProjectRenameAtom);
 		const renamed = renames.get(params.projectId);
 		if (renamed === undefined) {
-			const arrived = [
-				...renames,
-			].filter(([, to]) => to !== params.projectId);
-			if (arrived.length !== renames.size)
-				RendererAtomRegistry.set(StudioProjectRenameAtom, new Map(arrived));
+			// Arriving at a Project that was not renamed leaves every renamed route behind.
+			if (renames.size > 0) RendererAtomRegistry.set(StudioProjectRenameAtom, new Map());
 			return;
 		}
+		// Both roots carry the router's own path encoding, like `location.href`.
 		const readRootFn = (projectId: string) =>
 			buildLocation({
 				to: "/studio/$projectId",
 				params: {
 					projectId,
 				},
-			}).pathname;
+			}).href;
 		const root = readRootFn(params.projectId);
+		if (!location.href.startsWith(root)) return;
 		throw redirect({
 			href: `${readRootFn(renamed)}${location.href.slice(root.length)}`,
 			replace: true,
@@ -104,6 +103,9 @@ export const Route = createFileRoute("/_app/studio/$projectId")({
 	},
 	onLeave: ({ context }) => {
 		if (typeof window === "undefined") return;
+		// Leaving every Project route also leaves any renamed one behind.
+		if (RendererAtomRegistry.get(StudioProjectRenameAtom).size > 0)
+			RendererAtomRegistry.set(StudioProjectRenameAtom, new Map());
 		return createClientOnlyFn(() => {
 			void context.rendererRuntime
 				.runPromise(releaseCurrentStudioBoardGameFx)

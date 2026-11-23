@@ -78,6 +78,7 @@ export const mountProjectRouteFn = async ({
 		"project-one",
 		"project-two",
 		"project-three",
+		"my project.two",
 	].map((projectId) => {
 		const atom = StudioProjectAtom(projectId);
 		const releaseFn = RendererAtomRegistry.mount(atom);
@@ -155,12 +156,17 @@ export const mountProjectRouteFn = async ({
 		getParentRoute: () => rootRoute,
 		id: "_app",
 	});
-	// The real Project route redirects a destination that still names a changed Project ID.
+	// The real Project route redirects a destination that still names a changed Project ID and
+	// retires the rename when its old route is left.
 	const beforeLoadFn: AnyRoute["options"]["beforeLoad"] = ProjectRoute.options.beforeLoad;
+	const onLeaveFn: AnyRoute["options"]["onLeave"] = ProjectRoute.options.onLeave;
+	const paramsOptions: AnyRoute["options"]["params"] = ProjectRoute.options.params;
 	const shellRoute = createRoute({
 		getParentRoute: () => rootRouteApp,
 		path: "/studio/$projectId",
+		params: paramsOptions,
 		beforeLoad: beforeLoadFn,
+		onLeave: onLeaveFn,
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -200,6 +206,9 @@ export const mountProjectRouteFn = async ({
 			],
 		}),
 		defaultPendingMs: 60000,
+		context: {
+			rendererRuntime: RendererRuntime,
+		},
 	});
 	await router.load();
 	const host = document.createElement("div");
