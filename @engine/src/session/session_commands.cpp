@@ -1,4 +1,4 @@
-// long-file: 329 lines; decodes commands and routes them inside the Session transaction.
+// long-file: 330 lines; decodes commands and routes them inside the Session transaction.
 #include "interaction/fn/cancel.hpp"
 #include "interaction/fn/drop.hpp"
 #include "interaction/fn/start.hpp"
@@ -25,7 +25,8 @@
 #include "job-state/schema/job_state.hpp"
 #include "job/fn/cancel.hpp"
 #include "job/fn/start.hpp"
-#include "kernel/clock.hpp"
+#include "clock/fn/admit.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "production-control/fn/cancel.hpp"
 #include "production-control/fn/start.hpp"
@@ -127,9 +128,9 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
     case Operation::world_set_time: {
         const auto time_of_day_ms = wire::reader::safe_int(r, false);
         require_wire_complete(r);
-        const auto t = Clock::admit_integer(time_of_day_ms);
-        if (!t) throw Failure(WireErrorCode::invalid_runtime, "World time out of range.");
-        runtime_.set_time(*t);
+        const auto time = serakki::clock::admit(time_of_day_ms);
+        if (!time) throw Failure(WireErrorCode::invalid_runtime, "World time out of range.");
+        runtime_.set_time(*time);
         return std::monostate{};
     }
     case Operation::game_start: {

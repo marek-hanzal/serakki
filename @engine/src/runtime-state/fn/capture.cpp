@@ -7,7 +7,7 @@
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job-state/schema/job_state.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "runtime-state/schema/state.hpp"
 #include "runtime/service/runtime.hpp"

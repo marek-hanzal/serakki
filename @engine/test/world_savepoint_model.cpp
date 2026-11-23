@@ -10,7 +10,7 @@
 #include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "item-handle/schema/item_handle.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/counter.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"

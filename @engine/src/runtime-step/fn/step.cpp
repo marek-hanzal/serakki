@@ -1,7 +1,8 @@
 #include "runtime/service/runtime.hpp"
 
 #include "identity/schema/identity.hpp"
-#include "kernel/clock.hpp"
+#include "clock/fn/step.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "runtime-step/schema/phase.hpp"
 #include "runtime/schema/header.hpp"
@@ -13,7 +14,7 @@ using serakki::identity::Identity;
 
 Identity Runtime::begin_step() {
     log_header();
-    header_.time = header_.time.next_step();
+    header_.time = serakki::clock::step(header_.time);
     header_.step_cutoff = identity_cursor_;
     header_.step_phase = step::Phase::jobs;
     header_.timer_frontier = 0;

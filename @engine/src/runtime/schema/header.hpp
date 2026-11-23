@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "runtime-step/schema/phase.hpp"
 #include "time/schema/milliseconds.hpp"
 #include "uid/schema/uid.hpp"
@@ -15,7 +15,7 @@ namespace serakki::runtime {
  */
 struct Header {
     /* Time of day for Conditions and daily Atmosphere phases. */
-    neon::Clock time{};
+    serakki::clock::Clock time{};
 
     /* Navigation history and current audio selection. */
     serakki::identity::Identity current_space = 0;

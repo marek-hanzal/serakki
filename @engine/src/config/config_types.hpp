@@ -3,7 +3,7 @@
 
 #include "grid-position/schema/position.hpp"
 #include "counter-state/schema/counter_state.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
@@ -95,8 +95,8 @@ struct CounterRangeOp {
 };
 
 struct ClockRangeOp {
-    Clock from{};
-    Clock until{};
+    serakki::clock::Clock from{};
+    serakki::clock::Clock until{};
 };
 
 struct PopRangeOp {
@@ -208,7 +208,7 @@ struct TransferEff {
 };
 
 struct ClockEff {
-    Compiled<Clock> time = Clock{};
+    Compiled<serakki::clock::Clock> time = serakki::clock::Clock{};
 };
 
 struct AtmoEff {
@@ -405,7 +405,7 @@ struct SpaceDef {
 
 struct AtmoPhaseDef {
     serakki::uid::Uid uid = 0;
-    Clock time{};
+    serakki::clock::Clock time{};
 };
 
 struct AtmosphereDef {
@@ -415,7 +415,7 @@ struct AtmosphereDef {
 };
 
 struct StartConfig {
-    Clock time{};
+    serakki::clock::Clock time{};
     DefRef current_space{};
     std::vector<DefRef> initial_spaces;
 };

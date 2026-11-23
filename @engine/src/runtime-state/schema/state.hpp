@@ -4,7 +4,7 @@
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "uid/schema/uid.hpp"
 #include "space-state/schema/space_state.hpp"
 
@@ -28,7 +28,7 @@ struct State {
      * Shared time of day, expressed in game milliseconds since midnight. Restoring
      * the clock preserves the time used by Rules and Atmosphere phase sampling.
      */
-    neon::Clock time{};
+    serakki::clock::Clock time{};
 
     /*
      * Runtime ID of the Space currently selected for navigation and Board

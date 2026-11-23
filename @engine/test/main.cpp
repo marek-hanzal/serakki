@@ -1,4 +1,4 @@
-// long-file: 284 lines; the native test entry builds the shared authored Config and runs every suite against it.
+// long-file: 285 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "skb3-value/service/document.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
@@ -8,7 +8,8 @@
 #include "condition/fn/prepare.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "kernel/clock.hpp"
+#include "clock/fn/admit.hpp"
+#include "clock/schema/clock.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "outcome/fn/apply.hpp"
@@ -243,7 +244,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     serakki::outcome::plan::Plan plan;
     plan.origin = world.items().location(trigger);
     plan.effects.emplace_back(serakki::outcome::plan::Reset{home_def, 0, home_def});
-    plan.effects.emplace_back(serakki::outcome::plan::Time{*Clock::admit_integer(21'600'000)});
+    plan.effects.emplace_back(serakki::outcome::plan::Time{*serakki::clock::admit(21'600'000)});
 
     serakki::record::Records records;
     serakki::random::RandomService random({1, 2, 3, 4});

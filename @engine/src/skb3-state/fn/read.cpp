@@ -9,7 +9,8 @@
 #include "item-state/schema/item_interval_state.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
-#include "kernel/clock.hpp"
+#include "clock/fn/admit.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/counter.hpp"
 #include "runtime-state/schema/state.hpp"
 #include "space-state/schema/space_state.hpp"
@@ -32,7 +33,6 @@ namespace serakki::skb3::state {
 
 namespace {
 
-using neon::Clock;
 using neon::CounterBounds;
 using neon::CounterVal;
 using serakki::atmosphere::state::AtmosphereState;
@@ -72,7 +72,7 @@ State read(Reader &reader, bool &invalid_numbers) {
         runtime_state.spaces.push_back({space_id, owner_item_id, creating_definition_uid, active_definition_uid});
     }
 
-    const auto time_of_day = Clock::admit_integer(time_of_day_ms);
+    const auto time_of_day = serakki::clock::admit(time_of_day_ms);
     if (!time_of_day)
         invalid_numbers = true;
     else

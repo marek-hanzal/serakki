@@ -13,7 +13,7 @@
 #include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/counter.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
@@ -45,6 +45,7 @@
 using namespace neon;
 
 using serakki::board::occupant;
+using serakki::clock::Clock;
 
 using serakki::runtime::Runtime;
 using serakki::runtime::undo::RewindGuard;

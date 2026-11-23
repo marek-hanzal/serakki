@@ -14,7 +14,7 @@
 #include "config/config_types.hpp"
 #include "counter/fn/value.hpp"
 #include "item-handle/schema/item_handle.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/counter.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/timing_wheel.hpp"

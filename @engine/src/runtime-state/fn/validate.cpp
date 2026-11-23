@@ -14,7 +14,7 @@
 #include "item-state/schema/item_interval_state.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
-#include "kernel/clock.hpp"
+#include "clock/constant/day_ms.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -199,7 +199,7 @@ void validate(const State &state, const Config &config) {
             bool ok = find_role(at.space_id, Role::space).has_value() && config.find_atmosphere(at.target_uid) != kNoDef;
             if (at.transition) {
                 const auto &tr = *at.transition;
-                ok = ok && config.find_atmosphere(tr.from_uid) != kNoDef && tr.duration_ms <= neon::Clock::kDayMs &&
+                ok = ok && config.find_atmosphere(tr.from_uid) != kNoDef && tr.duration_ms <= serakki::clock::kDayMs &&
                      tr.elapsed_ms < tr.duration_ms;
             }
             if (!ok) issues.emplace_back(AtmosphereIssue{at.space_id});

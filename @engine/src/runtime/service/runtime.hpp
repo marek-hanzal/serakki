@@ -8,7 +8,7 @@
 #include "item-runtime/schema/deadlines.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-handle/schema/job_handle_vector.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
 #include "runtime-index/schema/population.hpp"
@@ -90,14 +90,14 @@ class Runtime {
 
     /* Config, clock and navigation */
     [[nodiscard]] const neon::Config &config() const noexcept;
-    [[nodiscard]] neon::Clock time() const noexcept;
+    [[nodiscard]] serakki::clock::Clock time() const noexcept;
     [[nodiscard]] serakki::identity::Identity current_space() const noexcept;
     [[nodiscard]] serakki::identity::Identity previous_space() const noexcept;
     [[nodiscard]] serakki::uid::Uid playlist_uid() const noexcept;
     [[nodiscard]] bool has_atmosphere_map() const noexcept;
 
     /* Clock and navigation writes */
-    void set_time(neon::Clock time);
+    void set_time(serakki::clock::Clock time);
     void set_current_space(serakki::identity::Identity space);
     void set_previous_space(serakki::identity::Identity space);
     void set_playlist(serakki::uid::Uid uid);

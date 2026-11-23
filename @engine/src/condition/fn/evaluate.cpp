@@ -15,7 +15,7 @@
 #include "counter/fn/value.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
@@ -42,7 +42,7 @@
 namespace serakki::condition {
 
 using neon::AtmoPhaseOp;
-using neon::Clock;
+using serakki::clock::Clock;
 using neon::ClockRangeOp;
 using neon::CondInstr;
 using neon::CondOp;

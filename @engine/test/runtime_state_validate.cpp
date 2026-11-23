@@ -6,7 +6,7 @@
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-space/schema/spaces.hpp"

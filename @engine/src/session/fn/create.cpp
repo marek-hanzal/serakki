@@ -6,7 +6,7 @@
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "presentation-fact/constant/limit.hpp"
 #include "presentation-fact/schema/fact.hpp"

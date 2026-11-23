@@ -1,11 +1,12 @@
-// long-file: 538 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 539 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
-#include "kernel/clock.hpp"
+#include "clock/fn/admit.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -175,7 +176,7 @@ Config Config::compile(Value cfg) {
                     for (const auto ph : *phases) {
                         const Uid puid = b.read_uid(ph.at("uid"));
                         b.own_uid(puid);
-                        const auto t = Clock::admit_integer(ph.at("timeOfDayMs").as_integer());
+                        const auto t = serakki::clock::admit(ph.at("timeOfDayMs").as_integer());
                         if (!t) bad_cfg("Atmosphere phase time invalid.");
                         def.phases.push_back({puid, *t});
                     }
@@ -247,7 +248,7 @@ Config Config::compile(Value cfg) {
     {
         const auto st = cfg.at("start");
         if (!st.is_object()) bad_cfg("start must be object.");
-        const auto t = Clock::admit_integer(st.at("timeOfDayMs").as_integer());
+        const auto t = serakki::clock::admit(st.at("timeOfDayMs").as_integer());
         if (!t) bad_cfg("start.timeOfDayMs invalid.");
         out.start_.time = *t;
         out.start_.current_space = b.ref_space(b.read_uid(st.at("currentSpaceUid")));

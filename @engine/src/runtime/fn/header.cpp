@@ -1,6 +1,6 @@
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "runtime/schema/header.hpp"
 #include "uid/schema/uid.hpp"
@@ -8,8 +8,8 @@
 
 namespace serakki::runtime {
 
-using neon::Clock;
 using neon::kNoSlot;
+using serakki::clock::Clock;
 using serakki::identity::Identity;
 
 Clock Runtime::time() const noexcept {

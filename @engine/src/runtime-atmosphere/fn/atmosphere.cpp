@@ -6,7 +6,8 @@
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/clock.hpp"
+#include "clock/constant/day_ms.hpp"
+#include "clock/constant/game_ms_per_step.hpp"
 #include "kernel/types.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
@@ -26,7 +27,6 @@
 
 namespace serakki::runtime {
 
-using neon::Clock;
 using neon::DefIdx;
 using neon::DefRef;
 using neon::Failure;
@@ -170,7 +170,7 @@ void Runtime::select_atmosphere(Identity space_id, Uid target_uid, serakki::time
     const DefRef current_atmosphere = serakki::atmosphere::effective(spaces_[space_slot], config_);
     if (current_atmosphere.uid == 0) throw transition_failure("missing-atmosphere");
     if (current_atmosphere.uid == target_uid) return;
-    if (duration_ms > Clock::kDayMs)
+    if (duration_ms > serakki::clock::kDayMs)
         throw Failure(WireErrorCode::invalid_runtime, "Atmosphere duration is invalid.");
     std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition;
     if (duration_ms != 0) {
@@ -206,7 +206,7 @@ void Runtime::advance_atmospheres(Identity step_cutoff) {
         if (spaces_.rows[space_slot].id <= step_cutoff) {
             const serakki::space::runtime::AtmosphereOverride previous_override =
                 spaces_.rows[space_slot].atmosphere;
-            const auto elapsed_ms = previous_override.elapsed_ms + Clock::kGameMsPerStep;
+            const auto elapsed_ms = previous_override.elapsed_ms + serakki::clock::kGameMsPerStep;
             if (journal_.transaction_depth > 0 && !journal_.applying) {
                 const auto snapshot_index = static_cast<undo::SnapshotIndex>(journal_.atmospheres.size());
                 journal_.atmospheres.push_back(previous_override);

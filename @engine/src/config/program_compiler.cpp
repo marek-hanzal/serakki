@@ -1,10 +1,12 @@
-// long-file: 578 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
+// long-file: 580 lines; lowers authored Conditions and Outcomes into Config-owned program, probe and operand tables.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
-#include "kernel/clock.hpp"
+#include "clock/constant/day_ms.hpp"
+#include "clock/fn/admit.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
@@ -155,8 +157,8 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Value cond_val) 
             }
         } else if (kind == "time") {
             ins.op = CondOp::clock_range;
-            const auto mn = Clock::admit_integer(node.at("min").as_integer());
-            const auto mx = Clock::admit_integer(node.at("max").as_integer());
+            const auto mn = serakki::clock::admit(node.at("min").as_integer());
+            const auto mx = serakki::clock::admit(node.at("max").as_integer());
             if (!mn || !mx) bad_condition();
             operand = ClockRangeOp{*mn, *mx};
         } else if (kind == "range") {
@@ -325,7 +327,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Value plan_val, OutcomeOwner owner,
             })};
         } else if (t == "time") {
             res.body = ClockEff{outcome_operand([&] {
-                const auto c = Clock::admit_integer(ev.at("timeOfDayMs").as_integer());
+                const auto c = serakki::clock::admit(ev.at("timeOfDayMs").as_integer());
                 if (!c) syntax_err();
                 return *c;
             })};
@@ -334,7 +336,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Value plan_val, OutcomeOwner owner,
                 outcome_operand([&] { return checked_reference(ref_atmo(read_uid(ev.at("atmosphereUid")))); }),
                 outcome_operand([&] {
                     const auto duration = read_u64(ev.at("durationMs"));
-                    if (strict && duration > Clock::kDayMs) syntax_err();
+                    if (strict && duration > serakki::clock::kDayMs) syntax_err();
                     return duration;
                 }),
             };

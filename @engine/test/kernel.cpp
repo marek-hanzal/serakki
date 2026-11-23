@@ -2,7 +2,10 @@
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
 #include "error/failure.hpp"
-#include "kernel/clock.hpp"
+#include "clock/constant/day_ms.hpp"
+#include "clock/fn/admit.hpp"
+#include "clock/fn/step.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
@@ -156,13 +159,13 @@ static void test_skb3_roundtrip() {
 }
 
 static void test_clock_and_counter() {
-    auto c = Clock::admit_integer(0);
-    NEON_CHECK(c && c->milliseconds == 0);
-    NEON_CHECK(c->next_step().milliseconds == 2'250);
-    NEON_CHECK(!Clock::admit_integer(-1));
-    NEON_CHECK(!Clock::admit_integer(Clock::kDayMs));
-    for (int i = 0; i < 38400; ++i) c = c->next_step();
-    NEON_CHECK(c->milliseconds == 0);
+    auto time = serakki::clock::admit(0);
+    NEON_CHECK(time && time->milliseconds == 0);
+    NEON_CHECK(serakki::clock::step(*time).milliseconds == 2'250);
+    NEON_CHECK(!serakki::clock::admit(-1));
+    NEON_CHECK(!serakki::clock::admit(serakki::clock::kDayMs));
+    for (int i = 0; i < 38400; ++i) time = serakki::clock::step(*time);
+    NEON_CHECK(time->milliseconds == 0);
 
     CounterBounds b{-2, 10, CounterBounds::kHasMin | CounterBounds::kHasMax};
     auto v = CounterVal::admit_integer(5);

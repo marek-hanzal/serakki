@@ -8,7 +8,7 @@
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "item-handle/schema/item_handle.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
 #include "runtime/service/runtime.hpp"

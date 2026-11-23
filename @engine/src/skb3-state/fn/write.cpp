@@ -4,7 +4,7 @@
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "kernel/clock.hpp"
+#include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "skb3-atmosphere-transition/fn/write.hpp"
 #include "skb3-item-state/fn/write.hpp"

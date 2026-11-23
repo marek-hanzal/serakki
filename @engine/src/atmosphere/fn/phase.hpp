@@ -4,6 +4,9 @@
 
 namespace neon {
 struct AtmosphereDef;
+}
+
+namespace serakki::clock {
 struct Clock;
 }
 
@@ -18,6 +21,6 @@ namespace serakki::atmosphere {
  *
  * Supply an Atmosphere with at least one compiled phase.
  */
-[[nodiscard]] neon::DefIdx phase(const neon::AtmosphereDef &atmosphere, neon::Clock clock) noexcept;
+[[nodiscard]] neon::DefIdx phase(const neon::AtmosphereDef &atmosphere, serakki::clock::Clock clock) noexcept;
 
 }
