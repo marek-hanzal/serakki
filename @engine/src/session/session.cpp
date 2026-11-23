@@ -1,4 +1,4 @@
-// long-file: 280 lines; owns Session startup and the transaction boundary for commands.
+// long-file: 281 lines; owns Session startup and the transaction boundary for commands.
 #include "session/session.hpp"
 
 #include "interaction-view/schema/invalidation.hpp"
@@ -18,6 +18,7 @@
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
+#include "kernel/types.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "presentation-fact/constant/limit.hpp"
 #include "presentation-fact/schema/fact.hpp"

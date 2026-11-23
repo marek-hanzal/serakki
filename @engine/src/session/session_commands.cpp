@@ -1,4 +1,4 @@
-// long-file: 481 lines; routes commands and admits their operation-specific references in transaction order.
+// long-file: 455 lines; routes commands and admits their operation-specific references in transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
@@ -24,7 +24,9 @@
 #include "item-remove/schema/result.hpp"
 #include "item-spawn/fn/execute.hpp"
 #include "item-spawn/schema/result.hpp"
+#include "job-state/schema/job_state.hpp"
 #include "job/fn/cancel.hpp"
+#include "job/fn/start.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
 #include "production-control/fn/enabled.hpp"
@@ -55,7 +57,6 @@
 #include "runtime-item/schema/items.hpp"
 #include "command-result/schema/advance.hpp"
 #include "command-result/schema/hold.hpp"
-#include "command-result/schema/job.hpp"
 #include "command-result/schema/result.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "skb3-origin/schema/kind.hpp"
@@ -112,33 +113,6 @@ void check_ui_origin(OriginKind k) {
 }
 
 } // namespace
-
-serakki::command::result::JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require_visible) {
-    const serakki::runtime::undo::Mark mark = runtime_.undo_mark();
-    const DefIdx def_idx = runtime_.items().definition_index(owner_slot);
-    serakki::condition::Context context{
-        runtime_,
-        mark,
-        mark,
-        mark,
-        owner_slot,
-        runtime_.items().id(owner_slot),
-        runtime_.items().location(owner_slot),
-        {cfg_->item(def_idx).uid, def_idx},
-    };
-    if (require_visible) {
-        const DefIdx visible_idx = cfg_->recipe(recipe_idx).visible_idx;
-        if (visible_idx != kNoDef && !serakki::condition::evaluate(visible_idx, context, condition_scratch_).active)
-            throw Failure(WireErrorCode::action_line_unavailable, "Action recipe is hidden.");
-    }
-    auto started = serakki::production::start(
-        runtime_, records_, owner_slot, recipe_idx, context, condition_scratch_, input_scratch_
-    );
-    if (!started) throw serakki::production::failure(started.error());
-    const auto &j = runtime_.jobs()[*started];
-    return {j.id, runtime_.items().id(owner_slot), cfg_->recipe(j.recipe_idx).uid, j.duration_ms,
-            runtime_.job_remaining_ms(*started)};
-}
 
 void Session::cancel_job(Slot job_slot) {
     if (auto res = serakki::job::cancel(runtime_, records_, job_slot); !res) {
@@ -276,7 +250,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
                 "Production recipe missing."
             );
         }
-        return start_line(owner, ridx, is_act);
+        return serakki::job::start(runtime_, records_, owner, ridx, is_act, condition_scratch_, input_scratch_);
     }
     case Operation::production_cancel_job: {
         const OriginKind origin = serakki::skb3::origin::read(r);
@@ -403,7 +377,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             cancel_job(job_slot);
             return true;
         }
-        return start_line(owner, ridx, false);
+        return serakki::job::start(runtime_, records_, owner, ridx, false, condition_scratch_, input_scratch_);
     }
     case Operation::ui_interaction_start: {
         const std::uint64_t id = wire::reader::safe_int(r, false);

@@ -33,6 +33,10 @@ namespace serakki::item::spawn {
 struct Result;
 }
 
+namespace serakki::job::state {
+struct JobState;
+}
+
 namespace serakki {
 namespace receive {
 struct Result;
@@ -42,7 +46,6 @@ namespace command {
 namespace result {
 struct AdvanceResult;
 struct HoldResult;
-struct JobSnapshot;
 }  // namespace result
 }  // namespace command
 namespace skb3 {
@@ -79,7 +82,7 @@ void write(Writer &writer, const Reply &reply) {
                     serakki::skb3::item::state::write(writer, reply.runtime, e.item_slot, true);
                 } else if constexpr (std::is_same_v<T, serakki::item::remove::Result>) {
                     serakki::skb3::item::state::write(writer, reply.records.capture(e.capture));
-                } else if constexpr (std::is_same_v<T, serakki::command::result::JobSnapshot>) {
+                } else if constexpr (std::is_same_v<T, serakki::job::state::JobState>) {
                     serakki::skb3::job::state::write(writer, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
                 } else if constexpr (std::is_same_v<T, std::optional<serakki::command::result::HoldResult>>) {
                     writer::boolean(writer, e.has_value());

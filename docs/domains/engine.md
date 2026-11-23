@@ -31,7 +31,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Remove](../../@engine/src/item-remove/fn/execute.hpp) | Retires a referenced Item in the active Space and its owned Inventory tree. [Outcome Remove](../../@engine/src/item-remove/fn/apply.hpp) operates on captured Self. |
 | [Counter write](../../@engine/src/counter/fn/apply.hpp) | Applies a selected delta to an admitted Item slot and records the changed value. |
 | [Replace](../../@engine/src/item-replace/fn/apply.hpp) and [Counter Transfer](../../@engine/src/counter-transfer/fn/apply.hpp) | Replaces Self and lets later effects in the same Outcome copy its captured Counter state to the successor. |
-| [Production](../../@engine/src/production/fn/start.hpp) | Admits Job start and consumes the selected material Items. |
+| [Production](../../@engine/src/production/fn/start.hpp) | Admits Job start and consumes the selected material Items. [Job start](../../@engine/src/job/fn/start.hpp) uses the live owner context and captures the started Job. |
 | [Production input](../../@engine/src/production-input/fn/allocate.hpp) | Matches distinct Board Items to a Recipe's inputs for payment and readiness. |
 | [Production Order](../../@engine/src/production-order/fn/apply.hpp) | Starts a Recipe on captured Self or the first available live producer from an Outcome plan. |
 | [Outcome](../../@engine/src/outcome/fn/attempt.hpp) | [Selection](../../@engine/src/outcome-plan/fn/select.hpp) from pinned snapshots, followed by [application](../../@engine/src/outcome/fn/apply.hpp) through Runtime writers. |

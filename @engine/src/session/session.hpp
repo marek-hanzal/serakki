@@ -8,7 +8,6 @@
 #include "config/config.hpp"
 #include "error/failure.hpp"
 #include "random/service/random_service.hpp"
-#include "kernel/types.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "outcome-plan/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
@@ -20,7 +19,6 @@
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
-#include "command-result/schema/job.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -83,7 +81,6 @@ class Session {
         serakki::skb3::command::Operation op, serakki::skb3::Reader &r, serakki::random::RandomService &candidate_rng
     );
 
-    serakki::command::result::JobSnapshot start_line(serakki::slot::Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
     void cancel_job(serakki::slot::Slot job_slot);
     void cleanup_interaction(std::uint64_t id);
 

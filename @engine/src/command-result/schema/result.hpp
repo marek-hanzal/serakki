@@ -3,11 +3,11 @@
 #include "skb3-activation/schema/result.hpp"
 #include "command-result/schema/advance.hpp"
 #include "command-result/schema/hold.hpp"
-#include "command-result/schema/job.hpp"
 #include "drop/schema/result.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "item-remove/schema/result.hpp"
 #include "item-spawn/schema/result.hpp"
+#include "job-state/schema/job_state.hpp"
 #include "receive/schema/result.hpp"
 
 #include <optional>
@@ -24,7 +24,7 @@ using CommandResult = std::variant<
     bool,
     serakki::item::spawn::Result,
     serakki::item::remove::Result,
-    JobSnapshot,
+    serakki::job::state::JobState,
     std::optional<HoldResult>,
     serakki::item::relocate::Result,
     serakki::drop::Result,
