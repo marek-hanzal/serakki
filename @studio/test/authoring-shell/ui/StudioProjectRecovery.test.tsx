@@ -20,7 +20,7 @@ it("admits one recovery Back before React renders pending and throughout the hos
 		await act(async () => {
 			backFn();
 		});
-		expect(leaveFn).toHaveBeenCalledExactlyOnceWith("back", expect.any(AbortSignal));
+		expect(leaveFn).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
 		expect(f.readButtonFn().disabled).toBe(true);
 	} finally {
 		await act(async () => host.resolve());

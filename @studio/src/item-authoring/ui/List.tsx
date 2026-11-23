@@ -97,7 +97,7 @@ export const List = ({
 					<StudioHistoryBackButton
 						to="."
 						disabled={exit.disabled}
-						onFallbackFn={exit.backFn}
+						onFallbackFn={exit.exitFn}
 					/>
 					<SearchInput
 						value={inputQuery ?? query}

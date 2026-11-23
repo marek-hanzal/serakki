@@ -80,7 +80,7 @@ const OuterBackProbe = () => {
 		"data-ui": "OuterBackProbe",
 		to: ".",
 		disabled: exit.disabled,
-		onFallbackFn: exit.backFn,
+		onFallbackFn: exit.exitFn,
 	});
 };
 
@@ -152,11 +152,6 @@ export const createTestRouter = ({
 					path: "/projects",
 					component: () => createElement("p", null, "Your games"),
 				}),
-				createRoute({
-					getParentRoute: () => rootRoute,
-					path: "/main-menu",
-					component: () => createElement("p", null, "Main menu"),
-				}),
 				studioRoute.addChildren([
 					route("artwork"),
 					route("build"),
@@ -198,9 +193,9 @@ export const renderRouter = async (router: ReturnType<typeof createTestRouter>) 
 					StudioHostNavigationContext,
 					{
 						value: {
-							leaveFn: (reason) =>
+							leaveFn: () =>
 								router.navigate({
-									to: reason === "back" ? "/projects" : "/main-menu",
+									to: "/projects",
 								}),
 						},
 					},

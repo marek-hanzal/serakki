@@ -13,9 +13,8 @@ export const useStudioEditShortcut = () => {
 	const navigation = useStudioShellNavigation();
 
 	useLayoutEffect(() => {
-		let active = true;
 		const onKeyDownFn = (event: KeyboardEvent) => {
-			if (!active || !navigation.enabled || !navigation.canNavigateFn()) return;
+			if (!navigation.enabled || !navigation.canNavigateFn()) return;
 			if (
 				event.defaultPrevented ||
 				event.repeat ||
@@ -36,7 +35,6 @@ export const useStudioEditShortcut = () => {
 
 		window.addEventListener("keydown", onKeyDownFn);
 		return () => {
-			active = false;
 			window.removeEventListener("keydown", onKeyDownFn);
 		};
 	}, [

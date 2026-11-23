@@ -27,8 +27,7 @@ export namespace useStudioShellCommands {
 	export interface Output {
 		readonly canNavigateFn: () => boolean;
 		readonly exit: {
-			readonly backFn: () => void;
-			readonly closeFn: () => void;
+			readonly exitFn: () => void;
 			readonly disabled: boolean;
 			readonly pending: boolean;
 		};
@@ -98,8 +97,8 @@ export const useStudioShellCommands = ({
 		],
 	);
 
-	const closeFn = useCallback(
-		async (reason: "exit" | "back") => {
+	const leaveFn = useCallback(
+		async () => {
 			const signal = lifetime.signal;
 			if (signal.aborted) return;
 			if (
@@ -116,7 +115,7 @@ export const useStudioShellCommands = ({
 					if (signal.aborted || writeAdmission.isNavigationBlockedFn()) return;
 					owner.refreshFn();
 					if (!owner.getSnapshotFn().hasDirtySession) {
-						await hostNavigation.leaveFn(reason, signal);
+						await hostNavigation.leaveFn(signal);
 						return;
 					}
 					// Save or Discard may admit more work; settle it before checking current drafts again.
@@ -140,13 +139,12 @@ export const useStudioShellCommands = ({
 	);
 	const exit = useMemo(
 		() => ({
-			backFn: () => void closeFn("back"),
-			closeFn: () => void closeFn("exit"),
+			exitFn: () => void leaveFn(),
 			disabled: exitPending || refresh.pending,
 			pending: exitPending,
 		}),
 		[
-			closeFn,
+			leaveFn,
 			exitPending,
 			refresh.pending,
 		],

@@ -236,7 +236,7 @@ describe("StudioShell", () => {
 			expect(router.state.location.pathname).toBe("/studio/studio-test/build");
 			expect(close.disabled).toBe(false);
 			await act(async () => close.click());
-			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
+			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/projects"));
 		} finally {
 			exitIdle.resolve();
 			replacement.resolve();

@@ -46,7 +46,7 @@ const useStudioRecoveryNavigation = () => {
 		if (signal.aborted || owner.pending.value) return;
 		owner.pending.set(true);
 		try {
-			await navigation.leaveFn("back", signal);
+			await navigation.leaveFn(signal);
 		} catch (cause) {
 			if (!signal.aborted)
 				console.error("Studio recovery could not return to its host.", cause);

@@ -11,7 +11,7 @@ const useDesktopStudioHostNavigation = (): StudioHostNavigation => {
 	const router = useRouter();
 	return useMemo<StudioHostNavigation>(
 		() => ({
-			leaveFn: (_reason, signal) =>
+			leaveFn: (signal) =>
 				router.options.context.rendererRuntime.runPromise(
 					Effect.gen(function* () {
 						yield* Effect.promise(() =>

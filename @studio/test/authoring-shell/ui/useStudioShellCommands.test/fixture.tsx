@@ -19,14 +19,12 @@ import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { useStudioShellCommands } from "~studio/authoring-shell/ui/useStudioShellCommands";
-import { useStudioNavigationBlocker } from "~studio/authoring-shell/ui/useStudioNavigationBlocker";
 import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 
 import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
 import type { RootContext } from "~/routing/context/RootContext";
-import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
@@ -82,19 +80,15 @@ export const gateFn = () => {
 };
 
 export const renderFn = async ({
-	dirty: initiallyDirty = false,
 	leaveFn,
-	desktopHost = false,
 	onSaveFn = async () => undefined,
 	onDiscardFn = () => undefined,
 }: {
-	readonly dirty?: boolean;
 	readonly leaveFn?: () => Promise<void>;
-	readonly desktopHost?: boolean;
 	readonly onSaveFn?: () => Promise<void>;
 	readonly onDiscardFn?: () => void;
 }) => {
-	let dirty = initiallyDirty;
+	let dirty = false;
 	const saveFn = vi.fn(async () => {
 		await onSaveFn();
 		dirty = false;
@@ -104,7 +98,6 @@ export const renderFn = async ({
 		onDiscardFn();
 		dirty = false;
 	});
-	let commands: useStudioShellCommands.Output | undefined;
 	const Probe = () => {
 		const { projectId } = projectRoute.useParams();
 		useStudioUnsavedChangesRegistration({
@@ -118,35 +111,26 @@ export const renderFn = async ({
 			},
 			saveFn,
 		});
-		commands = useStudioShellCommands({
+		const commands = useStudioShellCommands({
 			projectId,
 		});
 		return createElement("button", {
 			"data-ui": "ExitProbe",
 			disabled: commands.exit.disabled,
-			onClick: commands.exit.closeFn,
+			onClick: commands.exit.exitFn,
 		});
 	};
 	const rootRoute = createRootRouteWithContext<RootContext>()({
-		component: desktopHost ? DesktopStudioRoute.options.component : Outlet,
+		component: Outlet,
 	});
-	const DesktopProbe = () => {
-		useStudioNavigationBlocker();
-		return createElement(Probe);
-	};
 	const projectRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "studio/$projectId",
-		component: desktopHost ? DesktopProbe : Probe,
+		component: Probe,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			projectRoute,
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "main-menu",
-				component: () => null,
-			}),
 			createRoute({
 				getParentRoute: () => rootRoute,
 				path: "projects",
@@ -191,10 +175,6 @@ export const renderFn = async ({
 	if (button === null) throw new Error("Missing shell exit probe.");
 	return {
 		button,
-		readCommandsFn: () => {
-			if (commands === undefined) throw new Error("Missing shell commands.");
-			return commands;
-		},
 		router,
 		discardFn,
 		saveFn,

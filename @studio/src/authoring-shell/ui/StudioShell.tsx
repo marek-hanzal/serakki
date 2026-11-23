@@ -59,7 +59,7 @@ export const StudioShell = ({ children }: PropsWithChildren) => {
 						activeWorkspace={activeWorkspace}
 						exitDisabled={commands.exit.disabled}
 						exitPending={commands.exit.pending}
-						onExitFn={commands.exit.closeFn}
+						onExitFn={commands.exit.exitFn}
 						onRefreshFn={commands.refresh.refreshFn}
 						projectId={project.projectId}
 						refreshDisabled={commands.refresh.disabled}

@@ -1,4 +1,4 @@
-import { ShieldAlert, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { StudioDeleteDialog } from "~studio/authoring-shell/ui/StudioDeleteDialog";
 import { DangerButton } from "~/primitive/ui/DangerButton";
@@ -6,11 +6,8 @@ import { Scrollable } from "~/primitive/ui/Scrollable";
 import { Status } from "~/primitive/ui/Status";
 
 interface DeleteConfirmation {
-	readonly actionDataUi?: string;
 	readonly actionName?: string;
-	readonly label?: string;
 	readonly name: string;
-	readonly title?: string;
 	readonly disabled?: boolean;
 	readonly pending?: boolean;
 	readonly onConfirmFn: () => void;
@@ -26,25 +23,22 @@ const StudioDeleteConfirmation = ({
 	readonly entity: string;
 }) => {
 	const [open, setOpenFn] = useState(false);
-	const { actionDataUi, actionName, disabled, label, name, onConfirmFn, pending, title } =
-		confirmation;
+	const { actionName, disabled, name, onConfirmFn, pending } = confirmation;
 	return (
 		<>
 			<DangerButton
 				data-action={actionName ?? `delete ${entity}`}
-				data-ui={actionDataUi}
 				disabled={disabled || pending}
 				cursorIntent={pending ? "progress" : undefined}
 				onClick={() => setOpenFn(true)}
 			>
-				{label ?? "Delete"}
+				Delete
 			</DangerButton>
 			{open ? (
 				<StudioDeleteDialog
 					actionName={entity}
 					name={name}
-					title={title ?? `Delete ${entity}?`}
-					confirmLabel={label}
+					title={`Delete ${entity}?`}
 					pending={false}
 					disabled={disabled || pending}
 					onCancelFn={() => setOpenFn(false)}
@@ -72,7 +66,6 @@ export const StudioDeleteSection = ({
 	dataUi,
 	description,
 	entity,
-	icon,
 	stateDataUi,
 	title,
 }: {
@@ -84,7 +77,6 @@ export const StudioDeleteSection = ({
 	readonly dataUi: string;
 	readonly description?: ReactNode;
 	readonly entity: string;
-	readonly icon?: LucideIcon;
 	readonly stateDataUi?: string;
 	readonly title?: string;
 }) => {
@@ -100,7 +92,7 @@ export const StudioDeleteSection = ({
 				dataUi={stateDataUi ?? "StudioDeleteState"}
 				size="large"
 				variant="flat"
-				icon={icon ?? (blocked ? ShieldAlert : ShieldCheck)}
+				icon={blocked ? ShieldAlert : ShieldCheck}
 				title={
 					title ??
 					(blocked
