@@ -4,7 +4,7 @@ import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { Tooltip } from "~/primitive/ui/Tooltip";
-import type { ProjectSectionDescriptor } from "~studio/project-authoring/type/ProjectSectionDescriptor";
+import type { ProjectSections } from "~studio/project-authoring/constant/ProjectSections";
 
 export const ProjectSectionLink = ({
 	destination,
@@ -13,7 +13,7 @@ export const ProjectSectionLink = ({
 }: {
 	readonly destination: "detail" | "form";
 	readonly projectId: string;
-	readonly section: ProjectSectionDescriptor;
+	readonly section: (typeof ProjectSections)[number];
 }) => {
 	const label = section.label;
 	const target = section.id === "translations" ? "detail" : destination;

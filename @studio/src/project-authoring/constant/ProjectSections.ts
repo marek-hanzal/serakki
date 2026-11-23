@@ -1,5 +1,3 @@
-import type { ProjectSectionDescriptor } from "~studio/project-authoring/type/ProjectSectionDescriptor";
-
 export const ProjectSections = [
 	{
 		id: "general",
@@ -21,4 +19,8 @@ export const ProjectSections = [
 		label: "Translations",
 		shortcut: "t",
 	},
-] as const satisfies ReadonlyArray<ProjectSectionDescriptor>;
+] as const satisfies ReadonlyArray<{
+	readonly id: string;
+	readonly label: string;
+	readonly shortcut: string;
+}>;

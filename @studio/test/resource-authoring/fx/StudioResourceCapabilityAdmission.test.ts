@@ -34,10 +34,7 @@ it("rejects omitted resource tools without native fallback or retaining write ad
 		await runtime.runPromise(
 			Effect.gen(function* () {
 				const admission = yield* ProjectWriteAdmission;
-				const releaseFx = yield* admission.acquireReplacementFx(
-					"refresh-project",
-					() => false,
-				);
+				const releaseFx = yield* admission.acquireReplacementFx(() => false);
 				yield* releaseFx;
 			}),
 		);

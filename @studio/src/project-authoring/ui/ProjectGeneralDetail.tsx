@@ -1,41 +1,15 @@
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import type { ReactNode } from "react";
 
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
 import { FactList } from "~studio/studio-control/ui/FactList";
 
-import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 import { ProjectOverview } from "~studio/project-authoring/ui/ProjectOverview";
 import { LinkButton } from "~/primitive/ui/LinkButton";
-import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { ProjectIdDialogForm } from "~studio/project-authoring/ui/ProjectIdDialogForm";
 import { useProjectIdentityRenameController } from "~studio/project-authoring/ui/useProjectIdentityRenameController";
 import { StudioResourceThumbnail } from "~studio/authoring-form/ui/StudioResourceThumbnail";
-
-const ProjectSectionValueLink = ({
-	children,
-	projectId,
-	sectionId,
-}: {
-	readonly children: ReactNode;
-	readonly projectId: string;
-	readonly sectionId: ProjectSectionId;
-}) => {
-	return (
-		<LinkButtonLink
-			data-action={`open project ${sectionId}`}
-			params={{
-				projectId,
-				sectionId,
-			}}
-			to="/studio/$projectId/project/detail/$sectionId"
-		>
-			{children}
-		</LinkButtonLink>
-	);
-};
 
 export const ProjectGeneralDetail = ({
 	project,
@@ -71,15 +45,7 @@ export const ProjectGeneralDetail = ({
 						/>
 						<DetailFact
 							label="Default Space size"
-							value={
-								<ProjectSectionValueLink
-									projectId={project.projectId}
-									sectionId="general"
-								>
-									{defaultSpaceSize.width} × {defaultSpaceSize.height} ={" "}
-									{defaultSpaceSize.width * defaultSpaceSize.height}
-								</ProjectSectionValueLink>
-							}
+							value={`${defaultSpaceSize.width} × ${defaultSpaceSize.height} = ${defaultSpaceSize.width * defaultSpaceSize.height}`}
 						/>
 						<DetailFact
 							label="Initial time"

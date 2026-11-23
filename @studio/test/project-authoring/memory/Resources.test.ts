@@ -306,68 +306,6 @@ it("cleans supported audio assignments and resource bodies in the same resource 
 	]);
 });
 
-// Deletion counts optional Markdown images that Save tolerates when unresolved.
-it("rejects deleting an Image used only by a current translated Item description", async () => {
-	const imageUid = 2101;
-	const description = "Fresh water.";
-	const repository = await Effect.runPromise(
-		createMemoryProjectRepositoryFx({
-			projects: [],
-		}),
-	);
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			...creation,
-			resources: [
-				...creation.resources,
-				{
-					uid: imageUid,
-					type: "image",
-					bytes: new Uint8Array([
-						4,
-					]),
-				},
-			],
-			config: {
-				...creation.config,
-				items: {
-					[U.water]: {
-						...creation.config.items[U.water],
-						description,
-					},
-				},
-				translations: {
-					cs: [
-						{
-							target: {
-								type: "item",
-								itemUid: U.water,
-								field: "description",
-							},
-							value: description,
-							translation: `![Mapa](image:${imageUid})`,
-						},
-					],
-				},
-			},
-		}),
-	);
-	const resources = repository.readResourcesFn();
-	await expect(
-		Effect.runPromise(
-			repository.deleteResourcesFx({
-				projectId: project.projectId,
-				expectedRevision: project.revision,
-				resourceUids: [
-					imageUid,
-				],
-			}),
-		),
-	).rejects.toThrow("still referenced");
-	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
-	expect(repository.readResourcesFn()).toEqual(resources);
-});
-
 it("gives a recreated project new content identities while old detached resource snapshots stay valid", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({

@@ -37,9 +37,7 @@ it("shares one HTTP connection and write authority while resolving media against
 	try {
 		const repository = runtime.runSync(ProjectRepository);
 		const admission = runtime.runSync(ProjectWriteAdmission);
-		const release = await runtime.runPromise(
-			admission.acquireReplacementFx("refresh-project", () => false),
-		);
+		const release = await runtime.runPromise(admission.acquireReplacementFx(() => false));
 		try {
 			const deleted = await runtime.runPromise(
 				Effect.flip(repository.deleteProjectFx("project-one")),

@@ -1,18 +1,25 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
+import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 import { StudioRequest } from "~studio/client/service/StudioRequest";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
-import { ProjectDataResourceOptimizationSchema } from "~studio/project-authoring/schema/ProjectDataResourceOptimizationSchema";
+import { ProjectDataIdSchema } from "~studio/project-authoring/schema/ProjectDataIdSchema";
 import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 
 export const projectResourcesOptimizeFn = createServerFn({
 	method: "POST",
 })
-	.validator(ProjectDataResourceOptimizationSchema)
+	.validator(
+		ProjectDataIdSchema.extend({
+			resourceUid: IdSchema,
+			expectedVersion: z.string().min(1),
+		}),
+	)
 	.middleware([
 		localApplicationMiddleware,
 	])

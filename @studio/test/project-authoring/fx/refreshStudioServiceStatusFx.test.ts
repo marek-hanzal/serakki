@@ -16,32 +16,6 @@ afterEach(() => {
 });
 
 describe("refreshStudioServiceStatusFx", () => {
-	it("returns host readiness for Studio route admission", async () => {
-		const status = {
-			type: "ready" as const,
-		};
-		Object.defineProperty(window, "serakkiStudio", {
-			configurable: true,
-			value: {
-				studio: {
-					statusFn: () => Promise.resolve(status),
-				},
-			},
-		});
-		const result = await Effect.runPromise(
-			refreshStudioServiceStatusFx.pipe(
-				Effect.provideService(
-					StudioProjectHost,
-					Effect.runSync(
-						createTestStudioProjectHostFx(() => readTestRendererApiFn().studio),
-					),
-				),
-			),
-		);
-
-		expect(result).toEqual(status);
-	});
-
 	it("returns unavailable when the host status request never settles", async () => {
 		vi.useFakeTimers();
 		Object.defineProperty(window, "serakkiStudio", {

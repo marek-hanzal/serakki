@@ -1,4 +1,4 @@
-import { ProjectBuildIdSchema } from "~studio/project-authoring/schema/ProjectBuildIdSchema";
+import { ProjectDataIdSchema } from "~studio/project-authoring/schema/ProjectDataIdSchema";
 import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
@@ -7,7 +7,7 @@ import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/e
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 
-const buildSchema = ProjectBuildIdSchema.extend({
+const buildSchema = ProjectDataIdSchema.extend({
 	reuseCurrent: z.boolean().optional(),
 });
 

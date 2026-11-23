@@ -1,5 +1,5 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
-import { ProjectSectionIds } from "~studio/project-authoring/constant/ProjectSectionIds";
+import { ProjectSections } from "~studio/project-authoring/constant/ProjectSections";
 
 export const Route = createFileRoute("/_app/studio/$projectId/project/detail/$sectionId")({
 	validateSearch: (
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_app/studio/$projectId/project/detail/$se
 			typeof search.space === "string" && search.space.length > 0 ? search.space : undefined,
 	}),
 	beforeLoad: ({ params }) => {
-		if (ProjectSectionIds.some((section) => section === params.sectionId)) return;
+		if (ProjectSections.some((section) => section.id === params.sectionId)) return;
 		throw Route.redirect({
 			params: {
 				...params,

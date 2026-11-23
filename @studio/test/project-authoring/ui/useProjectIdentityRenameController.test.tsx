@@ -28,9 +28,7 @@ describe("useProjectIdentityRenameController", () => {
 				"/studio/project-one/project/detail/general",
 			);
 			await expect(
-				Effect.runPromise(
-					fixture.admission.acquireReplacementFx("refresh-project", () => false),
-				),
+				Effect.runPromise(fixture.admission.acquireReplacementFx(() => false)),
 			).rejects.toBeInstanceOf(ProjectRepositoryError);
 			expect(fixture.awaitIdleFn).not.toHaveBeenCalled();
 
@@ -126,9 +124,7 @@ describe("useProjectIdentityRenameController", () => {
 			await act(async () => {
 				rename = fixture.readControllerFn().renameFn("project-two");
 			});
-			releaseFx = Effect.runSync(
-				fixture.admission.acquireReplacementFx("refresh-project", () => false),
-			);
+			releaseFx = Effect.runSync(fixture.admission.acquireReplacementFx(() => false));
 			await act(async () => {
 				await fixture.owner.decideFn("discard");
 				await rename;

@@ -142,9 +142,7 @@ describe("useStudioNavigationBlocker", () => {
 			await Promise.resolve();
 		});
 		await vi.waitFor(() => expect(fixture.unsaved.getSnapshotFn().promptOpen).toBe(true));
-		const releaseFx = Effect.runSync(
-			fixture.admission.acquireReplacementFx("refresh-project", () => false),
-		);
+		const releaseFx = Effect.runSync(fixture.admission.acquireReplacementFx(() => false));
 		try {
 			await act(async () => {
 				await fixture.unsaved.decideFn("discard");

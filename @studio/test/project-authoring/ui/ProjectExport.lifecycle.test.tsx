@@ -10,6 +10,7 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { exportStudioProjectFx } from "~studio/project-authoring/fx/exportStudioProjectFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+import type { useDirectorySaveController } from "~studio/browser/ui/useDirectorySaveController";
 import { useProjectExportController } from "~studio/project-authoring/ui/useProjectExportController";
 
 import {
@@ -62,7 +63,7 @@ const mountFn = async () => {
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
-	let current: useProjectExportController.Output | undefined;
+	let current: useDirectorySaveController.Output | undefined;
 	const Probe = ({ project }: { readonly project: ProjectPayloadSchema.Type }) => {
 		current = useProjectExportController({
 			project,
@@ -112,7 +113,7 @@ it("opens the picker in the originating call and rejects duplicate or retired so
 	const pickFn = vi.fn(() => choice.promise);
 	vi.stubGlobal("showDirectoryPicker", pickFn);
 	const fixture = await mountFn();
-	const firstFn = fixture.readFn().exportFn;
+	const firstFn = fixture.readFn().saveFn;
 	await act(async () => {
 		firstFn();
 		expect(pickFn).toHaveBeenCalledExactlyOnceWith({
@@ -133,10 +134,10 @@ it("opens the picker in the originating call and rejects duplicate or retired so
 	expect(pickFn).toHaveBeenCalledTimes(1);
 	expect(state.exportFx).not.toHaveBeenCalled();
 	state.allowed = false;
-	await act(async () => fixture.readFn().exportFn());
+	await act(async () => fixture.readFn().saveFn());
 	expect(pickFn).toHaveBeenCalledTimes(1);
 	state.allowed = true;
-	await act(async () => fixture.readFn().exportFn());
+	await act(async () => fixture.readFn().saveFn());
 	expect(pickFn).toHaveBeenCalledTimes(2);
 	expect(state.exportFx).toHaveBeenCalledTimes(1);
 });
@@ -174,7 +175,7 @@ it("aborts a retired export and suppresses its late progress and settlement in t
 			),
 		);
 	const fixture = await mountFn();
-	await act(async () => fixture.readFn().exportFn());
+	await act(async () => fixture.readFn().saveFn());
 	const oldRequest = state.exportFx.mock.calls[0]?.[0];
 	if (oldRequest === undefined) throw new Error("Missing first export");
 	expect(oldRequest.signal.aborted).toBe(false);
@@ -184,7 +185,7 @@ it("aborts a retired export and suppresses its late progress and settlement in t
 		...project,
 		revision: 4,
 	});
-	await act(async () => fixture.readFn().exportFn());
+	await act(async () => fixture.readFn().saveFn());
 	const nextRequest = state.exportFx.mock.calls[1]?.[0];
 	if (nextRequest === undefined) throw new Error("Missing successor export");
 	await act(async () => {
@@ -239,7 +240,7 @@ it.each([
 			),
 		);
 		const fixture = await mountFn();
-		await act(async () => fixture.readFn().exportFn());
+		await act(async () => fixture.readFn().saveFn());
 		await act(async () => {
 			fixture.readFn().cancelFn();
 			completion.resolve();

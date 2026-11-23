@@ -107,9 +107,7 @@ describe("refreshStudioProjectFx", () => {
 
 	it("reports replacement ownership collisions without touching mounted state", async () => {
 		const writeAdmission = Effect.runSync(createProjectWriteAdmissionFx);
-		const releaseFx = Effect.runSync(
-			writeAdmission.acquireReplacementFx("rename-project", () => false),
-		);
+		const releaseFx = Effect.runSync(writeAdmission.acquireReplacementFx(() => false));
 		try {
 			const result = await runRefresh("same", writeAdmission);
 			expect(Exit.isFailure(result.exit)).toBe(true);

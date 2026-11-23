@@ -2,7 +2,6 @@ import { Context, Effect, Semaphore } from "effect";
 
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
-import type { ProjectReplacementOperation } from "~studio/project-authoring/type/ProjectReplacementOperation";
 import type { ProjectWriteAdmissionService } from "~studio/project-authoring/type/ProjectWriteAdmissionService";
 
 const HeldWriteAdmissions = Context.Reference<ReadonlyMap<symbol, number>>(
@@ -16,7 +15,7 @@ const HeldWriteAdmissions = Context.Reference<ReadonlyMap<symbol, number>>(
 export const createProjectWriteAdmissionFx = Effect.gen(function* () {
 	const writes = yield* Semaphore.make(1);
 	const identity = Symbol();
-	let activeOperation: ProjectReplacementOperation | "rename-project" | undefined;
+	let activeOperation: "refresh-project" | "rename-project" | undefined;
 	const acquireFx = (
 		operation: NonNullable<typeof activeOperation>,
 		isNavigationPendingFn: () => boolean,
@@ -61,7 +60,8 @@ export const createProjectWriteAdmissionFx = Effect.gen(function* () {
 		});
 	return {
 		isNavigationBlockedFn: () => activeOperation !== undefined,
-		acquireReplacementFx: acquireFx,
+		acquireReplacementFx: (isNavigationPendingFn) =>
+			acquireFx("refresh-project", isNavigationPendingFn),
 		acquireIdentityRenameFx: (isNavigationPendingFn) =>
 			acquireFx("rename-project", isNavigationPendingFn),
 		admitWriteFx: <Value, Error, Requirements>(

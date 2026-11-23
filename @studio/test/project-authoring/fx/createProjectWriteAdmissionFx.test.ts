@@ -29,7 +29,7 @@ it("drains accepted commands and their nested writes before replacement, rejecti
 	);
 	const refresh = Effect.runPromise(
 		Effect.acquireUseRelease(
-			admission.acquireReplacementFx("refresh-project", () => false),
+			admission.acquireReplacementFx(() => false),
 			() => Effect.sync(() => events.push("refresh")),
 			(releaseFx) => releaseFx,
 		),
@@ -72,9 +72,7 @@ it("releases an interrupted preparation so replacement and subsequent saves can 
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	const gate = Effect.runSync(Deferred.make<void>());
 	const write = Effect.runFork(admission.admitWriteFx("replace-resource", Deferred.await(gate)));
-	const replacement = Effect.runPromise(
-		admission.acquireReplacementFx("refresh-project", () => false),
-	);
+	const replacement = Effect.runPromise(admission.acquireReplacementFx(() => false));
 	await Effect.runPromise(Fiber.interrupt(write));
 	const releaseFx = await replacement;
 	Effect.runSync(releaseFx);
@@ -119,9 +117,7 @@ it("reopens admission when a waiting replacement is interrupted", async () => {
 	const write = Effect.runPromise(
 		admission.admitWriteFx("replace-resource", Deferred.await(gate)),
 	);
-	const replacement = Effect.runFork(
-		admission.acquireReplacementFx("refresh-project", () => false),
-	);
+	const replacement = Effect.runFork(admission.acquireReplacementFx(() => false));
 	expect(admission.isNavigationBlockedFn()).toBe(true);
 	await Effect.runPromise(Fiber.interrupt(replacement));
 	expect(admission.isNavigationBlockedFn()).toBe(false);

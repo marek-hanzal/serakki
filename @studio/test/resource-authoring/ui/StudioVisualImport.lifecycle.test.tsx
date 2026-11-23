@@ -267,7 +267,7 @@ describe.each([
 				await act(async () => {
 					gate.resolve();
 					const releaseFx = await RendererRuntime.runPromise(
-						f.admission.acquireReplacementFx("refresh-project", () => false),
+						f.admission.acquireReplacementFx(() => false),
 					);
 					RendererRuntime.runSync(releaseFx);
 				});

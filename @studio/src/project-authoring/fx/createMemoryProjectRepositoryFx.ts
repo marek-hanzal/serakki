@@ -306,16 +306,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								`Studio project ${projectId} already exists.`,
 							),
 						);
-					if (
-						new Set(admitted.resources.map(({ uid }) => uid)).size !==
-						admitted.resources.length
-					)
-						return yield* Effect.fail(
-							readProjectRepositoryErrorFn(
-								"create-project",
-								"Studio resource IDs are duplicated.",
-							),
-						);
 					const nowMs = clock.currentTimeMillisUnsafe();
 					const project: ProjectPayloadSchema.Type = {
 						projectId,

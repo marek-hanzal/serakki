@@ -43,9 +43,7 @@ describe("resource import settlement", () => {
 	it("rejects import before native dispatch during project replacement", async () => {
 		const { rendererRuntime, atomRegistry } = createTestRendererRuntime({});
 		const admission = await rendererRuntime.runPromise(ProjectWriteAdmission);
-		const release = Effect.runSync(
-			admission.acquireReplacementFx("refresh-project", () => false),
-		);
+		const release = Effect.runSync(admission.acquireReplacementFx(() => false));
 		const importResourcesFn = vi.fn(async () => response);
 		vi.stubGlobal("serakkiStudio", {
 			studio: {

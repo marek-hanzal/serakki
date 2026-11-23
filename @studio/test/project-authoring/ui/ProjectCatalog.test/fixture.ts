@@ -21,7 +21,6 @@ import { afterAll, beforeAll, vi } from "vitest";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
 import { YourProjects } from "~studio/project-authoring/ui/YourProjects";
 import { Route as ProjectIdRoute } from "~studio/@routes/_app/studio/$projectId";
-import { delegateSelectorServiceFn } from "./delegateSelectorServiceFn";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -32,9 +31,17 @@ let selectorCase:
 			readonly repository: ProjectRepository.Service;
 	  }
 	| undefined;
+// The process host is installed once; each test supplies its own repository.
 const selectorLayer = Layer.succeed(
 	ProjectRepository,
-	delegateSelectorServiceFn(UnavailableStudioProjectRepository, () => selectorCase?.repository),
+	new Proxy(
+		{
+			...UnavailableStudioProjectRepository,
+		},
+		{
+			get: (target, key) => Reflect.get(selectorCase?.repository ?? target, key),
+		},
+	),
 ).pipe(Layer.provideMerge(TestRendererLayer));
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(selectorLayer)));
 afterAll(() => RendererRuntime.dispose());

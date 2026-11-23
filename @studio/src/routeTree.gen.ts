@@ -74,7 +74,6 @@ import { Route as AppStudioProjectIdPlaylistsIndexRouteImport } from "./@routes/
 import { Route as AppStudioProjectIdPlaylistsPlaylistUidRouteImport } from "./@routes/_app/studio/$projectId/playlists/$playlistUid"
 import { Route as AppStudioProjectIdPlaylistsNewRouteImport } from "./@routes/_app/studio/$projectId/playlists/new"
 import { Route as AppStudioProjectIdProjectIndexRouteImport } from "./@routes/_app/studio/$projectId/project/index"
-import { Route as AppStudioProjectIdProjectSectionIdRouteImport } from "./@routes/_app/studio/$projectId/project/$sectionId"
 import { Route as AppStudioProjectIdProjectDetailRouteImport } from "./@routes/_app/studio/$projectId/project/detail"
 import { Route as AppStudioProjectIdProjectFormRouteImport } from "./@routes/_app/studio/$projectId/project/form"
 import { Route as AppStudioProjectIdSpacesIndexRouteImport } from "./@routes/_app/studio/$projectId/spaces/index"
@@ -483,12 +482,6 @@ const AppStudioProjectIdProjectIndexRoute =
     path: "/",
     getParentRoute: () => AppStudioProjectIdProjectRoute,
   } as any)
-const AppStudioProjectIdProjectSectionIdRoute =
-  AppStudioProjectIdProjectSectionIdRouteImport.update({
-    id: "/$sectionId",
-    path: "/$sectionId",
-    getParentRoute: () => AppStudioProjectIdProjectRoute,
-  } as any)
 const AppStudioProjectIdProjectDetailRoute =
   AppStudioProjectIdProjectDetailRouteImport.update({
     id: "/detail",
@@ -803,7 +796,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/materials/new": typeof AppStudioProjectIdMaterialsNewRoute
   "/studio/$projectId/playlists/$playlistUid": typeof AppStudioProjectIdPlaylistsPlaylistUidRouteWithChildren
   "/studio/$projectId/playlists/new": typeof AppStudioProjectIdPlaylistsNewRoute
-  "/studio/$projectId/project/$sectionId": typeof AppStudioProjectIdProjectSectionIdRoute
   "/studio/$projectId/project/detail": typeof AppStudioProjectIdProjectDetailRouteWithChildren
   "/studio/$projectId/project/form": typeof AppStudioProjectIdProjectFormRouteWithChildren
   "/studio/$projectId/spaces/new": typeof AppStudioProjectIdSpacesNewRouteWithChildren
@@ -898,7 +890,6 @@ export interface FileRoutesByTo {
   "/studio/$projectId/materials/new": typeof AppStudioProjectIdMaterialsNewRoute
   "/studio/$projectId/playlists/$playlistUid": typeof AppStudioProjectIdPlaylistsPlaylistUidRouteWithChildren
   "/studio/$projectId/playlists/new": typeof AppStudioProjectIdPlaylistsNewRoute
-  "/studio/$projectId/project/$sectionId": typeof AppStudioProjectIdProjectSectionIdRoute
   "/studio/$projectId/spaces/new": typeof AppStudioProjectIdSpacesNewRouteWithChildren
   "/studio/$projectId/artwork": typeof AppStudioProjectIdArtworkIndexRoute
   "/studio/$projectId/atmospheres": typeof AppStudioProjectIdAtmospheresIndexRoute
@@ -1005,7 +996,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/materials/new": typeof AppStudioProjectIdMaterialsNewRoute
   "/_app/studio/$projectId/playlists/$playlistUid": typeof AppStudioProjectIdPlaylistsPlaylistUidRouteWithChildren
   "/_app/studio/$projectId/playlists/new": typeof AppStudioProjectIdPlaylistsNewRoute
-  "/_app/studio/$projectId/project/$sectionId": typeof AppStudioProjectIdProjectSectionIdRoute
   "/_app/studio/$projectId/project/detail": typeof AppStudioProjectIdProjectDetailRouteWithChildren
   "/_app/studio/$projectId/project/form": typeof AppStudioProjectIdProjectFormRouteWithChildren
   "/_app/studio/$projectId/spaces/new": typeof AppStudioProjectIdSpacesNewRouteWithChildren
@@ -1116,7 +1106,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/materials/new"
     | "/studio/$projectId/playlists/$playlistUid"
     | "/studio/$projectId/playlists/new"
-    | "/studio/$projectId/project/$sectionId"
     | "/studio/$projectId/project/detail"
     | "/studio/$projectId/project/form"
     | "/studio/$projectId/spaces/new"
@@ -1211,7 +1200,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/materials/new"
     | "/studio/$projectId/playlists/$playlistUid"
     | "/studio/$projectId/playlists/new"
-    | "/studio/$projectId/project/$sectionId"
     | "/studio/$projectId/spaces/new"
     | "/studio/$projectId/artwork"
     | "/studio/$projectId/atmospheres"
@@ -1317,7 +1305,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/materials/new"
     | "/_app/studio/$projectId/playlists/$playlistUid"
     | "/_app/studio/$projectId/playlists/new"
-    | "/_app/studio/$projectId/project/$sectionId"
     | "/_app/studio/$projectId/project/detail"
     | "/_app/studio/$projectId/project/form"
     | "/_app/studio/$projectId/spaces/new"
@@ -1842,13 +1829,6 @@ declare module "@tanstack/react-router" {
       path: "/"
       fullPath: "/studio/$projectId/project/"
       preLoaderRoute: typeof AppStudioProjectIdProjectIndexRouteImport
-      parentRoute: typeof AppStudioProjectIdProjectRoute
-    }
-    "/_app/studio/$projectId/project/$sectionId": {
-      id: "/_app/studio/$projectId/project/$sectionId"
-      path: "/$sectionId"
-      fullPath: "/studio/$projectId/project/$sectionId"
-      preLoaderRoute: typeof AppStudioProjectIdProjectSectionIdRouteImport
       parentRoute: typeof AppStudioProjectIdProjectRoute
     }
     "/_app/studio/$projectId/project/detail": {
@@ -2626,7 +2606,6 @@ const AppStudioProjectIdProjectFormRouteWithChildren =
   )
 
 interface AppStudioProjectIdProjectRouteChildren {
-  AppStudioProjectIdProjectSectionIdRoute: typeof AppStudioProjectIdProjectSectionIdRoute
   AppStudioProjectIdProjectDetailRoute: typeof AppStudioProjectIdProjectDetailRouteWithChildren
   AppStudioProjectIdProjectFormRoute: typeof AppStudioProjectIdProjectFormRouteWithChildren
   AppStudioProjectIdProjectIndexRoute: typeof AppStudioProjectIdProjectIndexRoute
@@ -2634,8 +2613,6 @@ interface AppStudioProjectIdProjectRouteChildren {
 
 const AppStudioProjectIdProjectRouteChildren: AppStudioProjectIdProjectRouteChildren =
   {
-    AppStudioProjectIdProjectSectionIdRoute:
-      AppStudioProjectIdProjectSectionIdRoute,
     AppStudioProjectIdProjectDetailRoute:
       AppStudioProjectIdProjectDetailRouteWithChildren,
     AppStudioProjectIdProjectFormRoute:

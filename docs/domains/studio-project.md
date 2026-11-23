@@ -48,7 +48,7 @@ Repository operations live in [`ProjectRepository`](../../@studio/src/project-au
 
 - Refresh drains admitted writes and source transfers, releases Board, rereads disk (source and resources), discards drafts and save errors, publishes the Project, then recreates Board, even at an unchanged revision. It never watches files, merges or undoes interrupted writes; a failed Refresh preserves drafts.
 - Navigation and replacement check admission before and after draft decisions; identity rename holds that authority through its write and terminal navigation.
-- Item, Project, Space, playlist, Group, Counter, Material, Atmosphere, visual-resource and audio metadata drafts share [useStudioDraftSession](../../@studio/src/authoring-session/ui/useStudioDraftSession.ts).
+- Authoring drafts share [useStudioDraftSession](../../@studio/src/authoring-session/ui/useStudioDraftSession.ts).
 - Project drafts apply only changed fields to fresh config; other drafts replace their edited entry. Draft retention and conflict rules live on `useStudioDraftSession`.
 
 ## Portable project
@@ -86,7 +86,7 @@ sfx/<uid>.ogg
 
 - Resources keep filename UIDs and semantic types; titles live in the snapshot inventory. Import creates fresh UIDs; replacement preserves identity and type.
 - Visuals require both `<uid>.avif` and `<uid>.pack.avif`; runtime pack metadata never enters portable JSON. Source admission checks both paths without decoding bodies, and ordinary JSON saves or title-only edits never read unchanged media.
-- Optimize ([createCommitOperationsFx](../../@studio/src/project-authoring/fx/createCommitOperationsFx.ts)) publishes only changed pack bytes; an unchanged pack keeps its version and the project revision ([CLI](cli.md)). Every Studio source write resets the pack to the source, so a pack whose size differs from its source counts as optimized and is kept; a pack replaced outside Studio is not repaired.
+- Optimize ([createCommitOperationsFx](../../@studio/src/project-authoring/fx/createCommitOperationsFx.ts)) publishes only changed pack bytes; an unchanged pack keeps its version and the project revision ([CLI](cli.md)).
 - Import and replacement accept identical original and pack bytes first, then optimize without undoing the source on failure. The repository guards source version at commit, so late optimization cannot replace a newer source's pack.
 - Material Save prepares generated bodies and `Material.baked` before core publication; failed preparation leaves the previous accepted state active ([generated bake resources](../game/authoring.md#generated-bake-resources)).
 - Native preparation and Optimize stage bodies under the repository-owned staging root so the accepted revision is served before autosave; retirement drains persistence before cleaning staging.

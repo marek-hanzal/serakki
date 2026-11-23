@@ -25,7 +25,7 @@ export namespace refreshStudioProjectFx {
 
 const acquireProjectRefreshFx = (isNavigationPendingFn: () => boolean) =>
 	Effect.flatMap(ProjectWriteAdmission, (admission) =>
-		admission.acquireReplacementFx("refresh-project", isNavigationPendingFn),
+		admission.acquireReplacementFx(isNavigationPendingFn),
 	);
 
 /** Hard-replaces the mounted project with its authoritative Studio-folder state. */

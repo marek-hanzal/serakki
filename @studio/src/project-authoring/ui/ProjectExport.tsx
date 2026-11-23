@@ -69,7 +69,7 @@ export const ProjectExport = () => {
 						}
 						className="gap-2"
 						disabled={pending}
-						onClick={controller.exportFn}
+						onClick={controller.saveFn}
 					>
 						{pending ? (
 							<LoaderCircle className="size-4 animate-spin" />

@@ -1,3 +1,3 @@
-import { ProjectSectionIds } from "~studio/project-authoring/constant/ProjectSectionIds";
+import type { ProjectSections } from "~studio/project-authoring/constant/ProjectSections";
 
-export type ProjectSectionId = (typeof ProjectSectionIds)[number];
+export type ProjectSectionId = (typeof ProjectSections)[number]["id"];

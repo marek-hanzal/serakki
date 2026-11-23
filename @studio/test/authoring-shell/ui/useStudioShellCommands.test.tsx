@@ -137,9 +137,7 @@ describe("Studio shell host leave", () => {
 		});
 		await act(async () => button.click());
 		await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
-		const releaseFx = await Effect.runPromise(
-			admission.acquireReplacementFx("refresh-project", () => false),
-		);
+		const releaseFx = await Effect.runPromise(admission.acquireReplacementFx(() => false));
 		try {
 			await act(async () => writes.resolveFn());
 			await vi.waitFor(() => expect(button.disabled).toBe(false));
