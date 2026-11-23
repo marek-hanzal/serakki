@@ -13,7 +13,6 @@ export const StartTestUids = {
 	logs: 23,
 	room2: 24,
 	atmosphere: 31,
-	hero: 41,
 	treeArtwork: 51,
 	logArtwork: 52,
 	lensArtwork: 53,
@@ -57,9 +56,7 @@ export const startTestConfig = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	resources: {
-		hero: U.hero,
-	},
+	resources: {},
 	meta: {
 		id: "game:start",
 		title: "Start",

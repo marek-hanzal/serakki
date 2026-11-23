@@ -1,8 +1,5 @@
-import { Effect, Layer, type Scope } from "effect";
+import { Effect, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import type * as AsyncResult from "effect/reactivity/AsyncResult";
-import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import type * as Reactivity from "effect/reactivity/Reactivity";
 
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
@@ -11,28 +8,6 @@ const runtime = Atom.runtime(Layer.effectContext(RendererRuntime.contextEffect))
 export namespace RendererCommandRuntime {
 	export interface Options {
 		readonly concurrent?: boolean;
-	}
-	export interface Commands<Requirements = unknown> {
-		readonly atom: <A, E>(
-			createFx: (
-				get: Atom.AtomContext,
-			) => Effect.Effect<
-				A,
-				E,
-				Requirements | Scope.Scope | AtomRegistry.AtomRegistry | Reactivity.Reactivity
-			>,
-		) => Atom.Atom<AsyncResult.AsyncResult<A, E>>;
-		readonly fn: <A, E, Arg = void>(
-			commandFx: (
-				arg: Arg,
-				get: Atom.FnContext,
-			) => Effect.Effect<
-				A,
-				E,
-				Requirements | Scope.Scope | AtomRegistry.AtomRegistry | Reactivity.Reactivity
-			>,
-			options?: Options,
-		) => Atom.AtomResultFn<Arg, A, E>;
 	}
 }
 

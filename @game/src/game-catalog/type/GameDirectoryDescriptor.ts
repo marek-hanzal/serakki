@@ -1,17 +1,16 @@
-import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { SerakkiVersionSchema } from "~/release/schema/SerakkiVersionSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 import type { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
 
 type GameDirectorySource = "bundled" | "user";
 
-/** Descriptor derived from a validated package payload and its installation source. */
+/** Catalog projection of one admitted package directory and its installation source. */
 export interface GameDirectoryDescriptor {
 	readonly packageId: string;
 	readonly contentHash: string;
 	readonly title: string;
 	readonly titleTranslations?: PackTitleTranslationsSchema.Type;
-	readonly iconUrl?: MediaUrl;
+	readonly iconUrl?: string;
 	readonly version: GameVersionSchema.Type;
 	readonly serakki: SerakkiVersionSchema.Type;
 	readonly source: GameDirectorySource;

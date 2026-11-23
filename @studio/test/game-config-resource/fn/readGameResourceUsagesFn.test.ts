@@ -7,13 +7,11 @@ import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGa
 import {
 	createRootSource,
 	createSimpleItem,
-	ValidationTestUids,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 const U = {
 	water: 101,
-	hero: ValidationTestUids.hero,
 } as const;
 const { value: syntheticGameConfig } = createRootSource({
 	items: {
@@ -238,7 +236,6 @@ it("retains every authored resource identity and field path without inventing op
 			createTestMaterial(8002, 9002),
 		],
 		resources: {
-			hero: U.hero,
 			icon: 16001,
 		},
 		music: {
@@ -304,15 +301,6 @@ it("retains every authored resource identity and field path without inventing op
 	// These are the exact reference facts used for deletion safety and diagnostics.
 	expect(references).toEqual(
 		expect.arrayContaining([
-			[
-				U.hero,
-				"image",
-				"project",
-				[
-					"resources",
-					"hero",
-				],
-			],
 			[
 				16001,
 				"artwork",
@@ -401,7 +389,7 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]),
 	);
-	expect(references).toHaveLength(18);
+	expect(references).toHaveLength(17);
 	for (const [channel, resourceUid] of Object.entries({
 		normal: 9003,
 		roughness: 9004,

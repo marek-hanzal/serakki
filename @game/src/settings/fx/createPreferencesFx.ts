@@ -1,8 +1,8 @@
 import { Cause, Effect, Exit, Fiber, Option, Predicate, Semaphore } from "effect";
 import type { z } from "zod";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import type { PreferenceError } from "~/settings/error/PreferenceError";
-import { failPreferenceFx } from "~/settings/fx/failPreferenceFx";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
+import { PreferenceError } from "~/settings/error/PreferenceError";
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 export namespace createPreferencesFx {
 	export interface Props<Snapshot> extends persistSnapshotFx.Target {
@@ -48,6 +48,17 @@ const applyPatchFn = (
 				},
 			),
 	]);
+
+/** Only one typed rejection becomes PreferenceError; all other reasons retain their full Cause. */
+const failPreferenceFx = (operation: string, cause: Cause.Cause<unknown>) =>
+	recoverExactCauseFailureFx(cause, (failure) =>
+		Effect.fail(
+			new PreferenceError({
+				operation,
+				cause: failure,
+			}),
+		),
+	);
 
 /**
  * One host owns accepted memory for one application's schema; a change is acknowledged once

@@ -1,4 +1,4 @@
-// long-file: 275 lines; one route-lifecycle regression group: Settings, Board pause and Your games release prove the exact Game owner across one router and renderer harness.
+// long-file: 276 lines; one route-lifecycle regression group: Settings, Board pause and Your games release prove the exact Game owner across one router and renderer harness.
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
@@ -13,7 +13,8 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { routeTree } from "~/routeTree.gen";
-import { applyCheatAvailabilityFx } from "~/settings/fx/applyCheatAvailabilityFx";
+import * as Atom from "effect/reactivity/Atom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
@@ -65,7 +66,7 @@ const createHarness = async (
 		createResourceFx: () => createGameEngineResourceFx(game),
 	});
 	runtimes.push(rendererRuntime);
-	rendererRuntime.runSync(applyCheatAvailabilityFx(cheatsAvailable));
+	rendererRuntime.runSync(Atom.set(CheatAvailabilityAtom, cheatsAvailable));
 	const usesFakeTimers = vi.isFakeTimers();
 	if (usesFakeTimers) vi.useRealTimers();
 	const resource = await rendererRuntime

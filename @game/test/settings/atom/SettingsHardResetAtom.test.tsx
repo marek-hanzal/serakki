@@ -19,7 +19,7 @@ import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { SettingsHardResetAtom } from "~/settings/atom/SettingsHardResetAtom";
 import { SettingsHardReset } from "~/settings/ui/SettingsHardReset";
 
-import { ModelProvider } from "~/settings/ui/ModelProvider";
+import { ModelContext } from "~/settings/ui/ModelContext";
 import { useSettingsModel } from "~/settings/ui/useSettingsModel";
 
 const SettingsControl = () => {
@@ -27,9 +27,9 @@ const SettingsControl = () => {
 		onBackFx: Effect.void,
 	});
 	return (
-		<ModelProvider model={model}>
+		<ModelContext value={model}>
 			<SettingsHardReset />
-		</ModelProvider>
+		</ModelContext>
 	);
 };
 

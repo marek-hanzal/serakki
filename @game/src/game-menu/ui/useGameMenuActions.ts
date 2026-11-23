@@ -1,10 +1,9 @@
-// long-file: 488 lines; one menu-intent owner: the action-claim lease, command and navigation settlement, panel receipts, F5/F9 admission and the settled notice read and retire one intent state.
+// long-file: 484 lines; one menu-intent owner: the action-claim lease, command and navigation settlement, panel receipts, F5/F9 admission and the settled notice read and retire one intent state.
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match, P } from "ts-pattern";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
-import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
 import { Cause, Clock, Effect, Exit, Option } from "effect";
 import {
@@ -95,7 +94,6 @@ export namespace useGameMenuActions {
 		readonly closeFn: () => void;
 		readonly panel: GameMenuControl.Panel | undefined;
 		readonly openSettingsFn: () => void;
-		readonly openCheatsFn: () => void;
 		readonly closePanelFn: () => boolean;
 		readonly requestMainMenuFn: () => void;
 		readonly requestSaveFn: () => void;
@@ -109,7 +107,7 @@ export namespace useGameMenuActions {
  * Orchestrates menu intent without taking Game lifecycle ownership. Local save
  * remains an exact-Game command; save-and-exit requests the application
  * close handshake; leave/reset delegate resource mutation to the selected host;
- * Settings and Cheats retain a local panel receipt. The action claim serializes
+ * Settings retains a local panel receipt. The action claim serializes
  * these paths until their command or navigation request settles.
  */
 export const useGameMenuActions = ({
@@ -306,7 +304,6 @@ export const useGameMenuActions = ({
 		panel,
 	]);
 	const openPanelFn = (kind: GameMenuControl.Panel) => {
-		if (kind === "cheats" && !registry.get(CheatAvailabilityAtom)) return;
 		const claim = claimActionFn(kind);
 		if (claim === undefined) return;
 		owner.stateRef.set({
@@ -436,7 +433,7 @@ export const useGameMenuActions = ({
 		)
 		.with(
 			{
-				activeAction: P.union("load", "settings", "cheats"),
+				activeAction: P.union("load", "settings"),
 			},
 			() => undefined,
 		)
@@ -476,7 +473,6 @@ export const useGameMenuActions = ({
 		closeFn: menu.closeFn,
 		panel: panel?.kind,
 		openSettingsFn: () => openPanelFn("settings"),
-		openCheatsFn: () => openPanelFn("cheats"),
 		closePanelFn,
 		requestMainMenuFn,
 		requestSaveFn,

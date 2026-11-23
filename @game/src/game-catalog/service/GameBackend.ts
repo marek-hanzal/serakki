@@ -1,5 +1,5 @@
 import { Context } from "effect";
-import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { Effect } from "effect";
 import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -17,7 +17,8 @@ export namespace GameBackend {
 }
 
 export interface GameBackend {
-	readonly listFx: Effect.Effect<readonly GameDirectoryFileSchema.Type[], unknown>;
+	/** One entry per package: a user copy replaces its bundled directory. */
+	readonly listFx: Effect.Effect<readonly GameDirectoryDescriptor[], unknown>;
 	/** The user override, else the bundled directory; `null` when neither is admitted. */
 	readonly readFx: (
 		packageId: string,
@@ -25,7 +26,7 @@ export interface GameBackend {
 	) => Effect.Effect<GameBackend.InstalledFile | null, unknown>;
 	/** The bundled entry practice pack; it is never a catalog entry or a playable Game. */
 	readonly readTutorialFx: (consumerId: string) => Effect.Effect<GameBackend.Pack, unknown>;
-	readonly importFx: (root: string) => Effect.Effect<GameDirectoryFileSchema.Type, unknown>;
+	readonly importFx: (root: string) => Effect.Effect<GameDirectoryDescriptor, unknown>;
 	readonly removeFx: (packageId: string) => Effect.Effect<void, unknown>;
 	readonly releaseResourcesFx: (
 		consumerId: string,

@@ -1,4 +1,4 @@
-import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { Effect, SubscriptionRef } from "effect";
 import { expect, it } from "vitest";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
@@ -7,7 +7,7 @@ import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectorySto
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 it("pins one storage for default catalog mutations and their recovery reads despite caller replacement", async () => {
-	const file: GameDirectoryFileSchema.Type = {
+	const file: GameDirectoryDescriptor = {
 		packageId: "catalog:selected",
 		contentHash: "a".repeat(64),
 		title: "Selected",
@@ -17,7 +17,7 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 		overridesBundled: false,
 	};
 	const calls: string[] = [];
-	let files: readonly GameDirectoryFileSchema.Type[] = [];
+	let files: readonly GameDirectoryDescriptor[] = [];
 	const failure = new Error("remove refused");
 	const storage: GameDirectoryStorage = {
 		...UnusedGameDirectoryStorage,

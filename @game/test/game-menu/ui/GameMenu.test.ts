@@ -17,7 +17,7 @@ import {
 vi.mock("motion/react", async () => import("~test/primitive/support/motionReactMock"));
 
 describe("GameMenu", () => {
-	it("keeps Settings and Cheats on the same Board and retires covered commands and card receipts", async () => {
+	it("keeps Settings on the same Board and retires covered commands and card receipts", async () => {
 		let actions: useGameMenuActions.Output | undefined;
 		const Dialog = GameMenuDialogModule.GameMenuDialog;
 		vi.spyOn(GameMenuDialogModule, "GameMenuDialog").mockImplementation((props) => {
@@ -31,7 +31,6 @@ describe("GameMenu", () => {
 				...game,
 				manualSaveFx: Effect.sync(saveFn),
 			},
-			cheatsAvailable: true,
 		});
 		const board = container.querySelector("#game-surface");
 		const location = router.state.location.href;
@@ -85,42 +84,6 @@ describe("GameMenu", () => {
 		});
 		expect(container.querySelector('[data-ui="GameMenuSettings"]')).not.toBeNull();
 		expect(router.state.location.href).toBe(location);
-		const secondSettingsBackFn = actions.closePanelFn;
-		await act(async () => secondSettingsBackFn());
-		const cheatsTrigger = buttonByText(container, "Cheats");
-		await act(async () => cheatsTrigger.click());
-		const cheatsCard = container.querySelector<HTMLElement>('[data-ui="GameMenuCheats"]');
-		if (!cheatsCard) throw new Error("Missing Cheats card.");
-		const oldCheatsBackFn = actions.closePanelFn;
-		await act(async () => {
-			expect(secondSettingsBackFn()).toBe(false);
-			covered.requestSaveFn();
-			covered.openSettingsFn();
-			for (const key of [
-				"F5",
-				"F9",
-			]) {
-				const event = new KeyboardEvent("keydown", {
-					key,
-					bubbles: true,
-					cancelable: true,
-				});
-				cheatsCard.dispatchEvent(event);
-				expect(event.defaultPrevented).toBe(true);
-			}
-		});
-		expect(saveFn).not.toHaveBeenCalled();
-		expect(router.state.location.href).toBe(location);
-		expect(container.querySelector("#game-surface")).toBe(board);
-		expect(container.querySelector('[data-ui="GameMenu"]')?.hasAttribute("inert")).toBe(true);
-		const back = cheatsCard.querySelector<HTMLButtonElement>('[data-action="close cheats"]');
-		if (!back) throw new Error("Missing card Back.");
-		await act(async () => back.click());
-		expect(container.querySelector('[data-ui="GameMenuCheats"]')).toBeNull();
-		expect(document.activeElement).toBe(cheatsTrigger);
-		await act(async () => trigger.click());
-		await act(async () => expect(oldCheatsBackFn()).toBe(false));
-		expect(container.querySelector('[data-ui="GameMenuSettings"]')).not.toBeNull();
 	});
 
 	it("retires navigation admission on Game replacement without settling a successor's claim", async () => {

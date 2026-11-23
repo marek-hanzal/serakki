@@ -1,15 +1,9 @@
 import type { Effect } from "effect";
 import type * as Atom from "effect/reactivity/Atom";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";
 
 /** One command admitted by the sole Settings command authority. */
 export type SettingsCommand =
-	| {
-			readonly action: "graphics";
-			readonly setting: keyof GraphicsSettingsSchema.Type;
-			readonly enabled: boolean;
-	  }
 	| {
 			readonly action: "window-mode";
 			readonly mode: WindowModeSchema.Type;

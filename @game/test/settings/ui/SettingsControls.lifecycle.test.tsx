@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
-import { act, type ComponentProps } from "react";
+import { act } from "react";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -13,13 +13,13 @@ import { buttonByText, renderSettings } from "./Settings.test/fixture";
 
 let latest: useSettingsModel.Output | undefined;
 let latestPlayer: usePlayerSettings.Output | undefined;
-vi.mock("~/settings/ui/ModelProvider", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/settings/ui/ModelProvider")>();
+vi.mock("~/settings/ui/useSettingsModel", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/settings/ui/useSettingsModel")>();
 	return {
 		...original,
-		ModelProvider: (props: ComponentProps<typeof original.ModelProvider>) => {
-			latest = props.model;
-			return <original.ModelProvider {...props} />;
+		useSettingsModel: (props: Parameters<typeof original.useSettingsModel>[0]) => {
+			latest = original.useSettingsModel(props);
+			return latest;
 		},
 	};
 });

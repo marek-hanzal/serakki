@@ -8,7 +8,6 @@ export const readProjectFormValuesFn = (
 	title: project.config.meta.title,
 	icon: project.config.resources.icon ?? 0,
 	introduction: project.config.meta.introduction ?? "",
-	hero: project.config.resources.hero,
 	defaultSpaceSize: {
 		...project.config.meta.defaultSpaceSize,
 	},

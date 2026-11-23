@@ -15,7 +15,6 @@ export const JobTestUids = {
 	remote: 23,
 	room7: 24,
 	atmosphere: 31,
-	hero: 41,
 	forgeArtwork: 51,
 	waterArtwork: 52,
 	toolArtwork: 53,
@@ -58,9 +57,7 @@ export const createJobTestConfig = (runtimeMs = 1_000) =>
 				title: "Default",
 			},
 		],
-		resources: {
-			hero: U.hero,
-		},
+		resources: {},
 		meta: {
 			id: "game:job",
 			title: "Job test",

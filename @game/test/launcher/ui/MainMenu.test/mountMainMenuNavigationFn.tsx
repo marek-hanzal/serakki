@@ -1,4 +1,3 @@
-// long-file: 255 lines; one Main Menu route harness: host stubs, catalog state, router tree and mount share one render lifetime.
 import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -22,7 +21,6 @@ import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalo
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
-import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";
 import { prepareGameLauncherStartupFx } from "~/launcher/fx/prepareGameLauncherStartupFx";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
@@ -30,11 +28,8 @@ import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 
 import * as NavigationController from "~/launcher/ui/useMainMenuNavigationController";
 
-vi.mock("~/launcher/fx/prepareLauncherHeroFx", () => ({
-	prepareLauncherHeroFx: ({ fallbackUrl }: { fallbackUrl: string }) =>
-		Effect.succeed({
-			url: fallbackUrl,
-		}),
+vi.mock("~/launcher/fx/preloadLauncherHeroFx", () => ({
+	preloadLauncherHeroFx: () => Effect.void,
 }));
 
 let closeRequestFx: NonNullable<RendererLifecycle["requestCloseFx"]> = Effect.void;
@@ -85,14 +80,11 @@ export const mountMainMenuNavigationFn = async ({
 } = {}) => {
 	const useController = NavigationController.useMainMenuNavigationController;
 	let controller: NavigationController.useMainMenuNavigationController.Output | undefined;
-	vi.spyOn(NavigationController, "useMainMenuNavigationController").mockImplementation(
-		(props) => {
-			controller = useController(props);
-			return controller;
-		},
-	);
+	vi.spyOn(NavigationController, "useMainMenuNavigationController").mockImplementation(() => {
+		controller = useController();
+		return controller;
+	});
 	const exportFn = vi.fn();
-	const listener = vi.spyOn(window, "addEventListener");
 	const data = vi.spyOn(MainMenuRoute, "useLoaderData").mockReturnValue({
 		packageId: "alpha",
 		saves: [
@@ -137,10 +129,6 @@ export const mountMainMenuNavigationFn = async ({
 	registry.set(GameDirectoryCatalogOwnerAtom, catalog);
 	registry.set(RendererLifecycleOwnerAtom, lifecycle);
 	registry.set(LauncherStartupConfigAtom, {
-		heroUrl: "/hero.png",
-		heroFx: prepareLauncherHeroFx({
-			fallbackUrl: "/hero.png",
-		}),
 		startupFx: prepareGameLauncherStartupFx(),
 	});
 	const Menu = MainMenuRoute.options.component;
@@ -222,17 +210,13 @@ export const mountMainMenuNavigationFn = async ({
 		registry.dispose();
 	});
 	await router.load();
-	const renderFn = () =>
-		act(async () =>
-			root.render(
-				<RegistryContext.Provider value={registry}>
-					<RouterProvider router={router} />
-				</RegistryContext.Provider>,
-			),
-		);
-	await renderFn();
-	const retained = listener.mock.calls.findLast(([event]) => event === "keydown")?.[1];
-	if (typeof retained !== "function") throw new Error("Missing MainMenu listener.");
+	await act(async () =>
+		root.render(
+			<RegistryContext.Provider value={registry}>
+				<RouterProvider router={router} />
+			</RegistryContext.Provider>,
+		),
+	);
 	return {
 		router,
 		navigation,
@@ -244,8 +228,6 @@ export const mountMainMenuNavigationFn = async ({
 		state,
 		catalogState,
 		lifecycle,
-		renderFn,
-		retained,
 		exportFn,
 		readControllerFn: () => {
 			if (!controller) throw new Error("Missing Main Menu controller.");

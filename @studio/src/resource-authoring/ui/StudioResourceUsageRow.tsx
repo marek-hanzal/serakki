@@ -67,7 +67,6 @@ export const StudioResourceUsageRow = ({
 			/>
 		);
 
-	const role = usage.path[1];
 	return (
 		<StudioListRow
 			{...row}
@@ -79,7 +78,7 @@ export const StudioResourceUsageRow = ({
 					sectionId: match(usage.path[0])
 						.returnType<ProjectSectionId>()
 						.with("meta", "translations", () => "introduction")
-						.otherwise(() => (role === "icon" ? "general" : "images")),
+						.otherwise(() => "general"),
 				},
 			}}
 		/>

@@ -137,8 +137,7 @@ Player-facing presentation and application behavior of the installed Game and St
 
 - The installed Board opens Game Menu on system suspend or screen lock. Game Menu pauses automatic Tick throughout entering, open and exiting phases; leaving Board pauses its exact session.
 - Newly loaded, restored and reset installed sessions start paused until Board is ready. Playback resumes only after completed menu closure on Board or an actual return to Board; time on other pages is discarded. Studio resumes its original mode, including Manual.
-- Settings, Cheats and Load open local cards above the retained, inert menu without adding history or unmounting the Board. Back and Escape close only the active card. Each card keeps its menu action claim, so lower menu commands and F5/F9 cannot run behind it.
-- Cheats refuses Back synchronously while a Speed up mutation is pending.
+- Settings and Load open local cards above the retained, inert menu without adding history or unmounting the Board. Back and Escape close only the active card. Each card keeps its menu action claim, so lower menu commands and F5/F9 cannot run behind it.
 - Preference commands keep their acceptance and persistence across card closure.
 
 ## Save and load controls
@@ -152,8 +151,8 @@ Slots and cadence belong to [version.md](../engineering/version.md#save-slots).
 
 ## Cheat controls
 
-- The Cheats preference is the only gate ([game.md](game.md#cheats-and-speed-up)). While it is on, Game Menu shows the Cheats card, the item picker opens, and Backspace or Delete removes the actively dragged Item through `item.remove`; text editing, modifiers, key repeat and an ordinary press never admit removal. Studio Board offers the picker and drag removal unconditionally.
-- Turning Cheats off closes the Cheats card and the item picker and returns the simulation speed to 1×.
+- The Cheats preference is the only gate ([game.md](game.md#cheats-and-speed-up)). While it is on, Game Menu shows the Speed up row, the item picker opens, and Backspace or Delete removes the actively dragged Item through `item.remove`; text editing, modifiers, key repeat and an ordinary press never admit removal. Studio Board offers the picker and drag removal unconditionally.
+- Turning Cheats off removes the Speed up row, closes the item picker and returns the simulation speed to 1×.
 - The cheat Item picker captures the viewport center at confirmation as the Drop anchor; the command carries only the Space instance and origin. Scene transition or retirement admits no spawn.
 
 ## Hard reset

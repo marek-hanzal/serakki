@@ -47,10 +47,10 @@ type AdmittedSpawnCommand = SpawnCommand & {
 };
 
 /**
- * Immediately admits every spawn request for one mounted exact-Game provider.
+ * Immediately admits every spawn request for one exact Game's mounted Spotlight.
  *
  * Worker revalidates accepted commands against canonical state. Presentation
- * retains only the newest reply; an accepted Worker request survives Provider
+ * retains only the newest reply; an accepted Worker request survives Spotlight
  * teardown even when its local result is no longer observed.
  */
 export const CheatItemSpawnCommandAtom = Effect.runSync(

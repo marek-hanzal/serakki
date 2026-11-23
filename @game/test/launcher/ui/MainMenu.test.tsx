@@ -3,7 +3,15 @@ import { act } from "react";
 import { Effect, SubscriptionRef } from "effect";
 import { expect, it, vi } from "vitest";
 import * as MainMenuController from "~/launcher/ui/useMainMenuController";
-import { mountMainMenuNavigationFn } from "./MainMenuNavigation.test/mountMainMenuNavigationFn";
+import type { SerakkiBuildSchema } from "~/edition/schema/SerakkiBuildSchema";
+import { mountMainMenuNavigationFn } from "./MainMenu.test/mountMainMenuNavigationFn";
+
+const build = vi.hoisted<SerakkiBuildSchema.Type>(() => ({
+	mode: "game",
+}));
+vi.mock("~/edition/constant/SerakkiBuild", () => ({
+	SerakkiBuild: build,
+}));
 
 const mountMainMenuFn = async (beforeLoadFn?: () => Promise<void>) => {
 	const useController = MainMenuController.useMainMenuController;
@@ -35,6 +43,17 @@ const mountMainMenuFn = async (beforeLoadFn?: () => Promise<void>) => {
 			f.host.querySelector<HTMLAnchorElement>('[data-ui="MainMenuNewGameConfirmation"] a'),
 	};
 };
+
+it("Mini has no My Games entry while keeping the other menu pages", async () => {
+	build.mode = "mini";
+	try {
+		const f = await mountMainMenuFn();
+		expect(f.host.querySelector('[data-action="open my games"]')).toBeNull();
+		expect(f.host.querySelector('[data-action="open settings"]')).not.toBeNull();
+	} finally {
+		build.mode = "game";
+	}
+});
 
 it("rejects retained New Game consent after saved slot contents change", async () => {
 	const f = await mountMainMenuFn();

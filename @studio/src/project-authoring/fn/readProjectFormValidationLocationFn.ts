@@ -4,7 +4,6 @@ import { type ProjectFormSchema } from "~studio/project-authoring/schema/Project
 const ProjectFormPathLabelBySegment = {
 	defaultSpaceSize: "Default Space size",
 	height: "Height",
-	hero: "Hero image",
 	start: "Initial layout",
 	title: "Title",
 	introduction: "Introduction",

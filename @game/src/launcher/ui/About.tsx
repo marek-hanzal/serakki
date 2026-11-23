@@ -1,13 +1,26 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { LinkButton } from "~/primitive/ui/LinkButton";
-import { useAboutController } from "~/launcher/ui/useAboutController";
+import { useEffect } from "react";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 
 /** Renders credits above a soft scrim; portrait motion keeps its viewport-owned layers. */
 export const About = () => {
 	const { translate } = useGameTranslation();
-
-	const controller = useAboutController();
+	const router = useRouter();
+	useEffect(() => {
+		const onKeyDownFn = (event: KeyboardEvent) => {
+			if (event.key !== "Escape" || event.defaultPrevented) return;
+			event.preventDefault();
+			void router.navigate({
+				to: "/main-menu",
+			});
+		};
+		window.addEventListener("keydown", onKeyDownFn);
+		return () => window.removeEventListener("keydown", onKeyDownFn);
+	}, [
+		router,
+	]);
 
 	return (
 		<div
@@ -43,24 +56,14 @@ export const About = () => {
 						)}
 					</p>
 				</section>
-				{controller.error === undefined ? null : (
-					<p
-						className="text-sm text-danger"
-						data-ui="AboutNavigationError"
-					>
-						{translate("Navigation failed:")} {translate(controller.error)}
-					</p>
-				)}
-				<LinkButton
+				<LinkButtonLink
 					data-action="go back"
 					className="inline-flex w-fit items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted no-underline hover:bg-accent/10 hover:text-accent hover:no-underline"
-					cursorIntent={controller.pending ? "progress" : undefined}
-					disabled={controller.pending}
-					onClick={controller.backFn}
+					to="/main-menu"
 				>
 					<ArrowLeft className="size-4" />
 					{translate("Back")}
-				</LinkButton>
+				</LinkButtonLink>
 			</div>
 		</div>
 	);

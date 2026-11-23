@@ -93,7 +93,7 @@ describe("directory game build", () => {
 				const input = yield* writeGameProjectFixtureFx();
 				const sources = [
 					`artwork/${BuildTestUids.waterArtwork}.avif`,
-					`image/${BuildTestUids.hero}.avif`,
+					`image/${BuildTestUids.image}.avif`,
 					`music/${BuildTestUids.theme}.ogg`,
 					`music/${BuildTestUids.nightTheme}.ogg`,
 					`sfx/${BuildTestUids.jobStart}.ogg`,
@@ -142,7 +142,7 @@ describe("directory game build", () => {
 				});
 				expect(admitted.contentHash).toBe(result.contentHash);
 				expect((yield* fs.readDirectory(result.build)).sort()).toEqual([
-					`${BuildTestUids.hero}.avif`,
+					`${BuildTestUids.image}.avif`,
 					`${BuildTestUids.waterArtwork}.avif`,
 					`${BuildTestUids.theme}.ogg`,
 					`${BuildTestUids.nightTheme}.ogg`,
@@ -233,7 +233,7 @@ describe("directory game build", () => {
 				const input = yield* writeGameProjectFixtureFx();
 				const resource = path.join(input, "image", `${BuildTestUids.extra}.avif`);
 				yield* fs.copyFile(
-					path.join(input, "image", `${BuildTestUids.hero}.avif`),
+					path.join(input, "image", `${BuildTestUids.image}.avif`),
 					resource,
 				);
 				yield* fs.copyFile(
@@ -300,15 +300,15 @@ it.effect(
 			const before = yield* hashGameDirectoryFx(root);
 			yield* fs.writeFileString(path.join(root, "unrelated.json"), "ignored");
 			expect(yield* hashGameDirectoryFx(root)).toBe(before);
-			const hero = path.join(root, `${StudioTestUids.hero}.avif`);
-			yield* fs.writeFileString(hero, "edited media");
+			const media = path.join(root, `${StudioTestUids.waterArtwork}.avif`);
+			yield* fs.writeFileString(media, "edited media");
 			expect(
 				(yield* readGameDirectoryFx({
 					input: root,
 				})).contentHash,
 			).toBe(before);
 			expect((yield* Effect.result(hashGameDirectoryFx(root)))._tag).toBe("Failure");
-			yield* fs.remove(hero);
+			yield* fs.remove(media);
 			expect((yield* Effect.result(hashGameDirectoryFx(root)))._tag).toBe("Failure");
 		}).pipe(Effect.provide(TestNodeServicesLayer)),
 );

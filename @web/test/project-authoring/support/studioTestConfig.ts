@@ -26,9 +26,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	resources: {
-		hero: StudioTestUids.hero,
-	},
+	resources: {},
 	meta: {
 		id: "studio-test",
 		title: "Studio test",

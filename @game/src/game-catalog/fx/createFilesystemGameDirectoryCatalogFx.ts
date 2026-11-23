@@ -1,5 +1,4 @@
-// long-file: 393 lines; one filesystem catalog capability whose root registration, candidate and tutorial admission and resource grants share one operation permit, catalog lock and session map.
-import { type GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
+// long-file: 398 lines; one filesystem catalog capability whose root registration, candidate and tutorial admission and resource grants share one operation permit, catalog lock and session map.
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { join } from "node:path";
 import { Effect, FileSystem, Option, Path, Semaphore } from "effect";
@@ -15,6 +14,7 @@ import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/File
 import type { SerakkiBuildSchema } from "~/edition/schema/SerakkiBuildSchema";
 import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 interface Candidate<Value> {
 	readonly root: string;
 	readonly source: "bundled" | "user";
@@ -163,7 +163,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 		source: Candidate<unknown>["source"],
 		isDefault: boolean,
 		overridesBundled: boolean,
-	): GameDirectoryFileSchema.Type => {
+	): GameDirectoryDescriptor => {
 		const titleTranslations = readPackTitleTranslationsFn(directory.config);
 		return {
 			packageId: directory.packageId,
@@ -207,7 +207,14 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 					.filter(({ source }) => source === "bundled")
 					.map(({ packageId }) => packageId),
 			);
-			return yield* Effect.forEach(entries, (entry) =>
+			const userIds = new Set(
+				entries.filter(({ source }) => source === "user").map(({ packageId }) => packageId),
+			);
+			// A user copy replaces its bundled directory in the listing.
+			const listed = entries.filter(
+				({ source, packageId }) => source === "user" || !userIds.has(packageId),
+			);
+			return yield* Effect.forEach(listed, (entry) =>
 				Effect.gen(function* () {
 					const iconUrl = yield* readIconFx(entry.value.iconPath);
 					return {
@@ -222,7 +229,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 							: {
 									iconUrl,
 								}),
-					} satisfies GameDirectoryFileSchema.Type;
+					} satisfies GameDirectoryDescriptor;
 				}),
 			);
 		}),

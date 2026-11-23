@@ -154,7 +154,7 @@ Author a lamp under **Visuals → Lighting → Emit light**. [Rules guide](studi
 
 ## Image
 
-A picture resource with a free aspect ratio, used for the Hero and authored text.
+A picture resource with a free aspect ratio, used in authored text.
 
 In Studio, open **Visuals → Images**. [Guide](studio/media.md).
 

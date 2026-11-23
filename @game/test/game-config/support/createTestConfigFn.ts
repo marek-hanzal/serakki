@@ -11,7 +11,6 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 /** The native engine requires project UIDs unique across kinds; these sit outside every scenario's range. */
 export const TestConfigUids = {
 	atmosphere: 7_000_001,
-	hero: 7_000_002,
 } as const;
 
 export namespace createTestConfigFn {
@@ -76,9 +75,7 @@ export const createTestConfigFn = ({
 		counters,
 		materials: Array.from(materialUids, (uid) => createTestMaterial(uid, uid)),
 		atmospheres,
-		resources: {
-			hero: TestConfigUids.hero,
-		},
+		resources: {},
 		meta: {
 			id: "game:test",
 			title: "Test",

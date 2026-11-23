@@ -45,9 +45,7 @@ const config = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	resources: {
-		hero: 502,
-	},
+	resources: {},
 	meta: {
 		id: "main-surface",
 		title: "Main Surface",

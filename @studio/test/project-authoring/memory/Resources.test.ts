@@ -192,7 +192,7 @@ it("preserves resource content identity across both metadata write paths and typ
 				projectId: project.projectId,
 				expectedRevision: edited.revision,
 				resourceUids: [
-					U.hero,
+					U.waterArtwork,
 				],
 			}),
 		),

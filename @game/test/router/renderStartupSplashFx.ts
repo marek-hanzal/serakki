@@ -20,7 +20,6 @@ import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwn
 import { createRendererLifecycleFx } from "~/renderer/fx/createRendererLifecycleFx";
 import { Route as StartupRouteDefinition } from "~/@routes/_app/index";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
-import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";
 import { prepareGameLauncherStartupFx } from "~/launcher/fx/prepareGameLauncherStartupFx";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { LauncherHeroReadyAtom } from "~/launcher/atom/LauncherHeroReadyAtom";
@@ -76,10 +75,6 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog0);
 			registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle0);
 			registry.set(LauncherStartupConfigAtom, {
-				heroUrl: "/hero.png",
-				heroFx: prepareLauncherHeroFx({
-					fallbackUrl: "/hero.png",
-				}),
 				startupFx: prepareGameLauncherStartupFx(),
 			});
 			const Root = () =>

@@ -52,14 +52,6 @@ export const MainMenuStatus = ({ navigation }: MainMenuStatusProps) => {
 					</button>
 				) : null}
 			</div>
-			{navigation.error === undefined ? null : (
-				<p
-					data-ui="MainMenuNavigationError"
-					className="text-center text-sm text-danger"
-				>
-					{translate("Navigation failed:")} {translate(navigation.error)}
-				</p>
-			)}
 			{match({
 				catalogState,
 				exitState: navigation.exitState,

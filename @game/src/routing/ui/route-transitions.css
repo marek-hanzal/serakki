@@ -179,7 +179,7 @@
 ::view-transition-group(serakki-panel-main-menu),
 ::view-transition-group(serakki-panel-settings),
 ::view-transition-group(serakki-panel-about),
-::view-transition-group(serakki-panel-games),
+::view-transition-group(serakki-panel-catalog),
 ::view-transition-group(serakki-settings-content),
 ::view-transition-group(serakki-game-board),
 ::view-transition-group(serakki-game-menu-backdrop),
@@ -209,7 +209,7 @@
 ::view-transition-group(serakki-panel-main-menu),
 ::view-transition-group(serakki-panel-settings),
 ::view-transition-group(serakki-panel-about),
-::view-transition-group(serakki-panel-games),
+::view-transition-group(serakki-panel-catalog),
 ::view-transition-group(serakki-launcher-navigation) {
 	z-index: 40;
 	overflow: visible;
@@ -242,8 +242,8 @@
 ::view-transition-new(serakki-panel-settings),
 ::view-transition-old(serakki-panel-about),
 ::view-transition-new(serakki-panel-about),
-::view-transition-old(serakki-panel-games),
-::view-transition-new(serakki-panel-games),
+::view-transition-old(serakki-panel-catalog),
+::view-transition-new(serakki-panel-catalog),
 ::view-transition-old(serakki-settings-content),
 ::view-transition-new(serakki-settings-content),
 ::view-transition-old(serakki-game-board),
@@ -290,7 +290,7 @@
 ::view-transition-old(serakki-panel-main-menu),
 ::view-transition-old(serakki-panel-settings),
 ::view-transition-old(serakki-panel-about),
-::view-transition-old(serakki-panel-games),
+::view-transition-old(serakki-panel-catalog),
 ::view-transition-old(serakki-launcher-navigation) {
 	animation: serakki-vt-surface-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
 }
@@ -298,7 +298,7 @@
 ::view-transition-new(serakki-panel-main-menu),
 ::view-transition-new(serakki-panel-settings),
 ::view-transition-new(serakki-panel-about),
-::view-transition-new(serakki-panel-games),
+::view-transition-new(serakki-panel-catalog),
 ::view-transition-new(serakki-launcher-navigation) {
 	animation: serakki-vt-surface-in 320ms 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

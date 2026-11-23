@@ -79,12 +79,12 @@ vi.mock("~studio/studio-board/ui/StudioBoardToolbar", () => ({
 		return null;
 	},
 }));
-vi.mock("~/game-shell/ui/PlayableGameResources", () => {
+vi.mock("~/game-audio/ui/GameAudio", () => {
 	const control = {
 		playSfxEventFn: () => undefined,
 	};
 	return {
-		PlayableGameResources: ({ children }: PropsWithChildren) => (
+		GameAudio: ({ children }: PropsWithChildren) => (
 			<GameAudioContext.Provider value={control}>{children}</GameAudioContext.Provider>
 		),
 	};

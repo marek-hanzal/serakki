@@ -1,4 +1,4 @@
-// long-file: 345 lines; one CheatItemSpotlight render harness: hoisted worker and catalog mocks, engine fixtures, provider tree and DOM helpers share one mock state, registry set and root list.
+// long-file: 336 lines; one CheatItemSpotlight render harness: hoisted worker and catalog mocks, engine fixtures, provider tree and DOM helpers share one mock state, registry set and root list.
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
@@ -24,8 +24,6 @@ import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
-import { CheatItemSpawnCommandAtom } from "~/game-cheat/atom/CheatItemSpawnCommandAtom";
-import { CheatItemSpawnProvider } from "~/game-cheat/ui/CheatItemSpawnProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -271,19 +269,13 @@ export const renderSpotlight = async ({
 										{
 											config: mountedGame.config,
 										},
-										createElement(
-											CheatItemSpawnProvider,
-											{
-												game: mountedGame,
-											},
-											showSpotlight
-												? createElement(CheatItemSpotlight, {
-														alwaysAvailable,
-														game: mountedGame,
-														onBeforeOpenFn,
-													})
-												: null,
-										),
+										showSpotlight
+											? createElement(CheatItemSpotlight, {
+													alwaysAvailable,
+													game: mountedGame,
+													onBeforeOpenFn,
+												})
+											: null,
 									),
 								),
 							),
@@ -297,7 +289,6 @@ export const renderSpotlight = async ({
 	return {
 		container,
 		game: mountedGame,
-		readSpawnState: () => registry.get(CheatItemSpawnCommandAtom(mountedGame)),
 		render,
 		readMenu: () => {
 			if (menu === undefined) throw new Error("Missing Menu.");

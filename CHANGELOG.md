@@ -13,6 +13,7 @@
 - **Find saves and drop targets more easily.** Load shows dated cards for manual saves, autosaves and checkpoints. Simple mode dims unrelated items while you drag.
 - **Resize Board cursors.** Set their size in Settings.
 - **Keep the Board still at its edges.** Moving the pointer to the edge no longer pans; drag with the right button or use the keyboard.
+- **Projects no longer need a Hero Image.** The launcher always shows the Serakki artwork.
 
 ## 0.6.0
 

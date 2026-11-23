@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, FolderKanban, Info, LogOut, Settings2 } from "lucide-react";
-import { LauncherPageLayout } from "~studio/launcher/ui/LauncherPageLayout";
+import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { MenuStyle } from "~/primitive/constant/MenuStyle";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";

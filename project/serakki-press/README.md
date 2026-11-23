@@ -619,7 +619,7 @@ _Linked: Regular Limestone Paving, Crowned Keys Paving, Sleepy Ancestor Portrait
 The sole editable PNG wordmark masters remain in `.pr/brand/serakki-logo.png` and `.pr/brand/serakki-mini-logo.png`. The Image library contains portable AVIF derivatives for use in this independent project:
 
 - Serakki Image `t7gotajnzi1aokgvtn405yng`: full Serakki wordmark, copied once from the official Serakki portable derivative; currently unassigned.
-- Mini Image `z4meqyk32iy2mivhfrr00h2s`: Mini wordmark, copied once from the official Mini portable derivative; currently assigned as Hero.
+- Mini Image `z4meqyk32iy2mivhfrr00h2s`: Mini wordmark, copied once from the official Mini portable derivative; currently unassigned.
 
 Do not edit these AVIF copies as competing logo masters. For an approved wordmark change, replace the derived Image from the corresponding canonical PNG, retaining its resource UID. No automatic project synchronization is present.
 

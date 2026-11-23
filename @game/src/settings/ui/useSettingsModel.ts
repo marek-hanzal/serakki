@@ -3,6 +3,7 @@ import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsS
 import { CursorSizeAtom } from "~/settings/atom/CursorSizeAtom";
 import { setCursorSizeAtom } from "~/settings/atom/setCursorSizeAtom";
 import { useRouter, useRouterState } from "@tanstack/react-router";
+import { setGraphicsSettingAtom } from "~/settings/atom/setGraphicsSettingAtom";
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
@@ -20,7 +21,6 @@ import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
 import type { SettingsCommand } from "~/settings/type/SettingsCommand";
 import { type SettingsCommandState } from "~/settings/type/SettingsCommandState";
-import { type SoundChannelSchema } from "~/settings/schema/SoundChannelSchema";
 import { type SoundSettings } from "~/settings/type/SoundSettings";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { setSoundVolumeAtom } from "~/settings/atom/setSoundVolumeAtom";
@@ -40,7 +40,7 @@ export namespace useSettingsModel {
 		readonly goBackFn: () => void;
 		readonly onSectionClickFn: (event: MouseEvent<HTMLAnchorElement>) => void;
 		readonly selectWindowModeFn?: (mode: WindowModeSchema.Type) => void;
-		readonly setSoundVolumeFn: (channel: SoundChannelSchema.Type, volume: number) => void;
+		readonly setSoundVolumeFn: (channel: keyof SoundSettings, volume: number) => void;
 		/** Admits an application's own preference write while this view is current. */
 		readonly runPreferenceFn: (
 			command: Extract<
@@ -142,9 +142,14 @@ export const useSettingsModel = ({
 		setGraphicsSettingFn: (setting, enabled) => {
 			if (!canActFn()) return;
 			runCommandFn({
-				action: "graphics",
-				setting,
-				enabled,
+				action: "preference",
+				label: "Graphics",
+				saved: false,
+				runFx: (get) =>
+					get.setResult(setGraphicsSettingAtom, {
+						setting,
+						enabled,
+					}),
 			});
 		},
 		cursorSize,

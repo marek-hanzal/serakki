@@ -1,4 +1,4 @@
-// long-file: 312 lines; one paused-menu dialog: backdrop, motion and every action control bind one useGameMenuActions output and host its overlay panels.
+// long-file: 297 lines; one paused-menu dialog: backdrop, motion and every action control bind one useGameMenuActions output and host its overlay panels.
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameSaveMenu } from "~/game-menu/ui/GameSaveMenu";
@@ -13,7 +13,6 @@ import {
 	RotateCcw,
 	Save,
 	Settings2,
-	WandSparkles,
 } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -26,8 +25,8 @@ import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import type { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { useGameMenuDialogController } from "~/game-menu/ui/useGameMenuDialogController";
 import { useGameSaveMenuController } from "~/game-menu/ui/useGameSaveMenuController";
-import { GameMenuCheats } from "~/game-menu/ui/GameMenuCheats";
 import { GameMenuSettings } from "~/game-menu/ui/GameMenuSettings";
+import { GameMenuSpeedUp } from "~/game-menu/ui/GameMenuSpeedUp";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 const gameMenuBackdropViewTransitionName = "serakki-game-menu-backdrop";
@@ -219,32 +218,24 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 							)}
 						</section>
 
-						<div className="flex gap-3">
-							<LinkButton
-								data-action="open settings"
-								ref={controller.settingsTriggerRef}
-								className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
-								cursorIntent={actionCursorIntent}
+						<LinkButton
+							data-action="open settings"
+							ref={controller.settingsTriggerRef}
+							className={`${MenuStyle.action} text-sm`}
+							cursorIntent={actionCursorIntent}
+							disabled={actions.actionDisabled}
+							onClick={actions.openSettingsFn}
+						>
+							<Settings2 className="size-5 shrink-0 text-subtle" />
+							{translate("Settings")}
+						</LinkButton>
+
+						{cheatToolsAvailable ? (
+							<GameMenuSpeedUp
+								game={game}
 								disabled={actions.actionDisabled}
-								onClick={actions.openSettingsFn}
-							>
-								<Settings2 className="size-5 shrink-0 text-subtle" />
-								{translate("Settings")}
-							</LinkButton>
-							{cheatToolsAvailable ? (
-								<LinkButton
-									data-action="open cheats"
-									ref={controller.cheatsTriggerRef}
-									className={`${MenuStyle.action} min-w-0 flex-1 text-sm`}
-									cursorIntent={actionCursorIntent}
-									disabled={actions.actionDisabled}
-									onClick={actions.openCheatsFn}
-								>
-									<WandSparkles className="size-5 shrink-0 text-subtle" />
-									{translate("Cheats")}
-								</LinkButton>
-							) : null}
-						</div>
+							/>
+						) : null}
 
 						<div className="flex gap-3 border-t border-line/60 pt-4">
 							<LinkButton
@@ -300,12 +291,6 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 			) : null}
 			{actions.panel === "settings" ? (
 				<GameMenuSettings onCloseFn={actions.closePanelFn} />
-			) : null}
-			{actions.panel === "cheats" ? (
-				<GameMenuCheats
-					game={game}
-					onCloseFn={actions.closePanelFn}
-				/>
 			) : null}
 		</motion.div>
 	);

@@ -10,11 +10,8 @@ import {
 	prepareDefaultStartupFn,
 } from "./LauncherStartupAtom.test/fixture";
 
-vi.mock("~/launcher/fx/prepareLauncherHeroFx", () => ({
-	prepareLauncherHeroFx: ({ fallbackUrl }: { fallbackUrl: string }) =>
-		Effect.succeed({
-			url: fallbackUrl,
-		}),
+vi.mock("~/launcher/fx/preloadLauncherHeroFx", () => ({
+	preloadLauncherHeroFx: () => Effect.void,
 }));
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(LauncherStartupHostLayer)));

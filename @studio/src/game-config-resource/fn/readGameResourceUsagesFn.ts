@@ -95,17 +95,6 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				"icon",
 			],
 		});
-	usages.push({
-		resourceUid: config.resources.hero,
-		resourceType: "image",
-		owner: "project",
-		ownerLabel: "Project",
-		roleLabel: "Hero",
-		path: [
-			"resources",
-			"hero",
-		],
-	});
 	for (const [playlistUid, playlist] of Object.entries(config.music?.playlists ?? {}).sort(
 		([left], [right]) => Number(left) - Number(right),
 	)) {

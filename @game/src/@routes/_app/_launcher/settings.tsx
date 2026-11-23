@@ -7,7 +7,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
-import { ModelProvider } from "~/settings/ui/ModelProvider";
+import { ModelContext } from "~/settings/ui/ModelContext";
 import { useSettingsModel } from "~/settings/ui/useSettingsModel";
 import { useLauncherSettingsBack } from "~/launcher/ui/useLauncherSettingsBack";
 
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/_app/_launcher/settings")({
 
 		return (
 			<LauncherPageLayout page="settings">
-				<ModelProvider model={model}>
+				<ModelContext value={model}>
 					<SettingsPanel
 						tabs={sections
 							.filter((section) => section.to !== "/settings/dev" || developerMode)
@@ -72,7 +72,7 @@ export const Route = createFileRoute("/_app/_launcher/settings")({
 					>
 						<Outlet />
 					</SettingsPanel>
-				</ModelProvider>
+				</ModelContext>
 			</LauncherPageLayout>
 		);
 	}),

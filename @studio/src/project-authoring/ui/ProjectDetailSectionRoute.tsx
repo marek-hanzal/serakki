@@ -4,7 +4,6 @@ import { ProjectIntroductionDetail } from "~studio/project-authoring/ui/ProjectI
 import { getRouteApi } from "@tanstack/react-router";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { ProjectBoardDetail } from "~studio/project-authoring/ui/ProjectBoardDetail";
-import { ProjectImagesDetail } from "~studio/project-authoring/ui/ProjectImagesDetail";
 import { ProjectTranslations } from "~studio/project-authoring/ui/ProjectTranslations";
 import { ProjectGeneralDetail } from "~studio/project-authoring/ui/ProjectGeneralDetail";
 import { readProjectSectionIdFn } from "~studio/project-authoring/fn/readProjectSectionIdFn";
@@ -22,9 +21,6 @@ export const ProjectDetailSectionRoute = createClientOnlyFn(() => {
 		.with("translations", () => <ProjectTranslations project={project} />)
 		.with("general", () => {
 			return <ProjectGeneralDetail project={project} />;
-		})
-		.with("images", () => {
-			return <ProjectImagesDetail project={project} />;
 		})
 		.with("board", () => {
 			return (

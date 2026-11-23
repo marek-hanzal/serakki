@@ -12,7 +12,6 @@ export const IntegrityUids = {
 	room: 100,
 	inventory: 101,
 	atmosphere: 200,
-	hero: 300,
 	artwork: 400,
 	material: 500,
 } as const;
@@ -58,9 +57,7 @@ export const config = prepareGameConfigFn(
 				},
 			},
 		],
-		resources: {
-			hero: U.hero,
-		},
+		resources: {},
 		meta: {
 			id: "game:integrity",
 			title: "Checkpoint integrity",

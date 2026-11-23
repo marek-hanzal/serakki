@@ -2,8 +2,7 @@
 
 The current Serakki and Mini wordmark masters live only in
 [`../.pr/brand/`](../.pr/brand/README.md). Game's asset task stages them as
-`/hero.png` and `/mini-hero.png`; Studio stages `/hero.png`. Official projects own
-their portable AVIF Hero derivatives.
+`/hero.png` and `/mini-hero.png`; Studio stages `/hero.png`.
 
 Each desktop app owns its application-icon master and derivatives:
 

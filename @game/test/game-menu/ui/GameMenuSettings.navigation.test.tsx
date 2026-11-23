@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, type ComponentProps } from "react";
+import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
@@ -16,12 +16,13 @@ import type { usePlayerSettings } from "~/settings/ui/usePlayerSettings";
 
 let model: useSettingsModel.Output | undefined;
 let player: usePlayerSettings.Output | undefined;
-vi.mock("~/settings/ui/ModelProvider", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/settings/ui/ModelProvider")>();
+vi.mock("~/settings/ui/useSettingsModel", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/settings/ui/useSettingsModel")>();
 	return {
-		ModelProvider: (props: ComponentProps<typeof original.ModelProvider>) => {
-			model = props.model;
-			return <original.ModelProvider {...props} />;
+		...original,
+		useSettingsModel: (props: Parameters<typeof original.useSettingsModel>[0]) => {
+			model = original.useSettingsModel(props);
+			return model;
 		},
 	};
 });

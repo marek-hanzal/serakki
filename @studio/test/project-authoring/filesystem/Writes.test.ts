@@ -193,7 +193,7 @@ describe("filesystem Studio project writes", () => {
 		expect(project?.config.itemById.get(U.water)?.artwork.scale).toBe(0.65);
 		expect(project?.config.itemById.get(U.water)?.title).toBe("Newest Water");
 	});
-	it("replaces rectangular Image bytes under the same Hero role and removes the obsolete file after reassignment", async () => {
+	it("replaces rectangular Image bytes under the same UID and removes its files on deletion", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
@@ -228,7 +228,6 @@ describe("filesystem Studio project writes", () => {
 				},
 			}),
 		);
-		expect(replaced.config.resources.hero).toBe(U.hero);
 		expect(replaced.resources.find(({ uid }) => uid === U.hero)).toMatchObject({
 			title: "Wide hero",
 			size: bytes.byteLength,
@@ -244,43 +243,15 @@ describe("filesystem Studio project writes", () => {
 			type: "image",
 			title: "Wide hero",
 		});
-		const backup = await Effect.runPromise(
-			repository.upsertResourceFilesFx({
-				projectId: project.projectId,
-				resources: [
-					{
-						uid: 7001,
-						type: "image",
-						title: "Backup",
-						path: source,
-						size: bytes.byteLength,
-					},
-				],
-			}),
-		);
-		const reassigned = await Effect.runPromise(
-			repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: backup.revision,
-				config: serializeGameConfigFn({
-					...backup.config,
-					resources: {
-						...backup.config.resources,
-						hero: 7001,
-					},
-				}),
-			}),
-		);
 		const deleted = await Effect.runPromise(
 			repository.deleteResourcesFx({
 				projectId: project.projectId,
-				expectedRevision: reassigned.revision,
+				expectedRevision: replaced.revision,
 				resourceUids: [
 					U.hero,
 				],
 			}),
 		);
-		expect(deleted.config.resources.hero).toBe(7001);
 		expect(deleted.resources.some(({ uid }) => uid === U.hero)).toBe(false);
 		await Effect.runPromise(repository.awaitIdleFx);
 		await expect(readFile(join(root, "image", "401.avif"))).rejects.toMatchObject({

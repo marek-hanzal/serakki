@@ -1,6 +1,5 @@
 export const ProjectSectionIds = [
 	"general",
-	"images",
 	"board",
 	"introduction",
 	"translations",

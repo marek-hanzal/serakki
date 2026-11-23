@@ -14,7 +14,7 @@ import { StudioBoardGameAtom } from "~studio/studio-board/atom/StudioBoardGameAt
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
-import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
+import { GameAudio } from "~/game-audio/ui/GameAudio";
 import { StudioBoardToolbar } from "~studio/studio-board/ui/StudioBoardToolbar";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { FailureScreen } from "~/primitive/ui/FailureScreen";
@@ -65,11 +65,11 @@ const StudioBoardReady = ({
 			<GameEngineProvider game={resource.game}>
 				<GamePackTranslationProvider config={resource.game.config}>
 					<GameLanguageContext value={language}>
-						<PlayableGameResources>
+						<GameAudio>
 							<PlayableGameShell routePresentation="embedded-transition">
 								<Outlet />
 							</PlayableGameShell>
-						</PlayableGameResources>
+						</GameAudio>
 					</GameLanguageContext>
 				</GamePackTranslationProvider>
 			</GameEngineProvider>

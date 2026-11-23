@@ -1,4 +1,3 @@
-import { setGraphicsSettingAtom } from "~/settings/atom/setGraphicsSettingAtom";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -24,16 +23,6 @@ const SettingsCommandRunnerAtom = Atom.make((get) => {
 	if (request === undefined) return Effect.never;
 	return Effect.gen(function* () {
 		return yield* match(request.command)
-			.with(
-				{
-					action: "graphics",
-				},
-				({ setting, enabled }) =>
-					get.setResult(setGraphicsSettingAtom, {
-						setting,
-						enabled,
-					}),
-			)
 			.with(
 				{
 					action: "window-mode",
@@ -79,15 +68,6 @@ export const SettingsCommandAtom = Atom.writable(
 				  }
 				| undefined
 			>()
-			.with(
-				{
-					action: "graphics",
-				},
-				() => ({
-					label: "Graphics",
-					saved: false,
-				}),
-			)
 			.with(
 				{
 					action: "window-mode",

@@ -30,9 +30,7 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	resources: {
-		hero: U.hero,
-	},
+	resources: {},
 	meta: {
 		id: "game:test",
 		title: "Test game",
@@ -101,7 +99,7 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 	},
 });
 
-/** The media `testGameDirectoryConfig` references: its Hero Image and the water Material Artwork. */
+/** Media for `testGameDirectoryConfig`: its water Material Artwork and one unreferenced Image. */
 export const testGameDirectoryResources = [
 	{
 		uid: U.hero,

@@ -45,9 +45,7 @@ export const syntheticGameConfig = GameConfigSchema.parse({
 			title: "Default",
 		},
 	],
-	resources: {
-		hero: SyntheticConfigUids.hero,
-	},
+	resources: {},
 	meta: {
 		id: "studio-test",
 		title: "Studio test",

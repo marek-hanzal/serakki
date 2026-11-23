@@ -25,7 +25,7 @@ describe("portable Studio source export", () => {
 		);
 		expect(project.revision).toBe(fixture.project.revision);
 		expect(project.version).toEqual(fixture.project.version);
-		expect(project.config.resources.hero).toBe(E.missingHero);
+		expect(project.config.resources.icon).toBe(E.missingIcon);
 		const expectedBodies = new Map([
 			[
 				`image/${E.hero}.avif`,

@@ -109,7 +109,7 @@ read one project.json + declared typed media
 
 ### Artwork and Images
 
-- Artwork is square; it serves Materials, Production Line icons and the project icon. Images have any aspect ratio and serve the Hero and Markdown.
+- Artwork is square; it serves Materials, Production Line icons and the project icon. Images have any aspect ratio and serve Markdown.
 - Board cursors and cursor size are not authored ([presentation.md](presentation.md#board-cursor)).
 - Both store AVIF. PNG and WebP inputs become lossless AVIF at original dimensions; `.avif` inputs keep their bytes. Only square Artwork dimensions are checked.
 - Each original has a required `<uid>.pack.avif` sibling, initially identical. Studio **Optimize** may replace the pack ([studio-project](../domains/studio-project.md#media-and-build)); Build ships the pack, never the original.
@@ -128,7 +128,7 @@ read one project.json + declared typed media
 
 ### Roles
 
-- [`RolesSchema`](../../@game/src/game-config/schema/RolesSchema.ts) assigns the Hero Image and project icon. Role references participate in typed validation, Usage and guarded deletion, and survive Build.
+- [`RolesSchema`](../../@game/src/game-config/schema/RolesSchema.ts) assigns the optional project icon Artwork. Role references participate in typed validation, Usage and guarded deletion, and survive Build.
 
 ## Serapack translations
 

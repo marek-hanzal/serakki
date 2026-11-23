@@ -1,6 +1,4 @@
-import { useAtomValue } from "@effect/atom-react";
-import { AnimatePresence, motion } from "motion/react";
-import { LauncherHeroUrlAtom } from "~/launcher/atom/LauncherHeroUrlAtom";
+import { LauncherHeroAsset } from "~/launcher/constant/LauncherHeroAsset";
 
 const heroAspectRatio = "1535 / 1024";
 const compactWidth = "var(--ak-compact-hero-width)";
@@ -12,9 +10,8 @@ interface LauncherHeroProps {
 	readonly compact?: boolean;
 }
 
-/** Renders the launcher-owned Hero URL with stable geometry and transition identities. */
+/** Renders the bundled launcher Hero with stable geometry and transition identities. */
 export const LauncherHero = ({ compact = false }: LauncherHeroProps) => {
-	const src = useAtomValue(LauncherHeroUrlAtom);
 	return (
 		<div
 			className="relative isolate block max-w-full shrink-0"
@@ -31,38 +28,16 @@ export const LauncherHero = ({ compact = false }: LauncherHeroProps) => {
 					viewTransitionName: launcherHeroShadowViewTransitionName,
 				}}
 			/>
-			{/* One snapshot identity owns both image layers while the decoded replacement crossfades. */}
-			<div
-				className="absolute inset-0 z-10"
+			<img
+				src={LauncherHeroAsset.url}
+				alt="Serakki"
+				className="absolute inset-0 z-10 size-full object-contain"
 				data-ui="LauncherHeroArtwork"
+				draggable={false}
 				style={{
 					viewTransitionName: launcherHeroArtworkViewTransitionName,
 				}}
-			>
-				<AnimatePresence initial={false}>
-					<motion.img
-						key={src}
-						src={src}
-						alt="Serakki"
-						className="absolute inset-0 size-full object-contain"
-						data-ui="LauncherHeroImage"
-						draggable={false}
-						initial={{
-							opacity: 0,
-						}}
-						animate={{
-							opacity: 1,
-						}}
-						exit={{
-							opacity: 0,
-						}}
-						transition={{
-							duration: 0.5,
-							ease: "easeInOut",
-						}}
-					/>
-				</AnimatePresence>
-			</div>
+			/>
 		</div>
 	);
 };

@@ -5,14 +5,14 @@
 | Library | Use it for |
 | --- | --- |
 | **[Artwork](../glossary.md#artwork)** | Square base pictures, surface maps, emission/[Glow](../glossary.md#glow) maps, and [Production](../glossary.md#production) icons. |
-| **[Images](../glossary.md#image)** | Wide or tall welcome pictures, About pictures, and pictures in authored text. |
+| **[Images](../glossary.md#image)** | Wide or tall pictures in authored text, such as the welcome letter. |
 
 ## Add and reuse a picture
 
 1. Open **[Artwork](../glossary.md#artwork)** or **[Images](../glossary.md#image)** and choose Import.
 2. Open the imported entry to rename it or replace its picture.
 3. For an [Item](../glossary.md#item)’s appearance, assign Artwork to a [Material](materials.md), then select that [Material](../glossary.md#material) in **Item → Visuals → Artwork**.
-4. For a welcome or About picture, select an Image under **Project → Images**.
+4. For a picture in authored text, insert `![Caption](image:UID)` with the Image’s UID.
 
 **Usage** shows where an entry is referenced. **Unused** helps find unassigned pictures. Resolve listed uses before deleting an entry.
 

@@ -1,6 +1,5 @@
 import { Cause, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { listGamesFx } from "~/game-catalog/fx/listGamesFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
@@ -13,8 +12,7 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 			type: "loading",
 		});
 
-		const listFx = listGamesFx().pipe(Effect.provideService(GameDirectoryStorage, storage));
-		const { importFx, removeFx } = storage;
+		const { listFx, importFx, removeFx } = storage;
 		const publishStateFx = Effect.fn("GameDirectoryCatalog.publishStateFx")(
 			(next: GameDirectoryCatalog.State) =>
 				SubscriptionRef.modifySome(

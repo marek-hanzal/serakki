@@ -95,18 +95,18 @@ const StudioDiagnosticLink = ({
 				kind: "resource",
 				resourceType: "image",
 			},
-			() => {
+			(target) => {
 				return (
 					<ButtonLink
-						data-action="open project images"
+						data-action={`open image ${target.resourceUid}`}
 						className="mt-3 w-fit shadow-none"
-						to="/studio/$projectId/project/detail/$sectionId"
+						to="/studio/$projectId/images/$resourceUid/detail/overview"
 						params={{
 							projectId,
-							sectionId: "images",
+							resourceUid: target.resourceUid,
 						}}
 					>
-						Open project images
+						Open image {target.label}
 					</ButtonLink>
 				);
 			},

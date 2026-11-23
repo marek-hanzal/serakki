@@ -18,9 +18,7 @@ export const createSessionConfigFn = (runtimeMs = 200) =>
 		},
 		groups: [],
 		counters: [],
-		resources: {
-			hero: 60,
-		},
+		resources: {},
 		materials: [
 			createTestMaterial(40, 50, "session:material"),
 		],

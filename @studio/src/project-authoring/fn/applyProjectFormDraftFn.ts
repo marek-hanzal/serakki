@@ -62,10 +62,9 @@ export const applyProjectFormDraftFn = (
 	if (value.title !== baseline.title) next.title = value.title;
 	if (value.icon !== baseline.icon) next.icon = value.icon;
 	if (value.introduction !== baseline.introduction) next.introduction = value.introduction;
-	if (value.hero !== baseline.hero) next.hero = value.hero;
-	// biome-ignore lint/plugin/review-if-heavy-block: Each field is compared with its own baseline so saving one edit preserves unrelated updates in the current draft.
 	if (value.defaultSpaceSize.width !== baseline.defaultSpaceSize.width)
 		next.defaultSpaceSize.width = value.defaultSpaceSize.width;
+	// biome-ignore lint/plugin/review-if-heavy-block: Each field is compared with its own baseline so saving one edit preserves unrelated updates in the current draft.
 	if (value.defaultSpaceSize.height !== baseline.defaultSpaceSize.height)
 		next.defaultSpaceSize.height = value.defaultSpaceSize.height;
 	if (value.start.currentSpaceUid !== baseline.start.currentSpaceUid)

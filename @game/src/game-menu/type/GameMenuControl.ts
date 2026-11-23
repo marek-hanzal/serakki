@@ -1,6 +1,6 @@
 export namespace GameMenuControl {
 	export type Phase = "closed" | "entering" | "open" | "exiting";
-	export type Panel = "settings" | "cheats";
+	export type Panel = "settings";
 
 	export type Action = "load" | "save" | "save-and-exit" | "hard-reset" | "main-menu" | Panel;
 }

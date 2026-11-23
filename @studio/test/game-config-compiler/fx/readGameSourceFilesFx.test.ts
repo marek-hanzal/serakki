@@ -101,9 +101,11 @@ describe("readGameSourceFilesFx", () => {
 					title: "Missing music",
 				});
 				yield* fileSystem.writeFileString(projectPath, JSON.stringify(project));
-				yield* fileSystem.remove(path.join(input, "image", `${U.hero}.pack.avif`));
+				yield* fileSystem.remove(
+					path.join(input, "artwork", `${U.waterArtwork}.pack.avif`),
+				);
 				yield* fileSystem.writeFileString(
-					path.join(input, "image", "999992.avif"),
+					path.join(input, "artwork", "999992.avif"),
 					"opaque",
 				);
 				const result = yield* readGameSourceFilesFx({
@@ -125,7 +127,7 @@ describe("readGameSourceFilesFx", () => {
 					expect.objectContaining({
 						source: projectPath,
 						issueCode: "resource-body-missing",
-						message: expect.stringContaining(`${U.hero}.pack.avif`),
+						message: expect.stringContaining(`${U.waterArtwork}.pack.avif`),
 					}),
 					expect.objectContaining({
 						source: projectPath,

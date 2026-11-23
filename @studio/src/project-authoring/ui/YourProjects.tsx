@@ -8,7 +8,7 @@ import { MenuStyle } from "~/primitive/constant/MenuStyle";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { Scrollable } from "~/primitive/ui/Scrollable";
-import { LauncherPageLayout } from "~studio/launcher/ui/LauncherPageLayout";
+import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { LauncherHero } from "~/launcher/ui/LauncherHero";
 
 /** Studio's catalog retains project cards and source-owned file operations. */
@@ -25,7 +25,7 @@ export const YourProjects = () => {
 	const blocked = actions.blocked || Boolean(opening);
 	return (
 		<LauncherPageLayout
-			page="projects"
+			page="catalog"
 			foregroundOverlay={
 				<div className="pointer-events-auto">
 					{dialogs.createDialog === null ? null : (

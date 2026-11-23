@@ -40,7 +40,7 @@ Automation can let the factory attempt new work itself. Its setup decides whethe
 
 Open **Settings → Game → [Simple mode](../glossary.md#simple-mode)** for help choosing an interaction. While dragging, matching Apply / Receive targets stay readable and unrelated Items dim. Requirements still decide whether the drop succeeds. This choice applies to the current game and later games, independently of their saves.
 
-**Settings → Game → [Cheats](../glossary.md#cheats)** is a global choice too. While it is on, **Game Menu → Cheats** offers **Speed up**, **Mod+P** opens the item picker, and **Delete** or **Backspace** while dragging removes the dragged Item. Speed up lasts until you leave the game, and turning Cheats off returns to normal speed. Saves record nothing about cheats.
+**Settings → Game → [Cheats](../glossary.md#cheats)** is a global choice too. While it is on, **Game Menu** offers **Speed up**, **Mod+P** opens the item picker, and **Delete** or **Backspace** while dragging removes the dragged Item. Speed up lasts until you leave the game, and turning Cheats off returns to normal speed. Saves record nothing about cheats.
 
 > **Experiment with direction and placement.** Moving the same objects into a different arrangement can change what they do.
 

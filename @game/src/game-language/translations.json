@@ -172,7 +172,6 @@
 		"Tutorial saved.": "Nastavení průvodce uloženo.",
 		"Tutorial setting could not be loaded.": "Nastavení průvodce se nepodařilo načíst.",
 		"Tutorial update failed:": "Změna nastavení průvodce selhala:",
-		"Unknown navigation error": "Neznámá chyba při přechodu",
 		"User override": "Uživatelská náhrada",
 		"Wheel": "Kolečko",
 		"Window": "Okno",
@@ -201,7 +200,6 @@
 		"Paid": "Zaplaceno",
 		"Paid when work started.": "Zaplaceno při zahájení práce.",
 		"Day and night carry on as usual, wherever you are.": "Den a noc se mezitím střídají dál, ať jsi kdekoli.",
-		"Speed up lasts until you leave this game.": "Zrychlení platí, dokud tuto hru neopustíš.",
 		"Go exploring. Other places keep moving at the same pace.": "Vydej se objevovat. Ostatní místa žijí dál stejným tempem.",
 		"The whole world pauses when you pause the game.": "Když hru pozastavíš, zastaví se celý svět.",
 		"Permanently delete Game data: saves, registered games, settings, and logs. The app will restart clean.": "Nenávratně smaž data Game: uložené pozice, registrované hry, nastavení a logy. Aplikace se spustí od začátku."
@@ -377,7 +375,6 @@
 		"Tutorial saved.": "教程设置已保存。",
 		"Tutorial setting could not be loaded.": "无法加载教程设置。",
 		"Tutorial update failed:": "教程设置更新失败：",
-		"Unknown navigation error": "未知的页面切换错误",
 		"User override": "用户覆盖版本",
 		"Wheel": "滚轮",
 		"Window": "窗口",
@@ -407,7 +404,6 @@
 		"Paid": "已支付",
 		"Paid when work started.": "开工时已支付。",
 		"Day and night carry on as usual, wherever you are.": "不管你在哪里，白天黑夜照常交替。",
-		"Speed up lasts until you leave this game.": "加速在你离开本局游戏前一直有效。",
 		"Go exploring. Other places keep moving at the same pace.": "放心去探索吧。其他地方仍以相同的节奏运转。",
 		"The whole world pauses when you pause the game.": "暂停游戏时，整个世界也会暂停。",
 		"Permanently delete Game data: saves, registered games, settings, and logs. The app will restart clean.": "永久删除 Game 数据：存档、已注册游戏、设置和日志。应用将以全新状态重启。"

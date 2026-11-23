@@ -135,7 +135,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 	});
 	const params = {
 		projectId: project.projectId,
-		sectionId: "images",
+		sectionId: "introduction",
 	};
 	await router.navigate({
 		to: sectionRoute.fullPath,

@@ -18,14 +18,12 @@ export const createProjectConfigFn = (
 		introduction: readProjectIntroductionFn(value.introduction),
 		defaultSpaceSize: value.defaultSpaceSize,
 	},
-	resources: {
-		hero: value.hero,
-		...(value.icon === 0
+	resources:
+		value.icon === 0
 			? {}
 			: {
 					icon: value.icon,
-				}),
-	},
+				},
 	start: value.start,
 	// Prune after the field delta has merged so an unchanged Board keeps concurrent placements.
 	spaces: value.spaces.map((space) => ({

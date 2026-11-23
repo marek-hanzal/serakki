@@ -1,7 +1,6 @@
 import { Effect, Scope } from "effect";
 
 import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
-import { readGameDirectoryDescriptorFn } from "~/game-catalog/fn/readGameDirectoryDescriptorFn";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { type LoadedGameDirectory } from "~/game-catalog/type/LoadedGameDirectory";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -49,14 +48,14 @@ export const loadGameDirectoryFx = Effect.fn("loadGameDirectoryFx")(function* ({
 				throw new Error(
 					`GameDirectory was addressed as package ${file.packageId}, but its config declares ${config.meta.id}.`,
 				);
-			const descriptor = readGameDirectoryDescriptorFn(file);
-			if (descriptor === undefined) throw new Error("Invalid game descriptor versions.");
+			// The descriptor outlives this read; it never retains the grant or the raw payload.
+			const { resourceSessionId: _, config: __, resources, ...descriptor } = file;
 			return {
 				descriptor,
 				payload: {
 					version: descriptor.version,
 					config,
-					resources: file.resources,
+					resources,
 				},
 			};
 		},

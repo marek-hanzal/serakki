@@ -14,7 +14,7 @@ import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProject
 import { createDirectoryHarnessFn } from "~test/browser/fx/saveDirectoryFx.test/createDirectoryHarnessFn";
 
 export const ExportTestUids = {
-	missingHero: 7001,
+	missingIcon: 7001,
 	hero: 7002,
 	music: 7003,
 	sfx: 7004,
@@ -61,7 +61,7 @@ export const createExportHarnessFn = () => {
 		config: prepareGameConfigFn({
 			...studioTestConfig,
 			resources: {
-				hero: ExportTestUids.missingHero,
+				icon: ExportTestUids.missingIcon,
 			},
 		}),
 		resources: [

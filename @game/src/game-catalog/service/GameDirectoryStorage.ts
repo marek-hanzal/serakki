@@ -1,9 +1,9 @@
-import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { Context, type Effect } from "effect";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 export namespace GameDirectoryStorage {
-	export interface InstalledFile extends GameDirectoryFileSchema.Type {
+	export interface InstalledFile extends GameDirectoryDescriptor {
 		readonly resourceSessionId: string;
 		readonly config: unknown;
 		readonly resources: ReadonlyArray<{
@@ -16,7 +16,7 @@ export namespace GameDirectoryStorage {
 
 /** Effect-native renderer capability for installed GameDirectory persistence. */
 export interface GameDirectoryStorage {
-	readonly listFx: Effect.Effect<ReadonlyArray<GameDirectoryFileSchema.Type>, unknown, never>;
+	readonly listFx: Effect.Effect<ReadonlyArray<GameDirectoryDescriptor>, unknown, never>;
 	/** The one directory the host selected for this package; `null` when it is not registered. */
 	readonly readFx: (
 		packageId: string,
@@ -27,7 +27,7 @@ export interface GameDirectoryStorage {
 	) => Effect.Effect<void, unknown, never>;
 	readonly importFx: (
 		sourcePath: string,
-	) => Effect.Effect<GameDirectoryFileSchema.Type, unknown, never>;
+	) => Effect.Effect<GameDirectoryDescriptor, unknown, never>;
 }
 
 /** Required storage authority selected once by the host composition. */

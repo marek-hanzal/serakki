@@ -40,7 +40,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/MetaSchema"
 				},
 				"resources": {
-					"description": "Resource roles for the Hero Image and optional preview icon Artwork. Resource inventories live in project.json.resources and pack.json.resources.",
+					"description": "Resource roles for the optional preview icon Artwork. Resource inventories live in project.json.resources and pack.json.resources.",
 					"$ref": "urn:serakki:schema:project#/$defs/resource.RolesSchema"
 				},
 				"materials": {
@@ -307,20 +307,13 @@
 		"resource.RolesSchema": {
 			"type": "object",
 			"properties": {
-				"hero": {
-					"description": "The Image UID used as the game splash hero.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
 				"icon": {
 					"description": "Optional Artwork resource UID for the project preview icon.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
-			"required": [
-				"hero"
-			],
 			"additionalProperties": false,
-			"description": "Resource roles assign the Hero Image and optional preview icon Artwork. The media inventories are stored separately."
+			"description": "Resource roles assign the optional preview icon Artwork. The media inventories are stored separately."
 		},
 		"MaterialSchema": {
 			"type": "object",

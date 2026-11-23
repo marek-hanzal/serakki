@@ -5,7 +5,7 @@ import { match } from "ts-pattern";
 import { DeveloperMode } from "~/renderer/service/DeveloperMode";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useSettingsModel } from "~/settings/ui/useSettingsModel";
-import { ModelProvider } from "~/settings/ui/ModelProvider";
+import { ModelContext } from "~/settings/ui/ModelContext";
 import { SettingsPanel } from "~/settings/ui/SettingsPanel";
 import { SettingsGame } from "~/settings/ui/SettingsGame";
 import { SettingsGraphics } from "~/settings/ui/SettingsGraphics";
@@ -57,7 +57,7 @@ export const GameMenuSettings = ({ onCloseFn }: { readonly onCloseFn: () => bool
 			disabled={model.blocked}
 			onCloseFn={closeFn}
 		>
-			<ModelProvider model={model}>
+			<ModelContext value={model}>
 				<SettingsPanel
 					tabs={sections
 						.filter((tab) => tab !== "Dev" || developerMode)
@@ -90,7 +90,7 @@ export const GameMenuSettings = ({ onCloseFn }: { readonly onCloseFn: () => bool
 						))
 						.exhaustive()}
 				</SettingsPanel>
-			</ModelProvider>
+			</ModelContext>
 		</GameMenuPanel>
 	);
 };

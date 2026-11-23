@@ -7,11 +7,6 @@ export const ProjectSections = [
 		shortcut: "g",
 	},
 	{
-		id: "images",
-		label: "Images",
-		shortcut: "i",
-	},
-	{
 		id: "board",
 		label: "Board",
 		shortcut: "b",

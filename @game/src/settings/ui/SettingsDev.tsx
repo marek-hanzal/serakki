@@ -1,60 +1,78 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { DiagnosticsFilesAvailabilityAtom } from "~/diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
+import { openDiagnosticDirectoryFx } from "~/diagnostics/fx/openDiagnosticDirectoryFx";
+import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { Effect, Option } from "effect";
-import { useAtomValue } from "@effect/atom-react";
+import { Cause, Effect, Option } from "effect";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import type { PropsWithChildren } from "react";
 
+import { Button } from "~/primitive/ui/Button";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { ApplicationUserData } from "~/data/service/ApplicationUserData";
-import { SettingsOpenActionRow } from "~/settings/ui/SettingsOpenActionRow";
-import { useSettingsDirectoryController } from "~/settings/ui/useSettingsDirectoryController";
+import { useModelContext } from "~/settings/ui/useModelContext";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
-const SettingsDiagnostics = () => {
+// Registry-owned so an accepted open settles, and admits no second open, across Settings remounts.
+const openDiagnosticsAtom = RendererCommandRuntime.fn((_: void) =>
+	openDiagnosticDirectoryFx(),
+).pipe(Atom.keepAlive);
+
+const openUserDataAtom = RendererCommandRuntime.fn((_: void) =>
+	Effect.gen(function* () {
+		return yield* (yield* ApplicationUserData).openDirectoryFx;
+	}),
+).pipe(Atom.keepAlive);
+
+/**
+ * One platform-owned directory open action. Only its exact typed rejection stays under the row
+ * until a retry; a defect fails the surface and pure interruption stays pending.
+ */
+const SettingsOpenDirectory = ({
+	dataUi,
+	title,
+	label,
+	failure,
+	openAtom,
+}: {
+	readonly dataUi: string;
+	readonly title: string;
+	readonly label: string;
+	readonly failure: string;
+	readonly openAtom: Atom.AtomResultFn<void, void, unknown>;
+}) => {
 	const { translate } = useGameTranslation();
-
-	const controller = useSettingsDirectoryController({
-		directory: "diagnostics",
-	});
+	const { blocked } = useModelContext();
+	const [result, openFn] = useAtom(openAtom);
+	const pending =
+		result.waiting || (AsyncResult.isFailure(result) && Cause.hasInterruptsOnly(result.cause));
+	let error: unknown;
+	if (AsyncResult.isFailure(result) && !pending) {
+		const rejection = readExactCauseFailureFn(result.cause);
+		if (Option.isNone(rejection)) throw result.cause;
+		error = rejection.value;
+	}
 	return (
 		<>
-			<SettingsOpenActionRow
-				dataUi="SettingsDiagnostics"
-				title="Diagnostics"
-				pending={controller.pending}
-				disabled={controller.disabled}
-				idleLabel="Open logs"
-				onClickFn={controller.openFn}
-			/>
-			{controller.error === undefined ? null : (
+			<div
+				className="ak-list-row flex items-center justify-between gap-4 px-4 py-3"
+				data-ui={dataUi}
+			>
+				<span className="text-sm font-semibold text-foreground">{translate(title)}</span>
+				<Button
+					data-action={`open ${title.toLowerCase()}`}
+					className="shrink-0"
+					cursorIntent={pending ? "progress" : undefined}
+					disabled={blocked || pending}
+					onClick={() => openFn()}
+				>
+					{translate(label)}
+				</Button>
+			</div>
+			{error === undefined ? null : (
 				<p className="text-center text-sm text-danger">
-					{translate("Diagnostics failed:")} {controller.error}
-				</p>
-			)}
-		</>
-	);
-};
-
-const SettingsUserDataControls = ({ children }: PropsWithChildren) => {
-	const { translate } = useGameTranslation();
-
-	const controller = useSettingsDirectoryController({
-		directory: "user-data",
-	});
-	return (
-		<>
-			<SettingsOpenActionRow
-				dataUi="SettingsUserData"
-				title="Application data"
-				pending={controller.pending}
-				disabled={controller.disabled}
-				idleLabel="Open data folder"
-				onClickFn={controller.openFn}
-			/>
-			{children}
-			{controller.error === undefined ? null : (
-				<p className="text-center text-sm text-danger">
-					{translate("Opening data folder failed:")} {controller.error}
+					{translate(failure)} {error instanceof Error ? error.message : String(error)}
 				</p>
 			)}
 		</>
@@ -77,9 +95,26 @@ export const SettingsDev = ({ children }: PropsWithChildren) => {
 			className="grid gap-3"
 			data-ui="SettingsDev"
 		>
-			{canOpenDiagnostics ? <SettingsDiagnostics /> : null}
+			{canOpenDiagnostics ? (
+				<SettingsOpenDirectory
+					dataUi="SettingsDiagnostics"
+					title="Diagnostics"
+					label="Open logs"
+					failure="Diagnostics failed:"
+					openAtom={openDiagnosticsAtom}
+				/>
+			) : null}
 			{canManageUserData ? (
-				<SettingsUserDataControls>{children}</SettingsUserDataControls>
+				<>
+					<SettingsOpenDirectory
+						dataUi="SettingsUserData"
+						title="Application data"
+						label="Open data folder"
+						failure="Opening data folder failed:"
+						openAtom={openUserDataAtom}
+					/>
+					{children}
+				</>
 			) : null}
 		</section>
 	);

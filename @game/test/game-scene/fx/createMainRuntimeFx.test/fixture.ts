@@ -376,9 +376,7 @@ export const sceneSource = GameConfigSchema.parse({
 			height: 3,
 		},
 	},
-	resources: {
-		hero: 501,
-	},
+	resources: {},
 	start: {
 		timeOfDayMs: 43_200_000,
 		currentSpaceUid: Uids.home,

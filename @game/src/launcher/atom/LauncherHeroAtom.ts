@@ -1,13 +1,11 @@
-import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
-import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
+import { LauncherHeroAsset } from "~/launcher/constant/LauncherHeroAsset";
+import { preloadLauncherHeroFx } from "~/launcher/fx/preloadLauncherHeroFx";
 
-/** Resolves and preloads the application's Hero for one attempt. */
-export const LauncherHeroAtom = RendererCommandRuntime.atom((get) => {
-	const config = get(LauncherStartupConfigAtom);
-	if (config === undefined) {
-		return Effect.fail(new Error("Launcher startup is not configured."));
-	}
-	return config.heroFx;
-}).pipe(Atom.keepAlive);
+/** Preloads and decodes the bundled launcher Hero; startup and the splash wait for it. */
+export const LauncherHeroAtom = RendererCommandRuntime.atom(() =>
+	preloadLauncherHeroFx({
+		url: LauncherHeroAsset.url,
+	}),
+).pipe(Atom.keepAlive);

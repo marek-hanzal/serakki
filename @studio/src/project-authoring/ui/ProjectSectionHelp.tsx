@@ -33,16 +33,6 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 			</Markdown>
 		),
 	},
-	images: {
-		title: "Images",
-		content: (
-			<Markdown>
-				{
-					"Choose an **Image** for the Hero here. Choose **Artwork** for the preview icon under **General**.\n\nUpload or replace files in the **Images** and **Artwork** libraries. Images keep their original shape. Artwork uses a square canvas."
-				}
-			</Markdown>
-		),
-	},
 	board: {
 		title: "Board",
 		content: (

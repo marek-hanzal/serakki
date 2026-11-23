@@ -1,4 +1,4 @@
-// long-file: 319 lines; six filesystem catalog scenarios on one owner that share one temporary root, game writer and catalog factory.
+// long-file: 328 lines; six filesystem catalog scenarios on one owner that share one temporary root, game writer and catalog factory.
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
 import { access, mkdtemp, readdir, realpath, readFile, rm, writeFile } from "node:fs/promises";
@@ -101,6 +101,15 @@ it("plays bundled directories in place and resolves the exact external override"
 	if (session === undefined) throw new Error("Missing resource session");
 	expect(catalog.readResourceFn(session, U.waterArtwork)?.root).toBe(main);
 	await expect(access(join(root, "installed"))).rejects.toThrow();
+	// The user copy replaces its bundled directory in the listing.
+	expect(await run(catalog.listFx)).toEqual([
+		expect.objectContaining({
+			packageId: "main",
+			source: "user",
+			isDefault: true,
+			overridesBundled: true,
+		}),
+	]);
 	expect((await run(catalog.listFx)).find(({ source }) => source === "user")?.iconUrl).toBe(
 		`data:image/avif;base64,${(await readFile(join(main, `${U.waterArtwork}.avif`))).toString("base64")}`,
 	);

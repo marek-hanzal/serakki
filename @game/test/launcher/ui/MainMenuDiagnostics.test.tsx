@@ -4,7 +4,7 @@ import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
-import { mountMainMenuNavigationFn } from "./MainMenuNavigation.test/mountMainMenuNavigationFn";
+import { mountMainMenuNavigationFn } from "./MainMenu.test/mountMainMenuNavigationFn";
 
 const buttonFn = (host: HTMLElement) => {
 	const button = host.querySelector<HTMLButtonElement>('[data-action="export diagnostics"]');
@@ -61,32 +61,6 @@ it("does not admit export behind a competing native Router loader", async () => 
 			await departure;
 		});
 	}
-});
-
-it("uses the menu's pending navigation receipt and reopens export after cancellation", async () => {
-	const gate = Promise.withResolvers<void>();
-	const f = await mountMainMenuNavigationFn({
-		diagnosticsExportFx: Effect.succeed(false),
-	});
-	f.navigation.mockReturnValueOnce(gate.promise);
-	try {
-		await act(async () => {
-			window.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "a",
-					cancelable: true,
-				}),
-			);
-			buttonFn(f.host).click();
-		});
-		expect(f.router.state.status).toBe("idle");
-		expect(buttonFn(f.host).disabled).toBe(true);
-		expect(f.exportFn).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => gate.resolve());
-	}
-	await act(async () => buttonFn(f.host).click());
-	await vi.waitFor(() => expect(f.exportFn).toHaveBeenCalledOnce());
 });
 
 it("rejects the old lifecycle's export before React can replace its visible callback", async () => {

@@ -25,9 +25,9 @@ The two opening demos use 3 × 3 Boards in square frames. Each Space owns its
 own single-phase Atmosphere, Emberlight for the campfire and Sage Daylight for the pillow.
 
 Large illustrations are Images; smaller gameplay compositions use Artwork.
-The original lossless AVIF bodies, two Ogg/Opus Music examples, Hero and author
+The original lossless AVIF bodies, two Ogg/Opus Music examples and the author
 portrait remain project resources. Jáchymov art lives here too; identical wood,
-stone, tree and Hero bodies reuse existing resource identities. The mobile
+stone and tree bodies reuse existing resource identities. The mobile
 `mobile-gameplay-preview` Image shows the actual Jáchymov Board; the previous
 capture remains as `Ghost Inn Mobile Preview`. Desktop Boards remain live.
 

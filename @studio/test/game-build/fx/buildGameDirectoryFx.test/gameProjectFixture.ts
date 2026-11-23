@@ -9,7 +9,7 @@ export const BuildTestUids = {
 	water: 101,
 	initial: 201,
 	atmosphere: 301,
-	hero: 401,
+	image: 401,
 	waterArtwork: 402,
 	waterMaterial: 501,
 	startPlaylist: 601,
@@ -57,14 +57,13 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		meta: {
 			id: "project-game",
 			title: "Project game",
+			introduction: `![Image](image:${BuildTestUids.image})`,
 			defaultSpaceSize: {
 				width: 2,
 				height: 2,
 			},
 		},
-		resources: {
-			hero: BuildTestUids.hero,
-		},
+		resources: {},
 		music: {
 			defaultPlaylistUid: BuildTestUids.startPlaylist,
 
@@ -133,13 +132,13 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		path.join(input, "artwork", `${BuildTestUids.waterArtwork}.avif`),
 		artwork,
 	);
-	yield* fileSystem.writeFile(path.join(input, "image", `${BuildTestUids.hero}.avif`), image);
+	yield* fileSystem.writeFile(path.join(input, "image", `${BuildTestUids.image}.avif`), image);
 	yield* fileSystem.writeFile(
 		path.join(input, "artwork", `${BuildTestUids.waterArtwork}.pack.avif`),
 		artwork,
 	);
 	yield* fileSystem.writeFile(
-		path.join(input, "image", `${BuildTestUids.hero}.pack.avif`),
+		path.join(input, "image", `${BuildTestUids.image}.pack.avif`),
 		image,
 	);
 	yield* fileSystem.writeFileString(

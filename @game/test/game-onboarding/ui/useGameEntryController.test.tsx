@@ -113,9 +113,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 				height: 1,
 			},
 		},
-		resources: {
-			hero: 31,
-		},
+		resources: {},
 		materials: [],
 		atmospheres: [
 			{

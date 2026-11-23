@@ -1140,9 +1140,7 @@
 			"id": "serakki-tutorial",
 			"title": "Serakki Tutorial"
 		},
-		"resources": {
-			"hero": 316
-		},
+		"resources": {},
 		"spaces": [
 			{
 				"atmosphereUid": 601,
@@ -2026,11 +2024,6 @@
 			"uid": 315,
 			"type": "artwork",
 			"title": "Fawn"
-		},
-		{
-			"uid": 316,
-			"type": "image",
-			"title": "Campfire hero"
 		},
 		{
 			"uid": 666705,

@@ -16,7 +16,6 @@
 			}
 		},
 		"resources": {
-			"hero": 1190714463,
 			"icon": 3606234982
 		},
 		"materials": [
@@ -8879,11 +8878,6 @@
 			"title": "Healing Kit",
 			"uid": 2910801948,
 			"type": "artwork"
-		},
-		{
-			"title": "hero",
-			"uid": 1190714463,
-			"type": "image"
 		},
 		{
 			"title": "Vegetable Farm",

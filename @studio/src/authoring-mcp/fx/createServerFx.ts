@@ -292,7 +292,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							{
 								annotations: StudioToolAnnotations.readOnly,
 								description:
-									"Read {token,projectId,title,root,gameId,version,defaultSpaceSize,hero} and collection sizes from one accepted native snapshot. Copy token directly into an authoring write. root is the canonical local authoring directory, independent of the application/worktree running Studio. Does not switch projects.",
+									"Read {token,projectId,title,root,gameId,version,defaultSpaceSize} and collection sizes from one accepted native snapshot. Copy token directly into an authoring write. root is the canonical local authoring directory, independent of the application/worktree running Studio. Does not switch projects.",
 								inputSchema: yield* createCatalogInputSchemaFx(ProjectInputSchema),
 							},
 							async () =>
@@ -317,7 +317,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 											gameId: project.config.meta.id,
 											version: formatVersionFn(project.version),
 											defaultSpaceSize: project.config.meta.defaultSpaceSize,
-											hero: project.config.resources.hero,
 											items: project.config.itemById.size,
 											resources: project.resources.length,
 											spaces: project.config.spaces?.length ?? 0,

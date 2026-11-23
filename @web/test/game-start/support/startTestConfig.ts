@@ -6,7 +6,6 @@ const StartTestUids = {
 	tree: 11,
 	start: 21,
 	atmosphere: 31,
-	hero: 41,
 	treeArtwork: 51,
 	treeMaterial: 61,
 } as const;
@@ -27,9 +26,7 @@ export const startTestConfig = GameConfigSchema.parse({
 			},
 		},
 	],
-	resources: {
-		hero: U.hero,
-	},
+	resources: {},
 	meta: {
 		id: "game:start",
 		title: "Web lifecycle test",

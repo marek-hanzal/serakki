@@ -6,7 +6,7 @@ import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
 
-/** Settings and Cheats cover the retained menu with the same modal input boundary. */
+/** Settings covers the retained menu with a modal input boundary. */
 export const GameMenuPanel = ({
 	children,
 	onCloseFn,

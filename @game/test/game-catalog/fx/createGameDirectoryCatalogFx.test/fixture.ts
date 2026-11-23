@@ -1,6 +1,6 @@
-import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 
-export const builtIn: GameDirectoryFileSchema.Type = {
+export const builtIn: GameDirectoryDescriptor = {
 	packageId: "serakki",
 	contentHash: "a".repeat(64),
 	title: "Serakki",
@@ -10,7 +10,7 @@ export const builtIn: GameDirectoryFileSchema.Type = {
 	overridesBundled: false,
 };
 
-export const imported: GameDirectoryFileSchema.Type = {
+export const imported: GameDirectoryDescriptor = {
 	packageId: "b".repeat(64),
 	contentHash: "b".repeat(64),
 	title: "Imported",

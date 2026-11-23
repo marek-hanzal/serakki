@@ -3,7 +3,6 @@ import { match } from "ts-pattern";
 import { ProjectIntroductionSection } from "~studio/project-authoring/ui/ProjectIntroductionSection";
 import { getRouteApi } from "@tanstack/react-router";
 import { ProjectBoardSection } from "~studio/project-authoring/ui/ProjectBoardSection";
-import { ProjectImagesSection } from "~studio/project-authoring/ui/ProjectImagesSection";
 import { ProjectGeneralSection } from "~studio/project-authoring/ui/ProjectGeneralSection";
 import { readProjectSectionIdFn } from "~studio/project-authoring/fn/readProjectSectionIdFn";
 
@@ -19,9 +18,6 @@ export const ProjectFormSectionRoute = createClientOnlyFn(() => {
 		})
 		.with("general", () => {
 			return <ProjectGeneralSection />;
-		})
-		.with("images", () => {
-			return <ProjectImagesSection />;
 		})
 		.with("board", () => {
 			return (

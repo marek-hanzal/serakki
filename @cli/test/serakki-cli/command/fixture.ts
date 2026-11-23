@@ -35,9 +35,7 @@ const createCliTestConfig = () =>
 				height: 1,
 			},
 		},
-		resources: {
-			hero: U.hero,
-		},
+		resources: {},
 		music: {
 			playlists: {},
 		},

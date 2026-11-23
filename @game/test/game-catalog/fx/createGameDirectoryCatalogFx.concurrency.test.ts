@@ -2,14 +2,14 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Cause, Deferred, Effect, Exit, Fiber, Stream, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { builtIn, imported } from "~test/game-catalog/fx/createGameDirectoryCatalogFx.test/fixture";
 
 describe("createGameDirectoryCatalogFx concurrency", () => {
 	it.effect("settles an admitted operation before honoring caller interruption", () =>
 		Effect.gen(function* () {
-			let descriptors: readonly GameDirectoryFileSchema.Type[] = [
+			let descriptors: readonly GameDirectoryDescriptor[] = [
 				builtIn,
 			];
 			const importStarted = yield* Deferred.make<void>();
@@ -60,7 +60,7 @@ describe("createGameDirectoryCatalogFx concurrency", () => {
 		"serializes concurrent refresh, import, and remove without reordering catalog truth",
 		() =>
 			Effect.gen(function* () {
-				let descriptors: readonly GameDirectoryFileSchema.Type[] = [
+				let descriptors: readonly GameDirectoryDescriptor[] = [
 					builtIn,
 				];
 				let listAttempt = 0;

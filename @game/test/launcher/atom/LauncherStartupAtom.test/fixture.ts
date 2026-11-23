@@ -12,7 +12,6 @@ import type { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreference
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
-import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";
 import { prepareGameLauncherStartupFx } from "~/launcher/fx/prepareGameLauncherStartupFx";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
@@ -67,10 +66,6 @@ export const prepareDefaultStartupFn = () => {
 	registry.set(GameDirectoryCatalogOwnerAtom, catalog);
 	registry.set(RendererLifecycleOwnerAtom, lifecycle);
 	registry.set(LauncherStartupConfigAtom, {
-		heroUrl: "hero.png",
-		heroFx: prepareLauncherHeroFx({
-			fallbackUrl: "hero.png",
-		}),
 		startupFx: prepareGameLauncherStartupFx(),
 	});
 	const updatePreferencesFn =

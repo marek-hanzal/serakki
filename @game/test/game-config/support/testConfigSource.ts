@@ -13,7 +13,6 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 export const SourceTestUids = {
 	initialSpace: 201,
 	defaultAtmosphere: 301,
-	hero: 401,
 	sharedArtwork: 402,
 	sharedMaterial: 501,
 } as const;
@@ -160,9 +159,7 @@ export const createRootSource = ({
 			},
 		],
 		$schema: "schema.json",
-		resources: {
-			hero: SourceTestUids.hero,
-		},
+		resources: {},
 		meta: {
 			id: "game:test",
 			title: "Test",

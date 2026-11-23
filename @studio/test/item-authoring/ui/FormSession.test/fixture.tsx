@@ -23,7 +23,6 @@ export const U = {
 	material: 501,
 	artwork: 402,
 	atmosphere: 301,
-	hero: 401,
 	initial: 201,
 	charged: 601,
 	sharedCharge: 701,
@@ -361,9 +360,7 @@ beforeEach(() => {
 					height: 2,
 				},
 			},
-			resources: {
-				hero: U.hero,
-			},
+			resources: {},
 			start: {
 				timeOfDayMs: 43_200_000,
 				currentSpaceUid: U.initial,

@@ -67,10 +67,7 @@ export const MainMenu = ({ packageId: defaultPackageId, saves }: useMainMenuCont
 			.otherwise(() => false)
 			? defaultPackageId
 			: null;
-	const navigation = useMainMenuNavigationController({
-		packageId,
-		saves,
-	});
+	const navigation = useMainMenuNavigationController();
 	const controller = useMainMenuController({
 		packageId,
 		saves,

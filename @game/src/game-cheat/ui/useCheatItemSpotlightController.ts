@@ -1,18 +1,18 @@
-// long-file: 272 lines; one Spotlight controller whose phase, hotkey, focus restore and spawn status bind one surface.
+// long-file: 281 lines; one Spotlight controller whose phase, hotkey, focus restore and spawn command bind one surface.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Effect, Exit } from "effect";
-import { RegistryContext } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import { match, P } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
-import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContext";
+import { CheatItemSpawnCommandAtom } from "~/game-cheat/atom/CheatItemSpawnCommandAtom";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { readCheatItemCatalogFx } from "~/game-cheat/fx/readCheatItemCatalogFx";
@@ -71,8 +71,6 @@ export const useCheatItemSpotlightController = ({
 		subscribeFn: subscribeDetailFn,
 		isCurrentFn: isDetailCurrentFn,
 	} = useItemDetailControl();
-	const spawn = use(CheatItemSpawnContext);
-	if (spawn === null) throw new Error("CheatItemSpawnProvider is not mounted.");
 	const items = useMemo(() => {
 		const exit = Effect.runSyncExit(readCheatItemCatalogFx(game.config));
 		if (Exit.isFailure(exit)) throw exit.cause;
@@ -84,21 +82,19 @@ export const useCheatItemSpotlightController = ({
 	}, [
 		game,
 	]);
-	const {
-		readStateFn: readSpawnStateFn,
-		requestFn: requestSpawnFn,
-		resetFn: resetSpawnFn,
-	} = spawn;
-	// Metadata wrappers retain this session. Only an actual replacement retires its draft and callbacks.
+	// Metadata wrappers retain this session and its spawn Atom. Only an actual replacement retires
+	// its draft and callbacks; an accepted Worker spawn keeps its own settlement.
 	const owner = useMemo(
 		() => ({
 			active: false,
+			commandAtom: CheatItemSpawnCommandAtom(game),
 			phase: AtomRef.make<"closed" | "closed-pending" | "open">("closed"),
 		}),
 		[
 			game.sessionId,
 		],
 	);
+	const [spawnState, runSpawnCommandFn] = useAtom(owner.commandAtom);
 	useLayoutEffect(() => {
 		owner.active = true;
 		return () => {
@@ -157,10 +153,12 @@ export const useCheatItemSpotlightController = ({
 	const closeFn = useCallback(() => {
 		if (!owner.active || owner.phase.value !== "open") return;
 		// Remember one unseen completion without taking ownership of the accepted spawn.
-		owner.phase.set(readSpawnStateFn().kind === "pending" ? "closed-pending" : "closed");
+		owner.phase.set(
+			registry.get(owner.commandAtom).kind === "pending" ? "closed-pending" : "closed",
+		);
 	}, [
 		owner,
-		readSpawnStateFn,
+		registry,
 	]);
 	const toggleFn = (event: KeyboardEvent) => {
 		if (!canUseCheatsFn()) return;
@@ -173,8 +171,13 @@ export const useCheatItemSpotlightController = ({
 		if (!canOpenFn()) return;
 		onBeforeOpenFn?.();
 		if (!canOpenFn()) return;
-		if (owner.phase.value !== "closed-pending" && readSpawnStateFn().kind !== "pending")
-			resetSpawnFn();
+		if (
+			owner.phase.value !== "closed-pending" &&
+			registry.get(owner.commandAtom).kind !== "pending"
+		)
+			runSpawnCommandFn({
+				kind: "reset",
+			});
 		owner.phase.set("open");
 	};
 	const selectItemFn = useCallback(
@@ -182,22 +185,28 @@ export const useCheatItemSpotlightController = ({
 			if (owner.phase.value !== "open" || !canOpenFn()) return;
 			const origin = readSpawnOriginFn?.();
 			if (origin === null) return;
-			requestSpawnFn(itemUid, origin);
+			runSpawnCommandFn({
+				kind: "spawn",
+				itemUid,
+				origin,
+			});
 		},
 		[
 			owner,
 			canOpenFn,
-			requestSpawnFn,
+			runSpawnCommandFn,
 			readSpawnOriginFn,
 		],
 	);
 	const resetSpawnStatusFn = useCallback(() => {
 		if (owner.phase.value !== "open" || !canOpenFn()) return;
-		resetSpawnFn();
+		runSpawnCommandFn({
+			kind: "reset",
+		});
 	}, [
 		owner,
 		canOpenFn,
-		resetSpawnFn,
+		runSpawnCommandFn,
 	]);
 	useHotkey("Mod+P", toggleFn, {
 		preventDefault: false,
@@ -231,8 +240,8 @@ export const useCheatItemSpotlightController = ({
 		closeFn,
 	]);
 
-	const spawnStatus = spawn.state.kind;
-	const spawnStatusMessage = match(spawn.state)
+	const spawnStatus = spawnState.kind;
+	const spawnStatusMessage = match(spawnState)
 		.with(
 			{
 				kind: "pending",

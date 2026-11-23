@@ -3,11 +3,9 @@ import { Cause, Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { RendererLifecycleError } from "~/renderer/error/RendererLifecycleError";
-import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
-import { createSettingsDirectoryCommandAtomFx } from "~/settings/fx/createSettingsDirectoryCommandAtomFx";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
 
 const registries: AtomRegistry.AtomRegistry[] = [];
@@ -19,7 +17,6 @@ const rejection = new RendererLifecycleError({
 const owners = [
 	"settings",
 	"main-menu-exit",
-	"directory",
 ] as const;
 type Owner = (typeof owners)[number];
 
@@ -93,28 +90,6 @@ const createProbeFn = (owner: Owner, initialFx: Effect.Effect<void, RendererLife
 			},
 			settledState: {
 				kind: "requested",
-			},
-			pendingState: {
-				kind: "pending",
-			},
-		};
-	}
-	if (owner === "directory") {
-		const atom = Effect.runSync(
-			createSettingsDirectoryCommandAtomFx(RendererCommandRuntime, commandFx),
-		);
-		registry.mount(atom);
-		return {
-			runFn: () => registry.set(atom, undefined),
-			readFn: () => registry.get(atom),
-			setOutcomeFn,
-			countCallsFn,
-			errorState: {
-				kind: "error",
-				error: rejection,
-			},
-			settledState: {
-				kind: "idle",
 			},
 			pendingState: {
 				kind: "pending",

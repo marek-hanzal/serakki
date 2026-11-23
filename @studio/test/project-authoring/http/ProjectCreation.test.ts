@@ -34,7 +34,7 @@ it("persists the supplied project and exact binary identities through Start tran
 			),
 		),
 	);
-	const heroUid = 0xffff_fffe;
+	const imageUid = 0xffff_fffe;
 	const creation = {
 		version: {
 			major: 3,
@@ -52,13 +52,11 @@ it("persists the supplied project and exact binary identities through Start tran
 					height: 5,
 				},
 			},
-			resources: {
-				hero: heroUid,
-			},
+			resources: {},
 		}),
 		resources: [
 			{
-				uid: heroUid,
+				uid: imageUid,
 				type: "image",
 				bytes: Uint8Array.from([
 					99,

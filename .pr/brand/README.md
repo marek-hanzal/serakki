@@ -17,10 +17,9 @@ alternative production masters.
 
 - Native preparation reads these PNGs directly and stages them as `/hero.png`
   and `/mini-hero.png`. Do not recreate master copies in `assets/`.
-- Official portable projects contain derived AVIF Images. Replace them through
-  Studio or the supported CLI, preserving the existing Hero resource UID:
-  `project/serakki`: `2634840077`; `project/serakki-mini`:
-  `131890638`; `project/serakki-web`: `1190714463`.
+- Official portable projects contain derived AVIF wordmark Images. Replace them
+  through Studio or the supported CLI, preserving their resource UIDs:
+  `project/serakki`: `2634840077`; `project/serakki-mini`: `131890638`.
   Original and `.pack.avif` bodies remain required portable project data;
   Serapacks do not own the editorial PNG master or link outside their directory.
 - Steam, trailers, X, YouTube and press-kit composition inputs read these masters

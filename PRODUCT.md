@@ -12,7 +12,7 @@ other serapacks or DLC, and does not provide Studio functionality or the CLI.
 Mini is a complete game. Internally we call it the demo; its player-facing name
 is **Serakki Mini**.
 
-Native Mini distributions contain one default bundled game. Their immutable Mini build mode restricts discovery and direct loading to `game/default/`, ignores additional games and external registrations, and rejects registration changes. Mini exposes neither My Games nor its shortcut; direct My Games navigation returns to the main menu. Serapacks carry no application target: the bundled slot determines playable content independently of its package ID. Manually replacing those bundled files is outside this product restriction.
+Native Mini distributions contain one default bundled game. Their immutable Mini build mode restricts discovery and direct loading to `game/default/`, ignores additional games and external registrations, and rejects registration changes. Mini does not expose My Games; direct My Games navigation returns to the main menu. Serapacks carry no application target: the bundled slot determines playable content independently of its package ID. Manually replacing those bundled files is outside this product restriction.
 
 ## Serakki
 

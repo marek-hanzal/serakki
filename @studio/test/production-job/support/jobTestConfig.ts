@@ -71,9 +71,7 @@ export const createJobTestConfig = (runtimeMs = 1_000) =>
 				title: "Default",
 			},
 		],
-		resources: {
-			hero: U.hero,
-		},
+		resources: {},
 		meta: {
 			id: "game:job",
 			title: "Job test",

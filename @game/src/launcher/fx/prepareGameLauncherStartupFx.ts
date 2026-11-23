@@ -1,9 +1,8 @@
 import { Effect, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
-import { readDefaultPackageIdFx } from "~/game-catalog/fx/readDefaultPackageIdFx";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { applyCheatAvailabilityFx } from "~/settings/fx/applyCheatAvailabilityFx";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { LauncherCheatAvailabilityReadyAtom } from "~/launcher/atom/LauncherCheatAvailabilityReadyAtom";
 
@@ -14,7 +13,7 @@ const applyLauncherCheatAvailabilityHydrationFx = Effect.fn(
 	Effect.uninterruptible(
 		Effect.gen(function* () {
 			if (yield* Atom.get(LauncherCheatAvailabilityReadyAtom)) return;
-			yield* applyCheatAvailabilityFx(available);
+			yield* Atom.set(CheatAvailabilityAtom, available);
 			yield* Atom.set(LauncherCheatAvailabilityReadyAtom, true);
 		}),
 	),
@@ -36,9 +35,7 @@ export const prepareGameLauncherStartupFx = () =>
 			Effect.andThen(SubscriptionRef.get(catalog.state)),
 			Effect.flatMap((state) =>
 				state.type === "ready"
-					? readDefaultPackageIdFx({
-							candidates: state.games,
-						})
+					? Effect.succeed(state.games.find((game) => game.isDefault)?.packageId ?? null)
 					: Effect.fail(
 							new Error("GameDirectory catalog did not publish a ready snapshot."),
 						),

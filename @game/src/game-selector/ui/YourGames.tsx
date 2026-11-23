@@ -15,7 +15,7 @@ export const YourGames = () => {
 	const actions = useGameDirectorySelectorActions();
 	return (
 		<LauncherPageLayout
-			page="games"
+			page="catalog"
 			hero={
 				<aside
 					className="flex h-full min-h-0 flex-col gap-8 py-4"

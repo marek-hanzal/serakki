@@ -188,7 +188,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 							content={
 								<Markdown>
 									{
-										"**Images are pictures that keep their original shape.** Use them for the Hero or illustrations in game text. For square Item pictures, use Artwork instead.\n\nImport a picture, then open it to rename it, replace it or compare the original with the version included in the game. **Usage** shows where it is used in your saved project.\n\n**Unused** finds Images that nothing in the saved project uses. Remove or replace the uses listed in Usage before deleting an entry."
+										"**Images are pictures that keep their original shape.** Use them for illustrations in game text. For square Item pictures, use Artwork instead.\n\nImport a picture, then open it to rename it, replace it or compare the original with the version included in the game. **Usage** shows where it is used in your saved project.\n\n**Unused** finds Images that nothing in the saved project uses. Remove or replace the uses listed in Usage before deleting an entry."
 									}
 								</Markdown>
 							}

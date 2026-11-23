@@ -5,7 +5,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 /** Resource roles assign media UIDs to the game shell. */
 export const RolesSchema = z
 	.object({
-		hero: IdSchema.describe("The Image UID used as the game splash hero."),
 		icon: IdSchema.optional().describe(
 			"Optional Artwork resource UID for the project preview icon.",
 		),
@@ -14,5 +13,5 @@ export const RolesSchema = z
 	.meta({
 		id: "resource.RolesSchema",
 		description:
-			"Resource roles assign the Hero Image and optional preview icon Artwork. The media inventories are stored separately.",
+			"Resource roles assign the optional preview icon Artwork. The media inventories are stored separately.",
 	});

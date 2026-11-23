@@ -1,5 +1,4 @@
 /* Studio surfaces only; main.css imports Game's route transition sheet (keyframes, shared surfaces) first. */
-::view-transition-group(serakki-panel-projects),
 ::view-transition-group(serakki-studio-game-board),
 ::view-transition-group(serakki-studio-shell),
 ::view-transition-group(serakki-studio-navigation),
@@ -17,11 +16,6 @@
 	z-index: 21;
 }
 
-::view-transition-group(serakki-panel-projects) {
-	z-index: 40;
-	overflow: visible;
-}
-
 ::view-transition-group(serakki-studio-navigation) {
 	z-index: 30;
 }
@@ -34,8 +28,6 @@
 	z-index: 20;
 }
 
-::view-transition-old(serakki-panel-projects),
-::view-transition-new(serakki-panel-projects),
 ::view-transition-old(serakki-studio-game-board),
 ::view-transition-new(serakki-studio-game-board),
 ::view-transition-old(serakki-studio-shell),
@@ -47,15 +39,6 @@
 ::view-transition-old(serakki-studio-content),
 ::view-transition-new(serakki-studio-content) {
 	mix-blend-mode: normal;
-}
-
-/* Cards are deliberately unrelated snapshots: one leaves completely before the next enters. */
-::view-transition-old(serakki-panel-projects) {
-	animation: serakki-vt-surface-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-::view-transition-new(serakki-panel-projects) {
-	animation: serakki-vt-surface-in 320ms 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Studio gameplay follows ordinary Studio content unless its routed leaf changes. */

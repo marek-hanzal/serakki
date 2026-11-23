@@ -36,9 +36,7 @@ const pack = {
 			},
 		},
 		items: {},
-		resources: {
-			hero: 41,
-		},
+		resources: {},
 		spaces: [
 			{
 				atmosphereUid: 31,

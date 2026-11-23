@@ -31,9 +31,7 @@ const config = GameConfigSchema.parse({
 			height: 64,
 		},
 	},
-	resources: {
-		hero: U.hero,
-	},
+	resources: {},
 	spaces: [
 		{
 			atmosphereUid: U.atmosphere,
@@ -54,7 +52,7 @@ const config = GameConfigSchema.parse({
 	items: {},
 });
 
-/** The Hero Image is the only media `config` references. */
+/** One library Image the config does not reference, kept for admission and hashing coverage. */
 const resources = [
 	{
 		uid: U.hero,

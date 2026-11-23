@@ -174,9 +174,7 @@ export const createRootSource = ({
 			},
 		],
 		$schema: "schema.json",
-		resources: {
-			hero: ValidationTestUids.hero,
-		},
+		resources: {},
 		meta: {
 			id: "game:test",
 			title: "Test",

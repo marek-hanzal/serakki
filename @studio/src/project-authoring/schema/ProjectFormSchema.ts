@@ -11,7 +11,6 @@ export const ProjectFormSchema = z
 		title: TitleSchema,
 		icon: IdSchema.or(z.literal(0)),
 		introduction: z.string(),
-		hero: IdSchema,
 		defaultSpaceSize: SizeSchema,
 		spaces: z.array(
 			// Draft guides may occupy masked cells; createProjectFormSchema validates the saved config.

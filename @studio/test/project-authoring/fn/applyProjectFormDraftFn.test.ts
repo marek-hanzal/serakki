@@ -14,7 +14,6 @@ describe("applyProjectFormDraftFn", () => {
 		const draft = structuredClone(baseline);
 		draft.title = "Local title";
 		draft.defaultSpaceSize.width = 7;
-		draft.hero = 7001;
 		draft.start.currentSpaceUid = U.second;
 		draft.start.timeOfDayMs = 21_600_000;
 		draft.spaces = draft.spaces.map((template) =>
@@ -62,7 +61,6 @@ describe("applyProjectFormDraftFn", () => {
 			},
 		};
 		canonical.resources = {
-			hero: 7002,
 			icon: 7003,
 		};
 		const water = canonical.items[U.water];
@@ -135,7 +133,6 @@ describe("applyProjectFormDraftFn", () => {
 			},
 		});
 		expect(result.config.resources).toEqual({
-			hero: 7001,
 			icon: 7003,
 		});
 		expect(result.config.items[U.water]?.title).toBe("Agent item");
@@ -263,13 +260,12 @@ describe("applyProjectFormDraftFn", () => {
 		]);
 	});
 
-	it("clears an authored icon without disturbing the latest canonical roles", () => {
+	it("clears an authored icon without disturbing the latest canonical config", () => {
 		const canonical = serializeGameConfigFn(boardSpaceProject.config);
 		canonical.resources.icon = 7008;
 		const baseline = readProjectFormValuesFn({
 			config: prepareGameConfigFn(canonical),
 		});
-		canonical.resources.hero = 7009;
 		canonical.counters = [
 			{
 				uid: 7010,
@@ -287,9 +283,7 @@ describe("applyProjectFormDraftFn", () => {
 			baseline,
 		);
 		expect(result.config.counters).toEqual(canonical.counters);
-		expect(result.config.resources).toEqual({
-			hero: 7009,
-		});
+		expect(result.config.resources).toEqual({});
 	});
 
 	it("reports deleted locally changed identities without recreating them or unchanged deleted peers", () => {

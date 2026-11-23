@@ -4,14 +4,14 @@ import { usePackageGameEngine } from "~/game-presentation/ui/usePackageGameEngin
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
-import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
+import { GameAudio } from "~/game-audio/ui/GameAudio";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 
 /**
- * Lifetime boundary for playable Board leaf. Exact-Game audio,
- * cheat admission, menu, Item Detail and renderer providers live here so leaf
- * navigation cannot recreate them or lose in-flight overlay/presentation state.
- * Host action routes intentionally sit outside this shell; Settings and Cheats stay local.
+ * Lifetime boundary for playable Board leaf. Exact-Game audio, menu, Item Detail
+ * and renderer providers live here so leaf navigation cannot recreate them or
+ * lose in-flight overlay/presentation state.
+ * Host action routes intentionally sit outside this shell; Settings stays local.
  */
 export const Route = createFileRoute("/_app/game/$packageId/_scene")({
 	onLeave: ({ context }) => {
@@ -20,14 +20,14 @@ export const Route = createFileRoute("/_app/game/$packageId/_scene")({
 	component: createClientOnlyFn(() => {
 		const game = usePackageGameEngine();
 		return (
-			<PlayableGameResources>
+			<GameAudio>
 				<PlayableGameShell
 					menu={<RoutedGameMenu game={game} />}
 					routePresentation="fullscreen"
 				>
 					<Outlet />
 				</PlayableGameShell>
-			</PlayableGameResources>
+			</GameAudio>
 		);
 	}),
 });

@@ -40,10 +40,14 @@ const Uids = {
 	itemMap: 4008,
 	missingItemDecoration: 4009,
 	mask: 4010,
+	icon: 4011,
 } as const;
 
 const config = prepareGameConfigFn({
 	...syntheticGameConfig,
+	resources: {
+		icon: Uids.icon,
+	},
 	music: {
 		defaultPlaylistUid: Uids.startPlaylist,
 
@@ -155,11 +159,6 @@ describe("resource reference admission", () => {
 		});
 		const resources = [
 			{
-				uid: SyntheticConfigUids.hero,
-				type: "image",
-				path: "image/hero.avif",
-			},
-			{
 				uid: SyntheticConfigUids.waterArtwork,
 				type: "artwork",
 				path: "artwork/item-water.avif",
@@ -222,11 +221,11 @@ describe("resource reference admission", () => {
 			expect.arrayContaining([
 				expect.objectContaining({
 					code: "resource:missing",
-					resourceUid: SyntheticConfigUids.hero,
+					resourceUid: Uids.icon,
 					source: "project.json",
 					path: [
 						"resources",
-						"hero",
+						"icon",
 					],
 				}),
 				expect.objectContaining({

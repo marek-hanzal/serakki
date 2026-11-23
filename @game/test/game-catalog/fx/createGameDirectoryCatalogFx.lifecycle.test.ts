@@ -2,7 +2,7 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Cause, Deferred, Effect, Exit, Fiber, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { builtIn, imported } from "~test/game-catalog/fx/createGameDirectoryCatalogFx.test/fixture";
 
@@ -112,7 +112,7 @@ describe("createGameDirectoryCatalogFx lifecycle", () => {
 
 	it.effect("settles a typed malformed import rejection and permits an exact retry", () =>
 		Effect.gen(function* () {
-			let descriptors: readonly GameDirectoryFileSchema.Type[] = [
+			let descriptors: readonly GameDirectoryDescriptor[] = [
 				builtIn,
 			];
 			let attempts = 0;
@@ -160,7 +160,7 @@ describe("createGameDirectoryCatalogFx lifecycle", () => {
 
 	it.effect("keeps cards during import and joins settlement before releasing idle", () =>
 		Effect.gen(function* () {
-			let descriptors: readonly GameDirectoryFileSchema.Type[] = [
+			let descriptors: readonly GameDirectoryDescriptor[] = [
 				builtIn,
 			];
 			const importStarted = yield* Deferred.make<void>();

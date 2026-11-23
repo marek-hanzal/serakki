@@ -7,9 +7,7 @@
 			"height": 13
 		}
 	},
-	"resources": {
-		"hero": 28
-	},
+	"resources": {},
 	"materials": [
 		{
 			"uid": 1,

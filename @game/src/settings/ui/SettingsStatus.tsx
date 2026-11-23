@@ -34,7 +34,7 @@ export const SettingsStatus = () => {
 				.with(
 					{
 						kind: "pending",
-						action: P.union("graphics", "preference", "exit"),
+						action: P.union("preference", "exit"),
 					},
 					() => null,
 				)

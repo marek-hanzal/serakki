@@ -8,13 +8,6 @@ import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-const placeholderHeroBytes = Uint8Array.from(
-	atob(
-		"AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAAYRtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAADRpbG9jAAAAAERAAAIAAQAAAAABqAABAAAAAAAAACAAAgAAAAAByAABAAAAAAAAABIAAAA4aWluZgAAAAAAAgAAABVpbmZlAgAAAAABAABhdjAxAAAAABVpbmZlAgAAAAACAABhdjAxAAAAAA5waXRtAAAAAAABAAAAw2lwcnAAAACdaXBjbwAAAAxhdjFDgSACAAAAABNjb2xybmNseAABAA0AAIAAAAAUaXNwZQAAAAAAAAABAAAAAQAAABBwaXhpAAAAAAMICAgAAAAMYXYxQ4EAHAAAAAAOcGl4aQAAAAABCAAAADhhdXhDAAAAAHVybjptcGVnOm1wZWdCOmNpY3A6c3lzdGVtczphdXhpbGlhcnk6YWxwaGEAAAAAHmlwbWEAAAAAAAAAAgABBIECAwQAAgSFAwaHAAAAGmlyZWYAAAAAAAAADmF1eGwAAgABAAEAAAA6bWRhdBIACgc4AAYQENACMhMQAABGZ60ckE5LrY+BGAe6DwXTEgAKBBgABhUyCBAATiImmOyk",
-	),
-	(character) => character.charCodeAt(0),
-);
-
 /** Creates an empty project whose submitted identity also supplies its initial title. */
 export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(function* (
 	projectIdCandidate: string,
@@ -33,9 +26,8 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 				cause,
 			}),
 	});
-	const heroUid = 1;
-	const atmosphereUid = 2;
-	const spaceUid = 3;
+	const atmosphereUid = 1;
+	const spaceUid = 2;
 	const config = GameConfigSchema.parse({
 		groups: [],
 		counters: [],
@@ -48,7 +40,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 					...structuredClone(DefaultAtmosphereLighting),
 					phases: DefaultAtmosphereLighting.phases.map((phase, index) => ({
 						...structuredClone(phase),
-						uid: index + 4,
+						uid: index + 3,
 					})),
 				},
 			},
@@ -61,9 +53,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 				height: 9,
 			},
 		},
-		resources: {
-			hero: heroUid,
-		},
+		resources: {},
 		music: {
 			playlists: {},
 		},
@@ -96,13 +86,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 			minor: 0,
 		},
 		config,
-		resources: [
-			{
-				uid: heroUid,
-				type: "image",
-				bytes: placeholderHeroBytes.slice(),
-			},
-		],
+		resources: [],
 	});
 	return project satisfies ProjectDescriptorSchema.Type;
 });

@@ -113,8 +113,8 @@ const createFixtureFn = async (holdInventory: boolean) => {
 		root,
 		"build",
 		readGameResourcePathFn({
-			uid: StudioTestUids.hero,
-			type: "image",
+			uid: StudioTestUids.waterArtwork,
+			type: "artwork",
 		}),
 	);
 	const native = await Effect.runPromise(
