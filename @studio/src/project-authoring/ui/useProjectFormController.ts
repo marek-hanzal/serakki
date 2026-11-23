@@ -13,7 +13,6 @@ import { readProjectSectionForPathFn } from "~studio/project-authoring/fn/readPr
 import { ProjectFormSchema } from "~studio/project-authoring/schema/ProjectFormSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
-import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioFormIssuesFn";
 import { revealStudioInvalidFieldFx } from "~studio/studio-control/fx/revealStudioInvalidFieldFx";
 
 export namespace useProjectFormController {
@@ -103,6 +102,36 @@ export const useProjectFormController = ({
 			sectionId,
 		],
 	);
+	// Discard asks through the leave prompt; a failed Save opens the section owning its first issue.
+	const navigation = useStudioFormNavigation({
+		projectId: project.projectId,
+		identity: `project-leave:${sectionId}`,
+	});
+	// Reveal belongs to the failed Save that requested it while its issues still stand unedited.
+	const submissionRef = useRef<useStudioCatalogEntryDraft.Submission>(undefined);
+	const { navigateFn } = navigation;
+	const onInvalidSaveFn = useCallback(
+		async (submission: useStudioCatalogEntryDraft.Submission) => {
+			const issue = submission.issues[0];
+			if (issue === undefined) return;
+			const invalidSectionId = readProjectSectionForPathFn(issue.path);
+			await navigateFn(locations.invalidFn(invalidSectionId));
+			RendererRuntime.runFork(
+				revealStudioInvalidFieldFx({
+					readRootFn: () => rootRef.current,
+					isCurrentFn: (root) =>
+						submissionRef.current?.issues === submission.issues &&
+						shell.canNavigateFn() &&
+						root.dataset.uiProjectSection === invalidSectionId,
+				}),
+			);
+		},
+		[
+			navigateFn,
+			locations,
+			shell.canNavigateFn,
+		],
+	);
 	const draft = useStudioCatalogEntryDraft<ProjectDraft, ProjectFormSchema.Type>({
 		commandName: "project",
 		uid: 0,
@@ -125,50 +154,14 @@ export const useProjectFormController = ({
 			},
 		},
 		returnToDetail: true,
+		onInvalidSaveFn,
 	});
 	if (!draft.dirty && !draft.pending) baselineRef.current = canonical;
-	// Discard asks through the leave prompt; a failed Save opens the section owning its first issue.
-	const navigation = useStudioFormNavigation({
-		projectId: project.projectId,
-		identity: `project-leave:${sectionId}`,
-	});
-	const { value, saveFn: saveDraftFn } = draft;
-	const attemptRef = useRef(value);
-	attemptRef.current = value;
-	const saveFn = useCallback(async () => {
-		const parsed = ProjectSaveSchema.safeParse(value);
-		const saved = await saveDraftFn();
-		if (saved || parsed.success) return saved;
-		const issue = readStudioFormIssuesFn({
-			errors: {
-				save: parsed.error.issues,
-			},
-		})[0];
-		if (issue === undefined) return false;
-		const invalidSectionId = readProjectSectionForPathFn(issue.path);
-		await navigation.navigateFn(locations.invalidFn(invalidSectionId));
-		RendererRuntime.runFork(
-			revealStudioInvalidFieldFx({
-				readRootFn: () => rootRef.current,
-				isCurrentFn: (root) =>
-					attemptRef.current === value &&
-					shell.canNavigateFn() &&
-					root.dataset.uiProjectSection === invalidSectionId,
-			}),
-		);
-		return false;
-	}, [
-		value,
-		saveDraftFn,
-		navigation.navigateFn,
-		locations,
-		shell.canNavigateFn,
-	]);
+	submissionRef.current = draft.submission;
 	return {
 		...draft,
 		rootRef,
 		project,
-		saveFn,
 		discardFn: () => void navigation.discardFn(locations.detail),
 	};
 };
