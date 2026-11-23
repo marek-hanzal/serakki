@@ -9,7 +9,6 @@ export namespace acquireGameEngineResourceFx {
 	export interface Props {
 		readonly createGameFx: (packageId: string) => Effect.Effect<Game, unknown, never>;
 		readonly packageId: string;
-		readonly rememberPackageFx: (packageId: string) => Effect.Effect<void, unknown, never>;
 	}
 }
 
@@ -54,7 +53,7 @@ const discardFailedAcquisitionFx = Effect.fn("discardFailedAcquisitionFx")(
  * lifetime owner runs it uninterruptibly, so no caller can abort it midway.
  */
 export const acquireGameEngineResourceFx = Effect.fn("acquireGameEngineResourceFx")(
-	({ createGameFx, packageId, rememberPackageFx }: acquireGameEngineResourceFx.Props) =>
+	({ createGameFx, packageId }: acquireGameEngineResourceFx.Props) =>
 		Effect.gen(function* () {
 			const game = yield* createGameFx(packageId);
 			const adoptionExit = yield* Effect.exit(
@@ -69,7 +68,6 @@ export const acquireGameEngineResourceFx = Effect.fn("acquireGameEngineResourceF
 							}),
 						);
 					}
-					yield* rememberPackageFx(packageId).pipe(Effect.catch(() => Effect.void));
 					return yield* createGameEngineResourceFx(game);
 				}),
 			);

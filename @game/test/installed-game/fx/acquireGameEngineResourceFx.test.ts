@@ -48,7 +48,6 @@ describe("acquireGameEngineResourceFx", () => {
 				acquireGameEngineResourceFx({
 					createGameFx: () => Effect.succeed(game),
 					packageId: "package:expected",
-					rememberPackageFx: () => Effect.die("Must not remember an invalid package."),
 				}),
 			);
 
@@ -86,7 +85,6 @@ describe("acquireGameEngineResourceFx", () => {
 				acquireGameEngineResourceFx({
 					packageId: "package:expected",
 					createGameFx: () => Effect.succeed(game),
-					rememberPackageFx: () => Effect.void,
 				}),
 			);
 			expect(Exit.isFailure(exit)).toBe(true);

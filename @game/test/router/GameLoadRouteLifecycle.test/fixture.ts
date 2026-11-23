@@ -146,7 +146,6 @@ export const createHarness = (initialPath: string) => {
 			acquireGameEngineResourceFx({
 				packageId: selectedPackageId,
 				createGameFx: createGameFxMock,
-				rememberPackageFx: () => Effect.void,
 			}),
 	});
 	runtimes.push(rendererRuntime);

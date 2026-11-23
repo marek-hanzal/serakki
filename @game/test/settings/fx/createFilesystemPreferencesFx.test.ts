@@ -29,7 +29,6 @@ it("does not seed defaults from NotFound combined with a defect or interruption"
 							music: 37,
 						},
 						cheats: false,
-						lastPackageId: null,
 					}),
 				);
 				let reads = 0;
@@ -81,7 +80,6 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 					JSON.stringify({
 						sound: defaultSoundSettings,
 						cheats: false,
-						lastPackageId: null,
 					}),
 				);
 				yield* fileSystem.writeFile(target, initial);

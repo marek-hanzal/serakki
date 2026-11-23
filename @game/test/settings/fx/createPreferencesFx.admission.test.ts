@@ -24,7 +24,6 @@ it.effect(
 						music: 37,
 					},
 					cheats: false,
-					lastPackageId: null,
 				}),
 			);
 			let reads = 0;

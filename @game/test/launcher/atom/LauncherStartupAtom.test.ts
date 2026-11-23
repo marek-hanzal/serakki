@@ -49,7 +49,6 @@ describe("LauncherStartupAtom", () => {
 					sfx: 40,
 				},
 				cheats: true,
-				lastPackageId: null,
 			});
 			const readSnapshotFn = vi.fn(() => new TextEncoder().encode(JSON.stringify(stored)));
 			const writeSnapshotFn = vi.fn();

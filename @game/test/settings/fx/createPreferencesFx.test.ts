@@ -18,7 +18,6 @@ it.effect(
 					JSON.stringify({
 						sound: defaultSoundSettings,
 						cheats: false,
-						lastPackageId: null,
 					}),
 				),
 			);
@@ -64,9 +63,6 @@ it.effect(
 					preferences.updateFx({
 						tutorialSeen: true,
 					}),
-					preferences.updateFx({
-						lastPackageId: " exact/\u0000\ud800 ",
-					}),
 				],
 				{
 					concurrency: "unbounded",
@@ -101,7 +97,6 @@ it.effect(
 					language: "cs",
 					cursorSize: 64,
 					tutorialSeen: true,
-					lastPackageId: " exact/\u0000\ud800 ",
 					windowMode: "default",
 				},
 			]);
@@ -298,7 +293,7 @@ it.effect(
 
 // The owner is the only validation of an untrusted transport patch.
 it.effect(
-	"rejects an oversized or foreign patch before accepting memory or scheduling persistence",
+	"rejects a foreign patch before accepting memory or scheduling persistence",
 	() =>
 		Effect.gen(function* () {
 			const writeFn = vi.fn(() => Effect.void);
@@ -308,9 +303,6 @@ it.effect(
 				writeFx: writeFn,
 			});
 			for (const patch of [
-				{
-					lastPackageId: "x".repeat(16 * 1024),
-				},
 				{
 					unknown: true,
 				},
@@ -322,7 +314,6 @@ it.effect(
 			])
 				expect((yield* Effect.result(preferences.updateFx(patch)))._tag).toBe("Failure");
 			expect((yield* preferences.readFx).sound).toEqual(defaultSoundSettings);
-			expect((yield* preferences.readFx).lastPackageId).toBeNull();
 			yield* TestClock.adjust(1000);
 			expect(writeFn).not.toHaveBeenCalled();
 		}),

@@ -51,7 +51,7 @@ it("settles an interrupted admitted write before a newer change and retires a qu
 	try {
 		const first = Effect.runFork(
 			preferences.updateFx({
-				lastPackageId: "older",
+				language: "cs",
 			}),
 		);
 		await entered.promise;
@@ -76,7 +76,7 @@ it("settles an interrupted admitted write before a newer change and retires a qu
 		await Promise.all(responses);
 		expect(committed).toEqual([
 			{
-				lastPackageId: "older",
+				language: "cs",
 			},
 			{
 				sound: {
@@ -112,14 +112,14 @@ it("preserves a write rejection alongside pending interruption and releases the 
 	try {
 		const first = Effect.runFork(
 			preferences.updateFx({
-				lastPackageId: "failed",
+				language: "zh-Hans",
 			}),
 		);
 		await entered.promise;
 		const interruption = Effect.runPromise(Fiber.interrupt(first));
 		const next = Effect.runPromise(
 			preferences.updateFx({
-				lastPackageId: "newer",
+				language: "cs",
 			}),
 		);
 		release.resolve();

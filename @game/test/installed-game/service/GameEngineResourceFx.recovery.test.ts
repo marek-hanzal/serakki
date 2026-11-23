@@ -24,7 +24,6 @@ describe("GameEngineResourceFx / failed-save recovery", () => {
 			acquireGameEngineResourceFx({
 				packageId,
 				createGameFx: () => Effect.succeed(wrongResource.game),
-				rememberPackageFx: () => Effect.void,
 			}),
 		);
 		const mismatchHarness = createHarness(mismatchCreate);
