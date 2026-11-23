@@ -2,6 +2,7 @@
 
 #include "artwork/fn/compile.hpp"
 #include "artwork/schema/definition.hpp"
+#include "config/config.hpp"
 #include "config/config_builder.hpp"
 #include "contact/fn/compile.hpp"
 #include "contact/schema/rule.hpp"
@@ -59,7 +60,7 @@ void compile(
     else
         invalid_item("Invalid item.trigger.");
 
-    definition.artwork = serakki::artwork::compile(authored.at("artwork"), definition.idx, builder.out);
+    definition.artwork = serakki::artwork::compile(authored.at("artwork"), definition.idx, builder.out.conditions());
 
     if (const auto groups = authored.find("groups")) {
         definition.groups = group::compile(*groups, builder.out);

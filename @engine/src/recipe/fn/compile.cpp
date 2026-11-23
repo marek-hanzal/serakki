@@ -1,5 +1,6 @@
 #include "recipe/fn/compile.hpp"
 
+#include "condition/fn/find.hpp"
 #include "config/config.hpp"
 #include "config/config_builder.hpp"
 #include "outcome/fn/compile.hpp"
@@ -42,7 +43,7 @@ Recipe compile(
     const auto read_gate = [&](std::string_view field) {
         const Uid uid = ConfigBuilder::read_opt_uid(line, field);
         if (uid == 0) return kNoDef;
-        const DefIdx index = builder.out.find_condition(owner_item, uid);
+        const DefIdx index = condition::find(builder.out.conditions(), owner_item, uid);
         if (index == kNoDef)
             throw Failure(WireErrorCode::invalid_message, "Recipe gate must reference a Condition of its Item.");
         return index;

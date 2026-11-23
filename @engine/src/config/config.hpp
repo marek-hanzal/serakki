@@ -2,7 +2,6 @@
 
 #include "atmosphere/schema/definition.hpp"
 #include "condition/schema/catalog.hpp"
-#include "condition/schema/program.hpp"
 #include "contact/schema/index.hpp"
 #include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
@@ -64,12 +63,6 @@ class Config {
     [[nodiscard]] const serakki::item::Definition &item(DefIdx i) const noexcept { return items_[i]; }
     [[nodiscard]] const serakki::space::Definition &space(DefIdx i) const noexcept { return spaces_[i]; }
     [[nodiscard]] const serakki::atmosphere::Definition &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
-
-    [[nodiscard]] DefIdx find_condition(DefIdx item_idx, serakki::uid::Uid cond_uid) const noexcept {
-        const auto *p = conditions_.by_uid.find(cond_uid);
-        if (!p) return kNoDef;
-        return conditions_.programs[*p].owner_item == item_idx ? *p : kNoDef;
-    }
 
     [[nodiscard]] std::uint32_t total_interval_slots() const noexcept {
         return total_interval_slots_;

@@ -4,8 +4,6 @@
 #include "atmosphere/fn/compile.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "condition/fn/compile.hpp"
-#include "condition/schema/catalog.hpp"
-#include "condition/schema/program.hpp"
 #include "contact/fn/build.hpp"
 #include "contact/schema/index.hpp"
 #include "error/failure.hpp"
@@ -173,18 +171,8 @@ Config Config::compile(Value cfg) {
     }
 
     for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
-        if (const auto conditions = item_vals[item_index].find("conditions")) {
-            if (!conditions->is_array()) bad_cfg("item.conditions must be array.");
-            for (const auto condition : *conditions) {
-                const Uid uid = b.read_uid(condition.at("uid"));
-                b.own_uid(uid);
-                const auto index = static_cast<DefIdx>(out.conditions_.programs.size());
-                out.conditions_.by_uid.insert_or_assign(uid, index);
-                out.conditions_.programs.push_back(
-                    serakki::condition::compile(condition, item_index, out.conditions_, b)
-                );
-            }
-        }
+        if (const auto conditions = item_vals[item_index].find("conditions"))
+            serakki::condition::compile(*conditions, item_index, out.conditions_, b);
     }
 
     /* Rule groups share the project UID pool with the remaining definitions. */

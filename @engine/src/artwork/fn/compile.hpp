@@ -2,8 +2,8 @@
 
 #include "kernel/types.hpp"
 
-namespace neon {
-class Config;
+namespace serakki::condition {
+struct Catalog;
 }
 
 namespace serakki::skb3::value {
@@ -19,6 +19,8 @@ struct Definition;
  * alternative must refer to a Condition of that Item, and its position
  * is preserved for Material selection.
  */
-[[nodiscard]] Definition compile(skb3::value::Value authored, neon::DefIdx owner_item, const neon::Config &config);
+[[nodiscard]] Definition compile(
+    skb3::value::Value authored, neon::DefIdx owner_item, const condition::Catalog &conditions
+);
 
 }

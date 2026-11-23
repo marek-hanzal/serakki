@@ -13,16 +13,15 @@ class Value;
 namespace serakki::condition {
 
 struct Catalog;
-struct Program;
 
 /*
- * Binds one Item's authored rule tree against the admitted definitions.
- * Appends instructions, operands and context checks to the Catalog and
- * returns the program that addresses those entries. Invalid rules or
- * references reject Construct before a Session can evaluate the program.
+ * Compiles one Item's Conditions in authored order. Registers their UIDs
+ * and appends the programs and their tables before other definitions bind
+ * gates to them. An invalid rule, reference or duplicate Condition UID
+ * aborts Construct, which owns the in-progress Catalog.
  */
-[[nodiscard]] Program compile(
-    skb3::value::Value authored, neon::DefIdx owner_item, Catalog &catalog, neon::ConfigBuilder &builder
+void compile(
+    skb3::value::Value conditions, neon::DefIdx owner_item, Catalog &catalog, neon::ConfigBuilder &builder
 );
 
 }

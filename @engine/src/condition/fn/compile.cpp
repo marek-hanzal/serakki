@@ -1,4 +1,4 @@
-// long-file: 291 lines; one Condition tree walk binds operands and writes branch and witness addresses.
+// long-file: 303 lines; compiles and registers one Item's Condition programs and their shared tables.
 #include "condition/fn/compile.hpp"
 
 #include "atmosphere/schema/definition.hpp"
@@ -27,6 +27,7 @@
 #include "counter/schema/value.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "error/failure.hpp"
+#include "kernel/flat_map.hpp"
 #include "query/fn/read.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
@@ -58,11 +59,9 @@ namespace {
     throw neon::Failure(neon::WireErrorCode::invalid_message, message);
 }
 
-}
-
-Program compile(Value authored, DefIdx owner_item, Catalog &catalog, ConfigBuilder &builder) {
+Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, ConfigBuilder &builder) {
     Program program;
-    program.uid = ConfigBuilder::read_uid(authored.at("uid"));
+    program.uid = uid;
     program.owner_item = owner_item;
     program.code.begin = static_cast<std::uint32_t>(catalog.code.size());
     program.probes.begin = static_cast<std::uint32_t>(catalog.probes.size());
@@ -286,6 +285,19 @@ Program compile(Value authored, DefIdx owner_item, Catalog &catalog, ConfigBuild
     program.probes.count = static_cast<std::uint32_t>(catalog.probes.size()) - program.probes.begin;
     program.prerequisites.count = static_cast<std::uint32_t>(catalog.prerequisites.size()) - program.prerequisites.begin;
     return program;
+}
+
+} // namespace
+
+void compile(Value conditions, DefIdx owner_item, Catalog &catalog, ConfigBuilder &builder) {
+    if (!conditions.is_array()) bad_condition("item.conditions must be array.");
+    for (const auto condition : conditions) {
+        const Uid uid = ConfigBuilder::read_uid(condition.at("uid"));
+        builder.own_uid(uid);
+        const auto index = static_cast<DefIdx>(catalog.programs.size());
+        catalog.by_uid.insert_or_assign(uid, index);
+        catalog.programs.push_back(compile(condition, uid, owner_item, catalog, builder));
+    }
 }
 
 }

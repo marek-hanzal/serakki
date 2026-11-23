@@ -1,4 +1,4 @@
-// long-file: 430 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 431 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -9,6 +9,7 @@
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "condition/fn/evaluate.hpp"
+#include "condition/fn/find.hpp"
 #include "condition/fn/prepare.hpp"
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
@@ -271,7 +272,7 @@ static void test_population_at_pinned_mark(const Config &cfg) {
     NEON_CHECK(serakki::population::board(runtime.spaces()[remote], cfg, adjacent_items, {0, 1}, 2) == 2);
 
     auto condition_scratch = serakki::condition::prepare(cfg);
-    const DefRef condition{401, cfg.find_condition(item_definition, 401)};
+    const DefRef condition{401, serakki::condition::find(cfg.conditions(), item_definition, 401)};
     serakki::condition::Context context{
         .runtime = runtime,
         .population_mark = before_space,

@@ -1,9 +1,6 @@
 #pragma once
 
-#include "condition/schema/catalog.hpp"
 #include "config/config.hpp"
-#include "kernel/flat_map.hpp"
-#include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 
@@ -38,10 +35,6 @@ struct ConfigBuilder {
     [[nodiscard]] DefRef ref_group(serakki::uid::Uid uid) const noexcept { return {uid, out.find_group(uid)}; }
     [[nodiscard]] DefRef ref_atmo(serakki::uid::Uid uid) const noexcept {
         return {uid, out.find_atmosphere(uid)};
-    }
-    [[nodiscard]] DefRef ref_cond(serakki::uid::Uid uid) const noexcept {
-        const auto *p = out.conditions().by_uid.find(uid);
-        return {uid, p ? *p : kNoDef};
     }
 };
 

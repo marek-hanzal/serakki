@@ -1,10 +1,11 @@
-// long-file: 428 lines; lowers one authored Outcome into its choice, roll and effect tables.
+// long-file: 430 lines; lowers one authored Outcome into its choice, roll and effect tables.
 #include "outcome/fn/compile.hpp"
 
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "query/fn/read.hpp"
 #include "selector/fn/read.hpp"
+#include "condition/fn/find.hpp"
 #include "config/config.hpp"
 #include "recipe/fn/find.hpp"
 #include "config/schema/slice.hpp"
@@ -96,9 +97,10 @@ std::uint32_t compile(
         return compile_operand([&] {
             if (!present) return DefRef{};
             const Uid uid = ConfigBuilder::read_opt_uid(owner_value, "available");
-            return checked_reference(
-                strict ? DefRef{uid, config.find_condition(owner_item, uid)} : builder.ref_cond(uid)
-            );
+            const auto index = strict
+                ? condition::find(config.conditions(), owner_item, uid)
+                : condition::find(config.conditions(), uid);
+            return checked_reference({uid, index});
         });
     };
 
