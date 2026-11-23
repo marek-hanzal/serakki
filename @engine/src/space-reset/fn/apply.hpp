@@ -1,0 +1,31 @@
+#pragma once
+
+#include "outcome/outcome_types.hpp"
+
+namespace serakki::outcome::plan {
+struct Reset;
+}
+
+namespace serakki::record {
+class Records;
+}
+
+namespace serakki::runtime {
+class Runtime;
+}
+
+namespace serakki::space::reset {
+
+/*
+ * Rebuilds the selected Space inside the caller's transaction. A named
+ * Global target must exist when this effect runs, including when navigation
+ * initialized it earlier in the same Outcome. An implicit target uses its
+ * captured Space identity and skips a retired Space.
+ */
+[[nodiscard]] neon::OutcomeStatus apply(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::outcome::plan::Reset &effect
+);
+
+}

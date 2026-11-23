@@ -1,0 +1,52 @@
+#include "space-reset/fn/apply.hpp"
+
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
+#include "outcome-plan/schema/reset.hpp"
+#include "outcome/outcome_types.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <expected>
+#include <string>
+
+namespace serakki::space::reset {
+
+neon::OutcomeStatus apply(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::outcome::plan::Reset &effect
+) {
+    if (!effect.new_def.found()) {
+        return std::unexpected(neon::OutcomeRefusal{
+            neon::SpaceRefusal{0, effect.new_def.uid}, "Reset Space definition is missing."
+        });
+    }
+
+    const auto &spaces = runtime.spaces();
+    const auto &target = effect.target_global_def;
+    serakki::slot::Slot target_slot = neon::kNoSlot;
+    if (target.uid != 0) {
+        if (!target.found()) {
+            return std::unexpected(neon::OutcomeRefusal{
+                neon::SpaceRefusal{0, target.uid}, "Reset target Space definition is missing."
+            });
+        }
+        target_slot = spaces.find(0, target.uid);
+        if (target_slot == neon::kNoSlot) {
+            return std::unexpected(neon::OutcomeRefusal{
+                neon::SpaceRefusal{0, target.uid}, "Reset target Space is not initialized."
+            });
+        }
+    } else {
+        target_slot = spaces.find(effect.target_space_id);
+        if (target_slot == neon::kNoSlot) return {};
+    }
+
+    runtime.reset_space(target_slot, effect.new_def.idx, records, runtime.config().start().current_space.uid);
+    return {};
+}
+
+}

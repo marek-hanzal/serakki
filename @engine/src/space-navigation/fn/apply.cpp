@@ -1,0 +1,54 @@
+#include "space-navigation/fn/apply.hpp"
+
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
+#include "outcome-plan/schema/destination.hpp"
+#include "outcome-plan/schema/navigation.hpp"
+#include "outcome/outcome_types.hpp"
+#include "record/service/records.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-destination/fn/ensure.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+
+#include <expected>
+#include <utility>
+
+namespace serakki::space::navigation {
+
+neon::OutcomeStatus apply(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::outcome::plan::Navigation &effect
+) {
+    const auto &destination = effect.dest;
+    const auto &spaces = runtime.spaces();
+    serakki::slot::Slot target_slot = neon::kNoSlot;
+    switch (destination.kind) {
+    case neon::DestKind::previous:
+        if (destination.captured_space == 0) return {};
+        target_slot = spaces.find(destination.captured_space);
+        break;
+    case neon::DestKind::global:
+    case neon::DestKind::inventory: {
+        const auto owner_id = destination.kind == neon::DestKind::inventory ? destination.owner_id : 0;
+        auto target = serakki::space::destination::ensure(runtime, records, destination.space, owner_id);
+        if (!target) return std::unexpected(std::move(target.error()));
+        target_slot = *target;
+        break;
+    }
+    case neon::DestKind::parent:
+        return {};
+    }
+
+    if (target_slot == neon::kNoSlot) return {};
+    const auto current_space = runtime.current_space();
+    const auto target_space = spaces[target_slot].id;
+    if (current_space == target_space) return {};
+    runtime.set_current_space(target_space);
+    records.append(serakki::space::record::NavigationRecord{current_space, target_space, 0});
+    return {};
+}
+
+}

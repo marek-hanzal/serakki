@@ -1,4 +1,4 @@
-// long-file: 345 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
+// long-file: 281 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
 #include "outcome/executor.hpp"
 
 #include "counter-transfer/fn/apply.hpp"
@@ -25,11 +25,11 @@
 #include "production/production.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
-#include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
-#include "space-destination/fn/ensure.hpp"
+#include "space-navigation/fn/apply.hpp"
+#include "space-reset/fn/apply.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -75,22 +75,12 @@ using serakki::runtime::undo::Savepoint;
 
 using serakki::counter::record::CounterChangeRecord;
 using serakki::item::record::DisappearRecord;
-using serakki::space::record::NavigationRecord;
 
-using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
 using serakki::random::RandomService;
 using serakki::outcome::held;
-
-namespace {
-
-OutcomeRefusal space_err(Identity sp, Uid uid, const char *msg) {
-    return {SpaceRefusal{sp, uid}, msg};
-}
-
-} // namespace
 
 OutcomeStatus OutcomeExecutor::attempt(
     Runtime &world,
@@ -235,63 +225,9 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (*replacement) last_replacement = std::move(*replacement);
                     return {};
                 } else if constexpr (std::is_same_v<T, outcome_plan::Navigation>) {
-                    Slot dst_slot = kNoSlot;
-                    switch (e.dest.kind) {
-                    case DestKind::previous:
-                        if (e.dest.captured_space == 0) return {}; // No history -> valid no-op!
-                        dst_slot = spaces.find(e.dest.captured_space);
-                        if (dst_slot == kNoSlot) return {};
-                        break;
-                    case DestKind::global: {
-                        auto target_space = serakki::space::destination::ensure(world, records, e.dest.space, 0);
-                        if (!target_space) return std::unexpected(std::move(target_space.error()));
-                        dst_slot = *target_space;
-                        break;
-                    }
-                    case DestKind::inventory: {
-                        auto target_space = serakki::space::destination::ensure(
-                            world, records, e.dest.space, e.dest.owner_id
-                        );
-                        if (!target_space) return std::unexpected(std::move(target_space.error()));
-                        dst_slot = *target_space;
-                        if (dst_slot == kNoSlot) return {};
-                        break;
-                    }
-                    case DestKind::parent:
-                        return {};
-                    }
-                    if (dst_slot != kNoSlot) {
-                        const Identity prev = world.current_space();
-                        const Identity next = spaces[dst_slot].id;
-                        if (prev != next) {
-                            world.set_current_space(next);
-                            records.append(NavigationRecord{prev, next, 0});
-                        }
-                    }
-                    return {};
+                    return serakki::space::navigation::apply(world, records, e);
                 } else if constexpr (std::is_same_v<T, outcome_plan::Reset>) {
-                    if (!e.new_def.found()) {
-                        return std::unexpected(space_err(0, e.new_def.uid, "Reset Space definition is missing."));
-                    }
-                    Slot tgt_slot = kNoSlot;
-                    if (e.target_global_def.uid != 0) {
-                        if (!e.target_global_def.found()) {
-                            return std::unexpected(
-                                space_err(0, e.target_global_def.uid, "Reset target Space definition is missing.")
-                            );
-                        }
-                        tgt_slot = spaces.find(0, e.target_global_def.uid);
-                        if (tgt_slot == kNoSlot) {
-                            return std::unexpected(
-                                space_err(0, e.target_global_def.uid, "Reset target Space is not initialized.")
-                            );
-                        }
-                    } else {
-                        tgt_slot = spaces.find(e.target_space_id);
-                        if (tgt_slot == kNoSlot) return {}; // Origin inventory already destroyed -> skip
-                    }
-                    world.reset_space(tgt_slot, e.new_def.idx, records, home_uid);
-                    return {};
+                    return serakki::space::reset::apply(world, records, e);
                 } else if constexpr (std::is_same_v<T, serakki::move::Selection>) {
                     return serakki::move::execute(
                         world, records, e, plan.population_mark, random, remaining_moves,

@@ -1,0 +1,31 @@
+#pragma once
+
+#include "outcome/outcome_types.hpp"
+
+namespace serakki::outcome::plan {
+struct Navigation;
+}
+
+namespace serakki::record {
+class Records;
+}
+
+namespace serakki::runtime {
+class Runtime;
+}
+
+namespace serakki::space::navigation {
+
+/*
+ * Applies a selected navigation inside the caller's transaction. Previous
+ * uses its captured Space identity and skips a missing target. Global and
+ * Inventory destinations can initialize a Space. A changed current Space
+ * appends a Navigation Record for command settlement.
+ */
+[[nodiscard]] neon::OutcomeStatus apply(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::outcome::plan::Navigation &effect
+);
+
+}
