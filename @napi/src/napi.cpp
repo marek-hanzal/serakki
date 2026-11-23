@@ -1,9 +1,10 @@
-// long-file: 275 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
+// long-file: 276 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
 #include "skb3-message/schema/kind.hpp"
 #include <node_api.h>
 
 #include "error/failure.hpp"
+#include "session/fn/create.hpp"
 #include "session/session.hpp"
 #include "skb3-failure/fn/write.hpp"
 #include "skb3-writer/fn/buffer.hpp"
@@ -189,7 +190,7 @@ napi_value NAPI_CDECL js_construct(napi_env env, napi_callback_info info) noexce
         check_napi(env, napi_get_new_target(env, info, &nt));
         if (!nt) throw_type(env, WireErrorCode::invalid_native_arguments);
         auto holder = std::make_unique<NativeHolder>();
-        holder->session = Session::create(read_bytes(env, args));
+        holder->session = serakki::session::create(read_bytes(env, args));
         check_napi(env, napi_type_tag_object(env, args.recv, &kEngineTag));
         check_napi(env, napi_wrap(env, args.recv, holder.get(), destroy_holder, nullptr, nullptr));
         (void)holder.release();

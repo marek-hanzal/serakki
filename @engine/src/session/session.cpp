@@ -1,4 +1,3 @@
-// long-file: 276 lines; owns Session startup and the transaction boundary for commands.
 #include "session/session.hpp"
 
 #include "interaction-view/schema/invalidation.hpp"
@@ -14,28 +13,18 @@
 #include "skb3-command/schema/operation.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/service/savepoint.hpp"
-#include "skb3-construct/fn/read.hpp"
-#include "skb3-construct/schema/request.hpp"
-#include "checkpoint/schema/checkpoint.hpp"
-#include "condition/fn/prepare.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
-#include "kernel/clock.hpp"
 #include "kernel/types.hpp"
-#include "outcome/schema/scratch.hpp"
-#include "presentation-fact/constant/limit.hpp"
-#include "presentation-fact/schema/fact.hpp"
 #include "presentation/fn/apply.hpp"
 #include "presentation/fn/prepare.hpp"
 #include "presentation/schema/command.hpp"
 #include "presentation/schema/delta.hpp"
-#include "presentation/schema/state.hpp"
 #include "record/fn/select.hpp"
 #include "command-result/schema/advance.hpp"
 #include "command-result/schema/result.hpp"
 #include "skb3-command/fn/write.hpp"
 #include "skb3-command/schema/reply.hpp"
-#include "runtime/fn/restore.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
@@ -78,52 +67,8 @@ namespace {
 
 } // namespace
 
-Session::Session(
-    std::unique_ptr<Config> cfg,
-    RandomService::Words rnd,
-    Identity cursor,
-    std::uint64_t seq,
-    bool simple_mode
-)
-    : cfg_(std::move(cfg)),
-      runtime_(*cfg_),
-      condition_scratch_(serakki::condition::prepare(*cfg_)),
-      outcome_scratch_{condition_scratch_, plan_scratch_, placement_scratch_},
-      rng_(rnd),
-      seq_(seq),
-      simple_mode_(simple_mode),
-      cand_simple_mode_(simple_mode) {
-    presentation_.facts.reserve(serakki::presentation::fact::kLimit);
-    runtime_.set_identity_cursor(cursor);
-    runtime_.set_time(cfg_->start().time);
-    runtime_.set_playlist(cfg_->default_playlist_uid());
-    runtime_.clear_dirty();
-}
-
-Session::Session(
-    std::unique_ptr<Config> cfg,
-    const serakki::checkpoint::Checkpoint &checkpoint,
-    bool simple_mode
-)
-    : Session(std::move(cfg), checkpoint.random_words, checkpoint.identity_cursor, checkpoint.sequence, simple_mode) {
-    serakki::runtime::restore(runtime_, checkpoint.state);
-}
-
 void Session::require_wire_complete(const Reader &r) {
     if (!wire::reader::complete(r)) throw WireInvalidMessage{};
-}
-
-std::unique_ptr<Session> Session::create(std::string_view bytes) try {
-    auto request = serakki::skb3::construct::read(bytes);
-    if (const auto *seed = std::get_if<RandomService::Words>(&request.initial)) {
-        return std::unique_ptr<Session>(new Session(std::move(request.config), *seed, 0, 0, request.simple_mode));
-    }
-    const auto &checkpoint = std::get<serakki::checkpoint::Checkpoint>(request.initial);
-    return std::unique_ptr<Session>(new Session(std::move(request.config), checkpoint, request.simple_mode));
-} catch (const Failure &) {
-    throw;
-} catch (const std::invalid_argument &) {
-    bad_msg("Invalid Engine input.");
 }
 
 void Session::command(std::string_view bytes, Writer &writer) {

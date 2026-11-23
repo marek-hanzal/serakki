@@ -17,6 +17,7 @@
 #include "record/schema/scratch.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
+#include "session/fn/create.hpp" // IWYU pragma: keep
 
 #include <cstdint>
 #include <memory>
@@ -36,16 +37,10 @@ struct Reader;
 struct Writer;
 }
 
-namespace serakki::checkpoint {
-struct Checkpoint;
-}
-
 namespace neon {
 
 class Session {
   public:
-    static std::unique_ptr<Session> create(std::string_view bytes);
-
     /*
      * Settles one SKB3 command, then writes its reply once the transaction
      * and any gesture cleanup have finished. The caller owns the writer.
@@ -56,19 +51,16 @@ class Session {
     void inspect(serakki::skb3::Writer &writer) const;
 
   private:
+    friend std::unique_ptr<Session> serakki::session::create(std::string_view bytes);
+
     // Wire-framing/primitive violation inside command decoding escapes into out-of-band InvalidMessage.
     struct WireInvalidMessage {};
 
     Session(
-        std::unique_ptr<Config> cfg,
-        serakki::random::RandomService::Words rnd,
-        serakki::identity::Identity cursor,
-        std::uint64_t seq,
-        bool simple_mode
-    );
-    Session(
-        std::unique_ptr<Config> cfg,
-        const serakki::checkpoint::Checkpoint &checkpoint,
+        std::unique_ptr<Config> config,
+        serakki::random::RandomService::Words random_words,
+        serakki::identity::Identity identity_cursor,
+        std::uint64_t sequence,
         bool simple_mode
     );
 

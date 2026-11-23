@@ -1,10 +1,11 @@
-// long-file: 372 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
+// long-file: 373 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-query/schema/operation.hpp"
 #include "check.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
+#include "session/fn/create.hpp"
 #include "session/session.hpp"
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
@@ -58,7 +59,7 @@ static std::unique_ptr<Session> make_session(
         wire::writer::u8(w, 1); // restore (positional Checkpoint)
         for (const auto byte : checkpoint) wire::writer::u8(w, byte);
     }
-    return Session::create(as_wire_string(w));
+    return serakki::session::create(as_wire_string(w));
 }
 
 void test_construct_rejects_invalid_config(std::span<const std::uint8_t> config) {

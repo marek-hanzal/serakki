@@ -15,6 +15,7 @@
 // The WASI runtime imports the clock for timed futex waits.
 #include "skb3-message/schema/kind.hpp"
 #include "error/failure.hpp"
+#include "session/fn/create.hpp"
 #include "session/session.hpp"
 #include "skb3-failure/fn/write.hpp"
 #include "skb3-writer/fn/buffer.hpp"
@@ -140,7 +141,7 @@ std::uint32_t serakki_create(std::uint32_t length) noexcept {
     return protect([&] {
         if (session.closed || session.engine)
             throw Failure(WireErrorCode::invalid_message, "WASM instance already used.");
-        session.engine = neon::Session::create(session.take(length));
+        session.engine = serakki::session::create(session.take(length));
     });
 }
 

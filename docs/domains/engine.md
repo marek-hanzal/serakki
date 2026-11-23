@@ -43,7 +43,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Interaction](../../@engine/src/interaction/schema/state.hpp) | Active host gesture and retirement boundary. [Start](../../@engine/src/interaction/fn/start.hpp), [cancel](../../@engine/src/interaction/fn/cancel.hpp) and [Drop](../../@engine/src/interaction/fn/drop.hpp) stage [changes](../../@engine/src/interaction/schema/pending.hpp) for the Session transaction and cleanup. |
 | [Presentation facts](../../@engine/src/presentation-fact/schema/fact.hpp) | Pending animation and audio facts from settled records. [Hint selection](../../@engine/src/presentation-hint/fn/select.hpp) matches them to the current observation. |
 | [Presentation state](../../@engine/src/presentation/schema/state.hpp) | Host observation and pending publication. [Prepare](../../@engine/src/presentation/fn/prepare.hpp) stages the delta before commit and [apply](../../@engine/src/presentation/fn/apply.hpp) publishes it after commit. |
-| [Session](../../@engine/src/session/session.hpp) | Command settlement and publication of [selected records](../../@engine/src/record/fn/select.hpp). |
+| [Session](../../@engine/src/session/session.hpp) | Command settlement and publication of [selected records](../../@engine/src/record/fn/select.hpp). The [factory](../../@engine/src/session/fn/create.hpp) opens a fresh or restored Session from `Construct`. |
 
 ```mermaid
 flowchart LR
