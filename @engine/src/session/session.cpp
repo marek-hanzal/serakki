@@ -1,4 +1,4 @@
-// long-file: 360 lines; owns Session startup and command settlement, including Record selection at the transaction boundary.
+// long-file: 280 lines; owns Session startup and the transaction boundary for commands.
 #include "session/session.hpp"
 
 #include "interaction-view/schema/invalidation.hpp"
@@ -26,6 +26,7 @@
 #include "presentation/schema/command.hpp"
 #include "presentation/schema/delta.hpp"
 #include "presentation/schema/state.hpp"
+#include "record/fn/select.hpp"
 #include "command-result/schema/advance.hpp"
 #include "skb3-command/fn/write.hpp"
 #include "skb3-command/schema/reply.hpp"
@@ -34,9 +35,7 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "runtime-space/schema/spaces.hpp"
-#include "runtime-job/schema/jobs.hpp"
 #include "runtime-item/schema/items.hpp"
-#include "board-location/schema/location.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3/schema/reader.hpp"
@@ -47,7 +46,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <type_traits>
 #include <utility>
 #include <vector>
 #include <variant>
@@ -61,14 +59,6 @@ using serakki::skb3::Writer;
 
 using serakki::runtime::undo::Savepoint;
 using serakki::interaction::view::Invalidation;
-
-using serakki::counter::record::CounterChangeRecord;
-using serakki::item::record::DisappearRecord;
-using serakki::item::record::PlaceRecord;
-using serakki::item::record::RemoveRecord;
-using serakki::item::record::SpawnRecord;
-using serakki::job::record::JobRecord;
-using serakki::space::record::NavigationRecord;
 
 using serakki::identity::Identity;
 using serakki::uid::Uid;
@@ -131,83 +121,13 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
     bad_msg("Invalid Engine input.");
 }
 
-void Session::project_records(Identity original_current) {
-    const auto &items = runtime_.items();
-    published_.clear();
-    const std::size_t count = records_.size();
-
-    if (records_.has_job_starts()) {
-        for (std::size_t w : settled_jobs_dirty_) settled_jobs_bits_[w] = 0;
-        settled_jobs_dirty_.clear();
-        for (std::size_t i = 0; i < count; ++i) {
-            const auto *wrk = std::get_if<JobRecord>(&records_.at(i));
-            if (!wrk || wrk->kind == JobRecord::Kind::started || wrk->job <= cmd_base_cursor_) continue;
-            const std::uint64_t off = wrk->job - cmd_base_cursor_ - 1;
-            const auto word = static_cast<std::size_t>(off / 64);
-            if (word >= settled_jobs_bits_.size()) settled_jobs_bits_.resize(word + 1, 0);
-            if (settled_jobs_bits_[word] == 0) settled_jobs_dirty_.push_back(word);
-            settled_jobs_bits_[word] |= (std::uint64_t{1} << (off % 64));
-        }
-    }
-
-    auto before_member = [&](Identity id) noexcept { return id != 0 && id <= cmd_base_cursor_; };
-    auto final_member = [&](Identity id) noexcept { return items.find(id) != kNoSlot; };
-    auto retained_start = [&](Identity id) noexcept {
-        if (runtime_.jobs().find(id) != kNoSlot) return true;
-        if (id <= cmd_base_cursor_) return false;
-        const std::uint64_t off = id - cmd_base_cursor_ - 1;
-        const auto word = static_cast<std::size_t>(off / 64);
-        return word < settled_jobs_bits_.size() &&
-               (settled_jobs_bits_[word] & (std::uint64_t{1} << (off % 64))) != 0;
-    };
-
-    Uid destroyed_def = 0;
-    for (std::size_t i = 0; i < count; ++i) {
-        const bool keep = std::visit(
-            [&](const auto &v) -> bool {
-                using T = std::decay_t<decltype(v)>;
-                if constexpr (std::is_same_v<T, std::monostate>) {
-                    throw std::logic_error("Unfilled record on commit.");
-                } else if constexpr (std::is_same_v<T, CounterChangeRecord>) {
-                    return before_member(v.item) || final_member(v.item);
-                } else if constexpr (std::is_same_v<T, RemoveRecord>) {
-                    return before_member(records_.capture(v.capture).id);
-                } else if constexpr (std::is_same_v<T, DisappearRecord>) {
-                    return before_member(v.item) && v.visible && !final_member(v.item) &&
-                           (!v.successor || !final_member(v.successor));
-                } else if constexpr (std::is_same_v<T, PlaceRecord> || std::is_same_v<T, SpawnRecord>) {
-                    const Slot s = items.find(v.item);
-                    return s != kNoSlot && runtime_.item_uid(s) == v.item_uid && items.location(s) == v.location;
-                } else if constexpr (std::is_same_v<T, JobRecord>) {
-                    return v.kind != JobRecord::Kind::started || retained_start(v.job);
-                } else if constexpr (std::is_same_v<T, NavigationRecord>) {
-                    if (destroyed_def == 0 && v.previous == original_current)
-                        destroyed_def = v.destroyed_def;
-                    return false;
-                } else {
-                    return true;
-                }
-            },
-            records_.at(i)
-        );
-        if (keep) published_.push_back(static_cast<std::uint32_t>(i));
-    }
-
-    if (original_current != runtime_.current_space()) {
-        if (runtime_.spaces().find(original_current) != kNoSlot) destroyed_def = 0;
-        published_.push_back(
-            records_.append(NavigationRecord{original_current, runtime_.current_space(), destroyed_def})
-        );
-    }
-}
-
 void Session::execute_command(std::string_view bytes) {
     records_.clear();
     published_.clear();
     failure_.reset();
     result_ = std::monostate{};
     last_op_ = 0;
-    cmd_base_cursor_ = runtime_.identity_cursor();
+    const Identity base_cursor = runtime_.identity_cursor();
     cand_simple_mode_ = simple_mode_;
     interaction_to_retire_.reset();
     interaction_to_start_.reset();
@@ -255,7 +175,7 @@ void Session::execute_command(std::string_view bytes) {
 
         if (!ui_read_only) {
             if (!adv) runtime_.settle_history(orig_current);
-            project_records(orig_current);
+            serakki::record::select(runtime_, records_, orig_current, base_cursor, published_, record_scratch_);
         }
 
         const bool changed =
@@ -273,7 +193,7 @@ void Session::execute_command(std::string_view bytes) {
                 .published = published_,
                 .before_space = orig_current,
                 .before_definition = orig_def,
-                .base_cursor = cmd_base_cursor_,
+                .base_cursor = base_cursor,
                 .sequence = seq_ + (changed ? 1U : 0U),
                 .steps = adv ? adv->steps : 0,
             },

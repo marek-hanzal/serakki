@@ -16,13 +16,13 @@
 #include "presentation/schema/scratch.hpp"
 #include "presentation/schema/state.hpp"
 #include "simulation/schema/scratch.hpp"
+#include "record/schema/scratch.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "command-result/schema/job.hpp"
 #include "command-result/schema/terminal.hpp"
 
-#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -88,8 +88,6 @@ class Session {
     serakki::command::result::JobSnapshot start_line(serakki::slot::Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
     void cancel_job(serakki::slot::Slot job_slot);
     void cleanup_interaction(std::uint64_t id);
-    void project_records(serakki::identity::Identity original_current);
-
 
     std::unique_ptr<Config> cfg_;
     serakki::runtime::Runtime runtime_;
@@ -110,9 +108,7 @@ class Session {
 
     serakki::record::Records records_;
     std::vector<std::uint32_t> published_;
-    std::vector<std::uint64_t> settled_jobs_bits_;
-    std::vector<std::size_t> settled_jobs_dirty_;
-    serakki::identity::Identity cmd_base_cursor_ = 0;
+    serakki::record::Scratch record_scratch_;
     std::uint64_t last_op_ = 0;
     serakki::command::result::CommandResult result_{};
     std::optional<Failure> failure_;
