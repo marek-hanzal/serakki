@@ -2,12 +2,12 @@
 
 #include <cstdint>
 
-namespace serakki::command::result {
+namespace serakki::item::remove {
 
 /*
  * References the final Item snapshot retained by this command's Records.
  */
-struct TerminalResult {
+struct Result {
     std::uint32_t capture = 0;
 };
 

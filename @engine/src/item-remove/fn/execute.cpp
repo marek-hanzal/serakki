@@ -1,0 +1,54 @@
+#include "item-remove/fn/execute.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "identity/schema/identity.hpp"
+#include "item-reference/fn/resolve.hpp"
+#include "item-reference/schema/reference.hpp"
+#include "item-remove/schema/result.hpp"
+#include "record/service/records.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+
+#include <optional>
+#include <stdexcept>
+#include <string>
+
+namespace serakki::item::remove {
+
+using neon::Failure;
+using neon::FailureField;
+using neon::WireErrorCode;
+using serakki::identity::Identity;
+using serakki::slot::Slot;
+
+Result execute(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::item::reference::Reference &item_reference
+) {
+    const Slot item_slot = serakki::item::reference::resolve(runtime, item_reference);
+    const Identity item_id = item_reference.item;
+    const auto &items = runtime.items();
+    const auto location = items.location(item_slot);
+    if (location.space != runtime.current_space()) {
+        throw Failure(
+            WireErrorCode::item_outside_active_space,
+            {{FailureField::item_id, item_id}, {FailureField::space, location.space}},
+            "Item is not in the active Space."
+        );
+    }
+    if (items.hold(item_slot) != 0)
+        throw Failure(WireErrorCode::item_held, {{FailureField::item_id, item_id}}, "Item is held.");
+
+    records.append(serakki::item::record::DisappearRecord{item_id, runtime.item_uid(item_slot), location, 0, true});
+    const auto home_uid = runtime.config().start().current_space.uid;
+    const auto root_capture = records.append_item_retirement(runtime.retire_item_tree(item_slot, home_uid));
+    if (!root_capture) throw std::logic_error("Exact retirement lost its terminal capture.");
+    return {*root_capture};
+}
+
+}

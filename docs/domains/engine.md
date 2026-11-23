@@ -26,7 +26,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Space navigation](../../@engine/src/space-navigation/fn/apply.hpp) | Applies an Outcome destination or [selects an initialized Space](../../@engine/src/space-navigation/fn/select.hpp) by identity. |
 | [Item relocation](../../@engine/src/item-relocate/fn/execute.hpp) | Places an unheld Item at an exact Board cell with a new revision. |
 | [Space reset](../../@engine/src/space-reset/fn/apply.hpp) | Rebuilds a target Board with the selected definition. [Exact reset](../../@engine/src/space-reset/fn/execute.hpp) takes a live identity and definition UID. |
-| [Remove](../../@engine/src/item-remove/fn/apply.hpp) | Retires the captured Self and its Inventory tree in the owning Outcome. |
+| [Remove](../../@engine/src/item-remove/fn/execute.hpp) | Retires a referenced Item in the active Space and its owned Inventory tree. [Outcome Remove](../../@engine/src/item-remove/fn/apply.hpp) operates on captured Self. |
 | [Counter write](../../@engine/src/counter/fn/apply.hpp) | Applies a selected delta to an admitted Item slot and records the changed value. |
 | [Replace](../../@engine/src/item-replace/fn/apply.hpp) and [Counter Transfer](../../@engine/src/counter-transfer/fn/apply.hpp) | Replaces Self and lets later effects in the same Outcome copy its captured Counter state to the successor. |
 | [Production](../../@engine/src/production/fn/start.hpp) | Admits Job start and consumes the selected material Items. |

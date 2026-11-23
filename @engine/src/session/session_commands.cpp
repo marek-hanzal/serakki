@@ -1,4 +1,4 @@
-// long-file: 580 lines; routes commands and admits their operation-specific references in transaction order.
+// long-file: 537 lines; routes commands and admits their operation-specific references in transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
@@ -20,6 +20,8 @@
 #include "error/failure.hpp"
 #include "item-relocate/fn/execute.hpp"
 #include "item-relocate/schema/result.hpp"
+#include "item-remove/fn/execute.hpp"
+#include "item-remove/schema/result.hpp"
 #include "job/fn/cancel.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
@@ -34,6 +36,7 @@
 #include "receive/fn/execute.hpp"
 #include "receive/schema/command.hpp"
 #include "receive/schema/result.hpp"
+#include "item-reference/fn/resolve.hpp"
 #include "item-reference/schema/reference.hpp"
 #include "item-reference/schema/board.hpp"
 #include "skb3-drop/fn/read.hpp"
@@ -58,7 +61,6 @@
 #include "command-result/schema/hold.hpp"
 #include "command-result/schema/job.hpp"
 #include "command-result/schema/result.hpp"
-#include "command-result/schema/terminal.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "skb3-origin/schema/kind.hpp"
 #include "skb3-location/fn/read.hpp"
@@ -70,7 +72,6 @@
 #include <memory>
 #include <optional>
 #include <span>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -96,9 +97,6 @@ using serakki::item::reference::Reference;
 using OriginKind = serakki::skb3::origin::Kind;
 using serakki::command::result::CommandResult;
 
-using serakki::runtime::Runtime;
-
-using serakki::item::record::DisappearRecord;
 using serakki::item::record::SpawnRecord;
 
 using serakki::identity::Identity;
@@ -122,40 +120,7 @@ void check_ui_origin(OriginKind k) {
     if (k == OriginKind::board_bare) bad_msg("Invalid UI origin kind.");
 }
 
-Slot resolve_item_ref(const Runtime &w, const Reference &ref) {
-    const Slot s = w.items().find(ref.item);
-    if (ref.exact) {
-        if (s == kNoSlot)
-            throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, ref.item}}, "Item missing.");
-        if (w.items().revision(s) != ref.revision)
-            throw Failure(WireErrorCode::revision_conflict, {{FailureField::entity_id, ref.item}}, "Stale revision.");
-        return s;
-    }
-    if (s == kNoSlot || w.item_uid(s) != ref.definition || w.items().location(s) != ref.location) {
-        throw Failure(
-            WireErrorCode::board_item_reference_conflict,
-            {{FailureField::item_id, ref.item}},
-            "Item reference conflict."
-        );
-    }
-    return s;
-}
-
 } // namespace
-
-serakki::command::result::TerminalResult Session::retire_item(Slot item_slot) {
-    const Identity id = runtime_.items().id(item_slot);
-    if (runtime_.items().hold(item_slot) != 0)
-        throw Failure(WireErrorCode::item_held, {{FailureField::item_id, id}}, "Item is held.");
-    const BoardLocation loc = runtime_.items().location(item_slot);
-    const Uid uid = runtime_.item_uid(item_slot);
-    records_.append(DisappearRecord{id, uid, loc, 0, true});
-    const auto root_capture = records_.append_item_retirement(
-        runtime_.retire_item_tree(item_slot, cfg_->start().current_space.uid)
-    );
-    if (!root_capture) throw std::logic_error("Exact retirement lost its terminal capture.");
-    return serakki::command::result::TerminalResult{*root_capture};
-}
 
 serakki::command::result::JobSnapshot Session::start_line(Slot owner_slot, DefIdx recipe_idx, bool require_visible) {
     const serakki::runtime::undo::Mark mark = runtime_.undo_mark();
@@ -301,15 +266,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         require_wire_complete(r);
         if ((origin != OriginKind::tool && origin != OriginKind::board_ui) || (origin == OriginKind::tool) != ref.exact)
             bad_msg("Removal reference does not match origin.");
-        const Slot s = resolve_item_ref(runtime_, ref);
-        if (const Identity space = items.location(s).space; space != runtime_.current_space()) {
-            throw Failure(
-                WireErrorCode::item_outside_active_space,
-                {{FailureField::item_id, ref.item}, {FailureField::space, space}},
-                "Item is not in the active Space."
-            );
-        }
-        return retire_item(s);
+        return serakki::item::remove::execute(runtime_, records_, ref);
     }
     case Operation::space_select: {
         const Identity space = wire::reader::safe_int(r, true);
@@ -348,7 +305,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         check_non_ui_origin(origin);
         if (is_act) {
             if (ref.exact) bad_msg("Activation requires Board reference.");
-            (void)resolve_item_ref(runtime_, ref);
+            (void)serakki::item::reference::resolve(runtime_, ref);
             if (ref.location.space != runtime_.current_space()) {
                 throw Failure(
                     WireErrorCode::board_item_reference_conflict,
@@ -480,7 +437,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             if (job_slot == kNoSlot || items.id(runtime_.jobs()[job_slot].owner_slot) != owner_id) return false;
         }
         const Reference ref{owner_id, 0, owner_uid, owner_loc, false};
-        const Slot owner = resolve_item_ref(runtime_, ref);
+        const Slot owner = serakki::item::reference::resolve(runtime_, ref);
         const DefIdx ridx = is_cancel ? runtime_.jobs()[job_slot].recipe_idx
                                       : cfg_->find_recipe(items.definition_index(owner), recipe_uid);
         if (ridx == kNoDef ||

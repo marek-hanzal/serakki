@@ -4,9 +4,9 @@
 #include "command-result/schema/advance.hpp"
 #include "command-result/schema/hold.hpp"
 #include "command-result/schema/job.hpp"
-#include "command-result/schema/terminal.hpp"
 #include "drop/schema/result.hpp"
 #include "item-relocate/schema/result.hpp"
+#include "item-remove/schema/result.hpp"
 #include "receive/schema/result.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -24,7 +24,7 @@ using CommandResult = std::variant<
     std::monostate,
     bool,
     serakki::slot::Slot, // live spawned item slot
-    TerminalResult,
+    serakki::item::remove::Result,
     JobSnapshot,
     std::optional<HoldResult>,
     serakki::item::relocate::Result,
