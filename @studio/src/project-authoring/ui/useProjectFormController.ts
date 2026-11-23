@@ -38,10 +38,9 @@ const readDraftFn = (project: Pick<ProjectPayloadSchema.Type, "config">): Projec
 });
 
 /** Save stores the authored Project values without the draft's catalogue identity. */
-const ProjectSaveSchema = z.preprocess(
-	({ uid: _uid, ...value }: ProjectDraft) => value,
-	ProjectFormSchema,
-);
+const ProjectSaveSchema = ProjectFormSchema.extend({
+	uid: z.literal(0),
+}).transform(({ uid: _uid, ...value }) => value);
 
 /**
  * One Project draft on the shared catalogue lifetime. Save applies only the fields changed since

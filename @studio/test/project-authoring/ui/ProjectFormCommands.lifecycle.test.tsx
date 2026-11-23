@@ -78,13 +78,6 @@ it("saves a changed Project ID under the routed project and lands on the new ide
 
 it("continues a leave prompt's Save of a changed Project ID to the new identity", async () => {
 	const f = await mountProjectFormFn();
-	console.log(
-		"DBG",
-		f.router.state.location.pathname,
-		JSON.stringify([
-			...RendererAtomRegistry.get(StudioProjectRenameAtom),
-		]),
-	);
 	try {
 		await act(async () =>
 			f.readFn().controller.editFn({

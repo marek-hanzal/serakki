@@ -1,5 +1,5 @@
-// long-file: 324 lines; one Item draft session: the catalogue draft, its save decision, invalid-section focus, capability seeding and discard destination bind the same Item draft.
-import { type RefObject, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+// long-file: 253 lines; one Item draft session: the catalogue draft, its save decision with invalid-section focus and the discard destination bind the same Item draft.
+import { type RefObject, useCallback, useMemo, useRef, useState } from "react";
 import { match, P } from "ts-pattern";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -17,7 +17,7 @@ import type { FormValues } from "~studio/item-authoring/type/FormValues";
 import type { ItemFormSeed } from "~studio/item-authoring/type/ItemFormSeed";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
-import { InteractionDraftDefault } from "~studio/item-authoring/ui/InteractionDraftDefault";
+import { useCapabilitySeeding } from "~studio/item-authoring/ui/useCapabilitySeeding";
 import { useItemFormNavigation } from "~studio/item-authoring/ui/useItemFormNavigation";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -34,19 +34,17 @@ export namespace useFormController {
 		readonly seed: ItemFormSeed;
 		readonly selection: FormSelection;
 	}
-	export interface Output extends useStudioCatalogEntryDraft.State {
+	export interface Output extends useStudioCatalogEntryDraft.State, useCapabilitySeeding.Output {
 		readonly rootRef: RefObject<HTMLElement | null>;
 		readonly project: ProjectPayloadSchema.Type;
 		readonly value: FormValues;
-		/** The accepted Item the draft started from, or the create seed. */
+		/** The currently accepted Item, or the create seed. */
 		readonly saved: FormValues;
 		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 		/** Counts Save attempts, so each failed Save can request focus on its first issue again. */
 		readonly saveAttempts: number;
 		readonly editFn: (change: Partial<Omit<FormValues, "uid">>) => void;
 		readonly updateFn: (update: (current: FormValues) => FormValues) => void;
-		readonly enableIntervalFn: () => void;
-		readonly enableProductionFn: () => void;
 	}
 }
 
@@ -175,80 +173,11 @@ export const useFormController = ({
 		value,
 		saveAttempts,
 	};
-	const enableIntervalFn = useCallback(
-		() =>
-			void creation.createFn((intervalUid) =>
-				updateFn((current) =>
-					current.interval === undefined
-						? {
-								...current,
-								interval: [
-									{
-										uid: intervalUid,
-										intervalMs: 5000,
-										type: "sequence",
-										outcome: [],
-									},
-								],
-							}
-						: current,
-				),
-			),
-		[
-			creation.createFn,
-			updateFn,
-		],
-	);
-	const enableProductionFn = useCallback(
-		() =>
-			updateFn((current) =>
-				current.production === undefined
-					? {
-							...current,
-							production: {
-								lines: [],
-							},
-						}
-					: current,
-			),
-		[
-			updateFn,
-		],
-	);
-	const seededRef = useRef(false);
-	useLayoutEffect(() => {
-		if (seededRef.current || enableCapability === undefined) return;
-		seededRef.current = true;
-		match(enableCapability)
-			.with("production", () => enableProductionFn())
-			.with("interval", () => enableIntervalFn())
-			.with("apply", "receive", (direction) => {
-				void creation.createFn((interactionUid) =>
-					updateFn((current) =>
-						current.interactions?.some(({ on }) => on === direction)
-							? current
-							: {
-									...current,
-									interactions: [
-										...(current.interactions ?? []),
-										{
-											...structuredClone(InteractionDraftDefault),
-											on: direction,
-											uid: interactionUid,
-										},
-									],
-								},
-					),
-				);
-			})
-			.exhaustive();
-	}, [
+	const { enableIntervalFn, enableProductionFn } = useCapabilitySeeding({
 		enableCapability,
-		enableProductionFn,
-		enableIntervalFn,
-		creation.createFn,
+		createFn: creation.createFn,
 		updateFn,
-	]);
+	});
 	const { openInvalidSectionFn } = navigation;
 	const saveFn = useCallback(async () => {
 		const attempt = {
