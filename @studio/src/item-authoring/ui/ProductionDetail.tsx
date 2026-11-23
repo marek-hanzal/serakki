@@ -1,6 +1,5 @@
 import { Factory } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
 import { ProductionLineDetail } from "~studio/item-authoring/ui/ProductionLineDetail";
@@ -15,7 +14,6 @@ export const ProductionDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly selectedUid?: number;
 }) => {
-	const project = useStudioProject();
 	const production = item.production;
 	if (production === undefined)
 		return (
@@ -59,7 +57,6 @@ export const ProductionDetail = ({
 					return (
 						<ProductionLineOption
 							ownerItem={item}
-							items={project.config.itemById}
 							line={line}
 							label={label}
 						/>

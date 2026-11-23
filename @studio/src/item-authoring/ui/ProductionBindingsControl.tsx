@@ -16,7 +16,6 @@ export const ProductionBindingsControl = () => {
 		value: ownerItem,
 		updateFn,
 		validationIssues,
-		project,
 		selection: { productionUid },
 	} = useFormSession();
 	const creation = useStudioUidCreation();
@@ -78,7 +77,6 @@ export const ProductionBindingsControl = () => {
 					ownerItem={ownerItem}
 					line={productions[index]}
 					label={label}
-					items={project.config.itemById}
 				/>
 			)}
 			onAddFn={() =>
