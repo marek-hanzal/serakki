@@ -2,7 +2,7 @@
 #include "skb3-value/service/document.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "error/failure.hpp"
-#include "skb3-checkpoint/fn/read.hpp"
+#include "checkpoint/fn/read.hpp"
 #include "skb3-construct/schema/request.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config.hpp"
@@ -52,7 +52,7 @@ Request read(std::string_view bytes) {
     }
     if (init_kind == 1U) {
         auto cfg = std::make_unique<neon::Config>(neon::Config::compile(cfg_doc.root()));
-        auto checkpoint = serakki::skb3::checkpoint::read(r, *cfg);
+        auto checkpoint = serakki::checkpoint::skb3::read(r, *cfg);
         return {std::move(cfg), std::move(checkpoint), simple};
     }
     invalid_message("Unknown initial world kind.");

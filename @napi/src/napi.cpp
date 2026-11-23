@@ -6,7 +6,7 @@
 #include "error/failure.hpp"
 #include "session/fn/create.hpp"
 #include "session/session.hpp"
-#include "skb3-failure/fn/write.hpp"
+#include "error/fn/write.hpp"
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
@@ -102,7 +102,7 @@ napi_value guard_napi(napi_env env, Fn &&fn) noexcept {
         try {
             serakki::skb3::Writer writer;
             wire::writer::begin(writer, serakki::skb3::message::Kind::failure);
-            serakki::skb3::failure::write(writer, failure);
+            serakki::error::skb3::write(writer, failure);
             napi_value err = nullptr;
             check_napi(env, make_err(env, static_cast<std::uint32_t>(failure.wire_code()), false, &err));
             const napi_property_descriptor prop{

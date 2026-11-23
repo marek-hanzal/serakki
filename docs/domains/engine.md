@@ -9,8 +9,8 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | Owner | Responsibility |
 | --- | --- |
 | [Config](../../@engine/src/config/config.hpp) | Compiled definitions, dense references, Condition and Outcome programs, and deferred operand faults. |
-| [SKB3 Reader](../../@engine/src/skb3-reader/fn/read.hpp) and [Writer](../../@engine/src/skb3-writer/fn/write.hpp) | Byte primitives operate on borrowed input and reusable output data. Compound layouts live with their `skb3-*` domains. |
-| [Checkpoint reader](../../@engine/src/skb3-checkpoint/fn/read.hpp) | Decodes and validates saved state from SKB3. |
+| [SKB3 Reader](../../@engine/src/skb3-reader/fn/read.hpp) and [Writer](../../@engine/src/skb3-writer/fn/write.hpp) | Byte primitives operate on borrowed input and reusable output data. Message framing and dispatch live in `skb3-*`. Type and projection codecs live in the owning domain's `fn/` under its `skb3` namespace, as in [CounterState](../../@engine/src/counter-state/fn/read.hpp) and [Board view](../../@engine/src/board-view/fn/write.hpp). |
+| [Checkpoint reader](../../@engine/src/checkpoint/fn/read.hpp) | Decodes and validates saved state from SKB3. |
 | [Runtime restore](../../@engine/src/runtime/fn/restore.hpp) | Populates the live Runtime from validated state. |
 | [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
 | [Runtime state capture](../../@engine/src/runtime-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
@@ -39,7 +39,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Outcome](../../@engine/src/outcome/fn/attempt.hpp) | [Selection](../../@engine/src/outcome-plan/fn/select.hpp) from pinned snapshots, followed by [application](../../@engine/src/outcome/fn/apply.hpp) through Runtime writers. |
 | [Condition](../../@engine/src/condition/fn/evaluate.hpp) | Reads pinned snapshots, evaluates compiled rules, and selects the authored rule that explains a blocked gate. |
 | [Simulation](../../@engine/src/simulation/fn/advance.hpp) | Fixed-step phase order, including [Job completion](../../@engine/src/job/fn/complete.hpp) and [Interval pulses](../../@engine/src/interval/fn/pulse.hpp). |
-| [Board](../../@engine/src/board-view/fn/build.hpp) and [Detail](../../@engine/src/detail-view/fn/build.hpp) | Views of live Items and work. [Production status](../../@engine/src/skb3-production-status/fn/write.hpp) shares the live [Recipe gate](../../@engine/src/production/fn/gate.hpp) evaluation. |
+| [Board](../../@engine/src/board-view/fn/build.hpp) and [Detail](../../@engine/src/detail-view/fn/build.hpp) | Views of live Items and work. [Production status](../../@engine/src/production/fn/status.hpp) shares the live [Recipe gate](../../@engine/src/production/fn/gate.hpp) evaluation. |
 | [Interaction](../../@engine/src/interaction/schema/state.hpp) | Active host gesture and retirement boundary. [Start](../../@engine/src/interaction/fn/start.hpp), [cancel](../../@engine/src/interaction/fn/cancel.hpp) and [Drop](../../@engine/src/interaction/fn/drop.hpp) stage [changes](../../@engine/src/interaction/schema/pending.hpp) for the Session transaction and cleanup. |
 | [Presentation facts](../../@engine/src/presentation-fact/schema/fact.hpp) | Pending animation and audio facts from settled records. [Hint selection](../../@engine/src/presentation-hint/fn/select.hpp) matches them to the current observation. |
 | [Presentation state](../../@engine/src/presentation/schema/state.hpp) | Host observation and pending publication. [Prepare](../../@engine/src/presentation/fn/prepare.hpp) stages the delta before commit and [apply](../../@engine/src/presentation/fn/apply.hpp) publishes it after commit. |
@@ -85,8 +85,8 @@ flowchart LR
 A new canonical World record (like a Job, hold or schedule) touches, in order:
 
 1. Rows and writers in [Runtime](../../@engine/src/runtime/service/runtime.hpp) and any required [undo entries](../../@engine/src/runtime-undo/schema/entry.hpp).
-2. [`runtime::state::State`](../../@engine/src/runtime-state/schema/state.hpp), [live state capture](../../@engine/src/runtime-state/fn/capture.cpp), [state validation](../../@engine/src/runtime-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/skb3-checkpoint/fn/read.cpp) and [Runtime restore](../../@engine/src/runtime/fn/restore.cpp).
-3. [SKB3 State serialization](../../@engine/src/skb3-state/fn/write.cpp) for checkpoints and world inspection.
+2. [`runtime::state::State`](../../@engine/src/runtime-state/schema/state.hpp), [live state capture](../../@engine/src/runtime-state/fn/capture.cpp), [state validation](../../@engine/src/runtime-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read.cpp) and [Runtime restore](../../@engine/src/runtime/fn/restore.cpp).
+3. [SKB3 State serialization](../../@engine/src/runtime-state/fn/write.cpp) for checkpoints and world inspection.
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).
 

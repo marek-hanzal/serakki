@@ -1,0 +1,85 @@
+#include "interaction-view/fn/write.hpp"
+
+#include "contact/fn/select.hpp"
+#include "drop/fn/classify.hpp"
+#include "drop/schema/plan.hpp"
+#include "drop/schema/semantic_command.hpp"
+#include "drop/schema/semantic_occupant.hpp"
+#include "interaction-view/schema/invalidation.hpp"
+#include "interaction-view/schema/view.hpp"
+#include "item-reference/schema/board.hpp"
+#include "kernel/types.hpp"
+#include "runtime/service/runtime.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "slot/schema/slot.hpp"
+#include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "interaction-view/schema/target.hpp"
+#include "skb3-writer/fn/write.hpp"
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+namespace serakki::interaction::view::skb3 {
+
+namespace wire = serakki::skb3;
+
+using neon::kNoSlot;
+using serakki::identity::Identity;
+using serakki::slot::Slot;
+
+using neon::DefIdx;
+using serakki::interaction::view::Invalidation;
+
+void write(
+    serakki::skb3::Writer &writer,
+    const serakki::runtime::Runtime &world,
+    const serakki::interaction::view::View &inter,
+    bool simple_mode
+) {
+    if (inter.invalidated != serakki::interaction::view::Invalidation::none) {
+        wire::writer::boolean(writer, true);
+        wire::writer::u8(writer, 0);
+        wire::writer::varint(writer, inter.id);
+        wire::writer::u8(writer, inter.invalidated == serakki::interaction::view::Invalidation::moved ? 0U : 1U);
+        return;
+    }
+    const Slot src = world.items().find(inter.source.id);
+    if (src == kNoSlot || world.item_uid(src) != inter.source.def_uid) {
+        wire::writer::boolean(writer, false);
+        return;
+    }
+    wire::writer::boolean(writer, true);
+    wire::writer::u8(writer, 1);
+    wire::writer::varint(writer, inter.id);
+    wire::writer::varint(writer, inter.source.id);
+    wire::writer::varint(writer, inter.target_rev);
+    wire::writer::boolean(writer, inter.target.has_value());
+    if (inter.target) {
+        const auto plan = serakki::drop::classify(
+            world,
+            serakki::drop::SemanticCommand{inter.hold, inter.source, inter.target->location, inter.target->occupant}
+        );
+        wire::writer::u8(writer, static_cast<std::uint8_t>(plan.kind));
+    }
+    wire::writer::boolean(writer, simple_mode);
+    std::vector<Identity> candidates;
+    if (simple_mode) {
+        const auto &config = world.config();
+        const DefIdx src_def = world.items().definition_index(src);
+        if (const Slot sp_slot = world.spaces().find(inter.source.location.space); sp_slot != kNoSlot) {
+            for (Slot s = world.first_space_item(sp_slot); s != kNoSlot; s = world.next_space_item(s)) {
+                if (s != src && world.items().hold(s) == 0 &&
+                    serakki::contact::select(config, src_def, world.items().definition_index(s))) {
+                    candidates.push_back(world.items().id(s));
+                }
+            }
+        }
+    }
+    wire::writer::varint(writer, candidates.size());
+    for (Identity cid : candidates) wire::writer::varint(writer, cid);
+}
+
+}

@@ -24,7 +24,7 @@ Upgrading Three.js WebGPU (pinned; public node-material and render-pipeline APIs
 
 ## Cross-owner invariants
 
-- The scene renders projections only. Activity, progress, shortcut availability and Material selection come from the C++ [Board view](../../@engine/src/board-view/fn/build.hpp). Drop validity and assistance candidates come from the [interaction view](../../@engine/src/skb3-interaction-view/fn/write.hpp). Pointer pixels never run matching.
+- The scene renders projections only. Activity, progress, shortcut availability and Material selection come from the C++ [Board view](../../@engine/src/board-view/fn/build.hpp). Drop validity and assistance candidates come from the [interaction view](../../@engine/src/interaction-view/fn/write.hpp). Pointer pixels never run matching.
 - No camera value, cursor size, hover state or presentation receipt enters Runtime, saves or Serapack configuration.
 - Scene, tile-rendering and pointer owners capture their acquisition Effect Context for native callbacks and never import the desktop `RendererRuntime`. Desktop and website supply their own execution root.
 - The scene-local services provided by `createMainRuntimeFx` (frame loop, animation driver, actor store, surface, presentation runtime) are per-scene, never process singletons or a second gameplay store.

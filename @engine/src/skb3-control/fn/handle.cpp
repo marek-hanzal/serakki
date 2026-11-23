@@ -1,6 +1,7 @@
 #include "skb3-control/fn/handle.hpp"
 
 #include "error/failure.hpp"
+#include "interaction-view/fn/read.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "interaction/fn/target.hpp"
 #include "presentation/fn/consume.hpp"
@@ -8,7 +9,6 @@
 #include "presentation/fn/reset.hpp"
 #include "presentation/schema/state.hpp"
 #include "skb3-control/schema/operation.hpp"
-#include "skb3-drop/fn/read.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
@@ -79,7 +79,7 @@ void handle(
         const std::uint64_t interaction_id = reader::safe_int(request, false);
         const std::uint64_t target_revision = reader::safe_int(request, false);
         std::optional<serakki::interaction::view::Target> destination;
-        if (reader::boolean(request)) destination = drop::read_target(request);
+        if (reader::boolean(request)) destination = serakki::interaction::view::skb3::read(request);
         reader::require_complete(request);
         serakki::interaction::target(active, interaction_id, target_revision, std::move(destination));
         reply::begin(output, message::Kind::control, raw_operation, sequence, identity_cursor);

@@ -17,7 +17,7 @@
 #include "error/failure.hpp"
 #include "session/fn/create.hpp"
 #include "session/session.hpp"
-#include "skb3-failure/fn/write.hpp"
+#include "error/fn/write.hpp"
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
@@ -94,7 +94,7 @@ namespace {
         } catch (const Failure &failure) {
             try {
                 wire::writer::begin(session.writer, serakki::skb3::message::Kind::failure);
-                serakki::skb3::failure::write(session.writer, failure);
+                serakki::error::skb3::write(session.writer, failure);
             } catch (const std::bad_alloc &) {
                 session.error(WireErrorCode::native_resource_failure);
             } catch (...) {

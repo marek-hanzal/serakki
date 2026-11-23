@@ -9,17 +9,17 @@
 #include "presentation/schema/state.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
-#include "skb3-board-observation/fn/read.hpp"
-#include "skb3-board-layout/fn/write.hpp"
-#include "skb3-board/fn/write.hpp"
-#include "skb3-checkpoint/fn/read.hpp"
-#include "skb3-checkpoint/fn/write.hpp"
-#include "skb3-instances/fn/read.hpp"
-#include "skb3-instances/fn/write.hpp"
-#include "skb3-item-inspection/fn/write.hpp"
+#include "board-observation/fn/read.hpp"
+#include "board/fn/layout.hpp"
+#include "board-view/fn/write.hpp"
+#include "checkpoint/fn/read.hpp"
+#include "checkpoint/fn/write.hpp"
+#include "item-instances/fn/read.hpp"
+#include "item-instances/fn/write.hpp"
+#include "item-state/fn/inspect.hpp"
 #include "skb3-message/schema/kind.hpp"
-#include "skb3-production-status/fn/write.hpp"
-#include "skb3-publication-context/fn/write.hpp"
+#include "production/fn/status.hpp"
+#include "presentation/fn/context.hpp"
 #include "skb3-publication/fn/write.hpp"
 #include "skb3-publication/schema/reply.hpp"
 #include "skb3-query/schema/context.hpp"
@@ -27,7 +27,7 @@
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3-reply/fn/begin.hpp"
-#include "skb3-state/fn/write.hpp"
+#include "runtime-state/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/reader.hpp"
 #include "item-instances/schema/filter.hpp"
@@ -71,18 +71,18 @@ void handle(std::string_view bytes, Writer &output, const Context &context) try 
         reader::require_complete(request);
         writer::begin(output, message::Kind::query);
         writer::varint(output, raw_operation);
-        checkpoint::write(output, runtime, sequence, context.random_words);
+        serakki::checkpoint::skb3::write(output, runtime, sequence, context.random_words);
         return;
     }
     case Operation::publication_context: {
         reader::require_complete(request);
         writer::begin(output, message::Kind::query);
         writer::varint(output, raw_operation);
-        publication::context::write(output, runtime, context.presentation, sequence);
+        serakki::presentation::skb3::context(output, runtime, context.presentation, sequence);
         return;
     }
     case Operation::publication_read: {
-        const auto previous = board::observation::read(request);
+        const auto previous = serakki::board::observation::skb3::read(request);
         publication::write(
             output,
             {
@@ -106,28 +106,28 @@ void handle(std::string_view bytes, Writer &output, const Context &context) try 
         writer::boolean(output, found);
         if (found) {
             const auto view = serakki::board::view::build(runtime, space, context.conditions, context.inputs);
-            board::write(output, view, context.presentation.epoch, {});
+            serakki::board::view::skb3::write(output, view, context.presentation.epoch, {});
         }
         return;
     }
     case Operation::item_instances: {
-        const auto filter = instances::read(request);
+        const auto filter = serakki::item::instances::skb3::read(request);
         reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
-        instances::write(output, runtime, filter);
+        serakki::item::instances::skb3::write(output, runtime, filter);
         return;
     }
     case Operation::production_status: {
         const Identity owner = reader::safe_int(request, true);
         reader::require_complete(request);
         reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
-        production::status::write(output, runtime, owner, context.conditions, context.inputs);
+        serakki::production::skb3::status(output, runtime, owner, context.conditions, context.inputs);
         return;
     }
     case Operation::board_layout: {
         const Identity space = reader::boolean(request) ? reader::safe_int(request, true) : runtime.current_space();
         reader::require_complete(request);
         reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
-        board::layout::write(output, runtime, space);
+        serakki::board::skb3::layout(output, runtime, space);
         return;
     }
     case Operation::state_inspect: {
@@ -136,12 +136,12 @@ void handle(std::string_view bytes, Writer &output, const Context &context) try 
             reader::require_complete(request);
             reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
             writer::u8(output, 0);
-            state::write(output, runtime, true);
+            serakki::runtime::state::skb3::write(output, runtime, true);
         } else if (focus_kind == 1U) {
             const Identity item = reader::safe_int(request, true);
             reader::require_complete(request);
             reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
-            item::inspection::write(output, runtime, item);
+            serakki::item::state::skb3::inspect(output, runtime, item);
         } else {
             reader::fail(request);
             reader::require_complete(request);
@@ -149,7 +149,7 @@ void handle(std::string_view bytes, Writer &output, const Context &context) try 
         return;
     }
     case Operation::checkpoint_validate: {
-        (void)checkpoint::read(request, runtime.config());
+        (void)serakki::checkpoint::skb3::read(request, runtime.config());
         reply::begin(output, message::Kind::query, raw_operation, sequence, runtime.identity_cursor());
         return;
     }

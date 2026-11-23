@@ -11,7 +11,7 @@
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "location/schema/location.hpp"
-#include "skb3-location/fn/read.hpp"
+#include "board-location/fn/read.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3-writer/fn/buffer.hpp"
@@ -144,7 +144,7 @@ static DecodedCheckpoint decode_checkpoint(const serakki::skb3::Writer &reply) {
         const std::uint8_t ifl = wire::reader::flags(r, 7U);
         if (ifl & 1U) (void)wire::reader::safe_int(r, true);
         (void)wire::reader::uid(r);
-        (void)wire::location::read(r);
+        (void)serakki::board::location::skb3::read(r);
         if (ifl & 2U) {
             const std::size_t cn = wire::reader::count(r, 3);
             for (std::size_t j = 0; j < cn; ++j) {
@@ -323,13 +323,13 @@ void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config) {
     NEON_CHECK(spawned_id > other_item + 2);
     NEON_CHECK(wire::reader::uid(sr) == 2U);
     NEON_CHECK(wire::reader::safe_int(sr, false) == 0U); // originItemId
-    const auto spawned_at = wire::location::read(sr);
+    const auto spawned_at = serakki::board::location::skb3::read(sr);
     NEON_CHECK(wire::reader::u8(sr) == 0U);
     NEON_CHECK(wire::reader::safe_int(sr, true) == spawned_id);
     const Identity spawned_revision = wire::reader::safe_int(sr, true);
     NEON_CHECK(wire::reader::flags(sr, 7U) == 0U);
     NEON_CHECK(wire::reader::uid(sr) == 2U);
-    NEON_CHECK(wire::location::read(sr) == spawned_at);
+    NEON_CHECK(serakki::board::location::skb3::read(sr) == spawned_at);
     wire::reader::require_complete(sr);
     NEON_CHECK(spawned_at.space == home && spawned_at != (serakki::board::location::Location{{0, 0}, home}));
 

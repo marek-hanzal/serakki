@@ -1,4 +1,4 @@
-// long-file: 330 lines; decodes commands and routes them inside the Session transaction.
+// long-file: 331 lines; decodes commands and routes them inside the Session transaction.
 #include "interaction/fn/cancel.hpp"
 #include "interaction/fn/drop.hpp"
 #include "interaction/fn/start.hpp"
@@ -35,10 +35,10 @@
 #include "receive/schema/result.hpp"
 #include "item-reference/schema/reference.hpp"
 #include "item-reference/schema/board.hpp"
-#include "skb3-drop/fn/read.hpp"
-#include "skb3-item-reference/fn/read.hpp"
-#include "skb3-origin/fn/read.hpp"
-#include "skb3-receive/fn/read.hpp"
+#include "drop/fn/read.hpp"
+#include "item-reference/fn/read.hpp"
+#include "skb3-command/fn/read_origin.hpp"
+#include "receive/fn/read.hpp"
 #include "simulation/fn/advance.hpp"
 #include "space-navigation/fn/select.hpp"
 #include "space-reset/fn/execute.hpp"
@@ -48,9 +48,10 @@
 #include "uid/schema/uid.hpp"
 #include "command-result/schema/advance.hpp"
 #include "command-result/schema/result.hpp"
+#include "interaction-view/fn/read.hpp"
 #include "interaction-view/schema/target.hpp"
-#include "skb3-origin/schema/kind.hpp"
-#include "skb3-location/fn/read.hpp"
+#include "skb3-command/schema/origin.hpp"
+#include "board-location/fn/read.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 
@@ -72,7 +73,7 @@ namespace wire = serakki::skb3;
 using serakki::skb3::Reader;
 using serakki::skb3::command::Operation;
 using serakki::item::reference::Reference;
-using OriginKind = serakki::skb3::origin::Kind;
+using serakki::skb3::command::Origin;
 using serakki::command::result::CommandResult;
 
 using serakki::identity::Identity;
@@ -86,24 +87,24 @@ namespace {
     throw Failure(WireErrorCode::invalid_message, msg);
 }
 
-void check_non_ui_origin(OriginKind k) {
-    if (k != OriginKind::tool && k != OriginKind::board_bare) bad_msg("Invalid origin kind.");
+void check_non_ui_origin(Origin k) {
+    if (k != Origin::tool && k != Origin::board_bare) bad_msg("Invalid origin kind.");
 }
 
-void check_ui_origin(OriginKind k) {
-    if (k == OriginKind::board_bare) bad_msg("Invalid UI origin kind.");
+void check_ui_origin(Origin k) {
+    if (k == Origin::board_bare) bad_msg("Invalid UI origin kind.");
 }
 
-void check_production_control_origin(OriginKind origin) {
+void check_production_control_origin(Origin origin) {
     check_ui_origin(origin);
-    if (origin == OriginKind::tool) bad_msg("UI production command requires UI origin.");
+    if (origin == Origin::tool) bad_msg("UI production command requires UI origin.");
 }
 
 serakki::item::reference::Board read_production_owner(Reader &reader) noexcept {
     return {
         .id = wire::reader::safe_int(reader, true),
         .def_uid = wire::reader::uid(reader),
-        .location = wire::location::read(reader),
+        .location = serakki::board::location::skb3::read(reader),
     };
 }
 
@@ -141,7 +142,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
     case Operation::item_spawn: {
         const Uid item_uid = wire::reader::uid(r);
         std::optional<BoardLocation> origin;
-        if (wire::reader::boolean(r)) origin = wire::location::read(r);
+        if (wire::reader::boolean(r)) origin = serakki::board::location::skb3::read(r);
         require_wire_complete(r);
         return serakki::item::spawn::execute(
             runtime_, records_, item_uid, origin, draft.random, placement_scratch_
@@ -151,7 +152,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
         const serakki::item::reference::Board item_reference{
             .id = wire::reader::safe_int(r, true),
             .def_uid = wire::reader::uid(r),
-            .location = wire::location::read(r),
+            .location = serakki::board::location::skb3::read(r),
         };
         require_wire_complete(r);
         return serakki::item::hold::acquire(runtime_, item_reference);
@@ -166,10 +167,10 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
         return std::monostate{};
     }
     case Operation::item_remove: {
-        const OriginKind origin = serakki::skb3::origin::read(r);
-        const Reference ref = serakki::skb3::item::reference::read(r);
+        const Origin origin = serakki::skb3::command::read_origin(r);
+        const Reference ref = serakki::item::reference::skb3::read(r);
         require_wire_complete(r);
-        if ((origin != OriginKind::tool && origin != OriginKind::board_ui) || (origin == OriginKind::tool) != ref.exact)
+        if ((origin != Origin::tool && origin != Origin::board_ui) || (origin == Origin::tool) != ref.exact)
             bad_msg("Removal reference does not match origin.");
         return serakki::item::remove::execute(runtime_, records_, ref);
     }
@@ -181,7 +182,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
     }
     case Operation::item_relocate: {
         const Identity item = wire::reader::safe_int(r, true);
-        const BoardLocation destination = wire::location::read(r);
+        const BoardLocation destination = serakki::board::location::skb3::read(r);
         require_wire_complete(r);
         return serakki::item::relocate::execute(runtime_, records_, item, destination);
     }
@@ -193,7 +194,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
         return std::monostate{};
     }
     case Operation::production_start: {
-        const OriginKind origin = serakki::skb3::origin::read(r);
+        const Origin origin = serakki::skb3::command::read_origin(r);
         const Identity owner_id = wire::reader::safe_int(r, true);
         const Uid recipe_uid = wire::reader::uid(r);
         require_wire_complete(r);
@@ -201,15 +202,15 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
         return serakki::job::start(runtime_, records_, owner_id, recipe_uid, condition_scratch_, input_scratch_);
     }
     case Operation::item_activate: {
-        const OriginKind origin = serakki::skb3::origin::read(r);
-        const Reference item_reference = serakki::skb3::item::reference::read(r);
+        const Origin origin = serakki::skb3::command::read_origin(r);
+        const Reference item_reference = serakki::item::reference::skb3::read(r);
         require_wire_complete(r);
         check_non_ui_origin(origin);
         if (item_reference.exact) bad_msg("Activation requires Board reference.");
         return serakki::item::activate::board(runtime_, records_, item_reference, condition_scratch_, input_scratch_);
     }
     case Operation::production_cancel_job: {
-        const OriginKind origin = serakki::skb3::origin::read(r);
+        const Origin origin = serakki::skb3::command::read_origin(r);
         const Identity owner_id = wire::reader::safe_int(r, true);
         const Identity job_id = wire::reader::safe_int(r, true);
         require_wire_complete(r);
@@ -230,9 +231,9 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
         serakki::drop::Command command;
         if (kind == 0U) {
             const Identity hold = wire::reader::boolean(r) ? wire::reader::safe_int(r, true) : 0;
-            command = serakki::skb3::drop::read_semantic(r, hold);
+            command = serakki::drop::skb3::read_semantic(r, hold);
         } else if (kind == 1U) {
-            command = serakki::skb3::drop::read_exact(r);
+            command = serakki::drop::skb3::read_exact(r);
         } else {
             wire::reader::fail(r);
         }
@@ -242,7 +243,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
         );
     }
     case Operation::internal_apply_receive: {
-        const auto command = serakki::skb3::receive::read(r);
+        const auto command = serakki::receive::skb3::read(r);
         require_wire_complete(r);
         return serakki::receive::execute(
             runtime_, records_, command, draft.random, outcome_scratch_, input_scratch_
@@ -256,15 +257,15 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
 CommandResult Session::dispatch_ui_command(Operation op, Reader &r, Draft &draft) {
     switch (op) {
     case Operation::ui_item_activate: {
-        const OriginKind origin = serakki::skb3::origin::read(r);
-        const Reference item_reference = serakki::skb3::item::reference::read(r);
+        const Origin origin = serakki::skb3::command::read_origin(r);
+        const Reference item_reference = serakki::item::reference::skb3::read(r);
         require_wire_complete(r);
         check_ui_origin(origin);
         if (item_reference.exact) bad_msg("UI activation requires semantic identity.");
         return serakki::item::activate::ui(runtime_, records_, item_reference, condition_scratch_, input_scratch_);
     }
     case Operation::ui_production_start: {
-        const OriginKind origin = serakki::skb3::origin::read(r);
+        const Origin origin = serakki::skb3::command::read_origin(r);
         const auto owner = read_production_owner(r);
         const Uid recipe_uid = wire::reader::uid(r);
         require_wire_complete(r);
@@ -274,7 +275,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, Draft &draft
         );
     }
     case Operation::ui_production_cancel_job: {
-        const OriginKind origin = serakki::skb3::origin::read(r);
+        const Origin origin = serakki::skb3::command::read_origin(r);
         const auto owner = read_production_owner(r);
         const Identity job_id = wire::reader::safe_int(r, true);
         require_wire_complete(r);
@@ -283,8 +284,8 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, Draft &draft
     }
     case Operation::ui_interaction_start: {
         const std::uint64_t interaction_id = wire::reader::safe_int(r, false);
-        const OriginKind origin = serakki::skb3::origin::read(r);
-        const Reference ref = serakki::skb3::item::reference::read(r);
+        const Origin origin = serakki::skb3::command::read_origin(r);
+        const Reference ref = serakki::item::reference::skb3::read(r);
         require_wire_complete(r);
         check_ui_origin(origin);
         if (ref.exact) bad_msg("Interaction start requires semantic identity.");
@@ -303,16 +304,16 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, Draft &draft
         serakki::drop::Command command;
         if (kind == 0U) {
             const std::uint64_t interaction_id = wire::reader::safe_int(r, false);
-            const auto target = serakki::skb3::drop::read_target(r);
+            const auto target = serakki::interaction::view::skb3::read(r);
             require_wire_complete(r);
             command = serakki::interaction::drop(interaction_, draft.interaction, interaction_id, target);
         } else if (kind == 1U) {
-            const OriginKind origin = serakki::skb3::origin::read(r);
-            command = serakki::skb3::drop::read_semantic(r, 0);
+            const Origin origin = serakki::skb3::command::read_origin(r);
+            command = serakki::drop::skb3::read_semantic(r, 0);
             require_wire_complete(r);
             check_ui_origin(origin);
         } else if (kind == 2U) {
-            command = serakki::skb3::drop::read_exact(r);
+            command = serakki::drop::skb3::read_exact(r);
             require_wire_complete(r);
         } else {
             wire::reader::fail(r);

@@ -9,10 +9,10 @@
 #include "runtime/service/runtime.hpp"
 #include "presentation/schema/navigation.hpp"
 #include "presentation/schema/state.hpp"
-#include "skb3-board/fn/write.hpp"
-#include "skb3-detail/fn/write.hpp"
-#include "skb3-hint/fn/write.hpp"
-#include "skb3-interaction-view/fn/write.hpp"
+#include "board-view/fn/write.hpp"
+#include "detail-view/fn/write.hpp"
+#include "presentation-hint/fn/write.hpp"
+#include "interaction-view/fn/write.hpp"
 #include "skb3-publication/schema/reply.hpp"
 #include "board-view/schema/view.hpp"
 #include "skb3-writer/fn/write.hpp"
@@ -47,16 +47,16 @@ void write(Writer &writer, const Reply &reply) {
         ? std::optional{serakki::board::view::build(runtime, runtime.current_space(), reply.conditions, reply.inputs)}
         : std::nullopt;
     writer::boolean(writer, board.has_value());
-    if (board) board::write(writer, *board, presentation.epoch, presentation.notice);
+    if (board) serakki::board::view::skb3::write(writer, *board, presentation.epoch, presentation.notice);
 
     const auto watch_id = presentation.watch;
     writer::boolean(writer, watch_id.has_value());
     if (watch_id) {
-        detail::write(writer, runtime, *watch_id, presentation.subject, reply.conditions, reply.inputs);
+        serakki::detail::view::skb3::write(writer, runtime, *watch_id, presentation.subject, reply.conditions, reply.inputs);
     }
 
     if (reply.interaction) {
-        interaction::view::write(writer, runtime, *reply.interaction, reply.simple_mode);
+        serakki::interaction::view::skb3::write(writer, runtime, *reply.interaction, reply.simple_mode);
     } else {
         writer::boolean(writer, false);
     }
@@ -73,7 +73,7 @@ void write(Writer &writer, const Reply &reply) {
         }
     );
     writer::varint(writer, hints.size());
-    for (const auto &entry : hints) hint::write(writer, entry);
+    for (const auto &entry : hints) serakki::presentation::hint::skb3::write(writer, entry);
 }
 
 }

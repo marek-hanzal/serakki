@@ -25,7 +25,7 @@
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
 #include "production-input/schema/scratch.hpp"
-#include "skb3-state/fn/write.hpp"
+#include "runtime-state/fn/write.hpp"
 #include "simulation/fn/advance.hpp"
 #include "simulation/schema/scratch.hpp"
 #include "record/service/records.hpp"
@@ -177,7 +177,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
      * the draft survives rollback.
      */
     serakki::skb3::Writer original_state;
-    serakki::skb3::state::write(original_state, world, false);
+    serakki::runtime::state::skb3::write(original_state, world, false);
     serakki::item::handle::ItemHandle discarded{};
     Slot discarded_inventory = kNoSlot;
 
@@ -187,7 +187,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         NEON_CHECK(occupant(spaces[remote], 63, 3) == other);
         NEON_CHECK(items.count() == 3 && world.spaces().count() == 2);
         serakki::skb3::Writer restored_state;
-        serakki::skb3::state::write(restored_state, world, false);
+        serakki::runtime::state::skb3::write(restored_state, world, false);
         NEON_CHECK(std::ranges::equal(wire::writer::bytes(restored_state), wire::writer::bytes(original_state)));
         check_board_indexes(world);
     };
@@ -296,7 +296,7 @@ static void test_override_checkpoint_order(const Config &cfg) {
             wire::writer::boolean(expected_overrides, false);
         }
         serakki::skb3::Writer encoded;
-        serakki::skb3::state::write(encoded, runtime, false);
+        serakki::runtime::state::skb3::write(encoded, runtime, false);
         const auto expected_bytes = wire::writer::bytes(expected_overrides);
         NEON_CHECK(wire::writer::bytes(encoded).size() >= expected_bytes.size());
         NEON_CHECK(std::ranges::equal(wire::writer::bytes(encoded).last(expected_bytes.size()), expected_bytes));
