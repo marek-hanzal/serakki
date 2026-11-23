@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1795373942238,
+	"revision": 1795428885026,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -9,23 +9,39 @@
 		"atmospheres": [
 			{
 				"lighting": {
+					"backgroundPeriodMs": 3600000,
 					"phases": [
 						{
 							"blend": {
 								"durationMs": 2700000
 							},
 							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#101123",
+									"illumination": {
+										"color": "#9E9CDD",
+										"intensity": 0.02
+									},
+									"materialUid": 507165467,
+									"maxBrightness": 0.85,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.7,
+									"visible": true
+								},
 								"bloom": 0.025,
 								"board": {
 									"color": "#A9C4FF",
-									"intensity": 0.04
+									"intensity": 0.12
 								},
+								"boardOcclusionColor": "#FFFFFF",
 								"body": {
 									"strength": 0.18
 								},
 								"items": {
-									"color": "#64639D",
-									"intensity": 0.018
+									"color": "#9194BD",
+									"intensity": 0.32
 								},
 								"maxBrightness": 0.9,
 								"saturation": 0.65
@@ -39,20 +55,34 @@
 								"durationMs": 2700000
 							},
 							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#16182E",
+									"illumination": {
+										"color": "#A2A9DF",
+										"intensity": 0.05
+									},
+									"materialUid": 507165467,
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.7,
+									"visible": true
+								},
 								"bloom": 0,
 								"board": {
 									"color": "#7674A8",
-									"intensity": 0.025
+									"intensity": 0.2
 								},
 								"body": {
 									"strength": 0.18
 								},
 								"items": {
 									"color": "#7674A8",
-									"intensity": 0.025
+									"intensity": 0.36
 								},
 								"maxBrightness": 0.9,
-								"saturation": 0.8
+								"saturation": 0.7
 							},
 							"timeOfDayMs": 5400000,
 							"title": "Late night",
@@ -60,26 +90,40 @@
 						},
 						{
 							"blend": {
-								"durationMs": 2700000
+								"durationMs": 3600000
 							},
 							"frame": {
-								"bloom": 0.04,
+								"background": {
+									"bloom": 1,
+									"color": "#9899AE",
+									"illumination": {
+										"color": "#E6D8CC",
+										"intensity": 0.5
+									},
+									"materialUid": 36339026,
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.65,
+									"scale": 1.8,
+									"visible": true
+								},
+								"bloom": 0.06,
 								"board": {
-									"color": "#FFC590",
-									"intensity": 0.28
+									"color": "#D6CFCA",
+									"intensity": 0.3
 								},
 								"body": {
-									"strength": 0.14
+									"strength": 0.26
 								},
 								"items": {
-									"color": "#FFD1AA",
-									"intensity": 0.3
+									"color": "#E2D9CF",
+									"intensity": 0.38
 								},
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
 							"timeOfDayMs": 21600000,
-							"title": "Dawn",
+							"title": "Early morning",
 							"uid": 3
 						},
 						{
@@ -87,13 +131,28 @@
 								"durationMs": 2700000
 							},
 							"frame": {
-								"bloom": 0.015,
+								"background": {
+									"bloom": 1,
+									"color": "#879BB5",
+									"illumination": {
+										"color": "#F1EDFF",
+										"intensity": 0.62
+									},
+									"materialUid": 1952644459,
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.6,
+									"visible": true
+								},
+								"bloom": 0.07,
 								"board": {
 									"color": "#FFF4FA",
 									"intensity": 0.65
 								},
+								"boardOcclusionColor": "#737373",
 								"body": {
-									"strength": 0.28
+									"strength": 0.7
 								},
 								"items": {
 									"color": "#FFF4FA",
@@ -108,16 +167,30 @@
 						},
 						{
 							"blend": {
-								"durationMs": 2700000
+								"durationMs": 1800000
 							},
 							"frame": {
-								"bloom": 0.6,
+								"background": {
+									"bloom": 1,
+									"color": "#B8B6C0",
+									"illumination": {
+										"color": "#FFF6D6",
+										"intensity": 0.78
+									},
+									"materialUid": 1952644459,
+									"maxBrightness": 0.85,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.6,
+									"visible": true
+								},
+								"bloom": 0.18,
 								"board": {
 									"color": "#FFF9F0",
 									"intensity": 0.76
 								},
 								"body": {
-									"strength": 0.28
+									"strength": 0.7
 								},
 								"items": {
 									"color": "#FFFBF5",
@@ -135,13 +208,28 @@
 								"durationMs": 2700000
 							},
 							"frame": {
-								"bloom": 0.015,
+								"background": {
+									"bloom": 1,
+									"color": "#879BB5",
+									"illumination": {
+										"color": "#F1EDFF",
+										"intensity": 0.62
+									},
+									"materialUid": 1952644459,
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.6,
+									"visible": true
+								},
+								"bloom": 0,
 								"board": {
 									"color": "#FFF4FA",
 									"intensity": 0.65
 								},
+								"boardOcclusionColor": "#737373",
 								"body": {
-									"strength": 0.28
+									"strength": 0.7
 								},
 								"items": {
 									"color": "#FFF4FA",
@@ -156,23 +244,37 @@
 						},
 						{
 							"blend": {
-								"durationMs": 2700000
+								"durationMs": 3600000
 							},
 							"frame": {
-								"bloom": 0.06,
+								"background": {
+									"bloom": 1,
+									"color": "#737991",
+									"illumination": {
+										"color": "#C2BEDA",
+										"intensity": 0.3
+									},
+									"materialUid": 2592893514,
+									"maxBrightness": 0.7,
+									"mode": "repeat",
+									"saturation": 0.6,
+									"scale": 1.8,
+									"visible": true
+								},
+								"bloom": 0.045,
 								"board": {
-									"color": "#FF705D",
-									"intensity": 0.22
+									"color": "#A7ACC9",
+									"intensity": 0.36
 								},
 								"body": {
-									"strength": 0.09
+									"strength": 0.12
 								},
 								"items": {
-									"color": "#FF9A79",
-									"intensity": 0.25
+									"color": "#B7B2D0",
+									"intensity": 0.46
 								},
 								"maxBrightness": 0.9,
-								"saturation": 0.9
+								"saturation": 0.8
 							},
 							"timeOfDayMs": 64800000,
 							"title": "Dusk",
@@ -180,23 +282,75 @@
 						},
 						{
 							"blend": {
-								"durationMs": 2700000
+								"durationMs": 1800000
 							},
 							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#33374F",
+									"illumination": {
+										"color": "#B1B6D8",
+										"intensity": 0.14
+									},
+									"materialUid": 2592893514,
+									"maxBrightness": 0.7,
+									"mode": "repeat",
+									"saturation": 0.55,
+									"scale": 1.8,
+									"visible": true
+								},
+								"bloom": 0.035,
+								"board": {
+									"color": "#8884B3",
+									"intensity": 0.25
+								},
+								"body": {
+									"strength": 0.15
+								},
+								"items": {
+									"color": "#9B95C0",
+									"intensity": 0.38
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.72
+							},
+							"timeOfDayMs": 67500000,
+							"title": "Evening",
+							"uid": 9
+						},
+						{
+							"blend": {
+								"durationMs": 1800000
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#16182E",
+									"illumination": {
+										"color": "#A2A9DF",
+										"intensity": 0.05
+									},
+									"materialUid": 507165467,
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.7,
+									"visible": true
+								},
 								"bloom": 0,
 								"board": {
 									"color": "#7674A8",
-									"intensity": 0.025
+									"intensity": 0.2
 								},
 								"body": {
 									"strength": 0.18
 								},
 								"items": {
 									"color": "#7674A8",
-									"intensity": 0.025
+									"intensity": 0.36
 								},
 								"maxBrightness": 0.9,
-								"saturation": 0.8
+								"saturation": 0.7
 							},
 							"timeOfDayMs": 70200000,
 							"title": "Night",
@@ -550,6 +704,18 @@
 				},
 				"conditions": [],
 				"description": "Someone came to welcome you. Or they are just waiting for a snack.",
+				"interval": [
+					{
+						"intervalMs": 4000,
+						"outcome": [
+							{
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": 803
+					}
+				],
 				"title": "Fawn",
 				"trigger": "open",
 				"ui": "detail",
@@ -829,12 +995,147 @@
 				},
 				"title": "Fawn",
 				"uid": 215
+			},
+			{
+				"artworkUid": 706633348,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.91796875,
+						"left": 0.03515625,
+						"right": 0.978515625,
+						"top": 0.1640625
+					},
+					"bloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"bloom": 677153553,
+						"mask": 4287086973
+					}
+				},
+				"emissive": {
+					"bloom": {
+						"intensity": 0.12,
+						"radius": 0.04
+					},
+					"color": "#FFE3BB",
+					"intensity": 0.08
+				},
+				"roughness": {
+					"factor": 0.9
+				},
+				"title": "Sky · Dawn Veils",
+				"uid": 36339026
+			},
+			{
+				"artworkUid": 235868376,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.880859375,
+						"left": 0.048828125,
+						"right": 0.958984375,
+						"top": 0.19140625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"mask": 126354671
+					}
+				},
+				"roughness": {
+					"factor": 0.9
+				},
+				"specular": {
+					"factor": 0.15
+				},
+				"title": "Sky · Cloud Veils",
+				"uid": 1952644459
+			},
+			{
+				"artworkUid": 2652208409,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.921875,
+						"left": 0.0390625,
+						"right": 0.982421875,
+						"top": 0.154296875
+					},
+					"bloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"bloom": 417061948,
+						"mask": 861978777
+					}
+				},
+				"emissive": {
+					"bloom": {
+						"intensity": 0.16,
+						"radius": 0.04
+					},
+					"color": "#EFC1D8",
+					"intensity": 0.12
+				},
+				"roughness": {
+					"factor": 0.95
+				},
+				"title": "Sky · Dusk Veils",
+				"uid": 2592893514
+			},
+			{
+				"artworkUid": 1218470391,
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9375,
+						"left": 0.060546875,
+						"right": 0.94921875,
+						"top": 0.0546875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					},
+					"resources": {
+						"bloom": 1843635432,
+						"mask": 3684454034
+					}
+				},
+				"emissive": {
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.035
+					},
+					"color": "#E7D6FF",
+					"intensity": 0.7
+				},
+				"title": "Sky · Midnight Sparks",
+				"uid": 507165467
 			}
 		],
 		"meta": {
 			"defaultSpaceSize": {
 				"height": 5,
-				"width": 7
+				"width": 5
 			},
 			"id": "serakki-tutorial",
 			"title": "Serakki Tutorial"
@@ -848,13 +1149,18 @@
 				"board": [
 					{
 						"itemUid": 101,
-						"x": 2,
+						"x": 1,
 						"y": 2
 					},
 					{
 						"itemUid": 102,
-						"x": 4,
-						"y": 2
+						"x": 3,
+						"y": 1
+					},
+					{
+						"itemUid": 102,
+						"x": 3,
+						"y": 3
 					}
 				],
 				"description": "Drag the axe onto the log. The axe stays; the log changes.",
@@ -862,19 +1168,19 @@
 				"mask": [],
 				"title": "From log to firewood",
 				"uid": 501,
-				"width": 7
+				"width": 5
 			},
 			{
 				"atmosphereUid": 601,
 				"board": [
 					{
-						"itemUid": 107,
-						"x": 2,
+						"itemUid": 108,
+						"x": 1,
 						"y": 2
 					},
 					{
-						"itemUid": 108,
-						"x": 4,
+						"itemUid": 107,
+						"x": 3,
 						"y": 2
 					}
 				],
@@ -883,24 +1189,24 @@
 				"mask": [],
 				"title": "The pillow has no chance",
 				"uid": 504,
-				"width": 7
+				"width": 5
 			},
 			{
 				"atmosphereUid": 601,
 				"board": [
 					{
-						"itemUid": 111,
-						"x": 6,
+						"itemUid": 103,
+						"x": 1,
 						"y": 3
 					},
 					{
-						"itemUid": 103,
-						"x": 4,
+						"itemUid": 111,
+						"x": 3,
 						"y": 3
 					},
 					{
 						"itemUid": 112,
-						"x": 8,
+						"x": 5,
 						"y": 3
 					}
 				],
@@ -908,19 +1214,19 @@
 				"mask": [],
 				"title": "Camp",
 				"uid": 505,
-				"width": 13
+				"width": 7
 			},
 			{
 				"atmosphereUid": 601,
 				"board": [
 					{
 						"itemUid": 106,
-						"x": 2,
+						"x": 1,
 						"y": 2
 					},
 					{
 						"itemUid": 113,
-						"x": 4,
+						"x": 3,
 						"y": 2
 					}
 				],
@@ -929,19 +1235,19 @@
 				"mask": [],
 				"title": "By the campfire",
 				"uid": 506,
-				"width": 7
+				"width": 5
 			},
 			{
 				"atmosphereUid": 601,
 				"board": [
 					{
 						"itemUid": 114,
-						"x": 2,
+						"x": 1,
 						"y": 2
 					},
 					{
 						"itemUid": 115,
-						"x": 4,
+						"x": 3,
 						"y": 2
 					}
 				],
@@ -950,7 +1256,7 @@
 				"mask": [],
 				"title": "Forest clearing",
 				"uid": 507,
-				"width": 7
+				"width": 5
 			}
 		],
 		"start": {
@@ -962,7 +1268,7 @@
 				506,
 				507
 			],
-			"timeOfDayMs": 43200000
+			"timeOfDayMs": 37800000
 		},
 		"translations": {
 			"cs": [
@@ -1737,14 +2043,49 @@
 			"title": "Portal to the clearing"
 		},
 		{
+			"uid": 126354671,
+			"type": "material",
+			"title": "Sky · Cloud Veils"
+		},
+		{
+			"uid": 235868376,
+			"type": "artwork",
+			"title": "Sky · Cloud Veils"
+		},
+		{
 			"uid": 333758640,
 			"type": "material",
 			"title": "Firewood"
 		},
 		{
+			"uid": 417061948,
+			"type": "material",
+			"title": "Sky · Dusk Veils"
+		},
+		{
 			"uid": 467372234,
 			"type": "material",
 			"title": "Stone"
+		},
+		{
+			"uid": 677153553,
+			"type": "material",
+			"title": "Sky · Dawn Veils"
+		},
+		{
+			"uid": 706633348,
+			"type": "artwork",
+			"title": "Sky · Dawn Veils"
+		},
+		{
+			"uid": 861978777,
+			"type": "material",
+			"title": "Sky · Dusk Veils"
+		},
+		{
+			"uid": 1218470391,
+			"type": "artwork",
+			"title": "Sky · Midnight Sparks"
 		},
 		{
 			"uid": 1300897507,
@@ -1757,6 +2098,11 @@
 			"title": "Campfire"
 		},
 		{
+			"uid": 1843635432,
+			"type": "material",
+			"title": "Sky · Midnight Sparks"
+		},
+		{
 			"uid": 1934639314,
 			"type": "material",
 			"title": "Camp"
@@ -1765,6 +2111,11 @@
 			"uid": 2163305877,
 			"type": "material",
 			"title": "Portal to the campfire"
+		},
+		{
+			"uid": 2652208409,
+			"type": "artwork",
+			"title": "Sky · Dusk Veils"
 		},
 		{
 			"uid": 2786740697,
@@ -1782,6 +2133,11 @@
 			"title": "Axe"
 		},
 		{
+			"uid": 3684454034,
+			"type": "material",
+			"title": "Sky · Midnight Sparks"
+		},
+		{
 			"uid": 3920459340,
 			"type": "material",
 			"title": "Curious puppy"
@@ -1790,6 +2146,11 @@
 			"uid": 4152708127,
 			"type": "material",
 			"title": "Pillow"
+		},
+		{
+			"uid": 4287086973,
+			"type": "material",
+			"title": "Sky · Dawn Veils"
 		}
 	]
 }
