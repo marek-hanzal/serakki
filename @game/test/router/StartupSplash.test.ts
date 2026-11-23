@@ -11,8 +11,8 @@ import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalo
 import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import { renderStartupSplashFx } from "~test/router/renderStartupSplashFx";
 
-vi.mock("~/launcher/fx/preloadLauncherHeroFx", () => ({
-	preloadLauncherHeroFx: () => Effect.void,
+vi.mock("~/launcher/fx/preloadLauncherLogoFx", () => ({
+	preloadLauncherLogoFx: () => Effect.void,
 }));
 
 const roots: Root[] = [];
@@ -74,6 +74,22 @@ describe("StartupSplash", () => {
 		registries.push(harness.registry);
 		await vi.waitFor(() => expect(caughtFn).toHaveBeenCalled());
 		expect(caughtFn.mock.calls[0][0]).toEqual(cause);
+	});
+
+	it("paints only the backdrop until the launcher logo is decoded", async () => {
+		const harness = await Effect.runPromise(
+			renderStartupSplashFx({
+				catalog,
+				visualReady: false,
+			}),
+		);
+		roots.push(harness.root);
+		registries.push(harness.registry);
+		await act(async () => harness.resolveVisible(performance.now()));
+
+		expect(harness.container.querySelector('[data-ui="StartupSplashBackdrop"]')).not.toBeNull();
+		expect(harness.container.querySelector('[data-ui="StartupSplashReveal"]')).toBeNull();
+		expect(harness.container.querySelector('[data-ui="LauncherLogoArtwork"]')).toBeNull();
 	});
 
 	it("warms Main Menu under the splash and retains it until bootstrap and slow target loading settle", async () => {

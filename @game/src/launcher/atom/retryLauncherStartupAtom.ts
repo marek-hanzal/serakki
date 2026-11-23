@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { RendererAtomRuntime } from "~/renderer/atom/RendererAtomRuntime";
-import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
+import { LauncherLogoAtom } from "~/launcher/atom/LauncherLogoAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 
 /**
@@ -17,7 +17,7 @@ export const retryLauncherStartupAtom = RendererAtomRuntime.fn(
 					suspendOnWaiting: true,
 				});
 			}
-			yield* Atom.refresh(LauncherHeroAtom);
+			yield* Atom.refresh(LauncherLogoAtom);
 			yield* Atom.refresh(LauncherStartupAtom);
 			return yield* Atom.getResult(LauncherStartupAtom, {
 				suspendOnWaiting: true,

@@ -45,7 +45,7 @@ const readVisualRouteIdFn = (matches: ReadonlyArray<TransitionMatch>) => {
 	return undefined;
 };
 
-const isHeroRouteFn = (route: VisualRouteId) => route !== "board";
+const isLauncherRouteFn = (route: VisualRouteId) => route !== "board";
 
 /** Selects one explicit pair plus one broad scene relationship for every visible route change. */
 export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTransitionTypesFx")(
@@ -71,34 +71,34 @@ export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTran
 					`${from}-to-${to}`,
 				];
 			const sceneRelationship = match({
-				fromHero: isHeroRouteFn(from),
-				toHero: isHeroRouteFn(to),
+				fromLauncher: isLauncherRouteFn(from),
+				toLauncher: isLauncherRouteFn(to),
 			})
 				.with(
 					{
-						fromHero: true,
-						toHero: true,
+						fromLauncher: true,
+						toLauncher: true,
 					},
-					() => "hero-to-hero" as const,
+					() => "launcher-to-launcher" as const,
 				)
 				.with(
 					{
-						fromHero: true,
-						toHero: false,
+						fromLauncher: true,
+						toLauncher: false,
 					},
-					() => "hero-to-board" as const,
+					() => "launcher-to-board" as const,
 				)
 				.with(
 					{
-						fromHero: false,
-						toHero: true,
+						fromLauncher: false,
+						toLauncher: true,
 					},
-					() => "board-to-hero" as const,
+					() => "board-to-launcher" as const,
 				)
 				.with(
 					{
-						fromHero: false,
-						toHero: false,
+						fromLauncher: false,
+						toLauncher: false,
 					},
 					() => "board-to-board" as const,
 				)

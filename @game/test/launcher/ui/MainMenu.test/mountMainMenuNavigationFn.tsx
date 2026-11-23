@@ -28,8 +28,8 @@ import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 
 import * as NavigationController from "~/launcher/ui/useMainMenuNavigationController";
 
-vi.mock("~/launcher/fx/preloadLauncherHeroFx", () => ({
-	preloadLauncherHeroFx: () => Effect.void,
+vi.mock("~/launcher/fx/preloadLauncherLogoFx", () => ({
+	preloadLauncherLogoFx: () => Effect.void,
 }));
 
 let closeRequestFx: NonNullable<RendererLifecycle["requestCloseFx"]> = Effect.void;

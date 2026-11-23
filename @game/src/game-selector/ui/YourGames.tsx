@@ -7,7 +7,7 @@ import { LinkButton } from "~/primitive/ui/LinkButton";
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
-import { LauncherHero } from "~/launcher/ui/LauncherHero";
+import { LauncherLogo } from "~/launcher/ui/LauncherLogo";
 
 /** Player catalog; authored projects belong to Studio's My Projects. */
 export const YourGames = () => {
@@ -16,7 +16,7 @@ export const YourGames = () => {
 	return (
 		<LauncherPageLayout
 			page="catalog"
-			hero={
+			logo={
 				<aside
 					className="flex h-full min-h-0 flex-col gap-8 py-4"
 					data-ui="YourGamesSidebar"
@@ -24,7 +24,7 @@ export const YourGames = () => {
 						viewTransitionName: "serakki-launcher-navigation",
 					}}
 				>
-					<LauncherHero compact />
+					<LauncherLogo compact />
 					<div className={`${MenuStyle.action} text-accent`}>
 						<Library className="size-5" />
 						{translate("My Games")}

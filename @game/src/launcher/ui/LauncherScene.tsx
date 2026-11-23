@@ -1,31 +1,31 @@
 import type { MouseEventHandler, PropsWithChildren, ReactNode } from "react";
 import { CursorClassName } from "~/primitive/constant/CursorClassName";
 import type { CursorSemantic } from "~/primitive/type/CursorSemantic";
-import { LauncherHero } from "~/launcher/ui/LauncherHero";
+import { LauncherLogo } from "~/launcher/ui/LauncherLogo";
 import { RouteBackdrop } from "~/routing/ui/RouteBackdrop";
 
 const layoutClassNames = {
 	"split-catalog":
 		"mx-auto grid size-full min-h-0 min-w-0 max-w-7xl grid-cols-[14rem_minmax(0,1fr)] items-center gap-8",
-	"split-hero-wide":
+	"split-logo-wide":
 		"mx-auto grid size-full min-h-0 min-w-0 max-w-7xl grid-cols-[minmax(0,1fr)_32rem] items-center gap-12",
-	"split-hero":
+	"split-logo":
 		"mx-auto grid size-full min-h-0 min-w-0 max-w-6xl grid-cols-[minmax(0,1fr)_24rem] items-center gap-12",
 	centered:
 		"flex size-full min-h-0 min-w-0 flex-col items-center justify-center gap-[var(--ak-viewport-gap)]",
 } as const;
 
-const heroSlotClassNames = {
+const logoSlotClassNames = {
 	"split-catalog": "flex h-[min(40rem,100%)] min-h-0 min-w-0 flex-col",
-	"split-hero-wide": "flex min-h-0 min-w-0 w-full items-center justify-center",
-	"split-hero": "flex min-h-0 min-w-0 w-full items-center justify-center",
+	"split-logo-wide": "flex min-h-0 min-w-0 w-full items-center justify-center",
+	"split-logo": "flex min-h-0 min-w-0 w-full items-center justify-center",
 	centered: "flex shrink-0 items-center justify-center",
 } as const;
 
 const contentSlotClassNames = {
 	"split-catalog": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
-	"split-hero-wide": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
-	"split-hero": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
+	"split-logo-wide": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
+	"split-logo": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
 	centered: "flex min-h-0 min-w-0 flex-col items-center justify-center",
 } as const;
 
@@ -35,7 +35,7 @@ interface LauncherSceneProps extends PropsWithChildren {
 	readonly cursor?: Extract<CursorSemantic, "default" | "wait">;
 	readonly dataUi: string;
 	readonly foregroundOverlay?: ReactNode;
-	readonly hero?: ReactNode;
+	readonly logo?: ReactNode;
 	readonly layout?: LauncherSceneLayout;
 	readonly onClickFn?: MouseEventHandler<HTMLElement>;
 }
@@ -46,7 +46,7 @@ export const LauncherScene = ({
 	cursor,
 	dataUi,
 	foregroundOverlay,
-	hero,
+	logo,
 	layout = "centered",
 	onClickFn,
 }: LauncherSceneProps) => (
@@ -65,10 +65,10 @@ export const LauncherScene = ({
 			data-ui="LauncherSceneLayout"
 		>
 			<div
-				className={heroSlotClassNames[layout]}
-				data-ui="LauncherSceneHeroSlot"
+				className={logoSlotClassNames[layout]}
+				data-ui="LauncherSceneLogoSlot"
 			>
-				{hero ?? <LauncherHero />}
+				{logo ?? <LauncherLogo />}
 			</div>
 			<div
 				className={contentSlotClassNames[layout]}

@@ -79,8 +79,10 @@ body {
 }
 
 [data-ui="Canvas"] {
-	--ak-compact-hero-width: min(55.5cqw, 30rem, 38.25cqh);
-	--ak-full-hero-width: min(88cqw, 56rem, 87cqh);
+	--ak-compact-logo-width: min(55.5cqw, 30rem);
+	--ak-compact-logo-height: 25.5cqh;
+	--ak-full-logo-width: min(88cqw, 56rem);
+	--ak-full-logo-height: 58cqh;
 }
 
 /* Keep the native font reset below component typography utilities. */

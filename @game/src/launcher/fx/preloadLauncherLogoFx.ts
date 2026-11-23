@@ -1,12 +1,12 @@
 import { Effect } from "effect";
 
-interface PreloadLauncherHeroProps {
+interface PreloadLauncherLogoProps {
 	readonly url: string;
 }
 
-/** Loads and decodes one launcher Hero with interruptible DOM listener cleanup. */
-export const preloadLauncherHeroFx = Effect.fn("preloadLauncherHeroFx")(
-	({ url }: PreloadLauncherHeroProps) =>
+/** Loads and decodes one launcher logo with interruptible DOM listener cleanup. */
+export const preloadLauncherLogoFx = Effect.fn("preloadLauncherLogoFx")(
+	({ url }: PreloadLauncherLogoProps) =>
 		Effect.gen(function* () {
 			const image = yield* Effect.sync(() => {
 				const next = new Image();
@@ -22,13 +22,13 @@ export const preloadLauncherHeroFx = Effect.fn("preloadLauncherHeroFx")(
 					resumeFn(
 						image.naturalWidth > 0
 							? Effect.void
-							: Effect.fail(new Error("Serakki Hero artwork failed to load.")),
+							: Effect.fail(new Error("Serakki logo failed to load.")),
 					);
 				};
 				const onErrorFn = () => {
 					image.removeEventListener("load", onLoadFn);
 					image.removeEventListener("error", onErrorFn);
-					resumeFn(Effect.fail(new Error("Serakki Hero artwork failed to load.")));
+					resumeFn(Effect.fail(new Error("Serakki logo failed to load.")));
 				};
 				image.addEventListener("load", onLoadFn, {
 					once: true,

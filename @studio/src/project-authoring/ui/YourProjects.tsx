@@ -9,7 +9,7 @@ import { LinkButton } from "~/primitive/ui/LinkButton";
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
-import { LauncherHero } from "~/launcher/ui/LauncherHero";
+import { LauncherLogo } from "~/launcher/ui/LauncherLogo";
 
 /** Studio's catalog retains project cards and source-owned file operations. */
 export const YourProjects = () => {
@@ -50,7 +50,7 @@ export const YourProjects = () => {
 					)}
 				</div>
 			}
-			hero={
+			logo={
 				<aside
 					className="flex h-full min-h-0 flex-col gap-8 py-4"
 					data-ui="YourProjectsSidebar"
@@ -58,7 +58,7 @@ export const YourProjects = () => {
 						viewTransitionName: "serakki-launcher-navigation",
 					}}
 				>
-					<LauncherHero compact />
+					<LauncherLogo compact />
 					<div className={`${MenuStyle.action} text-accent`}>
 						<FolderKanban className="size-5" />
 						My Projects

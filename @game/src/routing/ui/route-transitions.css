@@ -1,4 +1,4 @@
-/* long-file: 398 lines; one view-transition sheet: every named snapshot shares its keyframes, stacking order and timing so route pairs stay consistent. */
+/* long-file: 414 lines; one view-transition sheet: every named snapshot shares its keyframes, stacking order and timing so route pairs stay consistent. */
 @keyframes serakki-vt-fade-out {
 	from {
 		opacity: 1;
@@ -65,7 +65,7 @@
 	}
 }
 
-@keyframes serakki-vt-hero-out {
+@keyframes serakki-vt-logo-out {
 	from {
 		opacity: 1;
 		transform: translateY(0) scale(1);
@@ -76,7 +76,7 @@
 	}
 }
 
-@keyframes serakki-vt-hero-in {
+@keyframes serakki-vt-logo-in {
 	from {
 		opacity: 0;
 		transform: translateY(0.5rem) scale(0.985);
@@ -92,8 +92,8 @@
 }
 
 /* Every transition crossing the game-scene boundary keeps the GameShell color underneath. */
-:root:active-view-transition-type(hero-to-board)::view-transition,
-:root:active-view-transition-type(board-to-hero)::view-transition,
+:root:active-view-transition-type(launcher-to-board)::view-transition,
+:root:active-view-transition-type(board-to-launcher)::view-transition,
 :root:active-view-transition-type(board-to-board)::view-transition {
 	background: var(--ak-game-shell-background);
 }
@@ -173,8 +173,8 @@
 }
 
 ::view-transition-group(serakki-launcher-backdrop),
-::view-transition-group(serakki-launcher-hero-shadow),
-::view-transition-group(serakki-launcher-hero-artwork),
+::view-transition-group(serakki-launcher-logo-shadow),
+::view-transition-group(serakki-launcher-logo-artwork),
 ::view-transition-group(serakki-launcher-navigation),
 ::view-transition-group(serakki-panel-main-menu),
 ::view-transition-group(serakki-panel-settings),
@@ -196,12 +196,12 @@
 	z-index: 10;
 }
 
-::view-transition-group(serakki-launcher-hero-shadow) {
+::view-transition-group(serakki-launcher-logo-shadow) {
 	z-index: 20;
 	overflow: visible;
 }
 
-::view-transition-group(serakki-launcher-hero-artwork) {
+::view-transition-group(serakki-launcher-logo-artwork) {
 	z-index: 30;
 	overflow: visible;
 }
@@ -230,10 +230,10 @@
 
 ::view-transition-old(serakki-launcher-backdrop),
 ::view-transition-new(serakki-launcher-backdrop),
-::view-transition-old(serakki-launcher-hero-shadow),
-::view-transition-new(serakki-launcher-hero-shadow),
-::view-transition-old(serakki-launcher-hero-artwork),
-::view-transition-new(serakki-launcher-hero-artwork),
+::view-transition-old(serakki-launcher-logo-shadow),
+::view-transition-new(serakki-launcher-logo-shadow),
+::view-transition-old(serakki-launcher-logo-artwork),
+::view-transition-new(serakki-launcher-logo-artwork),
 ::view-transition-old(serakki-launcher-navigation),
 ::view-transition-new(serakki-launcher-navigation),
 ::view-transition-old(serakki-panel-main-menu),
@@ -255,20 +255,28 @@
 	mix-blend-mode: normal;
 }
 
-/* Hero-bearing pages are one scene. Keep one backdrop/Hero raster while only content changes. */
-:root:active-view-transition-type(hero-to-hero)::view-transition-old(serakki-launcher-backdrop),
-:root:active-view-transition-type(hero-to-hero)::view-transition-old(serakki-launcher-hero-shadow),
-:root:active-view-transition-type(hero-to-hero)::view-transition-old(
-	serakki-launcher-hero-artwork
+/* Launcher pages are one scene. Keep one backdrop/logo raster while only content changes. */
+:root:active-view-transition-type(launcher-to-launcher)::view-transition-old(
+	serakki-launcher-backdrop
+),
+:root:active-view-transition-type(launcher-to-launcher)::view-transition-old(
+	serakki-launcher-logo-shadow
+),
+:root:active-view-transition-type(launcher-to-launcher)::view-transition-old(
+	serakki-launcher-logo-artwork
 ) {
 	animation: none;
 	opacity: 1;
 }
 
-:root:active-view-transition-type(hero-to-hero)::view-transition-new(serakki-launcher-backdrop),
-:root:active-view-transition-type(hero-to-hero)::view-transition-new(serakki-launcher-hero-shadow),
-:root:active-view-transition-type(hero-to-hero)::view-transition-new(
-	serakki-launcher-hero-artwork
+:root:active-view-transition-type(launcher-to-launcher)::view-transition-new(
+	serakki-launcher-backdrop
+),
+:root:active-view-transition-type(launcher-to-launcher)::view-transition-new(
+	serakki-launcher-logo-shadow
+),
+:root:active-view-transition-type(launcher-to-launcher)::view-transition-new(
+	serakki-launcher-logo-artwork
 ) {
 	animation: none;
 	opacity: 0;
@@ -278,10 +286,10 @@
 	serakki-launcher-backdrop
 ),
 :root:active-view-transition-type(startup-to-main-menu)::view-transition-group(
-	serakki-launcher-hero-shadow
+	serakki-launcher-logo-shadow
 ),
 :root:active-view-transition-type(startup-to-main-menu)::view-transition-group(
-	serakki-launcher-hero-artwork
+	serakki-launcher-logo-artwork
 ) {
 	animation-duration: 900ms;
 }
@@ -351,7 +359,7 @@
 	animation: serakki-vt-fade-in 140ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Board and Hero scene handoffs use two stages instead of overlaying complete screens. */
+/* Board and launcher scene handoffs use two stages instead of overlaying complete screens. */
 ::view-transition-old(serakki-game-board) {
 	animation: serakki-vt-board-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
 }
@@ -360,26 +368,34 @@
 	animation: serakki-vt-board-in 360ms 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-:root:active-view-transition-type(hero-to-board)::view-transition-old(serakki-launcher-backdrop) {
+:root:active-view-transition-type(launcher-to-board)::view-transition-old(
+	serakki-launcher-backdrop
+) {
 	animation: serakki-vt-fade-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-:root:active-view-transition-type(hero-to-board)::view-transition-old(serakki-launcher-hero-shadow),
-:root:active-view-transition-type(hero-to-board)::view-transition-old(
-	serakki-launcher-hero-artwork
+:root:active-view-transition-type(launcher-to-board)::view-transition-old(
+	serakki-launcher-logo-shadow
+),
+:root:active-view-transition-type(launcher-to-board)::view-transition-old(
+	serakki-launcher-logo-artwork
 ) {
-	animation: serakki-vt-hero-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+	animation: serakki-vt-logo-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-:root:active-view-transition-type(board-to-hero)::view-transition-new(serakki-launcher-backdrop) {
+:root:active-view-transition-type(board-to-launcher)::view-transition-new(
+	serakki-launcher-backdrop
+) {
 	animation: serakki-vt-fade-in 360ms 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-:root:active-view-transition-type(board-to-hero)::view-transition-new(serakki-launcher-hero-shadow),
-:root:active-view-transition-type(board-to-hero)::view-transition-new(
-	serakki-launcher-hero-artwork
+:root:active-view-transition-type(board-to-launcher)::view-transition-new(
+	serakki-launcher-logo-shadow
+),
+:root:active-view-transition-type(board-to-launcher)::view-transition-new(
+	serakki-launcher-logo-artwork
 ) {
-	animation: serakki-vt-hero-in 400ms 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: serakki-vt-logo-in 400ms 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* An open GameMenu is one old-only scene over Board; it never morphs into progress or a page card. */

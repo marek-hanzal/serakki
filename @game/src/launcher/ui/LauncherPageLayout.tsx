@@ -7,7 +7,7 @@ const launcherPagePresentation = {
 	about: {
 		content: "px-6 py-8",
 		scroll: true,
-		layout: "split-hero",
+		layout: "split-logo",
 		panel: `${MenuStyle.shape} max-h-full w-full flex flex-col overflow-hidden`,
 		viewTransitionName: "serakki-panel-about",
 	},
@@ -21,14 +21,14 @@ const launcherPagePresentation = {
 	"main-menu": {
 		content: "py-6",
 		scroll: true,
-		layout: "split-hero",
+		layout: "split-logo",
 		panel: "max-h-full w-full flex flex-col overflow-hidden",
 		viewTransitionName: "serakki-panel-main-menu",
 	},
 	settings: {
 		content: "h-full",
 		scroll: false,
-		layout: "split-hero-wide",
+		layout: "split-logo-wide",
 		panel: `${MenuStyle.panel} h-[min(36rem,100%)] max-h-full w-full overflow-hidden`,
 		viewTransitionName: "serakki-panel-settings",
 	},
@@ -38,15 +38,15 @@ type LauncherPage = keyof typeof launcherPagePresentation;
 
 interface LauncherPageLayoutProps extends PropsWithChildren {
 	readonly foregroundOverlay?: ReactNode;
-	readonly hero?: ReactNode;
+	readonly logo?: ReactNode;
 	readonly page: LauncherPage;
 }
 
-/** Owns each launcher page's frame, Hero composition and content surface. */
+/** Owns each launcher page's frame, logo composition and content surface. */
 export const LauncherPageLayout = ({
 	children,
 	foregroundOverlay,
-	hero,
+	logo,
 	page,
 }: LauncherPageLayoutProps) => {
 	const presentation = launcherPagePresentation[page];
@@ -54,7 +54,7 @@ export const LauncherPageLayout = ({
 		<LauncherScene
 			dataUi="LauncherPageLayout"
 			foregroundOverlay={foregroundOverlay}
-			hero={hero}
+			logo={logo}
 			layout={presentation.layout}
 		>
 			<section

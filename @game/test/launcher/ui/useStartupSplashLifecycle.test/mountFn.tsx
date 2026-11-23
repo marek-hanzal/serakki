@@ -33,10 +33,10 @@ vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {
 		).pipe(Atom.keepAlive),
 	};
 });
-vi.mock("~/launcher/atom/LauncherHeroReadyAtom", async () => {
+vi.mock("~/launcher/atom/LauncherLogoReadyAtom", async () => {
 	const Atom = await import("effect/reactivity/Atom");
 	return {
-		LauncherHeroReadyAtom: Atom.make(true).pipe(Atom.keepAlive),
+		LauncherLogoReadyAtom: Atom.make(true).pipe(Atom.keepAlive),
 	};
 });
 vi.mock("~/launcher/atom/retryLauncherStartupAtom", async () => {

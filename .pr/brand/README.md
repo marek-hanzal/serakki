@@ -1,13 +1,14 @@
 # Approved Serakki brand artwork
 
-This directory is the single editorial source for the current wordmarks. Marek
-approved both PNGs on 26 October 2026. Keep their pixels, proportions and native
-transparency; resize and position them only in consumer compositions.
+This directory is the single editorial source for the current wordmarks. Keep
+their pixels, proportions and native transparency; resize and position them only
+in consumer compositions.
 
 | Master | Approved design | Dimensions |
 | --- | --- | --- |
 | [serakki-logo.png](serakki-logo.png) | Standalone Serakki, one unicorn and light gold ornament; no subtitle | 1550 × 1015 |
 | [serakki-mini-logo.png](serakki-mini-logo.png) | The same brand family with a lower gold Mini label; the first of the three spacing proposals | 1549 × 1015 |
+| [serakki-studio-logo.png](serakki-studio-logo.png) | The same brand family with a lower dark-plum STUDIO plaque | 1550 × 1162 |
 
 The Mini master is the explicitly selected first spacing proposal, not the later
 v5 layout. Proposals and validation records belong under `.out/`; they are not
@@ -15,8 +16,9 @@ alternative production masters.
 
 ## Consumers
 
-- Native preparation reads these PNGs directly and stages them as `/hero.png`
-  and `/mini-hero.png`. Do not recreate master copies in `assets/`.
+- Each desktop build's `assets` task stages exactly one master as `/logo.png`:
+  Serakki gets `serakki-logo.png`, Serakki Mini `serakki-mini-logo.png` and Studio
+  `serakki-studio-logo.png`. Do not recreate master copies in `assets/`.
 - Steam, trailers, X, YouTube and press-kit composition inputs read these masters
   directly. Their resized/composited outputs and distributable ZIP copies are
   derivatives, never another editable source. Do not maintain a second master

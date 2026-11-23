@@ -23,7 +23,7 @@ shell = "{{ os(macos='sh -c', windows='powershell -Command') }}"
 run = [
  "rimraf .out/desktop/public",
  "cpy ../licenses/THIRD-PARTY-NOTICES.txt .out/desktop/public/licenses/ --flat",
- "cpy ../.pr/brand/serakki-logo.png .out/desktop/public/ --flat --rename=hero.png",
+ "cpy ../.pr/brand/serakki-studio-logo.png .out/desktop/public/ --flat --rename=logo.png",
  "cpy assets/icon-512.png .out/desktop/public/ --flat",
 ]
 

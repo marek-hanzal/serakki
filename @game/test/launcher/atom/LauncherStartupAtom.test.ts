@@ -19,8 +19,8 @@ import {
 	prepareDefaultStartupFn,
 } from "./LauncherStartupAtom.test/fixture";
 
-vi.mock("~/launcher/fx/preloadLauncherHeroFx", () => ({
-	preloadLauncherHeroFx: () => Effect.void,
+vi.mock("~/launcher/fx/preloadLauncherLogoFx", () => ({
+	preloadLauncherLogoFx: () => Effect.void,
 }));
 
 beforeAll(() =>

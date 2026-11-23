@@ -37,7 +37,7 @@
 	}
 }
 
-.launcher-hero__shadow {
+.launcher-logo__shadow {
 	background: radial-gradient(
 		ellipse at center,
 		color-mix(in srgb, var(--ak-overlay) 34%, transparent) 0%,

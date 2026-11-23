@@ -6,7 +6,7 @@ import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { NativeWindowMode } from "~/window-mode/service/NativeWindowMode";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
-import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
+import { LauncherLogoAtom } from "~/launcher/atom/LauncherLogoAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { Preferences } from "~/settings/service/Preferences";
@@ -48,7 +48,7 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 		const { result } = yield* Effect.all(
 			{
 				result: config.startupFx,
-				hero: Atom.getResult(LauncherHeroAtom, {
+				logo: Atom.getResult(LauncherLogoAtom, {
 					suspendOnWaiting: true,
 				}),
 				lifecycle: lifecycleReadyFx,

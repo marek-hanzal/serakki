@@ -1,4 +1,4 @@
-// long-file: 350 lines; one splash lifecycle: startup warmup, renderer visibility, the minimum display interval, skip, retry and main-menu admission share one owner activity flag and navigation ref.
+// long-file: 362 lines; one splash lifecycle: startup warmup, renderer visibility, the minimum display interval, skip, retry and main-menu admission share one owner activity flag and navigation ref.
 import { RegistryContext, useAtomRef, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { Cause, Effect, Option } from "effect";
@@ -13,7 +13,7 @@ import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailure
 import { RendererLifecycleUnavailableError } from "~/renderer/error/RendererLifecycleUnavailableError";
 import { completeLauncherSplashAtom } from "~/launcher/atom/completeLauncherSplashAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
-import { LauncherHeroReadyAtom } from "~/launcher/atom/LauncherHeroReadyAtom";
+import { LauncherLogoReadyAtom } from "~/launcher/atom/LauncherLogoReadyAtom";
 import { retryLauncherStartupAtom } from "~/launcher/atom/retryLauncherStartupAtom";
 
 const minimumSplashMs = 5_000;
@@ -30,7 +30,11 @@ type StartupSplashContent =
 			readonly kind: "prompt";
 	  };
 
+// `backdrop` precedes the logo decode: the scene sizes the logo intrinsically and must not mount.
 type StartupSplashView =
+	| {
+			readonly kind: "backdrop";
+	  }
 	| {
 			readonly kind: "loading";
 	  }
@@ -55,7 +59,7 @@ export namespace useStartupSplashLifecycle {
 export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output => {
 	const registry = useContext(RegistryContext);
 	const startup = useAtomValue(LauncherStartupAtom);
-	const visualReady = useAtomValue(LauncherHeroReadyAtom);
+	const visualReady = useAtomValue(LauncherLogoReadyAtom);
 	const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
 	const completeSplashFn = useAtomSet(completeLauncherSplashAtom);
 	const retryStartupFn = useAtomSet(retryLauncherStartupAtom);
@@ -138,7 +142,7 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 		const currentVisibility = registry.get(visibilityAtom);
 		if (!AsyncResult.isSuccess(currentStartup) || currentStartup.waiting) return false;
 		if (!AsyncResult.isSuccess(currentVisibility) || currentVisibility.waiting) return false;
-		if (!registry.get(LauncherHeroReadyAtom)) return false;
+		if (!registry.get(LauncherLogoReadyAtom)) return false;
 		const source = router.state.location;
 		const pending = AsyncResult.initial<void, unknown>(true);
 		owner.navigation.set(pending);
@@ -336,6 +340,14 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 			() => ({
 				kind: "scene",
 				content,
+			}),
+		)
+		.with(
+			{
+				visualReady: false,
+			},
+			() => ({
+				kind: "backdrop",
 			}),
 		)
 		.otherwise(() => ({

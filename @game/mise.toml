@@ -26,10 +26,10 @@ dir = "{{ config_root }}"
 lock = "serakki-desktop"
 depends = ["clean"]
 shell = "{{ os(macos='sh -c', windows='powershell -Command') }}"
+usage = 'flag "--mode <mode>" default="game" { choices "game" "mini" }'
 run = [
   "cpy ../licenses/THIRD-PARTY-NOTICES.txt .out/desktop/public/licenses/ --flat",
-  "cpy ../.pr/brand/serakki-logo.png .out/desktop/public/ --flat --rename=hero.png",
-  "cpy ../.pr/brand/serakki-mini-logo.png .out/desktop/public/ --flat --rename=mini-hero.png",
+  "cpy ../.pr/brand/serakki-{% if usage.mode == 'mini' %}mini-{% endif %}logo.png .out/desktop/public/ --flat --rename=logo.png",
   "cpy assets/icon-512.png .out/desktop/public/ --flat",
 ]
 
@@ -58,8 +58,11 @@ run = [
 [tasks.renderer]
 dir = "{{ config_root }}"
 lock = "serakki-desktop"
-depends = ["assets"]
-run = "node node_modules/vite/bin/vite.js build --app"
+usage = 'flag "--mode <mode>" default="game" { choices "game" "mini" }'
+run = [
+  { task = "assets", args = ["--mode", "{{ usage.mode }}"] },
+  "node node_modules/vite/bin/vite.js build --app --mode {{ usage.mode }}",
+]
 
 [tasks.napi-macos]
 dir = "{{ config_root }}"

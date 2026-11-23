@@ -1,6 +1,8 @@
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { RotateCcw, TriangleAlert } from "lucide-react";
+import type { ReactNode } from "react";
+import { match } from "ts-pattern";
 
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { Status } from "~/primitive/ui/Status";
@@ -57,25 +59,22 @@ export const StartupSplash = () => {
 		</main>
 	);
 
-	if (lifecycle.view.kind === "failure") return failureFn(lifecycle.view.message);
-	const content =
-		lifecycle.view.kind === "scene"
-			? lifecycle.view.content
-			: {
-					kind: "loading" as const,
-				};
-	if (content.kind === "failure") return failureFn(content.message);
-	return (
+	const backdropFn = (scene: ReactNode) => (
 		<div
 			className="size-full bg-overlay"
 			data-ui="StartupSplashBackdrop"
 		>
+			{scene}
+		</div>
+	);
+	const sceneFn = (loading: boolean) =>
+		backdropFn(
 			<div
 				className="size-full"
 				data-ui="StartupSplashReveal"
 			>
 				<LauncherScene
-					cursor={content.kind === "loading" ? "wait" : "default"}
+					cursor={loading ? "wait" : "default"}
 					dataUi="StartupSplash"
 					onClickFn={lifecycle.skipFn}
 				>
@@ -84,15 +83,55 @@ export const StartupSplash = () => {
 						data-ui="StartupSplashContent"
 					>
 						<p>
-							{translate(
-								content.kind === "loading"
-									? "Preparing Serakki…"
-									: "Press any key to continue",
-							)}
+							{translate(loading ? "Preparing Serakki…" : "Press any key to continue")}
 						</p>
 					</div>
 				</LauncherScene>
-			</div>
-		</div>
-	);
+			</div>,
+		);
+
+	return match(lifecycle.view)
+		.with(
+			{
+				kind: "failure",
+			},
+			({ message }) => failureFn(message),
+		)
+		.with(
+			{
+				kind: "scene",
+				content: {
+					kind: "failure",
+				},
+			},
+			({ content }) => failureFn(content.message),
+		)
+		.with(
+			{
+				kind: "backdrop",
+			},
+			() => backdropFn(null),
+		)
+		.with(
+			{
+				kind: "loading",
+			},
+			{
+				kind: "scene",
+				content: {
+					kind: "loading",
+				},
+			},
+			() => sceneFn(true),
+		)
+		.with(
+			{
+				kind: "scene",
+				content: {
+					kind: "prompt",
+				},
+			},
+			() => sceneFn(false),
+		)
+		.exhaustive();
 };

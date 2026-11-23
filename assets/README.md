@@ -1,8 +1,8 @@
 # Asset ownership
 
-The current Serakki and Mini wordmark masters live only in
-[`../.pr/brand/`](../.pr/brand/README.md). Game's asset task stages them as
-`/hero.png` and `/mini-hero.png`; Studio stages `/hero.png`.
+The current Serakki, Mini and Studio wordmark masters live only in
+[`../.pr/brand/`](../.pr/brand/README.md), which also says which one each build
+stages as `/logo.png`.
 
 Each desktop app owns its application-icon master and derivatives:
 
