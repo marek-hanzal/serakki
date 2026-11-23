@@ -31,7 +31,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Production](../../@engine/src/production/production.hpp) | Admits Job start and consumes the selected material Items. |
 | [Production input](../../@engine/src/production-input/fn/allocate.hpp) | Matches distinct Board Items to a Recipe's inputs for payment and readiness. |
 | [Production Order](../../@engine/src/production-order/fn/apply.hpp) | Starts a Recipe on captured Self or the first available live producer from an Outcome plan. |
-| [Outcome](../../@engine/src/outcome-plan/fn/select.hpp) | Selection from pinned snapshots, followed by [application](../../@engine/src/outcome/executor.hpp) through World writers. |
+| [Outcome](../../@engine/src/outcome/fn/attempt.hpp) | [Selection](../../@engine/src/outcome-plan/fn/select.hpp) from pinned snapshots, followed by [application](../../@engine/src/outcome/fn/apply.hpp) through Runtime writers. |
 | [Condition](../../@engine/src/condition/fn/evaluate.hpp) | Reads pinned snapshots, evaluates compiled rules, and selects the authored rule that explains a blocked gate. |
 | [Simulation](../../@engine/src/simulation/simulation.cpp) | Fixed-step phase order, Job completion and scheduled work. |
 | [Projection](../../@engine/src/projection/projection.hpp) | Board, Detail, Line and Studio views. |

@@ -1,4 +1,4 @@
-// long-file: 283 lines; the native test entry builds the shared authored Config and runs every suite against it.
+// long-file: 284 lines; the native test entry builds the shared authored Config and runs every suite against it.
 #include "skb3-value/service/document.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
@@ -11,7 +11,8 @@
 #include "kernel/clock.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
-#include "outcome/executor.hpp"
+#include "outcome/fn/apply.hpp"
+#include "outcome/schema/scratch.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome-plan/schema/reset.hpp"
 #include "outcome-plan/schema/scratch.hpp"
@@ -238,7 +239,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     serakki::outcome::plan::Scratch plan_scratch;
     ProductionService production(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
-    OutcomeExecutor executor(cfg, condition_scratch, plan_scratch, production, placement);
+    serakki::outcome::Scratch outcome_scratch{condition_scratch, plan_scratch, placement};
 
     serakki::outcome::plan::Plan plan;
     plan.origin = world.items().location(trigger);
@@ -248,7 +249,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     serakki::record::Records records;
     serakki::random::RandomService random({1, 2, 3, 4});
     Savepoint transaction(world);
-    NEON_CHECK(executor.apply(world, records, plan, random));
+    NEON_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, production));
     transaction.commit();
 
     NEON_CHECK(world.spaces().find(inventory_id) == kNoSlot);

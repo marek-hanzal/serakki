@@ -39,9 +39,8 @@ Result execute(
     serakki::record::Records &records,
     const Command &command,
     serakki::random::RandomService &random,
-    serakki::condition::Scratch &condition_scratch,
-    serakki::outcome::plan::Scratch &plan_scratch,
-    neon::OutcomeExecutor &executor
+    serakki::outcome::Scratch &scratch,
+    neon::ProductionService &production
 ) {
     if (command.source == command.target)
         throw Failure(WireErrorCode::interaction_same_item, "Interaction requires distinct Items.");
@@ -96,7 +95,7 @@ Result execute(
     const std::uint32_t record_index = records.reserve();
     const auto population_mark = runtime.undo_mark();
     const auto status = serakki::contact::apply(
-        runtime, records, population_mark, source, target, *rule, random, condition_scratch, plan_scratch, executor
+        runtime, records, population_mark, source, target, *rule, random, scratch, production
     );
     if (!status) throw serakki::outcome::failure(status.error());
 

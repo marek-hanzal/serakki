@@ -1,0 +1,99 @@
+#include "outcome/fn/attempt.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "condition/fn/evaluate.hpp"
+#include "condition/schema/context.hpp"
+#include "condition/schema/result.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "counter/fn/apply.hpp"
+#include "kernel/counter.hpp"
+#include "kernel/types.hpp"
+#include "outcome-plan/fn/require.hpp"
+#include "outcome-plan/fn/select.hpp"
+#include "outcome-plan/schema/context.hpp"
+#include "outcome-plan/schema/counter.hpp"
+#include "outcome-plan/schema/plan.hpp"
+#include "outcome/fn/apply.hpp"
+#include "outcome/fn/held.hpp"
+#include "outcome/schema/scratch.hpp"
+#include "record/service/records.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime-undo/service/savepoint.hpp"
+#include "runtime/service/runtime.hpp"
+
+#include <cstdint>
+#include <expected>
+#include <span>
+#include <variant>
+#include <vector>
+
+namespace serakki::outcome {
+
+neon::OutcomeStatus attempt(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    std::uint32_t program_idx,
+    const plan::Context &context,
+    serakki::random::RandomService &random,
+    Scratch &scratch,
+    neon::ProductionService &production
+) {
+    const auto &config = runtime.config();
+    const auto &program = config.outcome(program_idx);
+    const auto &condition = context.condition;
+    if (program.fast_direct_counters && condition.self_slot != neon::kNoSlot &&
+        condition.self_mark == runtime.undo_mark() && condition.subject_id != 0 &&
+        runtime.items().id(condition.self_slot) == condition.subject_id) {
+        const auto owner_slot = condition.self_slot;
+        if (runtime.items().hold(owner_slot) != 0) return std::unexpected(held(condition.subject_id));
+        const auto owner_uid = config.item(runtime.items().definition_index(owner_slot)).uid;
+        const auto &choice = config.choices(*program.choices)[0];
+        for (const auto &effect : config.effects(*choice.entries)) {
+            const auto &adjustment = std::get<neon::CounterEff>(effect.body);
+            serakki::counter::apply(
+                runtime, records, owner_slot, {condition.subject_id, owner_uid, *adjustment.counter, *adjustment.delta}
+            );
+        }
+        return {};
+    }
+
+    const auto availability = plan::require(program.available);
+    if (availability.uid != 0 && !serakki::condition::evaluate(availability, condition, scratch.condition).active)
+        return {};
+
+    auto &selected = scratch.attempt_plan;
+    plan::select(program, context, random, scratch.condition, scratch.selection, selected);
+    if (selected.effects.empty()) return {};
+
+    /* A direct sequence can only change the Counters of one verified Self. */
+    if (program.fast_direct_counters) {
+        if (runtime.spaces().find(selected.origin.space) == neon::kNoSlot) return {};
+        const auto owner_slot = runtime.items().find(selected.origin_item);
+        if (owner_slot == neon::kNoSlot || runtime.items().definition_index(owner_slot) != selected.owner_def.idx)
+            return {};
+        if (runtime.items().hold(owner_slot) != 0) return std::unexpected(held(selected.origin_item));
+        for (const auto &effect : selected.effects) {
+            serakki::counter::apply(runtime, records, owner_slot, std::get<plan::Counter>(effect));
+        }
+        return {};
+    }
+
+    const auto record_mark = records.mark();
+    serakki::runtime::undo::Savepoint savepoint(runtime);
+    try {
+        auto status = apply(runtime, records, selected, random, scratch, production);
+        if (status) {
+            savepoint.commit();
+        } else {
+            records.truncate(record_mark);
+        }
+        return status;
+    } catch (...) {
+        records.truncate(record_mark);
+        throw;
+    }
+}
+
+}

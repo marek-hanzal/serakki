@@ -446,14 +446,14 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         }
         require_wire_complete(r);
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, condition_scratch_, plan_scratch_, exec_
+            runtime_, records_, command, candidate_rng, outcome_scratch_, prod_
         );
     }
     case Operation::internal_apply_receive: {
         const auto command = serakki::skb3::receive::read(r);
         require_wire_complete(r);
         return serakki::receive::execute(
-            runtime_, records_, command, candidate_rng, condition_scratch_, plan_scratch_, exec_
+            runtime_, records_, command, candidate_rng, outcome_scratch_, prod_
         );
     }
     }
@@ -596,7 +596,7 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
             require_wire_complete(r);
         }
         return serakki::drop::execute(
-            runtime_, records_, command, candidate_rng, condition_scratch_, plan_scratch_, exec_
+            runtime_, records_, command, candidate_rng, outcome_scratch_, prod_
         );
     }
     default:

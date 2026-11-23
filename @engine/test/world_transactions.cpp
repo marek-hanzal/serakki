@@ -17,7 +17,7 @@
 #include "kernel/counter.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
-#include "outcome/executor.hpp"
+#include "outcome/schema/scratch.hpp"
 #include "outcome-plan/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
@@ -333,8 +333,8 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     serakki::outcome::plan::Scratch plan_scratch;
     ProductionService prod(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
-    OutcomeExecutor exec(cfg, condition_scratch, plan_scratch, prod, placement);
-    Simulation sim(cfg, condition_scratch, plan_scratch, exec);
+    serakki::outcome::Scratch outcome_scratch{condition_scratch, plan_scratch, placement};
+    Simulation sim(cfg, outcome_scratch, prod);
     serakki::record::Records records;
 
     std::int32_t expected_after_15 = 0;

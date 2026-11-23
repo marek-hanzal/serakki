@@ -8,7 +8,7 @@
 | C++ Production | Immediate Job admission, payment and cancellation | [production](../../@engine/src/production/production.hpp) |
 | C++ Production input | Disjoint material allocation and input readiness | [allocation](../../@engine/src/production-input/fn/allocate.hpp), [inspection](../../@engine/src/production-input/fn/inspect.hpp) |
 | C++ Conditions | Pinned availability, continuation and deciding references | [evaluate](../../@engine/src/condition/fn/evaluate.hpp) |
-| C++ Outcomes | Ordered selection, RNG and atomic application | [selection](../../@engine/src/outcome-plan/fn/select.hpp), [executor](../../@engine/src/outcome/executor.hpp) |
+| C++ Outcomes | Ordered selection, RNG and atomic application | [selection](../../@engine/src/outcome-plan/fn/select.hpp), [application](../../@engine/src/outcome/fn/apply.hpp) |
 | C++ Simulation | Paid Job credit/completion, step-start timers and navigation | [simulation](../../@engine/src/simulation/simulation.hpp) |
 | `production-job` | Portable already-paid Job value | [JobSchema](../../@game/src/production-job/schema/JobSchema.ts) |
 | `item-schedule` | Portable per-Interval phase receipt | [ScheduleStateSchema](../../@game/src/item-schedule/schema/ScheduleStateSchema.ts) |

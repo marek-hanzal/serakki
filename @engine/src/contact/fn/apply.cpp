@@ -12,9 +12,10 @@
 #include "kernel/types.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
-#include "outcome/executor.hpp"
+#include "outcome/fn/apply.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/outcome_types.hpp"
+#include "outcome/schema/scratch.hpp"
 #include "record/service/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-undo/schema/mark.hpp"
@@ -36,7 +37,6 @@ using neon::Failure;
 using neon::InteractionDef;
 using neon::InteractionRefusal;
 using neon::kNoSlot;
-using neon::OutcomeExecutor;
 using neon::OutcomeRefusal;
 using neon::OutcomeStatus;
 using neon::WireErrorCode;
@@ -57,9 +57,8 @@ OutcomeStatus apply(
     Slot target_slot,
     const InteractionDef &rule,
     RandomService &random,
-    serakki::condition::Scratch &condition_scratch,
-    serakki::outcome::plan::Scratch &plan_scratch,
-    OutcomeExecutor &executor
+    serakki::outcome::Scratch &scratch,
+    neon::ProductionService &production
 ) {
     const auto &items = runtime.items();
     const Identity source_id = items.id(source_slot);
@@ -105,7 +104,7 @@ OutcomeStatus apply(
         const auto &program = config.outcome(*program_index);
         if (!program.available) throw Failure(WireErrorCode::invalid_runtime, program.available.error().message);
         if (program.available->uid != 0) {
-            const auto gate = serakki::condition::evaluate(*program.available, context, condition_scratch, true);
+            const auto gate = serakki::condition::evaluate(*program.available, context, scratch.condition, true);
             if (!gate.active) {
                 return std::unexpected(OutcomeRefusal{
                     InteractionRefusal{rule.header.uid, receiver, 0, gate},
@@ -115,7 +114,7 @@ OutcomeStatus apply(
         }
         const serakki::outcome::plan::Context plan_context{context, target_location, target_id};
         Branch &branch = branches[branch_count];
-        serakki::outcome::plan::select(program, plan_context, random, condition_scratch, plan_scratch, branch.plan);
+        serakki::outcome::plan::select(program, plan_context, random, scratch.condition, scratch.selection, branch.plan);
         branch.subject_id = subject_id;
         branch.subject_def = subject_def;
         branch.receiver = receiver;
@@ -143,7 +142,7 @@ OutcomeStatus apply(
                     "Selected interaction is unavailable.",
                 });
             }
-            if (auto status = executor.apply(runtime, records, branch.plan, random); !status) {
+            if (auto status = serakki::outcome::apply(runtime, records, branch.plan, random, scratch, production); !status) {
                 records.truncate(record_mark);
                 return status;
             }

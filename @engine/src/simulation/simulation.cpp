@@ -12,10 +12,12 @@
 #include "job-handle/schema/job_handle.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
-#include "outcome/executor.hpp"
+#include "outcome/fn/apply.hpp"
+#include "outcome/fn/attempt.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome-plan/schema/counter.hpp"
+#include "outcome/schema/scratch.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -86,12 +88,14 @@ void Simulation::complete_job(
 
     const auto rmark = records.mark();
     try {
-        serakki::outcome::plan::select(prog, plan_context, random, condition_scratch_, plan_scratch_, job_plan_);
+        serakki::outcome::plan::select(
+            prog, plan_context, random, outcome_scratch_.condition, outcome_scratch_.selection, job_plan_
+        );
 
         Savepoint sp(world);
         const std::uint32_t prefix = records.reserve();
         world.erase_job(job_slot);
-        auto st = executor_.apply(world, records, job_plan_, random);
+        auto st = serakki::outcome::apply(world, records, job_plan_, random, outcome_scratch_, production_);
         if (!st) {
             records.truncate(rmark);
             return;
@@ -123,7 +127,7 @@ void Simulation::pulse_interval(
     const serakki::runtime::undo::Mark pop_mark = world.undo_mark();
     serakki::condition::Context context{world, pop_mark, pop_mark, pop_mark, owner_slot, owner_id, orig, {def_uid, def_idx}};
     const serakki::outcome::plan::Context plan_context{context, orig, 0};
-    (void)executor_.attempt(world, records, iv.outcome, plan_context, random);
+    (void)serakki::outcome::attempt(world, records, iv.outcome, plan_context, random, outcome_scratch_, production_);
 }
 
 void Simulation::advance(Runtime &world, serakki::record::Records &records, RandomService &random, std::uint64_t steps) {
@@ -146,7 +150,9 @@ void Simulation::advance(Runtime &world, serakki::record::Records &records, Rand
                 world, barrier_mark, barrier_mark, barrier_mark, owner, items.id(owner), items.location(owner),
                 {cfg_.item(def_idx).uid, def_idx},
             };
-            if (serakki::condition::evaluate(cfg_.recipe(jr.recipe_idx).run_while_idx, context, condition_scratch_).active) {
+            if (serakki::condition::evaluate(
+                    cfg_.recipe(jr.recipe_idx).run_while_idx, context, outcome_scratch_.condition
+                ).active) {
                 runnable_cond_.push_back(js);
             }
         }

@@ -6,14 +6,10 @@
 #include <cstdint>
 
 namespace neon {
-class OutcomeExecutor;
+class ProductionService;
 }
 
-namespace serakki::outcome::plan {
-struct Scratch;
-}
-
-namespace serakki::condition {
+namespace serakki::outcome {
 struct Scratch;
 }
 
@@ -23,10 +19,6 @@ class RandomService;
 
 namespace serakki::record {
 class Records;
-}
-
-namespace serakki::routing {
-struct Scratch;
 }
 
 namespace serakki::runtime {
@@ -51,10 +43,8 @@ struct Selection;
     serakki::runtime::undo::Mark population_mark,
     serakki::random::RandomService &random,
     std::uint16_t &remaining_moves,
-    serakki::routing::Scratch &scratch,
-    serakki::condition::Scratch &condition_scratch,
-    serakki::outcome::plan::Scratch &plan_scratch,
-    neon::OutcomeExecutor &executor
+    serakki::outcome::Scratch &scratch,
+    neon::ProductionService &production
 );
 
 }

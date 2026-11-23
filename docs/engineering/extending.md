@@ -24,7 +24,7 @@ Trace `space-reset` for a command record and a reference, or `counter-transfer` 
 8. `@engine/src/config/program_compiler.cpp` — lower the authored tag and resolve operand references at their admission boundary.
 9. [Outcome Plan schema](../../@engine/src/outcome-plan/schema/effect.hpp) — an effect value when selection captures data for application.
 10. [Outcome selection](../../@engine/src/outcome-plan/fn/select.cpp) — resolve the effect and its pinned inputs.
-11. `@engine/src/outcome/executor.cpp` — apply the step through [World writers](../domains/engine.md#ownership).
+11. [Outcome application](../../@engine/src/outcome/fn/apply.cpp) dispatches the step to its [Runtime writer](../domains/engine.md#ownership).
 12. If the operation produces an observable result, add its record and event as described in [recipe 3](#3-new-committed-event).
 13. Persisted state — only if the Outcome adds canonical World data: follow recipe 5.
 14. Prove the behavior at its owner in `@engine/test/` or `@game/test/outcome/`.
@@ -58,7 +58,7 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 Trace [`ResetRecord`](../../@engine/src/space-record/schema/reset_record.hpp) → [`Tag::space_reset`](../../@engine/src/skb3-event/schema/tag.hpp) → `space:reset`. See the [binary boundary map](../domains/engine-worker.md#changing-this-island).
 
 1. Define the struct in `@engine/src/<domain>-record/schema/` and add it to [`Record`](../../@engine/src/record/schema/record.hpp).
-2. Record the applied operation at its writer, such as `@engine/src/outcome/executor.cpp` for an Outcome.
+2. Append the Record at the operation's writer, as in [Space reset](../../@engine/src/runtime-space/fn/reset.cpp).
 3. Select records for publication in `Session::project_records` in `@engine/src/session/session.cpp`.
 4. Document the event in the [wire specification](../skb3.md#event-committed-command-facts), assign its [tag](../../@engine/src/skb3-event/schema/tag.hpp), and encode it in the [event writer](../../@engine/src/skb3-event/fn/write.cpp).
 5. `@game/src/engine-worker/constant/Skb3.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.

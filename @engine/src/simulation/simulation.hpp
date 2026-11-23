@@ -26,27 +26,22 @@ namespace serakki::record {
 class Records;
 }
 
-namespace serakki::condition {
-struct Scratch;
-}
-
-namespace serakki::outcome::plan {
+namespace serakki::outcome {
 struct Scratch;
 }
 
 namespace neon {
 class Config;
-class OutcomeExecutor;
+class ProductionService;
 
 class Simulation {
   public:
     Simulation(
         const Config &cfg,
-        serakki::condition::Scratch &condition_scratch,
-        serakki::outcome::plan::Scratch &plan_scratch,
-        OutcomeExecutor &executor
+        serakki::outcome::Scratch &outcome_scratch,
+        ProductionService &production
     )
-        : cfg_(cfg), condition_scratch_(condition_scratch), plan_scratch_(plan_scratch), executor_(executor) {}
+        : cfg_(cfg), outcome_scratch_(outcome_scratch), production_(production) {}
 
     void advance(
         serakki::runtime::Runtime &world,
@@ -71,9 +66,8 @@ class Simulation {
     );
 
     const Config &cfg_;
-    serakki::condition::Scratch &condition_scratch_;
-    serakki::outcome::plan::Scratch &plan_scratch_;
-    OutcomeExecutor &executor_;
+    serakki::outcome::Scratch &outcome_scratch_;
+    ProductionService &production_;
 
     serakki::slot::SlotVector runnable_cond_;
     serakki::job::handle::JobHandleVector ready_jobs_;

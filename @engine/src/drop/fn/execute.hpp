@@ -4,14 +4,10 @@
 #include "drop/schema/result.hpp"
 
 namespace neon {
-class OutcomeExecutor;
+class ProductionService;
 }
 
-namespace serakki::outcome::plan {
-struct Scratch;
-}
-
-namespace serakki::condition {
+namespace serakki::outcome {
 struct Scratch;
 }
 
@@ -39,9 +35,8 @@ namespace serakki::drop {
     serakki::record::Records &records,
     const Command &command,
     serakki::random::RandomService &random,
-    serakki::condition::Scratch &condition_scratch,
-    serakki::outcome::plan::Scratch &plan_scratch,
-    neon::OutcomeExecutor &executor
+    serakki::outcome::Scratch &scratch,
+    neon::ProductionService &production
 );
 
 }

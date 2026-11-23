@@ -9,6 +9,7 @@
 #include "move/schema/selection.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/outcome_types.hpp"
+#include "outcome/schema/scratch.hpp"
 #include "record/service/records.hpp"
 #include "routing/fn/next.hpp"
 #include "routing/schema/step.hpp"
@@ -50,10 +51,8 @@ OutcomeStatus execute(
     Mark population_mark,
     RandomService &random,
     std::uint16_t &remaining_moves,
-    serakki::routing::Scratch &scratch,
-    serakki::condition::Scratch &condition_scratch,
-    serakki::outcome::plan::Scratch &plan_scratch,
-    neon::OutcomeExecutor &executor
+    serakki::outcome::Scratch &scratch,
+    neon::ProductionService &production
 ) {
     const auto &items = runtime.items();
     const Slot source = items.find(selection.owner_id);
@@ -63,7 +62,7 @@ OutcomeStatus execute(
     --remaining_moves;
 
     const BoardLocation previous = items.location(source);
-    const auto step = serakki::routing::next(runtime, source, selection.target, random, scratch);
+    const auto step = serakki::routing::next(runtime, source, selection.target, random, scratch.routing);
     if (!step) return std::unexpected(OutcomeRefusal{MoveRefusal{MoveBlockReason::no_route}, "no-route"});
 
     const BoardLocation destination{step->cell, previous.space};
@@ -94,7 +93,7 @@ OutcomeStatus execute(
     const std::uint32_t move_record = records.reserve();
     const std::uint32_t contact_record = records.reserve();
     auto status = serakki::contact::apply(
-        runtime, records, population_mark, source, target, *contact, random, condition_scratch, plan_scratch, executor
+        runtime, records, population_mark, source, target, *contact, random, scratch, production
     );
     if (!status) {
         records.truncate(record_mark);

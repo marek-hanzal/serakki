@@ -19,7 +19,7 @@
 #include "random/service/random_service.hpp"
 #include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
-#include "outcome/executor.hpp"
+#include "outcome/schema/scratch.hpp"
 #include "outcome-plan/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
 #include "population/fn/board.hpp"
@@ -337,8 +337,8 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     serakki::outcome::plan::Scratch plan_scratch;
     ProductionService production(cfg, condition_scratch, input_scratch);
     serakki::placement::Scratch placement;
-    OutcomeExecutor executor(cfg, condition_scratch, plan_scratch, production, placement);
-    Simulation simulation(cfg, condition_scratch, plan_scratch, executor);
+    serakki::outcome::Scratch outcome_scratch{condition_scratch, plan_scratch, placement};
+    Simulation simulation(cfg, outcome_scratch, production);
 
     const auto finish_job = [&] {
         serakki::record::Records records;
