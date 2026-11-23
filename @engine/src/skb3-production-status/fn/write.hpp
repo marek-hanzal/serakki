@@ -9,8 +9,8 @@ struct Writer;
 namespace serakki::runtime {
 class Runtime;
 }
-namespace neon {
-class ProjectionService;
+namespace serakki::condition {
+struct Scratch;
 }
 
 namespace serakki::production::input {
@@ -28,7 +28,7 @@ void write(
     Writer &writer,
     serakki::runtime::Runtime &world,
     serakki::identity::Identity owner_id,
-    neon::ProjectionService &projection,
+    serakki::condition::Scratch &condition_scratch,
     serakki::production::input::Scratch &input_scratch
 );
 

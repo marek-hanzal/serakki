@@ -14,8 +14,12 @@ namespace serakki::runtime {
 class Runtime;
 }
 
-namespace neon {
-class ProjectionService;
+namespace serakki::condition {
+struct Scratch;
+}
+
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::skb3::detail {
@@ -28,9 +32,10 @@ namespace serakki::skb3::detail {
 void write(
     Writer &writer,
     serakki::runtime::Runtime &world,
-    neon::ProjectionService &projection,
     std::uint64_t watch_id,
-    const serakki::detail::subject::Subject &subject
+    const serakki::detail::subject::Subject &subject,
+    serakki::condition::Scratch &conditions,
+    serakki::production::input::Scratch &inputs
 );
 
 }

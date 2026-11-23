@@ -1,5 +1,7 @@
 #include "skb3-detail/fn/write.hpp"
 
+#include "artwork/fn/material.hpp"
+#include "detail-view/fn/build.hpp"
 #include "detail-subject/schema/subject.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "detail-view/schema/line.hpp"
@@ -8,7 +10,6 @@
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
-#include "projection/projection.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
@@ -68,11 +69,12 @@ void write_line(Writer &writer, const serakki::detail::view::Line &line) {
 void write(
     Writer &writer,
     serakki::runtime::Runtime &world,
-    neon::ProjectionService &projection,
     std::uint64_t watch_id,
-    const serakki::detail::subject::Subject &subject
+    const serakki::detail::subject::Subject &subject,
+    serakki::condition::Scratch &conditions,
+    serakki::production::input::Scratch &inputs
 ) {
-    const auto view = projection.build_detail(world, subject);
+    const auto view = serakki::detail::view::build(world, subject, conditions, inputs);
     if (!view) {
         writer::varint(writer, watch_id);
         writer::u8(writer, 0);
@@ -96,7 +98,9 @@ void write(
     else
         writer::varint(writer, subject.removed_at);
 
-    writer::varint(writer, live != kNoSlot ? projection.material_for(world, live) : view->default_material);
+    writer::varint(
+        writer, live != kNoSlot ? serakki::artwork::material(world, live, conditions) : view->default_material
+    );
 
     if (live != kNoSlot) {
         const auto counters = world.items().counters(live);

@@ -1,4 +1,4 @@
-// long-file: 618 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 622 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "skb3-command/schema/operation.hpp"
@@ -24,11 +24,11 @@
 #include "outcome/fn/failure.hpp"
 #include "outcome/outcome_types.hpp"
 #include "placement/fn/plan.hpp"
+#include "production-control/fn/enabled.hpp"
 #include "production/fn/failure.hpp"
 #include "production/fn/start.hpp"
 #include "production/schema/start_block.hpp"
 #include "production/schema/start_refusal.hpp"
-#include "projection/projection.hpp"
 #include "receive/fn/execute.hpp"
 #include "receive/schema/command.hpp"
 #include "receive/schema/result.hpp"
@@ -528,8 +528,12 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
         const DefIdx ridx = is_cancel ? runtime_.jobs()[job_slot].recipe_idx
                                       : cfg_->find_recipe(items.definition_index(owner), recipe_uid);
         if (ridx == kNoDef ||
-            !proj_.control_enabled(
-                runtime_, owner, ridx, job_slot != kNoSlot ? std::optional{runtime_.jobs()[job_slot].id} : std::nullopt
+            !serakki::production::control::enabled(
+                runtime_,
+                owner,
+                ridx,
+                job_slot != kNoSlot ? std::optional{runtime_.jobs()[job_slot].id} : std::nullopt,
+                condition_scratch_
             )) {
             const Uid unavailable_uid = is_cancel ? cfg_->recipe(ridx).uid : recipe_uid;
             throw Failure(

@@ -82,7 +82,6 @@ Session::Session(
       runtime_(*cfg_),
       condition_scratch_(serakki::condition::prepare(*cfg_)),
       outcome_scratch_{condition_scratch_, plan_scratch_, placement_scratch_},
-      proj_(*cfg_, condition_scratch_, input_scratch_),
       rng_(rnd),
       seq_(seq),
       simple_mode_(simple_mode),

@@ -3,7 +3,7 @@
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-query/schema/operation.hpp"
 #include "presentation-hint/schema/hint.hpp"
-#include "projection/projection.hpp"
+#include "board-view/fn/build.hpp"
 #include "runtime/service/runtime.hpp"
 #include "session/presentation.hpp"
 #include "skb3-board/fn/write.hpp"
@@ -39,14 +39,16 @@ void write(Writer &writer, const Reply &reply) {
     }
 
     const auto board = presentation.observes_board()
-        ? std::optional{reply.projection.build_board(runtime, runtime.current_space())}
+        ? std::optional{serakki::board::view::build(runtime, runtime.current_space(), reply.conditions, reply.inputs)}
         : std::nullopt;
     writer::boolean(writer, board.has_value());
     if (board) board::write(writer, *board, presentation.epoch(), presentation.board_notice());
 
     const auto watch_id = presentation.watch_id();
     writer::boolean(writer, watch_id.has_value());
-    if (watch_id) detail::write(writer, runtime, reply.projection, *watch_id, presentation.watched_subject());
+    if (watch_id) {
+        detail::write(writer, runtime, *watch_id, presentation.watched_subject(), reply.conditions, reply.inputs);
+    }
 
     if (const auto &interaction = presentation.interaction()) {
         interaction::view::write(writer, runtime, *interaction, reply.simple_mode);

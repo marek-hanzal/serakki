@@ -11,8 +11,15 @@ struct Board;
 }  // namespace serakki
 
 namespace neon {
-class ProjectionService;
 class Presentation;
+}
+
+namespace serakki::condition {
+struct Scratch;
+}
+
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::runtime {
@@ -28,8 +35,12 @@ namespace serakki::skb3::publication {
  */
 struct Reply {
     const neon::Presentation &presentation;
-    neon::ProjectionService &projection;
     serakki::runtime::Runtime &runtime;
+    /* Session buffer for Condition gates and their blocking witnesses. */
+    serakki::condition::Scratch &conditions;
+
+    /* Session buffer for checking Recipe material readiness. */
+    serakki::production::input::Scratch &inputs;
     const serakki::board::observation::Board *previous;
     std::uint64_t sequence;
     bool simple_mode;

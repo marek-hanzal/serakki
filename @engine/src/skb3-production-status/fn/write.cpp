@@ -11,7 +11,7 @@
 #include "production-input/fn/inspect.hpp"
 #include "condition/schema/result.hpp"
 #include "production-input/schema/availability.hpp"
-#include "projection/projection.hpp"
+#include "production/fn/gate.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "skb3-job-status/fn/write.hpp"
 #include "skb3-witness/fn/write.hpp"
@@ -39,7 +39,7 @@ void write(
     Writer &writer,
     serakki::runtime::Runtime &world,
     serakki::identity::Identity owner_id,
-    neon::ProjectionService &projection,
+    serakki::condition::Scratch &condition_scratch,
     serakki::production::input::Scratch &input_scratch
 ) {
     const Slot owner = world.items().find(owner_id);
@@ -56,7 +56,7 @@ void write(
     if (active != kNoSlot) {
         const auto &jb = world.jobs()[active];
         const auto &recipe = world.config().recipe(jb.recipe_idx);
-        const auto run = projection.eval_recipe_gate(world, owner, recipe.run_while_idx, true);
+        const auto run = serakki::production::gate(world, owner, recipe.run_while_idx, condition_scratch, true);
         const std::uint64_t rem = world.job_remaining_ms(active);
         writer::varint(writer, jb.id);
         writer::varint(writer, recipe.uid);
@@ -71,10 +71,10 @@ void write(
     writer::varint(writer, item.recipes.size());
     for (DefIdx ridx : item.recipes) {
         const auto &line = world.config().recipe(ridx);
-        const auto avail = projection.eval_recipe_gate(world, owner, line.available_idx, true);
-        const auto run = projection.eval_recipe_gate(world, owner, line.run_while_idx, true);
+        const auto avail = serakki::production::gate(world, owner, line.available_idx, condition_scratch, true);
+        const auto run = serakki::production::gate(world, owner, line.run_while_idx, condition_scratch, true);
         const auto inputs = serakki::production::input::inspect(world, owner, line, input_scratch);
-        const auto shown = projection.eval_recipe_gate(world, owner, line.visible_idx, false);
+        const auto shown = serakki::production::gate(world, owner, line.visible_idx, condition_scratch);
         const auto missing = static_cast<std::size_t>(
             std::ranges::count(inputs, false, &serakki::production::input::Availability::ready)
         );

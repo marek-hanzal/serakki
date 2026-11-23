@@ -1,4 +1,4 @@
-// long-file: 270 lines; routes read-only queries, presentation controls and explicit inspection for one Session.
+// long-file: 275 lines; routes read-only queries, presentation controls and explicit inspection for one Session.
 #include "interaction-view/schema/target.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-query/schema/operation.hpp"
@@ -10,7 +10,7 @@
 #include "error/failure.hpp"
 #include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
-#include "projection/projection.hpp"
+#include "board-view/fn/build.hpp"
 #include "skb3-board/fn/write.hpp"
 #include "skb3-board-observation/fn/read.hpp"
 #include "skb3-drop/fn/read.hpp"
@@ -103,7 +103,9 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
     }
     case QueryOperation::publication_read: {
         const auto prev = serakki::skb3::board::observation::read(r);
-        serakki::skb3::publication::write(w, {pres_, proj_, runtime_, prev ? &*prev : nullptr, seq_, simple_mode_});
+        serakki::skb3::publication::write(
+            w, {pres_, runtime_, condition_scratch_, input_scratch_, prev ? &*prev : nullptr, seq_, simple_mode_}
+        );
         return;
     }
     case QueryOperation::board_read: {
@@ -114,7 +116,10 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         );
         const bool found = runtime_.spaces().find(sp_id) != kNoSlot;
         wire::writer::boolean(w, found);
-        if (found) serakki::skb3::board::write(w, proj_.build_board(runtime_, sp_id), pres_.epoch(), {});
+        if (found) {
+            const auto board = serakki::board::view::build(runtime_, sp_id, condition_scratch_, input_scratch_);
+            serakki::skb3::board::write(w, board, pres_.epoch(), {});
+        }
         return;
     }
     case QueryOperation::studio_instances: {
@@ -131,7 +136,7 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
-        serakki::skb3::production::status::write(w, runtime_, owner, proj_, input_scratch_);
+        serakki::skb3::production::status::write(w, runtime_, owner, condition_scratch_, input_scratch_);
         return;
     }
     case QueryOperation::studio_board_text: {

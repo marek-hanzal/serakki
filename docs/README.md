@@ -30,7 +30,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | --- | --- |
 | Production execution, payment, Jobs | C++ [`production::start`](../@engine/src/production/fn/start.hpp), [`outcome::apply`](../@engine/src/outcome/fn/apply.hpp) |
 | Move, contact and Drop decisions | C++ [Move](../@engine/src/move/fn/execute.hpp), [Contact](../@engine/src/contact/fn/apply.hpp) and [Drop](../@engine/src/drop/fn/classify.hpp) |
-| Detail, Line and Board projections | C++ [`GameView`](../@engine/src/projection/projection.hpp) |
+| Detail, Line and Board projections | C++ [Detail](../@engine/src/detail-view/fn/build.hpp) and [Board](../@engine/src/board-view/fn/build.hpp) |
 | Fixed-step simulation | C++ [`simulation::advance`](../@engine/src/simulation/fn/advance.hpp) |
 | Save codec and slot storage | [`game-persistence`](../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts) |
 | Autosave timer and save settlement | [`createEngineWorkerExecutionFx`](../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts); interval set by [`createGameFx`](../@game/src/installed-game/fx/createGameFx.ts) |

@@ -1,0 +1,156 @@
+#include "detail-view/fn/build.hpp"
+
+#include "condition/schema/result.hpp"
+#include "condition/schema/witness.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "detail-subject/schema/subject.hpp"
+#include "detail-view/schema/line.hpp"
+#include "detail-view/schema/view.hpp"
+#include "detail-view/schema/work.hpp"
+#include "error/failure.hpp"
+#include "identity/schema/identity.hpp"
+#include "item-state/schema/item_state.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
+#include "kernel/types.hpp"
+#include "production-input/fn/inspect.hpp"
+#include "production-input/schema/availability.hpp"
+#include "production/fn/gate.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-job/schema/jobs.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <algorithm>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace serakki::detail::view {
+
+using serakki::identity::Identity;
+using serakki::runtime::Runtime;
+using serakki::slot::Slot;
+
+namespace {
+
+/*
+ * Resolves one line's gates, material readiness and active work for Detail.
+ * Paid work stays enabled when only Available closes. Available takes
+ * precedence in the blocking hint for unpaid work.
+ */
+Line build_line(
+    Runtime &runtime,
+    const neon::ItemDef &item,
+    neon::DefIdx recipe_index,
+    Slot owner_slot,
+    std::optional<Slot> active_job,
+    serakki::condition::Scratch &conditions,
+    serakki::production::input::Scratch &inputs
+) {
+    const auto &recipe = runtime.config().recipe(recipe_index);
+    const bool paid = active_job && runtime.jobs()[*active_job].recipe_idx == recipe_index;
+    serakki::condition::Result visible{true, 0, {}, false};
+    serakki::condition::Result available{false, 0, {}, false};
+    serakki::condition::Result run_while{false, 0, {}, false};
+    std::optional<std::vector<serakki::production::input::Availability>> readiness;
+
+    if (owner_slot != neon::kNoSlot) {
+        visible = serakki::production::gate(runtime, owner_slot, recipe.visible_idx, conditions);
+        available = serakki::production::gate(runtime, owner_slot, recipe.available_idx, conditions, true);
+        run_while = serakki::production::gate(runtime, owner_slot, recipe.run_while_idx, conditions, true);
+        if (visible.active || item.ui != neon::ItemUi::production) {
+            readiness = serakki::production::input::inspect(runtime, owner_slot, recipe, inputs);
+        }
+    }
+
+    const auto &items = runtime.items();
+    const bool enabled = owner_slot != neon::kNoSlot && (paid || available.active) && run_while.active;
+    const bool controllable = owner_slot != neon::kNoSlot && items.hold(owner_slot) == 0 && visible.active && enabled;
+    const bool materials_ready =
+        readiness && std::ranges::all_of(*readiness, &serakki::production::input::Availability::ready);
+    const bool play_ready = owner_slot != neon::kNoSlot && items.hold(owner_slot) == 0 &&
+                            visible.active && available.active && run_while.active && materials_ready && !active_job;
+    const bool can_cancel = controllable && item.ui == neon::ItemUi::production && paid;
+    const auto &blocking = !paid && !available.active ? available : run_while;
+
+    std::optional<Work> work;
+    if (visible.active && paid) {
+        const auto &job = runtime.jobs()[*active_job];
+        work = Work{job.id, runtime.job_remaining_ms(*active_job), job.duration_ms};
+    }
+
+    return {
+        recipe.uid,
+        recipe.runtime_ms,
+        recipe.materials.size(),
+        visible.active,
+        enabled,
+        controllable,
+        paid,
+        materials_ready,
+        play_ready,
+        can_cancel,
+        work,
+        std::move(readiness),
+        visible.active && !blocking.active && blocking.has_hint ? std::optional{blocking} : std::nullopt,
+    };
+}
+
+}
+
+std::optional<View> build(
+    Runtime &runtime,
+    const serakki::detail::subject::Subject &subject,
+    serakki::condition::Scratch &conditions,
+    serakki::production::input::Scratch &inputs
+) {
+    const auto &items = runtime.items();
+    const Slot live_slot = subject.removed ? neon::kNoSlot : items.find(subject.item_id);
+    if (live_slot == neon::kNoSlot && !subject.removed) return std::nullopt;
+
+    const auto &config = runtime.config();
+    const auto *retired = subject.removed ? &*subject.removed : nullptr;
+    const Identity id = live_slot != neon::kNoSlot ? items.id(live_slot) : retired->id;
+    const serakki::uid::Uid definition_uid = live_slot != neon::kNoSlot ? runtime.item_uid(live_slot) : retired->def_uid;
+    const auto definition_index = config.find_item(definition_uid);
+    if (definition_index == neon::kNoDef) {
+        throw neon::Failure(
+            neon::WireErrorCode::item_not_found, {{neon::FailureField::item_uid, definition_uid}}, "Detail Item is missing."
+        );
+    }
+    const auto &item = config.item(definition_index);
+    const bool is_action = item.ui == neon::ItemUi::action;
+
+    std::optional<Slot> active_job;
+    if (live_slot != neon::kNoSlot) {
+        if (const Slot job_slot = items.job_slot(live_slot); job_slot != neon::kNoSlot) active_job = job_slot;
+    }
+
+    std::vector<Line> lines;
+    if (item.ui == neon::ItemUi::production || is_action) {
+        lines.reserve(item.recipes.size());
+        for (const auto recipe_index : item.recipes) {
+            lines.push_back(build_line(runtime, item, recipe_index, live_slot, active_job, conditions, inputs));
+        }
+    }
+    const bool displayed = std::ranges::any_of(lines, &Line::visible);
+    if (!is_action) {
+        std::erase_if(lines, [](const Line &line) { return !line.visible; });
+        std::ranges::stable_sort(lines, [](const Line &left, const Line &right) {
+            return left.enabled && !right.enabled;
+        });
+    }
+    const bool can_make = std::ranges::any_of(lines, [](const Line &line) {
+        return line.visible && line.play_ready;
+    });
+
+    return View{
+        live_slot, id, definition_uid, item.artwork.material_uid, active_job, is_action, displayed, can_make,
+        std::move(lines),
+    };
+}
+
+}
