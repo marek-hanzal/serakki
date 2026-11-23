@@ -4,6 +4,7 @@
 #include "config/config_types.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
+#include "counter/schema/initial.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
@@ -121,8 +122,8 @@ Slot Runtime::spawn_item(DefIdx def_idx, Slot space_slot, serakki::location::Coo
     const bool has_counters = !def.initial_counters.empty();
     if (has_counters) {
         counters.reserve(static_cast<std::uint32_t>(def.initial_counters.size()));
-        for (const auto &ic : def.initial_counters) {
-            counters.push_back({ic.counter.uid, ic.counter.idx, ic.state});
+        for (const auto &initial : def.initial_counters) {
+            counters.push_back({initial.counter.uid, initial.counter.idx, initial.state});
         }
     }
 

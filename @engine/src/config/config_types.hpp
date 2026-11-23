@@ -1,10 +1,10 @@
-// long-file: 319 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 314 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "artwork/schema/alternative.hpp"
 #include "artwork/schema/definition.hpp"
-#include "counter-state/schema/counter_state.hpp"
 #include "clock/schema/clock.hpp"
+#include "counter/schema/initial.hpp"
 #include "counter/schema/value.hpp"
 #include "contact/schema/rule.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -280,11 +280,6 @@ struct OutcomeProgram {
 enum class ItemUi : std::uint8_t { detail, action, production };
 enum class ItemTrigger : std::uint8_t { open, action };
 
-struct InitialCounterDef {
-    DefRef counter{};
-    serakki::counter::state::CounterState state{};
-};
-
 struct ItemDef {
     serakki::uid::Uid uid = 0;
     DefIdx idx = kNoDef;
@@ -294,7 +289,7 @@ struct ItemDef {
     serakki::artwork::Definition artwork{};
     std::vector<DefIdx> sorted_group_idxs;
     std::uint64_t group_mask64 = 0;
-    std::vector<InitialCounterDef> initial_counters;
+    std::vector<serakki::counter::Initial> initial_counters;
     std::vector<DefIdx> conditions;
     std::vector<DefIdx> recipes;
     serakki::interval::Definitions intervals;

@@ -1,0 +1,24 @@
+#pragma once
+
+#include "counter/schema/initial.hpp"
+
+#include <vector>
+
+namespace neon {
+struct ConfigBuilder;
+}
+
+namespace serakki::skb3::value {
+class Value;
+}
+
+namespace serakki::counter {
+
+/*
+ * Compiles one Item's authored Counters against the Counter catalog.
+ * The results have unique UIDs in ascending order, ready to copy into
+ * the live Item when it spawns.
+ */
+[[nodiscard]] std::vector<Initial> compile(skb3::value::Value authored, const neon::ConfigBuilder &builder);
+
+}
