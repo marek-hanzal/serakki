@@ -205,7 +205,12 @@ describe("item section form session", () => {
 		state.saveItem.mockResolvedValue(undefined);
 		await act(async () =>
 			container
-				.querySelector<HTMLButtonElement>('[data-action="clear line outcomes"]')!
+				.querySelector<HTMLButtonElement>('[data-action="choose outcome plan"]')!
+				.click(),
+		);
+		await act(async () =>
+			document
+				.querySelector<HTMLButtonElement>('[data-action="select outcome plan sequence"]')!
 				.click(),
 		);
 		await act(async () => {
