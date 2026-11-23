@@ -1,6 +1,6 @@
-import { Exit } from "effect";
+import { Effect, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { openDiagnosticDirectoryFx } from "~/diagnostics/fx/openDiagnosticDirectoryFx";
@@ -15,9 +15,7 @@ export namespace useRootFatalErrorController {
 	}
 
 	export interface Output {
-		readonly canOpenDiagnostics: boolean;
 		readonly openDiagnosticsFn: () => void;
-		readonly canExportDiagnostics: boolean;
 		readonly exportDiagnosticsFn: () => void;
 		readonly exportResult: AsyncResult.AsyncResult<boolean, unknown>;
 		readonly closeFn: (() => void) | undefined;
@@ -29,15 +27,6 @@ export const useRootFatalErrorController = ({
 	error,
 	onCloseFn,
 }: useRootFatalErrorController.Props): useRootFatalErrorController.Output => {
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			error,
-			onCloseFn,
-		],
-	);
 	// Close is terminal for this mount; callback/error replacement cannot reopen admission.
 	// The accepted native request also survives replacement and owns its own settlement.
 	const admission = useRef<{
@@ -78,20 +67,13 @@ export const useRootFatalErrorController = ({
 		);
 		if (Exit.isFailure(exit)) console.error(unrecordedMessage);
 	};
-	const files = RendererRuntime.runSyncExit(DiagnosticsFiles);
-	const canOpenDiagnostics = Exit.isSuccess(files) && files.value.openDirectoryFx !== undefined;
-	const exportFx = Exit.isSuccess(files) ? files.value.exportFx : undefined;
 
 	useLayoutEffect(() => {
-		owner.active = true;
 		admission.current.mounted = true;
 		return () => {
-			owner.active = false;
 			admission.current.mounted = false;
 		};
-	}, [
-		owner,
-	]);
+	}, []);
 	useEffect(() => {
 		console.error("Serakki renderer entered the fatal lifecycle boundary.");
 		recordFn({
@@ -106,13 +88,7 @@ export const useRootFatalErrorController = ({
 	]);
 
 	const openDiagnosticsFn = () => {
-		if (
-			!owner.active ||
-			admission.current.closed ||
-			!canOpenDiagnostics ||
-			admission.current.request !== undefined
-		)
-			return;
+		if (admission.current.closed || admission.current.request !== undefined) return;
 		const request = RendererRuntime.runPromiseExit(openDiagnosticDirectoryFx());
 		admission.current.request = request;
 		void request.then((exit) => {
@@ -131,15 +107,11 @@ export const useRootFatalErrorController = ({
 		});
 	};
 	const exportDiagnosticsFn = () => {
-		if (
-			!owner.active ||
-			admission.current.closed ||
-			exportFx === undefined ||
-			admission.current.request !== undefined
-		)
-			return;
+		if (admission.current.closed || admission.current.request !== undefined) return;
 		setExportResultFn(AsyncResult.initial(true));
-		const request = RendererRuntime.runPromiseExit(exportFx);
+		const request = RendererRuntime.runPromiseExit(
+			Effect.flatMap(DiagnosticsFiles, (files) => files.exportFx),
+		);
 		admission.current.request = request;
 		void request.then((exit) => {
 			admission.current.request = undefined;
@@ -162,14 +134,12 @@ export const useRootFatalErrorController = ({
 		onCloseFn === undefined
 			? undefined
 			: () => {
-					if (!owner.active || admission.current.closed) return;
+					if (admission.current.closed) return;
 					admission.current.closed = true;
 					onCloseFn();
 				};
 	return {
-		canOpenDiagnostics,
 		openDiagnosticsFn,
-		canExportDiagnostics: exportFx !== undefined,
 		exportDiagnosticsFn,
 		exportResult,
 		closeFn,

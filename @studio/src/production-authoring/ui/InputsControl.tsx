@@ -10,7 +10,7 @@ import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollecti
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { InputControl } from "~studio/production-authoring/ui/InputControl";
 import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";

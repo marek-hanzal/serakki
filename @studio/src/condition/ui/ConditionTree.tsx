@@ -9,7 +9,7 @@ import { readRulePresentationFn } from "~studio/rule/fn/readRulePresentationFn";
 import { readRuleSentenceFn } from "~studio/rule/ui/readRuleSentenceFn";
 import { StudioCollectionActions } from "~studio/studio-control/ui/StudioCollectionActions";
 import { StudioIconButton } from "~studio/studio-control/ui/StudioIconButton";
-import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { Button } from "~/primitive/ui/Button";
 import { LinkButton } from "~/primitive/ui/LinkButton";

@@ -1,6 +1,6 @@
 import type { PropsWithChildren, ReactNode } from "react";
 
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 
 interface StudioFormSectionProps extends PropsWithChildren {
 	readonly action?: ReactNode;

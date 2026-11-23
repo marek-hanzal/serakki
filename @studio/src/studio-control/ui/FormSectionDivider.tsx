@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
-import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 
 interface FormSectionDividerProps {
 	readonly action?: ReactNode;

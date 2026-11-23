@@ -1,6 +1,6 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { FileQuestion, Pencil } from "lucide-react";

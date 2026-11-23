@@ -11,7 +11,7 @@ import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSche
 import { ConditionReferenceDetail } from "~studio/item-authoring/ui/ConditionReferenceDetail";
 import { OutcomeRowDetail } from "~studio/item-authoring/ui/OutcomeRowDetail";
 import { Markdown } from "~/primitive/ui/Markdown";
-import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 
 interface RowsProps {
 	readonly item: ItemSchema.Type;

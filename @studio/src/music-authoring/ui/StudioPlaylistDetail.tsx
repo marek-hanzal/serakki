@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { useNavigate } from "@tanstack/react-router";
 import { ListMusic, Pencil } from "lucide-react";
 import type { MusicPlaylistSchema } from "~/game-config/schema/MusicPlaylistSchema";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { Status } from "~/primitive/ui/Status";
 import { StudioAudioResourceManager } from "~studio/audio-authoring/ui/StudioAudioResourceManager";

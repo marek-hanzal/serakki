@@ -1,6 +1,6 @@
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { CounterDefinitionDetail } from "~studio/counter/ui/CounterDefinitionDetail";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { Gauge } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 

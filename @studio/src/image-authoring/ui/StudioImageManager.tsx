@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { Markdown } from "~/primitive/ui/Markdown";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect, Option } from "effect";

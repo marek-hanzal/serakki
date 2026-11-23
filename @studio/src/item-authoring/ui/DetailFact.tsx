@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 import { Fact } from "~studio/studio-control/ui/Fact";
 
 export const DetailFact = ({

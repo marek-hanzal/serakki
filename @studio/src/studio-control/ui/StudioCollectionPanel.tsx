@@ -12,7 +12,7 @@ import { StudioFormPanelScopeContext } from "~studio/studio-control/ui/StudioFor
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import { StudioAddChoiceOptions } from "~studio/studio-control/ui/StudioAddChoiceOptions";
 import { StudioCollectionActions } from "~studio/studio-control/ui/StudioCollectionActions";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { useStudioCollectionPanelController } from "~studio/studio-control/ui/useStudioCollectionPanelController";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";

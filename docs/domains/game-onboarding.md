@@ -7,7 +7,7 @@ This domain owns the shared Serakki/Mini tutorial and the selected Serapack's le
 | Concern | Owner |
 | --- | --- |
 | Entry route and its continuation | [`enter-game` route](../../@game/src/@routes/_app/enter-game/$packageId.tsx), [`useNativeGameEntryNavigation`](../../@game/src/game-onboarding/ui/useNativeGameEntryNavigation.ts) (Router retains settlement) |
-| Entry decision: Current save, then `tutorialSeen` | [`readGameEntryStateFx`](../../@game/src/game-onboarding/fx/readGameEntryStateFx.ts) → [`readGameSaveStateFx`](../../@game/src/installed-game/fx/readGameSaveStateFx.ts) (shared with installed bootstrap) |
+| Entry decision: Current save, then `tutorialSeen` | [`prepareGameEntryFx`](../../@game/src/game-onboarding/fx/prepareGameEntryFx.ts) → [`readGameSaveStateFx`](../../@game/src/installed-game/fx/readGameSaveStateFx.ts) (shared with installed bootstrap) |
 | Welcome media lease and `serakki-entry` transition | [`createRouteLeaseFx`](../../@game/src/routing/fx/createRouteLeaseFx.ts), [`resolveRouteViewTransitionTypesFx`](../../@game/src/routing/fx/resolveRouteViewTransitionTypesFx.ts) |
 | Tutorial completion on entering the world | [`completeTutorialFx`](../../@game/src/game-onboarding/fx/completeTutorialFx.ts), called by [`useGameEntryController`](../../@game/src/game-onboarding/ui/useGameEntryController.ts) |
 | Stored `tutorialSeen` | `settings/createPreferencesFx`; Electron via [`createHttpPreferencesFx`](../../@game/src/settings/fx/createHttpPreferencesFx.ts) |

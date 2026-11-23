@@ -2,7 +2,7 @@ import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { Check, X } from "lucide-react";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";

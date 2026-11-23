@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 
 /** Uses the same section header and content surface as authored item details. */
 export const StudioOverviewCard = ({

@@ -36,7 +36,7 @@
 
 .ak-list-row-interactive:not([data-ui-pending="true"]):not(:disabled):not(
 	[data-ui-disabled="true"]
-):not([data-ui-enabled="false"]):not([data-ui-dragging="true"]):hover {
+):not([data-ui-dragging="true"]):hover {
 	background-color: color-mix(in srgb, var(--ak-foreground) 4%, transparent);
 }
 

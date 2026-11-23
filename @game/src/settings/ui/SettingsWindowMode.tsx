@@ -1,5 +1,4 @@
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Select } from "~/primitive/ui/Select";
 import { AppWindow, Maximize, Monitor, type LucideIcon } from "lucide-react";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
@@ -41,7 +40,10 @@ export const SettingsWindowMode = () => {
 			className="mx-4 mb-4 grid gap-3"
 			disabled={model.blocked}
 		>
-			<FormSectionDivider title={translate("Window")} />
+			<header className="flex min-w-0 items-center gap-3">
+				<h2 className="text-xl font-semibold">{translate("Window")}</h2>
+				<span className="min-w-0 flex-1 border-t border-line/70" />
+			</header>
 			<div data-ui="SettingsWindowModeOptions">
 				<Select
 					label={translate("Window")}

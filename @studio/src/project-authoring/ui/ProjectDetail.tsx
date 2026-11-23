@@ -15,7 +15,7 @@ import { useProjectSectionShortcuts } from "~studio/project-authoring/ui/useProj
 import { ProjectSections } from "~studio/project-authoring/constant/ProjectSections";
 import { type ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 
 export const ProjectDetail = ({
 	children,

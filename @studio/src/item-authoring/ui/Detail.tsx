@@ -10,7 +10,7 @@ import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { ItemSectionIcons } from "~studio/item-authoring/constant/ItemSectionIcons";
 
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";

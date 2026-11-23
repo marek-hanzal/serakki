@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import type { ReactNode } from "react";
 
-import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 interface StudioValueLabelProps {

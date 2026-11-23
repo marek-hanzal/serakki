@@ -1,4 +1,4 @@
-// long-file: 579 lines; one React harness drives GameAudio cue routing and exact-session lifecycle tests.
+// long-file: 574 lines; one React harness drives GameAudio cue routing and exact-session lifecycle tests.
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -135,24 +135,20 @@ afterAll(() => RendererRuntime.dispose());
 const createAudioHarness = ({
 	closeFx,
 	playFx,
-	prepareFx,
 	setSoundFx,
 	unlockFx,
 }: {
 	readonly closeFx?: Effect.Effect<void, unknown>;
 	readonly playFx?: createGameAudioRuntimeFx.Result["playFx"];
-	readonly prepareFx?: Effect.Effect<void, unknown>;
 	readonly setSoundFx?: createGameAudioRuntimeFx.Result["setSoundFx"];
 	readonly unlockFx?: Effect.Effect<void, unknown>;
 } = {}) => {
-	const prepare = vi.fn();
 	const unlock = vi.fn();
 	const play = vi.fn();
 	const setSound = vi.fn();
 	const setPlaylist = vi.fn();
 	const close = vi.fn();
 	const audio = {
-		prepareFx: prepareFx ?? Effect.sync(() => prepare()),
 		unlockFx: unlockFx ?? Effect.sync(() => unlock()),
 		playFx: playFx ?? ((cues) => Effect.sync(() => play(cues))),
 		setPlaylistFx: (playlistUid) => Effect.sync(() => setPlaylist(playlistUid)),
@@ -164,7 +160,6 @@ const createAudioHarness = ({
 	return {
 		close,
 		play,
-		prepare,
 		setSound,
 		setPlaylist,
 		audio,

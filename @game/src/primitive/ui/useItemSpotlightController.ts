@@ -1,4 +1,4 @@
-// long-file: 325 lines; one Spotlight session: query, fuzzy results, virtual cursor, selection and focus return share one lifecycle.
+// long-file: 319 lines; one Spotlight session: query, fuzzy results, virtual cursor, selection and focus return share one lifecycle.
 import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import { Effect } from "effect";
 import {
@@ -23,8 +23,6 @@ import { useFuseSearch } from "~/primitive/ui/useFuseSearch";
 export namespace useItemSpotlightController {
 	export interface Option {
 		readonly artwork: ReactNode;
-		readonly disabled?: boolean;
-		readonly disabledReason?: ReactNode;
 		readonly itemUid: IdSchema.Type;
 		readonly label: string;
 		readonly secondary?: string;
@@ -42,7 +40,6 @@ export namespace useItemSpotlightController {
 		readonly options: ReadonlyArray<Option>;
 		readonly resultLimit?: number;
 		readonly searchFn?: (query: string) => readonly IdSchema.Type[];
-		readonly sortBy?: "label" | false;
 	}
 
 	export interface SelectItemProps {
@@ -79,7 +76,6 @@ export const useItemSpotlightController = ({
 	onSelectItemFn,
 	options,
 	resultLimit,
-	sortBy = false,
 	searchFn,
 }: useItemSpotlightController.Props): useItemSpotlightController.Output => {
 	const pickerRef = useRef<HTMLDivElement>(null);
@@ -134,14 +130,12 @@ export const useItemSpotlightController = ({
 						option,
 					];
 		});
-		const orderedOptions =
-			sortBy === "label" ? sortOptionsByLabelFn(matchingOptions) : matchingOptions;
+		const orderedOptions = sortOptionsByLabelFn(matchingOptions);
 		return resultLimit === undefined ? orderedOptions : orderedOptions.slice(0, resultLimit);
 	}, [
 		matchingIds,
 		optionsById,
 		resultLimit,
-		sortBy,
 	]);
 	const resultKey = JSON.stringify([
 		searchQuery,
@@ -234,7 +228,7 @@ export const useItemSpotlightController = ({
 		({ index, itemUid }: useItemSpotlightController.SelectItemProps) => {
 			if (committedSelectRef.current !== selectItemFn || searchPending) return;
 			const option = results[index];
-			if (option?.itemUid !== itemUid || option.disabled === true) return;
+			if (option?.itemUid !== itemUid) return;
 			setSelectedIndexFn(index);
 			onSelectItemFn(itemUid);
 		},

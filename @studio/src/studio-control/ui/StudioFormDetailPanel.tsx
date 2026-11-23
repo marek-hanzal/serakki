@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { StudioFormPanelScopeContext } from "~studio/studio-control/ui/StudioFormPanelScopeContext";
 import { StudioFormPanelBreadcrumbs } from "~studio/studio-control/ui/StudioFormPanelBreadcrumbs";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { useStudioFormDetailPanelController } from "~studio/studio-control/ui/useStudioFormDetailPanelController";
 
 interface Props extends useStudioFormDetailPanelController.Props {

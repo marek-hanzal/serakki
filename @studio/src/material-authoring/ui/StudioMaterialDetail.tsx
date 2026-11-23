@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Pencil } from "lucide-react";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";

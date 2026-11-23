@@ -16,14 +16,14 @@ const HostAudio = Context.Service<object>("GameAudio.runtime-test.host");
 const selectedHost = {};
 const observed: {
 	acquired: object | undefined;
-	prepared: object | undefined;
+	unlocked: object | undefined;
 	playing: object | undefined;
 	interrupted: number;
 	closed: number;
 	hostReleased: boolean;
 } = {
 	acquired: undefined,
-	prepared: undefined,
+	unlocked: undefined,
 	playing: undefined,
 	interrupted: 0,
 	closed: 0,
@@ -40,10 +40,9 @@ vi.mock("~/game-audio/fx/createGameAudioRuntimeFx", () => ({
 		Effect.gen(function* () {
 			observed.acquired = yield* HostAudio;
 			return {
-				prepareFx: Effect.gen(function* () {
-					observed.prepared = yield* HostAudio;
+				unlockFx: Effect.gen(function* () {
+					observed.unlocked = yield* HostAudio;
 				}),
-				unlockFx: Effect.void,
 				playFx: () =>
 					Effect.gen(function* () {
 						observed.playing = yield* HostAudio;
@@ -103,7 +102,7 @@ it("borrows the selected host for acquisition and commands, then joins audio cle
 				),
 			);
 		});
-		await vi.waitFor(() => expect(observed.prepared).toBe(selectedHost));
+		await vi.waitFor(() => expect(observed.unlocked).toBe(selectedHost));
 		expect(observed.acquired).toBe(selectedHost);
 		if (control === undefined) throw new Error("Missing mounted audio control.");
 		control.playSfxEventFn(PresentationSfxEventEnumSchema.enum.ItemDetailOpened);

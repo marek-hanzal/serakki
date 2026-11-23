@@ -1,4 +1,4 @@
-// long-file: 416 lines; createGameAudioRuntimeFx scenarios (Music unlock/retire, muted SFX skipping, SFX voice pool, playlist crossfade, stale playlist play after native errors) on one shared audio harness; the bulk is scripted playback steps.
+// long-file: 419 lines; createGameAudioRuntimeFx scenarios (Music unlock/retire, muted SFX skipping, SFX voice pool, playlist crossfade, stale playlist play after native errors) on one shared audio harness; the bulk is scripted playback steps.
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -66,13 +66,16 @@ describe("createGameAudioRuntimeFx", () => {
 		);
 
 		expect(harness.createContext).not.toHaveBeenCalled();
-		await Effect.runPromise(runtime.prepareFx);
-		expect(harness.audios.every(({ play }) => play.mock.calls.length === 0)).toBe(true);
-		const firstVoice = harness.audios[0]!;
-		firstVoice.play.mockRejectedValueOnce(
-			new DOMException("User activation required", "NotAllowedError"),
-		);
+		// Unlock creates the voices; the first Music voice is refused before it plays.
+		const resumeFn = harness.resume.getMockImplementation();
+		harness.resume.mockImplementationOnce(async () => {
+			harness.audios[0]?.play.mockRejectedValueOnce(
+				new DOMException("User activation required", "NotAllowedError"),
+			);
+			await resumeFn?.();
+		});
 		await Effect.runPromise(runtime.unlockFx);
+		const firstVoice = harness.audios[0]!;
 		await vi.waitFor(() => expect(firstVoice.play).toHaveBeenCalledOnce());
 		await vi.waitFor(() => expect(firstVoice.src).toBe(""));
 

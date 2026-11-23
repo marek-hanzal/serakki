@@ -33,7 +33,7 @@ vi.mock("~/launcher/fx/preloadLauncherLogoFx", () => ({
 }));
 
 let closeRequestFx: NonNullable<RendererLifecycle["requestCloseFx"]> = Effect.void;
-let exportRequestFx: DiagnosticsFiles["exportFx"];
+let exportRequestFx: DiagnosticsFiles["exportFx"] = Effect.succeed(false);
 const lifecycle: RendererLifecycle = {
 	requestCloseFx: Effect.suspend(() => closeRequestFx),
 	waitUntilVisibleFx: Effect.succeed(0),
@@ -46,6 +46,7 @@ beforeAll(() =>
 			Layer.mergeAll(
 				Layer.succeed(RendererLifecycle, lifecycle),
 				Layer.succeed(DiagnosticsFiles, {
+					openDirectoryFx: Effect.die("unused"),
 					get exportFx() {
 						return exportRequestFx;
 					},
@@ -64,7 +65,7 @@ const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
 	for (const cleanupFn of cleanups.splice(0).reverse()) await cleanupFn();
 	closeRequestFx = Effect.void;
-	exportRequestFx = undefined;
+	exportRequestFx = Effect.succeed(false);
 	vi.restoreAllMocks();
 });
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -72,7 +73,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 export const mountMainMenuNavigationFn = async ({
 	beforeLoadFn = () => Promise.resolve(),
 	requestCloseFx = Effect.void,
-	diagnosticsExportFx,
+	diagnosticsExportFx = Effect.succeed(false),
 }: {
 	readonly beforeLoadFn?: () => Promise<void>;
 	readonly requestCloseFx?: Effect.Effect<void, RendererLifecycleError>;
@@ -118,10 +119,7 @@ export const mountMainMenuNavigationFn = async ({
 	};
 	const closeFn = vi.fn();
 	closeRequestFx = Effect.sync(closeFn).pipe(Effect.andThen(requestCloseFx));
-	exportRequestFx =
-		diagnosticsExportFx === undefined
-			? undefined
-			: Effect.sync(exportFn).pipe(Effect.andThen(diagnosticsExportFx));
+	exportRequestFx = Effect.sync(exportFn).pipe(Effect.andThen(diagnosticsExportFx));
 	const registry = AtomRegistry.make({
 		scheduleTask,
 		defaultIdleTTL: 400,

@@ -4,7 +4,7 @@ import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { StudioTextAreaControl } from "~studio/studio-control/ui/StudioTextAreaControl";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { InputsControl } from "~studio/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";

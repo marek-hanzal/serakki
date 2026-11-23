@@ -6,6 +6,7 @@ import { expect, it } from "@effect/vitest";
 import { afterEach, vi } from "vitest";
 import { type BackendConnection } from "~/client/service/BackendConnection";
 import { createHttpApplicationDiagnosticsFx } from "~/diagnostics/fx/createHttpApplicationDiagnosticsFx";
+import { diagnosticsBatchFn } from "~/diagnostics/serverfn/diagnosticsBatchFn";
 import { DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import { diagnosticBatchByteLimit } from "~/diagnostics/constant/diagnosticBatchByteLimit";
 import { diagnosticBatchRecordLimit } from "~/diagnostics/constant/diagnosticBatchRecordLimit";
@@ -43,6 +44,7 @@ it.effect(
 				});
 				const diagnostics = yield* createHttpApplicationDiagnosticsFx(
 					connectionFn(fetchFn),
+					diagnosticsBatchFn,
 				);
 				const record = {
 					...diagnostic,
@@ -84,7 +86,10 @@ it.effect("keeps the newest bounded record tail when ordinary samples exceed one
 				);
 				return Response.json(null);
 			});
-			const diagnostics = yield* createHttpApplicationDiagnosticsFx(connectionFn(fetchFn));
+			const diagnostics = yield* createHttpApplicationDiagnosticsFx(
+				connectionFn(fetchFn),
+				diagnosticsBatchFn,
+			);
 			for (let index = 0; index < diagnosticBatchRecordLimit + 50; index++)
 				yield* diagnostics.writeDiagnosticRecordFx({
 					...diagnostic,
@@ -118,7 +123,10 @@ it.effect("bounds encoded UTF-8 bytes while retaining the newest ordered applica
 				requests.push(JSON.stringify(fromJSON(await new Request(input, init).json())));
 				return Response.json(null);
 			});
-			const diagnostics = yield* createHttpApplicationDiagnosticsFx(connectionFn(fetchFn));
+			const diagnostics = yield* createHttpApplicationDiagnosticsFx(
+				connectionFn(fetchFn),
+				diagnosticsBatchFn,
+			);
 			for (let index = 0; index < 30; index++)
 				yield* diagnostics.writeApplicationLogFx({
 					...application,
@@ -169,6 +177,7 @@ it.effect(
 				});
 				const diagnostics = yield* createHttpApplicationDiagnosticsFx(
 					connectionFn(fetchFn),
+					diagnosticsBatchFn,
 				);
 				yield* diagnostics.writeDiagnosticRecordFx({
 					...diagnostic,

@@ -61,7 +61,7 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 								.otherwise(() => undefined)}
 							className="ak-spotlight-option group/spotlight grid w-full data-[ui-virtual=true]:absolute data-[ui-virtual=true]:top-0 data-[ui-virtual=true]:left-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border border-transparent bg-transparent px-3 py-2 text-left text-foreground transition-[background-color,border-color,box-shadow,color,opacity] duration-[var(--ak-list-row-transition-duration)] ease-[var(--ak-list-row-transition-easing)] data-[ui-selected=true]:border-accent-contrast/42 data-[ui-selected=true]:bg-accent data-[ui-selected=true]:text-accent-contrast disabled:cursor-not-allowed disabled:opacity-60"
 							data-item-uid={option.itemUid}
-							disabled={option.disabled || controller.searchPending}
+							disabled={controller.searchPending}
 							key={option.itemUid}
 							onClick={() =>
 								controller.selectItemFn({
@@ -87,14 +87,6 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 								{option.secondary === undefined ? null : (
 									<span className="block truncate text-xs text-muted group-data-[ui-selected=true]/spotlight:text-accent-contrast/78">
 										{option.secondary}
-									</span>
-								)}
-								{option.disabledReason === undefined ? null : (
-									<span
-										className="block truncate text-xs font-semibold text-danger"
-										data-ui="ItemSpotlightOptionDisabledReason"
-									>
-										{option.disabledReason}
 									</span>
 								)}
 							</span>

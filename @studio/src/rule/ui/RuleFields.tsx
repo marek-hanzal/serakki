@@ -5,7 +5,7 @@ import type { readRuleQueryModeFn } from "~studio/rule/fn/readRuleQueryModeFn";
 import { readRulePresentationFn } from "~studio/rule/fn/readRulePresentationFn";
 import { RulePredicateFields } from "~studio/rule/ui/RulePredicateFields";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";

@@ -3,7 +3,7 @@ import { Markdown } from "~/primitive/ui/Markdown";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 
-import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { ProductionEditLink } from "~studio/production-authoring/ui/ProductionEditLink";

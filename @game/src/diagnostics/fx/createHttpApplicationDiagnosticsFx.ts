@@ -1,4 +1,3 @@
-import { diagnosticsBatchFn } from "~/diagnostics/serverfn/diagnosticsBatchFn";
 import { Effect, FiberHandle, Semaphore } from "effect";
 import { type BackendConnection } from "~/client/service/BackendConnection";
 import { type ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
@@ -9,9 +8,21 @@ interface PendingRecord {
 	readonly value: DiagnosticBatchSchema.Type["records"][number];
 	readonly bytes: number;
 }
+export namespace createHttpApplicationDiagnosticsFx {
+	/** Each desktop app's own diagnostics batch server function over its loopback backend. */
+	export type DiagnosticsBatchFn = (options: {
+		readonly fetch: BackendConnection["fetchFn"];
+		readonly signal: AbortSignal;
+		readonly data: DiagnosticBatchSchema.Type;
+	}) => Promise<unknown>;
+}
+
 /** One explicit writer coalesces flush requests; the periodic sender shares its write lock. */
 export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicationDiagnosticsFx")(
-	function* (connection: BackendConnection) {
+	function* (
+		connection: BackendConnection,
+		diagnosticsBatchFn: createHttpApplicationDiagnosticsFx.DiagnosticsBatchFn,
+	) {
 		const writes = yield* Semaphore.make(1);
 		const explicitWriter = yield* FiberHandle.make<void, never>();
 		const encoder = new TextEncoder();

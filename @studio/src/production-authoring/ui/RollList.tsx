@@ -9,7 +9,7 @@ import { useStudioItemOptionLabel } from "~studio/authoring-form/ui/useStudioIte
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readRequiredStudioCollectionErrorFn } from "~studio/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import { readOutcomeCollectionSummaryFn } from "~studio/production-authoring/fn/readOutcomeCollectionSummaryFn";

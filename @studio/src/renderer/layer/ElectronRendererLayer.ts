@@ -22,13 +22,15 @@ import { createElectronStudioProjectDirectoryHostFx } from "~studio/project-auth
 import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
-import { createHttpApplicationDiagnosticsFx } from "~studio/diagnostics/fx/createHttpApplicationDiagnosticsFx";
+import { createHttpApplicationDiagnosticsFx } from "~/diagnostics/fx/createHttpApplicationDiagnosticsFx";
+import { diagnosticsBatchFn } from "~studio/diagnostics/serverfn/diagnosticsBatchFn";
 
 const DesktopDiagnosticsLayer = Layer.unwrap(
 	Effect.gen(function* () {
 		const connection = yield* StudioConnection;
-		return Layer.mergeAll(
-			Layer.effect(ApplicationDiagnostics, createHttpApplicationDiagnosticsFx(connection)),
+		return Layer.effect(
+			ApplicationDiagnostics,
+			createHttpApplicationDiagnosticsFx(connection, diagnosticsBatchFn),
 		);
 	}),
 );

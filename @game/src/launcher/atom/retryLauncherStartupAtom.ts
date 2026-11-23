@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { RendererAtomRuntime } from "~/renderer/atom/RendererAtomRuntime";
 import { LauncherLogoAtom } from "~/launcher/atom/LauncherLogoAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 
@@ -8,7 +7,7 @@ import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
  * Retries completed work while concurrent duplicate requests join the active attempt.
  * The startup Atom owns waiting, refresh and cancellation for every caller.
  */
-export const retryLauncherStartupAtom = RendererAtomRuntime.fn(
+export const retryLauncherStartupAtom = Atom.fn(
 	(_input: void) =>
 		Effect.gen(function* () {
 			const startup = yield* Atom.get(LauncherStartupAtom);

@@ -1,4 +1,4 @@
-// long-file: 304 lines; the Game audio subscription, controls, and mixer leases share one session lifetime.
+// long-file: 290 lines; the Game audio subscription, controls, and mixer leases share one session lifetime.
 import { useAtomMount, useAtomSet } from "@effect/atom-react";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -124,16 +124,6 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 				concurrent: true,
 			},
 		).pipe(Atom.setIdleTTL(0));
-		const prepareAtom = RendererCommandRuntime.fn(
-			(_: void, get) =>
-				reportGameAudioFailureFx(
-					get.result(audioAtom).pipe(Effect.flatMap((audio) => audio.prepareFx)),
-					"Serakki game audio preparation failed; gameplay continues.",
-				),
-			{
-				concurrent: true,
-			},
-		).pipe(Atom.setIdleTTL(0));
 		const playBatchAtom = RendererCommandRuntime.fn(
 			(cues: readonly GameAudioCue[], get) =>
 				reportGameAudioFailureFx(
@@ -153,7 +143,6 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 		return {
 			audioAtom,
 			playBatchAtom,
-			prepareAtom,
 			unlockAtom,
 		};
 	}, [
@@ -181,7 +170,6 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 	const audioAtoms = useGameAudioAtoms(game, installed?.directory);
 	const activeAudioAtomsRef = useRef<typeof audioAtoms | null>(null);
 	useAtomMount(audioAtoms.audioAtom);
-	const prepareFn = useAtomSet(audioAtoms.prepareAtom);
 	const unlockFn = useAtomSet(audioAtoms.unlockAtom);
 	const playBatchFn = useAtomSet(audioAtoms.playBatchAtom);
 
@@ -197,10 +185,8 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 
 	useEffect(() => {
 		if (game.presentation.isRetiredFn()) return;
-		prepareFn();
 		unlockFn();
 	}, [
-		prepareFn,
 		unlockFn,
 		game,
 	]);

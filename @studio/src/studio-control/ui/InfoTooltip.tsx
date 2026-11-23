@@ -7,7 +7,7 @@ interface InfoTooltipProps {
 	readonly content: ReactNode;
 }
 
-/** Renders the contextual-help affordance beside Game and Studio controls. */
+/** Renders the contextual-help affordance beside Studio controls. */
 export const InfoTooltip = ({ content }: InfoTooltipProps) => (
 	<Tooltip content={content}>
 		<button

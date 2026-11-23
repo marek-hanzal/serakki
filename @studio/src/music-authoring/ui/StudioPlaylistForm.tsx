@@ -1,4 +1,4 @@
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Star, StarOff } from "lucide-react";
 import { useMemo, useState } from "react";

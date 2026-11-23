@@ -3,7 +3,7 @@ import { Image, Layers3 } from "lucide-react";
 import { Markdown } from "~/primitive/ui/Markdown";
 
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { readStudioFieldErrorFn } from "~studio/studio-control/fn/readStudioFieldErrorFn";

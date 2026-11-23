@@ -5,6 +5,7 @@ import { TestClock } from "effect/testing";
 import { fromJSON } from "seroval";
 import { vi } from "vitest";
 import { createHttpApplicationDiagnosticsFx } from "~/diagnostics/fx/createHttpApplicationDiagnosticsFx";
+import { diagnosticsBatchFn } from "~/diagnostics/serverfn/diagnosticsBatchFn";
 import { DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import type { BackendConnection } from "~/client/service/BackendConnection";
@@ -25,15 +26,18 @@ it.effect(
 			const observed: {
 				signal?: AbortSignal;
 			} = {};
-			const diagnostics = yield* createHttpApplicationDiagnosticsFx({
-				...connectionFn(async () => Response.json(null)),
-				readyFx: Effect.gen(function* () {
-					admitted += 1;
-					yield* Effect.callback<void>((_resumeFn, lifetime) => {
-						observed.signal = lifetime;
-					});
-				}),
-			}).pipe(Effect.provideService(Scope.Scope, scope));
+			const diagnostics = yield* createHttpApplicationDiagnosticsFx(
+				{
+					...connectionFn(async () => Response.json(null)),
+					readyFx: Effect.gen(function* () {
+						admitted += 1;
+						yield* Effect.callback<void>((_resumeFn, lifetime) => {
+							observed.signal = lifetime;
+						});
+					}),
+				},
+				diagnosticsBatchFn,
+			).pipe(Effect.provideService(Scope.Scope, scope));
 			Effect.runSync(
 				diagnostics.writeApplicationLogFx({
 					level: "fatal",
@@ -83,6 +87,7 @@ it.effect(
 				});
 				const diagnostics = yield* createHttpApplicationDiagnosticsFx(
 					connectionFn(fetchFn),
+					diagnosticsBatchFn,
 				);
 				const record = {
 					level: "info",

@@ -20,11 +20,7 @@ type ExportDiagnosticsState =
 	  };
 
 const runnerAtom = RendererCommandRuntime.fn((_: void) =>
-	Effect.gen(function* () {
-		const diagnostics = yield* DiagnosticsFiles;
-		return yield* diagnostics.exportFx ??
-			Effect.fail(new Error("Exporting diagnostics is unavailable in this host."));
-	}),
+	Effect.flatMap(DiagnosticsFiles, (diagnostics) => diagnostics.exportFx),
 ).pipe(Atom.keepAlive);
 
 /** Owns the one-at-a-time native diagnostics export initiated from Main Menu. */

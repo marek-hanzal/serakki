@@ -7,7 +7,7 @@ import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { LineFields } from "~studio/production-authoring/ui/LineFields";
 import { readStudioFieldErrorFn } from "~studio/studio-control/fn/readStudioFieldErrorFn";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 
 const defaultProduction: ProductionDraft.Production = {
 	uid: 0,

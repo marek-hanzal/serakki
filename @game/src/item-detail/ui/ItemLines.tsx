@@ -3,8 +3,7 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { isMatching } from "ts-pattern";
-import { SectionEnd } from "~/primitive/ui/SectionEnd";
-import { Info } from "lucide-react";
+import { Check, Info } from "lucide-react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
@@ -214,7 +213,10 @@ export const ItemLines = ({
 							className="p-6"
 							data-ui="ItemLinesEnd"
 						>
-							<SectionEnd>{translate("That's all for now.")}</SectionEnd>
+							<div className="flex items-center justify-center gap-1.5 py-1 text-xs font-medium text-subtle">
+								<Check className="size-3.5" />
+								<span>{translate("That's all for now.")}</span>
+							</div>
 						</div>
 					</motion.div>
 				) : null}

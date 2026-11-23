@@ -21,13 +21,17 @@ import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createHttpApplicationDiagnosticsFx } from "~/diagnostics/fx/createHttpApplicationDiagnosticsFx";
+import { diagnosticsBatchFn } from "~/diagnostics/serverfn/diagnosticsBatchFn";
 import { PackageAudio } from "~/game-audio/service/PackageAudio";
 import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
 
 const DesktopDiagnosticsLayer = Layer.unwrap(
 	Effect.gen(function* () {
 		const connection = yield* BackendConnection;
-		return Layer.effect(ApplicationDiagnostics, createHttpApplicationDiagnosticsFx(connection));
+		return Layer.effect(
+			ApplicationDiagnostics,
+			createHttpApplicationDiagnosticsFx(connection, diagnosticsBatchFn),
+		);
 	}),
 );
 

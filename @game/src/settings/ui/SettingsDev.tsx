@@ -1,10 +1,9 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { DiagnosticsFilesAvailabilityAtom } from "~/diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
 import { openDiagnosticDirectoryFx } from "~/diagnostics/fx/openDiagnosticDirectoryFx";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Cause, Effect, Option } from "effect";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtom } from "@effect/atom-react";
 import type { PropsWithChildren } from "react";
 
 import { Button } from "~/primitive/ui/Button";
@@ -84,9 +83,6 @@ const SettingsOpenDirectory = ({
  * application adds its own data controls as children.
  */
 export const SettingsDev = ({ children }: PropsWithChildren) => {
-	const diagnosticsFiles = useAtomValue(DiagnosticsFilesAvailabilityAtom);
-	const canOpenDiagnostics =
-		AsyncResult.isSuccess(diagnosticsFiles) && diagnosticsFiles.value.canOpen;
 	const canManageUserData = Option.isSome(
 		RendererRuntime.runSync(Effect.serviceOption(ApplicationUserData)),
 	);
@@ -95,15 +91,13 @@ export const SettingsDev = ({ children }: PropsWithChildren) => {
 			className="grid gap-3"
 			data-ui="SettingsDev"
 		>
-			{canOpenDiagnostics ? (
-				<SettingsOpenDirectory
-					dataUi="SettingsDiagnostics"
-					title="Diagnostics"
-					label="Open logs"
-					failure="Diagnostics failed:"
-					openAtom={openDiagnosticsAtom}
-				/>
-			) : null}
+			<SettingsOpenDirectory
+				dataUi="SettingsDiagnostics"
+				title="Diagnostics"
+				label="Open logs"
+				failure="Diagnostics failed:"
+				openAtom={openDiagnosticsAtom}
+			/>
 			{canManageUserData ? (
 				<>
 					<SettingsOpenDirectory

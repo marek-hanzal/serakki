@@ -24,7 +24,7 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { z } from "zod";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 
 interface SpaceFormProps {
 	readonly space?: z.infer<typeof SpaceSchema>;

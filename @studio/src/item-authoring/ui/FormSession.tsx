@@ -12,7 +12,7 @@ import { useItemFormNavigation } from "~studio/item-authoring/ui/useItemFormNavi
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { ItemSectionIcons } from "~studio/item-authoring/constant/ItemSectionIcons";
 import { ItemSectionHelp } from "~studio/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~studio/item-authoring/ui/FormProvider";

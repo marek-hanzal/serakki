@@ -110,7 +110,6 @@ export const createPackageAudioFx = Effect.fn("createPackageAudioFx")(function* 
 					}),
 					(value) => value.closeFx.pipe(Effect.catchCause(logFailureFx)),
 				);
-				yield* audio.prepareFx;
 				if (closed || request !== generation) return yield* Effect.interrupt;
 				const playback: Playback = {
 					packageId,
@@ -174,7 +173,6 @@ export const createPackageAudioFx = Effect.fn("createPackageAudioFx")(function* 
 							}),
 						);
 						return {
-							prepareFx: admittedFx(audio.prepareFx),
 							unlockFx: admittedFx(audio.unlockFx),
 							playFx: (cues) => admittedFx(audio.playFx(cues)),
 							setPlaylistFx: (uid) => admittedFx(audio.setPlaylistFx(uid)),

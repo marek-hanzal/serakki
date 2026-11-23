@@ -1,7 +1,7 @@
 // long-file: 363 lines; one Material Edit page: routed section navigation, channel enable and disable with their starting values and the active section's fields share one selected section and one draft.
 import type { MaterialEditSection } from "~studio/material-authoring/type/MaterialEditSection";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { useNavigate } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Blend, Droplets, Gem, Lightbulb, Mountain, PowerOff } from "lucide-react";

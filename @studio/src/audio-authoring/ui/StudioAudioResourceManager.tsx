@@ -2,7 +2,7 @@
 import type { z } from "zod";
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { Markdown } from "~/primitive/ui/Markdown";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";

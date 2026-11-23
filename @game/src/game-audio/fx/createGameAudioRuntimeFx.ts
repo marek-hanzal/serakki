@@ -1,4 +1,4 @@
-// long-file: 432 lines; one audio runtime owns the AudioContext, music crossfade slots and the SFX slot pool under one disposal lifetime.
+// long-file: 427 lines; one audio runtime owns the AudioContext, music crossfade slots and the SFX slot pool under one disposal lifetime.
 import { createMediaElementSourcesFx } from "~/resource-delivery/fx/createMediaElementSourcesFx";
 import { Effect, Exit, FiberMap, Random, Scope } from "effect";
 import { isMatching, P } from "ts-pattern";
@@ -27,7 +27,6 @@ export namespace createGameAudioRuntimeFx {
 	}
 
 	export interface Result {
-		readonly prepareFx: Effect.Effect<void, unknown, never>;
 		readonly unlockFx: Effect.Effect<void, unknown, never>;
 		readonly playFx: (cues: ReadonlyArray<GameAudioCue>) => Effect.Effect<void, never, never>;
 		readonly setPlaylistFx: (
@@ -384,10 +383,6 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 		);
 
 		return {
-			prepareFx: Effect.try({
-				try: ensureContextFn,
-				catch: (cause) => cause,
-			}),
 			unlockFx: Effect.tryPromise({
 				try: async () => {
 					ensureContextFn();

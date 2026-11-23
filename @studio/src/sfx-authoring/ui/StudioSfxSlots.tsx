@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import { ChevronRight, LoaderCircle, Pause, Play, SearchX } from "lucide-react";
 
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 
 import { SfxEventPresentation } from "~studio/sfx-authoring/constant/SfxEventPresentation";

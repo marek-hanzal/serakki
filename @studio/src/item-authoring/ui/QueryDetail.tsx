@@ -3,7 +3,7 @@ import { Markdown } from "~/primitive/ui/Markdown";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionDistancePresentation } from "~studio/item-query/ui/ConditionDistancePresentation";
 import { SelectorDetail } from "~studio/item-authoring/ui/SelectorDetail";

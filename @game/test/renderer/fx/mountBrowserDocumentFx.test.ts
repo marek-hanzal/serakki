@@ -3,43 +3,6 @@ import { Cause, Deferred, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
 import { mountBrowserDocumentFx } from "~/renderer/fx/mountBrowserDocumentFx";
 
-it("retains a successful mount through bfcache and closes it once on document discard", async () => {
-	const mounted = Effect.runSync(Deferred.make<void>());
-	const releasedFn = vi.fn();
-	let completed = false;
-	const documentLifetime = Effect.runPromise(
-		mountBrowserDocumentFx(
-			Effect.acquireRelease(Effect.void, () => Effect.sync(releasedFn)).pipe(
-				Effect.andThen(Deferred.succeed(mounted, undefined)),
-			),
-		),
-	).then(() => {
-		completed = true;
-	});
-	await Effect.runPromise(Deferred.await(mounted));
-	window.dispatchEvent(
-		new PageTransitionEvent("pagehide", {
-			persisted: true,
-		}),
-	);
-	await Promise.resolve();
-	expect(releasedFn).not.toHaveBeenCalled();
-	expect(completed).toBe(false);
-	window.dispatchEvent(
-		new PageTransitionEvent("pagehide", {
-			persisted: false,
-		}),
-	);
-	window.dispatchEvent(
-		new PageTransitionEvent("pagehide", {
-			persisted: false,
-		}),
-	);
-	await documentLifetime;
-	expect(releasedFn).toHaveBeenCalledTimes(1);
-	expect(completed).toBe(true);
-});
-
 it("aborts pending mount I/O and joins its admitted cleanup before document completion", async () => {
 	const started = Effect.runSync(Deferred.make<void>());
 	const releaseCleanup = Effect.runSync(Deferred.make<void>());

@@ -90,18 +90,19 @@ const mountFn = async () => {
 	};
 };
 
-it("retires the cursor when result order changes, including a return to an earlier catalog", async () => {
+it("retires the cursor when results change, including a return to an earlier catalog", async () => {
 	const f = await mountFn();
 	await f.keyFn("ArrowUp");
 	expect(f.selectedFn()).toBe("103");
 	await act(async () =>
 		f.renderFn([
-			102,
 			101,
 			103,
 		]),
 	);
-	expect(f.selectedFn()).toBe("102");
+	expect(f.selectedFn()).toBe("101");
+	await f.keyFn("ArrowDown");
+	expect(f.selectedFn()).toBe("103");
 	await act(async () => f.renderFn());
 	expect(f.selectedFn()).toBe("101");
 	await f.keyFn("Enter");

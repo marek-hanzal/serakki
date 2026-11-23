@@ -1,8 +1,6 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { use, useCallback, useLayoutEffect, useRef } from "react";
-import { DiagnosticsFilesAvailabilityAtom } from "~/diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
 import { ExportDiagnosticsAtom } from "~/diagnostics/atom/ExportDiagnosticsAtom";
 import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
@@ -63,13 +61,6 @@ export const useMainMenuNavigationController = (): useMainMenuNavigationControll
 	]);
 	const requestDiagnosticsExportFn = useCallback(() => {
 		if (!canNavigateFn()) return;
-		const availability = registry.get(DiagnosticsFilesAvailabilityAtom);
-		if (
-			!AsyncResult.isSuccess(availability) ||
-			availability.waiting ||
-			!availability.value.canExport
-		)
-			return;
 		registry.set(ExportDiagnosticsAtom, undefined);
 	}, [
 		canNavigateFn,

@@ -14,7 +14,7 @@ import { ProjectSections } from "~studio/project-authoring/constant/ProjectSecti
 import { type ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 import { useProjectFormController } from "~studio/project-authoring/ui/useProjectFormController";
 import { ProjectSectionHelp } from "~studio/project-authoring/ui/ProjectSectionHelp";
-import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 
 export const ProjectFormSession = ({
 	children,

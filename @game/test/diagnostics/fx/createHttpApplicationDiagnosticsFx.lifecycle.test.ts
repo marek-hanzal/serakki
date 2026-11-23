@@ -8,6 +8,7 @@ import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
 import { vi } from "vitest";
 import { createHttpApplicationDiagnosticsFx } from "~/diagnostics/fx/createHttpApplicationDiagnosticsFx";
+import { diagnosticsBatchFn } from "~/diagnostics/serverfn/diagnosticsBatchFn";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
@@ -34,12 +35,15 @@ it.effect(
 				);
 				return Response.json(null);
 			});
-			const diagnostics = yield* createHttpApplicationDiagnosticsFx({
-				baseUrl: "https://data.serakki.test/api",
-				readyFx: Effect.void,
-				subscribeSessionReplacedFn: () => () => {},
-				fetchFn,
-			}).pipe(Effect.provideService(Scope.Scope, scope));
+			const diagnostics = yield* createHttpApplicationDiagnosticsFx(
+				{
+					baseUrl: "https://data.serakki.test/api",
+					readyFx: Effect.void,
+					subscribeSessionReplacedFn: () => () => {},
+					fetchFn,
+				},
+				diagnosticsBatchFn,
+			).pipe(Effect.provideService(Scope.Scope, scope));
 			const ordinary = {
 				level: "info",
 				message: "Before fatal",
@@ -113,12 +117,15 @@ it.effect(
 					responses.push(response);
 					return response;
 				});
-				const diagnostics = yield* createHttpApplicationDiagnosticsFx({
-					baseUrl: "https://data.serakki.test/api",
-					readyFx: Effect.void,
-					subscribeSessionReplacedFn: () => () => {},
-					fetchFn,
-				});
+				const diagnostics = yield* createHttpApplicationDiagnosticsFx(
+					{
+						baseUrl: "https://data.serakki.test/api",
+						readyFx: Effect.void,
+						subscribeSessionReplacedFn: () => () => {},
+						fetchFn,
+					},
+					diagnosticsBatchFn,
+				);
 				const installed = yield* installGameSessionDiagnosticsFx({
 					sessionId: "http:diagnostics",
 					projectId: "project:test",
