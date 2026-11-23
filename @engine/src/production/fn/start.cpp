@@ -5,6 +5,7 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
@@ -30,6 +31,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace serakki::production {
 
@@ -53,7 +55,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     }
     const auto definition_index = items.definition_index(owner_slot);
     const auto &config = runtime.config();
-    const auto &recipe = config.recipe(recipe_index);
+    const auto &recipe = config.recipes().entries[recipe_index];
     if (recipe.owner_item != definition_index) {
         throw neon::Failure(
             neon::WireErrorCode::production_line_not_found,

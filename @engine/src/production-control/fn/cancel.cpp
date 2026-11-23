@@ -2,6 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-reference/fn/resolve.hpp"
@@ -19,6 +20,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace serakki::production::control {
 
@@ -40,7 +42,7 @@ bool cancel(
         throw neon::Failure(
             neon::WireErrorCode::control_unavailable,
             {{neon::FailureField::item_id, owner.id},
-             {neon::FailureField::production_uid, runtime.config().recipe(job.recipe_idx).uid}},
+             {neon::FailureField::production_uid, runtime.config().recipes().entries[job.recipe_idx].uid}},
             "Line control is unavailable."
         );
     }

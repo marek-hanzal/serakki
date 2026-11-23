@@ -5,6 +5,7 @@
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "item-activate/schema/result.hpp"
 #include "item-reference/schema/reference.hpp"
@@ -45,7 +46,7 @@ Result ui(
 
     const neon::DefIdx recipe_index = definition.recipes.front();
     const auto context = serakki::condition::live(runtime, owner_slot);
-    const neon::DefIdx visible_index = config.recipe(recipe_index).visible_idx;
+    const neon::DefIdx visible_index = config.recipes().entries[recipe_index].visible_idx;
     if (visible_index != neon::kNoDef && !serakki::condition::evaluate(visible_index, context, conditions).active)
         return Result::open_detail;
 

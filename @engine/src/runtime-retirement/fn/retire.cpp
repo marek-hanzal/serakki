@@ -1,6 +1,7 @@
 #include "runtime/service/runtime.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
@@ -56,7 +57,7 @@ void Runtime::retire_item_into(Slot root_slot, retirement::Report &report, Uid h
     const Slot jslot = items_.job_slots[root_slot];
     if (jslot != kNoSlot) {
         const auto &jr = jobs_.rows[jslot];
-        report.aborted_jobs.push_back({loc.space, jr.id, id, def_uid, config_.recipe(jr.recipe_idx).uid});
+        report.aborted_jobs.push_back({loc.space, jr.id, id, def_uid, config_.recipes().entries[jr.recipe_idx].uid});
         erase_job(jslot);
     }
     SmallVec<Slot, 4> owned_spaces;

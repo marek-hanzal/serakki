@@ -1,5 +1,6 @@
 #include "runtime/service/runtime.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/flat_map.hpp"
@@ -44,7 +45,7 @@ Slot Runtime::import_job(
         jobs_.rows.emplace_back();
     }
 
-    const bool conditional = config_.recipe(recipe_idx).run_while_idx != kNoDef;
+    const bool conditional = config_.recipes().entries[recipe_idx].run_while_idx != kNoDef;
     auto &run = jobs_.rows[job_slot];
     run = serakki::job::runtime::JobRuntime{};
     run.id = id;
@@ -68,7 +69,7 @@ Slot Runtime::import_job(
 }
 
 Slot Runtime::create_job(Slot owner_slot, DefIdx recipe_idx) {
-    const auto &r = config_.recipe(recipe_idx);
+    const auto &r = config_.recipes().entries[recipe_idx];
     const Identity id = next_identity();
     const Slot job_slot = import_job(id, owner_slot, recipe_idx, r.runtime_ms, r.runtime_ms);
     undo::Entry entry{};

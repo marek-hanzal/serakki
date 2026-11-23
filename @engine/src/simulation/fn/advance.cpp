@@ -12,6 +12,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
 #include "outcome/schema/scratch.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
@@ -38,6 +39,7 @@ void advance(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &config = runtime.config();
+    const auto &recipes = config.recipes().entries;
     const auto &jobs = runtime.jobs();
     const auto &items = runtime.items();
     for (std::uint64_t step = 0; step < steps; ++step) {
@@ -58,7 +60,7 @@ void advance(
                 runtime, barrier_mark, barrier_mark, barrier_mark, owner_slot, items.id(owner_slot),
                 items.location(owner_slot), {config.item(definition_index).uid, definition_index},
             };
-            const auto run_while = config.recipe(job.recipe_idx).run_while_idx;
+            const auto run_while = recipes[job.recipe_idx].run_while_idx;
             if (serakki::condition::evaluate(run_while, context, outcomes.condition).active) {
                 scratch.runnable_conditional.push_back(job_slot);
             }

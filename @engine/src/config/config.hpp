@@ -9,7 +9,7 @@
 #include "kernel/types.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "playlist/schema/catalog.hpp"
-#include "recipe/schema/recipe.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "space/schema/definition.hpp"
 #include "start/schema/definition.hpp"
 #include "uid/schema/uid.hpp"
@@ -35,7 +35,7 @@ class Config {
     [[nodiscard]] std::span<const serakki::item::Definition> items() const noexcept { return items_; }
     [[nodiscard]] std::span<const serakki::space::Definition> spaces() const noexcept { return spaces_; }
     [[nodiscard]] std::span<const serakki::atmosphere::Definition> atmospheres() const noexcept { return atmospheres_; }
-    [[nodiscard]] std::span<const serakki::recipe::Recipe> recipes() const noexcept { return recipes_; }
+    [[nodiscard]] const serakki::recipe::Catalog &recipes() const noexcept { return recipes_; }
     [[nodiscard]] const serakki::playlist::Catalog &playlists() const noexcept { return playlists_; }
     [[nodiscard]] const serakki::contact::Index &contacts() const noexcept { return contacts_; }
     [[nodiscard]] const serakki::condition::Catalog &conditions() const noexcept { return conditions_; }
@@ -64,18 +64,11 @@ class Config {
     [[nodiscard]] const serakki::item::Definition &item(DefIdx i) const noexcept { return items_[i]; }
     [[nodiscard]] const serakki::space::Definition &space(DefIdx i) const noexcept { return spaces_[i]; }
     [[nodiscard]] const serakki::atmosphere::Definition &atmosphere(DefIdx i) const noexcept { return atmospheres_[i]; }
-    [[nodiscard]] const serakki::recipe::Recipe &recipe(DefIdx i) const noexcept { return recipes_[i]; }
 
     [[nodiscard]] DefIdx find_condition(DefIdx item_idx, serakki::uid::Uid cond_uid) const noexcept {
         const auto *p = conditions_.by_uid.find(cond_uid);
         if (!p) return kNoDef;
         return conditions_.programs[*p].owner_item == item_idx ? *p : kNoDef;
-    }
-
-    [[nodiscard]] DefIdx find_recipe(DefIdx item_idx, serakki::uid::Uid recipe_uid) const noexcept {
-        const auto *p = recipe_by_uid_.find(recipe_uid);
-        if (!p) return kNoDef;
-        return recipes_[*p].owner_item == item_idx ? *p : kNoDef;
     }
 
     [[nodiscard]] std::uint32_t total_interval_slots() const noexcept {
@@ -93,14 +86,13 @@ class Config {
     std::vector<serakki::item::Definition> items_;
     std::vector<serakki::space::Definition> spaces_;
     std::vector<serakki::atmosphere::Definition> atmospheres_;
-    std::vector<serakki::recipe::Recipe> recipes_;
+    serakki::recipe::Catalog recipes_;
 
     FlatMap<serakki::uid::Uid, DefIdx> counter_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> group_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> item_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> space_by_uid_;
     FlatMap<serakki::uid::Uid, DefIdx> atmosphere_by_uid_;
-    FlatMap<serakki::uid::Uid, DefIdx> recipe_by_uid_;
 
     serakki::condition::Catalog conditions_;
 

@@ -1,4 +1,4 @@
-// long-file: 428 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 430 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -13,6 +13,8 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
+#include "recipe/fn/find.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "selector/fn/matches.hpp"
 #include "counter/fn/value.hpp"
 #include "item-handle/schema/item_handle.hpp"
@@ -338,9 +340,9 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     NEON_CHECK(owner != kNoSlot);
     const Identity owner_id = world.items().id(owner);
     const DefIdx owner_def = world.items().definition_index(owner);
-    const DefIdx recipe = cfg.find_recipe(owner_def, 301);
+    const DefIdx recipe = serakki::recipe::find(cfg.recipes(), owner_def, 301);
     NEON_CHECK(recipe != kNoDef);
-    const auto runtime_ms = cfg.recipe(recipe).runtime_ms;
+    const auto runtime_ms = cfg.recipes().entries[recipe].runtime_ms;
     const auto due_step = runtime_ms / kStepMs;
     NEON_CHECK(due_step > serakki::timing::wheel::kRingSize && runtime_ms % kStepMs == 0);
     const Slot job = world.create_job(owner, recipe);

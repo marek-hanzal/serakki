@@ -1,4 +1,4 @@
-// long-file: 426 lines; lowers one authored Outcome into its choice, roll and effect tables.
+// long-file: 428 lines; lowers one authored Outcome into its choice, roll and effect tables.
 #include "outcome/fn/compile.hpp"
 
 #include "skb3-value/schema/value.hpp"
@@ -6,6 +6,7 @@
 #include "query/fn/read.hpp"
 #include "selector/fn/read.hpp"
 #include "config/config.hpp"
+#include "recipe/fn/find.hpp"
 #include "config/schema/slice.hpp"
 #include "error/failure.hpp"
 #include "clock/constant/day_ms.hpp"
@@ -227,7 +228,8 @@ std::uint32_t compile(
             });
             auto recipe = compile_operand([&] {
                 const Uid uid = ConfigBuilder::read_uid(authored_effect.at("productionUid"));
-                if (strict && config.find_recipe(target->is_self ? owner_item : target->item.idx, uid) == kNoDef)
+                if (strict &&
+                    serakki::recipe::find(config.recipes(), target->is_self ? owner_item : target->item.idx, uid) == kNoDef)
                     invalid_operand();
                 return uid;
             });

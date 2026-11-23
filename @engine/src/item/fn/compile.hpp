@@ -8,6 +8,10 @@ namespace serakki::outcome {
 struct Catalog;
 }
 
+namespace serakki::recipe {
+struct Catalog;
+}
+
 namespace serakki::skb3::value {
 class Value;
 }
@@ -23,6 +27,7 @@ struct Definition;
 void compile(
     skb3::value::Value authored,
     Definition &definition,
+    recipe::Catalog &recipes,
     outcome::Catalog &outcomes,
     neon::ConfigBuilder &builder
 );

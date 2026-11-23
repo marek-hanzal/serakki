@@ -7,6 +7,7 @@
 #include "board-view/schema/view.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
@@ -53,7 +54,7 @@ bool shortcut(
     const auto &config = runtime.config();
     const auto &item = config.item(items.definition_index(item_slot));
     if (item.trigger == serakki::item::Trigger::open) return false;
-    const auto &recipe = config.recipe(item.recipes.front());
+    const auto &recipe = config.recipes().entries[item.recipes.front()];
     const auto available = serakki::production::gate(runtime, item_slot, recipe.available_idx, conditions);
     const auto run_while = serakki::production::gate(runtime, item_slot, recipe.run_while_idx, conditions);
     const bool materials_ready = serakki::production::input::ready(runtime, item_slot, recipe, inputs);
@@ -88,7 +89,7 @@ View build(
         if (const Slot job_slot = items.job_slot(item_slot); job_slot != neon::kNoSlot) {
             const auto &job = runtime.jobs()[job_slot];
             actor.running = serakki::production::gate(
-                runtime, item_slot, config.recipe(job.recipe_idx).run_while_idx, conditions
+                runtime, item_slot, config.recipes().entries[job.recipe_idx].run_while_idx, conditions
             ).active && job.duration_ms > 0;
             if (job.duration_ms > 0) {
                 actor.remaining_ms = runtime.job_remaining_ms(job_slot);

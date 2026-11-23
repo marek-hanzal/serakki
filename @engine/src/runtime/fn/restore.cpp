@@ -4,6 +4,7 @@
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
+#include "recipe/fn/find.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "item-runtime/schema/counters.hpp"
@@ -89,7 +90,9 @@ void restore(Runtime &runtime, const state::State &state) {
 
     for (const auto &job_state : state.jobs) {
         const Slot owner_slot = runtime.items().find(job_state.owner);
-        const DefIdx recipe_index = config.find_recipe(runtime.items().definition_index(owner_slot), job_state.recipe);
+        const DefIdx recipe_index = serakki::recipe::find(
+            config.recipes(), runtime.items().definition_index(owner_slot), job_state.recipe
+        );
         runtime.import_job(job_state.id, owner_slot, recipe_index, job_state.duration_ms, job_state.remaining_ms);
     }
 

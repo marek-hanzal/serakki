@@ -18,7 +18,6 @@
 #include "kernel/types.hpp"
 #include "playlist/fn/compile.hpp"
 #include "playlist/schema/catalog.hpp"
-#include "recipe/schema/recipe.hpp"
 #include "space/fn/compile.hpp"
 #include "space/schema/definition.hpp"
 #include "start/fn/compile.hpp"
@@ -53,13 +52,6 @@ namespace {
 
 void ConfigBuilder::own_uid(Uid uid) {
     if (!owned_uids.insert(uid).second) bad_cfg("Owned AuthorUID definitions must be globally unique.");
-}
-
-DefIdx ConfigBuilder::register_recipe(serakki::recipe::Recipe &&recipe) {
-    const auto index = static_cast<DefIdx>(out.recipes_.size());
-    out.recipe_by_uid_.insert_or_assign(recipe.uid, index);
-    out.recipes_.push_back(std::move(recipe));
-    return index;
 }
 
 std::uint64_t ConfigBuilder::read_u64(Value v) {
@@ -199,7 +191,7 @@ Config Config::compile(Value cfg) {
     b.owned_uids.insert(b.rule_group_uids.begin(), b.rule_group_uids.end());
 
     for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
-        serakki::item::compile(item_vals[item_index], out.items_[item_index], out.outcomes_, b);
+        serakki::item::compile(item_vals[item_index], out.items_[item_index], out.recipes_, out.outcomes_, b);
     }
 
     /* Interval Order targets need the complete Recipe catalog. */

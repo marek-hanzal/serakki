@@ -20,7 +20,7 @@ struct Recipe;
 
 /*
  * Compiles one authored Production line after its Item's Conditions are
- * available. Registers the line's UID with the shared builder and binds
+ * available. Claims the line's UID in the shared builder and binds
  * the gates, material selectors and completion Outcome.
  */
 [[nodiscard]] Recipe compile(

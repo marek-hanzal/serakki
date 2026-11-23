@@ -4,6 +4,7 @@
 #include "condition/schema/result.hpp"
 #include "condition/schema/witness.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "detail-subject/schema/subject.hpp"
 #include "detail-view/schema/line.hpp"
 #include "detail-view/schema/view.hpp"
@@ -54,7 +55,7 @@ Line build_line(
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 ) {
-    const auto &recipe = runtime.config().recipe(recipe_index);
+    const auto &recipe = runtime.config().recipes().entries[recipe_index];
     const bool paid = active_job && runtime.jobs()[*active_job].recipe_idx == recipe_index;
     serakki::condition::Result visible{true, 0, {}, false};
     serakki::condition::Result available{false, 0, {}, false};

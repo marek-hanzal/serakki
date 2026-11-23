@@ -2,6 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -15,6 +16,7 @@
 #include "recipe/schema/recipe.hpp"
 
 #include <string>
+#include <vector>
 
 namespace serakki::job {
 
@@ -34,7 +36,7 @@ void cancel(
 
     const auto space_id = items.location(owner_slot).space;
     const auto owner_uid = runtime.item_uid(owner_slot);
-    const auto recipe_uid = runtime.config().recipe(job.recipe_idx).uid;
+    const auto recipe_uid = runtime.config().recipes().entries[job.recipe_idx].uid;
     const auto job_id = job.id;
     runtime.erase_job(job_slot);
     using serakki::job::record::JobRecord;

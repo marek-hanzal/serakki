@@ -3,6 +3,7 @@
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -52,7 +53,7 @@ State capture(const Runtime &runtime) {
     const auto &jobs = runtime.jobs();
     for (Slot job_slot = jobs.first(); job_slot != kNoSlot; job_slot = jobs.next(job_slot)) {
         const auto &job = jobs[job_slot];
-        const Uid recipe_uid = config.recipe(job.recipe_idx).uid;
+        const Uid recipe_uid = config.recipes().entries[job.recipe_idx].uid;
         state.jobs.push_back(
             {job.id, items.id(job.owner_slot), recipe_uid, job.duration_ms, runtime.job_remaining_ms(job_slot)}
         );

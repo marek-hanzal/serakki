@@ -2,6 +2,7 @@
 
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
@@ -15,6 +16,7 @@
 #include "item/schema/ui.hpp"
 
 #include <optional>
+#include <vector>
 
 namespace serakki::production::control {
 
@@ -30,7 +32,7 @@ bool enabled(
     const auto &item = config.item(items.definition_index(owner_slot));
     const auto ui = item.ui;
     if (ui == serakki::item::Ui::detail) return false;
-    const auto &recipe = config.recipe(recipe_index);
+    const auto &recipe = config.recipes().entries[recipe_index];
     if (recipe.owner_item != item.idx || (job_id && ui != serakki::item::Ui::production) ||
         !gate(runtime, owner_slot, recipe.visible_idx, scratch).active) {
         return false;

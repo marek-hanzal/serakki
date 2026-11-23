@@ -4,6 +4,8 @@
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
+#include "recipe/schema/catalog.hpp"
+#include "recipe/fn/find.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -21,6 +23,7 @@
 
 #include <expected>
 #include <string>
+#include <vector>
 
 namespace serakki::job {
 
@@ -36,7 +39,7 @@ state::JobState start(
     const auto context = serakki::condition::live(runtime, owner_slot);
     const auto &config = runtime.config();
     if (require_visible) {
-        const auto visible_index = config.recipe(recipe_index).visible_idx;
+        const auto visible_index = config.recipes().entries[recipe_index].visible_idx;
         if (visible_index != neon::kNoDef && !serakki::condition::evaluate(visible_index, context, conditions).active)
             throw neon::Failure(neon::WireErrorCode::action_line_unavailable, "Action recipe is hidden.");
     }
@@ -50,7 +53,7 @@ state::JobState start(
     return {
         .id = job.id,
         .owner = runtime.items().id(owner_slot),
-        .recipe = config.recipe(job.recipe_idx).uid,
+        .recipe = config.recipes().entries[job.recipe_idx].uid,
         .duration_ms = job.duration_ms,
         .remaining_ms = runtime.job_remaining_ms(*started),
     };
@@ -71,7 +74,9 @@ state::JobState start(
             neon::WireErrorCode::item_not_found, {{neon::FailureField::item_id, owner_id}}, "Owner missing."
         );
 
-    const auto recipe_index = runtime.config().find_recipe(items.definition_index(owner_slot), recipe_uid);
+    const auto recipe_index = serakki::recipe::find(
+        runtime.config().recipes(), items.definition_index(owner_slot), recipe_uid
+    );
     if (recipe_index == neon::kNoDef)
         throw neon::Failure(
             neon::WireErrorCode::production_line_not_found,

@@ -14,6 +14,7 @@
 #include "item/schema/trigger.hpp"
 #include "item/schema/ui.hpp"
 #include "recipe/fn/compile.hpp"
+#include "recipe/fn/insert.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "skb3-value/schema/value.hpp"
 
@@ -34,7 +35,11 @@ namespace {
 }
 
 void compile(
-    skb3::value::Value authored, Definition &definition, outcome::Catalog &outcomes, neon::ConfigBuilder &builder
+    skb3::value::Value authored,
+    Definition &definition,
+    recipe::Catalog &recipes,
+    outcome::Catalog &outcomes,
+    neon::ConfigBuilder &builder
 ) {
     const auto ui = authored.at("ui").as_string();
     if (ui == "detail")
@@ -69,7 +74,7 @@ void compile(
             if (!lines->is_array()) invalid_item("production.lines must be array.");
             for (const auto line : *lines) {
                 auto recipe = serakki::recipe::compile(line, definition.idx, outcomes, builder);
-                const auto recipe_index = builder.register_recipe(std::move(recipe));
+                const auto recipe_index = serakki::recipe::insert(recipes, std::move(recipe));
                 definition.recipes.push_back(recipe_index);
             }
         }

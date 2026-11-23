@@ -1,4 +1,4 @@
-/* long-file: 276 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
+/* long-file: 277 lines; one validator checks identities, references and gameplay invariants across the same Runtime snapshot. */
 #include "runtime-state/fn/validate.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -19,6 +19,7 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "playlist/schema/catalog.hpp"
+#include "recipe/fn/find.hpp"
 #include "runtime-state/schema/state.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-address/fn/insert_or_assign.hpp"
@@ -231,7 +232,7 @@ void validate(const State &state, const Config &config) {
                 issues.emplace_back(JobReferenceIssue{jb.id, jb.owner, {}});
             } else {
                 const DefIdx item_idx = config.find_item(state.items[*oi].def_uid);
-                if (config.find_recipe(item_idx, jb.recipe) == kNoDef)
+                if (serakki::recipe::find(config.recipes(), item_idx, jb.recipe) == kNoDef)
                     issues.emplace_back(JobReferenceIssue{jb.id, jb.owner, jb.recipe});
             }
             if (!job_owners.insert(jb.owner).second) malformed("Job owner has multiple active Jobs.");

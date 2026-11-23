@@ -3,6 +3,7 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/config.hpp"
+#include "recipe/fn/find.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/order.hpp"
@@ -39,7 +40,7 @@ neon::OutcomeStatus apply(
         const auto owner_slot = items.find(order.self_id);
         const auto definition_index = plan.owner_def.idx;
         if (owner_slot == neon::kNoSlot || items.definition_index(owner_slot) != definition_index) return {};
-        const auto recipe_index = config.find_recipe(definition_index, order.recipe_uid);
+        const auto recipe_index = serakki::recipe::find(config.recipes(), definition_index, order.recipe_uid);
         if (recipe_index == neon::kNoDef) {
             throw neon::Failure(neon::WireErrorCode::order_reference, "Order recipe missing.");
         }
@@ -57,7 +58,7 @@ neon::OutcomeStatus apply(
         const auto &candidate = plan.order_candidates[order.candidate_begin + index];
         const auto owner_slot = items.find(candidate.id);
         if (owner_slot == neon::kNoSlot || items.definition_index(owner_slot) != candidate.definition_index) continue;
-        const auto recipe_index = config.find_recipe(candidate.definition_index, order.recipe_uid);
+        const auto recipe_index = serakki::recipe::find(config.recipes(), candidate.definition_index, order.recipe_uid);
         if (recipe_index == neon::kNoDef) continue;
 
         /*
