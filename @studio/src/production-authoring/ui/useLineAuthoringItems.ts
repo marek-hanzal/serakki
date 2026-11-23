@@ -7,12 +7,10 @@ import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthori
 /** Actual Self and query pickers share the current draft, including unsaved group membership. */
 export const useLineAuthoringItems = () => {
 	const project = useStudioProject();
-	const { selfItem, lineUid, ownerIsSelf, interaction } = useLineAuthoring();
+	const { selfItem, interaction } = useLineAuthoring();
 	const items = readItemAuthoringPopulationFn(project.config.itemById.values(), selfItem);
 	const selfSubjects = match({
 		selfItem,
-		ownerIsSelf,
-		lineUid,
 		interaction,
 	})
 		.with(
@@ -31,16 +29,6 @@ export const useLineAuthoringItems = () => {
 		.with(
 			{
 				selfItem: P.nonNullable,
-				ownerIsSelf: true,
-			},
-			({ selfItem }) => [
-				selfItem,
-			],
-		)
-		.with(
-			{
-				selfItem: P.nonNullable,
-				lineUid: P.number,
 			},
 			({ selfItem }) => [
 				selfItem,

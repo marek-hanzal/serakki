@@ -15,8 +15,6 @@ import { InputControl } from "~studio/production-authoring/ui/InputControl";
 import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
-import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
-import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
 interface InputsControlProps {
@@ -28,12 +26,6 @@ interface InputsControlProps {
 export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const project = useStudioProject();
-	const validationIssues = useFormValidationIssues(value);
-	const issuesByInput = value.map((_input, index) =>
-		readStudioFormValidationIssuesFn(validationIssues, [
-			index,
-		]),
-	);
 	const invalidInputFocus = useFormValidationFocus(value);
 	const replaceAtFn = (index: number, input: z.infer<typeof LineInputSchema>) => {
 		onChangeFn(
@@ -135,7 +127,6 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				{(index) => (
 					<InputControl
 						input={value[index]}
-						issues={issuesByInput[index]}
 						onChangeFn={(next) => replaceAtFn(index, next)}
 					/>
 				)}

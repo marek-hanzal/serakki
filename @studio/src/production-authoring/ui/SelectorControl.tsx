@@ -1,6 +1,5 @@
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { StudioItemReferenceControl } from "~studio/authoring-form/ui/StudioItemReferenceControl";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { Asterisk, Box, Tags } from "lucide-react";
@@ -14,11 +13,8 @@ interface SelectorControlProps {
 	readonly afterType?: ReactNode;
 	readonly clearLabel?: string;
 	readonly description?: ReactNode;
-	readonly emptyLabel?: string;
 	readonly error?: string;
-	readonly includeItemFn?: (item: ItemSchema.Type) => boolean;
 	readonly label?: string;
-	readonly labelVisible?: boolean;
 	readonly onChangeFn: (selector: SelectorSchema.Type) => void;
 	readonly referenceLabel?: string;
 	readonly value: SelectorSchema.Type;
@@ -30,11 +26,8 @@ export const SelectorControl = ({
 	afterType,
 	clearLabel,
 	description,
-	emptyLabel,
 	error,
-	includeItemFn,
 	label,
-	labelVisible = true,
 	onChangeFn,
 	referenceLabel,
 	value,
@@ -61,7 +54,6 @@ export const SelectorControl = ({
 		>
 			<StudioChoiceControl
 				label={label ?? "Select"}
-				labelVisible={labelVisible}
 				description={description}
 				value={value.type}
 				options={(
@@ -132,9 +124,7 @@ export const SelectorControl = ({
 					({ itemUid }) => (
 						<StudioItemReferenceControl
 							clearLabel={clearLabel}
-							emptyLabel={emptyLabel}
 							error={error}
-							includeItemFn={includeItemFn}
 							label={referenceLabel ?? "Item"}
 							value={itemUid}
 							onChangeFn={(selectedItemUid) =>

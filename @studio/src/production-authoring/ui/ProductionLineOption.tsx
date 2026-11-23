@@ -59,7 +59,6 @@ const readItemSidesFn = (
 	line: ProductionDraft.Line,
 	config: GameConfig,
 	ownerItem: Pick<ItemSchema.Type, "uid" | "title" | "conditions" | "counters">,
-	selfItemUid: number | null,
 ) => {
 	const inputs: SelectorSchema.Type[] = [];
 	const outputs: SelectorSchema.Type[] = [];
@@ -129,7 +128,6 @@ const readItemSidesFn = (
 							actions.push(
 								readOutcomePresentationFn({
 									outcome,
-									selfItemUid,
 									ownerItem,
 									items: config.itemById,
 									conditions: ownerItem.conditions,
@@ -336,10 +334,8 @@ export const ProductionLineOption = ({
 	label,
 	items,
 	ownerItem,
-	selfItemUid = ownerItem.uid,
 }: {
 	readonly line: ProductionDraft.Line;
-	readonly selfItemUid?: number | null;
 	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "title" | "conditions" | "counters">;
 	readonly label: string;
 	readonly items: GameConfig["itemById"];
@@ -349,7 +345,6 @@ export const ProductionLineOption = ({
 		line,
 		project.config,
 		ownerItem,
-		selfItemUid,
 	);
 	return (
 		<StudioCollectionOption label={label}>

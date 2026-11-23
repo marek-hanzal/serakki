@@ -12,7 +12,6 @@ import type { InteractionParticipant } from "~studio/item-apply-receive/type/Int
 
 export namespace LineAuthoringContext {
 	export interface Value {
-		readonly lineUid?: number;
 		readonly ownerIsSelf?: boolean;
 		readonly interaction?: {
 			readonly rule: Pick<InteractionSchema.Type, "on" | "selector">;

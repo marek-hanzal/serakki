@@ -3,19 +3,18 @@ import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import { QueryDistanceControl } from "~studio/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
-import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
+import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 
 /** Edits a material requirement and its exact per-attempt quantity. */
 export const InputControl = ({
 	input,
-	issues = [],
 	onChangeFn,
 }: {
 	readonly input: MaterialSchema.Type;
-	readonly issues?: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (input: MaterialSchema.Type) => void;
 }) => {
+	const issues = useFormValidationIssues(input);
 	return (
 		<article className="grid gap-4">
 			<div className="grid gap-3">

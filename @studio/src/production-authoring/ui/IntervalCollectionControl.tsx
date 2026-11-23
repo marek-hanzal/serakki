@@ -117,15 +117,7 @@ export const IntervalCollectionControl = ({
 							step={100}
 							value={timer.intervalMs}
 							description="Attempt the action every period. A blocked attempt waits for the next pulse. Replace the Item to change its phase."
-							error={readStudioFormValidationErrorFn(
-								issues
-									.filter((issue) => issue.path[0] === index)
-									.map((issue) => ({
-										...issue,
-										path: issue.path.slice(1),
-									})),
-								"intervalMs",
-							)}
+							error={readStudioFormValidationErrorFn(issues, index, "intervalMs")}
 							onChangeFn={(intervalMs) =>
 								updateFn({
 									...timer,

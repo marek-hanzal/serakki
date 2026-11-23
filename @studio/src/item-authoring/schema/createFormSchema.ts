@@ -4,7 +4,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { createItemAuthoringValidatorFn } from "~studio/item-authoring/fn/createItemAuthoringValidatorFn";
 import { prepareItemForSaveFn } from "~studio/item-authoring/fn/prepareItemForSaveFn";
 import type { FormValues } from "~studio/item-authoring/type/FormValues";
-import { normalizeLineDraftFn } from "~studio/production-authoring/fn/normalizeLineDraftFn";
 
 /** The canonical Item candidate of one local draft: blank text is absent, never authored empty. */
 const readCandidateFn = ({ description, keywords, ...item }: FormValues) => ({
@@ -14,7 +13,14 @@ const readCandidateFn = ({ description, keywords, ...item }: FormValues) => ({
 		: {
 				production: {
 					...item.production,
-					lines: item.production.lines.map(normalizeLineDraftFn),
+					lines: item.production.lines.map(({ description, ...line }) =>
+						description?.trim()
+							? {
+									...line,
+									description,
+								}
+							: line,
+					),
 				},
 			}),
 	interval: item.interval?.length ? item.interval : undefined,

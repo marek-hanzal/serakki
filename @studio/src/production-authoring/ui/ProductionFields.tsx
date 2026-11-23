@@ -31,8 +31,6 @@ export const ProductionFields = ({
 		>
 			<LineFields
 				value={line}
-				label={null}
-				name="production"
 				onChangeFn={onChangeFn}
 			/>
 			<StudioFormCard>

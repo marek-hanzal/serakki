@@ -79,20 +79,13 @@ export const OutcomeList = ({
 	);
 	const onEditFn = (edit: editStudioCollectionFn.Edit<z.infer<typeof OutcomeSchema>>) =>
 		onChangeFn(editStudioCollectionFn(value, edit));
-	const catalog = {
-		atmospheres: project.config.atmospheres,
-		counters: project.config.counters,
-		groups: project.config.groups,
-		spaces: project.config.spaces,
-		conditions,
-	};
 	const appendOutcomeFn = (outcome: z.infer<typeof OutcomeSchema>) =>
 		onEditFn({
 			type: "append",
 			value: outcome,
 		});
 	const addOptions = readOutcomeAddOptionsFn(
-		catalog,
+		project.config,
 		appendOutcomeFn,
 		ownerItem !== undefined,
 		interaction === undefined,

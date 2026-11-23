@@ -19,13 +19,11 @@ import { RollControl } from "~studio/production-authoring/ui/RollControl";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
 export const RollList = ({
-	inline,
 	initialRollIndex,
 	initialOutcomeIndex,
 	onChangeFn,
 	value,
 }: {
-	readonly inline?: boolean;
 	readonly initialRollIndex?: number;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (rolls: ProductionDraft.Roll[]) => void;
@@ -81,14 +79,8 @@ export const RollList = ({
 								title: "Rolls",
 								entryTitle: "Roll",
 								createLabel: "Create roll",
-								...(inline
-									? {
-											inline: true as const,
-										}
-									: {
-											openLabel: "View rolls",
-											openAction: "open outcome set rolls",
-										}),
+								openLabel: "View rolls",
+								openAction: "open outcome set rolls",
 								initialOpen: initialRollIndex !== undefined,
 								icon: Dice5,
 							}

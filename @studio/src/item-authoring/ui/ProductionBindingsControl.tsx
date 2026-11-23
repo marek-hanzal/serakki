@@ -3,8 +3,6 @@ import { useContext } from "react";
 import { Factory } from "lucide-react";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
-import { createProductionFn } from "~studio/production-authoring/fn/createProductionFn";
-import { duplicateLineFn } from "~studio/production-authoring/fn/duplicateLineFn";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { ProductionFields } from "~studio/production-authoring/ui/ProductionFields";
 import { ProductionLineOption } from "~studio/production-authoring/ui/ProductionLineOption";
@@ -87,7 +85,18 @@ export const ProductionBindingsControl = () => {
 				creation.createFn((uid) =>
 					editLinesFn({
 						type: "append",
-						value: createProductionFn(uid),
+						value: {
+							uid,
+							title: "",
+							description: "",
+							input: [],
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
+							runtimeMs: 0,
+							ui: "default",
+						},
 					}),
 				)
 			}
@@ -96,7 +105,10 @@ export const ProductionBindingsControl = () => {
 					editLinesFn({
 						type: "duplicate",
 						index,
-						copyFn: (line) => duplicateLineFn(line, uid),
+						copyFn: (line) => ({
+							...structuredClone(line),
+							uid,
+						}),
 					}),
 				)
 			}

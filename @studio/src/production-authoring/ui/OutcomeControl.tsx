@@ -19,15 +19,12 @@ import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpen
 
 interface Props {
 	readonly value: ProductionDraft.OutcomeTable | undefined;
-	readonly inline?: boolean;
 	readonly initialOpen?: boolean;
-	readonly error?: string;
-	readonly focusAttempt?: number;
 	readonly onChangeFn: (value: ProductionDraft.OutcomeTable | undefined) => void;
 }
 
 /** Root forms expose only their authored selection and probability layers. */
-const OutcomeFields = ({ value, onChangeFn, inline }: Props) => {
+const OutcomeFields = ({ value, onChangeFn }: Omit<Props, "initialOpen">) => {
 	const { selection } = useLineAuthoring();
 	return match(value)
 		.with(undefined, () => (
@@ -119,7 +116,6 @@ const OutcomeFields = ({ value, onChangeFn, inline }: Props) => {
 					data-ui="StudioOutcomeRollFields"
 				>
 					<RollList
-						inline={inline}
 						value={root.roll}
 						initialRollIndex={selection.outcomeRollIndex}
 						initialOutcomeIndex={selection.outcomeIndex}
@@ -137,24 +133,16 @@ const OutcomeFields = ({ value, onChangeFn, inline }: Props) => {
 };
 
 /** A direct sequence opens its Outcome list in the root pane, without a Roll pane. */
-export const OutcomeControl = ({
-	value,
-	inline,
-	initialOpen,
-	error,
-	focusAttempt: requestedFocusAttempt,
-	onChangeFn,
-}: Props) => {
+export const OutcomeControl = ({ value, initialOpen, onChangeFn }: Props) => {
 	const panels = useContext(StudioFormPanelsContext);
 	const { selection, values, submission } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
 	const path = value === undefined ? undefined : readFormValuePathFn(values, value);
 	const firstIssue = submission.issues[0];
 	const focusAttempt =
-		requestedFocusAttempt ??
-		(firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
+		firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
 			? submission.attempt
-			: undefined);
+			: undefined;
 	const fields = (
 		<div
 			className="grid min-h-0 min-w-0 flex-1"
@@ -180,7 +168,6 @@ export const OutcomeControl = ({
 				>
 					<StudioPanelControls className="grid min-h-0 min-w-0 border-0 p-0">
 						<OutcomeFields
-							inline={inline}
 							value={value}
 							onChangeFn={onChangeFn}
 						/>
@@ -189,7 +176,7 @@ export const OutcomeControl = ({
 			</AnimatePresence>
 		</div>
 	);
-	if (inline || panels === undefined) return fields;
+	if (panels === undefined) return fields;
 	return (
 		<StudioFormDetailPanel
 			title="Outcomes"
@@ -245,8 +232,8 @@ export const OutcomeControl = ({
 							/>
 						)}
 					</div>
-					{error === undefined && issues[0] === undefined ? null : (
-						<span className="text-xs text-danger">{error ?? issues[0]?.message}</span>
+					{issues[0] === undefined ? null : (
+						<span className="text-xs text-danger">{issues[0].message}</span>
 					)}
 				</div>
 			)}
