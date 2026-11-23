@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { fixtureFx } from "~test/game-worker/fx/createGameWorkerInteractionFx.test/fixture";
+import { fixtureFx } from "~test/engine-worker/fx/createEngineWorkerExecutionFx.interaction.test/fixture";
 
 it("retires an active gesture after fatal gameplay admission closes without blocking disposal", async () => {
 	await Effect.runPromise(

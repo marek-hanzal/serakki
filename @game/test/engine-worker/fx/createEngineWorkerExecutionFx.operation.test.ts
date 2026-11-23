@@ -9,7 +9,7 @@ import {
 	disabled,
 	fixtureFx,
 	hidden,
-} from "~test/game-worker/fx/runGameWorkerOperationFx.test/fixture";
+} from "~test/engine-worker/fx/createEngineWorkerExecutionFx.operation.test/fixture";
 
 const failureFn = (exit: Exit.Exit<unknown, unknown>) => {
 	if (Exit.isSuccess(exit)) throw new Error("Expected refused command.");

@@ -1,4 +1,4 @@
-// long-file: 367 lines; one native Detail projection owner; its fixture already lives in readGameDetailViewFx.test/.
+// long-file: 367 lines; one native Detail projection owner; its fixture already lives in createEngineWorkerExecutionFx.detail.test/.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -8,7 +8,7 @@ import {
 	createDetailCheckpointFn,
 	createDetailExecutionFx,
 	readDetailFx,
-} from "./readGameDetailViewFx.test/cppFixture";
+} from "./createEngineWorkerExecutionFx.detail.test/cppFixture";
 
 it("projects fixed duration and accepted Stop independently of new input readiness", async () => {
 	await Effect.runPromise(

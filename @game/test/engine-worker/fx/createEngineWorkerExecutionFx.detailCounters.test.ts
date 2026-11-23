@@ -6,7 +6,7 @@ import {
 	createDetailConfigFn,
 	createDetailExecutionFx,
 	readDetailFx,
-} from "./readGameDetailViewFx.test/cppFixture";
+} from "./createEngineWorkerExecutionFx.detail.test/cppFixture";
 
 // Below the declared Energy UID, so UID order differs from declared-first order.
 const foreign = 150;
