@@ -9,7 +9,8 @@
 #include "outcome-plan/schema/destination.hpp"
 #include "outcome-plan/schema/placement.hpp"
 #include "outcome/outcome_types.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
@@ -60,11 +61,11 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
     case DestinationKind::parent: {
         const Slot inventory_slot = serakki::space::find(spaces, destination.captured_space);
         const Slot owner_slot = inventory_slot != kNoSlot && spaces.rows[inventory_slot].owner_id != 0
-            ? items.find(spaces.rows[inventory_slot].owner_id)
+            ? serakki::item::find(items, spaces.rows[inventory_slot].owner_id)
             : kNoSlot;
         if (owner_slot == kNoSlot)
             return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_owner}, "missing-owner"});
-        return Target{items.space_slot(owner_slot), items.location(owner_slot)};
+        return Target{items.space_slots[owner_slot], items.locations[owner_slot]};
     }
     case DestinationKind::previous:
         if (destination.captured_space != 0)
@@ -79,7 +80,7 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
         break;
     }
     case DestinationKind::inventory: {
-        if (items.find(destination.owner_id) != kNoSlot) {
+        if (serakki::item::find(items, destination.owner_id) != kNoSlot) {
             auto space = serakki::space::destination::ensure(runtime, records, destination.space, destination.owner_id);
             if (!space) return std::unexpected(std::move(space.error()));
             if (*space != kNoSlot) {

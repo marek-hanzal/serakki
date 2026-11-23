@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 
-namespace serakki::runtime::item {
+namespace serakki::item {
 struct Items;
 }
 
@@ -19,7 +19,7 @@ struct State;
  */
 void collect(
     const State &state,
-    const serakki::runtime::item::Items &items,
+    const serakki::item::Items &items,
     serakki::identity::Identity space,
     const Command &command,
     Scratch &scratch,

@@ -23,7 +23,8 @@
 #include "record/fn/mark.hpp"
 #include "record/fn/truncate.hpp"
 #include "record/schema/mark.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
@@ -68,20 +69,20 @@ OutcomeStatus apply(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
-    const Identity source_id = items.id(source_slot);
-    const Identity target_id = items.id(target_slot);
-    if (items.hold(source_slot) != 0) return std::unexpected(serakki::outcome::held(source_id));
-    if (items.hold(target_slot) != 0) return std::unexpected(serakki::outcome::held(target_id));
+    const Identity source_id = items.ids[source_slot];
+    const Identity target_id = items.ids[target_slot];
+    if (items.holds[source_slot] != 0) return std::unexpected(serakki::outcome::held(source_id));
+    if (items.holds[target_slot] != 0) return std::unexpected(serakki::outcome::held(target_id));
 
     const auto &config = runtime.config();
     const Mark context_mark = runtime.undo_mark();
     const Slot rule_owner = rule.on == Direction::apply ? source_slot : target_slot;
-    const DefIdx owner_def = items.definition_index(rule_owner);
-    const Identity owner_id = items.id(rule_owner);
-    const DefIdx source_def = items.definition_index(source_slot);
-    const DefIdx target_def = items.definition_index(target_slot);
-    const BoardLocation source_location = items.location(source_slot);
-    const BoardLocation target_location = items.location(target_slot);
+    const DefIdx owner_def = items.definitions[rule_owner];
+    const Identity owner_id = items.ids[rule_owner];
+    const DefIdx source_def = items.definitions[source_slot];
+    const DefIdx target_def = items.definitions[target_slot];
+    const BoardLocation source_location = items.locations[source_slot];
+    const BoardLocation target_location = items.locations[target_slot];
 
     std::array<Branch, 2> branches;
     std::size_t branch_count = 0;
@@ -136,13 +137,13 @@ OutcomeStatus apply(
     const auto record_mark = serakki::record::mark(records);
     Savepoint savepoint(runtime);
     try {
-        if (const Slot live_owner = items.find(owner_id); live_owner != kNoSlot) {
+        if (const Slot live_owner = serakki::item::find(items, owner_id); live_owner != kNoSlot) {
             (void)runtime.revise_item(live_owner);
         }
         for (std::size_t branch_index = 0; branch_index < branch_count; ++branch_index) {
             const Branch &branch = branches[branch_index];
-            const Slot live_subject = items.find(branch.subject_id);
-            if (live_subject == kNoSlot || items.definition_index(live_subject) != branch.subject_def) {
+            const Slot live_subject = serakki::item::find(items, branch.subject_id);
+            if (live_subject == kNoSlot || items.definitions[live_subject] != branch.subject_def) {
                 serakki::record::truncate(records, record_mark);
                 return std::unexpected(OutcomeRefusal{
                     InteractionRefusal{rule.uid, branch.receiver, branch.subject_id, {}},

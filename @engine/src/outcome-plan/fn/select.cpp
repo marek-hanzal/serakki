@@ -41,7 +41,7 @@
 #include "outcome-plan/schema/scratch.hpp"
 #include "random/fn/below.hpp"
 #include "random/fn/integer.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "runtime/service/runtime.hpp"
 #include "uid/schema/uid.hpp"
@@ -113,9 +113,9 @@ void select(
     if (condition.self_slot != neon::kNoSlot) {
         RewindGuard rewind(runtime, condition.self_mark);
         const auto &items = runtime.items();
-        self_id = items.id(condition.self_slot);
+        self_id = items.ids[condition.self_slot];
         if (self_id != 0) {
-            const DefIdx index = items.definition_index(condition.self_slot);
+            const DefIdx index = items.definitions[condition.self_slot];
             self_def = {config.items.entries[index].uid, index};
         }
     }

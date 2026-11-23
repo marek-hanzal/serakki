@@ -24,7 +24,8 @@
 #include "record/fn/mark.hpp"
 #include "record/fn/truncate.hpp"
 #include "record/schema/mark.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
@@ -56,10 +57,10 @@ neon::OutcomeStatus attempt(
     const auto &condition = context.condition;
     if (program.fast_direct_counters && condition.self_slot != neon::kNoSlot &&
         condition.self_mark == runtime.undo_mark() && condition.subject_id != 0 &&
-        runtime.items().id(condition.self_slot) == condition.subject_id) {
+        runtime.items().ids[condition.self_slot] == condition.subject_id) {
         const auto owner_slot = condition.self_slot;
-        if (runtime.items().hold(owner_slot) != 0) return std::unexpected(held(condition.subject_id));
-        const auto owner_uid = config.items.entries[runtime.items().definition_index(owner_slot)].uid;
+        if (runtime.items().holds[owner_slot] != 0) return std::unexpected(held(condition.subject_id));
+        const auto owner_uid = config.items.entries[runtime.items().definitions[owner_slot]].uid;
         const auto &choice = catalog.choices[program.choices->begin];
         const auto entries = *choice.entries;
         for (const auto &effect : std::span<const Effect>(catalog.effects).subspan(
@@ -84,10 +85,10 @@ neon::OutcomeStatus attempt(
     /* A direct sequence can only change the Counters of one verified Self. */
     if (program.fast_direct_counters) {
         if (serakki::space::find(runtime.spaces(), selected.origin.space) == neon::kNoSlot) return {};
-        const auto owner_slot = runtime.items().find(selected.origin_item);
-        if (owner_slot == neon::kNoSlot || runtime.items().definition_index(owner_slot) != selected.owner_def.idx)
+        const auto owner_slot = serakki::item::find(runtime.items(), selected.origin_item);
+        if (owner_slot == neon::kNoSlot || runtime.items().definitions[owner_slot] != selected.owner_def.idx)
             return {};
-        if (runtime.items().hold(owner_slot) != 0) return std::unexpected(held(selected.origin_item));
+        if (runtime.items().holds[owner_slot] != 0) return std::unexpected(held(selected.origin_item));
         for (const auto &effect : selected.effects) {
             serakki::counter::apply(runtime, records, owner_slot, std::get<plan::Counter>(effect));
         }

@@ -11,14 +11,15 @@
 #include "record/fn/append.hpp"
 #include "record/fn/append_retirement.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
+#include "kernel/small_vec.hpp"
 
 #include <expected>
 #include <optional>
-#include <span>
 #include <utility>
 #include <vector>
 
@@ -31,22 +32,22 @@ std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
     neon::DefIdx expected_definition
 ) {
     const auto &items = runtime.items();
-    const auto source_slot = items.find(effect.owner_id);
-    if (source_slot == neon::kNoSlot || items.definition_index(source_slot) != expected_definition)
+    const auto source_slot = serakki::item::find(items, effect.owner_id);
+    if (source_slot == neon::kNoSlot || items.definitions[source_slot] != expected_definition)
         return std::nullopt;
-    if (items.hold(source_slot) != 0)
+    if (items.holds[source_slot] != 0)
         return std::unexpected(serakki::outcome::held(effect.owner_id));
 
-    const auto location = items.location(source_slot);
-    const auto space_slot = items.space_slot(source_slot);
+    const auto location = items.locations[source_slot];
+    const auto space_slot = items.space_slots[source_slot];
     const auto source_uid = runtime.item_uid(source_slot);
-    const auto counters = items.counters(source_slot);
+    const auto &counters = items.counter_entries[source_slot];
     std::vector<serakki::counter::runtime::CounterRuntime> captured(counters.begin(), counters.end());
 
     const auto home_uid = runtime.config().start.current_space.uid;
     auto retirement = runtime.retire_item_tree(source_slot, home_uid);
     const auto successor_slot = runtime.spawn_item(effect.next_item.idx, space_slot, location.x, location.y);
-    const auto successor_id = items.id(successor_slot);
+    const auto successor_id = items.ids[successor_slot];
 
     serakki::record::append_retirement(records, std::move(retirement));
     serakki::record::append(

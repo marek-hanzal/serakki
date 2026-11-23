@@ -16,7 +16,7 @@
 #include "kernel/types.hpp"
 #include "production-input/fn/ready.hpp"
 #include "production/fn/gate.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
@@ -56,15 +56,15 @@ bool shortcut(
 ) {
     const auto &items = runtime.items();
     const auto &config = runtime.config();
-    const auto &item = config.items.entries[items.definition_index(item_slot)];
+    const auto &item = config.items.entries[items.definitions[item_slot]];
     if (item.trigger == serakki::item::Trigger::open) return false;
     const auto &recipe = config.recipes.entries[item.recipes.front()];
     const auto available = serakki::production::gate(runtime, item_slot, recipe.available_idx, conditions);
     const auto run_while = serakki::production::gate(runtime, item_slot, recipe.run_while_idx, conditions);
     const bool materials_ready = serakki::production::input::ready(runtime, item_slot, recipe, inputs);
     const auto visible = serakki::production::gate(runtime, item_slot, recipe.visible_idx, conditions);
-    return visible.active && available.active && run_while.active && items.hold(item_slot) == 0 &&
-           items.job_slot(item_slot) == neon::kNoSlot && materials_ready;
+    return visible.active && available.active && run_while.active && items.holds[item_slot] == 0 &&
+           items.job_slots[item_slot] == neon::kNoSlot && materials_ready;
 }
 
 }
@@ -89,8 +89,8 @@ View build(
     view.actors.reserve(space.item_count);
 
     for (Slot item_slot = space.item_head; item_slot != neon::kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
-        Actor actor{items.id(item_slot), runtime.item_uid(item_slot), 0, items.location(item_slot)};
-        if (const Slot job_slot = items.job_slot(item_slot); job_slot != neon::kNoSlot) {
+        Actor actor{items.ids[item_slot], runtime.item_uid(item_slot), 0, items.locations[item_slot]};
+        if (const Slot job_slot = items.job_slots[item_slot]; job_slot != neon::kNoSlot) {
             const auto &job = runtime.jobs().rows[job_slot];
             actor.running = serakki::production::gate(
                 runtime, item_slot, config.recipes.entries[job.recipe_idx].run_while_idx, conditions

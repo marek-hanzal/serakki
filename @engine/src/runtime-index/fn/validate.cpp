@@ -11,7 +11,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
 #include "kernel/flat_map.hpp"
@@ -36,16 +36,16 @@ void validate(const Runtime &world) {
     const auto &spaces = world.spaces();
     const auto &items = world.items();
     std::uint32_t counted_items = 0;
-    for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
+    for (Slot item_slot = items.head; item_slot != kNoSlot; item_slot = items.next_in_order[item_slot]) {
         ++counted_items;
-        const auto location = items.location(item_slot);
+        const auto location = items.locations[item_slot];
         const Slot space_slot = serakki::space::find(spaces, location.space);
-        if (space_slot == kNoSlot || items.space_slot(item_slot) != space_slot)
+        if (space_slot == kNoSlot || items.space_slots[item_slot] != space_slot)
             throw std::logic_error("Item space slot mismatch.");
         if (serakki::board::occupant(spaces.rows[space_slot], location.x, location.y) != item_slot)
             throw std::logic_error("Grid occupant index mismatch.");
     }
-    if (counted_items != items.count())
+    if (counted_items != items.live_count)
         throw std::logic_error("Live item count mismatch.");
     std::uint32_t counted_spaces = 0;
     std::unordered_map<Identity, SlotVector> expected_spaces_by_owner;

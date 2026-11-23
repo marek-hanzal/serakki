@@ -14,8 +14,8 @@
 #include "runtime-index/schema/population.hpp"
 #include "runtime-interval/schema/receipt_index.hpp"
 #include "runtime-interval/schema/schedule.hpp"
-#include "runtime-item/schema/items.hpp"
-#include "runtime-item/schema/order_key.hpp"
+#include "item/schema/items.hpp"
+#include "item/schema/order_key.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime-retirement/schema/report.hpp"
 #include "space/schema/spaces.hpp"
@@ -162,7 +162,7 @@ class Runtime {
     [[nodiscard]] const index::Population &population() const noexcept;
 
     /* Items */
-    [[nodiscard]] const item::Items &items() const noexcept;
+    [[nodiscard]] const serakki::item::Items &items() const noexcept;
     [[nodiscard]] serakki::slot::Slot first_space_item(serakki::slot::Slot space_slot) const noexcept;
     [[nodiscard]] serakki::slot::Slot next_space_item(serakki::slot::Slot item_slot) const noexcept;
 
@@ -312,11 +312,11 @@ class Runtime {
     const serakki::config::Config &config_;
     Header header_{};
     serakki::identity::Identity identity_cursor_ = 0;
-    item::OrderKey next_order_key_ = 1;
+    serakki::item::OrderKey next_order_key_ = 1;
     bool dirty_ = false;
 
     serakki::space::Spaces spaces_;
-    item::Items items_;
+    serakki::item::Items items_;
     index::Population population_;
     serakki::job::Jobs jobs_;
     interval::Schedule intervals_;

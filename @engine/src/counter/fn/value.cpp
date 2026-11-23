@@ -4,25 +4,26 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
+#include "kernel/small_vec.hpp"
 
 #include <cstdint>
 #include <optional>
-#include <span>
+#include <vector>
 
 namespace serakki::counter {
 
 using neon::DefIdx;
 using neon::kNoDef;
-using serakki::runtime::item::Items;
+using serakki::item::Items;
 using serakki::slot::Slot;
 
 std::optional<Value> value(const Items &items, Slot item_slot, DefIdx counter_index) noexcept {
     if (counter_index == kNoDef) return {};
-    if (counter_index < 64 && (items.counter_mask(item_slot) & (std::uint64_t{1} << counter_index)) == 0)
+    if (counter_index < 64 && (items.counter_masks[item_slot] & (std::uint64_t{1} << counter_index)) == 0)
         return {};
-    for (const auto &counter : items.counters(item_slot)) {
+    for (const auto &counter : items.counter_entries[item_slot]) {
         if (counter.definition_index == counter_index) return counter.state.value;
     }
     return {};

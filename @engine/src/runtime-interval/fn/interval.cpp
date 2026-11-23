@@ -9,7 +9,8 @@
 #include "kernel/types.hpp"
 #include "runtime-interval/schema/receipt_index.hpp"
 #include "runtime-interval/schema/schedule.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item-handle/fn/capture.hpp"
+#include "item/schema/items.hpp"
 #include "runtime-step/schema/phase.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/journal.hpp"
@@ -72,7 +73,7 @@ void Runtime::collect_due_timer_owners(Identity cutoff, std::vector<ItemHandle> 
     timing::wheel::collect(intervals_.wheel, header_.timer_timeline_ms, scratch_wheel_);
     for (Slot slot : scratch_wheel_) {
         const Identity id = items_.ids[slot];
-        if (id != 0 && id <= cutoff) owners.push_back(items_.handle_of(slot));
+        if (id != 0 && id <= cutoff) owners.push_back(serakki::item::handle::capture(items_, slot));
     }
     std::ranges::sort(owners, {}, [this](ItemHandle handle) { return items_.ids[handle.slot]; });
 }

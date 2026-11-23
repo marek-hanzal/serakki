@@ -13,7 +13,8 @@
 #include "outcome/fn/held.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "production-order/fn/apply.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
@@ -73,10 +74,10 @@ neon::OutcomeStatus apply(
                 using Effect = std::decay_t<decltype(selected)>;
 
                 if constexpr (std::is_same_v<Effect, plan::Counter>) {
-                    const auto owner_slot = runtime.items().find(selected.owner_id);
-                    if (owner_slot == neon::kNoSlot || runtime.items().definition_index(owner_slot) != plan.owner_def.idx)
+                    const auto owner_slot = serakki::item::find(runtime.items(), selected.owner_id);
+                    if (owner_slot == neon::kNoSlot || runtime.items().definitions[owner_slot] != plan.owner_def.idx)
                         return {};
-                    if (runtime.items().hold(owner_slot) != 0) return std::unexpected(held(selected.owner_id));
+                    if (runtime.items().holds[owner_slot] != 0) return std::unexpected(held(selected.owner_id));
                     serakki::counter::apply(runtime, records, owner_slot, selected);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Transfer>) {

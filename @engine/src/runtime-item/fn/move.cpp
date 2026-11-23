@@ -4,7 +4,7 @@
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/journal.hpp"

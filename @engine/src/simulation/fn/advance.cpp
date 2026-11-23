@@ -13,7 +13,8 @@
 #include "kernel/types.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "recipe/schema/catalog.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item-handle/fn/live.hpp"
+#include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "simulation/schema/scratch.hpp"
@@ -56,10 +57,10 @@ void advance(
             const auto &job = jobs.rows[job_slot];
             if (job.id > cutoff) continue;
             const auto owner_slot = job.owner_slot;
-            const auto definition_index = items.definition_index(owner_slot);
+            const auto definition_index = items.definitions[owner_slot];
             const serakki::condition::Context context{
-                runtime, barrier_mark, barrier_mark, barrier_mark, owner_slot, items.id(owner_slot),
-                items.location(owner_slot), {config.items.entries[definition_index].uid, definition_index},
+                runtime, barrier_mark, barrier_mark, barrier_mark, owner_slot, items.ids[owner_slot],
+                items.locations[owner_slot], {config.items.entries[definition_index].uid, definition_index},
             };
             const auto run_while = recipes[job.recipe_idx].run_while_idx;
             if (serakki::condition::evaluate(run_while, context, outcomes.condition).active) {
@@ -85,11 +86,11 @@ void advance(
         runtime.begin_intervals();
         runtime.collect_due_timer_owners(cutoff, scratch.due_owners);
         for (const auto owner : scratch.due_owners) {
-            if (!items.live(owner)) continue;
+            if (!serakki::item::handle::live(items, owner)) continue;
             runtime.credit_timer_owner(owner.slot, scratch.due_intervals);
-            if (items.hold(owner.slot) != 0) continue;
+            if (items.holds[owner.slot] != 0) continue;
             for (const auto interval_index : scratch.due_intervals) {
-                if (!items.live(owner)) break;
+                if (!serakki::item::handle::live(items, owner)) break;
                 serakki::interval::pulse(runtime, records, random, owner.slot, interval_index, outcomes, inputs);
             }
         }

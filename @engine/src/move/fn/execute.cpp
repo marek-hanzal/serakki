@@ -20,7 +20,8 @@
 #include "record/schema/records.hpp"
 #include "routing/fn/next.hpp"
 #include "routing/schema/step.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -31,6 +32,7 @@
 #include <expected>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace serakki::move {
 
@@ -61,19 +63,19 @@ OutcomeStatus execute(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
-    const Slot source = items.find(selection.owner_id);
-    if (source == kNoSlot || items.definition_index(source) != selection.owner_def.idx) return {};
-    if (items.hold(source) != 0) return std::unexpected(serakki::outcome::held(selection.owner_id));
+    const Slot source = serakki::item::find(items, selection.owner_id);
+    if (source == kNoSlot || items.definitions[source] != selection.owner_def.idx) return {};
+    if (items.holds[source] != 0) return std::unexpected(serakki::outcome::held(selection.owner_id));
     if (remaining_moves == 0) return {};
     --remaining_moves;
 
-    const BoardLocation previous = items.location(source);
+    const BoardLocation previous = items.locations[source];
     const auto step = serakki::routing::next(runtime, source, selection.target, random, scratch.routing);
     if (!step) return std::unexpected(OutcomeRefusal{MoveRefusal{MoveBlockReason::no_route}, "no-route"});
 
     const BoardLocation destination{step->cell, previous.space};
     if (step->contact_slot == kNoSlot) {
-        const Slot space = items.space_slot(source);
+        const Slot space = items.space_slots[source];
         runtime.relocate_item(source, space, destination.x, destination.y, true);
         serakki::record::append(
             records, MoveRecord{selection.owner_id, selection.owner_def.uid, previous, destination}
@@ -85,11 +87,11 @@ OutcomeStatus execute(
     }
 
     const Slot target = step->contact_slot;
-    const Identity target_id = items.id(target);
+    const Identity target_id = items.ids[target];
     const Uid target_uid = runtime.item_uid(target);
-    const BoardLocation target_location = items.location(target);
+    const BoardLocation target_location = items.locations[target];
     const auto *contact = serakki::contact::select(
-        runtime.config(), items.definition_index(source), items.definition_index(target)
+        runtime.config(), items.definitions[source], items.definitions[target]
     );
     if (!contact) {
         return std::unexpected(

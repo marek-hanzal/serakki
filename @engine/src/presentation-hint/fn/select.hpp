@@ -9,7 +9,7 @@ namespace serakki::presentation::fact {
 struct Fact;
 }
 
-namespace serakki::runtime::item {
+namespace serakki::item {
 struct Items;
 }
 
@@ -24,7 +24,7 @@ struct Observation;
  */
 [[nodiscard]] std::vector<Hint> select(
     std::span<const serakki::presentation::fact::Fact> facts,
-    const serakki::runtime::item::Items &items,
+    const serakki::item::Items &items,
     const Observation &observation
 );
 

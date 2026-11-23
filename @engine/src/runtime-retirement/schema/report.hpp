@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "runtime-item/schema/order_key.hpp"
+#include "item/schema/order_key.hpp"
 #include "runtime-retirement/schema/aborted_job.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -18,7 +18,7 @@ namespace serakki::runtime::retirement {
  */
 struct Report {
     std::vector<serakki::item::state::ItemState> items;
-    std::vector<serakki::runtime::item::OrderKey> item_orders;
+    std::vector<serakki::item::OrderKey> item_orders;
     std::vector<AbortedJob> aborted_jobs;
     serakki::identity::Identity evacuated_from = 0;
     serakki::identity::Identity evacuated_to = 0;

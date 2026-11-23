@@ -6,7 +6,7 @@
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
 #include "config/schema/config.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
@@ -20,7 +20,7 @@ namespace serakki::artwork {
 serakki::uid::Uid material(
     serakki::runtime::Runtime &runtime, serakki::slot::Slot item_slot, serakki::condition::Scratch &scratch
 ) {
-    const auto &item = runtime.config().items.entries[runtime.items().definition_index(item_slot)];
+    const auto &item = runtime.config().items.entries[runtime.items().definitions[item_slot]];
     const auto &artwork = item.artwork;
     for (const auto &alternative : artwork.alternatives) {
         if (serakki::condition::evaluate(

@@ -1,7 +1,7 @@
 #include "runtime/service/runtime.hpp"
 
 #include "identity/schema/identity.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/journal.hpp"
 #include "runtime-undo/schema/operation.hpp"

@@ -2,7 +2,7 @@
 
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
@@ -46,8 +46,8 @@ void layout(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runt
     }
     wire::writer::varint(writer, board.item_count);
     for (Slot item_slot = board.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
-        const auto location = runtime.items().location(item_slot);
-        wire::writer::varint(writer, runtime.items().id(item_slot));
+        const auto location = runtime.items().locations[item_slot];
+        wire::writer::varint(writer, runtime.items().ids[item_slot]);
         wire::writer::varint(writer, runtime.item_uid(item_slot));
         wire::writer::varint(writer, location.x);
         wire::writer::varint(writer, location.y);

@@ -18,7 +18,7 @@
 #include "production-input/fn/inspect.hpp"
 #include "production-input/schema/availability.hpp"
 #include "production/fn/gate.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -75,10 +75,10 @@ Line build_line(
 
     const auto &items = runtime.items();
     const bool enabled = owner_slot != neon::kNoSlot && (paid || available.active) && run_while.active;
-    const bool controllable = owner_slot != neon::kNoSlot && items.hold(owner_slot) == 0 && visible.active && enabled;
+    const bool controllable = owner_slot != neon::kNoSlot && items.holds[owner_slot] == 0 && visible.active && enabled;
     const bool materials_ready =
         readiness && std::ranges::all_of(*readiness, &serakki::production::input::Availability::ready);
-    const bool play_ready = owner_slot != neon::kNoSlot && items.hold(owner_slot) == 0 &&
+    const bool play_ready = owner_slot != neon::kNoSlot && items.holds[owner_slot] == 0 &&
                             visible.active && available.active && run_while.active && materials_ready && !active_job;
     const bool can_cancel = controllable && item.ui == serakki::item::Ui::production && paid;
     const auto &blocking = !paid && !available.active ? available : run_while;
@@ -115,12 +115,12 @@ std::optional<View> build(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
-    const Slot live_slot = subject.removed ? neon::kNoSlot : items.find(subject.item_id);
+    const Slot live_slot = subject.removed ? neon::kNoSlot : serakki::item::find(items, subject.item_id);
     if (live_slot == neon::kNoSlot && !subject.removed) return std::nullopt;
 
     const auto &config = runtime.config();
     const auto *retired = subject.removed ? &*subject.removed : nullptr;
-    const Identity id = live_slot != neon::kNoSlot ? items.id(live_slot) : retired->id;
+    const Identity id = live_slot != neon::kNoSlot ? items.ids[live_slot] : retired->id;
     const serakki::uid::Uid definition_uid = live_slot != neon::kNoSlot ? runtime.item_uid(live_slot) : retired->def_uid;
     const auto definition_index = serakki::item::find(config.items, definition_uid);
     if (definition_index == neon::kNoDef) {
@@ -133,7 +133,7 @@ std::optional<View> build(
 
     std::optional<Slot> active_job;
     if (live_slot != neon::kNoSlot) {
-        if (const Slot job_slot = items.job_slot(live_slot); job_slot != neon::kNoSlot) active_job = job_slot;
+        if (const Slot job_slot = items.job_slots[live_slot]; job_slot != neon::kNoSlot) active_job = job_slot;
     }
 
     std::vector<Line> lines;

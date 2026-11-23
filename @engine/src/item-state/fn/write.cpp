@@ -8,7 +8,7 @@
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_interval_state.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "counter-state/fn/write.hpp"
 #include "board-location/fn/write.hpp"
@@ -17,10 +17,10 @@
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
+#include "kernel/small_vec.hpp"
 
 #include <cstdint>
 #include <optional>
-#include <span>
 #include <vector>
 
 namespace serakki::item::state::skb3 {
@@ -60,20 +60,20 @@ void write(
     bool include_hold
 ) {
     const auto &items = runtime.items();
-    const serakki::identity::Identity hold_id = include_hold ? items.hold(item_slot) : 0;
-    const bool has_counters = items.has_counters_field(item_slot);
-    const bool has_schedule = items.has_schedule(item_slot);
-    wire::writer::varint(writer, items.id(item_slot));
-    wire::writer::varint(writer, items.revision(item_slot));
+    const serakki::identity::Identity hold_id = include_hold ? items.holds[item_slot] : 0;
+    const bool has_counters = items.has_counters[item_slot];
+    const bool has_schedule = items.schedule_present[item_slot];
+    wire::writer::varint(writer, items.ids[item_slot]);
+    wire::writer::varint(writer, items.revisions[item_slot]);
     const std::uint8_t flags = static_cast<std::uint8_t>(
         (hold_id ? 1U : 0U) | (has_counters ? 2U : 0U) | (has_schedule ? 4U : 0U)
     );
     wire::writer::u8(writer, flags);
     if (hold_id) wire::writer::varint(writer, hold_id);
     wire::writer::varint(writer, runtime.item_uid(item_slot));
-    serakki::board::location::skb3::write(writer, items.location(item_slot));
+    serakki::board::location::skb3::write(writer, items.locations[item_slot]);
     if (has_counters) {
-        const auto counters = items.counters(item_slot);
+        const auto &counters = items.counter_entries[item_slot];
         wire::writer::varint(writer, counters.size());
         for (const auto &counter : counters) {
             wire::writer::varint(writer, counter.uid);
@@ -81,7 +81,7 @@ void write(
         }
     }
     if (has_schedule) {
-        const auto &intervals = runtime.config().items.entries[items.definition_index(item_slot)].intervals;
+        const auto &intervals = runtime.config().items.entries[items.definitions[item_slot]].intervals;
         wire::writer::varint(writer, intervals.by_uid.size());
         for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
             const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];

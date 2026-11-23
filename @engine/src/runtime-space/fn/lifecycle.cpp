@@ -25,7 +25,7 @@
 #include "space/schema/definition.hpp"
 #include "space/schema/placement.hpp"
 #include "uid/schema/uid.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
 #include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
@@ -130,7 +130,7 @@ Slot Runtime::ensure_inventory_space(Identity owner_id, DefIdx def_idx, serakki:
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(owner_id, uid, def_idx);
     populate_space_initial(s);
-    if (const Slot owner_slot = items_.find(owner_id); owner_slot != kNoSlot) {
+    if (const Slot owner_slot = serakki::item::find(items_, owner_id); owner_slot != kNoSlot) {
         (void)revise_item(owner_slot);
     }
     if (records) serakki::record::append(*records, ResetRecord{spaces_.rows[s].id, uid, true});

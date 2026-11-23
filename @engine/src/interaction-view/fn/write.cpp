@@ -10,7 +10,8 @@
 #include "item-reference/schema/board.hpp"
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "slot/schema/slot.hpp"
 #include "identity/schema/identity.hpp"
@@ -46,7 +47,7 @@ void write(
         wire::writer::u8(writer, inter.invalidated == serakki::interaction::view::Invalidation::moved ? 0U : 1U);
         return;
     }
-    const Slot src = world.items().find(inter.source.id);
+    const Slot src = serakki::item::find(world.items(), inter.source.id);
     if (src == kNoSlot || world.item_uid(src) != inter.source.def_uid) {
         wire::writer::boolean(writer, false);
         return;
@@ -68,13 +69,13 @@ void write(
     std::vector<Identity> candidates;
     if (simple_mode) {
         const auto &config = world.config();
-        const DefIdx src_def = world.items().definition_index(src);
+        const DefIdx src_def = world.items().definitions[src];
         if (const Slot sp_slot = serakki::space::find(world.spaces(), inter.source.location.space);
             sp_slot != kNoSlot) {
             for (Slot s = world.first_space_item(sp_slot); s != kNoSlot; s = world.next_space_item(s)) {
-                if (s != src && world.items().hold(s) == 0 &&
-                    serakki::contact::select(config, src_def, world.items().definition_index(s))) {
-                    candidates.push_back(world.items().id(s));
+                if (s != src && world.items().holds[s] == 0 &&
+                    serakki::contact::select(config, src_def, world.items().definitions[s])) {
+                    candidates.push_back(world.items().ids[s]);
                 }
             }
         }

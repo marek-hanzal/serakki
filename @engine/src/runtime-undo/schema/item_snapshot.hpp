@@ -7,7 +7,7 @@
 #include "item-runtime/schema/deadlines.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
-#include "runtime-item/schema/order_key.hpp"
+#include "item/schema/order_key.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::runtime::undo {
@@ -26,7 +26,7 @@ struct ItemSnapshot {
     serakki::board::location::Location location{};
     serakki::slot::Slot space_slot = neon::kNoSlot;
     serakki::identity::Identity hold = 0;
-    serakki::runtime::item::OrderKey order_key = 0;
+    serakki::item::OrderKey order_key = 0;
     serakki::slot::Slot world_prev = neon::kNoSlot;
     serakki::slot::Slot world_next = neon::kNoSlot;
     serakki::slot::Slot space_prev = neon::kNoSlot;

@@ -6,7 +6,7 @@
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "runtime-index/schema/population.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime-undo/schema/entry.hpp"
@@ -68,7 +68,7 @@ const serakki::space::Spaces &Runtime::spaces() const noexcept {
     return spaces_;
 }
 
-const item::Items &Runtime::items() const noexcept {
+const serakki::item::Items &Runtime::items() const noexcept {
     return items_;
 }
 
@@ -82,7 +82,7 @@ const index::Population &Runtime::population() const noexcept {
 
 void Runtime::finalize_import() {
     /* Activate timers for all imported scheduled items. */
-    for (Slot item_slot = items_.first(); item_slot != kNoSlot; item_slot = items_.next(item_slot)) {
+    for (Slot item_slot = items_.head; item_slot != kNoSlot; item_slot = items_.next_in_order[item_slot]) {
         if (items_.schedule_present[item_slot]) activate_item_timers(item_slot);
     }
 }

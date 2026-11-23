@@ -1,4 +1,4 @@
-// long-file: 412 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 417 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "condition/fn/evaluate.hpp"
 
 #include "atmosphere/fn/effective.hpp"
@@ -35,7 +35,8 @@
 #include "location/schema/location.hpp"
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space-address/fn/find.hpp"
 #include "space-address/schema/key.hpp"
@@ -128,8 +129,8 @@ Result execute(
     Slot self_slot = context.self_slot;
     Mark self_mark = context.self_mark;
     if (self_slot != kNoSlot) {
-        const Identity id = same_snapshot ? items.id(self_slot)
-                                         : with_mark(self_mark, [&] { return items.id(self_slot); });
+        const Identity id = same_snapshot ? items.ids[self_slot]
+                                         : with_mark(self_mark, [&] { return items.ids[self_slot]; });
         if (id == 0 || id != context.subject_id) reject(condition_uid, context.author.uid, "invalid-subject");
     }
     if (!context.author.found()) {
@@ -158,8 +159,8 @@ Result execute(
         if (!origin_space_resolved) {
             origin_space_resolved = true;
             if (context.origin) {
-                if (self_slot != kNoSlot && items.location(self_slot).space == context.origin->space) {
-                    cached_origin_space = items.space_slot(self_slot);
+                if (self_slot != kNoSlot && items.locations[self_slot].space == context.origin->space) {
+                    cached_origin_space = items.space_slots[self_slot];
                 } else {
                     cached_origin_space = serakki::space::find(spaces, context.origin->space);
                 }
@@ -196,13 +197,17 @@ Result execute(
         } else {
             if (self_slot == kNoSlot && context.subject_id != 0) {
                 if (same_snapshot) {
-                    self_slot = items.find(context.subject_id);
+                    self_slot = serakki::item::find(items, context.subject_id);
                     self_mark = context.population_mark;
                 } else {
-                    self_slot = with_mark(context.population_mark, [&] { return items.find(context.subject_id); });
+                    self_slot = with_mark(context.population_mark, [&] {
+                        return serakki::item::find(items, context.subject_id);
+                    });
                     self_mark = context.population_mark;
                     if (self_slot == kNoSlot) {
-                        self_slot = with_mark(context.context_mark, [&] { return items.find(context.subject_id); });
+                        self_slot = with_mark(context.context_mark, [&] {
+                            return serakki::item::find(items, context.subject_id);
+                        });
                         self_mark = context.context_mark;
                     }
                 }
@@ -219,7 +224,7 @@ Result execute(
     if (program->prerequisites.count > 0) {
         const auto check_prerequisites = [&]() -> std::uint32_t {
             if (!explain && program->prerequisites_fit_mask) {
-                if ((items.counter_mask(self_slot) & program->prerequisite_mask) == program->prerequisite_mask)
+                if ((items.counter_masks[self_slot] & program->prerequisite_mask) == program->prerequisite_mask)
                     return kNoDef;
             }
             std::uint32_t missing_instruction = kNoDef;
@@ -279,7 +284,7 @@ Result execute(
             const BoardLocation origin = context.origin.value_or(BoardLocation{});
             const auto read_population = [&]() -> std::uint64_t {
                 if (range.query.reach == Reach::world) {
-                    return serakki::population::world(runtime.population(), items.count(), range.query.selector);
+                    return serakki::population::world(runtime.population(), items.live_count, range.query.selector);
                 }
                 const Slot space_slot = same_snapshot
                     ? resolve_origin_space()

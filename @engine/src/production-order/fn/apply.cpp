@@ -12,7 +12,8 @@
 #include "outcome/outcome_types.hpp"
 #include "production/fn/start.hpp"
 #include "production/schema/start_refusal.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
@@ -38,9 +39,9 @@ neon::OutcomeStatus apply(
     const auto &config = runtime.config();
 
     if (order.is_self) {
-        const auto owner_slot = items.find(order.self_id);
+        const auto owner_slot = serakki::item::find(items, order.self_id);
         const auto definition_index = plan.owner_def.idx;
-        if (owner_slot == neon::kNoSlot || items.definition_index(owner_slot) != definition_index) return {};
+        if (owner_slot == neon::kNoSlot || items.definitions[owner_slot] != definition_index) return {};
         const auto recipe_index = serakki::recipe::find(config.recipes, definition_index, order.recipe_uid);
         if (recipe_index == neon::kNoDef) {
             throw neon::Failure(neon::WireErrorCode::order_reference, "Order recipe missing.");
@@ -57,8 +58,8 @@ neon::OutcomeStatus apply(
 
     for (std::uint32_t index = 0; index < order.candidate_count; ++index) {
         const auto &candidate = plan.order_candidates[order.candidate_begin + index];
-        const auto owner_slot = items.find(candidate.id);
-        if (owner_slot == neon::kNoSlot || items.definition_index(owner_slot) != candidate.definition_index) continue;
+        const auto owner_slot = serakki::item::find(items, candidate.id);
+        if (owner_slot == neon::kNoSlot || items.definitions[owner_slot] != candidate.definition_index) continue;
         const auto recipe_index = serakki::recipe::find(config.recipes, candidate.definition_index, order.recipe_uid);
         if (recipe_index == neon::kNoDef) continue;
 

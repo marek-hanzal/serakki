@@ -3,7 +3,7 @@
 #include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "skb3-writer/fn/write.hpp"
@@ -34,7 +34,7 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runti
     const auto &job = runtime.jobs().rows[job_slot];
     const serakki::uid::Uid production_uid = runtime.config().recipes.entries[job.recipe_idx].uid;
     write(
-        writer, job.id, runtime.items().id(job.owner_slot), production_uid, job.duration_ms,
+        writer, job.id, runtime.items().ids[job.owner_slot], production_uid, job.duration_ms,
         runtime.job_remaining_ms(job_slot)
     );
 }

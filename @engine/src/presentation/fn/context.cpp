@@ -4,7 +4,7 @@
 #include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
@@ -48,7 +48,7 @@ void context(
     const auto &subject = presentation.subject;
     wire::writer::optional_varint(writer, watch);
     wire::writer::optional_varint(writer, (watch && !subject.removed) ? std::optional{subject.item_id} : std::nullopt);
-    wire::writer::varint(writer, static_cast<std::uint64_t>(runtime.items().count()));
+    wire::writer::varint(writer, static_cast<std::uint64_t>(runtime.items().live_count));
     wire::writer::varint(writer, static_cast<std::uint64_t>(runtime.jobs().live_count));
     wire::writer::varint(writer, static_cast<std::uint64_t>(runtime.spaces().live_count));
 }

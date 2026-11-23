@@ -12,7 +12,8 @@
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
 #include "location/schema/location.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/link.hpp"
+#include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime-step/schema/phase.hpp"
 #include "runtime-undo/schema/entry.hpp"
@@ -104,7 +105,7 @@ Slot Runtime::import_item(
     items_.deadlines[item_slot] = std::move(timer_deadlines);
 
     items_.by_id.insert_or_assign(id, item_slot);
-    items_.link_order(item_slot, items_.tail, kNoSlot);
+    serakki::item::link(items_, item_slot, items_.tail, kNoSlot);
     if (space_slot != kNoSlot) {
         attach_item_to_space_lists(item_slot, space_slot, spaces_.rows[space_slot].item_tail, kNoSlot);
         place_item_in_grid(item_slot);
@@ -187,7 +188,7 @@ void Runtime::destroy_item_leaf(Slot item_slot, bool defer_free) {
     remove_item_from_grid(item_slot);
     dec_pop_counts(items_.space_slots[item_slot], items_.definitions[item_slot]);
     detach_item_from_space_lists(item_slot);
-    items_.unlink_order(item_slot);
+    serakki::item::unlink(items_, item_slot);
     items_.by_id.erase(items_.ids[item_slot]);
     items_.ids[item_slot] = 0;
     items_.holds[item_slot] = 0;
@@ -228,7 +229,7 @@ void Runtime::restore_item_from_snap(const undo::ItemSnapshot &snapshot) {
     items_.deadlines[item_slot] = snapshot.timer_deadlines;
 
     items_.by_id.insert_or_assign(snapshot.id, item_slot);
-    items_.link_order(item_slot, snapshot.world_prev, snapshot.world_next);
+    serakki::item::link(items_, item_slot, snapshot.world_prev, snapshot.world_next);
     if (snapshot.space_slot != kNoSlot) {
         attach_item_to_space_lists(item_slot, snapshot.space_slot, snapshot.space_prev, snapshot.space_next);
         place_item_in_grid(item_slot);

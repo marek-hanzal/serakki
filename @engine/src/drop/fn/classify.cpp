@@ -11,7 +11,8 @@
 #include "drop/schema/semantic_command.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
@@ -46,8 +47,8 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
     auto reject = [](Reason reason) -> Plan { return {Kind::reject, reason, kNoSlot, kNoSlot, {}}; };
 
     const auto &items = runtime.items();
-    const Slot source = items.find(command.source.id);
-    if (command.hold && (source == kNoSlot || items.hold(source) != command.hold))
+    const Slot source = serakki::item::find(items, command.source.id);
+    if (command.hold && (source == kNoSlot || items.holds[source] != command.hold))
         return reject(Reason::stale_source);
 
     const bool same_location = (command.source.location == command.target);
@@ -56,17 +57,17 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
     }
     if (source == kNoSlot) return reject(Reason::stale_source);
     if constexpr (exact) {
-        if (items.revision(source) != command.source.revision) return reject(Reason::stale_source);
+        if (items.revisions[source] != command.source.revision) return reject(Reason::stale_source);
     } else {
         if (runtime.item_uid(source) != command.source.def_uid) return reject(Reason::stale_source);
     }
-    if (items.hold(source) != 0 && items.hold(source) != command.hold)
+    if (items.holds[source] != 0 && items.holds[source] != command.hold)
         return reject(Reason::blocked);
-    if (items.location(source) != command.source.location) return reject(Reason::stale_source);
+    if (items.locations[source] != command.source.location) return reject(Reason::stale_source);
     if (same_location) return {Kind::ignored, {}, source, kNoSlot, {}};
 
     if (!command.occupant) {
-        if (items.location(source).space != command.target.space)
+        if (items.locations[source].space != command.target.space)
             return reject(Reason::invalid_target);
         const Slot space = serakki::space::find(runtime.spaces(), command.target.space);
         if (space == kNoSlot) {
@@ -78,26 +79,26 @@ Plan classify_command(const Runtime &runtime, const DropCommand &command) {
         }
         const auto &board = runtime.spaces().rows[space];
         const Slot occupant = serakki::board::occupant(board, command.target.x, command.target.y);
-        if (occupant != kNoSlot && items.id(occupant) != command.source.id)
+        if (occupant != kNoSlot && items.ids[occupant] != command.source.id)
             return reject(Reason::occupied);
         if (!serakki::space::contains(runtime.config().spaces.entries[board.active_def], command.target.x, command.target.y))
             return reject(Reason::invalid_target);
         return {Kind::move, {}, source, kNoSlot, {}};
     }
 
-    const Slot target = items.find(command.occupant->id);
+    const Slot target = serakki::item::find(items, command.occupant->id);
     if (target == kNoSlot) return reject(Reason::stale_target);
     if constexpr (exact) {
-        if (items.revision(target) != command.occupant->revision) return reject(Reason::stale_target);
+        if (items.revisions[target] != command.occupant->revision) return reject(Reason::stale_target);
     } else {
         if (runtime.item_uid(target) != command.occupant->def_uid) return reject(Reason::stale_target);
     }
-    if (items.hold(target) != 0) return reject(Reason::blocked);
-    if (items.location(target) != command.target) return reject(Reason::stale_target);
-    if (items.location(source).space != command.target.space)
+    if (items.holds[target] != 0) return reject(Reason::blocked);
+    if (items.locations[target] != command.target) return reject(Reason::stale_target);
+    if (items.locations[source].space != command.target.space)
         return reject(Reason::invalid_target);
     const auto *contact = serakki::contact::select(
-        runtime.config(), items.definition_index(source), items.definition_index(target)
+        runtime.config(), items.definitions[source], items.definitions[target]
     );
     return {contact ? Kind::interaction : Kind::swap, {}, source, target, contact};
 }

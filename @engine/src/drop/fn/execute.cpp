@@ -30,7 +30,8 @@
 #include "record/schema/mark.hpp"
 #include "record/schema/records.hpp"
 #include "space/fn/find.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
@@ -39,6 +40,7 @@
 #include <optional>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace serakki::drop {
 
@@ -70,8 +72,8 @@ InteractedActor actor_result(
 ) {
     InteractedActor result{id, previous_revision, previous_location, {}};
     const auto &items = runtime.items();
-    if (const Slot live = items.find(id); live != kNoSlot) {
-        result.current = CurrentActor{id, runtime.item_uid(live), items.revision(live), items.location(live)};
+    if (const Slot live = serakki::item::find(items, id); live != kNoSlot) {
+        result.current = CurrentActor{id, runtime.item_uid(live), items.revisions[live], items.locations[live]};
     }
     return result;
 }
@@ -109,40 +111,40 @@ Result execute_command(
             return Rejected{plan.reason, command.source.id, target_id};
         case Kind::move: {
             const Slot source = plan.source_slot;
-            const BoardLocation previous = items.location(source);
+            const BoardLocation previous = items.locations[source];
             const Uid source_uid = runtime.item_uid(source);
             const Slot destination = serakki::space::find(runtime.spaces(), command.target.space);
             runtime.relocate_item(source, destination, command.target.x, command.target.y, true);
             serakki::record::append(
                 records, PlaceRecord{command.source.id, source_uid, previous, command.target, command.source.id}
             );
-            return Moved{{command.source.id, items.revision(source), previous, command.target}};
+            return Moved{{command.source.id, items.revisions[source], previous, command.target}};
         }
         case Kind::swap: {
             const Slot source = plan.source_slot;
             const Slot target = plan.target_slot;
-            const BoardLocation source_previous = items.location(source);
-            const BoardLocation target_previous = items.location(target);
+            const BoardLocation source_previous = items.locations[source];
+            const BoardLocation target_previous = items.locations[target];
             const Uid source_uid = runtime.item_uid(source);
             const Uid target_uid = runtime.item_uid(target);
-            const Identity target_identity = items.id(target);
+            const Identity target_identity = items.ids[target];
             runtime.swap_items(source, target);
             serakki::record::append(records, SwapRecord{
                 command.source.id, source_uid, target_identity, target_uid, source_previous, target_previous,
             });
             return Swapped{
-                {command.source.id, items.revision(source), source_previous, target_previous},
-                {target_identity, items.revision(target), target_previous, source_previous},
+                {command.source.id, items.revisions[source], source_previous, target_previous},
+                {target_identity, items.revisions[target], target_previous, source_previous},
             };
         }
         case Kind::interaction: {
             const Slot source = plan.source_slot;
             const Slot target = plan.target_slot;
-            const Identity target_identity = items.id(target);
-            const Identity source_revision = items.revision(source);
-            const Identity target_revision = items.revision(target);
-            const BoardLocation source_location = items.location(source);
-            const BoardLocation target_location = items.location(target);
+            const Identity target_identity = items.ids[target];
+            const Identity source_revision = items.revisions[source];
+            const Identity target_revision = items.revisions[target];
+            const BoardLocation source_location = items.locations[source];
+            const BoardLocation target_location = items.locations[target];
             const Uid source_uid = runtime.item_uid(source);
             const Uid target_uid = runtime.item_uid(target);
 

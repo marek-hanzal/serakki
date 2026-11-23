@@ -16,7 +16,8 @@
 #include "record/fn/reserve.hpp"
 #include "record/fn/store_capture.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
@@ -24,6 +25,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace serakki::receive {
 
@@ -50,7 +52,7 @@ Result execute(
 
     const auto &items = runtime.items();
     auto require_participant = [&](Identity id) -> Slot {
-        const Slot slot = items.find(id);
+        const Slot slot = serakki::item::find(items, id);
         if (slot == kNoSlot) {
             throw Failure(
                 WireErrorCode::item_not_found,
@@ -62,32 +64,32 @@ Result execute(
     };
     const Slot source = require_participant(command.source);
     const Slot target = require_participant(command.target);
-    if (items.revision(source) != command.source_revision) {
+    if (items.revisions[source] != command.source_revision) {
         throw Failure(
             WireErrorCode::revision_conflict,
             {{FailureField::entity_id, command.source}},
             "Interaction participant revision is stale."
         );
     }
-    if (items.revision(target) != command.target_revision) {
+    if (items.revisions[target] != command.target_revision) {
         throw Failure(
             WireErrorCode::revision_conflict,
             {{FailureField::entity_id, command.target}},
             "Interaction participant revision is stale."
         );
     }
-    if (items.hold(source) != 0) throw serakki::outcome::failure(serakki::outcome::held(command.source));
-    if (items.hold(target) != 0) throw serakki::outcome::failure(serakki::outcome::held(command.target));
+    if (items.holds[source] != 0) throw serakki::outcome::failure(serakki::outcome::held(command.source));
+    if (items.holds[target] != 0) throw serakki::outcome::failure(serakki::outcome::held(command.target));
 
     const auto *rule = serakki::contact::select(
-        runtime.config(), items.definition_index(source), items.definition_index(target)
+        runtime.config(), items.definitions[source], items.definitions[target]
     );
     if (!rule) throw Failure(WireErrorCode::interaction_rule_not_found, "No interaction rule matches.");
 
     Result result{};
     result.source_before = serakki::record::store_capture(records, runtime.read_item_state(source, true));
     result.target_before = serakki::record::store_capture(records, runtime.read_item_state(target, true));
-    const BoardLocation source_location = items.location(source);
+    const BoardLocation source_location = items.locations[source];
     const Uid source_uid = runtime.item_uid(source);
     const Uid target_uid = runtime.item_uid(target);
 
@@ -114,9 +116,9 @@ Result execute(
         {},
     };
     serakki::record::fill(records, record_index, result.interaction);
-    if (const Slot live = items.find(command.source); live != kNoSlot)
+    if (const Slot live = serakki::item::find(items, command.source); live != kNoSlot)
         result.source_after = serakki::record::store_capture(records, runtime.read_item_state(live, true));
-    if (const Slot live = items.find(command.target); live != kNoSlot)
+    if (const Slot live = serakki::item::find(items, command.target); live != kNoSlot)
         result.target_after = serakki::record::store_capture(records, runtime.read_item_state(live, true));
     return result;
 }

@@ -2,7 +2,8 @@
 
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "slot/schema/slot.hpp"
 #include "board-location/schema/location.hpp"
@@ -57,11 +58,11 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world
         std::unordered_set<Identity> seen;
         for (Identity id : filter.items) {
             if (!seen.insert(id).second) continue;
-            const Slot s = items.find(id);
+            const Slot s = serakki::item::find(items, id);
             if (s == kNoSlot) {
                 missing.push_back(id);
-            } else if (!filter.space || items.location(s).space == *filter.space) {
-                found.push_back({items.order_key(s), s});
+            } else if (!filter.space || items.locations[s].space == *filter.space) {
+                found.push_back({items.order_keys[s], s});
             }
         }
         std::ranges::sort(found, {}, &Ordered::order);
@@ -71,19 +72,21 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world
             for (Slot s = world.first_space_item(sp); s != kNoSlot; s = world.next_space_item(s)) accept(s);
         }
     } else {
-        for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) accept(item_slot);
+        for (Slot item_slot = items.head; item_slot != kNoSlot; item_slot = items.next_in_order[item_slot]) {
+            accept(item_slot);
+        }
     }
 
     wire::writer::varint(writer, matched.size());
     for (Slot s : matched) {
-        wire::writer::varint(writer, items.id(s));
-        wire::writer::varint(writer, items.revision(s));
+        wire::writer::varint(writer, items.ids[s]);
+        wire::writer::varint(writer, items.revisions[s]);
         wire::writer::varint(writer, world.item_uid(s));
-        serakki::board::location::skb3::write(writer, items.location(s));
-        const bool has_schedule = items.has_schedule(s);
+        serakki::board::location::skb3::write(writer, items.locations[s]);
+        const bool has_schedule = items.schedule_present[s];
         wire::writer::boolean(writer, has_schedule);
         if (has_schedule) {
-            const auto &intervals = world.config().items.entries[items.definition_index(s)].intervals;
+            const auto &intervals = world.config().items.entries[items.definitions[s]].intervals;
             wire::writer::varint(writer, intervals.by_uid.size());
             for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
                 const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];

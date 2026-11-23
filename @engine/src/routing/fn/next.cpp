@@ -12,7 +12,7 @@
 #include "routing/schema/queue_entry.hpp"
 #include "routing/schema/scratch.hpp"
 #include "routing/schema/step.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -69,16 +69,16 @@ std::optional<Step> next(
     Scratch &scratch
 ) {
     const auto &items = runtime.items();
-    const Slot space_slot = items.space_slot(source_slot);
+    const Slot space_slot = items.space_slots[source_slot];
     if (space_slot == kNoSlot) return {};
     const auto &space = runtime.spaces().rows[space_slot];
     const auto &config = runtime.config();
     const std::span definitions{config.items.entries};
     const auto &definition = config.spaces.entries[space.active_def];
-    const serakki::board::location::Location origin = items.location(source_slot);
+    const serakki::board::location::Location origin = items.locations[source_slot];
     if (!serakki::space::contains(definition, origin.x, origin.y)) return {};
 
-    const DefIdx source_def = items.definition_index(source_slot);
+    const DefIdx source_def = items.definitions[source_slot];
     const int origin_x = static_cast<int>(origin.x);
     const int origin_y = static_cast<int>(origin.y);
     const int width = static_cast<int>(definition.width);
@@ -135,7 +135,7 @@ std::optional<Step> next(
             }
             const std::size_t cell_index = static_cast<std::size_t>(y) * width + x;
             const Slot occupant = space.cells[cell_index];
-            if (occupant != kNoSlot && items.hold(occupant) == 0 &&
+            if (occupant != kNoSlot && items.holds[occupant] == 0 &&
                 contact::lookup(config, source_def, space.cell_defs[cell_index]).kind != contact::Match::Kind::none) {
                 choices[count++] = {{static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y)}, occupant};
             }
@@ -173,7 +173,7 @@ std::optional<Step> next(
             if (occupant_def == kNoDef || !serakki::selector::matches(definitions, occupant_def, selector))
                 return {};
             const Slot occupant = space.cells[cell_index];
-            if (occupant == kNoSlot || items.hold(occupant) != 0) return {};
+            if (occupant == kNoSlot || items.holds[occupant] != 0) return {};
             return Step{{static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y)}, occupant};
         };
         if (auto step = adjacent_target(origin_x - 1, origin_y - 1, origin_left_open && origin_up_open)) return step;
@@ -204,9 +204,9 @@ std::optional<Step> next(
     if (selector.kind == serakki::selector::Kind::item) {
         const DefIdx target_def = selector.target.idx;
         for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
-            if (item_slot == source_slot || items.definition_index(item_slot) != target_def || items.hold(item_slot) != 0)
+            if (item_slot == source_slot || items.definitions[item_slot] != target_def || items.holds[item_slot] != 0)
                 continue;
-            const auto location = items.location(item_slot);
+            const auto location = items.locations[item_slot];
             const std::uint64_t bit = std::uint64_t{1} << location.x;
             if (definition.enabled_rows[location.y] & bit) {
                 target_rows[location.y] |= bit;
@@ -215,9 +215,9 @@ std::optional<Step> next(
         }
     } else {
         for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
-            if (item_slot == source_slot || items.hold(item_slot) != 0) continue;
-            if (!serakki::selector::matches(definitions, items.definition_index(item_slot), selector)) continue;
-            const auto location = items.location(item_slot);
+            if (item_slot == source_slot || items.holds[item_slot] != 0) continue;
+            if (!serakki::selector::matches(definitions, items.definitions[item_slot], selector)) continue;
+            const auto location = items.locations[item_slot];
             const std::uint64_t bit = std::uint64_t{1} << location.x;
             if (definition.enabled_rows[location.y] & bit) {
                 target_rows[location.y] |= bit;

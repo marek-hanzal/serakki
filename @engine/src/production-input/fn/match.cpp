@@ -9,7 +9,7 @@
 #include "production-input/schema/request.hpp"
 #include "production-input/schema/scratch.hpp"
 #include "production-input/schema/source.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -112,8 +112,8 @@ std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakk
     scratch.requests.assign(recipe.materials.size(), {});
     if (recipe.materials.empty()) return {};
 
-    const auto origin = items.location(owner_slot);
-    const Slot space_slot = items.space_slot(owner_slot);
+    const auto origin = items.locations[owner_slot];
+    const Slot space_slot = items.space_slots[owner_slot];
     if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
     const auto &space = runtime.spaces().rows[space_slot];
     const std::span definitions{runtime.config().items.entries};
@@ -147,12 +147,12 @@ std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakk
             for (int x = first_x; x <= last_x; ++x) {
                 if ((row & (std::uint64_t{1} << x)) == 0) continue;
                 const Slot item_slot = cells[x];
-                if (item_slot == kNoSlot || item_slot == owner_slot || items.hold(item_slot) != 0) continue;
+                if (item_slot == kNoSlot || item_slot == owner_slot || items.holds[item_slot] != 0) continue;
                 const auto candidate_distance = static_cast<std::uint8_t>(
                     std::max(std::abs(x - origin_x), std::abs(y - origin_y))
                 );
                 scratch.sources.push_back({
-                    item_slot, items.id(item_slot), items.definition_index(item_slot), static_cast<std::uint8_t>(x),
+                    item_slot, items.ids[item_slot], items.definitions[item_slot], static_cast<std::uint8_t>(x),
                     static_cast<std::uint8_t>(y), candidate_distance,
                 });
             }
@@ -160,12 +160,12 @@ std::optional<Index> match(const Runtime &runtime, Slot owner_slot, const serakk
     } else if (max_radius > 0) {
         scratch.sources.reserve(space.item_count);
         for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
-            if (item_slot == owner_slot || items.hold(item_slot) != 0) continue;
-            const auto location = items.location(item_slot);
+            if (item_slot == owner_slot || items.holds[item_slot] != 0) continue;
+            const auto location = items.locations[item_slot];
             scratch.sources.push_back({
                 item_slot,
-                items.id(item_slot),
-                items.definition_index(item_slot),
+                items.ids[item_slot],
+                items.definitions[item_slot],
                 static_cast<std::uint8_t>(location.x),
                 static_cast<std::uint8_t>(location.y),
                 distance(origin, location),

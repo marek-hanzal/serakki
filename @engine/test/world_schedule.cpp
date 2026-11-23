@@ -16,7 +16,7 @@
 #include "runtime/service/runtime.hpp"
 #include "item-runtime/schema/deadlines.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item-handle/fn/capture.hpp"
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
@@ -125,7 +125,7 @@ void test_world_interval_credit_rollback() {
         const auto cutoff = world.begin_step();
         world.begin_intervals();
         world.collect_due_timer_owners(cutoff, owners);
-        NEON_CHECK(owners == std::vector{world.items().handle_of(owner)});
+        NEON_CHECK(owners == std::vector{serakki::item::handle::capture(world.items(), owner)});
         try {
             world.credit_timer_owner(owner, due_indices);
         } catch (const Failure &) {
@@ -144,5 +144,5 @@ void test_world_interval_credit_rollback() {
     const auto cutoff = world.begin_step();
     world.begin_intervals();
     world.collect_due_timer_owners(cutoff, owners);
-    NEON_CHECK(owners == std::vector{world.items().handle_of(owner)});
+    NEON_CHECK(owners == std::vector{serakki::item::handle::capture(world.items(), owner)});
 }

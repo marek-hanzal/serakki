@@ -12,7 +12,7 @@
 #include "placement/fn/plan.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
@@ -83,7 +83,7 @@ Result execute(
     const Slot item_slot = runtime.spawn_item(item_definition, space_slot, cell.x, cell.y);
     serakki::record::append(
         records,
-        serakki::item::record::SpawnRecord{runtime.items().id(item_slot), item_uid, 0, {cell, space_id}}
+        serakki::item::record::SpawnRecord{runtime.items().ids[item_slot], item_uid, 0, {cell, space_id}}
     );
     return {item_slot};
 }

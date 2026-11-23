@@ -9,7 +9,7 @@
 #include "kernel/types.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/fn/find.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
@@ -29,13 +29,13 @@ void cancel(
     const auto &job = runtime.jobs().rows[job_slot];
     const auto &items = runtime.items();
     const auto owner_slot = job.owner_slot;
-    const auto owner_id = items.id(owner_slot);
-    if (items.hold(owner_slot) != 0)
+    const auto owner_id = items.ids[owner_slot];
+    if (items.holds[owner_slot] != 0)
         throw neon::Failure(
             neon::WireErrorCode::item_held, {{neon::FailureField::item_id, owner_id}}, "Item is held."
         );
 
-    const auto space_id = items.location(owner_slot).space;
+    const auto space_id = items.locations[owner_slot].space;
     const auto owner_uid = runtime.item_uid(owner_slot);
     const auto recipe_uid = runtime.config().recipes.entries[job.recipe_idx].uid;
     const auto job_id = job.id;
@@ -54,7 +54,7 @@ bool cancel(
 ) {
     const auto &jobs = runtime.jobs();
     const auto job_slot = serakki::job::find(jobs, job_id);
-    if (job_slot == neon::kNoSlot || runtime.items().id(jobs.rows[job_slot].owner_slot) != owner_id) return false;
+    if (job_slot == neon::kNoSlot || runtime.items().ids[jobs.rows[job_slot].owner_slot] != owner_id) return false;
 
     cancel(runtime, records, job_slot);
     return true;

@@ -148,7 +148,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 ### Identities and order
 
 - Runtime Item, Job, revision, hold and Space identities share one monotonically increasing session cursor that never rewinds on a rejected write or recycles a removed identity. Identity values are not a universal traversal order.
-- Restoring a checkpoint preserves admitted Item row order. The [live Item columns](../../@engine/src/runtime-item/schema/items.hpp) keep it for Item traversal and contact-routing ties. Explicit numeric identity orders keep their rule. Authored arrays keep their own order. Gameplay ordering is locale independent.
+- Restoring a checkpoint preserves admitted Item row order. The [live Item columns](../../@engine/src/item/schema/items.hpp) keep it for Item traversal and contact-routing ties. Explicit numeric identity orders keep their rule. Authored arrays keep their own order. Gameplay ordering is locale independent.
 
 ### World time
 

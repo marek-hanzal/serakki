@@ -3,7 +3,7 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -17,7 +17,7 @@ namespace serakki::condition {
 
 Context live(serakki::runtime::Runtime &runtime, serakki::slot::Slot owner_slot) {
     const auto &items = runtime.items();
-    const auto definition_index = items.definition_index(owner_slot);
+    const auto definition_index = items.definitions[owner_slot];
     const auto mark = runtime.undo_mark();
     return {
         runtime,
@@ -25,8 +25,8 @@ Context live(serakki::runtime::Runtime &runtime, serakki::slot::Slot owner_slot)
         mark,
         mark,
         owner_slot,
-        items.id(owner_slot),
-        items.location(owner_slot),
+        items.ids[owner_slot],
+        items.locations[owner_slot],
         {runtime.config().items.entries[definition_index].uid, definition_index},
     };
 }

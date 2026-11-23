@@ -22,7 +22,8 @@
 #include "presentation/schema/scratch.hpp"
 #include "presentation/schema/state.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
 
 #include <algorithm>
@@ -49,7 +50,7 @@ using serakki::item::record::RemoveRecord;
 using serakki::item::record::SpawnRecord;
 using serakki::item::record::SwapRecord;
 using serakki::job::record::JobRecord;
-using serakki::runtime::item::Items;
+using serakki::item::Items;
 using serakki::slot::Slot;
 using serakki::space::record::NavigationRecord;
 
@@ -100,8 +101,8 @@ void resolve_origins(const Items &items, const serakki::record::Records &records
     if (old_locations.size() < origins.size()) {
         for (Identity id : origins) {
             if (old_locations.find(id)) continue;
-            if (const Slot slot = items.find(id); slot != neon::kNoSlot) {
-                old_locations.insert_or_assign(id, items.location(slot));
+            if (const Slot slot = serakki::item::find(items, id); slot != neon::kNoSlot) {
+                old_locations.insert_or_assign(id, items.locations[slot]);
             }
         }
     }

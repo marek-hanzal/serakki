@@ -7,7 +7,7 @@
 #include "item-reference/schema/reference.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "job/fn/start.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "item/schema/definition.hpp"
@@ -33,7 +33,7 @@ serakki::job::state::JobState board(
             "Item not in active Space."
         );
     }
-    const auto &definition = runtime.config().items.entries[runtime.items().definition_index(owner_slot)];
+    const auto &definition = runtime.config().items.entries[runtime.items().definitions[owner_slot]];
     if (definition.recipes.size() != 1) {
         throw neon::Failure(neon::WireErrorCode::action_line_unavailable, "Action requires exactly one recipe.");
     }

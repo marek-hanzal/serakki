@@ -3,7 +3,7 @@
 #include "config/schema/config.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space-address/fn/find.hpp"
 #include "space-address/schema/key.hpp"
 #include "space/schema/spaces.hpp"
@@ -27,7 +27,7 @@ using serakki::slot::Slot;
 
 void execute(serakki::runtime::Runtime &runtime, serakki::record::Records &records) {
     const auto &spaces = runtime.spaces();
-    const auto item_count = runtime.items().count();
+    const auto item_count = runtime.items().live_count;
     if (runtime.current_space() != 0 || item_count != 0 || spaces.live_count != 0) {
         throw Failure(
             WireErrorCode::runtime_not_empty,

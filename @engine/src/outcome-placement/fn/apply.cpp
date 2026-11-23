@@ -16,7 +16,8 @@
 #include "placement/fn/plan.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -61,9 +62,9 @@ bool contains_owner_in_ancestry(const Runtime &runtime, Identity self_id, Slot s
         if (++depth > spaces.live_count) throw std::logic_error("Inventory containment cycle.");
         const Identity owner_id = spaces.rows[space_slot].owner_id;
         if (owner_id == self_id) return true;
-        const Slot owner_slot = items.find(owner_id);
+        const Slot owner_slot = serakki::item::find(items, owner_id);
         if (owner_slot == kNoSlot) throw std::logic_error("Inventory owner missing.");
-        space_slot = items.space_slot(owner_slot);
+        space_slot = items.space_slots[owner_slot];
     }
     return false;
 }
@@ -81,12 +82,12 @@ neon::OutcomeStatus apply(
     const auto &items = runtime.items();
     Slot self_slot = kNoSlot;
     if (effect.is_self) {
-        self_slot = items.find(effect.self_id);
-        if (self_slot == kNoSlot || items.definition_index(self_slot) != expected_definition)
+        self_slot = serakki::item::find(items, effect.self_id);
+        if (self_slot == kNoSlot || items.definitions[self_slot] != expected_definition)
             return {};
-        if (items.hold(self_slot) != 0) return std::unexpected(serakki::outcome::held(effect.self_id));
+        if (items.holds[self_slot] != 0) return std::unexpected(serakki::outcome::held(effect.self_id));
     } else if (effect.dest && effect.dest->kind == DestinationKind::inventory &&
-               effect.dest->owner_is_self && items.find(effect.dest->owner_id) == kNoSlot) {
+               effect.dest->owner_is_self && serakki::item::find(items, effect.dest->owner_id) == kNoSlot) {
         return {};
     }
 
@@ -107,8 +108,8 @@ neon::OutcomeStatus apply(
 
     const auto &destination = runtime.spaces().rows[target.space_slot];
     const std::optional<Position> ignored_location =
-        effect.is_self && items.space_slot(self_slot) == target.space_slot
-            ? std::optional<Position>{items.location(self_slot)}
+        effect.is_self && items.space_slots[self_slot] == target.space_slot
+            ? std::optional<Position>{items.locations[self_slot]}
             : std::nullopt;
     const auto cells = serakki::placement::plan(
         destination, runtime.config().spaces.entries[destination.active_def], target.anchor, effect.placement,
@@ -122,7 +123,7 @@ neon::OutcomeStatus apply(
     const Identity space_id = destination.id;
     if (effect.is_self) {
         const Position cell = (*cells)[0];
-        const BoardLocation previous = items.location(self_slot);
+        const BoardLocation previous = items.locations[self_slot];
         const BoardLocation next{cell, space_id};
         const auto uid = runtime.item_uid(self_slot);
         if (previous == next) {
@@ -137,7 +138,7 @@ neon::OutcomeStatus apply(
         for (const Position cell : *cells) {
             const Slot spawned = runtime.spawn_item(effect.item.idx, target.space_slot, cell.x, cell.y);
             serakki::record::append(records, serakki::item::record::SpawnRecord{
-                items.id(spawned), effect.item.uid, effect.origin_item, {cell, space_id}
+                items.ids[spawned], effect.item.uid, effect.origin_item, {cell, space_id}
             });
         }
     }

@@ -16,7 +16,7 @@
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "space/schema/spaces.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "space/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
@@ -53,8 +53,8 @@ void write(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &runti
     }
 
     const auto &items = runtime.items();
-    wire::writer::varint(writer, items.count());
-    for (Slot item_slot = items.first(); item_slot != neon::kNoSlot; item_slot = items.next(item_slot)) {
+    wire::writer::varint(writer, items.live_count);
+    for (Slot item_slot = items.head; item_slot != neon::kNoSlot; item_slot = items.next_in_order[item_slot]) {
         serakki::item::state::skb3::write(writer, runtime, item_slot, include_hold);
     }
 

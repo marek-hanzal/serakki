@@ -18,7 +18,7 @@
 #include "record/fn/fill.hpp"
 #include "record/fn/reserve.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/fn/find.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
@@ -47,7 +47,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
-    const auto owner_id = owner_slot != neon::kNoSlot ? items.id(owner_slot) : 0;
+    const auto owner_id = owner_slot != neon::kNoSlot ? items.ids[owner_slot] : 0;
     if (owner_id == 0) {
         throw neon::Failure(
             neon::WireErrorCode::item_not_found,
@@ -55,7 +55,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
             "Production owner is missing."
         );
     }
-    const auto definition_index = items.definition_index(owner_slot);
+    const auto definition_index = items.definitions[owner_slot];
     const auto &config = runtime.config();
     const auto &recipe = config.recipes.entries[recipe_index];
     if (recipe.owner_item != definition_index) {
@@ -76,9 +76,9 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
         recipe.run_while_idx == neon::kNoDef ||
         serakki::condition::evaluate(recipe.run_while_idx, gates, condition_scratch).active;
 
-    if (items.hold(owner_slot) != 0)
+    if (items.holds[owner_slot] != 0)
         return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});
-    if (const auto blocking_slot = items.job_slot(owner_slot); blocking_slot != neon::kNoSlot) {
+    if (const auto blocking_slot = items.job_slots[owner_slot]; blocking_slot != neon::kNoSlot) {
         return std::unexpected(StartRefusal{StartBlock::busy, owner_id, recipe.uid, runtime.jobs().rows[blocking_slot].id});
     }
     if (!available)
@@ -89,15 +89,15 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     if (!payment)
         return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, payment.error()});
 
-    const auto origin = items.location(owner_slot);
+    const auto origin = items.locations[owner_slot];
     const auto start_record = serakki::record::reserve(records);
     const auto job_slot = runtime.create_job(owner_slot, recipe_index);
     const auto job_id = runtime.jobs().rows[job_slot].id;
     const auto home_uid = config.start.current_space.uid;
     for (const auto &claim : *payment) {
-        if (items.id(claim.item_slot) != claim.item_id || items.hold(claim.item_slot) != 0)
+        if (items.ids[claim.item_slot] != claim.item_id || items.holds[claim.item_slot] != 0)
             throw std::logic_error("Admitted material cohort became stale.");
-        const auto location = items.location(claim.item_slot);
+        const auto location = items.locations[claim.item_slot];
         const auto item_uid = runtime.item_uid(claim.item_slot);
         serakki::record::append_retirement(records, runtime.retire_item_tree(claim.item_slot, home_uid));
         serakki::record::append(

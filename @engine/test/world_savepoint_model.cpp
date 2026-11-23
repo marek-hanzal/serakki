@@ -1,4 +1,4 @@
-// long-file: 265 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 271 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "check.hpp"
 #include "item/fn/find.hpp"
 #include "board/fn/occupant.hpp"
@@ -25,7 +25,9 @@
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
 #include "space/schema/spaces.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item-handle/fn/capture.hpp"
+#include "item-handle/fn/live.hpp"
+#include "item/schema/items.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
 
@@ -94,15 +96,16 @@ void test_world_savepoint_model(const Config &cfg) {
         for (std::size_t x = 0; x < 2; ++x) {
             const Slot slot = occupant(world.spaces().rows[home], x, 0);
             check(slot != kNoSlot, "missing initial Item");
-            live[0][x] = {items.handle_of(slot), items.id(slot), items.revision(slot), Value{5}};
+            const auto handle = serakki::item::handle::capture(items, slot);
+            live[0][x] = {handle, items.ids[slot], items.revisions[slot], Value{5}};
         }
         // Identity issuance survives both rollback and temporary rewind.
         Identity cursor = world.identity_cursor();
         Item created{};
         Item previous{};
         const auto check_absent = [&](const Item &item) {
-            check(items.find(item.id) == kNoSlot, "absent Item identity still resolves");
-            check(!items.live(item.handle), "absent Item handle is live");
+            check(serakki::item::find(items, item.id) == kNoSlot, "absent Item identity still resolves");
+            check(!serakki::item::handle::live(items, item.handle), "absent Item handle is live");
         };
         const auto check_board = [&](const Board &expected) {
             std::uint32_t population = 0;
@@ -113,10 +116,13 @@ void test_world_savepoint_model(const Config &cfg) {
                     const Slot slot = item.handle.slot;
                     check(occupant(world.spaces().rows[home], x, y) == slot, "Board occupancy differs");
                     if (!item.handle) continue;
-                    check(items.live(item.handle), "expected Item handle is dead");
-                    check(items.id(slot) == item.id && items.find(item.id) == slot, "Item identity differs");
-                    check(items.revision(slot) == item.revision, "Item revision differs");
-                    check(items.location(slot) == serakki::board::location::Location{{x, y}, home_id},
+                    check(serakki::item::handle::live(items, item.handle), "expected Item handle is dead");
+                    check(
+                        items.ids[slot] == item.id && serakki::item::find(items, item.id) == slot,
+                        "Item identity differs"
+                    );
+                    check(items.revisions[slot] == item.revision, "Item revision differs");
+                    check(items.locations[slot] == serakki::board::location::Location{{x, y}, home_id},
                           "Item location differs");
                     check(serakki::counter::has(items, slot, counter) == item.counter.has_value(),
                           "Counter presence differs");
@@ -125,7 +131,7 @@ void test_world_savepoint_model(const Config &cfg) {
                     created_visible = created_visible || item.id == created.id;
                 }
             }
-            check(items.count() == population, "Item count differs");
+            check(items.live_count == population, "Item count differs");
             check(world.identity_cursor() == cursor, "identity cursor differs");
             if (created.handle && !created_visible) check_absent(created);
             if (previous.handle) check_absent(previous);
@@ -134,8 +140,8 @@ void test_world_savepoint_model(const Config &cfg) {
 
         const auto spawn = [&](std::size_t x) {
             const Slot slot = world.spawn_item(item_def, home, x, 1);
-            check(slot != kNoSlot && slot < items.slot_count(), "spawn returned an invalid Item slot");
-            return Item{items.handle_of(slot), ++cursor, ++cursor, {}};
+            check(slot != kNoSlot && slot < items.ids.size(), "spawn returned an invalid Item slot");
+            return Item{serakki::item::handle::capture(items, slot), ++cursor, ++cursor, {}};
         };
 
         for (; round < 32; ++round) {

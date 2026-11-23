@@ -25,7 +25,7 @@
 #include "record/fn/truncate.hpp"
 #include "record/schema/mark.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime/service/runtime.hpp"
@@ -74,12 +74,12 @@ inline void complete(
     const auto &job = runtime.jobs().rows[job_slot];
     if (!job.alive || job.id != handle.id) return;
     const auto owner_slot = job.owner_slot;
-    if (items.hold(owner_slot) != 0) return;
+    if (items.holds[owner_slot] != 0) return;
 
     const auto &config = runtime.config();
-    const auto owner_id = items.id(owner_slot);
-    const auto definition_index = items.definition_index(owner_slot);
-    const auto origin = items.location(owner_slot);
+    const auto owner_id = items.ids[owner_slot];
+    const auto definition_index = items.definitions[owner_slot];
+    const auto origin = items.locations[owner_slot];
     const auto owner_uid = config.items.entries[definition_index].uid;
     const auto &recipe = config.recipes.entries[job.recipe_idx];
     const auto &catalog = config.outcomes;

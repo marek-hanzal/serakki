@@ -5,7 +5,8 @@
 #include "record/schema/scratch.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "job/fn/find.hpp"
 #include "space/fn/find.hpp"
 #include "runtime/service/runtime.hpp"
@@ -59,7 +60,7 @@ void select(
     }
 
     auto before_member = [&](Identity id) noexcept { return id != 0 && id <= base_cursor; };
-    auto final_member = [&](Identity id) noexcept { return items.find(id) != kNoSlot; };
+    auto final_member = [&](Identity id) noexcept { return serakki::item::find(items, id) != kNoSlot; };
     auto retained_start = [&](Identity id) noexcept {
         if (serakki::job::find(runtime.jobs(), id) != kNoSlot) return true;
         if (id <= base_cursor) return false;
@@ -84,9 +85,9 @@ void select(
                     return before_member(entry.item) && entry.visible && !final_member(entry.item) &&
                            (!entry.successor || !final_member(entry.successor));
                 } else if constexpr (std::is_same_v<Entry, PlaceRecord> || std::is_same_v<Entry, SpawnRecord>) {
-                    const Slot slot = items.find(entry.item);
+                    const Slot slot = serakki::item::find(items, entry.item);
                     return slot != kNoSlot && runtime.item_uid(slot) == entry.item_uid &&
-                           items.location(slot) == entry.location;
+                           items.locations[slot] == entry.location;
                 } else if constexpr (std::is_same_v<Entry, JobRecord>) {
                     return entry.kind != JobRecord::Kind::started || retained_start(entry.job);
                 } else if constexpr (std::is_same_v<Entry, NavigationRecord>) {

@@ -6,7 +6,7 @@
 #include "kernel/types.hpp"
 #include "production-input/fn/reach.hpp"
 #include "recipe/schema/input.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -37,16 +37,16 @@ using serakki::slot::Slot;
 
 std::uint64_t count(const Runtime &runtime, Slot owner_slot, const serakki::recipe::Input &request) {
     const auto &items = runtime.items();
-    const auto origin = items.location(owner_slot);
-    const Slot space_slot = items.space_slot(owner_slot);
+    const auto origin = items.locations[owner_slot];
+    const Slot space_slot = items.space_slots[owner_slot];
     if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
     const auto &space = runtime.spaces().rows[space_slot];
     const std::span definitions{runtime.config().items.entries};
 
     auto eligible = [&](Slot item_slot) noexcept {
-        return item_slot != owner_slot && items.hold(item_slot) == 0 &&
+        return item_slot != owner_slot && items.holds[item_slot] == 0 &&
                serakki::selector::matches(
-                   definitions, items.definition_index(item_slot), request.selector_kind, request.selector_idx
+                   definitions, items.definitions[item_slot], request.selector_kind, request.selector_idx
                );
     };
 
@@ -55,7 +55,7 @@ std::uint64_t count(const Runtime &runtime, Slot owner_slot, const serakki::reci
     if (reach == Reach::board || reach == Reach::away) {
         for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
             if (!eligible(item_slot)) continue;
-            if (reach != Reach::board && !within_reach(reach, distance(origin, items.location(item_slot)))) continue;
+            if (reach != Reach::board && !within_reach(reach, distance(origin, items.locations[item_slot]))) continue;
             if (++available == request.quantity) return available;
         }
         return available;

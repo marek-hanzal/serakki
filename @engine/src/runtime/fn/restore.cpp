@@ -23,7 +23,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-state/schema/space_state.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
@@ -94,9 +94,9 @@ void restore(Runtime &runtime, const state::State &state) {
     }
 
     for (const auto &job_state : state.jobs) {
-        const Slot owner_slot = runtime.items().find(job_state.owner);
+        const Slot owner_slot = serakki::item::find(runtime.items(), job_state.owner);
         const DefIdx recipe_index = serakki::recipe::find(
-            config.recipes, runtime.items().definition_index(owner_slot), job_state.recipe
+            config.recipes, runtime.items().definitions[owner_slot], job_state.recipe
         );
         runtime.import_job(job_state.id, owner_slot, recipe_index, job_state.duration_ms, job_state.remaining_ms);
     }

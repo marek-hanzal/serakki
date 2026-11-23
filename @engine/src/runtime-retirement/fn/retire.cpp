@@ -8,7 +8,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime-retirement/schema/aborted_job.hpp"
 #include "runtime-retirement/schema/report.hpp"

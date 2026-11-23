@@ -14,7 +14,8 @@
 #include "production/fn/start.hpp"
 #include "production/schema/start_block.hpp"
 #include "production/schema/start_refusal.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -35,14 +36,14 @@ Result ui(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
-    const serakki::slot::Slot owner_slot = items.find(item_reference.item);
+    const serakki::slot::Slot owner_slot = serakki::item::find(items, item_reference.item);
     if (owner_slot == neon::kNoSlot || runtime.item_uid(owner_slot) != item_reference.definition ||
-        items.location(owner_slot) != item_reference.location) {
+        items.locations[owner_slot] != item_reference.location) {
         return Result::stale;
     }
 
     const auto &config = runtime.config();
-    const auto &definition = config.items.entries[items.definition_index(owner_slot)];
+    const auto &definition = config.items.entries[items.definitions[owner_slot]];
     if (definition.trigger == Trigger::open) return Result::open_detail;
 
     const neon::DefIdx recipe_index = definition.recipes.front();

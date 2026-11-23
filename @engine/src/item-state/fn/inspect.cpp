@@ -2,7 +2,8 @@
 
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
 #include "config/schema/config.hpp"
@@ -29,7 +30,7 @@ using serakki::slot::Slot;
 
 void inspect(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &world, serakki::identity::Identity selected_item) {
     const auto &items = world.items();
-    const Slot sel = items.find(selected_item);
+    const Slot sel = serakki::item::find(items, selected_item);
     if (sel == kNoSlot) {
         wire::writer::u8(writer, 1);
         return;
@@ -42,7 +43,7 @@ void inspect(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &wor
         for (Slot sp = spaces.head; sp != kNoSlot; sp = spaces.rows[sp].next_space) {
             if (roots.contains(spaces.rows[sp].owner_id)) {
                 for (Slot it = world.first_space_item(sp); it != kNoSlot; it = world.next_space_item(it)) {
-                    added = roots.insert(items.id(it)).second || added;
+                    added = roots.insert(items.ids[it]).second || added;
                 }
             }
         }
@@ -50,15 +51,15 @@ void inspect(serakki::skb3::Writer &writer, const serakki::runtime::Runtime &wor
     wire::writer::u8(writer, 2);
     serakki::item::state::skb3::write(writer, world, sel, true);
     wire::writer::varint(writer, roots.size() - 1);
-    for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
-        if (items.id(item_slot) != selected_item && roots.contains(items.id(item_slot))) {
+    for (Slot item_slot = items.head; item_slot != kNoSlot; item_slot = items.next_in_order[item_slot]) {
+        if (items.ids[item_slot] != selected_item && roots.contains(items.ids[item_slot])) {
             serakki::item::state::skb3::write(writer, world, item_slot, true);
         }
     }
     const auto &jobs = world.jobs();
     std::vector<Slot> matched_jobs;
     for (Slot jb = jobs.head; jb != kNoSlot; jb = jobs.rows[jb].next) {
-        if (roots.contains(items.id(jobs.rows[jb].owner_slot))) matched_jobs.push_back(jb);
+        if (roots.contains(items.ids[jobs.rows[jb].owner_slot])) matched_jobs.push_back(jb);
     }
     wire::writer::varint(writer, matched_jobs.size());
     for (Slot job_slot : matched_jobs) serakki::job::state::skb3::write(writer, world, job_slot);

@@ -1,11 +1,15 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "item/schema/catalog.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 
 namespace serakki::item {
+
+struct Items;
 
 /*
  * Resolves an authored or saved Item UID to its compiled definition index.
@@ -15,5 +19,11 @@ namespace serakki::item {
     const auto *index = catalog.by_uid.find(item_uid);
     return index ? *index : neon::kNoDef;
 }
+
+/*
+ * Resolves an issued Item identity at the current undo cursor.
+ * Returns kNoSlot when the Item has not been created or is retired.
+ */
+[[nodiscard]] slot::Slot find(const Items &items, identity::Identity item_id) noexcept;
 
 }

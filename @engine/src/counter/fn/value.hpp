@@ -6,7 +6,7 @@
 
 #include <optional>
 
-namespace serakki::runtime::item {
+namespace serakki::item {
 struct Items;
 }
 
@@ -17,7 +17,7 @@ namespace serakki::counter {
  * An absent Counter has no value, including when a rewind hides its addition.
  */
 [[nodiscard]] std::optional<Value> value(
-    const serakki::runtime::item::Items &items, serakki::slot::Slot item_slot, neon::DefIdx counter_index
+    const serakki::item::Items &items, serakki::slot::Slot item_slot, neon::DefIdx counter_index
 ) noexcept;
 
 }

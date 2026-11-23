@@ -15,7 +15,8 @@
 #include "presentation-fact/schema/job_started.hpp"
 #include "presentation-hint/schema/hint.hpp"
 #include "presentation-hint/schema/observation.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -70,7 +71,7 @@ std::optional<Uid> find_material(
 }
 
 std::vector<Hint> select(
-    std::span<const Fact> facts, const serakki::runtime::item::Items &items, const Observation &observation
+    std::span<const Fact> facts, const serakki::item::Items &items, const Observation &observation
 ) {
     if (observation.reset_pending || facts.empty()) return {};
     std::vector<Hint> selected;
@@ -90,8 +91,8 @@ std::vector<Hint> select(
     const auto &board = *observation.board;
     const Identity space = board.space;
     const auto on_board = [&](Identity id) noexcept {
-        const Slot slot = items.find(id);
-        return slot != neon::kNoSlot && items.location(slot).space == space;
+        const Slot slot = serakki::item::find(items, id);
+        return slot != neon::kNoSlot && items.locations[slot].space == space;
     };
     selected.reserve(facts.size());
     for (const auto &fact : facts) {

@@ -6,7 +6,7 @@
 #include "location/schema/coordinate.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "outcome-plan/schema/rank.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
@@ -59,12 +59,12 @@ void candidates(
     const auto &items = runtime.items();
     std::vector<Rank> ranked;
     for (Slot slot = runtime.first_space_item(space_slot); slot != neon::kNoSlot; slot = runtime.next_space_item(slot)) {
-        if (items.definition_index(slot) != target.item.idx) continue;
-        const BoardLocation location = items.location(slot);
+        if (items.definitions[slot] != target.item.idx) continue;
+        const BoardLocation location = items.locations[slot];
         if (target.reach != serakki::query::Reach::world && origin.space != location.space) continue;
         const auto distance_from_origin = distance(origin, location);
         if (!matches(target.reach, distance_from_origin)) continue;
-        ranked.push_back({distance_from_origin, {items.id(slot), target.item.idx, location}});
+        ranked.push_back({distance_from_origin, {items.ids[slot], target.item.idx, location}});
     }
 
     std::ranges::sort(ranked, [](const Rank &left, const Rank &right) {

@@ -20,7 +20,7 @@
 #include "uid/schema/uid.hpp"
 #include "space/schema/spaces.hpp"
 #include "job/schema/jobs.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "space/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
@@ -49,7 +49,7 @@ State capture(const Runtime &runtime) {
         state.spaces.push_back({space.id, space.owner_id, space.creating_def, config.spaces.entries[space.active_def].uid});
     }
     const auto &items = runtime.items();
-    for (Slot item_slot = items.first(); item_slot != kNoSlot; item_slot = items.next(item_slot)) {
+    for (Slot item_slot = items.head; item_slot != kNoSlot; item_slot = items.next_in_order[item_slot]) {
         state.items.push_back(runtime.read_item_state(item_slot, true));
     }
     const auto &jobs = runtime.jobs();
@@ -57,7 +57,7 @@ State capture(const Runtime &runtime) {
         const auto &job = jobs.rows[job_slot];
         const Uid recipe_uid = config.recipes.entries[job.recipe_idx].uid;
         state.jobs.push_back(
-            {job.id, items.id(job.owner_slot), recipe_uid, job.duration_ms, runtime.job_remaining_ms(job_slot)}
+            {job.id, items.ids[job.owner_slot], recipe_uid, job.duration_ms, runtime.job_remaining_ms(job_slot)}
         );
     }
     if (runtime.has_atmosphere_map()) {

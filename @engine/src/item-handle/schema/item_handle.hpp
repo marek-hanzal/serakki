@@ -9,7 +9,7 @@ namespace serakki::item::handle {
 /*
  * Reference to an Item for deferred work within its owning Runtime.
  * Simulation collects the Items with due Intervals before running them.
- * An earlier Interval can retire an Item before its turn, so Items::live
+ * An earlier Interval can retire an Item before its turn, so handle::live
  * checks the captured generation against the current occupant.
  */
 struct ItemHandle {
@@ -25,7 +25,7 @@ struct ItemHandle {
     Generation generation = 0;
 
     /*
-     * Reports whether a slot was captured. Items::live validates its occupant.
+     * Reports whether a slot was captured. handle::live validates its occupant.
      */
     explicit constexpr operator bool() const noexcept { return slot != neon::kNoSlot; }
     friend constexpr bool operator==(ItemHandle, ItemHandle) noexcept = default;

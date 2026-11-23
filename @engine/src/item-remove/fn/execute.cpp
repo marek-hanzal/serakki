@@ -10,7 +10,7 @@
 #include "record/fn/append.hpp"
 #include "record/fn/append_retirement.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -19,6 +19,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace serakki::item::remove {
 
@@ -36,7 +37,7 @@ Result execute(
     const Slot item_slot = serakki::item::reference::resolve(runtime, item_reference);
     const Identity item_id = item_reference.item;
     const auto &items = runtime.items();
-    const auto location = items.location(item_slot);
+    const auto location = items.locations[item_slot];
     if (location.space != runtime.current_space()) {
         throw Failure(
             WireErrorCode::item_outside_active_space,
@@ -44,7 +45,7 @@ Result execute(
             "Item is not in the active Space."
         );
     }
-    if (items.hold(item_slot) != 0)
+    if (items.holds[item_slot] != 0)
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, item_id}}, "Item is held.");
 
     serakki::record::append(

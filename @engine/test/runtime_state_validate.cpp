@@ -8,7 +8,7 @@
 #include "item-state/schema/item_state.hpp"
 #include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime-state/fn/capture.hpp"
 #include "runtime-state/fn/validate.hpp"
@@ -41,7 +41,7 @@ void test_runtime_state_rejects_inventory_cycle(const Config &cfg) {
     world.set_current_space(world.spaces().rows[home].id);
     const Slot owner = serakki::board::occupant(world.spaces().rows[home], 0, 0);
     NEON_CHECK(owner != kNoSlot);
-    const Identity owner_id = world.items().id(owner);
+    const Identity owner_id = world.items().ids[owner];
     const Slot inventory = world.ensure_inventory_space(owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
     serakki::runtime::state::State state = serakki::runtime::state::capture(world);
     serakki::runtime::state::validate(state, cfg);

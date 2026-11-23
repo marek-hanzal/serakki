@@ -7,7 +7,7 @@
 #include "counter/schema/value.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "runtime-undo/schema/counter_snapshot.hpp"
 #include "runtime-undo/schema/entry.hpp"
 #include "runtime-undo/schema/journal.hpp"

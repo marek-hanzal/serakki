@@ -17,7 +17,8 @@
 #include "presentation/schema/scratch.hpp"
 #include "presentation/schema/state.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space-address/fn/find.hpp"
 #include "space-address/schema/key.hpp"
@@ -58,7 +59,7 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
     const auto &subject = state.subject;
     const auto &records = command.records;
 
-    if (state.watch && !subject.removed && items.find(subject.item_id) == neon::kNoSlot) {
+    if (state.watch && !subject.removed && serakki::item::find(items, subject.item_id) == neon::kNoSlot) {
         const serakki::item::state::ItemState *removed = nullptr;
         for (std::uint32_t index : command.published) {
             if (const auto *removal = std::get_if<RemoveRecord>(&records.entries[index])) {
@@ -73,7 +74,7 @@ Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, cons
                 ? serakki::board::occupant(spaces.rows[space_slot], location.x, location.y)
                 : neon::kNoSlot;
             delta.subject = successor != neon::kNoSlot
-                ? serakki::detail::subject::Subject{items.id(successor), {}, 0}
+                ? serakki::detail::subject::Subject{items.ids[successor], {}, 0}
                 : serakki::detail::subject::Subject{removed->id, *removed, command.sequence};
         }
     }

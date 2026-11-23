@@ -6,7 +6,7 @@
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome/fn/attempt.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -52,12 +52,12 @@ inline void pulse(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &items = runtime.items();
-    const auto definition_index = items.definition_index(owner_slot);
+    const auto definition_index = items.definitions[owner_slot];
     const auto &definition = runtime.config().items.entries[definition_index];
-    const auto origin = items.location(owner_slot);
+    const auto origin = items.locations[owner_slot];
     const auto mark = runtime.undo_mark();
     const serakki::condition::Context context{
-        runtime, mark, mark, mark, owner_slot, items.id(owner_slot), origin, {definition.uid, definition_index},
+        runtime, mark, mark, mark, owner_slot, items.ids[owner_slot], origin, {definition.uid, definition_index},
     };
     const serakki::outcome::plan::Context plan_context{context, origin, 0};
     (void)serakki::outcome::attempt(

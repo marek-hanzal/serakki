@@ -2,7 +2,8 @@
 
 #include "kernel/types.hpp"
 #include "runtime/service/runtime.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
 #include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
@@ -20,6 +21,7 @@
 #include "recipe/schema/recipe.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
+#include "board-location/schema/location.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -47,16 +49,16 @@ void status(
     serakki::condition::Scratch &condition_scratch,
     serakki::production::input::Scratch &input_scratch
 ) {
-    const Slot owner = world.items().find(owner_id);
+    const Slot owner = serakki::item::find(world.items(), owner_id);
     if (owner == kNoSlot) {
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Production owner is missing.");
     }
-    const auto &item = world.config().items.entries[world.items().definition_index(owner)];
-    const Slot active = world.items().job_slot(owner);
+    const auto &item = world.config().items.entries[world.items().definitions[owner]];
+    const Slot active = world.items().job_slots[owner];
 
     wire::writer::varint(writer, owner_id);
     wire::writer::varint(writer, item.uid);
-    serakki::board::location::skb3::write(writer, world.items().location(owner));
+    serakki::board::location::skb3::write(writer, world.items().locations[owner]);
     wire::writer::varint(writer, active != kNoSlot ? 1U : 0U);
     if (active != kNoSlot) {
         const auto &jb = world.jobs().rows[active];
@@ -84,7 +86,7 @@ void status(
             std::ranges::count(inputs, false, &serakki::production::input::Availability::ready)
         );
         const std::size_t rule_cnt = (avail.active ? 0U : 1U) + (run.active ? 0U : 1U);
-        const bool enabled = world.items().hold(owner) == 0 && avail.active && run.active;
+        const bool enabled = world.items().holds[owner] == 0 && avail.active && run.active;
         const bool allowed = enabled && missing == 0 && active == kNoSlot;
 
         wire::writer::varint(writer, line.uid);

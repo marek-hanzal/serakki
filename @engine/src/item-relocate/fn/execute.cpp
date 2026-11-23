@@ -8,7 +8,8 @@
 #include "kernel/types.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
@@ -40,10 +41,10 @@ Result execute(
 ) {
     const auto &items = runtime.items();
     const auto &spaces = runtime.spaces();
-    const Slot item_slot = items.find(item);
+    const Slot item_slot = serakki::item::find(items, item);
     if (item_slot == kNoSlot)
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, item}}, "Item does not exist.");
-    if (items.hold(item_slot) != 0)
+    if (items.holds[item_slot] != 0)
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, item}}, "Item is held.");
 
     const Slot destination_slot = serakki::space::find(spaces, destination.space);
@@ -57,9 +58,9 @@ Result execute(
                 "inventory:self"
             );
         }
-        const Slot owner_slot = items.find(owner);
+        const Slot owner_slot = serakki::item::find(items, owner);
         if (owner_slot == kNoSlot) break;
-        ancestor = items.space_slot(owner_slot);
+        ancestor = items.space_slots[owner_slot];
     }
     if (destination_slot == kNoSlot) {
         throw Failure(
@@ -75,7 +76,7 @@ Result execute(
         throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
     }
 
-    const auto previous = items.location(item_slot);
+    const auto previous = items.locations[item_slot];
     const Uid definition_uid = runtime.item_uid(item_slot);
     if (previous == destination)
         (void)runtime.revise_item(item_slot);

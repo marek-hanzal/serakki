@@ -10,7 +10,7 @@
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "counter-state/fn/write.hpp"
@@ -22,12 +22,13 @@
 #include "production-input/schema/availability.hpp"
 #include "board-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "board-location/schema/location.hpp"
+#include "kernel/small_vec.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <vector>
-#include <span>
 
 namespace serakki::detail::view::skb3 {
 
@@ -96,7 +97,7 @@ void write(
     wire::writer::varint(writer, id);
     wire::writer::varint(writer, def_uid);
     if (live != kNoSlot)
-        serakki::board::location::skb3::write(writer, world.items().location(live));
+        serakki::board::location::skb3::write(writer, world.items().locations[live]);
     else
         wire::writer::varint(writer, subject.removed_at);
 
@@ -105,7 +106,7 @@ void write(
     );
 
     if (live != kNoSlot) {
-        const auto counters = world.items().counters(live);
+        const auto &counters = world.items().counter_entries[live];
         wire::writer::varint(writer, counters.size());
         for (const auto &counter : counters) {
             wire::writer::varint(writer, counter.uid);

@@ -7,7 +7,8 @@
 #include "outcome-plan/schema/transfer.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/outcome_types.hpp"
-#include "runtime-item/schema/items.hpp"
+#include "item/fn/find.hpp"
+#include "item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "definition/schema/def_ref.hpp"
 
@@ -25,9 +26,9 @@ neon::OutcomeStatus apply(
     if (!replacement || replacement->source_id != effect.owner_id) return {};
 
     const auto &items = runtime.items();
-    const auto successor_slot = items.find(replacement->successor_id);
+    const auto successor_slot = serakki::item::find(items, replacement->successor_id);
     if (successor_slot == neon::kNoSlot) return {};
-    if (items.hold(successor_slot) != 0)
+    if (items.holds[successor_slot] != 0)
         return std::unexpected(serakki::outcome::held(replacement->successor_id));
 
     for (const auto &counter : replacement->source_counters) {
