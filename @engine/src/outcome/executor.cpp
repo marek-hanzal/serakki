@@ -1,7 +1,7 @@
-// long-file: 526 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
+// long-file: 503 lines; applies one Outcome in order and carries shared Replace and Move state across its effects.
 #include "outcome/executor.hpp"
 
-#include "counter-runtime/schema/counter_runtime.hpp"
+#include "counter-transfer/fn/apply.hpp"
 #include "runtime-undo/service/savepoint.hpp"
 #include "error/failure.hpp"
 #include "condition/fn/evaluate.hpp"
@@ -10,6 +10,8 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
+#include "item-replace/fn/apply.hpp"
+#include "item-replace/schema/replacement.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "move/fn/execute.hpp"
@@ -41,6 +43,7 @@
 #include <string>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace serakki {
 namespace move {
@@ -202,7 +205,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
     const Slot origin_slot = spaces.find(plan.origin.space);
     if (origin_slot == kNoSlot) return {};
     const Uid home_uid = cfg_.start().current_space.uid;
-    std::optional<ReplaceRecord> last_replace;
+    std::optional<serakki::item::replace::Replacement> last_replacement;
 
     auto init_space_for = [&](DefRef sp_ref, Identity owner_id) -> std::expected<Slot, OutcomeRefusal> {
         if (!sp_ref.found())
@@ -238,20 +241,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     }
                     return {};
                 } else if constexpr (std::is_same_v<T, outcome_plan::Transfer>) {
-                    if (!last_replace || last_replace->source_id != e.owner_id) return {};
-                    const Slot succ = world.items().find(last_replace->successor_id);
-                    if (succ == kNoSlot) return {};
-                    if (world.items().hold(succ) != 0) return std::unexpected(held(last_replace->successor_id));
-                    const serakki::counter::runtime::CounterRuntime *found = nullptr;
-                    for (const auto &c : last_replace->source_counters) {
-                        if (c.definition_index == e.counter.idx) {
-                            found = &c;
-                            break;
-                        }
-                    }
-                    if (!found) return {};
-                    world.set_or_add_counter(succ, e.counter.uid, e.counter.idx, found->state);
-                    return {};
+                    return serakki::counter::transfer::apply(world, e, last_replacement);
                 } else if constexpr (std::is_same_v<T, outcome_plan::Time>) {
                     world.set_time(e.time);
                     return {};
@@ -278,22 +268,9 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     records.append(DisappearRecord{e.owner_id, uid, loc, 0, true});
                     return {};
                 } else if constexpr (std::is_same_v<T, outcome_plan::Replace>) {
-                    const Slot s = world.items().find(e.owner_id);
-                    if (s == kNoSlot || world.items().definition_index(s) != plan.owner_def.idx) return {};
-                    if (world.items().hold(s) != 0) return std::unexpected(held(e.owner_id));
-                    const BoardLocation loc = world.items().location(s);
-                    const Slot sp_slot = world.items().space_slot(s);
-                    const Uid old_uid = world.item_uid(s);
-                    std::vector<serakki::counter::runtime::CounterRuntime> saved_counters(
-                        world.items().counters(s).begin(), world.items().counters(s).end()
-                    );
-                    auto report = world.retire_item_tree(s, home_uid);
-                    const Slot succ = world.spawn_item(e.next_item.idx, sp_slot, loc.x, loc.y);
-                    const Identity succ_id = world.items().id(succ);
-                    records.append_item_retirement(std::move(report));
-                    records.append(DisappearRecord{e.owner_id, old_uid, loc, succ_id, true});
-                    records.append(SpawnRecord{succ_id, e.next_item.uid, e.owner_id, loc});
-                    last_replace = ReplaceRecord{e.owner_id, succ_id, std::move(saved_counters)};
+                    auto replacement = serakki::item::replace::apply(world, records, e, plan.owner_def.idx);
+                    if (!replacement) return std::unexpected(std::move(replacement.error()));
+                    if (*replacement) last_replacement = std::move(*replacement);
                     return {};
                 } else if constexpr (std::is_same_v<T, outcome_plan::Navigation>) {
                     Slot dst_slot = kNoSlot;

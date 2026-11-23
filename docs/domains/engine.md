@@ -21,6 +21,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Receive](../../@engine/src/receive/fn/execute.hpp) | Admits an exact Item pair and captures the result of `internal.applyReceive`. |
 | [Routing](../../@engine/src/routing/fn/next.hpp) | Chooses the next Board step for a targeted Move or Wander. |
 | [Placement](../../@engine/src/placement/fn/plan.hpp) | Finds free Board cells for spawns and Outcome drops. |
+| [Replace](../../@engine/src/item-replace/fn/apply.hpp) and [Counter Transfer](../../@engine/src/counter-transfer/fn/apply.hpp) | Replaces Self and lets later effects in the same Outcome copy its captured Counter state to the successor. |
 | [Production](../../@engine/src/production/production.hpp) | Admits Job start and consumes the selected material Items. |
 | [Production input](../../@engine/src/production-input/fn/allocate.hpp) | Matches distinct Board Items to a Recipe's inputs for payment and readiness. |
 | [Outcome](../../@engine/src/outcome-plan/fn/select.hpp) | Selection from pinned snapshots, followed by [application](../../@engine/src/outcome/executor.hpp) through World writers. |

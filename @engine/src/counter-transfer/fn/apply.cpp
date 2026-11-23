@@ -1,0 +1,41 @@
+#include "counter-transfer/fn/apply.hpp"
+
+#include "config/config_types.hpp"
+#include "counter-runtime/schema/counter_runtime.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "item-replace/schema/replacement.hpp"
+#include "kernel/types.hpp"
+#include "outcome-plan/schema/transfer.hpp"
+#include "outcome/fn/held.hpp"
+#include "outcome/outcome_types.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime/service/runtime.hpp"
+
+#include <expected>
+#include <optional>
+#include <vector>
+
+namespace serakki::counter::transfer {
+
+neon::OutcomeStatus apply(
+    serakki::runtime::Runtime &runtime,
+    const serakki::outcome::plan::Transfer &effect,
+    const std::optional<serakki::item::replace::Replacement> &replacement
+) {
+    if (!replacement || replacement->source_id != effect.owner_id) return {};
+
+    const auto &items = runtime.items();
+    const auto successor_slot = items.find(replacement->successor_id);
+    if (successor_slot == neon::kNoSlot) return {};
+    if (items.hold(successor_slot) != 0)
+        return std::unexpected(serakki::outcome::held(replacement->successor_id));
+
+    for (const auto &counter : replacement->source_counters) {
+        if (counter.definition_index != effect.counter.idx) continue;
+        runtime.set_or_add_counter(successor_slot, effect.counter.uid, effect.counter.idx, counter.state);
+        break;
+    }
+    return {};
+}
+
+}

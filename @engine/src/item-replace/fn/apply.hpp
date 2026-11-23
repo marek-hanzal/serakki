@@ -1,0 +1,38 @@
+#pragma once
+
+#include "item-replace/schema/replacement.hpp"
+#include "kernel/types.hpp"
+#include "outcome/outcome_types.hpp"
+
+#include <expected>
+#include <optional>
+
+namespace serakki::outcome::plan {
+struct Replace;
+}
+
+namespace serakki::record {
+class Records;
+}
+
+namespace serakki::runtime {
+class Runtime;
+}
+
+namespace serakki::item::replace {
+
+/*
+ * Replaces the captured Self at its live cell within the caller's
+ * transaction. Retires its Inventory tree and records the successor
+ * lineage. A missing Self or a different live definition yields an empty
+ * result. A hold refuses the effect. A successful result carries the
+ * Counters for later Transfer.
+ */
+[[nodiscard]] std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    const serakki::outcome::plan::Replace &effect,
+    neon::DefIdx expected_definition
+);
+
+}

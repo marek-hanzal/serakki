@@ -1,13 +1,10 @@
 #pragma once
 
-#include "identity/schema/identity.hpp"
-#include "counter-runtime/schema/counter_runtime.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome/outcome_types.hpp"
 #include "routing/schema/scratch.hpp"
 
 #include <cstdint>
-#include <vector>
 
 namespace serakki::runtime {
 class Runtime;
@@ -74,12 +71,6 @@ class OutcomeExecutor {
     );
 
   private:
-    struct ReplaceRecord {
-        serakki::identity::Identity source_id = 0;
-        serakki::identity::Identity successor_id = 0;
-        std::vector<serakki::counter::runtime::CounterRuntime> source_counters;
-    };
-
     const Config &cfg_;
     serakki::condition::Scratch &condition_scratch_;
     serakki::outcome::plan::Scratch &plan_scratch_;
