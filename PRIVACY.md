@@ -43,8 +43,8 @@ You can connect desktop Studio to an agent through MCP. The connected client can
 Export Diagnostics creates a ZIP file at the location you select. It stays there until you choose to share or remove it. The standard archive contains:
 
 - The export time, application version, operating-system platform and release, CPU architecture, and display dimensions and scale factor.
-- Filtered support logs. These include timestamps, severity, the application version and platform, short technical and failure summaries, and memory-usage measurements. For installed games and Studio Board sessions they can include session identifiers, the start and end of each session, game versions or project revisions, Item activations, and Studio Board commands with their results.
-- From the games, the last played game's package identifier, version and content hash, plus its available save slots and backups. Saves can contain progress, game state and authored content. Studio archives contain no saves.
+- Filtered support logs. These include timestamps, severity, the application version and platform, and short technical and failure summaries. For installed games and Studio Board sessions they can include session identifiers, the start and end of each session, game package identifiers, versions and content hashes or project revisions, and Studio Board commands with their results.
+- From the games, when a game is open or has failed to open at the time of export, that game's package identifier plus its available save slots and backups. Saves can contain progress, game state and authored content. Archives exported without such a game, and Studio archives, contain no saves.
 
 The standard ZIP excludes complete Studio projects, game packages and artwork or audio bundles, and detailed application and MCP logs. Structured support records redact designated sensitive fields. This filtering can leave identifying information in authored content and saves. Files you attach separately can contain information that the standard ZIP excludes.
 

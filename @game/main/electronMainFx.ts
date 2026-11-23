@@ -162,7 +162,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 				return {
 					writeFx: () => Effect.void,
 					writeApplicationFx: () => Effect.void,
-					readLastGameFx: Effect.succeed(null),
 					snapshotFx: Effect.fail(new Error("Serakki diagnostic logs are unavailable.")),
 					openDirectoryFx: Effect.void,
 					closeFx: Effect.void,
@@ -175,9 +174,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		pathRoots,
 	});
 	yield* registerPersistenceQuitFx(Scope.close(backendScope, Exit.void), pathRoots);
-	yield* registerMemoryWatchdogFx(writeApplicationSafelyFx, diagnostics.writeFx).pipe(
-		Scope.provide(backendScope),
-	);
+	yield* registerMemoryWatchdogFx(writeApplicationSafelyFx).pipe(Scope.provide(backendScope));
 	const preferences = yield* createFilesystemPreferencesFx({
 		root: userDataPaths.game.root,
 		schema: PlayerPreferencesSchema,
@@ -268,10 +265,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		trustedRenderer,
 		windowModeControllerOwnership,
 		diagnostics,
-		lastGame: {
-			readFx: diagnostics.readLastGameFx,
-			saves,
-		},
+		saves,
 		userDataRoot: userDataPaths.root,
 	});
 	yield* registerSerakkiElectronIpcFx({

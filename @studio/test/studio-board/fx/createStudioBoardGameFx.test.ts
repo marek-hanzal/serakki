@@ -111,18 +111,17 @@ describe("Studio Board createStudioBoardGameFx", () => {
 			payload: {},
 		});
 		expect(instances.value.instances).toHaveLength(2);
-		expect(write.mock.calls.map(([record]) => record)).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					event: "session-started",
-					sessionId: game.diagnosticSessionId,
-					data: expect.objectContaining({
-						projectId: project.projectId,
-						projectRevision: 7,
-					}),
-				}),
-			]),
-		);
+		const started = write.mock.calls
+			.map(([record]) => record)
+			.find((record) => record.event === "session-started");
+		expect(started).toMatchObject({
+			sessionId: game.diagnosticSessionId,
+			data: {
+				projectRevision: 7,
+			},
+		});
+		// The support log would redact it; the session record never carries the project identity.
+		expect(started?.data).not.toHaveProperty("projectId");
 		game.failStopFn("presentation", new Error("Board presentation failed"));
 
 		await Effect.runPromise(game.disposeFx);

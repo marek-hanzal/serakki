@@ -1,5 +1,4 @@
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
-import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -61,13 +60,17 @@ export interface TestRendererRuntimeProps {
 /** Creates one isolated renderer runtime with fresh Atom and Game lifecycle authorities. */
 export const createTestRendererRuntime = ({
 	diagnosticsFiles = Effect.runSync(
-		createElectronDiagnosticsFilesFx(() => readTestRendererApiFn().diagnostics),
-	),
-	gameDirectorySelection = Effect.runSync(
-		createElectronGameDirectorySelectionFx(() =>
-			readTestRendererApiFn().directory.selectImportFileFn(),
+		createElectronDiagnosticsFilesFx(
+			() => readTestRendererApiFn().diagnostics,
+			Effect.succeed(null),
 		),
 	),
+	gameDirectorySelection = {
+		selectImportDirectoryFx: Effect.tryPromise({
+			try: () => readTestRendererApiFn().directory.selectImportFileFn(),
+			catch: (cause) => cause,
+		}),
+	},
 	applicationDiagnostics = Effect.runSync(
 		createTestApplicationDiagnosticsFx(() =>
 			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.diagnostics,

@@ -8,7 +8,7 @@ Game reads only compiled pack.json and its flat UID-named media; Studio projects
 | [stageBundledGamesFx](../../@cli/src/game-catalog/fx/stageBundledGamesFx.ts) | Publishes exact prepared packs into one newly acquired default/pack tree for the standalone CLI. |
 | [gamesReadFn](../../@game/src/game-catalog/serverfn/gamesReadFn.ts) | Typed Start catalog operations; rejects stale client acquisitions without releasing successor sessions. |
 | [handleGameMediaFn](../../@game/src/resource-delivery/handler/handleGameMediaFn.ts) | Resolves admitted Game paths and delegates streaming to [serveResourceFx](../../@game/src/resource-delivery/fx/serveResourceFx.ts). |
-| [GameDirectorySelection](../../@game/src/game-catalog/service/GameDirectorySelection.ts) | Optional host directory picker, separate from catalog data transport. |
+| [GameDirectorySelection](../../@game/src/game-catalog/service/GameDirectorySelection.ts) | Required host directory picker, separate from catalog data transport. |
 
 Catalog descriptors are projections, never another source of filesystem identity.
 

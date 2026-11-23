@@ -7,28 +7,23 @@ import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import type { Game } from "~/installed-game/type/Game";
-import { GameSaveRestoreError } from "~/installed-game/error/GameSaveRestoreError";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { installGameSessionDiagnosticsFx } from "~/playable-game/fx/installGameSessionDiagnosticsFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
-import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { readGameSaveStateFx } from "~/installed-game/fx/readGameSaveStateFx";
-import { readMajorFn as readGameVersionMajorFn } from "~/game-version/fn/readMajorFn";
 
 export namespace createGameFx {
 	export interface Props {
 		packageId: string;
-		runRendererEffectFn: installGameSessionDiagnosticsFx.Props["runRendererEffectFn"];
 	}
 }
 
 /** The installed aggregate owns Worker, accepted host saves and media leases together. */
 export const createGameFx = Effect.fn("createGameFx")(function* ({
 	packageId,
-	runRendererEffectFn,
 }: createGameFx.Props) {
 	const scope = yield* Scope.make();
 	const releaseFx = Scope.close(scope, Exit.void);
@@ -41,10 +36,10 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		const saveKey = {
 			packageId: loaded.descriptor.packageId,
 		};
-		const checkpoint = yield* readGameSaveStateFx({
+		const checkpoint = (yield* readGameSaveStateFx({
 			saveKey,
 			version: loaded.payload.version,
-		});
+		}))?.checkpoint;
 		const config = prepareGameConfigFn(loaded.payload.config);
 		// This provisional read seeds this Worker; renderer bootstrap and accepted Settings writes own the global projections.
 		const { simpleMode } = yield* preferences.readFx;
@@ -56,10 +51,14 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		const identityFx = yield* RuntimeIdentityFx;
 		const sessionId = yield* identityFx;
 		const diagnostics = yield* installGameSessionDiagnosticsFx({
-			directory: loaded.descriptor,
 			restored: checkpoint !== undefined,
-			runRendererEffectFn,
 			sessionId,
+			data: {
+				packageId: loaded.descriptor.packageId,
+				contentHash: loaded.descriptor.contentHash,
+				serakki: loaded.descriptor.serakki,
+				gameVersion: loaded.descriptor.version,
+			},
 		});
 		const client = yield* createGameWorkerClientFx({
 			sessionId,
@@ -151,23 +150,13 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			listSavesFx: saveStorage.listFx(saveKey),
 			prepareRestoreFx: (slot) =>
 				Effect.gen(function* () {
-					const bytes = yield* saveStorage.readFx(saveKey, slot);
-					if (bytes === null)
-						return yield* Effect.fail(
-							new GameSaveRestoreError({
-								message: "This save is not available.",
-							}),
-						);
-					const saved = yield* decodeSerakkiSaveFx(bytes);
-					if (
-						readGameVersionMajorFn(saved.version).major !==
-						readGameVersionMajorFn(loaded.payload.version).major
-					)
-						return yield* Effect.fail(
-							new GameSaveRestoreError({
-								message: "This save is incompatible with the installed game.",
-							}),
-						);
+					const saved = yield* readGameSaveStateFx({
+						saveKey,
+						version: loaded.payload.version,
+						slot,
+					}).pipe(Effect.provideService(GameSaveStorage, saveStorage));
+					if (saved === undefined)
+						return yield* Effect.fail(new Error("This save is not available."));
 					yield* requestGameWorkerFx({
 						game: client,
 						request: {
@@ -177,7 +166,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 							},
 						},
 					});
-					return saveStorage.restoreFx(saveKey, bytes);
+					return saveStorage.restoreFx(saveKey, saved.bytes);
 				}),
 			getResourceUrlFn: resourceUrls.getFn,
 		} satisfies Game;

@@ -1,9 +1,9 @@
 import "~test/server/serverfn/mockStartServerFunctions";
 import { expect, it } from "@effect/vitest";
-import { Effect, Exit, Scope } from "effect";
+import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { fromJSON } from "seroval";
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
 import { createHttpApplicationDiagnosticsFx } from "~/diagnostics/fx/createHttpApplicationDiagnosticsFx";
 import { diagnosticsBatchFn } from "~/diagnostics/serverfn/diagnosticsBatchFn";
 import { DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
@@ -16,44 +16,19 @@ const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	subscribeSessionReplacedFn: () => () => {},
 	fetchFn,
 });
+const unavailableFn = () =>
+	Response.json(
+		{
+			error: "Unavailable",
+		},
+		{
+			status: 503,
+		},
+	);
+afterEach(() => vi.restoreAllMocks());
 
 it.effect(
-	"admits an idle fatal flush before the synchronous caller returns and closes its sender on retirement",
-	() =>
-		Effect.gen(function* () {
-			const scope = yield* Scope.make();
-			let admitted = 0;
-			const observed: {
-				signal?: AbortSignal;
-			} = {};
-			const diagnostics = yield* createHttpApplicationDiagnosticsFx(
-				{
-					...connectionFn(async () => Response.json(null)),
-					readyFx: Effect.gen(function* () {
-						admitted += 1;
-						yield* Effect.callback<void>((_resumeFn, lifetime) => {
-							observed.signal = lifetime;
-						});
-					}),
-				},
-				diagnosticsBatchFn,
-			).pipe(Effect.provideService(Scope.Scope, scope));
-			Effect.runSync(
-				diagnostics.writeApplicationLogFx({
-					level: "fatal",
-					message: "Fatal boundary",
-					body: "Original product failure",
-				}),
-			);
-			expect(admitted).toBe(1);
-			expect(observed.signal?.aborted).toBe(false);
-			yield* Scope.close(scope, Exit.void);
-			expect(observed.signal?.aborted).toBe(true);
-		}),
-);
-
-it.effect(
-	"coalesces an explicit flush burst behind periodic I/O without postponing its next interval",
+	"coalesces a fatal flush burst behind periodic I/O, drops failed submissions and keeps its next interval",
 	() =>
 		Effect.scoped(
 			Effect.gen(function* () {
@@ -66,6 +41,7 @@ it.effect(
 					finishExplicitFn = resolveFn;
 				});
 				const batches: DiagnosticBatchSchema.Type[] = [];
+				const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
 				let active = 0;
 				let maximumActive = 0;
 				const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
@@ -99,28 +75,26 @@ it.effect(
 				yield* diagnostics.writeDiagnosticRecordFx(record);
 				yield* TestClock.adjust(300_000);
 				expect(fetchFn).toHaveBeenCalledOnce();
-				for (const event of [
+				for (const message of [
 					"explicit-a",
 					"explicit-b",
 					"explicit-c",
 				])
-					yield* diagnostics.writeDiagnosticRecordFx(
-						{
-							...record,
-							event,
-						},
-						{
-							flush: true,
-						},
-					);
+					yield* diagnostics.writeApplicationLogFx({
+						level: "fatal",
+						message,
+						body: "Fatal boundary",
+					});
 				yield* TestClock.adjust(100_000);
 				expect(fetchFn).toHaveBeenCalledOnce();
-				finishPeriodicFn(Response.json(null));
+				finishPeriodicFn(unavailableFn());
 				yield* TestClock.adjust(0);
+				expect(warning).toHaveBeenCalledOnce();
 				expect(fetchFn).toHaveBeenCalledTimes(2);
+				// The failed periodic batch is retired, never replayed ahead of newer records.
 				expect(
 					batches[1]?.records.map((entry) =>
-						entry.type === "diagnostic" ? entry.record.event : null,
+						entry.type === "application" ? entry.record.message : null,
 					),
 				).toEqual([
 					"explicit-a",
@@ -128,8 +102,9 @@ it.effect(
 					"explicit-c",
 				]);
 				yield* TestClock.adjust(100_000);
-				finishExplicitFn(Response.json(null));
+				finishExplicitFn(unavailableFn());
 				yield* TestClock.adjust(0);
+				expect(warning).toHaveBeenCalledOnce();
 				yield* diagnostics.writeDiagnosticRecordFx({
 					...record,
 					event: "next interval",
@@ -138,6 +113,15 @@ it.effect(
 				expect(fetchFn).toHaveBeenCalledTimes(2);
 				yield* TestClock.adjust(1);
 				expect(fetchFn).toHaveBeenCalledTimes(3);
+				expect(batches[2]?.records).toEqual([
+					{
+						type: "diagnostic",
+						record: {
+							...record,
+							event: "next interval",
+						},
+					},
+				]);
 				expect(maximumActive).toBe(1);
 			}),
 		),

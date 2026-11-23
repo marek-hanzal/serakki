@@ -89,12 +89,9 @@ export const createRegisteredIpcHarness = async () => {
 					snapshotFx: Effect.succeed([]),
 					openDirectoryFx: Effect.sync(openDiagnosticDirectory),
 				},
-				lastGame: {
-					readFx: Effect.succeed(null),
-					saves: yield* createFilesystemGameSaveFilesFx({
-						root: userDataPaths.game.saves,
-					}),
-				},
+				saves: yield* createFilesystemGameSaveFilesFx({
+					root: userDataPaths.game.saves,
+				}),
 				userDataRoot: userDataPaths.root,
 			});
 			return yield* registerSerakkiElectronIpcFx({

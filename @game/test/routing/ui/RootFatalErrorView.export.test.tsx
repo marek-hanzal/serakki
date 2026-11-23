@@ -33,10 +33,13 @@ beforeEach(() => {
 		Layer.mergeAll(
 			Layer.effect(
 				DiagnosticsFiles,
-				createElectronDiagnosticsFilesFx(() => ({
-					openDirectoryFn: async () => {},
-					exportFn: nativeExportFn,
-				})),
+				createElectronDiagnosticsFilesFx(
+					() => ({
+						openDirectoryFn: async () => {},
+						exportFn: nativeExportFn,
+					}),
+					Effect.succeed(null),
+				),
 			),
 			Layer.succeed(ApplicationDiagnostics, {
 				writeApplicationLogFx: logFx,

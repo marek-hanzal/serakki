@@ -11,7 +11,7 @@ import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiag
 /** Local-only MCP evidence; the support snapshot never includes it. */
 const mcpFile = "studio-mcp.md";
 
-/** Studio's log over Game's native diagnostic files: no last-game tracking, plus local MCP evidence. */
+/** Studio's log over Game's native diagnostic files, plus local MCP evidence. */
 export const createStudioDiagnosticLogFx = Effect.fn("createStudioDiagnosticLogFx")(function* (
 	directoryPath: string,
 	pathRoots: readonly redactDiagnosticPathsFn.Root[] = [],

@@ -51,7 +51,7 @@ export const createTestApplicationDiagnosticsFx = Effect.fn("createTestApplicati
 				try: () => {
 					const api = readApiFn();
 					if (api === undefined) throw new Error("Serakki diagnostics are unavailable.");
-					return api.exportFn();
+					return api.exportFn(null);
 				},
 				catch: (cause) => cause,
 			}),

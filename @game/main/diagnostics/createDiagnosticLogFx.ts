@@ -1,11 +1,8 @@
 import { Effect } from "effect";
 import { app } from "electron";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { DiagnosticLogFiles } from "~/diagnostics/constant/DiagnosticLogFiles";
 import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
 import { createDiagnosticLogWriterFx } from "~/diagnostics/fx/createDiagnosticLogWriterFx";
-import { DiagnosticLastGameSchema } from "~/diagnostics/schema/DiagnosticLastGameSchema";
 import type { DiagnosticLog } from "~/diagnostics/service/DiagnosticLog";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { createDiagnosticLogFilesFx } from "./createDiagnosticLogFilesFx";
@@ -20,7 +17,6 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function
 		DiagnosticLogFiles.localApplication,
 		DiagnosticLogFiles.session,
 	]);
-	const lastGamePath = join(directoryPath, DiagnosticLogFiles.lastGame);
 	const runtimeIdentity = yield* Effect.sync(
 		() =>
 			`Serakki v${SerakkiAppVersion} · ${app.isPackaged ? "packaged" : "development"} · ${process.platform} ${process.arch}`,
@@ -29,19 +25,9 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function
 		runtimeIdentity,
 		pathRoots,
 		writeFileFn: files.writeFileFn,
-		writeLastGameFn: (contents) => writeFileSync(lastGamePath, contents),
 	});
 	return {
 		...writer,
-		readLastGameFx: Effect.sync(() => {
-			try {
-				return DiagnosticLastGameSchema.parse(
-					JSON.parse(readFileSync(lastGamePath, "utf8")),
-				);
-			} catch {
-				return null;
-			}
-		}),
 		snapshotFx: files.snapshotFx,
 		openDirectoryFx: files.openDirectoryFx,
 	} satisfies DiagnosticLog;

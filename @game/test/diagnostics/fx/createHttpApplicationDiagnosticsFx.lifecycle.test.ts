@@ -24,46 +24,41 @@ vi.mock("electron", () => ({
 }));
 
 it.effect(
-	"sends the root fatal application record before the timer while disposal still drops ordinary queued logs",
+	"admits the root fatal record before the synchronous caller returns; disposal aborts its I/O and drops queued logs",
 	() =>
 		Effect.gen(function* () {
 			const scope = yield* Scope.make();
-			const batches: DiagnosticBatchSchema.Type[] = [];
-			const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
-				batches.push(
-					DiagnosticBatchSchema.parse(fromJSON(await new Request(input, init).json())),
-				);
-				return Response.json(null);
-			});
+			type Submission = Parameters<createHttpApplicationDiagnosticsFx.DiagnosticsBatchFn>[0];
+			const submissions: Submission[] = [];
 			const diagnostics = yield* createHttpApplicationDiagnosticsFx(
 				{
 					baseUrl: "https://data.serakki.test/api",
 					readyFx: Effect.void,
 					subscribeSessionReplacedFn: () => () => {},
-					fetchFn,
+					fetchFn: async () => Response.json(null),
 				},
-				diagnosticsBatchFn,
+				(options) => {
+					submissions.push(options);
+					return new Promise(() => {});
+				},
 			).pipe(Effect.provideService(Scope.Scope, scope));
 			const ordinary = {
 				level: "info",
 				message: "Before fatal",
 				body: "Context",
 			} as const;
-			const error = new Error("Original product failure");
 			const fatal = {
 				level: "fatal",
 				message: "Renderer entered the fatal boundary",
 				body: formatApplicationDiagnosticTextFn({
-					value: error,
+					value: new Error("Original product failure"),
 					prefix: "Boundary: renderer root",
 				}),
 			} as const;
 			yield* diagnostics.writeApplicationLogFx(ordinary);
-			expect(fetchFn).not.toHaveBeenCalled();
-			yield* diagnostics.writeApplicationLogFx(fatal);
-			yield* TestClock.adjust(0);
-			expect(fetchFn).toHaveBeenCalledOnce();
-			expect(batches[0]?.records).toEqual([
+			Effect.runSync(diagnostics.writeApplicationLogFx(fatal));
+			expect(submissions).toHaveLength(1);
+			expect(submissions[0]?.data.records).toEqual([
 				{
 					type: "application",
 					record: ordinary,
@@ -73,21 +68,19 @@ it.effect(
 					record: fatal,
 				},
 			]);
-			expect(batches[0]?.records[1]?.record).toHaveProperty(
-				"body",
-				expect.stringContaining("Original product failure"),
-			);
+			expect(submissions[0]?.signal.aborted).toBe(false);
 			yield* diagnostics.writeApplicationLogFx({
 				...ordinary,
 				message: "Queued after fatal",
 			});
 			yield* Scope.close(scope, Exit.void);
-			yield* TestClock.adjust(300000);
-			expect(fetchFn).toHaveBeenCalledOnce();
+			expect(submissions[0]?.signal.aborted).toBe(true);
+			yield* TestClock.adjust(300_000);
+			expect(submissions).toHaveLength(1);
 		}),
 );
 it.effect(
-	"flushes the Board session start record into the main-process session log",
+	"delivers the session start record with its caller data into the main-process session log",
 	() =>
 		Effect.scoped(
 			Effect.gen(function* () {
@@ -128,15 +121,15 @@ it.effect(
 				);
 				const installed = yield* installGameSessionDiagnosticsFx({
 					sessionId: "http:diagnostics",
-					projectId: "project:test",
-					projectRevision: 17,
 					restored: false,
-					runRendererEffectFn: Effect.runSync,
+					data: {
+						projectRevision: 17,
+					},
 				}).pipe(Effect.provideService(ApplicationDiagnostics, diagnostics));
 				yield* Effect.addFinalizer(() =>
 					installed.closeFx("discarded", 0),
 				);
-				yield* TestClock.adjust(0);
+				yield* TestClock.adjust(300_000);
 				expect(fetchFn).toHaveBeenCalledOnce();
 				expect(batches[0]?.records).toEqual([
 					expect.objectContaining({

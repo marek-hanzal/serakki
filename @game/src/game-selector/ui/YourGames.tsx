@@ -47,21 +47,17 @@ export const YourGames = () => {
 			>
 				<header className="flex shrink-0 items-center gap-4 border-b border-line/60 px-6 py-5">
 					<h1 className="shrink-0 text-2xl font-semibold">{translate("My Games")}</h1>
-					{actions.canImport ? (
-						<>
-							<span className="text-subtle">•</span>
-							<PrimaryButton
-								data-action="import game"
-								className="min-h-9 gap-2 px-3 py-2 text-sm shadow-none"
-								disabled={actions.blocked}
-								data-ui="YourGamesGameDirectoryImport"
-								onClick={actions.uploadFn}
-							>
-								<PackageOpen className="size-4" />
-								{translate("Add a game")}
-							</PrimaryButton>
-						</>
-					) : null}
+					<span className="text-subtle">•</span>
+					<PrimaryButton
+						data-action="import game"
+						className="min-h-9 gap-2 px-3 py-2 text-sm shadow-none"
+						disabled={actions.blocked}
+						data-ui="YourGamesGameDirectoryImport"
+						onClick={actions.uploadFn}
+					>
+						<PackageOpen className="size-4" />
+						{translate("Add a game")}
+					</PrimaryButton>
 					<LinkButton
 						data-action="refresh games"
 						disabled={actions.blocked}

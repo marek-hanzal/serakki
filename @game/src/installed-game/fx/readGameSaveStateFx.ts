@@ -1,19 +1,25 @@
 import { Effect } from "effect";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
+import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { readMajorFn } from "~/game-version/fn/readMajorFn";
 import type { VersionSchema } from "~/game-version/schema/VersionSchema";
 
-/** Admits Current without constructing a Game; bootstrap remains the recovery authority. */
+/**
+ * The one compatible-save reader: decodes one slot (Current by default) and admits only the
+ * directory's gameplay major, without constructing a Game. Bootstrap remains the recovery authority.
+ */
 export const readGameSaveStateFx = Effect.fn("readGameSaveStateFx")(function* ({
 	saveKey,
 	version,
+	slot,
 }: {
 	readonly saveKey: GameSaveStorage.Key;
 	readonly version: VersionSchema.Type;
+	readonly slot?: GameSaveSlotSchema.Type;
 }) {
-	const bytes = yield* (yield* GameSaveStorage).readFx(saveKey);
+	const bytes = yield* (yield* GameSaveStorage).readFx(saveKey, slot);
 	if (bytes === null) return undefined;
 	const saved = yield* decodeSerakkiSaveFx(bytes).pipe(
 		Effect.mapError(
@@ -33,5 +39,8 @@ export const readGameSaveStateFx = Effect.fn("readGameSaveStateFx")(function* ({
 				saveKey,
 			}),
 		);
-	return saved.checkpoint;
+	return {
+		bytes,
+		checkpoint: saved.checkpoint,
+	};
 });

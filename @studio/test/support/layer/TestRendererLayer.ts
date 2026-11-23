@@ -137,7 +137,10 @@ const rendererServicesLayerFn = (
 		),
 		Layer.effect(
 			DiagnosticsFiles,
-			createElectronDiagnosticsFilesFx(() => readTestRendererApiFn().diagnostics),
+			createElectronDiagnosticsFilesFx(
+				() => readTestRendererApiFn().diagnostics,
+				Effect.succeed(null),
+			),
 		),
 		Layer.effect(
 			ApplicationDiagnostics,

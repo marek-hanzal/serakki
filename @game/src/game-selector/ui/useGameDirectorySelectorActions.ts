@@ -1,4 +1,4 @@
-import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
 import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Effect, Fiber, Option } from "effect";
@@ -10,17 +10,14 @@ import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
-import { GameDirectorySelectionAvailableAtom } from "~/game-selector/atom/GameDirectorySelectionAvailableAtom";
 import { useGames } from "~/game-selector/ui/useGames";
 
-type SelectorCommandFx = Effect.Effect<void, unknown, GameDirectoryCatalog>;
+type SelectorCommandFx = Effect.Effect<void, unknown, GameDirectoryCatalog | GameDirectorySelection>;
 
 /** Owns one mounted selector's complete commands; catalog mutation settlement stays canonical. */
 export const useGameDirectorySelectorActions = (): useGameDirectorySelectorActions.Output => {
 	const { state } = useGames();
 	const registry = useContext(RegistryContext);
-	const directorySelection = useAtomValue(GameDirectorySelectionAvailableAtom);
-	const canImport = AsyncResult.isSuccess(directorySelection) && directorySelection.value;
 	const navigateFn = useNavigate();
 	const router = useRouter();
 	const routePending = useRouterState({
@@ -111,12 +108,7 @@ export const useGameDirectorySelectorActions = (): useGameDirectorySelectorActio
 	const uploadFn = useCallback(() => {
 		requestFn(
 			Effect.gen(function* () {
-				const selection = yield* GameDirectorySelection;
-				if (selection.selectImportDirectoryFx === undefined)
-					return yield* Effect.fail(
-						new Error("GameDirectory file selection is unavailable."),
-					);
-				const sourcePath = yield* selection.selectImportDirectoryFx;
+				const sourcePath = yield* (yield* GameDirectorySelection).selectImportDirectoryFx;
 				if (sourcePath === null || !mountedRef.current) return;
 				const sequence = ++importSequenceRef.current;
 				setImportCardFn({
@@ -178,7 +170,6 @@ export const useGameDirectorySelectorActions = (): useGameDirectorySelectorActio
 
 	return {
 		state,
-		canImport,
 		importCard,
 		blocked: routePending || result.waiting || state.type === "loading",
 		readBlockedFn,
@@ -193,7 +184,6 @@ export const useGameDirectorySelectorActions = (): useGameDirectorySelectorActio
 export namespace useGameDirectorySelectorActions {
 	export interface Output {
 		readonly state: GameDirectoryCatalog.State;
-		readonly canImport: boolean;
 		readonly importCard: ImportCard;
 		readonly blocked: boolean;
 		readonly readBlockedFn: () => boolean;

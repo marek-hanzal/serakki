@@ -23,13 +23,13 @@ export namespace exportDiagnosticsBundleFx {
 		readonly client: NativeClientAdmission;
 		readonly diagnostics: Pick<DiagnosticLog, "snapshotFx">;
 		readonly display: Display;
-		/** The last played game and its saves; an application without player saves omits both from the archive. */
-		readonly lastGame?: LastGame;
+		/** The game open at export time; without it the archive carries no saves. */
+		readonly game?: Game;
 		readonly window: BrowserWindow;
 	}
 
-	export interface LastGame {
-		readonly readFx: DiagnosticLog["readLastGameFx"];
+	export interface Game {
+		readonly packageId: string;
 		readonly saves: Pick<FilesystemGameSaveFiles, "snapshotFx">;
 	}
 }
@@ -53,9 +53,9 @@ const zipFilesFx = (files: AsyncZippable) =>
 		}
 	});
 
-/** Zips the already support-safe diagnostics plus, when supplied, saves for the last played game. */
+/** Zips the already support-safe diagnostics plus, when supplied, the saves of the open game. */
 export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
-	({ client, diagnostics, display, lastGame, window }: exportDiagnosticsBundleFx.Props) =>
+	({ client, diagnostics, display, game, window }: exportDiagnosticsBundleFx.Props) =>
 		Effect.gen(function* () {
 			const exportedAt = new Date(yield* Clock.currentTimeMillis);
 			const selection = yield* Effect.promise(() =>
@@ -76,15 +76,7 @@ export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 			if (selection.canceled || selection.filePath === undefined) return false;
 			return yield* client.withActiveFx(
 				Effect.gen(function* () {
-					const [lastPlayed, diagnosticFiles] = yield* Effect.all(
-						[
-							lastGame?.readFx ?? Effect.succeed(null),
-							diagnostics.snapshotFx,
-						] as const,
-						{
-							concurrency: "unbounded",
-						},
-					);
+					const diagnosticFiles = yield* diagnostics.snapshotFx;
 					const archive: AsyncZippable = Object.fromEntries(
 						diagnosticFiles.map((file) => [
 							`diagnostics/${file.name}`,
@@ -96,10 +88,10 @@ export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 						readonly savedAt: string;
 						readonly slot: string;
 					}> = [];
-					if (lastGame !== undefined && lastPlayed !== null) {
-						const directory = encodeGameProjectFileStemFn(lastPlayed.packageId);
-						for (const save of yield* lastGame.saves.snapshotFx({
-							packageId: lastPlayed.packageId,
+					if (game !== undefined) {
+						const directory = encodeGameProjectFileStemFn(game.packageId);
+						for (const save of yield* game.saves.snapshotFx({
+							packageId: game.packageId,
 						})) {
 							const path = `saves/${directory}/${save.slot}.serasave`;
 							archive[path] = save.bytes;
@@ -119,10 +111,10 @@ export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 							release: release(),
 							display,
 						},
-						...(lastGame === undefined
+						...(game === undefined
 							? {}
 							: {
-									lastPlayed,
+									packageId: game.packageId,
 									saves: saveFiles,
 								}),
 						directoryBytesIncluded: false,

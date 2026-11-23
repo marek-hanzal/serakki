@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { readElectronHarness } from "./registerSerakkiElectronIpc.test/electron";
+import { afterEach, describe, expect, it } from "vitest";
 import {
 	cleanupRegisteredIpcHarnesses,
 	createRegisteredIpcHarness,
@@ -10,36 +9,6 @@ import {
 afterEach(cleanupRegisteredIpcHarnesses);
 
 describe("registerSerakkiElectronIpcFx authorization", () => {
-	it("publishes native pause once across overlapping lock and sleep and retires listeners", async () => {
-		const harness = await createRegisteredIpcHarness();
-		const { powerListeners, browserWindow } = readElectronHarness();
-		powerListeners.get("lock-screen")?.();
-		const frozen = await harness.invoke(
-			SerakkiElectronApi.channels.simulationPauseRead,
-			harness.trustedEvent,
-		);
-		powerListeners.get("suspend")?.();
-		powerListeners.get("resume")?.();
-		expect(
-			await harness.invoke(
-				SerakkiElectronApi.channels.simulationPauseRead,
-				harness.trustedEvent,
-			),
-		).toEqual(frozen);
-		expect(browserWindow.webContents.send.mock.calls).toEqual([
-			[
-				SerakkiElectronApi.channels.simulationPauseChanged,
-				frozen,
-			],
-		]);
-		expect(frozen).toEqual({
-			revision: 1,
-			paused: true,
-		});
-		powerListeners.get("unlock-screen")?.();
-		await harness.dispose();
-		expect(powerListeners.size).toBe(0);
-	});
 	it("registers every capability behind the trusted-renderer boundary", async () => {
 		const harness = await createRegisteredIpcHarness();
 		expect(Array.from(harness.handlers.keys()).sort()).toEqual(
@@ -54,5 +23,21 @@ describe("registerSerakkiElectronIpcFx authorization", () => {
 
 		await harness.dispose();
 		expect(harness.handlers.size).toBe(0);
+	});
+
+	it("hard-resets the trusted data root and ignores a renderer-supplied path", async () => {
+		const harness = await createRegisteredIpcHarness();
+		await harness.invoke(
+			SerakkiElectronApi.channels.userDataHardReset,
+			harness.trustedEvent,
+			"/untrusted-path",
+		);
+		expect(harness.relaunch).toHaveBeenCalledWith({
+			args: [
+				...process.argv.slice(1),
+				`--serakki-hard-reset=${harness.userDataPaths.root}`,
+			],
+		});
+		expect(harness.exit).toHaveBeenCalledWith(0);
 	});
 });

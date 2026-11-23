@@ -87,7 +87,6 @@ it.effect(
 				caller = fiber;
 				return createGameFx({
 					packageId: config.meta.id,
-					runRendererEffectFn: Effect.runSync,
 				});
 			}).pipe(
 				Effect.provideService(Tracer.Tracer, tracer),

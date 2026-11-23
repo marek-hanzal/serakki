@@ -47,7 +47,8 @@ export namespace SerakkiElectronApi {
 		};
 		readonly diagnostics: {
 			readonly openDirectoryFn: () => Promise<void>;
-			readonly exportFn: () => Promise<boolean>;
+			/** `packageId` names the game open at export time, whose saves join the archive. */
+			readonly exportFn: (packageId: string | null) => Promise<boolean>;
 		};
 		readonly userData: {
 			readonly hardResetFn: () => Promise<void>;

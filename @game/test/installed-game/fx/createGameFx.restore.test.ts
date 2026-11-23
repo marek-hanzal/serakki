@@ -16,7 +16,7 @@ import {
 describe("createGameFx restore", () => {
 	installWorkerTransportFn();
 
-	it("pins validated restore bytes and rejects missing, incompatible or invalid snapshots", async () => {
+	it("pins validated restore bytes and rejects missing, invalid or inadmissible snapshots", async () => {
 		const storages = await createStorages();
 		const game = await Effect.runPromise(
 			createActiveGameFx({
@@ -58,10 +58,6 @@ describe("createGameFx restore", () => {
 				null,
 				encodeJsonFn({
 					invalid: true,
-				}),
-				encodeJsonFn({
-					...saved,
-					version: "2.0",
 				}),
 				missingItemBytes,
 			]) {

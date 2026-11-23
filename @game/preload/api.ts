@@ -114,7 +114,8 @@ export const api: SerakkiElectronApi.Api = {
 	diagnostics: {
 		openDirectoryFn: () =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.diagnosticsOpenDirectory),
-		exportFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.diagnosticsExport),
+		exportFn: (packageId) =>
+			ipcRenderer.invoke(SerakkiElectronApi.channels.diagnosticsExport, packageId),
 	},
 	userData: {
 		hardResetFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.userDataHardReset),

@@ -67,7 +67,10 @@ const NativeHostLayer = Layer.mergeAll(
 	),
 	Layer.effect(
 		DiagnosticsFiles,
-		createElectronDiagnosticsFilesFx(() => window.serakkiStudio.diagnostics),
+		createElectronDiagnosticsFilesFx(
+			() => window.serakkiStudio.diagnostics,
+			Effect.succeed(null),
+		),
 	),
 );
 /** Electron contributes OS capabilities; all client data operations use the shared HTTP Layer. */

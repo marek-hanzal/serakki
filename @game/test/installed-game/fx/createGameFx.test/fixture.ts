@@ -30,16 +30,13 @@ export const createTestGameFx = ({
 	registry = AtomRegistry.make(),
 	preferences = FixedPreferences,
 	...props
-}: Omit<createGameFx.Props, "runRendererEffectFn"> & {
+}: createGameFx.Props & {
 	readonly directoryStorage: GameDirectoryStorage;
 	readonly saveStorage: GameSaveStorage;
 	readonly registry?: AtomRegistry.AtomRegistry;
 	readonly preferences?: PlayerPreferences;
 }) =>
-	createGameFx({
-		...props,
-		runRendererEffectFn: Effect.runSync,
-	})
+	createGameFx(props)
 		.pipe(
 			Effect.provideService(
 				ApplicationDiagnostics,

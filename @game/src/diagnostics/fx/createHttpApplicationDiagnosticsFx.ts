@@ -4,10 +4,32 @@ import { type ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDi
 import { type DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import { diagnosticBatchByteLimit } from "~/diagnostics/constant/diagnosticBatchByteLimit";
 import { diagnosticBatchRecordLimit } from "~/diagnostics/constant/diagnosticBatchRecordLimit";
+import { diagnosticRecordLengthLimit } from "~/diagnostics/constant/diagnosticRecordLengthLimit";
+import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 interface PendingRecord {
 	readonly value: DiagnosticBatchSchema.Type["records"][number];
 	readonly bytes: number;
 }
+/** An oversized record becomes its identity plus a marker, so the server never rejects its whole batch. */
+const boundDiagnosticRecordFn = (
+	record: DiagnosticRecordSchema.Type,
+): DiagnosticRecordSchema.Type =>
+	JSON.stringify(record).length <= diagnosticRecordLengthLimit
+		? record
+		: {
+				level: record.level,
+				category: record.category,
+				event: record.event,
+				...(record.sessionId === undefined
+					? {}
+					: {
+							sessionId: record.sessionId,
+						}),
+				data: {
+					truncated: "Diagnostic record exceeded 64 KiB.",
+				},
+			};
+
 export namespace createHttpApplicationDiagnosticsFx {
 	/** Each desktop app's own diagnostics batch server function over its loopback backend. */
 	export type DiagnosticsBatchFn = (options: {
@@ -41,10 +63,10 @@ export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicati
 				warned = true;
 				console.warn("Serakki diagnostic batches are unavailable.", cause);
 			});
-		const appendFx = (value: PendingRecord["value"]) =>
+		const appendFx = (readValueFn: () => PendingRecord["value"]) =>
 			Effect.try({
 				try: () => {
-					const snapshot = structuredClone(value);
+					const snapshot = structuredClone(readValueFn());
 					const bytes = encoder.encode(JSON.stringify(snapshot)).byteLength;
 					if (emptyBytes + bytes > diagnosticBatchByteLimit) return;
 					pendingBytes += bytes + (pending.length === 0 ? 0 : 1);
@@ -113,20 +135,15 @@ export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicati
 		);
 		return {
 			writeApplicationLogFx: (record) =>
-				appendFx({
+				appendFx(() => ({
 					type: "application",
 					record,
-				}).pipe(Effect.andThen(record.level === "fatal" ? flushInScopeFx : Effect.void)),
-			writeDiagnosticRecordFx: (
-				record,
-				delivery?: {
-					readonly flush: true;
-				},
-			) =>
-				appendFx({
+				})).pipe(Effect.andThen(record.level === "fatal" ? flushInScopeFx : Effect.void)),
+			writeDiagnosticRecordFx: (record) =>
+				appendFx(() => ({
 					type: "diagnostic",
-					record,
-				}).pipe(Effect.andThen(delivery?.flush === true ? flushInScopeFx : Effect.void)),
+					record: boundDiagnosticRecordFn(record),
+				})),
 		} satisfies ApplicationDiagnostics;
 	},
 );

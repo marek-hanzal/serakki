@@ -1,4 +1,4 @@
-// long-file: 370 lines; exportDiagnosticsBundleFx scenarios sharing one mocked dialog, fflate and fs boundary: interruption and cleanup settlement, bundle contents, and the no-play and cancel paths.
+// long-file: 287 lines; exportDiagnosticsBundleFx scenarios sharing one mocked dialog, fflate and fs boundary: interruption and cleanup settlement, bundle contents and the cancel path.
 import { Clock, Effect, Fiber } from "effect";
 import { unzipSync, zip, type FlateCallback } from "fflate";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -52,12 +52,6 @@ const emptyExportProps = {
 		width: 1,
 		height: 1,
 		scaleFactor: 1,
-	},
-	lastGame: {
-		readFx: Effect.succeed(null),
-		saves: {
-			snapshotFx: () => Effect.succeed([]),
-		},
 	},
 	// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity.
 	window: {} as BrowserWindow,
@@ -151,29 +145,7 @@ describe("exportDiagnosticsBundleFx", () => {
 			reportStartedFn?.();
 			return terminateFn;
 		});
-		const exporting = Effect.runFork(
-			exportDiagnosticsBundleFx({
-				client: {
-					withActiveFx: (operation) => operation,
-				},
-				diagnostics: {
-					snapshotFx: Effect.succeed([]),
-				},
-				display: {
-					width: 1,
-					height: 1,
-					scaleFactor: 1,
-				},
-				lastGame: {
-					readFx: Effect.succeed(null),
-					saves: {
-						snapshotFx: () => Effect.succeed([]),
-					},
-				},
-				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity.
-				window: {} as BrowserWindow,
-			}),
-		);
+		const exporting = Effect.runFork(exportDiagnosticsBundleFx(emptyExportProps));
 		await started;
 		await Effect.runPromise(Fiber.interrupt(exporting));
 		expect(terminateFn).toHaveBeenCalledOnce();
@@ -187,7 +159,7 @@ describe("exportDiagnosticsBundleFx", () => {
 		expect(terminateFn).toHaveBeenCalledOnce();
 	});
 
-	it("zips support logs and last-played saves without a GameDirectory", async () => {
+	it("zips support logs and the open game's saves without a GameDirectory", async () => {
 		const root = await mkdtemp(join(tmpdir(), "serakki-support-export-"));
 		temporaryDirectories.push(root);
 		const target = join(root, "support.zip");
@@ -238,13 +210,8 @@ describe("exportDiagnosticsBundleFx", () => {
 						height: 1080,
 						scaleFactor: 2,
 					},
-					lastGame: {
-						readFx: Effect.succeed({
-							packageId: "played-game",
-							contentHash: "a".repeat(64),
-							version: "1.0.0",
-							serakki: "0.5.1",
-						}),
+					game: {
+						packageId: "played-game",
 						saves,
 					},
 					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
@@ -276,18 +243,13 @@ describe("exportDiagnosticsBundleFx", () => {
 		const manifest = z
 			.object({
 				exportedAt: z.string(),
-				lastPlayed: z.unknown(),
+				packageId: z.string(),
 				saves: z.array(z.unknown()),
 				directoryBytesIncluded: z.boolean(),
 			})
 			.parse(JSON.parse(new TextDecoder().decode(archive["manifest.json"])));
 		expect(manifest.exportedAt).toBe(new Date(exportedAtMs).toISOString());
-		expect(manifest.lastPlayed).toEqual({
-			packageId: "played-game",
-			contentHash: "a".repeat(64),
-			version: "1.0.0",
-			serakki: "0.5.1",
-		});
+		expect(manifest.packageId).toBe("played-game");
 		expect(manifest.saves).toEqual([
 			{
 				path: "saves/played-game/current.serasave",
@@ -298,73 +260,28 @@ describe("exportDiagnosticsBundleFx", () => {
 		expect(manifest.directoryBytesIncluded).toBe(false);
 	});
 
-	it("does not read saves when no game has been played", async () => {
-		const root = await mkdtemp(join(tmpdir(), "serakki-support-export-"));
-		temporaryDirectories.push(root);
-		electron.showSaveDialog.mockResolvedValue({
-			canceled: false,
-			filePath: join(root, "support.zip"),
-		});
-		const snapshotSave = vi.fn(() => Effect.die("save requested without game identity"));
-		await Effect.runPromise(
-			exportDiagnosticsBundleFx({
-				client: {
-					withActiveFx: (operation) => operation,
-				},
-				diagnostics: {
-					snapshotFx: Effect.succeed([]),
-				},
-				display: {
-					width: 1,
-					height: 1,
-					scaleFactor: 1,
-				},
-				lastGame: {
-					readFx: Effect.succeed(null),
-					saves: {
-						snapshotFx: snapshotSave,
-					},
-				},
-				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
-				window: {} as BrowserWindow,
-			}),
-		);
-		expect(snapshotSave).not.toHaveBeenCalled();
-	});
-
 	it("does not read or write anything after the native dialog is canceled", async () => {
 		electron.showSaveDialog.mockResolvedValue({
 			canceled: true,
 		});
-		const readLastGameFx = vi.fn(() => Effect.succeed(null));
 		const snapshotFx = vi.fn(() => Effect.succeed([]));
 
 		await expect(
 			Effect.runPromise(
 				exportDiagnosticsBundleFx({
-					client: {
-						withActiveFx: (operation) => operation,
-					},
+					...emptyExportProps,
 					diagnostics: {
 						snapshotFx: Effect.suspend(snapshotFx),
 					},
-					display: {
-						width: 1,
-						height: 1,
-						scaleFactor: 1,
-					},
-					lastGame: {
-						readFx: Effect.suspend(readLastGameFx),
+					game: {
+						packageId: "played-game",
 						saves: {
 							snapshotFx,
 						},
 					},
-					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The canceled mocked dialog never uses its parent; a real BrowserWindow is unavailable in this headless test.
-					window: {} as BrowserWindow,
 				}),
 			),
 		).resolves.toBe(false);
-		expect(readLastGameFx).not.toHaveBeenCalled();
 		expect(snapshotFx).not.toHaveBeenCalled();
 	});
 });

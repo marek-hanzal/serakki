@@ -2,10 +2,8 @@ import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
-import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
-import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { Effect, Fiber, Layer, type Scope } from "effect";
 import { vi } from "vitest";
 import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -90,15 +88,18 @@ const InstalledStorageLayer = Layer.mergeAll(
 );
 
 const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
-	Layer.effect(
-		GameDirectorySelection,
-		createElectronGameDirectorySelectionFx(() =>
-			readTestRendererApiFn().directory.selectImportFileFn(),
-		),
-	),
+	Layer.succeed(GameDirectorySelection, {
+		selectImportDirectoryFx: Effect.tryPromise({
+			try: () => readTestRendererApiFn().directory.selectImportFileFn(),
+			catch: (cause) => cause,
+		}),
+	}),
 	Layer.effect(
 		DiagnosticsFiles,
-		createElectronDiagnosticsFilesFx(() => readTestRendererApiFn().diagnostics),
+		createElectronDiagnosticsFilesFx(
+			() => readTestRendererApiFn().diagnostics,
+			Effect.succeed(null),
+		),
 	),
 	Layer.effect(
 		ApplicationDiagnostics,
@@ -134,9 +135,7 @@ const PreferencesLayer = Layer.mergeAll(
 	),
 );
 
-const InstalledRendererGameLayer = InstalledGameLayer((effect) =>
-	RendererRuntime.runSync(effect),
-).pipe(
+const InstalledRendererGameLayer = InstalledGameLayer.pipe(
 	Layer.provideMerge(
 		Layer.mergeAll(
 			PreferencesLayer,

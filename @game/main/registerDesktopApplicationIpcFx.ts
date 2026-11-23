@@ -14,6 +14,8 @@ import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import type { TrustedRenderer } from "./security/TrustedRenderer";
 import type { NativeClientAdmission } from "./security/NativeClientAdmission";
 import type { DiagnosticLog } from "~/diagnostics/service/DiagnosticLog";
+import type { FilesystemGameSaveFiles } from "~/game-persistence/service/FilesystemGameSaveFiles";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { WindowModeSchema } from "../contract/window/WindowModeSchema";
 import type { WindowModeControllerOwnership } from "./window/createWindowModeControllerOwnershipFx";
 import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
@@ -28,7 +30,8 @@ export namespace registerDesktopApplicationIpcFx {
 		readonly trustedRenderer: TrustedRenderer;
 		readonly windowModeControllerOwnership: WindowModeControllerOwnership;
 		readonly diagnostics: Pick<DiagnosticLog, "openDirectoryFx" | "snapshotFx">;
-		readonly lastGame?: exportDiagnosticsBundleFx.LastGame;
+		/** Player saves an export may include; without them it carries diagnostics only. */
+		readonly saves?: Pick<FilesystemGameSaveFiles, "snapshotFx">;
 		readonly userDataRoot: string;
 	}
 }
@@ -44,7 +47,7 @@ export const registerDesktopApplicationIpcFx = Effect.fn("registerDesktopApplica
 		trustedRenderer,
 		windowModeControllerOwnership,
 		diagnostics,
-		lastGame,
+		saves,
 		userDataRoot,
 	}: registerDesktopApplicationIpcFx.Props) =>
 		Effect.gen(function* () {
@@ -81,12 +84,20 @@ export const registerDesktopApplicationIpcFx = Effect.fn("registerDesktopApplica
 				ipcMain.handle(SerakkiElectronApi.channels.diagnosticsOpenDirectory, (event) =>
 					runAuthorizedFn(event, diagnostics.openDirectoryFx),
 				);
-				ipcMain.handle(SerakkiElectronApi.channels.diagnosticsExport, (event) => {
+				ipcMain.handle(SerakkiElectronApi.channels.diagnosticsExport, (event, candidate) => {
 					const client = captureClientFn(event.sender);
 					return runAuthorizedFn(
 						event,
 						Effect.gen(function* () {
 							yield* client.withActiveFx(Effect.void);
+							// The renderer names the open game; main admits only a save key before reading.
+							const packageId =
+								saves === undefined || candidate === null
+									? null
+									: yield* Effect.try({
+											try: () => OpaqueIdSchema.parse(candidate),
+											catch: (cause) => cause,
+										});
 							const window = BrowserWindow.fromWebContents(event.sender);
 							if (window === null)
 								return yield* Effect.fail(
@@ -101,7 +112,14 @@ export const registerDesktopApplicationIpcFx = Effect.fn("registerDesktopApplica
 									height: display.size.height,
 									scaleFactor: display.scaleFactor,
 								},
-								lastGame,
+								...(saves === undefined || packageId === null
+									? {}
+									: {
+											game: {
+												packageId,
+												saves,
+											},
+										}),
 								window,
 							});
 						}),

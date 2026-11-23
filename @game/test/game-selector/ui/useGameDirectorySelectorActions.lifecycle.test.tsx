@@ -73,6 +73,9 @@ const createCatalogFn = (overrides: Partial<GameDirectoryCatalog> = {}): GameDir
 	removeFx: () => Effect.die("Unexpected remove"),
 	...overrides,
 });
+const canceledSelection: GameDirectorySelection = {
+	selectImportDirectoryFx: Effect.succeed(null),
+};
 beforeAll(() =>
 	Effect.runSync(
 		RendererRuntime.installFx(
@@ -83,7 +86,7 @@ beforeAll(() =>
 				),
 				Layer.succeed(
 					GameDirectorySelection,
-					delegateSelectorServiceFn({}, () => selectorCase?.selection),
+					delegateSelectorServiceFn(canceledSelection, () => selectorCase?.selection),
 				),
 			),
 		),
@@ -91,7 +94,10 @@ beforeAll(() =>
 );
 afterAll(() => RendererRuntime.dispose());
 
-const renderFn = async (catalog: GameDirectoryCatalog, selection: GameDirectorySelection = {}) => {
+const renderFn = async (
+	catalog: GameDirectoryCatalog,
+	selection: GameDirectorySelection = canceledSelection,
+) => {
 	selectorCase = {
 		catalog,
 		selection,

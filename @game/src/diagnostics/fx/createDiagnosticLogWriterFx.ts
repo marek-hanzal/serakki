@@ -2,7 +2,6 @@ import { Clock, Effect } from "effect";
 import { DiagnosticLogFiles } from "~/diagnostics/constant/DiagnosticLogFiles";
 import { formatApplicationLogRecordFn } from "~/diagnostics/fn/formatApplicationLogRecordFn";
 import { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
-import { DiagnosticLastGameSchema } from "~/diagnostics/schema/DiagnosticLastGameSchema";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import type { DiagnosticValueSchema } from "~/diagnostics/schema/DiagnosticValueSchema";
 import type { DiagnosticLog } from "~/diagnostics/service/DiagnosticLog";
@@ -89,25 +88,10 @@ const formatDiagnosticLogRecordFn = (record: DiagnosticRecordSchema.Type, timest
 		(character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
 	) + "\n";
 
-const readLastGameFn = (
-	record: DiagnosticRecordSchema.Type,
-): DiagnosticLastGameSchema.Type | undefined => {
-	if (record.event !== "session-started") return undefined;
-	const candidate = {
-		packageId: record.data?.packageId,
-		contentHash: record.data?.contentHash,
-		version: record.data?.gameVersion,
-		serakki: record.data?.serakki,
-	};
-	const parsed = DiagnosticLastGameSchema.safeParse(candidate);
-	return parsed.success ? parsed.data : undefined;
-};
-
 /** Owns diagnostic encoding and redaction; the native host supplies synchronous bounded file writes. */
 export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterFx")(function* ({
 	runtimeIdentity,
 	writeFileFn,
-	writeLastGameFn,
 	pathRoots = [],
 }: createDiagnosticLogWriterFx.Props) {
 	const clock = yield* Clock.Clock;
@@ -116,15 +100,12 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 		writeFx: (record) =>
 			Effect.try(() => {
 				if (closed) return;
-				const sanitized = sanitizeDiagnosticRecordFn(record, pathRoots);
-				if (writeLastGameFn !== undefined) {
-					const lastGame = readLastGameFn(sanitized);
-					if (lastGame !== undefined)
-						writeLastGameFn(`${JSON.stringify(lastGame, null, 2)}\n`);
-				}
 				writeFileFn(
 					DiagnosticLogFiles.session,
-					formatDiagnosticLogRecordFn(sanitized, clock.currentTimeMillisUnsafe()),
+					formatDiagnosticLogRecordFn(
+						sanitizeDiagnosticRecordFn(record, pathRoots),
+						clock.currentTimeMillisUnsafe(),
+					),
 				);
 			}),
 		writeApplicationFx: (record) =>
@@ -166,6 +147,5 @@ export namespace createDiagnosticLogWriterFx {
 		readonly runtimeIdentity: string;
 		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 		readonly writeFileFn: (name: string, contents: string) => void;
-		readonly writeLastGameFn?: (contents: string) => void;
 	}
 }

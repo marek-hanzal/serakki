@@ -49,11 +49,11 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 		);
 		const sessionId = yield* yield* RuntimeIdentityFx;
 		const diagnostics = yield* installGameSessionDiagnosticsFx({
-			projectId: project.projectId,
-			projectRevision: project.revision,
 			restored: false,
-			runRendererEffectFn: Effect.runSync,
 			sessionId,
+			data: {
+				projectRevision: project.revision,
+			},
 		});
 		const client = yield* createGameWorkerClientFx({
 			sessionId,

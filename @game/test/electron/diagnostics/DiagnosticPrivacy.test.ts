@@ -1,18 +1,11 @@
 import { Effect } from "effect";
-import { unzipSync } from "fflate";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { BrowserWindow } from "electron";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
 import { writeFatalApplicationLogFx } from "~electron/main/diagnostics/writeFatalApplicationLogFx";
-import { exportDiagnosticsBundleFx } from "~electron/main/diagnostics/exportDiagnosticsBundleFx";
-
-const electron = vi.hoisted(() => ({
-	showSaveDialog: vi.fn(),
-}));
 
 vi.mock("electron", () => ({
 	app: {
@@ -20,9 +13,6 @@ vi.mock("electron", () => ({
 	},
 	shell: {
 		openPath: vi.fn(),
-	},
-	dialog: {
-		showSaveDialog: electron.showSaveDialog,
 	},
 }));
 
@@ -108,6 +98,7 @@ describe("native diagnostic privacy", () => {
 								cause.message,
 							],
 							token: "private-token",
+							projectId: "private-studio-project",
 							email: "private@example.invalid",
 							error: "private raw error",
 						},
@@ -127,6 +118,7 @@ describe("native diagnostic privacy", () => {
 				const contents = await readFile(join(directory, name), "utf8");
 				expect(contents).not.toContain("Synthetic");
 				expect(contents).not.toContain("private-token");
+				expect(contents).not.toContain("private-studio-project");
 				expect(contents).not.toContain("private@example.invalid");
 			}
 			const application = await readFile(join(directory, "application.md"), "utf8");
@@ -136,95 +128,4 @@ describe("native diagnostic privacy", () => {
 			expect(application).toContain(`<data-root>${separator}game${separator}save.serasave`);
 		},
 	);
-
-	it("exports newly sanitized support files while preserving last-game identity and opaque save bytes", async () => {
-		const data = "/Users/Synthetic Player/.serakki";
-		const directory = await mkdtemp(join(tmpdir(), "serakki-export-privacy-"));
-		directories.push(directory);
-		const log = Effect.runSync(
-			createDiagnosticLogFx(directory, [
-				{
-					path: data,
-					placeholder: "<data-root>",
-				},
-			]),
-		);
-		try {
-			Effect.runSync(
-				log.writeFx({
-					category: [
-						"game",
-						"session",
-					],
-					event: "session-started",
-					level: "info",
-					data: {
-						packageId: "played-game",
-						contentHash: "a".repeat(64),
-						gameVersion: "1.0.0",
-						serakki: "0.5.2",
-						arbitrary: [
-							data,
-						],
-						escaped: JSON.stringify({
-							file: `${data}/game/save.serasave`,
-						}),
-					},
-				}),
-			);
-			Effect.runSync(
-				log.writeApplicationFx({
-					level: "error",
-					message: `Open ${data}`,
-					body: data,
-				}),
-			);
-			const target = join(directory, "export.zip");
-			electron.showSaveDialog.mockResolvedValue({
-				canceled: false,
-				filePath: target,
-			});
-			const saveBytes = new TextEncoder().encode(data);
-			await Effect.runPromise(
-				exportDiagnosticsBundleFx({
-					client: {
-						withActiveFx: (operation) => operation,
-					},
-					diagnostics: log,
-					display: {
-						width: 1920,
-						height: 1080,
-						scaleFactor: 1,
-					},
-					lastGame: {
-						readFx: log.readLastGameFx,
-						saves: {
-							snapshotFx: () =>
-								Effect.succeed([
-									{
-										slot: "current",
-										savedAt: 1,
-										bytes: saveBytes,
-									},
-								]),
-						},
-					},
-					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The headless dialog only receives an opaque parent identity.
-					window: {} as BrowserWindow,
-				}),
-			);
-			const archive = unzipSync(await readFile(target));
-			for (const [name, bytes] of Object.entries(archive)) {
-				if (name.startsWith("diagnostics/"))
-					expect(new TextDecoder().decode(bytes)).not.toContain("Synthetic");
-			}
-			expect(() =>
-				JSON.parse(new TextDecoder().decode(archive["diagnostics/support.jsonl"])),
-			).not.toThrow();
-			expect(archive["saves/played-game/current.serasave"]).toEqual(saveBytes);
-			expect(new TextDecoder().decode(archive["manifest.json"])).toContain("played-game");
-		} finally {
-			Effect.runSync(log.closeFx);
-		}
-	});
 });

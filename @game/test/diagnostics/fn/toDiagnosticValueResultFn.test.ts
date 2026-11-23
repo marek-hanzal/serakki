@@ -44,31 +44,21 @@ describe("toDiagnosticValueResultFn", () => {
 		expect(JSON.stringify(normalized)).toBe('{"__proto__":"owned"}');
 	});
 
-	it("keeps long scalars and aggregate trees inside the diagnostic transport contract", () => {
-		const scalar = toDiagnosticValueResultFn(Symbol("x".repeat(9_000))).value;
+	it("caps scalars and entry counts and reports the truncation", () => {
+		const scalar = toDiagnosticValueResultFn(Symbol("x".repeat(9_000)));
 		const tree = toDiagnosticValueResultFn(
 			Array.from(
 				{
-					length: 100,
+					length: 101,
 				},
-				() => "\0".repeat(8_192),
+				() => "entry",
 			),
 		);
-		const record = {
-			level: "error" as const,
-			category: [
-				"runtime",
-			],
-			event: "bounded-diagnostic",
-			data: {
-				scalar,
-				tree: tree.value,
-			},
-		};
 
-		if (typeof scalar !== "string") throw new Error("Expected a string scalar.");
-		expect(scalar.length).toBeLessThanOrEqual(8_192);
-		expect(JSON.stringify(record).length).toBeLessThan(65_536);
+		if (typeof scalar.value !== "string") throw new Error("Expected a string scalar.");
+		expect(scalar.value.length).toBe(8_192);
+		expect(scalar.truncated).toBe(true);
+		expect(tree.value).toHaveLength(100);
 		// Callers record this flag so bounded evidence is never mistaken for complete evidence.
 		expect(tree.truncated).toBe(true);
 	});

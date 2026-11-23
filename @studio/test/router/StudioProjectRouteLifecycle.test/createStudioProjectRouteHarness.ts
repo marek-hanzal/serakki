@@ -111,6 +111,7 @@ export const createStudioProjectRouteHarness = async () => {
 	);
 	let openingLease:
 		| {
+				readonly projectId: string;
 				project?: {
 					readonly projectId: string;
 					readonly revision: number;
@@ -149,7 +150,9 @@ export const createStudioProjectRouteHarness = async () => {
 			Effect.provideService(ProjectResourceUrls, {
 				openSessionFx: (projectId) =>
 					Effect.gen(function* () {
-						const lease: NonNullable<typeof openingLease> = {};
+						const lease: NonNullable<typeof openingLease> = {
+							projectId,
+						};
 						openingLease = lease;
 						// Register first so this receipt follows the URL host's own release.
 						yield* Effect.addFinalizer(() =>
@@ -169,17 +172,14 @@ export const createStudioProjectRouteHarness = async () => {
 				...diagnostics,
 				writeDiagnosticRecordFx: (record) =>
 					Effect.sync(() => {
-						const projectId = record.data?.projectId;
 						const revision = record.data?.projectRevision;
-						if (
-							record.event === "session-started" &&
-							typeof projectId === "string" &&
-							typeof revision === "number"
-						) {
+						if (record.event === "session-started" && typeof revision === "number") {
 							if (openingLease === undefined)
 								throw new Error(
 									"Board session was started without opening a URL lease.",
 								);
+							// The session record carries no project identity; the URL lease names it.
+							const { projectId } = openingLease;
 							openingLease.project = {
 								projectId,
 								revision,
