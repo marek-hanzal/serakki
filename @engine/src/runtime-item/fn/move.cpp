@@ -1,6 +1,8 @@
 #include "runtime/service/runtime.hpp"
+#include "board-index/fn/edit.hpp"
 
 #include "board-location/schema/location.hpp"
+#include "config/schema/config.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
@@ -47,10 +49,10 @@ void Runtime::relocate_item(
             entry.p.move_same.y = static_cast<std::uint32_t>(old_location.y);
             journal_.entries.push_back(entry);
         }
-        remove_item_from_grid(item_slot);
+        serakki::board::index::erase(spaces_, items_, config_.spaces, item_slot);
         items_.locations[item_slot].x = x;
         items_.locations[item_slot].y = y;
-        place_item_in_grid(item_slot);
+        serakki::board::index::insert(spaces_, items_, config_.spaces, item_slot);
         if (bump_revision) items_.revisions[item_slot] = next_rev;
         dirty_ = true;
         return;
@@ -68,7 +70,7 @@ void Runtime::relocate_item(
         journal_.entries.push_back(entry);
     }
 
-    remove_item_from_grid(item_slot);
+    serakki::board::index::erase(spaces_, items_, config_.spaces, item_slot);
     if (old_space != new_space_slot) {
         dec_pop_counts(old_space, items_.definitions[item_slot]);
         detach_item_from_space_lists(item_slot);
@@ -89,7 +91,7 @@ void Runtime::relocate_item(
     }
     items_.locations[item_slot].x = x;
     items_.locations[item_slot].y = y;
-    place_item_in_grid(item_slot);
+    serakki::board::index::insert(spaces_, items_, config_.spaces, item_slot);
     if (bump_revision) (void)revise_item(item_slot);
     dirty_ = true;
 }
@@ -104,7 +106,7 @@ void Runtime::swap_items(Slot first_slot, Slot second_slot) {
         .slot = first_slot,
         .p = {second_slot, items_.revisions[first_slot], items_.revisions[second_slot]},
     });
-    swap_item_cells(first_slot, second_slot);
+    serakki::board::index::swap(spaces_, items_, config_.spaces, first_slot, second_slot);
     items_.revisions[first_slot] = first_revision;
     items_.revisions[second_slot] = second_revision;
     dirty_ = true;

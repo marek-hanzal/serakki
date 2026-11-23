@@ -1,4 +1,4 @@
-/* long-file: 327 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
+/* long-file: 323 lines; the owning Runtime contract declares its readers, semantic writers and their private undo hooks. */
 #pragma once
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
@@ -278,12 +278,8 @@ class Runtime {
         serakki::slot::Slot next
     );
     void detach_item_from_space_lists(serakki::slot::Slot item_slot);
-    void place_item_in_grid(serakki::slot::Slot item_slot);
-    void remove_item_from_grid(serakki::slot::Slot item_slot);
-    void swap_item_cells(serakki::slot::Slot first, serakki::slot::Slot second);
     void inc_pop_counts(serakki::slot::Slot space_slot, neon::DefIdx def_idx) noexcept;
     void dec_pop_counts(serakki::slot::Slot space_slot, neon::DefIdx def_idx) noexcept;
-    void rebuild_space_grid(serakki::slot::Slot space_slot);
 
     void clear_atmosphere(serakki::slot::Slot space_slot);
 

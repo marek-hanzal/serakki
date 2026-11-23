@@ -1,5 +1,7 @@
-/* long-file: 451 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
+/* long-file: 453 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
 #include "runtime/service/runtime.hpp"
+#include "board-index/fn/edit.hpp"
+#include "config/schema/config.hpp"
 
 #include "board-location/schema/location.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
@@ -212,7 +214,7 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
         const DefIdx current_definition = space.active_def;
         space.active_def = entry.p.space_definition;
         if constexpr (!kRollback) entry.p.space_definition = current_definition;
-        rebuild_space_grid(entry.slot);
+        serakki::board::index::rebuild(spaces_, items_, config_.spaces, entry.slot);
         return;
     }
     case undo::Operation::space_atmosphere: {
@@ -259,10 +261,10 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
         const Slot s = entry.slot;
         const auto cur_x = static_cast<std::uint32_t>(items_.locations[s].x);
         const auto cur_y = static_cast<std::uint32_t>(items_.locations[s].y);
-        remove_item_from_grid(s);
+        serakki::board::index::erase(spaces_, items_, config_.spaces, s);
         items_.locations[s].x = entry.p.move_same.x;
         items_.locations[s].y = entry.p.move_same.y;
-        place_item_in_grid(s);
+        serakki::board::index::insert(spaces_, items_, config_.spaces, s);
         if constexpr (kRollback) {
             if (entry.flags & 1U) items_.revisions[s] = entry.p.move_same.rev;
         } else {
@@ -281,7 +283,7 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
         const Slot cur_prev = items_.previous_in_space[s];
         const Slot cur_next = items_.next_in_space[s];
 
-        remove_item_from_grid(s);
+        serakki::board::index::erase(spaces_, items_, config_.spaces, s);
         if (cur_sp != snapshot.old_space) {
             dec_pop_counts(cur_sp, items_.definitions[s]);
             detach_item_from_space_lists(s);
@@ -292,7 +294,7 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
         }
         items_.locations[s].x = snapshot.old_x;
         items_.locations[s].y = snapshot.old_y;
-        place_item_in_grid(s);
+        serakki::board::index::insert(spaces_, items_, config_.spaces, s);
 
         if constexpr (!kRollback) {
             snapshot.old_space = cur_sp;
@@ -305,7 +307,7 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
     }
     case undo::Operation::item_swap: {
         auto &swap = entry.p.item_swap;
-        swap_item_cells(entry.slot, swap.other);
+        serakki::board::index::swap(spaces_, items_, config_.spaces, entry.slot, swap.other);
         if constexpr (kRollback) {
             items_.revisions[entry.slot] = swap.rev;
             items_.revisions[swap.other] = swap.other_rev;

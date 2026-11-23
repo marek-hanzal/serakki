@@ -1,4 +1,5 @@
 #include "runtime/service/runtime.hpp"
+#include "board-index/fn/edit.hpp"
 #include "config/schema/config.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/types.hpp"
@@ -94,7 +95,7 @@ void Runtime::reset_space(Slot space_slot, DefIdx new_def_idx, serakki::record::
         e.p.space_definition = spaces_.rows[space_slot].active_def;
         log_entry(e);
         spaces_.rows[space_slot].active_def = new_def_idx;
-        rebuild_space_grid(space_slot);
+        serakki::board::index::rebuild(spaces_, items_, config_.spaces, space_slot);
     }
 
     /* 4. Populate fresh initial items and record ResetRecord. */

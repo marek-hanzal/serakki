@@ -1,4 +1,5 @@
 #include "runtime/service/runtime.hpp"
+#include "board-index/fn/edit.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
@@ -108,7 +109,7 @@ Slot Runtime::import_item(
     serakki::item::link(items_, item_slot, items_.tail, kNoSlot);
     if (space_slot != kNoSlot) {
         attach_item_to_space_lists(item_slot, space_slot, spaces_.rows[space_slot].item_tail, kNoSlot);
-        place_item_in_grid(item_slot);
+        serakki::board::index::insert(spaces_, items_, config_.spaces, item_slot);
     }
     inc_pop_counts(space_slot, def_idx);
     ++items_.live_count;
@@ -185,7 +186,7 @@ undo::ItemSnapshot Runtime::snapshot_item_for_undo(Slot item_slot) const {
 
 void Runtime::destroy_item_leaf(Slot item_slot, bool defer_free) {
     if (items_.schedule_present[item_slot]) deactivate_item_timers(item_slot);
-    remove_item_from_grid(item_slot);
+    serakki::board::index::erase(spaces_, items_, config_.spaces, item_slot);
     dec_pop_counts(items_.space_slots[item_slot], items_.definitions[item_slot]);
     detach_item_from_space_lists(item_slot);
     serakki::item::unlink(items_, item_slot);
@@ -232,7 +233,7 @@ void Runtime::restore_item_from_snap(const undo::ItemSnapshot &snapshot) {
     serakki::item::link(items_, item_slot, snapshot.world_prev, snapshot.world_next);
     if (snapshot.space_slot != kNoSlot) {
         attach_item_to_space_lists(item_slot, snapshot.space_slot, snapshot.space_prev, snapshot.space_next);
-        place_item_in_grid(item_slot);
+        serakki::board::index::insert(spaces_, items_, config_.spaces, item_slot);
     }
     inc_pop_counts(snapshot.space_slot, snapshot.definition_index);
     ++items_.live_count;

@@ -16,6 +16,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Runtime restore](../../@engine/src/runtime/fn/restore.hpp) | Populates the live Runtime from validated state. |
 | [Spaces](../../@engine/src/space/schema/spaces.hpp) | Live slots, identity and address lookup, and the lists used for checkpoint, Inventory and Atmosphere traversal. [List edits](../../@engine/src/space/fn/link.hpp) serve lifecycle writes and undo. |
 | [Items](../../@engine/src/item/schema/items.hpp) | Live Item columns and their identity and traversal indexes. [List edits](../../@engine/src/item/fn/link.hpp) preserve checkpoint order and [handle checks](../../@engine/src/item-handle/fn/live.hpp) qualify deferred Interval work. |
+| [Board index](../../@engine/src/board-index/fn/edit.hpp) | Maintains occupied cells, definition lookups, row bits and capacity from the active layout and live Item locations. Lifecycle writes and journal replay use the same operations. |
 | [Runtime index validator](../../@engine/src/runtime-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
 | [Runtime state capture](../../@engine/src/runtime-state/fn/capture.hpp) | Assembles the live gameplay snapshot used by inspection. |
 | [Runtime state validator](../../@engine/src/runtime-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live Runtime inspection. |

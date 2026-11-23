@@ -1,4 +1,5 @@
 #include "runtime/service/runtime.hpp"
+#include "board-index/fn/edit.hpp"
 #include "config/schema/config.hpp"
 #include "group/schema/catalog.hpp"
 #include "identity/schema/identity.hpp"
@@ -30,15 +31,11 @@
 #include "item/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
 
-#include <array>
-#include <cstddef>
-#include <cstdint>
 #include <vector>
 
 namespace serakki::runtime {
 
 using neon::DefIdx;
-using neon::kNoDef;
 using neon::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
@@ -67,7 +64,6 @@ Slot Runtime::import_space(Identity id, Identity owner_id, Uid creating_def, Def
     sp.item_head = kNoSlot;
     sp.item_tail = kNoSlot;
     sp.item_count = 0;
-    sp.occupied_rows.fill(0);
     sp.atmosphere = {};
     sp.atmosphere_prev = kNoSlot;
     sp.atmosphere_next = kNoSlot;
@@ -76,13 +72,7 @@ Slot Runtime::import_space(Identity id, Identity owner_id, Uid creating_def, Def
     sp.count_by_item.assign(config_.items.entries.size(), 0);
     sp.count_by_group.assign(config_.groups.uids.size(), 0);
 
-    const auto &def = config_.spaces.entries[active_def];
-    sp.width = def.width;
-    sp.height = def.height;
-    const std::size_t ncells = static_cast<std::size_t>(def.width) * def.height;
-    sp.cells.assign(ncells, kNoSlot);
-    sp.cell_defs.assign(ncells, kNoDef);
-    sp.empty_count = static_cast<std::uint32_t>(def.enabled_cells.size());
+    serakki::board::index::rebuild(spaces_, items_, config_.spaces, slot);
 
     serakki::space::link(spaces_, slot, spaces_.tail, kNoSlot);
     if (owner_id != 0) {
@@ -185,7 +175,7 @@ void Runtime::restore_space_from_snap(const undo::SpaceSnapshot &snap) {
     sp.item_count = 0;
     sp.count_by_item.assign(config_.items.entries.size(), 0);
     sp.count_by_group.assign(config_.groups.uids.size(), 0);
-    rebuild_space_grid(snap.slot);
+    serakki::board::index::rebuild(spaces_, items_, config_.spaces, snap.slot);
     serakki::space::link(spaces_, snap.slot, snap.prev_space, snap.next_space);
     serakki::space::link_owned(spaces_, snap.slot, snap.owner_prev, snap.owner_next);
     spaces_.by_id.insert_or_assign(sp.id, snap.slot);
