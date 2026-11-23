@@ -14,7 +14,6 @@ import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider
 import { InputControl } from "~studio/production-authoring/ui/InputControl";
 import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
-import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
@@ -29,9 +28,6 @@ interface InputsControlProps {
 export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const project = useStudioProject();
-	const {
-		selection: { inputIndex },
-	} = useLineAuthoring();
 	const validationIssues = useFormValidationIssues(value);
 	const issuesByInput = value.map((_input, index) =>
 		readStudioFormValidationIssuesFn(validationIssues, [
@@ -84,8 +80,6 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								createLabel: "Create input",
 							}
 				}
-				initialSelectedIndex={inputIndex}
-				key={inputIndex}
 				count={value.length}
 				itemLabelFn={(index) =>
 					`Material input ${index + 1} — ${readSelectorLabelFn({

@@ -44,8 +44,6 @@ export const FormSession = ({
 	initialItem,
 	isNew,
 	create,
-	inputIndex,
-	ruleIndex,
 	interactionIndex,
 	interactionBranch,
 	outcomeSetIndex,
@@ -106,8 +104,6 @@ export const FormSession = ({
 	const context = useMemo(
 		() => ({
 			...controller,
-			inputIndex,
-			ruleIndex,
 			interactionIndex,
 			interactionBranch,
 			outcomeSetIndex,
@@ -121,8 +117,6 @@ export const FormSession = ({
 		}),
 		[
 			controller,
-			inputIndex,
-			ruleIndex,
 			interactionIndex,
 			interactionBranch,
 			outcomeSetIndex,

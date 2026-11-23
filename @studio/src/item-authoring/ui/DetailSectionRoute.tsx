@@ -57,10 +57,7 @@ export const DetailSectionRoute = createClientOnlyFn(() => {
 					className="min-h-0"
 					dataUi="StudioItemArtworkDetailCard"
 				>
-					<ArtworkDetail
-						item={item}
-						layout="detail"
-					/>
+					<ArtworkDetail item={item} />
 				</StudioRootCard>
 			);
 		})

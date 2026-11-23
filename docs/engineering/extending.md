@@ -114,10 +114,10 @@ No Game schema change, so no C2. Rules: [studio-control.md](../domains/studio-co
 
 1. Locate the owner schema (`@game/src/item-definition/schema/ItemSchema.ts`, `@game/src/space/schema/SpaceSchema.ts`, Line/Outcome schemas) and its `.describe()` text (the ⓘ source).
 2. Draft default: `@studio/src/item-authoring/fn/createDraftFn.ts` (Item), `@studio/src/production-authoring/ui/DraftDefaults.ts` (Lines/inputs/Outcomes) — only for required fields.
-3. Draft ↔ saved shape: `@studio/src/item-authoring/schema/FormSchema.ts` / `createFormSchema.ts`, `@studio/src/item-authoring/fn/prepareItemForSaveFn.ts`, `@studio/src/production-authoring/fn/normalizeLineDraftFn.ts` — only if the draft differs from the saved value.
-4. Field: `form.AppField name="…"` in the section detail (e.g. `@studio/src/item-authoring/ui/ItemInterfaceField.tsx` inside `IdentityDetail.tsx`; Lines `@studio/src/production-authoring/ui/LineFields.tsx`; Outcomes `OutcomeFields.tsx`). Nested objects open a `StudioFormDetailPanel`.
+3. Draft ↔ saved shape: `@studio/src/item-authoring/schema/createFormSchema.ts`, `@studio/src/item-authoring/fn/prepareItemForSaveFn.ts`, `@studio/src/production-authoring/fn/normalizeLineDraftFn.ts` — only if the draft differs from the saved value.
+4. Field: `form.AppField name="…"` in the section detail (e.g. `@studio/src/item-authoring/ui/ItemInterfaceField.tsx` inside `IdentitySection.tsx`; Lines `@studio/src/production-authoring/ui/LineFields.tsx`; Outcomes `OutcomeFields.tsx`). Nested objects open a `StudioFormDetailPanel`.
 5. Validation display: `@studio/src/item-authoring/fn/readSectionForPathFn.ts` maps a new top-level path to its section; `@studio/src/item-authoring/ui/useFormValidationIssues.ts`; Outcome unions `@studio/src/production-authoring/fn/readOutcomeSchemaIssuesFn.ts`.
-6. Read-only facts, if shown: `@studio/src/studio-control/ui/FactList.tsx` with `@studio/src/item-authoring/ui/DetailFact.tsx`.
+6. Read-only facts, if shown: `@studio/src/studio-control/ui/FactList.tsx` with `@studio/src/studio-control/ui/Fact.tsx`.
 7. MCP item patch, if editable via `edit_items`: `@studio/src/item-authoring/schema/ItemPatchSchema.ts`.
 8. Validate: `mise -C @studio run test -- test/item-authoring` (or the touched domain), `mise -C @studio run check`.
 

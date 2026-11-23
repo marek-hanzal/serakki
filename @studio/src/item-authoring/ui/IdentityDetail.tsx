@@ -6,11 +6,11 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 import { CopyButton } from "~studio/studio-control/ui/CopyButton";
 import { Fact } from "~studio/studio-control/ui/Fact";
+import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 import { FactList } from "~studio/studio-control/ui/FactList";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { ArtworkTilePreview } from "~studio/item-authoring/ui/ArtworkTilePreview";
 import { MaterialDetailReference } from "~studio/material-authoring/ui/MaterialDetailReference";
-import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
 
 import { match } from "ts-pattern";
 
@@ -55,9 +55,11 @@ export const IdentityDetail = ({
 				<StudioRootCard dataUi="StudioItemDetailCard">
 					<div className="grid content-start gap-5">
 						<FactList>
-							<DetailFact
+							<Fact
 								label="Groups"
-								description="Definition memberships shared by every runtime instance. Open Item → Group to inspect or edit them."
+								labelSuffix={
+									<InfoTooltip content="Definition memberships shared by every runtime instance. Open Item → Group to inspect or edit them." />
+								}
 								value={
 									item.groups
 										?.map(
@@ -69,18 +71,22 @@ export const IdentityDetail = ({
 										.join(", ") || "No groups"
 								}
 							/>
-							<DetailFact
+							<Fact
 								label="Item interface"
-								description="Authored presentation, independent of primary activation and gameplay capabilities."
+								labelSuffix={
+									<InfoTooltip content="Authored presentation, independent of primary activation and gameplay capabilities." />
+								}
 								value={match(item.ui)
 									.with("detail", () => "Detail")
 									.with("action", () => "Action")
 									.with("production", () => "Production")
 									.exhaustive()}
 							/>
-							<DetailFact
+							<Fact
 								label="Primary activation"
-								description="Action starts the Item’s single recipe when the owner is idle and all requirements pass, falling back to the selected interface otherwise."
+								labelSuffix={
+									<InfoTooltip content="Action starts the Item’s single recipe when the owner is idle and all requirements pass, falling back to the selected interface otherwise." />
+								}
 								value={item.trigger === "open" ? "Open" : "Action"}
 							/>
 
@@ -94,7 +100,7 @@ export const IdentityDetail = ({
 									</div>
 								}
 							/>
-							<DetailFact
+							<Fact
 								label="Appearance"
 								value={
 									<span className="inline-flex flex-wrap items-baseline gap-x-1">

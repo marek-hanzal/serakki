@@ -1,48 +1,48 @@
 import { LightFalloffProfiles } from "~/lighting/constant/LightFalloffProfiles";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
+import { Fact } from "~studio/studio-control/ui/Fact";
 import { FactList } from "~studio/studio-control/ui/FactList";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 
 export const LightingDetail = ({ item }: { readonly item: ItemSchema.Type }) => (
 	<StudioRootCard dataUi="StudioItemLightingDetail">
 		<FactList>
-			<DetailFact
+			<Fact
 				label="Contact shadow color"
 				value={item.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor}
 			/>
-			<DetailFact
+			<Fact
 				label="Cast shadows"
 				value={item.lighting?.shadow === false ? "Off" : "On"}
 			/>
-			<DetailFact
+			<Fact
 				label="Shadow offset X / Y"
 				value={`${item.lighting?.shadowOffset.x ?? 0}% / ${item.lighting?.shadowOffset.y ?? 0}%`}
 			/>
-			<DetailFact
+			<Fact
 				label="Light source"
 				value={item.lighting?.source === undefined ? "Off" : "On"}
 			/>
 			{item.lighting?.source === undefined ? null : (
 				<>
-					<DetailFact
+					<Fact
 						label="Color"
 						value={item.lighting.source.color}
 					/>
-					<DetailFact
+					<Fact
 						label="Intensity"
 						value={item.lighting.source.intensity}
 					/>
-					<DetailFact
+					<Fact
 						label="Falloff"
 						value={LightFalloffProfiles[item.lighting.source.falloff].title}
 					/>
-					<DetailFact
+					<Fact
 						label="Radius"
 						value={`${item.lighting.source.radius} cells`}
 					/>
-					<DetailFact
+					<Fact
 						label="Nearby Item tint / boost"
 						value={`${item.lighting.source.itemTint.color} · ${item.lighting.source.itemTint.strength}`}
 					/>

@@ -18,7 +18,7 @@ import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidat
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
-import { ArtworkFormPreview } from "~studio/item-authoring/ui/ArtworkFormPreview";
+import { ArtworkTilePreview } from "~studio/item-authoring/ui/ArtworkTilePreview";
 
 const defaultArtwork: FormValues["artwork"] = {
 	scale: 1,
@@ -198,7 +198,31 @@ export const ArtworkSection = () => {
 						/>
 					)}
 				>
-					{() => <ArtworkFormPreview />}
+					{() => (
+						// The pane previews the same unsaved Material, Scale and Lighting edited by this Item.
+						<div
+							className="grid h-full min-h-0 min-w-0 place-items-center [container-type:size]"
+							data-ui="StudioArtworkPreviewArea"
+						>
+							<form.Subscribe
+								selector={(state) =>
+									[
+										state.values.artwork,
+										state.values.lighting,
+									] as const
+								}
+							>
+								{([artwork, lighting]) => (
+									<ArtworkTilePreview
+										className="aspect-square size-[min(80cqh,90cqw)] rounded-2xl border-2 border-accent"
+										materialUid={artwork.materialUid}
+										scale={artwork.scale}
+										lighting={lighting}
+									/>
+								)}
+							</form.Subscribe>
+						</div>
+					)}
 				</StudioFormDetailPanel>
 				<FormSectionDivider
 					icon={Layers3}

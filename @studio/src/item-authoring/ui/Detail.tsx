@@ -21,16 +21,6 @@ import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
 import { ItemSectionHelp } from "~studio/item-authoring/ui/ItemSectionHelp";
 import { useItemSectionShortcuts } from "~studio/item-authoring/ui/useItemSectionShortcuts";
 
-const showSectionHeadingFn = (sectionId: SectionId) => {
-	return match(sectionId)
-		.with("delete", () => {
-			return false;
-		})
-		.otherwise(() => {
-			return true;
-		});
-};
-
 /** Owns the stable item-detail header while routed sections replace only its body. */
 export const Detail = ({
 	children,
@@ -72,12 +62,13 @@ export const Detail = ({
 		.with("identity", () => "Item detail")
 		.with("delete", () => "Delete item")
 		.otherwise(() => section?.label ?? "Item detail");
-	const sectionHeading = !showSectionHeadingFn(sectionId) ? null : (
-		<FormSectionDivider
-			title={sectionTitle}
-			icon={ItemSectionIcons[sectionId]}
-		/>
-	);
+	const sectionHeading =
+		sectionId === "delete" ? null : (
+			<FormSectionDivider
+				title={sectionTitle}
+				icon={ItemSectionIcons[sectionId]}
+			/>
+		);
 	return (
 		<StudioSectionPage
 			contentClassName={sectionId === "delete" ? undefined : "mx-auto w-3/4"}

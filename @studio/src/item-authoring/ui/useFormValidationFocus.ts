@@ -6,7 +6,6 @@ import { readFormValuePathFn } from "~studio/item-authoring/fn/readFormValuePath
 /** Selects a collection item only when it contains the form's current validation target. */
 export const useFormValidationFocus = (
 	value: unknown,
-	...collectionPath: ReadonlyArray<PropertyKey>
 ): useStudioCollectionSelectorController.FocusRequest | undefined => {
 	const { values, validationIssues, submissionAttempts: attempt } = useLineAuthoring();
 	return useMemo(() => {
@@ -14,12 +13,8 @@ export const useFormValidationFocus = (
 		const valuePath = readFormValuePathFn(values, value);
 		const issue = validationIssues[0];
 		if (valuePath === undefined || issue === undefined) return undefined;
-		const prefix = [
-			...valuePath,
-			...collectionPath,
-		];
-		if (!prefix.every((segment, index) => issue.path[index] === segment)) return undefined;
-		const index = issue.path[prefix.length];
+		if (!valuePath.every((segment, index) => issue.path[index] === segment)) return undefined;
+		const index = issue.path[valuePath.length];
 		return typeof index === "number"
 			? {
 					index,
@@ -28,7 +23,6 @@ export const useFormValidationFocus = (
 			: undefined;
 	}, [
 		attempt,
-		collectionPath,
 		validationIssues,
 		value,
 		values,

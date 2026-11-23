@@ -6,7 +6,7 @@ import type { InteractionParticipant } from "~studio/item-apply-receive/type/Int
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
-import { DetailFact } from "./DetailFact";
+import { Fact } from "~studio/studio-control/ui/Fact";
 import { FactList } from "~studio/studio-control/ui/FactList";
 import { SelectorDetail } from "./SelectorDetail";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
@@ -56,7 +56,7 @@ export const InteractionDetail = ({
 				<ArrowUpRight className="size-4" />
 			</ButtonLink>
 			<FactList>
-				<DetailFact
+				<Fact
 					label="Interaction"
 					value={
 						<SelectorDetail

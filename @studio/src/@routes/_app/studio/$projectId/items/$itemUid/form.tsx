@@ -19,8 +19,6 @@ interface StudioItemFormSearch {
 	readonly counterUid?: number;
 	readonly intervalUid?: number;
 	readonly productionUid?: number;
-	readonly input?: number;
-	readonly rule?: number;
 	readonly interaction?: number;
 	readonly interactionBranch?: "dragged" | "receiver";
 	readonly outcomeSet?: number;
@@ -42,8 +40,6 @@ export const Route = createFileRoute("/_app/studio/$projectId/items/$itemUid/for
 		counterUid: IdSchema.safeParse(search.counterUid).data,
 		intervalUid: IdSchema.safeParse(search.intervalUid).data,
 		productionUid: IdSchema.safeParse(search.productionUid).data,
-		input: readIndexFn(search.input),
-		rule: readIndexFn(search.rule),
 		interaction: readIndexFn(search.interaction),
 		interactionBranch: match(search.interactionBranch)
 			.with(P.union("dragged", "receiver"), (value) => value)
@@ -67,8 +63,6 @@ export const Route = createFileRoute("/_app/studio/$projectId/items/$itemUid/for
 				counterUid,
 				intervalUid,
 				productionUid,
-				input,
-				rule,
 				interaction,
 				interactionBranch,
 				outcomeSet,
@@ -84,8 +78,6 @@ export const Route = createFileRoute("/_app/studio/$projectId/items/$itemUid/for
 					defaultTitle={defaultTitle}
 					enableCapability={enable}
 					create={create}
-					inputIndex={input}
-					ruleIndex={rule}
 					interactionIndex={interaction}
 					interactionBranch={interactionBranch}
 					outcomeSetIndex={outcomeSet}

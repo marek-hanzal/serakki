@@ -8,7 +8,6 @@ import { match } from "ts-pattern";
 import { readSpaceDeleteBlockersFn } from "~studio/space-authoring/fn/readSpaceDeleteBlockersFn";
 import { DiagnosticLocationRow } from "~studio/game-config-diagnostic/ui/DiagnosticLocationRow";
 import { SpaceSectionBar } from "~studio/space-authoring/ui/SpaceSectionBar";
-import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
 import { FactList } from "~studio/studio-control/ui/FactList";
 import { Fact } from "~studio/studio-control/ui/Fact";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
@@ -132,19 +131,19 @@ export const SpaceDetail = ({
 						<>
 							<StudioRootCard dataUi="SpaceGeneralDetail">
 								<FactList columns={2}>
-									<DetailFact
+									<Fact
 										label="Title"
 										value={space.title}
 									/>
-									<DetailFact
+									<Fact
 										label="UID"
 										value={<code>{space.uid}</code>}
 									/>
-									<DetailFact
+									<Fact
 										label="Capacity"
 										value={`${space.width} × ${space.height}; ${space.width * space.height - space.mask.length} usable cells`}
 									/>
-									<DetailFact
+									<Fact
 										label="Items"
 										value={space.board.length}
 									/>

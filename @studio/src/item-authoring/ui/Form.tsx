@@ -55,8 +55,6 @@ export const Form = ({
 	defaultTitle,
 	enableCapability,
 	create,
-	inputIndex,
-	ruleIndex,
 	interactionIndex,
 	interactionBranch,
 	outcomeSetIndex,
@@ -96,8 +94,6 @@ export const Form = ({
 			initialItem={initialItem}
 			isNew={isNew}
 			create={create}
-			inputIndex={inputIndex}
-			ruleIndex={ruleIndex}
 			interactionIndex={interactionIndex}
 			interactionBranch={interactionBranch}
 			outcomeSetIndex={outcomeSetIndex}

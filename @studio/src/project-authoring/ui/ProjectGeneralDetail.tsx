@@ -2,7 +2,8 @@ import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
+import { Fact } from "~studio/studio-control/ui/Fact";
+import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 import { FactList } from "~studio/studio-control/ui/FactList";
 
 import { ProjectOverview } from "~studio/project-authoring/ui/ProjectOverview";
@@ -25,11 +26,11 @@ export const ProjectGeneralDetail = ({
 			<div className="grid gap-[var(--ak-viewport-gap)]">
 				<StudioRootCard dataUi="StudioProjectGeneralDetailCard">
 					<FactList columns={3}>
-						<DetailFact
+						<Fact
 							label="Title"
 							value={project.config.meta.title}
 						/>
-						<DetailFact
+						<Fact
 							label="Project ID"
 							value={
 								<span className="flex min-w-0 flex-wrap items-center gap-2">
@@ -43,16 +44,18 @@ export const ProjectGeneralDetail = ({
 								</span>
 							}
 						/>
-						<DetailFact
+						<Fact
 							label="Default Space size"
 							value={`${defaultSpaceSize.width} × ${defaultSpaceSize.height} = ${defaultSpaceSize.width * defaultSpaceSize.height}`}
 						/>
-						<DetailFact
+						<Fact
 							label="Initial time"
-							description="New games start at this game time. Loading a save keeps its saved time."
+							labelSuffix={
+								<InfoTooltip content="New games start at this game time. Loading a save keeps its saved time." />
+							}
 							value={formatGameTimeFn(project.config.start.timeOfDayMs)}
 						/>
-						<DetailFact
+						<Fact
 							label="Preview icon"
 							value={
 								project.config.resources.icon === undefined ? (

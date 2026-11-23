@@ -2,8 +2,6 @@ import type { InteractionParticipant } from "~studio/item-apply-receive/type/Int
 
 /** Exact nested editor destinations retained within one Item draft. */
 export interface FormSelection {
-	readonly inputIndex?: number;
-	readonly ruleIndex?: number;
 	readonly interactionIndex?: number;
 	readonly interactionBranch?: InteractionParticipant;
 	readonly outcomeSetIndex?: number;
