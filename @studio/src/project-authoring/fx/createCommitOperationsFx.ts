@@ -1,4 +1,4 @@
-// long-file: 358 lines; native media commit operations: resource upsert, replacement and optimization share one staging root, platform services, revision guard and repository permit.
+// long-file: 362 lines; native media commit operations: resource upsert, replacement and optimization share one staging root, platform services, revision guard and repository permit.
 import { optimizeImportedVisualsFx } from "~studio/resource-authoring/fx/optimizeImportedVisualsFx";
 import { Effect, Fiber, FileSystem, Path } from "effect";
 import { isMatching, match, P } from "ts-pattern";
@@ -111,6 +111,10 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				return yield* Effect.fail(
 					new Error("The visual resource changed before optimization."),
 				);
+			// Every Studio source write resets the pack to the source, so a pack of another size is
+			// already optimized; a pack replaced outside Studio is kept rather than repaired.
+			if (resource.pack !== undefined && resource.pack.size !== resource.size)
+				return cloneProjectFn(state.project);
 			const pack = yield* optimizeVisualResourceFx({
 				bytes: yield* readBodyFx(source),
 				type: resource.type,

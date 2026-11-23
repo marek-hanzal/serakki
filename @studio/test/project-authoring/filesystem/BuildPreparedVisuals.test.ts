@@ -1,3 +1,4 @@
+// long-file: 256 lines; filesystem prepared-visual scenarios share one harness and assert native staging, Build copies and Optimize against the same on-disk pack.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { Deferred, Effect, FileSystem } from "effect";
@@ -16,7 +17,9 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 	try {
 		const root = await harness.createExternalProject("studio-prepared-visual");
 		const prepared = join(root, "artwork", "402.pack.avif");
-		const preparedBytes = Buffer.from("prepared artwork");
+		// A same-size hand-placed pack is not recognized as optimized, so Optimize repairs it.
+		const preparedBytes = Buffer.from(await readFile(join(root, "artwork", "402.avif")));
+		preparedBytes[preparedBytes.length - 1]! ^= 1;
 		await writeFile(prepared, preparedBytes);
 		const nativeFiles = Effect.runSync(
 			FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
@@ -119,6 +122,41 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		expect(await readFile(prepared)).toEqual(preparedBytes);
 	} finally {
 		Effect.runSync(Deferred.succeed(publishPack, undefined));
+		await harness.close();
+	}
+});
+
+it("keeps a pack whose size differs from its source as already optimized", async () => {
+	const harness = await createProjectTestHarness("serakki-studio-optimized-visual-");
+	try {
+		const root = await harness.createExternalProject("studio-optimized-visual");
+		const pack = join(root, "artwork", "402.pack.avif");
+		const packBytes = Buffer.from("optimized artwork");
+		await writeFile(pack, packBytes);
+		const repository = await harness.openRepository();
+		const project = await Effect.runPromise(
+			repository.openProjectFx({
+				root,
+			}),
+		);
+		const resource = project.resources.find(({ uid }) => uid === U.waterArtwork);
+		const optimizeFx = repository.optimizeResourceFx;
+		if (resource === undefined || optimizeFx === undefined)
+			throw new Error("Native optimization unavailable.");
+		const optimized = await Effect.runPromise(
+			optimizeFx({
+				projectId: project.projectId,
+				resourceUid: resource.uid,
+				expectedVersion: resource.version,
+			}),
+		);
+		expect(optimized.revision).toBe(project.revision);
+		expect(optimized.resources.find(({ uid }) => uid === resource.uid)?.pack).toEqual(
+			resource.pack,
+		);
+		await Effect.runPromise(repository.awaitProjectIdleFx(project.projectId));
+		expect(await readFile(pack)).toEqual(packBytes);
+	} finally {
 		await harness.close();
 	}
 });

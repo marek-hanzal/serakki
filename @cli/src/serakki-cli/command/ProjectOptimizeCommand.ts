@@ -80,6 +80,6 @@ export const ProjectOptimizeCommand = Command.make(
 		),
 ).pipe(
 	Command.withDescription(
-		"Rebuild every Artwork and Image pack from its original exactly as Studio Optimize does, under the Studio project lock. Unchanged packs are kept and leave the project revision unchanged. Stop Studio writes to the project first, then Refresh it in Studio.",
+		"Apply Studio Optimize to every Artwork and Image pack under the Studio project lock. Already optimized and unchanged packs are kept and leave the project revision unchanged. Stop Studio writes to the project first, then Refresh it in Studio.",
 	),
 );
