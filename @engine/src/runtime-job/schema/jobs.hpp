@@ -3,7 +3,7 @@
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/flat_map.hpp"
-#include "kernel/timing_wheel.hpp"
+#include "timing-wheel/schema/wheel.hpp"
 #include "kernel/types.hpp"
 #include "runtime/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
@@ -49,7 +49,7 @@ struct Jobs {
     serakki::slot::Slot conditional_tail = neon::kNoSlot;
     LiveCount live_count = 0;
     neon::FlatMap<serakki::identity::Identity, serakki::slot::Slot> by_id;
-    neon::TimingWheel wheel;
+    timing::wheel::Wheel wheel;
     serakki::slot::SlotVector dirty_slots;
 };
 

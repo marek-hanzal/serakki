@@ -2,7 +2,6 @@
 
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/small_vec.hpp"
-#include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
 #include "runtime-interval/schema/schedule.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -13,6 +12,9 @@
 #include "slot/schema/slot_count.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "time/schema/milliseconds.hpp"
+#include "timing-wheel/fn/edit.hpp"
+#include "timing-wheel/fn/reset_horizon.hpp"
+#include "timing-wheel/schema/wheel.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -45,7 +47,7 @@ void Runtime::flush_deferred_frees() noexcept {
 }
 
 void Runtime::flush_deferred_wheels() {
-    const bool timer_h_changed = (header_.timer_timeline_ms / kStepMs) != intervals_.wheel.horizon();
+    const bool timer_horizon_changed = (header_.timer_timeline_ms / kStepMs) != intervals_.wheel.horizon_step;
     if (!intervals_.dirty_slots.empty()) {
         for (Slot s : intervals_.dirty_slots) {
             items_.timer_dirty[s] = 0;
@@ -56,29 +58,29 @@ void Runtime::flush_deferred_wheels() {
             for (std::size_t i = 1; i < dls.size(); ++i) {
                 if (dls[i] < earliest) earliest = dls[i];
             }
-            if (timer_h_changed)
-                intervals_.wheel.set_deadline_deferred(s, earliest);
+            if (timer_horizon_changed)
+                timing::wheel::set_deadline_deferred(intervals_.wheel, s, earliest);
             else
-                intervals_.wheel.rekey(s, earliest);
+                timing::wheel::rekey(intervals_.wheel, s, earliest);
         }
         intervals_.dirty_slots.clear();
     }
-    if (timer_h_changed) intervals_.wheel.reset_horizon(header_.timer_timeline_ms);
+    if (timer_horizon_changed) timing::wheel::reset_horizon(intervals_.wheel, header_.timer_timeline_ms);
 
-    const bool job_h_changed = (header_.job_timeline_ms / kStepMs) != jobs_.wheel.horizon();
+    const bool job_horizon_changed = (header_.job_timeline_ms / kStepMs) != jobs_.wheel.horizon_step;
     if (!jobs_.dirty_slots.empty()) {
         for (Slot s : jobs_.dirty_slots) {
             auto &j = jobs_.rows[s];
             j.wheel_dirty = false;
             if (!j.alive || j.conditional) continue;
-            if (job_h_changed)
-                jobs_.wheel.set_deadline_deferred(s, j.deadline_ms);
+            if (job_horizon_changed)
+                timing::wheel::set_deadline_deferred(jobs_.wheel, s, j.deadline_ms);
             else
-                jobs_.wheel.rekey(s, j.deadline_ms);
+                timing::wheel::rekey(jobs_.wheel, s, j.deadline_ms);
         }
         jobs_.dirty_slots.clear();
     }
-    if (job_h_changed) jobs_.wheel.reset_horizon(header_.job_timeline_ms);
+    if (job_horizon_changed) timing::wheel::reset_horizon(jobs_.wheel, header_.job_timeline_ms);
 }
 
 }

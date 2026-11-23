@@ -7,7 +7,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
-#include "kernel/timing_wheel.hpp"
+#include "timing-wheel/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
 #include "runtime-interval/schema/schedule.hpp"
@@ -417,7 +417,7 @@ void Runtime::toggle_entry(undo::Entry &entry, const undo::ReplayMarks *replay_m
         if (j.conditional)
             jobs_.link_conditional(s);
         else
-            jobs_.wheel.insert(s, j.deadline_ms);
+            timing::wheel::insert(jobs_.wheel, s, j.deadline_ms);
         ++jobs_.live_count;
         if constexpr (!kRollback) {
             entry.op = undo::Operation::create_job;

@@ -17,7 +17,7 @@
 #include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
 #include "random/schema/state.hpp"
-#include "kernel/timing_wheel.hpp"
+#include "timing-wheel/constant/buckets.hpp"
 #include "kernel/types.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "outcome-plan/schema/scratch.hpp"
@@ -327,7 +327,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     NEON_CHECK(recipe != kNoDef);
     const auto runtime_ms = cfg.recipe(recipe).runtime_ms;
     const auto due_step = runtime_ms / kStepMs;
-    NEON_CHECK(due_step > TimingWheel::kWheelSize && runtime_ms % kStepMs == 0);
+    NEON_CHECK(due_step > serakki::timing::wheel::kRingSize && runtime_ms % kStepMs == 0);
     const Slot job = world.create_job(owner, recipe);
     const auto job_id = world.jobs()[job].id;
     const DefIdx counter = cfg.find_counter(101);

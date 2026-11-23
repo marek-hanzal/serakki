@@ -4,7 +4,8 @@
 #include "job-handle/schema/job_handle.hpp"
 #include "job-handle/schema/job_handle_vector.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/timing_wheel.hpp"
+#include "timing-wheel/fn/collect.hpp"
+#include "timing-wheel/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime-undo/schema/entry.hpp"
@@ -46,7 +47,7 @@ bool Runtime::credit_conditional_job(Slot job_slot) {
 }
 
 void Runtime::collect_due_unconditional_jobs(Identity cutoff, JobHandleVector &ready_jobs) {
-    jobs_.wheel.collect_due(header_.job_timeline_ms, scratch_wheel_);
+    timing::wheel::collect(jobs_.wheel, header_.job_timeline_ms, scratch_wheel_);
     for (Slot job_slot : scratch_wheel_) {
         auto &run = jobs_.rows[job_slot];
         if (!run.alive || run.conditional || run.id > cutoff) continue;
@@ -60,7 +61,7 @@ void Runtime::collect_due_unconditional_jobs(Identity cutoff, JobHandleVector &r
         }
         run.remaining_ms = 0;
         run.deadline_ms = header_.job_timeline_ms + kStepMs;
-        jobs_.wheel.rekey(job_slot, run.deadline_ms);
+        timing::wheel::rekey(jobs_.wheel, job_slot, run.deadline_ms);
         ready_jobs.push_back({run.id, job_slot});
         dirty_ = true;
     }

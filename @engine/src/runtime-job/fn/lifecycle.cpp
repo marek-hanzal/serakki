@@ -5,7 +5,7 @@
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/flat_map.hpp"
-#include "kernel/timing_wheel.hpp"
+#include "timing-wheel/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
@@ -63,7 +63,7 @@ Slot Runtime::import_job(
     if (conditional)
         jobs_.link_conditional(job_slot);
     else
-        jobs_.wheel.insert(job_slot, run.deadline_ms);
+        timing::wheel::insert(jobs_.wheel, job_slot, run.deadline_ms);
     ++jobs_.live_count;
     return job_slot;
 }
@@ -105,7 +105,7 @@ void Runtime::detach_job(Slot job_slot) {
     if (run.conditional)
         jobs_.unlink_conditional(job_slot);
     else
-        jobs_.wheel.erase(job_slot);
+        timing::wheel::erase(jobs_.wheel, job_slot);
     run.alive = false;
     --jobs_.live_count;
 }

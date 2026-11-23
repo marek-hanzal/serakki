@@ -15,7 +15,10 @@
 #include "counter/schema/value.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
-#include "kernel/timing_wheel.hpp"
+#include "timing-wheel/fn/collect.hpp"
+#include "timing-wheel/fn/edit.hpp"
+#include "timing-wheel/fn/reset_horizon.hpp"
+#include "timing-wheel/schema/wheel.hpp"
 #include "kernel/types.hpp"
 #include "slot/schema/slot_vector.hpp"
 #include "skb3-value/schema/value.hpp"
@@ -85,36 +88,37 @@ static void test_small_vec() {
 static void test_timing_wheel() {
     using serakki::slot::SlotVector;
 
-    TimingWheel w;
-    w.insert(0, 100);
-    w.insert(1, 250);
-    w.insert(2, 60000);
-    w.insert(3, 0);
-    w.insert(4, 99);
-    w.insert(5, 101);
+    namespace timing_wheel = serakki::timing::wheel;
+    timing_wheel::Wheel wheel;
+    timing_wheel::insert(wheel, 0, 100);
+    timing_wheel::insert(wheel, 1, 250);
+    timing_wheel::insert(wheel, 2, 60000);
+    timing_wheel::insert(wheel, 3, 0);
+    timing_wheel::insert(wheel, 4, 99);
+    timing_wheel::insert(wheel, 5, 101);
 
     SlotVector due;
-    w.collect_due(99, due);
+    timing_wheel::collect(wheel, 99, due);
     NEON_CHECK(due == SlotVector{3});
-    w.collect_due(100, due);
+    timing_wheel::collect(wheel, 100, due);
     NEON_CHECK((due == SlotVector{3, 0, 4}));
-    w.rekey(0, 300);
-    w.erase(3);
-    w.erase(4);
+    timing_wheel::rekey(wheel, 0, 300);
+    timing_wheel::erase(wheel, 3);
+    timing_wheel::erase(wheel, 4);
 
-    w.collect_due(200, due);
+    timing_wheel::collect(wheel, 200, due);
     NEON_CHECK(due == SlotVector{5});
-    w.erase(5);
+    timing_wheel::erase(wheel, 5);
 
-    w.collect_due(300, due);
+    timing_wheel::collect(wheel, 300, due);
     NEON_CHECK((due == SlotVector{1, 0}));
-    w.rekey(1, 500);
-    w.erase(0);
+    timing_wheel::rekey(wheel, 1, 500);
+    timing_wheel::erase(wheel, 0);
 
-    w.collect_due(60000, due);
+    timing_wheel::collect(wheel, 60000, due);
     NEON_CHECK((due == SlotVector{1, 2}));
-    w.reset_horizon(0);
-    w.collect_due(500, due);
+    timing_wheel::reset_horizon(wheel, 0);
+    timing_wheel::collect(wheel, 500, due);
     NEON_CHECK(due == SlotVector{1});
 }
 

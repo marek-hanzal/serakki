@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/timing_wheel.hpp"
+#include "timing-wheel/schema/wheel.hpp"
 #include "slot/schema/slot_vector.hpp"
 
 namespace serakki::runtime::interval {
@@ -11,7 +11,7 @@ namespace serakki::runtime::interval {
  * wheel again.
  */
 struct Schedule {
-    neon::TimingWheel wheel;
+    timing::wheel::Wheel wheel;
     serakki::slot::SlotVector dirty_slots;
 };
 

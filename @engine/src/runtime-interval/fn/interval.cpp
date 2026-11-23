@@ -6,7 +6,8 @@
 #include "identity/schema/identity.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "kernel/small_vec.hpp"
-#include "kernel/timing_wheel.hpp"
+#include "timing-wheel/fn/collect.hpp"
+#include "timing-wheel/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "runtime-interval/schema/receipt_index.hpp"
 #include "runtime-interval/schema/schedule.hpp"
@@ -57,16 +58,16 @@ void Runtime::activate_item_timers(Slot item_slot) {
     for (std::size_t i = 1; i < deadlines.size(); ++i) {
         if (deadlines[i] < earliest) earliest = deadlines[i];
     }
-    intervals_.wheel.insert(item_slot, earliest);
+    timing::wheel::insert(intervals_.wheel, item_slot, earliest);
 }
 
 void Runtime::deactivate_item_timers(Slot item_slot) {
-    intervals_.wheel.erase(item_slot);
+    timing::wheel::erase(intervals_.wheel, item_slot);
 }
 
 void Runtime::collect_due_timer_owners(Identity cutoff, std::vector<ItemHandle> &owners) {
     owners.clear();
-    intervals_.wheel.collect_due(header_.timer_timeline_ms, scratch_wheel_);
+    timing::wheel::collect(intervals_.wheel, header_.timer_timeline_ms, scratch_wheel_);
     for (Slot slot : scratch_wheel_) {
         const Identity id = items_.ids[slot];
         if (id != 0 && id <= cutoff) owners.push_back(items_.handle_of(slot));
@@ -112,7 +113,7 @@ void Runtime::credit_timer_owner(Slot item_slot, std::vector<DefIdx> &due_defini
         journal_.entries.push_back(entry);
     }
     header_.timer_frontier = items_.ids[item_slot];
-    intervals_.wheel.rekey(item_slot, earliest);
+    timing::wheel::rekey(intervals_.wheel, item_slot, earliest);
     dirty_ = true;
 }
 
