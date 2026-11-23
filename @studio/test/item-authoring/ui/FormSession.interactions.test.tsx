@@ -149,8 +149,13 @@ describe("item section form session", () => {
 		await clickFn('[data-action="discard changes"]');
 		expect(session?.value.interactions).toEqual(configured.interactions);
 		await clickFn(clear);
+		await clickFn(`${draggedBranch} [data-action="choose outcome plan"]`);
+		await act(async () =>
+			document
+				.querySelector<HTMLButtonElement>('[data-action="select outcome plan sequence"]')!
+				.click(),
+		);
 		await clickFn(`${draggedBranch} [data-action="open line outcomes"]`);
-		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="sequence"]');
 		const outcomes = '[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"]';
 		await clickFn(`${outcomes} [data-action="create collection entry"]`);
 		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="time"]');

@@ -59,6 +59,9 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 	const { container, renderSection } = await render(<Probe />);
 	await renderSection(<Probe />, "interval");
 	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="edit every 3 s"]')!.click(),
+	);
+	await act(async () =>
 		container.querySelector<HTMLButtonElement>('[data-action="open line outcomes"]')!.click(),
 	);
 	await act(async () =>
@@ -79,21 +82,20 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 		intervalMs: 3000,
 		available: undefined,
 	});
-	expect(
-		container.querySelector('[data-ui="StudioAddChoiceOption"][data-ui-id="roll"]'),
-	).not.toBeNull();
 	const clickFn = async (selector: string) => {
 		const button = document.querySelector<HTMLButtonElement>(selector);
 		if (button === null) throw new Error(`Missing ${selector}.`);
 		await act(async () => button.click());
 	};
-	await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="sequence"]');
+	await clickFn('[data-action="choose outcome plan"]');
+	await clickFn('[data-action="select outcome plan sequence"]');
 	expect(session?.value.interval?.[0]).toMatchObject({
 		type: "sequence",
 		outcome: [],
 	});
+	await clickFn('[data-action="open line outcomes"]');
 	await clickFn(
-		'[data-action="open collection add options"], [data-action="create collection entry"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-action="create collection entry"]',
 	);
 	await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="atmosphere"]');
 	const duration = container.querySelector<HTMLInputElement>(
