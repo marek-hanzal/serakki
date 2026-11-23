@@ -1,5 +1,6 @@
-// long-file: 390 lines; owns the pending publication from command Records through host consumption.
+// long-file: 411 lines; owns the pending publication from command Records through host consumption.
 #include "session/presentation.hpp"
+
 #include "board-view/schema/notice.hpp"
 #include "detail-subject/schema/subject.hpp"
 #include "board/fn/occupant.hpp"
@@ -10,6 +11,15 @@
 #include "item-state/schema/item_state.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "presentation-fact/schema/audio.hpp"
+#include "presentation-fact/schema/fact.hpp"
+#include "presentation-fact/schema/job_started.hpp"
+#include "presentation-fact/schema/material_consumed.hpp"
+#include "presentation-fact/schema/move_contact.hpp"
+#include "presentation-fact/schema/origin.hpp"
+#include "presentation-fact/schema/payload.hpp"
+#include "presentation-fact/schema/placement.hpp"
+#include "presentation-fact/schema/sound.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -25,6 +35,7 @@
 #include <utility>
 #include <cstddef>
 #include <string>
+#include <variant>
 
 namespace neon {
 
@@ -42,6 +53,16 @@ using serakki::item::record::SwapRecord;
 using serakki::job::record::JobRecord;
 using serakki::space::record::NavigationRecord;
 using serakki::space::record::ResetRecord;
+
+using serakki::presentation::fact::Audio;
+using serakki::presentation::fact::Fact;
+using serakki::presentation::fact::JobStarted;
+using serakki::presentation::fact::MaterialConsumed;
+using serakki::presentation::fact::MoveContact;
+using serakki::presentation::fact::Origin;
+using serakki::presentation::fact::Payload;
+using serakki::presentation::fact::Placement;
+using serakki::presentation::fact::Sound;
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
@@ -218,7 +239,7 @@ Presentation::Delta Presentation::prepare_delta(
                                  ? (delta.subject->removed ? Identity{0} : delta.subject->item_id)
                                  : (subject_.removed ? Identity{0} : subject_.item_id);
 
-    auto push = [&](Identity sp, FactPayload payload) {
+    auto push = [&](Identity sp, Payload payload) {
         if (facts_.size() + delta.facts.size() == 128) {
             delta.facts.clear();
             delta.reset = true;
@@ -235,7 +256,7 @@ Presentation::Delta Presentation::prepare_delta(
     std::array<Cue, 11> cues{};
     std::size_t cue_cnt = 0;
     auto add_cue = [&](
-        Sound event, std::uint8_t strength_quarters = AudioFact::kBaseStrengthQuarters, unsigned priority = 2
+        Sound event, std::uint8_t strength_quarters = Audio::kBaseStrengthQuarters, unsigned priority = 2
     ) {
         for (std::size_t i = 0; i < cue_cnt; ++i) {
             auto &cue = cues[i];
@@ -258,7 +279,7 @@ Presentation::Delta Presentation::prepare_delta(
                 if constexpr (std::is_same_v<T, JobRecord>) {
                     if (e.space != after_cur) return;
                     if (e.kind == JobRecord::Kind::started) {
-                        if (watch_ && e.owner == watched) push(e.space, ProdStartedFact{e.owner, e.recipe_uid});
+                        if (watch_ && e.owner == watched) push(e.space, JobStarted{e.owner, e.recipe_uid});
                         add_cue(Sound::job_started);
                     } else if (e.kind == JobRecord::Kind::completed) {
                         add_cue(Sound::job_completed, 8, 3);
@@ -267,7 +288,7 @@ Presentation::Delta Presentation::prepare_delta(
                     }
                 } else if constexpr (std::is_same_v<T, ConsumeRecord>) {
                     if (e.space != after_cur) return;
-                    push(e.space, MatConsumedFact{e.source, e.consumer, e.item_uid});
+                    push(e.space, MaterialConsumed{e.source, e.consumer, e.item_uid});
                     add_cue(Sound::item_consumed);
                 } else if constexpr (std::is_same_v<T, InteractionRecord>) {
                     if (e.space != after_cur) return;
@@ -277,7 +298,7 @@ Presentation::Delta Presentation::prepare_delta(
                         if (sl && tl.space) {
                             push(
                                 e.space,
-                                MoveContactFact{{e.source, e.source_uid, *sl}, {e.target, e.target_uid, tl}}
+                                MoveContact{{e.source, e.source_uid, *sl}, {e.target, e.target_uid, tl}}
                             );
                         }
                     }
@@ -287,9 +308,9 @@ Presentation::Delta Presentation::prepare_delta(
                     const auto ol = e.origin ? old_loc(e.origin) : std::nullopt;
                     push(
                         e.location.space,
-                        PlaceOriginFact{
+                        Placement{
                             {e.item, e.item_uid, e.location},
-                            ol ? std::optional{PlaceOriginFact::Origin{e.origin, *ol}} : std::nullopt,
+                            ol ? std::optional{Origin{e.origin, *ol}} : std::nullopt,
                         }
                     );
                     if constexpr (std::is_same_v<T, SpawnRecord>)
@@ -302,9 +323,9 @@ Presentation::Delta Presentation::prepare_delta(
                     if (e.source_loc.space == after_cur) add_cue(Sound::item_swapped);
                 } else if constexpr (std::is_same_v<T, DisappearRecord>) {
                     if (e.location.space == after_cur)
-                        add_cue(Sound::item_disappeared, AudioFact::kBaseStrengthQuarters, 3);
+                        add_cue(Sound::item_disappeared, Audio::kBaseStrengthQuarters, 3);
                 } else if constexpr (std::is_same_v<T, NavigationRecord>) {
-                    add_cue(Sound::space_changed, AudioFact::kBaseStrengthQuarters, 1);
+                    add_cue(Sound::space_changed, Audio::kBaseStrengthQuarters, 1);
                 }
             },
             rec
@@ -322,7 +343,7 @@ Presentation::Delta Presentation::prepare_delta(
         std::sort(order.begin(), order.begin() + 6);
     }
     for (std::size_t i = 0; i < emit_cnt; ++i) {
-        push(after_cur, AudioFact{cues[order[i]].event, cues[order[i]].strength_quarters});
+        push(after_cur, Audio{cues[order[i]].event, cues[order[i]].strength_quarters});
     }
     if (delta.reset && reset_revision_ == kMaxSafeInt)
         throw Failure(WireErrorCode::invalid_runtime, "Presentation reset counter exhausted.");

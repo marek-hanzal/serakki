@@ -5,26 +5,14 @@
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "item-reference/schema/board.hpp"
 #include "kernel/flat_map.hpp"
+#include "presentation-fact/schema/fact.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <span>
-#include <variant>
 #include <vector>
-
-namespace serakki {
-namespace board {
-namespace observation {
-struct Board;
-}  // namespace observation
-namespace view {
-struct View;
-}  // namespace view
-}  // namespace board
-}  // namespace serakki
 
 namespace serakki::runtime {
 class Runtime;
@@ -34,65 +22,10 @@ namespace serakki::record {
 class Records;
 }
 
-namespace serakki::presentation::hint {
-struct Hint;
-}
-
 namespace neon {
 
 class Presentation {
   public:
-    enum class Sound : std::uint8_t {
-        job_started,
-        job_completed,
-        job_aborted,
-        item_consumed,
-        item_interacted,
-        item_spawned,
-        item_placed,
-        item_moved,
-        item_swapped,
-        item_disappeared,
-        space_changed,
-    };
-
-    struct ProdStartedFact {
-        serakki::identity::Identity owner = 0;
-        serakki::uid::Uid recipe = 0;
-    };
-    struct MatConsumedFact {
-        serakki::identity::Identity source = 0;
-        serakki::identity::Identity owner = 0;
-        serakki::uid::Uid item_uid = 0;
-    };
-    struct MoveContactFact {
-        serakki::item::reference::Board source{};
-        serakki::item::reference::Board target{};
-    };
-    struct PlaceOriginFact {
-        struct Origin {
-            serakki::identity::Identity item = 0;
-            serakki::board::location::Location location{};
-        };
-        serakki::item::reference::Board item{};
-        std::optional<Origin> origin;
-    };
-    struct AudioFact {
-        static constexpr std::uint8_t kBaseStrengthQuarters = 4;
-
-        Sound event = Sound::job_started;
-        std::uint8_t strength_quarters = kBaseStrengthQuarters;
-    };
-
-    using FactPayload =
-        std::variant<ProdStartedFact, MatConsumedFact, MoveContactFact, PlaceOriginFact, AudioFact>;
-
-    struct Fact {
-        std::uint64_t sequence = 0;
-        serakki::identity::Identity space = 0;
-        FactPayload payload;
-    };
-
     struct LiveNavigation {
         std::uint64_t sequence;
         bool initialized;
@@ -105,7 +38,7 @@ class Presentation {
         std::optional<serakki::board::view::Notice> notice;
         bool board_retired = false;
         bool reset = false;
-        std::vector<Fact> facts;
+        std::vector<serakki::presentation::fact::Fact> facts;
     };
 
     Presentation() { facts_.reserve(128); }
@@ -156,14 +89,8 @@ class Presentation {
     [[nodiscard]] const serakki::detail::subject::Subject &watched_subject() const noexcept { return subject_; }
     [[nodiscard]] const std::optional<serakki::board::view::Notice> &board_notice() const noexcept { return notice_; }
 
-    /*
-     * Selects the pending facts visible from the previous and current
-     * Board. Without a Board observation, only a watched owner's Job
-     * start can reach the host.
-     */
-    [[nodiscard]] std::vector<serakki::presentation::hint::Hint> select_hints(
-        const serakki::runtime::Runtime &world, const serakki::board::view::View *board, const serakki::board::observation::Board *previous
-    ) const;
+    /* Pending facts in command order, borrowed for one synchronous publication read. */
+    [[nodiscard]] std::span<const serakki::presentation::fact::Fact> facts() const noexcept { return facts_; }
 
   private:
     std::uint64_t revision_ = 0;
@@ -178,7 +105,7 @@ class Presentation {
     bool navigation_baseline_ = false;
     std::optional<LiveNavigation> navigation_;
     std::optional<serakki::board::view::Notice> notice_;
-    std::vector<Fact> facts_;
+    std::vector<serakki::presentation::fact::Fact> facts_;
     mutable std::vector<serakki::identity::Identity> scratch_old_ids_;
     mutable std::vector<serakki::identity::Identity> scratch_moved_items_;
     mutable FlatMap<serakki::identity::Identity, serakki::board::location::Location> scratch_old_locs_;

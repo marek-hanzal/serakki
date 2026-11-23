@@ -2,7 +2,8 @@
 
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-query/schema/operation.hpp"
-#include "presentation-hint/schema/hint.hpp"
+#include "presentation-hint/fn/select.hpp"
+#include "presentation-hint/schema/observation.hpp"
 #include "board-view/fn/build.hpp"
 #include "runtime/service/runtime.hpp"
 #include "session/presentation.hpp"
@@ -55,7 +56,17 @@ void write(Writer &writer, const Reply &reply) {
         writer::boolean(writer, false);
     }
 
-    const auto hints = presentation.select_hints(runtime, board ? &*board : nullptr, reply.previous);
+    const auto hints = serakki::presentation::hint::select(
+        presentation.facts(),
+        runtime.items(),
+        {
+            .board = board ? &*board : nullptr,
+            .previous = reply.previous,
+            .watched = watch_id ? &presentation.watched_subject() : nullptr,
+            .epoch = presentation.epoch(),
+            .reset_pending = presentation.reset_pending(),
+        }
+    );
     writer::varint(writer, hints.size());
     for (const auto &entry : hints) hint::write(writer, entry);
 }

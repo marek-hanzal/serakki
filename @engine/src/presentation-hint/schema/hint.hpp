@@ -1,7 +1,11 @@
 #pragma once
 
-#include "session/presentation.hpp"
 #include "uid/schema/uid.hpp"
+
+namespace serakki::presentation::fact {
+struct Fact;
+struct Origin;
+}
 
 namespace serakki::presentation::hint {
 
@@ -11,10 +15,16 @@ namespace serakki::presentation::hint {
  * Materials come from the current or previously observed Board.
  */
 struct Hint {
-    const neon::Presentation::Fact &fact;
+    const serakki::presentation::fact::Fact &fact;
+
+    /* Material of a Move source or placed Item, when the payload uses one. */
     serakki::uid::Uid source_material;
+
+    /* Material of a Move contact's target. */
     serakki::uid::Uid target_material;
-    const neon::Presentation::PlaceOriginFact::Origin *origin;
+
+    /* Captured placement origin when visible in this observation. */
+    const serakki::presentation::fact::Origin *origin;
 };
 
 }

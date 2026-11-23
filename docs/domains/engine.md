@@ -36,6 +36,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Simulation](../../@engine/src/simulation/fn/advance.hpp) | Fixed-step phase order, including [Job completion](../../@engine/src/job/fn/complete.hpp) and [Interval pulses](../../@engine/src/interval/fn/pulse.hpp). |
 | [Board](../../@engine/src/board-view/fn/build.hpp) and [Detail](../../@engine/src/detail-view/fn/build.hpp) | Views of live Items and work. [Studio Production](../../@engine/src/skb3-production-status/fn/write.hpp) shares the live [Recipe gate](../../@engine/src/production/fn/gate.hpp) evaluation. |
 | [Interaction](../../@engine/src/interaction/schema/state.hpp) | Active host gesture and retirement boundary. Session settles its source hold with the Runtime transaction and publishes the resulting gesture view after commit. |
+| [Presentation facts](../../@engine/src/presentation-fact/schema/fact.hpp) | Pending animation and audio facts from settled records. [Hint selection](../../@engine/src/presentation-hint/fn/select.hpp) matches them to the current observation. |
 | [Session](../../@engine/src/session/session.hpp) | Command settlement, publication of selected [command records](../../@engine/src/record/service/records.hpp), and [presentation](../../@engine/src/session/presentation.hpp). |
 
 ```mermaid
