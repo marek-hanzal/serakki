@@ -1,12 +1,12 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
-import { match } from "ts-pattern";
-import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
+import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
 
 export const Route = createFileRoute("/_app/studio/$projectId/items/$itemUid/form/$sectionId")({
 	beforeLoad: ({ params, search }) => {
-		const admitted = match(params.sectionId)
-			.with("conditions", () => search.conditionUid !== undefined)
-			.otherwise((id) => readSectionsFn("form").some((section) => section.id === id));
+		const admitted =
+			params.sectionId === "conditions"
+				? search.conditionUid !== undefined
+				: readSectionIdFn(params.sectionId, "form") === params.sectionId;
 		if (admitted) return;
 		throw Route.redirect({
 			params: {

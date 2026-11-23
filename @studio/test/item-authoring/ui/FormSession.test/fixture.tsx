@@ -428,17 +428,21 @@ export const render = async (
 		await act(async () => {
 			root.render(
 				<Form
-					{...(newItem
-						? {
-								defaultTitle: "Dirty Bucket",
-								create: true as const,
-							}
-						: {})}
+					seed={
+						newItem
+							? {
+									defaultTitle: "Dirty Bucket",
+									create: true,
+								}
+							: {}
+					}
+					selection={{
+						interactionIndex,
+						conditionUid,
+						productionUid,
+					}}
 					sectionId={sectionId}
-					interactionIndex={interactionIndex}
-					conditionUid={conditionUid}
 					enableCapability={enableCapability}
-					productionUid={productionUid}
 					uid={item.uid}
 				>
 					{section}

@@ -2,6 +2,9 @@ import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
+import type { ItemFormSeed } from "~studio/item-authoring/type/ItemFormSeed";
+import type { ItemDetailSearch } from "~studio/item-authoring/type/ItemDetailSearch";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 
 export namespace useItemFormNavigation {
@@ -10,15 +13,8 @@ export namespace useItemFormNavigation {
 		readonly item: ItemSchema.Type;
 		readonly isNew: boolean;
 		readonly sectionId: SectionId;
-		readonly interactionIndex?: number;
-		readonly ruleSetUid?: number;
-		readonly conditionUid?: number;
-		readonly counterUid?: number;
-		readonly intervalUid?: number;
-		readonly productionUid?: number;
-		readonly defaultTitle?: string;
-		readonly create?: boolean;
-		readonly resourceUid?: number;
+		readonly seed: ItemFormSeed;
+		readonly selection: FormSelection;
 	}
 
 	export interface Output {
@@ -32,24 +28,29 @@ export namespace useItemFormNavigation {
 	}
 }
 
+/** The View keeps the form's nested selection, except the form-only Outcome position. */
+const readDetailSearchFn = (
+	{ ruleSetUid, conditionUid, counterUid, intervalUid, productionUid }: FormSelection,
+	interaction: number | undefined,
+): ItemDetailSearch => ({
+	ruleSetUid,
+	conditionUid,
+	counterUid,
+	intervalUid,
+	productionUid,
+	interaction,
+});
+
 /** Owns form destinations and waits for the shared leave decision before discarding navigation. */
 export const useItemFormNavigation = ({
 	projectId,
 	item,
 	isNew,
 	sectionId,
-	interactionIndex,
-	ruleSetUid,
-	conditionUid,
-	counterUid,
-	intervalUid,
-	productionUid,
-	defaultTitle,
-	create,
-	resourceUid,
+	seed,
+	selection,
 }: useItemFormNavigation.Props): useItemFormNavigation.Output => {
 	const itemUid = item.uid;
-
 	const router = useRouter();
 	const navigation = useStudioFormNavigation({
 		projectId,
@@ -71,39 +72,22 @@ export const useItemFormNavigation = ({
 						sectionId: nextSectionId,
 					},
 					search: {
+						...seed,
 						conditionUid: invalidConditionUid,
-						...(defaultTitle === undefined
-							? {}
-							: {
-									defaultTitle,
-								}),
-						...(create === undefined
-							? {}
-							: {
-									create,
-								}),
-						...(resourceUid === undefined
-							? {}
-							: {
-									resourceUid,
-								}),
-						...((nextSectionId === "apply" || nextSectionId === "receive") &&
-						typeof path[1] === "number"
-							? {
-									interaction: path[1],
-								}
-							: {}),
+						interaction:
+							(nextSectionId === "apply" || nextSectionId === "receive") &&
+							typeof path[1] === "number"
+								? path[1]
+								: undefined,
 					},
 				}),
 			),
 		[
-			defaultTitle,
 			itemUid,
-			create,
 			router,
 			navigation,
 			projectId,
-			resourceUid,
+			seed,
 		],
 	);
 	const onSavedFn = useCallback(
@@ -116,14 +100,7 @@ export const useItemFormNavigation = ({
 						itemUid: saved.uid,
 						sectionId,
 					},
-					search: {
-						ruleSetUid,
-						conditionUid,
-						counterUid,
-						intervalUid,
-						productionUid,
-						interaction: interactionIndex,
-					},
+					search: readDetailSearchFn(selection, selection.interactionIndex),
 				}),
 				true,
 			),
@@ -132,12 +109,7 @@ export const useItemFormNavigation = ({
 			router,
 			projectId,
 			sectionId,
-			interactionIndex,
-			ruleSetUid,
-			conditionUid,
-			counterUid,
-			intervalUid,
-			productionUid,
+			selection,
 		],
 	);
 	const discardFn = useCallback(
@@ -157,10 +129,6 @@ export const useItemFormNavigation = ({
 				({ uid, on }) => uid === interactionUid && on === sectionId,
 			);
 			// A new or removed UID returns to the first saved entry of this direction.
-			const interaction =
-				savedInteractionIndex === undefined || savedInteractionIndex < 0
-					? undefined
-					: savedInteractionIndex;
 			await navigation.discardFn(
 				router.buildLocation({
 					to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
@@ -169,14 +137,12 @@ export const useItemFormNavigation = ({
 						itemUid,
 						sectionId,
 					},
-					search: {
-						ruleSetUid,
-						conditionUid,
-						counterUid,
-						intervalUid,
-						productionUid,
-						interaction,
-					},
+					search: readDetailSearchFn(
+						selection,
+						savedInteractionIndex === undefined || savedInteractionIndex < 0
+							? undefined
+							: savedInteractionIndex,
+					),
 				}),
 			);
 		},
@@ -188,11 +154,7 @@ export const useItemFormNavigation = ({
 			navigation,
 			projectId,
 			sectionId,
-			ruleSetUid,
-			conditionUid,
-			counterUid,
-			intervalUid,
-			productionUid,
+			selection,
 		],
 	);
 	return {

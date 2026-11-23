@@ -1,8 +1,8 @@
-import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
+import { ItemSections } from "~studio/item-authoring/constant/ItemSections";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 
-/** Resolves an untrusted route segment to an available Item section. */
+/** Resolves an untrusted route segment to an Item section of the View or the Edit form. */
 export const readSectionIdFn = (value: unknown, mode: "detail" | "form" = "detail"): SectionId =>
-	value === "conditions"
-		? "conditions"
-		: (readSectionsFn(mode).find((section) => section.id === value)?.id ?? "identity");
+	ItemSections.find(
+		(section) => section.value === value && (mode === "detail" || section.value !== "delete"),
+	)?.value ?? "identity";

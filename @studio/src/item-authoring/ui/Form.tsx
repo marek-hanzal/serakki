@@ -5,15 +5,12 @@ import { FormSession } from "~studio/item-authoring/ui/FormSession";
 import { NotFound } from "~studio/item-authoring/ui/NotFound";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
+import type { ItemFormSeed } from "~studio/item-authoring/type/ItemFormSeed";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import { useStudioRetainedSource } from "~studio/authoring-session/ui/useStudioRetainedSource";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 
-const useDraft = (
-	defaultTitle: string | undefined,
-	uid: number,
-	resourceUid?: number,
-): ItemSchema.Type => {
+const useDraft = ({ defaultTitle, resourceUid }: ItemFormSeed, uid: number): ItemSchema.Type => {
 	const project = useStudioProject();
 	return useMemo(() => {
 		const material =
@@ -24,14 +21,12 @@ const useDraft = (
 			materialUid: material?.uid,
 			uid,
 		});
-		const namedDraft =
-			defaultTitle === undefined
-				? draft
-				: {
-						...draft,
-						title: defaultTitle,
-					};
-		return namedDraft;
+		return defaultTitle === undefined
+			? draft
+			: {
+					...draft,
+					title: defaultTitle,
+				};
 	}, [
 		defaultTitle,
 		project.config.materials,
@@ -40,11 +35,10 @@ const useDraft = (
 	]);
 };
 
-interface FormProps extends PropsWithChildren, FormSelection {
-	readonly defaultTitle?: string;
+interface FormProps extends PropsWithChildren {
 	readonly enableCapability?: OptionalCapability;
-	readonly create?: boolean;
-	readonly resourceUid?: number;
+	readonly seed: ItemFormSeed;
+	readonly selection: FormSelection;
 	readonly sectionId?: SectionId;
 	readonly uid: number;
 }
@@ -52,25 +46,14 @@ interface FormProps extends PropsWithChildren, FormSelection {
 /** Resolves a canonical item by UID or seeds its first local form from create. */
 export const Form = ({
 	children,
-	defaultTitle,
 	enableCapability,
-	create,
-	interactionIndex,
-	interactionBranch,
-	outcomeSetIndex,
-	outcomeRollIndex,
-	outcomeIndex,
-	ruleSetUid,
-	conditionUid,
-	counterUid,
-	intervalUid,
-	productionUid,
-	resourceUid,
+	seed,
+	selection,
 	sectionId = "identity",
 	uid,
 }: FormProps) => {
 	const project = useStudioProject();
-	const draft = useDraft(defaultTitle, uid, resourceUid);
+	const draft = useDraft(seed, uid);
 	const persistedItem = project.config.itemById.get(uid);
 	const existingItem = useStudioRetainedSource(
 		JSON.stringify([
@@ -80,31 +63,19 @@ export const Form = ({
 		]),
 		persistedItem,
 	);
-	if (existingItem === undefined && create !== true) return <NotFound uid={uid} />;
+	if (existingItem === undefined && seed.create !== true) return <NotFound uid={uid} />;
 	const initialItem = existingItem ?? draft;
-	const isNew = existingItem === undefined;
 	return (
 		<FormSession
 			key={JSON.stringify([
 				project.projectId,
 				initialItem.uid,
 			])}
-			defaultTitle={defaultTitle}
 			enableCapability={enableCapability}
 			initialItem={initialItem}
-			isNew={isNew}
-			create={create}
-			interactionIndex={interactionIndex}
-			interactionBranch={interactionBranch}
-			outcomeSetIndex={outcomeSetIndex}
-			outcomeRollIndex={outcomeRollIndex}
-			outcomeIndex={outcomeIndex}
-			ruleSetUid={ruleSetUid}
-			conditionUid={conditionUid}
-			counterUid={counterUid}
-			intervalUid={intervalUid}
-			productionUid={productionUid}
-			resourceUid={resourceUid}
+			isNew={existingItem === undefined}
+			seed={seed}
+			selection={selection}
 			sectionId={sectionId}
 		>
 			{children}

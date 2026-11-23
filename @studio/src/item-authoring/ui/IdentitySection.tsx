@@ -6,7 +6,10 @@ import { readStudioFieldErrorFn } from "~studio/studio-control/fn/readStudioFiel
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 
 export const IdentitySection = () => {
-	const { form, counterUid } = useFormSession();
+	const {
+		form,
+		selection: { counterUid },
+	} = useFormSession();
 
 	return (
 		<div

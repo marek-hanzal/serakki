@@ -26,7 +26,10 @@ const Probe = () => {
 		item: initialItem,
 		isNew: false,
 		sectionId: sectionId === "production" ? "production" : "identity",
-		productionUid: search.productionUid,
+		seed: {},
+		selection: {
+			productionUid: search.productionUid,
+		},
 	});
 	return null;
 };

@@ -15,7 +15,11 @@ import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPan
 
 /** Each Production Line owns its recipe and immutable identity. */
 export const ProductionBindingsControl = () => {
-	const { form, project, productionUid } = useFormSession();
+	const {
+		form,
+		project,
+		selection: { productionUid },
+	} = useFormSession();
 	const creation = useStudioUidCreation();
 	const panels = useContext(StudioFormPanelsContext);
 	const ownerItem = useStore(form.store, ({ values }) => values);

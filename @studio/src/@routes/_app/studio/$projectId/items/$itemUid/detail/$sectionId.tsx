@@ -1,35 +1,14 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
-import { match } from "ts-pattern";
-import { IdSchema } from "~/game-value/schema/IdSchema";
-import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
-
-interface StudioItemDetailRouteSearch {
-	readonly ruleSetUid?: number;
-	readonly conditionUid?: number;
-	readonly counterUid?: number;
-	readonly intervalUid?: number;
-	readonly productionUid?: number;
-	readonly interaction?: number;
-}
+import { readItemDetailSearchFn } from "~studio/item-authoring/fn/readItemDetailSearchFn";
+import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
 
 export const Route = createFileRoute("/_app/studio/$projectId/items/$itemUid/detail/$sectionId")({
-	validateSearch: (search): StudioItemDetailRouteSearch => ({
-		ruleSetUid: IdSchema.safeParse(search.ruleSetUid).data,
-		conditionUid: IdSchema.safeParse(search.conditionUid).data,
-		productionUid: IdSchema.safeParse(search.productionUid).data,
-		counterUid: IdSchema.safeParse(search.counterUid).data,
-		intervalUid: IdSchema.safeParse(search.intervalUid).data,
-		interaction:
-			typeof search.interaction === "number" &&
-			Number.isInteger(search.interaction) &&
-			search.interaction >= 0
-				? search.interaction
-				: undefined,
-	}),
+	validateSearch: readItemDetailSearchFn,
 	beforeLoad: ({ params, search }) => {
-		const admitted = match(params.sectionId)
-			.with("conditions", () => search.conditionUid !== undefined)
-			.otherwise((id) => readSectionsFn().some((section) => section.id === id));
+		const admitted =
+			params.sectionId === "conditions"
+				? search.conditionUid !== undefined
+				: readSectionIdFn(params.sectionId) === params.sectionId;
 		if (admitted) return;
 		throw Route.redirect({
 			params: {

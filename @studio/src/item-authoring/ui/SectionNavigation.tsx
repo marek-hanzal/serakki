@@ -1,257 +1,65 @@
-// long-file: 257 lines; one item section bar: the group table, its hover menus and route-visit admission share one open-group state.
-import { FloatingPortal } from "@floating-ui/react";
-import { useRouter, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, Package, Palette, Zap, type LucideIcon } from "lucide-react";
-import { useCallback, useLayoutEffect, useState } from "react";
-import { match } from "ts-pattern";
+import { useRouter } from "@tanstack/react-router";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
+import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import type { SectionDescriptor } from "~studio/item-authoring/type/SectionDescriptor";
+import { ItemSections } from "~studio/item-authoring/constant/ItemSections";
+import type { ItemFormSeed } from "~studio/item-authoring/type/ItemFormSeed";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
-import { SectionLink } from "~studio/item-authoring/ui/SectionLink";
-import { ModalStyle } from "~/primitive/constant/ModalStyle";
-import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
-import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
-import { LinkButton } from "~/primitive/ui/LinkButton";
-import { useHoverMenuController } from "~studio/studio-control/ui/useHoverMenuController";
 
-const SectionGroups = [
-	{
-		id: "item",
-		label: "Item",
-		icon: Package,
-		sections: [
-			"identity",
-			"groups",
-			"delete",
-		],
-	},
-	{
-		id: "visuals",
-		label: "Visuals",
-		icon: Palette,
-		sections: [
-			"artwork",
-			"lighting",
-		],
-	},
-	{
-		id: "behavior",
-		label: "Behavior",
-		icon: Zap,
-		sections: [
-			"apply",
-			"receive",
-			"production",
-			"interval",
-		],
-	},
-] as const satisfies ReadonlyArray<{
-	readonly id: string;
-	readonly label: string;
-	readonly icon: LucideIcon;
-	readonly sections: readonly SectionId[];
-}>;
+const DetailOptions = ItemSections.flatMap(({ shortcut, ...section }) =>
+	shortcut === undefined
+		? []
+		: [
+				{
+					...section,
+					shortcut,
+				},
+			],
+);
+const FormOptions = DetailOptions.filter(({ value }) => value !== "delete");
 
-type GroupId = (typeof SectionGroups)[number]["id"];
-type LinkProps = Omit<
-	SectionLink.Props,
-	"section" | "enabled" | "canNavigateFn" | "onSelectFn" | "variant"
->;
-
-const SectionGroup = ({
-	group,
-	sections,
-	sectionId,
-	linkProps,
-	enabled,
-	open,
-	canNavigateFn,
-	onOpenChangeFn,
-}: {
-	readonly group: (typeof SectionGroups)[number];
-	readonly sections: readonly SectionDescriptor[];
-	readonly sectionId: SectionId;
-	readonly linkProps: LinkProps;
-	readonly enabled: boolean;
-	readonly open: boolean;
-	readonly canNavigateFn: () => boolean;
-	readonly onOpenChangeFn: (id: GroupId, open: boolean) => void;
-}) => {
-	const changeOpenFn = useCallback(
-		(nextOpen: boolean) => onOpenChangeFn(group.id, nextOpen),
-		[
-			group.id,
-			onOpenChangeFn,
-		],
-	);
-	const menu = useHoverMenuController({
-		enabled,
-		open,
-		onOpenChangeFn: changeOpenFn,
-	});
-	const Icon = group.icon;
-	return (
-		<>
-			<LinkButton
-				{...menu.getReferencePropsFn()}
-				ref={menu.referenceRefFn}
-				data-action={`open item section group ${group.id}`}
-				disabled={!enabled}
-				className={`${sectionLinkClassName} gap-1.5 data-[ui-open=true]:bg-accent/10 data-[ui-open=true]:text-accent`}
-				data-section-group={group.id}
-				{...readDataUiFn({
-					dataUi: "StudioItemSectionGroup",
-					state: {
-						selected: sections.some(({ id }) => id === sectionId),
-						open,
-					},
-				})}
-			>
-				<Icon className="size-4 shrink-0 text-accent" />
-				{group.label}
-				<ChevronDown className="size-3" />
-			</LinkButton>
-			{open ? (
-				<FloatingPortal>
-					<div
-						ref={menu.menuRefFn}
-						{...menu.getFloatingPropsFn()}
-						style={menu.floatingStyles}
-						className={`${ModalStyle.panel} z-40 grid w-64 max-w-[calc(100vw-1rem)] gap-1 overflow-y-auto overscroll-contain p-2`}
-						data-ui="StudioItemSectionMenu"
-						data-section-group={group.id}
-					>
-						{sections.map((section) => (
-							<SectionLink
-								{...linkProps}
-								key={section.id}
-								section={section}
-								enabled={enabled}
-								canNavigateFn={canNavigateFn}
-								onSelectFn={() => changeOpenFn(false)}
-							/>
-						))}
-					</div>
-				</FloatingPortal>
-			) : null}
-		</>
-	);
-};
-
-/** Groups existing section routes without taking ownership of shortcuts or the Item draft. */
+/** Item sections are sibling routes of one View or Edit visit; a form keeps its creation seed. */
 export const SectionNavigation = ({
-	sections,
+	mode,
+	itemUid,
 	sectionId,
-	...linkProps
-}: LinkProps & {
-	readonly sections: readonly SectionDescriptor[];
+	seed,
+}: {
+	readonly mode: "detail" | "form";
+	readonly itemUid: number;
 	readonly sectionId: SectionId;
+	readonly seed?: ItemFormSeed;
 }) => {
-	const navigation = useStudioShellNavigation();
+	const { projectId } = useStudioProject();
 	const router = useRouter();
-	const { projectId, itemUid } = linkProps;
-	const ownsTargetFn = useCallback(
-		() =>
-			router.matchRoutes(router.state.location).some((route) =>
-				match(route.params)
-					.with(
-						{
+	const navigation = useStudioShellNavigation();
+	const { navigateFn } = useStudioFormNavigation({
+		projectId,
+		identity: `item-sections:${itemUid}`,
+	});
+	return (
+		<StudioSectionShortcutNavigation
+			dataUi="StudioItemSection"
+			value={sectionId}
+			enabled={navigation.enabled}
+			options={mode === "detail" ? DetailOptions : FormOptions}
+			onChangeFn={(section) =>
+				void navigateFn(
+					router.buildLocation({
+						to:
+							mode === "detail"
+								? "/studio/$projectId/items/$itemUid/detail/$sectionId"
+								: "/studio/$projectId/items/$itemUid/form/$sectionId",
+						params: {
 							projectId,
 							itemUid,
+							sectionId: section,
 						},
-						() => true,
-					)
-					.otherwise(() => false),
-			),
-		[
-			router,
-			projectId,
-			itemUid,
-		],
-	);
-	const currentTarget = useRouterState({
-		select: () => ownsTargetFn(),
-	});
-	const visitKey = useRouterState({
-		select: (state) => state.location.state.__TSR_key,
-	});
-	const enabled = navigation.enabled && currentTarget;
-	const [openGroup, setOpenGroupFn] = useState<GroupId>();
-	useLayoutEffect(
-		() => setOpenGroupFn(undefined),
-		[
-			projectId,
-			itemUid,
-			visitKey,
-			enabled,
-		],
-	);
-	const canNavigateFn = useCallback(
-		() =>
-			navigation.canNavigateFn() &&
-			ownsTargetFn() &&
-			router.state.location.state.__TSR_key === visitKey,
-		[
-			navigation.canNavigateFn,
-			ownsTargetFn,
-			router,
-			visitKey,
-		],
-	);
-	const changeOpenGroupFn = useCallback(
-		(id: GroupId, open: boolean) => {
-			if (open && (!enabled || !canNavigateFn())) return;
-			setOpenGroupFn((current) => {
-				if (open) return id;
-				return current === id ? undefined : current;
-			});
-		},
-		[
-			enabled,
-			canNavigateFn,
-		],
-	);
-	return (
-		<div
-			className="flex items-center gap-1"
-			data-ui="StudioItemSectionNavigation"
-		>
-			{SectionGroups.map((group) => {
-				const entries = group.sections.flatMap((id) => {
-					const section = sections.find((candidate) => candidate.id === id);
-					return section === undefined
-						? []
-						: [
-								section,
-							];
-				});
-				if (entries.length === 0) return null;
-				if (entries.length === 1)
-					return (
-						<SectionLink
-							{...linkProps}
-							key={`${itemUid}:${group.id}`}
-							section={entries[0]}
-							variant="bar"
-							enabled={enabled}
-							canNavigateFn={canNavigateFn}
-							onSelectFn={() => setOpenGroupFn(undefined)}
-						/>
-					);
-				return (
-					<SectionGroup
-						key={`${itemUid}:${group.id}`}
-						group={group}
-						sections={entries}
-						sectionId={sectionId}
-						linkProps={linkProps}
-						enabled={enabled}
-						open={enabled && openGroup === group.id}
-						canNavigateFn={canNavigateFn}
-						onOpenChangeFn={changeOpenGroupFn}
-					/>
-				);
-			})}
-		</div>
+						search: seed,
+					}),
+				)
+			}
+		/>
 	);
 };

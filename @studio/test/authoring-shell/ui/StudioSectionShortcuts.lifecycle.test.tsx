@@ -97,7 +97,7 @@ it.each(surfaces)(
 		const retainedFn = readShortcutFn(surface.key);
 		await f.navigateFn(surface.path.replace("section-a", "section-b"));
 		await f.navigateFn(surface.path);
-		const navigate = vi.spyOn(f.router, "navigate");
+		const navigate = vi.spyOn(f.router, "commitLocation");
 		await act(async () => retainedFn());
 		expect(navigate).not.toHaveBeenCalled();
 		const detailFn = readShortcutFn(surface.key);
@@ -121,7 +121,7 @@ it("rejects an Item callback after Item A to B to A", async () => {
 	const retainedFn = readShortcutFn(surface.key);
 	await f.navigateFn(surface.path.replace("/6101/", "/6102/"));
 	await f.navigateFn(surface.path);
-	const navigate = vi.spyOn(f.router, "navigate");
+	const navigate = vi.spyOn(f.router, "commitLocation");
 	await act(async () => retainedFn());
 	expect(navigate).not.toHaveBeenCalled();
 });
@@ -151,7 +151,7 @@ it.each([
 			};
 		});
 		const retainedFn = readShortcutFn(surface.key);
-		const navigate = vi.spyOn(f.router, "navigate");
+		const navigate = vi.spyOn(f.router, "commitLocation");
 		try {
 			await act(async () => {
 				if (surface.command === "Exit") f.exitFn();
@@ -203,7 +203,7 @@ it.each(surfaces)(
 				await Promise.resolve();
 			});
 			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-			const navigate = vi.spyOn(f.router, "navigate");
+			const navigate = vi.spyOn(f.router, "commitLocation");
 			await act(async () => retainedFn());
 			expect(navigate).not.toHaveBeenCalled();
 		} finally {
@@ -234,7 +234,7 @@ it("retires an Item form callback before and after its preserved route seed chan
 			await Promise.resolve();
 		});
 		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-		const navigate = vi.spyOn(f.router, "navigate");
+		const navigate = vi.spyOn(f.router, "commitLocation");
 		await act(async () => retainedFn());
 		expect(navigate).not.toHaveBeenCalled();
 	} finally {
@@ -243,7 +243,7 @@ it("retires an Item form callback before and after its preserved route seed chan
 			await replacement;
 		});
 	}
-	const navigate = vi.spyOn(f.router, "navigate");
+	const navigate = vi.spyOn(f.router, "commitLocation");
 	navigate.mockClear();
 	await act(async () => retainedFn());
 	expect(navigate).not.toHaveBeenCalled();

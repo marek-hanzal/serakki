@@ -1,5 +1,3 @@
-// long-file: 262 lines; one Item form lifecycle: section navigation, form controller binding and its page chrome stay one composition.
-import { useItemSectionShortcuts } from "~studio/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~studio/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~studio/item-authoring/ui/ItemHeaderTitle";
 
@@ -13,83 +11,52 @@ import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
-import { ItemSectionIcons } from "~studio/item-authoring/constant/ItemSectionIcons";
 import { ItemSectionHelp } from "~studio/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~studio/item-authoring/ui/FormProvider";
 import { SectionNavigation } from "~studio/item-authoring/ui/SectionNavigation";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
+import type { ItemFormSeed } from "~studio/item-authoring/type/ItemFormSeed";
+import { ItemSections } from "~studio/item-authoring/constant/ItemSections";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
-import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { useFormController } from "~studio/item-authoring/ui/useFormController";
 import { NotFound } from "~studio/item-authoring/ui/NotFound";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 
-interface FormSessionProps extends PropsWithChildren, FormSelection {
-	readonly defaultTitle?: string;
+interface FormSessionProps extends PropsWithChildren {
 	readonly enableCapability?: OptionalCapability;
 	readonly initialItem: ItemSchema.Type;
 	readonly isNew: boolean;
-	readonly create?: boolean;
-	readonly resourceUid?: number;
+	readonly seed: ItemFormSeed;
+	readonly selection: FormSelection;
 	readonly sectionId: SectionId;
 }
 
 /** Owns navigation, controller state, section menus, and save presentation for one item form lifecycle. */
 export const FormSession = ({
 	children,
-	defaultTitle,
 	enableCapability,
 	initialItem,
 	isNew,
-	create,
-	interactionIndex,
-	interactionBranch,
-	outcomeSetIndex,
-	outcomeRollIndex,
-	outcomeIndex,
-	ruleSetUid,
-	conditionUid,
-	counterUid,
-	intervalUid,
-	productionUid,
-	resourceUid,
+	seed,
+	selection,
 	sectionId,
 }: FormSessionProps) => {
 	const project = useStudioProject();
-	useItemSectionShortcuts({
-		enabled: true,
-		destination: "form",
-		itemUid: initialItem.uid,
-		projectId: project.projectId,
-		sections: readSectionsFn("form"),
-		search: {
-			defaultTitle,
-			create,
-			resourceUid,
-		},
-	});
 	const { onInvalidSectionFn, onSavedFn, discardFn } = useItemFormNavigation({
 		projectId: project.projectId,
 		item: initialItem,
 		isNew,
 		sectionId,
-		interactionIndex,
-		ruleSetUid,
-		conditionUid,
-		counterUid,
-		intervalUid,
-		productionUid,
-		defaultTitle,
-		create,
-		resourceUid,
+		seed,
+		selection,
 	});
 	const controller = useFormController({
 		enableCapability,
 		initialItem,
 		isNew,
-		create,
+		create: seed.create,
 		onInvalidSectionFn,
 		onSavedFn,
 	});
@@ -97,44 +64,22 @@ export const FormSession = ({
 		const interactions = controller.form.state.values.interactions;
 		const selected =
 			interactions?.find(
-				(interaction, index) => index === interactionIndex && interaction.on === sectionId,
+				(interaction, index) =>
+					index === selection.interactionIndex && interaction.on === sectionId,
 			) ?? interactions?.find(({ on }) => on === sectionId);
 		return discardFn(selected?.uid);
 	};
 	const context = useMemo(
 		() => ({
 			...controller,
-			interactionIndex,
-			interactionBranch,
-			outcomeSetIndex,
-			outcomeRollIndex,
-			outcomeIndex,
-			ruleSetUid,
-			conditionUid,
-			counterUid,
-			intervalUid,
-			productionUid,
+			selection,
 		}),
 		[
 			controller,
-			interactionIndex,
-			interactionBranch,
-			outcomeSetIndex,
-			outcomeRollIndex,
-			outcomeIndex,
-			ruleSetUid,
-			conditionUid,
-			counterUid,
-			intervalUid,
-			productionUid,
+			selection,
 		],
 	);
-	const sections = readSectionsFn("form");
-	const section = sections.find(({ id }) => id === sectionId);
-	const sectionTitle = match(sectionId)
-		.with("identity", () => "Item detail")
-		.with("conditions", () => "Condition")
-		.otherwise(() => section?.label ?? "Item detail");
+	const section = ItemSections.find(({ value }) => value === sectionId) ?? ItemSections[0];
 	const help = ItemSectionHelp[sectionId];
 	const params = {
 		projectId: project.projectId,
@@ -146,8 +91,8 @@ export const FormSession = ({
 		.otherwise(() => false);
 	const sectionHeading = (
 		<FormSectionDivider
-			title={sectionTitle}
-			icon={ItemSectionIcons[sectionId]}
+			title={section.title}
+			icon={section.icon}
 		/>
 	);
 	return (
@@ -192,7 +137,7 @@ export const FormSession = ({
 									sectionId,
 								}}
 								search={{
-									interaction: interactionIndex,
+									interaction: selection.interactionIndex,
 								}}
 							/>
 						)
@@ -230,20 +175,17 @@ export const FormSession = ({
 							help={help === undefined ? undefined : <StudioPageHelp {...help} />}
 						>
 							<SectionNavigation
-								defaultTitle={defaultTitle}
-								create={create}
+								mode="form"
 								itemUid={params.itemUid}
-								projectId={params.projectId}
-								resourceUid={resourceUid}
-								sections={sections}
 								sectionId={sectionId}
+								seed={seed}
 							/>
 						</StudioSectionBar>
 					}
 				>
 					<StudioFormPanels
 						key={sectionId}
-						title={sectionTitle}
+						title={section.title}
 						rootList={rootList}
 					>
 						{rootList || sectionId === "artwork" ? null : sectionHeading}

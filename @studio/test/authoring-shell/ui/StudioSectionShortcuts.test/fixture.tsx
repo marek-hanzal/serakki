@@ -25,8 +25,8 @@ import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
-import { useItemSectionShortcuts } from "~studio/item-authoring/ui/useItemSectionShortcuts";
+import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
+import { SectionNavigation } from "~studio/item-authoring/ui/SectionNavigation";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { useProjectSectionShortcuts } from "~studio/project-authoring/ui/useProjectSectionShortcuts";
@@ -82,23 +82,22 @@ const ItemProbe = ({ destination }: { readonly destination: "detail" | "form" })
 	const search = useSearch({
 		strict: false,
 	});
-	useItemSectionShortcuts({
-		projectId,
-		itemUid,
-		destination,
-		enabled: true,
-		sections: readSectionsFn(destination),
-		search:
-			destination === "form"
-				? {
-						defaultTitle: search.defaultTitle,
-						create: search.create,
-						resourceUid: search.resourceUid,
-					}
-				: undefined,
-	});
 	return (
 		<>
+			<SectionNavigation
+				mode={destination}
+				itemUid={itemUid}
+				sectionId={readSectionIdFn(sectionId, destination)}
+				seed={
+					destination === "form"
+						? {
+								defaultTitle: search.defaultTitle,
+								create: search.create,
+								resourceUid: search.resourceUid,
+							}
+						: undefined
+				}
+			/>
 			{destination === "detail" ? (
 				<EditActionProbe
 					projectId={projectId}

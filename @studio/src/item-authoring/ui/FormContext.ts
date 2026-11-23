@@ -3,7 +3,9 @@ import type { useFormController } from "~studio/item-authoring/ui/useFormControl
 import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
 
 export namespace FormContext {
-	export type Session = useFormController.Output & FormSelection;
+	export interface Session extends useFormController.Output {
+		readonly selection: FormSelection;
+	}
 }
 
 export const FormContext = createContext<FormContext.Session | undefined>(undefined);

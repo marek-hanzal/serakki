@@ -10,7 +10,7 @@ import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSect
 import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
-import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
+import { ItemSections } from "~studio/item-authoring/constant/ItemSections";
 import { readPlaylistDeleteBlockersFn } from "~studio/music-authoring/fn/readPlaylistDeleteBlockersFn";
 import { useStudioPlaylistFormController } from "~studio/music-authoring/ui/useStudioPlaylistFormController";
 
@@ -49,7 +49,7 @@ const PlaylistReferenceLink = ({
 	return (
 		<StudioListRow
 			dataUi="StudioPlaylistDeleteBlocker"
-			title={`${item.title} · ${readSectionsFn("form").find(({ id }) => id === sectionId)?.label ?? "Item"}`}
+			title={`${item.title} · ${ItemSections.find(({ value }) => value === sectionId)?.label ?? "Item"}`}
 			detail={`${production?.title ?? "Outcome"}${typeof outcomeIndex === "number" ? ` · Outcome ${outcomeIndex + 1}` : ""}`}
 			leading={
 				<StudioItemThumbnail

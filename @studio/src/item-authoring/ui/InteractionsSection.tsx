@@ -1,7 +1,7 @@
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { useStore } from "@tanstack/react-form";
 import { useContext } from "react";
-import { ItemSectionIcons } from "~studio/item-authoring/constant/ItemSectionIcons";
+import { ItemSections } from "~studio/item-authoring/constant/ItemSections";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { InteractionDraftDefault } from "~studio/item-authoring/ui/InteractionDraftDefault";
@@ -18,7 +18,7 @@ export const InteractionsSection = ({
 	readonly direction: InteractionSchema.Type["on"];
 	readonly onSelectedIndexChangeFn: (index: number | undefined) => void;
 }) => {
-	const { form, interactionIndex } = useFormSession();
+	const { form, selection } = useFormSession();
 	const creation = useStudioUidCreation();
 	const panels = useContext(StudioFormPanelsContext);
 	const label = direction === "apply" ? "Apply" : "Receive";
@@ -58,17 +58,18 @@ export const InteractionsSection = ({
 								: {
 										root: true,
 										initialOpen: entries.some(
-											({ index }) => index === interactionIndex,
+											({ index }) => index === selection.interactionIndex,
 										),
 										title: label,
 										entryTitle: `${label} rule`,
 										createLabel: `Create ${label} rule`,
-										icon: ItemSectionIcons[direction],
+										icon: ItemSections.find(({ value }) => value === direction)
+											?.icon,
 									}
 						}
 						selectedIndex={Math.max(
 							0,
-							entries.findIndex(({ index }) => index === interactionIndex),
+							entries.findIndex(({ index }) => index === selection.interactionIndex),
 						)}
 						onAddFn={() =>
 							creation.createFn((uid) => {

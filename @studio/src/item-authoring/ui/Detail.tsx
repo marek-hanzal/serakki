@@ -11,15 +11,14 @@ import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectio
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
-import { ItemSectionIcons } from "~studio/item-authoring/constant/ItemSectionIcons";
 
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { NotFound } from "~studio/item-authoring/ui/NotFound";
 import { SectionNavigation } from "~studio/item-authoring/ui/SectionNavigation";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
-import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
+import { ItemSections } from "~studio/item-authoring/constant/ItemSections";
+import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
 import { ItemSectionHelp } from "~studio/item-authoring/ui/ItemSectionHelp";
-import { useItemSectionShortcuts } from "~studio/item-authoring/ui/useItemSectionShortcuts";
 
 /** Owns the stable item-detail header while routed sections replace only its body. */
 export const Detail = ({
@@ -38,35 +37,22 @@ export const Detail = ({
 
 	const editActionRef = useStudioEditShortcut();
 	const item = project.config.itemById.get(uid);
-	const sections = readSectionsFn();
-	useItemSectionShortcuts({
-		enabled: item !== undefined,
-		itemUid: uid,
-		projectId: project.projectId,
-		sections,
-	});
 	if (item === undefined) return <NotFound uid={uid} />;
 	const params = {
 		projectId: project.projectId,
 		itemUid: item.uid,
 	};
-	const editableSectionId = match(sectionId)
-		.returnType<SectionId>()
-		.with("conditions", (id) => (search.conditionUid === undefined ? "identity" : id))
-		.otherwise((id) =>
-			readSectionsFn("form").some((section) => section.id === id) ? id : "identity",
-		);
+	const editableSectionId =
+		sectionId === "conditions" && search.conditionUid === undefined
+			? "identity"
+			: readSectionIdFn(sectionId, "form");
 	const help = ItemSectionHelp[sectionId];
-	const section = sections.find((candidate) => candidate.id === sectionId);
-	const sectionTitle = match(sectionId)
-		.with("identity", () => "Item detail")
-		.with("delete", () => "Delete item")
-		.otherwise(() => section?.label ?? "Item detail");
+	const section = ItemSections.find(({ value }) => value === sectionId) ?? ItemSections[0];
 	const sectionHeading =
 		sectionId === "delete" ? null : (
 			<FormSectionDivider
-				title={sectionTitle}
-				icon={ItemSectionIcons[sectionId]}
+				title={section.title}
+				icon={section.icon}
 			/>
 		);
 	return (
@@ -94,14 +80,7 @@ export const Detail = ({
 							data-action="edit item"
 							ref={editActionRef}
 							to="/studio/$projectId/items/$itemUid/form/$sectionId"
-							search={{
-								ruleSetUid: search.ruleSetUid,
-								conditionUid: search.conditionUid,
-								counterUid: search.counterUid,
-								intervalUid: search.intervalUid,
-								productionUid: search.productionUid,
-								interaction: search.interaction,
-							}}
+							search={true}
 							params={{
 								...params,
 								sectionId: editableSectionId,
@@ -119,10 +98,8 @@ export const Detail = ({
 					help={help === undefined ? undefined : <StudioPageHelp {...help} />}
 				>
 					<SectionNavigation
-						destination="detail"
+						mode="detail"
 						itemUid={item.uid}
-						projectId={project.projectId}
-						sections={sections}
 						sectionId={sectionId}
 					/>
 				</StudioSectionBar>

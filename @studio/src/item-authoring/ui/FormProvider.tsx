@@ -53,7 +53,7 @@ export const FormProvider = ({
 			values,
 			validationIssues: value.validationIssues,
 			submissionAttempts,
-			selection: value,
+			selection: value.selection,
 			onConditionChangeFn,
 			onConditionClearFn,
 			conditionRuleKeys,

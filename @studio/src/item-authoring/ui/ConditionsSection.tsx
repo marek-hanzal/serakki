@@ -17,7 +17,10 @@ const ConditionTarget = ({ uid }: { readonly uid: number }) => {
 };
 
 export const ConditionsSection = () => {
-	const { form, conditionUid } = useFormSession();
+	const {
+		form,
+		selection: { conditionUid },
+	} = useFormSession();
 	const conditions = useStore(form.store, (state) => state.values.conditions);
 	const uid = conditionUid ?? conditions[0]?.uid ?? 0;
 	return (

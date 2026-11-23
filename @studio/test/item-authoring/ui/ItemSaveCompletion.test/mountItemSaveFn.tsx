@@ -39,9 +39,12 @@ export const mountItemSaveFn = async () => {
 			<Form
 				uid={IdKeySchema.parse(itemUid)}
 				sectionId={readSectionIdFn(sectionId, "form")}
-				create={search.create}
-				defaultTitle={search.defaultTitle}
-				resourceUid={IdSchema.safeParse(search.resourceUid).data}
+				seed={{
+					create: search.create,
+					defaultTitle: search.defaultTitle,
+					resourceUid: IdSchema.safeParse(search.resourceUid).data,
+				}}
+				selection={{}}
 			>
 				<Probe />
 			</Form>

@@ -1,11 +1,3 @@
-export type SectionId =
-	| "identity"
-	| "groups"
-	| "artwork"
-	| "lighting"
-	| "apply"
-	| "receive"
-	| "conditions"
-	| "production"
-	| "interval"
-	| "delete";
+import type { ItemSections } from "~studio/item-authoring/constant/ItemSections";
+
+export type SectionId = (typeof ItemSections)[number]["value"];
