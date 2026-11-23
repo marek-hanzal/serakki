@@ -1,4 +1,4 @@
-import { Effect, Exit, type ManagedRuntime, Scope } from "effect";
+import { Effect, type ManagedRuntime } from "effect";
 import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
@@ -44,65 +44,59 @@ interface Props {
 export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererControlledCloseFx")(
 	({ lifecycle, rendererRuntime, router }: Props) =>
 		Effect.gen(function* () {
-			const scope = yield* Scope.fork(yield* Scope.Scope);
-			yield* Effect.gen(function* () {
-				let exitReceipt: GameEngineResourceFx.CloseResult | undefined;
-				const assertTerminalRouteFn = (result: GameEngineResourceFx.CloseResult) => {
-					if (
-						router.state.status !== "idle" ||
-						!router.state.matches.some(
-							(match) =>
-								match.routeId === "/_app/action/exit" &&
-								match.status === "success" &&
-								match.loaderData === result,
-						)
+			let exitReceipt: GameEngineResourceFx.CloseResult | undefined;
+			const assertTerminalRouteFn = (result: GameEngineResourceFx.CloseResult) => {
+				if (
+					router.state.status !== "idle" ||
+					!router.state.matches.some(
+						(match) =>
+							match.routeId === "/_app/action/exit" &&
+							match.status === "success" &&
+							match.loaderData === result,
 					)
-						throw new Error(
-							"Native close did not reach its exact terminal Game route.",
-						);
-				};
+				)
+					throw new Error(
+						"Native close did not reach its exact terminal Game route.",
+					);
+			};
 
-				yield* Effect.acquireRelease(
-					Effect.sync(() =>
-						lifecycle.onBeforeCloseFn(async () => {
-							exitReceipt = undefined;
-							const result = await rendererRuntime.runPromise(
-								GameEngineResourceFx.pipe(
-									Effect.flatMap((service) => service.closeFx),
-								),
-							);
-							await rendererRuntime.runPromise(
-								GameDirectoryCatalog.pipe(
-									Effect.flatMap((catalog) => catalog.awaitIdleFx),
-								),
-							);
-							if (result.type === "none") return;
-							await router.navigate({
-								to: "/action/exit",
-								replace: true,
-							});
-							assertTerminalRouteFn(result);
-							exitReceipt = result;
-						}),
-					),
-					(removeFn) => Effect.sync(removeFn),
-				);
-				yield* Effect.acquireRelease(
-					Effect.sync(() =>
-						lifecycle.onBeforeCloseReadyFn(async () => {
-							const result = exitReceipt;
-							if (result === undefined) return;
-							assertTerminalRouteFn(result);
-							// Visible close retains the completed paint; hidden close can finish without renderer frames.
-							await rendererRuntime.runPromise(waitForActiveViewTransitionFx());
-							assertTerminalRouteFn(result);
-						}),
-					),
-					(removeFn) => Effect.sync(removeFn),
-				);
-			}).pipe(
-				Effect.provideService(Scope.Scope, scope),
-				Effect.onError((cause) => Scope.close(scope, Exit.failCause(cause))),
+			yield* Effect.acquireRelease(
+				Effect.sync(() =>
+					lifecycle.onBeforeCloseFn(async () => {
+						exitReceipt = undefined;
+						const result = await rendererRuntime.runPromise(
+							GameEngineResourceFx.pipe(
+								Effect.flatMap((service) => service.closeFx),
+							),
+						);
+						await rendererRuntime.runPromise(
+							GameDirectoryCatalog.pipe(
+								Effect.flatMap((catalog) => catalog.awaitIdleFx),
+							),
+						);
+						if (result.type === "none") return;
+						await router.navigate({
+							to: "/action/exit",
+							replace: true,
+						});
+						assertTerminalRouteFn(result);
+						exitReceipt = result;
+					}),
+				),
+				(removeFn) => Effect.sync(removeFn),
+			);
+			yield* Effect.acquireRelease(
+				Effect.sync(() =>
+					lifecycle.onBeforeCloseReadyFn(async () => {
+						const result = exitReceipt;
+						if (result === undefined) return;
+						assertTerminalRouteFn(result);
+						// Visible close retains the completed paint; hidden close can finish without renderer frames.
+						await rendererRuntime.runPromise(waitForActiveViewTransitionFx());
+						assertTerminalRouteFn(result);
+					}),
+				),
+				(removeFn) => Effect.sync(removeFn),
 			);
 		}),
 );

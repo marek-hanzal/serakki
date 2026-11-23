@@ -241,7 +241,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 							({ resource }) =>
 								releaseFx(resource).pipe(
 									Effect.as<GameEngineResourceFx.CloseResult>({
-										type: "saved",
+										type: "ended",
 									}),
 									Effect.catchCause((cause) =>
 										Effect.succeed({

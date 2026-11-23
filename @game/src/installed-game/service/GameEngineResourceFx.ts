@@ -46,11 +46,8 @@ export namespace GameEngineResourceFx {
 				readonly type: "none";
 		  }
 		| {
-				/** A Game or admitted operation existed at the request, but no Game remained to save. */
+				/** A Game or admitted operation existed at the request; any Game still open was saved and released. */
 				readonly type: "ended";
-		  }
-		| {
-				readonly type: "saved";
 		  }
 		| {
 				readonly type: "finalization-failed";

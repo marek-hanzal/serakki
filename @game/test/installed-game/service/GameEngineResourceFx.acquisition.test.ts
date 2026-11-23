@@ -52,7 +52,7 @@ describe("GameEngineResourceFx / open ordering", () => {
 		Effect.runSync(Deferred.succeed(creation, undefined));
 		await expect(opening).resolves.toBe(resource);
 		await expect(closing).resolves.toEqual({
-			type: "saved",
+			type: "ended",
 		});
 		expect(saved).toHaveBeenCalledOnce();
 		expect(createResourceFx).toHaveBeenCalledOnce();
