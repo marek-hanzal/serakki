@@ -1,13 +1,13 @@
 #include "space-reset/fn/execute.hpp"
 
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <string>
 

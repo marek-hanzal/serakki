@@ -9,7 +9,6 @@
 #include "runtime-undo/schema/mark.hpp"
 #include "condition/fn/prepare.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
@@ -38,6 +37,7 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <array>
 #include <cstdint>

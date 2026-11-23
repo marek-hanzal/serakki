@@ -1,4 +1,4 @@
-// long-file: 423 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
+// long-file: 424 lines; verifies Runtime indexes across rewind, rollback and slot reuse.
 #include "check.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "board/fn/matches.hpp"
@@ -53,6 +53,7 @@
 #include "query/schema/reach.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
+#include "start/schema/definition.hpp"
 
 #include <algorithm>
 #include <array>

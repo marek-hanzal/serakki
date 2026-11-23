@@ -4,7 +4,6 @@
 #include "board-location/schema/location.hpp"
 #include "board-view/schema/notice.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "detail-subject/schema/subject.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
@@ -26,6 +25,7 @@
 #include "space/fn/current.hpp"
 #include "space/schema/current.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <cstdint>
 #include <optional>

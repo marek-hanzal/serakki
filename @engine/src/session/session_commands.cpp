@@ -10,7 +10,6 @@
 #include "drop/schema/exact_command.hpp"
 #include "drop/schema/semantic_command.hpp"
 #include "error/failure.hpp"
-#include "game-start/fn/execute.hpp"
 #include "item-activate/fn/board.hpp"
 #include "item-activate/fn/ui.hpp"
 #include "item-hold/fn/acquire.hpp"
@@ -42,6 +41,7 @@
 #include "simulation/fn/advance.hpp"
 #include "space-navigation/fn/select.hpp"
 #include "space-reset/fn/execute.hpp"
+#include "start/fn/execute.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -136,7 +136,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, Draft &draft) {
     }
     case Operation::game_start: {
         require_wire_complete(r);
-        serakki::game::start::execute(runtime_, records_);
+        serakki::start::execute(runtime_, records_);
         return std::monostate{};
     }
     case Operation::item_spawn: {

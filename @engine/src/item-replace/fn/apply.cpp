@@ -2,7 +2,6 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "item-replace/schema/replacement.hpp"
 #include "kernel/types.hpp"
@@ -15,6 +14,7 @@
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <expected>
 #include <optional>

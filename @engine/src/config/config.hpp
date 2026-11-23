@@ -10,6 +10,7 @@
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
 #include "space/schema/definition.hpp"
+#include "start/schema/definition.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
 
@@ -28,7 +29,7 @@ class Config {
   public:
     static Config compile(serakki::skb3::value::Value config_val);
 
-    [[nodiscard]] const StartConfig &start() const noexcept { return start_; }
+    [[nodiscard]] const serakki::start::Definition &start() const noexcept { return start_; }
     [[nodiscard]] std::span<const serakki::uid::Uid> counter_uids() const noexcept { return counter_uids_; }
     [[nodiscard]] std::span<const serakki::uid::Uid> group_uids() const noexcept { return group_uids_; }
     [[nodiscard]] std::span<const ItemDef> items() const noexcept { return items_; }
@@ -143,7 +144,7 @@ class Config {
 
     [[nodiscard]] InteractionHit compute_interaction_hit(DefIdx dragged, DefIdx target) const noexcept;
 
-    StartConfig start_{};
+    serakki::start::Definition start_{};
     std::vector<serakki::uid::Uid> counter_uids_;
     std::vector<serakki::uid::Uid> group_uids_;
     std::vector<serakki::uid::Uid> playlist_uids_;

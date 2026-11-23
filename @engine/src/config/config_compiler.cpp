@@ -1,4 +1,4 @@
-// long-file: 334 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
+// long-file: 312 lines; lowers one SKB3 CoreGameConfig into immutable definitions and indexes in dependency order.
 #include "skb3-value/schema/value.hpp"
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
@@ -11,8 +11,6 @@
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
 #include "error/failure.hpp"
-#include "clock/fn/admit.hpp"
-#include "clock/schema/clock.hpp"
 #include "counter/fn/compile.hpp"
 #include "counter/schema/initial.hpp"
 #include "interval/fn/compile.hpp"
@@ -25,8 +23,9 @@
 #include "recipe/schema/recipe.hpp"
 #include "space/fn/compile.hpp"
 #include "space/schema/definition.hpp"
+#include "start/fn/compile.hpp"
+#include "start/schema/definition.hpp"
 #include "uid/schema/uid.hpp"
-#include "definition/schema/def_ref.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -217,28 +216,7 @@ Config Config::compile(Value cfg) {
         space_values.push_back(entry);
     }
 
-    {
-        const auto st = cfg.at("start");
-        if (!st.is_object()) bad_cfg("start must be object.");
-        const auto t = serakki::clock::admit(st.at("timeOfDayMs").as_integer());
-        if (!t) bad_cfg("start.timeOfDayMs invalid.");
-        out.start_.time = *t;
-        out.start_.current_space = b.ref_space(b.read_uid(st.at("currentSpaceUid")));
-        const auto init_arr = st.at("initialSpaceUids");
-        if (!init_arr.is_array()) bad_cfg("start.initialSpaceUids must be array.");
-        out.start_.initial_spaces.reserve(init_arr.size());
-        std::unordered_set<Uid> seen_init;
-        for (const auto s : init_arr) {
-            const DefRef r = b.ref_space(b.read_uid(s));
-            if (!r.found() || !seen_init.insert(r.uid).second) {
-                throw Failure(WireErrorCode::invalid_runtime, "Initial Space UIDs are invalid or repeated.");
-            }
-            out.start_.initial_spaces.push_back(r);
-        }
-        if (!seen_init.contains(out.start_.current_space.uid)) {
-            throw Failure(WireErrorCode::invalid_runtime, "Current Space UID must be among initial Spaces.");
-        }
-    }
+    out.start_ = serakki::start::compile(cfg.at("start"), b);
 
     for (DefIdx space_index = 0; space_index < out.spaces_.size(); ++space_index) {
         serakki::space::compile(space_values[space_index], out.spaces_[space_index], b);

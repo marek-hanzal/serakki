@@ -2,7 +2,6 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-reference/fn/resolve.hpp"
@@ -15,6 +14,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <optional>
 #include <stdexcept>

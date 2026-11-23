@@ -1,7 +1,6 @@
-#include "game-start/fn/execute.hpp"
+#include "start/fn/execute.hpp"
 
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "runtime-item/schema/items.hpp"
@@ -9,13 +8,14 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
+#include "start/schema/definition.hpp"
 #include "definition/schema/def_ref.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace serakki::game::start {
+namespace serakki::start {
 
 using neon::Failure;
 using neon::FailureField;

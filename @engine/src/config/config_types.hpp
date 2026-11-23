@@ -1,4 +1,4 @@
-// long-file: 314 lines; immutable compiled Config values shared by compilation and runtime.
+// long-file: 308 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "artwork/schema/alternative.hpp"
@@ -276,7 +276,7 @@ struct OutcomeProgram {
     bool fast_direct_counters = false;
 };
 
-// --- Items, Game start ---
+// --- Items ---
 
 enum class ItemUi : std::uint8_t { detail, action, production };
 enum class ItemTrigger : std::uint8_t { open, action };
@@ -294,12 +294,6 @@ struct ItemDef {
     std::vector<DefIdx> recipes;
     serakki::interval::Definitions intervals;
     std::vector<serakki::contact::Rule> interactions;
-};
-
-struct StartConfig {
-    serakki::clock::Clock time{};
-    DefRef current_space{};
-    std::vector<DefRef> initial_spaces;
 };
 
 struct InteractionHit {

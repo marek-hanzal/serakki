@@ -8,7 +8,6 @@
 #include "runtime-undo/service/savepoint.hpp"
 #include "condition/fn/prepare.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
 #include "random/schema/state.hpp"
@@ -33,6 +32,7 @@
 #include "skb3/schema/writer.hpp"
 #include "skb3_value.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <array>
 #include <cstdint>

@@ -5,7 +5,6 @@
 #include "runtime-undo/service/savepoint.hpp"
 #include "runtime-undo/service/rewind_guard.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "counter/fn/has.hpp"
 #include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
@@ -26,6 +25,7 @@
 #include "runtime-space/schema/spaces.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <array>
 #include <cstdint>

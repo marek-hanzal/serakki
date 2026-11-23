@@ -23,6 +23,7 @@
 #include "definition/schema/def_ref.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
+#include "start/schema/definition.hpp"
 
 #include <cstdint>
 #include <string_view>

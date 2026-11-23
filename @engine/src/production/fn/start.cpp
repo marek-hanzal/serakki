@@ -24,6 +24,7 @@
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <expected>
 #include <span>

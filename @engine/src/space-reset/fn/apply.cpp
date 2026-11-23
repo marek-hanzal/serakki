@@ -1,7 +1,6 @@
 #include "space-reset/fn/apply.hpp"
 
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/reset.hpp"
 #include "outcome/outcome_types.hpp"
@@ -9,6 +8,7 @@
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <expected>
 #include <string>

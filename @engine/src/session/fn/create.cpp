@@ -3,7 +3,6 @@
 #include "checkpoint/schema/checkpoint.hpp"
 #include "condition/fn/prepare.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "clock/schema/clock.hpp"
@@ -17,6 +16,7 @@
 #include "session/session.hpp"
 #include "skb3-construct/fn/read.hpp"
 #include "skb3-construct/schema/request.hpp"
+#include "start/schema/definition.hpp"
 
 #include <cstdint>
 #include <memory>

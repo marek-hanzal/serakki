@@ -8,7 +8,7 @@ namespace serakki::runtime {
 class Runtime;
 }
 
-namespace serakki::game::start {
+namespace serakki::start {
 
 /*
  * Initializes the configured Global Spaces and their Boards in authored

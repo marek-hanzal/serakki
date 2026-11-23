@@ -1,7 +1,6 @@
 #include "item-remove/fn/apply.hpp"
 
 #include "config/config.hpp"
-#include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/remove.hpp"
 #include "outcome/fn/held.hpp"
@@ -12,6 +11,7 @@
 #include "runtime-item/schema/items.hpp"
 #include "runtime/service/runtime.hpp"
 #include "definition/schema/def_ref.hpp"
+#include "start/schema/definition.hpp"
 
 #include <expected>
 
