@@ -90,13 +90,7 @@ export const OutcomeRowDetail = ({
 		outcome,
 		selfItemUid,
 		ownerItem: item,
-		items: project.config.itemById,
-		conditions: item.conditions,
-		spaces: project.config.spaces,
-		playlists: project.config.music?.playlists,
-		atmospheres: project.config.atmospheres,
-		counters: project.config.counters,
-		groups: project.config.groups,
+		config: project.config,
 		readItemLabelFn,
 	});
 	return (

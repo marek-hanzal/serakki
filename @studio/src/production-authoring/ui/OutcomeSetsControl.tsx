@@ -4,8 +4,8 @@ import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioColl
 import { readOutcomeCollectionSummaryFn } from "~studio/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
-import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
 import { OutcomeSetControl } from "~studio/production-authoring/ui/OutcomeSetControl";
 import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { useStudioItemOptionLabel } from "~studio/authoring-form/ui/useStudioItemOptionLabel";
@@ -47,9 +47,8 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 	const project = useStudioProject();
 	const panelWorkspace = useContext(StudioFormPanelsContext);
 
+	const { value: ownerItem } = useFormSession();
 	const {
-		selfItem: ownerItem,
-		definitions: { conditions },
 		selection: { outcomeSetIndex, outcomeRollIndex, outcomeIndex },
 	} = useLineAuthoring();
 	const readItemLabelFn = useStudioItemOptionLabel();
@@ -59,14 +58,8 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 	const collections = sets.map((set) =>
 		readOutcomeCollectionSummaryFn({
 			ownerItem,
-			items: project.config.itemById,
+			config: project.config,
 			outcomes: readOutcomeRollsFn(set).flatMap((roll) => roll.outcome),
-			conditions: conditions,
-			spaces: project.config.spaces,
-			playlists: project.config.music?.playlists,
-			atmospheres: project.config.atmospheres,
-			counters: project.config.counters,
-			groups: project.config.groups,
 			readItemLabelFn,
 		}),
 	);
@@ -112,7 +105,8 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 				itemSearchTermsFn={(index) => [
 					...collections[index].searchTerms,
 					sets[index].available ?? "",
-					conditions.find(({ uid }) => uid === sets[index].available)?.title ?? "",
+					ownerItem.conditions.find(({ uid }) => uid === sets[index].available)?.title ??
+						"",
 				]}
 				renderItemContentFn={(index, label) => (
 					<OutcomeOption
@@ -132,7 +126,9 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 							onEditFn({
 								type: "append",
 								value: {
-									...structuredClone(DraftDefaults.outcomeSet),
+									type: "sequence",
+									weight: 1,
+									outcome: [],
 								},
 							}),
 					},

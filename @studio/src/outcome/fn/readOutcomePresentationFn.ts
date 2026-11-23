@@ -1,16 +1,13 @@
-// long-file: 425 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
+// long-file: 412 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
 import type { z } from "zod";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
-import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 
 import { match, P } from "ts-pattern";
 
-import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~studio/space/fn/readSpaceDestinationLabelFn";
 import { readDropDestinationLabelFn } from "~studio/outcome/fn/readDropDestinationLabelFn";
 import { readDropTargetLabelFn } from "~studio/outcome/fn/readDropTargetLabelFn";
@@ -36,19 +33,15 @@ const readCounterOperationFn = (delta: number): string => {
 export namespace readOutcomePresentationFn {
 	export interface Props {
 		readonly outcome: z.infer<typeof OutcomeSchema>;
+		/** The exact Self, or `null` when several definitions can run the Outcome. */
 		readonly selfItemUid?: number | null;
-		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters"> & {
+		/** The authoring Item: it owns the Conditions and may hold unsaved Production Lines. */
+		readonly ownerItem: Pick<ItemSchema.Type, "uid" | "conditions"> & {
 			readonly production?: {
 				readonly lines: readonly Pick<ProductionLineSchema.Type, "uid" | "title">[];
 			};
 		};
-		readonly items?: GameConfig["itemById"];
-		readonly groups: GameConfig["groups"];
-		readonly conditions: readonly z.infer<typeof ConditionSchema>[];
-		readonly spaces: readonly z.infer<typeof SpaceSchema>[] | undefined;
-		readonly atmospheres?: GameConfig["atmospheres"];
-		readonly playlists?: z.infer<typeof MusicSchema>["playlists"];
-		readonly counters: GameConfig["counters"];
+		readonly config: GameConfig;
 		readonly readItemLabelFn: (itemUid: number, fallback: string) => string;
 	}
 	export interface Output {
@@ -63,14 +56,8 @@ export namespace readOutcomePresentationFn {
 export const readOutcomePresentationFn = ({
 	outcome,
 	ownerItem,
-	selfItemUid = ownerItem?.uid,
-	items,
-	groups,
-	conditions,
-	spaces,
-	playlists,
-	atmospheres,
-	counters,
+	selfItemUid = ownerItem.uid,
+	config: { itemById: items, groups, spaces, atmospheres, counters, music },
 	readItemLabelFn,
 }: readOutcomePresentationFn.Props): readOutcomePresentationFn.Output => {
 	const presentation = match(outcome)
@@ -95,7 +82,7 @@ export const readOutcomePresentationFn = ({
 					.exhaustive();
 				const item = match(selectedItemUid)
 					.with(undefined, () => undefined)
-					.otherwise((uid) => (uid === ownerItem?.uid ? ownerItem : items?.get(uid)));
+					.otherwise((uid) => (uid === ownerItem.uid ? ownerItem : items.get(uid)));
 				const production = item?.production?.lines.find(
 					({ uid }) => uid === value.productionUid,
 				);
@@ -133,7 +120,7 @@ export const readOutcomePresentationFn = ({
 			},
 			({ atmosphereUid, durationMs }) => {
 				const title =
-					atmospheres?.find(({ uid }) => uid === atmosphereUid)?.title ?? atmosphereUid;
+					atmospheres.find(({ uid }) => uid === atmosphereUid)?.title ?? atmosphereUid;
 				const timing = match(durationMs)
 					.with(0, () => "Instant")
 					.otherwise((value) => (Number.isFinite(value) ? formatGameTimeFn(value) : "—"));
@@ -249,7 +236,7 @@ export const readOutcomePresentationFn = ({
 				type: "playlist",
 			},
 			(value) => {
-				const title = playlists?.[value.playlistUid]?.title;
+				const title = music?.playlists[value.playlistUid]?.title;
 				const label = match({
 					title,
 					playlistUid: value.playlistUid,
@@ -290,7 +277,7 @@ export const readOutcomePresentationFn = ({
 						: readSelectorLabelFn({
 								selector: value.target,
 								groups,
-								items: items ?? new Map(),
+								items,
 							});
 				return {
 					label: "Move",
@@ -386,12 +373,12 @@ export const readOutcomePresentationFn = ({
 				type: "space-reset",
 			},
 			(value) => {
-				const title = spaces?.find(({ uid }) => uid === value.spaceUid)?.title;
+				const title = spaces.find(({ uid }) => uid === value.spaceUid)?.title;
 				const label = title ?? "No space selected";
 				const target =
 					value.targetSpaceUid === undefined
 						? ""
-						: ` · ${spaces?.find(({ uid }) => uid === value.targetSpaceUid)?.title ?? value.targetSpaceUid}`;
+						: ` · ${spaces.find(({ uid }) => uid === value.targetSpaceUid)?.title ?? value.targetSpaceUid}`;
 				return {
 					label: `${label}${target}`,
 					searchTerms: [
@@ -418,7 +405,8 @@ export const readOutcomePresentationFn = ({
 				? []
 				: [
 						outcome.available,
-						conditions.find(({ uid }) => uid === outcome.available)?.title ?? "",
+						ownerItem.conditions.find(({ uid }) => uid === outcome.available)?.title ??
+							"",
 					]),
 		],
 	};

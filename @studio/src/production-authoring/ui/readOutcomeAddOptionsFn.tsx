@@ -17,14 +17,24 @@ import {
 } from "lucide-react";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
 import type { StudioAddChoiceOption } from "~studio/studio-control/type/StudioAddChoiceOption";
+
+/** A new Drop creates one Item it has yet to choose. */
+const createDropFn = (placement: "drop" | "random"): z.infer<typeof OutcomeSchema> => ({
+	type: "item",
+	subject: "item",
+	itemUid: 0,
+	quantity: {
+		min: 1,
+		max: 1,
+	},
+	placement,
+});
 
 /** Outcome kinds an author may add in this line context, each with its starting draft. */
 export const readOutcomeAddOptionsFn = (
 	catalog: Pick<GameConfig, "spaces" | "atmospheres">,
 	onSelectFn: (outcome: z.infer<typeof OutcomeSchema>) => void,
-	allowSelf: boolean,
 	allowMove: boolean,
 ): readonly StudioAddChoiceOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
@@ -34,21 +44,14 @@ export const readOutcomeAddOptionsFn = (
 			label: "Drop - Local",
 			description: "Place items in nearby empty cells beside the producer.",
 			icon: <MapPin className="size-5" />,
-			onSelectFn: () =>
-				onSelectFn({
-					...structuredClone(DraftDefaults.itemOutcome),
-				}),
+			onSelectFn: () => onSelectFn(createDropFn("drop")),
 		},
 		{
 			id: "drop-random",
 			label: "Drop - Random",
 			description: "Place items near random cells on the current Board.",
 			icon: <Shuffle className="size-5" />,
-			onSelectFn: () =>
-				onSelectFn({
-					...structuredClone(DraftDefaults.itemOutcome),
-					placement: "random",
-				}),
+			onSelectFn: () => onSelectFn(createDropFn("random")),
 		},
 		{
 			id: "counter",
@@ -214,17 +217,5 @@ export const readOutcomeAddOptionsFn = (
 					playlistUid: 0,
 				}),
 		},
-	].filter(
-		({ id }) =>
-			(allowMove || id !== "move") &&
-			(allowSelf ||
-				![
-					"counter",
-					"counter-transfer",
-					"replace",
-					"remove",
-					"move",
-					"space-inventory",
-				].includes(id)),
-	);
+	].filter(({ id }) => allowMove || id !== "move");
 };

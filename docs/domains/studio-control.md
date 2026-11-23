@@ -9,7 +9,7 @@ Owners live in `@studio/src/studio-control/ui`: `StudioFormLayout` (page forms),
 - `StudioFormPanels` is the only panel host; it is never nested in another half-width layout. Fields stay inside that one host.
 - Item Artwork and Space General previews open on demand in a detail panel, never as a reserved passive column.
 - Board editing keeps its full-width viewport and independent tools; square cells fit both axes.
-- Controlled domain compositions (`LineFields`, `RollControl`, `OutcomeFields`) take `value`/`onChangeFn` and the owning `LineAuthoringContext`; they own no panel host, placement, scrolling, draft persistence or Save. Without a host they render inline.
+- Controlled domain compositions (`ProductionFields`, `OutcomeControl`, `OutcomeFields`) take `value`/`onChangeFn`, read the Item draft from the form session and their subtree scope from `LineAuthoringContext`; they own no panel host, placement, scrolling, draft persistence or Save. Without a host they render inline.
 - Outgoing pane controls become inert immediately, including portalled events, so they cannot mutate a shifted draft index.
 - Changing a selected parent renews its visit before a descendant can act; only removing its last row closes the editor.
 - Draft values, validation, Save/Discard, Line identities and engine contracts keep their own owners; panels own navigation only.
@@ -24,7 +24,7 @@ Owners live in `@studio/src/studio-control/ui`: `StudioFormLayout` (page forms),
 
 ## Form validation and controls
 
-- Every catalogue Edit form, Item and Project included, keeps one local draft in [`useStudioCatalogEntryDraft`](../../@studio/src/authoring-session/ui/useStudioCatalogEntryDraft.ts); controls read its value and write through `editFn`/`updateFn`. Item fields reach it through `useFormSession`, nested Line, Outcome and Condition controls through `LineAuthoringContext`.
+- Every catalogue Edit form, Item and Project included, keeps one local draft in [`useStudioCatalogEntryDraft`](../../@studio/src/authoring-session/ui/useStudioCatalogEntryDraft.ts); controls read its value and write through `editFn`/`updateFn`. Item fields and the nested Line, Outcome and Condition controls reach it through `useFormSession`; `LineAuthoringContext` carries only a subtree's Interaction, Self ownership and narrowed selection.
 - The draft owns validation feedback. Only a Save attempt navigates: the Item and Project forms open the section of its first issue, and Item collection and Rule focus follow that attempt's issues until the next edit, never the live list.
 - Save and repository admission remain separate validation boundaries. Back-arrow field controls clear a value and may leave a required field empty in the draft; bin controls remove collection entries or definitions.
 - Collection plus menus choose the Rule, Condition, roll or Outcome type before appending; the chosen type is not switched inside the entry detail. Available types follow the owning context.

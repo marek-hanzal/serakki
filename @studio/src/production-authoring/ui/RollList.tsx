@@ -1,4 +1,5 @@
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
@@ -13,7 +14,6 @@ import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import { readOutcomeCollectionSummaryFn } from "~studio/production-authoring/fn/readOutcomeCollectionSummaryFn";
-import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
 import { OutcomeOption } from "~studio/outcome/ui/OutcomeOption";
 import { RollControl } from "~studio/production-authoring/ui/RollControl";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
@@ -32,9 +32,8 @@ export const RollList = ({
 	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
+	const { value: ownerItem } = useFormSession();
 	const {
-		selfItem: ownerItem,
-		definitions: { conditions },
 		selection: { outcomeIndex },
 	} = useLineAuthoring();
 
@@ -43,14 +42,8 @@ export const RollList = ({
 	const rollSummaries = value.map((roll) =>
 		readOutcomeCollectionSummaryFn({
 			ownerItem,
-			items: project.config.itemById,
+			config: project.config,
 			outcomes: roll.outcome,
-			conditions,
-			spaces: project.config.spaces,
-			playlists: project.config.music?.playlists,
-			atmospheres: project.config.atmospheres,
-			counters: project.config.counters,
-			groups: project.config.groups,
 			readItemLabelFn,
 		}),
 	);
@@ -110,7 +103,10 @@ export const RollList = ({
 				onAddFn={() =>
 					onEditFn({
 						type: "append",
-						value: structuredClone(DraftDefaults.roll),
+						value: {
+							chance: 100,
+							outcome: [],
+						},
 					})
 				}
 				onDuplicateFn={(rollIndex) =>

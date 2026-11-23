@@ -7,7 +7,7 @@ import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbna
 import { StudioSelectorThumbnail } from "~studio/authoring-form/ui/StudioSelectorThumbnail";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { BoardGridSlotClassName } from "~studio/board-authoring/constant/BoardGridSlotClassName";
-import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";
@@ -56,9 +56,9 @@ export const PatternRuleFields = ({
 	readonly onChangeFn: (value: z.infer<typeof PatternRuleSchema>) => void;
 }) => {
 	const project = useStudioProject();
-	const { selfItem } = useLineAuthoring();
+	const { value: selfItem } = useFormSession();
 	const draftMaterialUid =
-		selfItem?.uid === ownerItem?.uid ? selfItem?.artwork.materialUid : undefined;
+		selfItem.uid === ownerItem?.uid ? selfItem.artwork.materialUid : undefined;
 	const originMaterialUid =
 		draftMaterialUid ??
 		project.config.itemById.get(ownerItem?.uid ?? 0)?.artwork.materialUid ??

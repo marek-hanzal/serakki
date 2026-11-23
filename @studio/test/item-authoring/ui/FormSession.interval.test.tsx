@@ -3,7 +3,7 @@ import { changeInput, item, render, setFixtureItem, state, U } from "./FormSessi
 import { act } from "react";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { TimerActionControl } from "~studio/production-authoring/ui/TimerActionControl";
+import { IntervalCollectionControl } from "~studio/production-authoring/ui/IntervalCollectionControl";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 
 it("replaces an Interval Self Order with an Atmosphere and saves only a valid duration without losing its clock", async () => {
@@ -11,14 +11,12 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 	const Probe = () => {
 		const authoring = useFormSession();
 		session = authoring;
-		return authoring.value.interval?.[0] === undefined ? null : (
-			<TimerActionControl
-				value={authoring.value.interval[0]}
-				onChangeFn={(value) =>
+		return (
+			<IntervalCollectionControl
+				value={authoring.value.interval}
+				onChangeFn={(interval) =>
 					authoring.editFn({
-						interval: [
-							value,
-						],
+						interval,
 					})
 				}
 			/>
@@ -128,7 +126,7 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 	await renderSection(<Probe />, "interval");
 	// The accepted Save keeps the open Outcome editor on the saved value.
 	const savedDuration = container.querySelector<HTMLInputElement>(
-		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="AtmosphereOutcomeDuration"]',
+		'[data-ui="StudioCollectionEntryFrame"] [data-ui="AtmosphereOutcomeDuration"]',
 	);
 	if (savedDuration === null) throw new Error("Missing saved Atmosphere duration.");
 	expect(savedDuration.value).toBe("24:00");

@@ -1,5 +1,4 @@
-import { DropHelp } from "~studio/production-authoring/ui/DropHelp";
-import { OrderHelp } from "~studio/production-authoring/ui/OrderHelp";
+import { OutcomeHelp } from "~studio/production-authoring/ui/OutcomeHelp";
 import { ConditionHelp } from "~studio/condition/ui/ConditionHelp";
 import { Markdown } from "~/primitive/ui/Markdown";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
@@ -45,8 +44,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 						"**Production** gives the Item timed work that starts only when it is idle and the complete recipe is ready. Choose **Enable**, then **View Production Lines** and **Create Production recipe** to add a Line with its inputs, duration and Outcomes.\n\nFor example, create **Cook fish** with its ingredients, result and a fixed 20-second duration.\n\n- **Action** interface or activation requires exactly one Production recipe. **Production** interface lets the player choose an exact recipe.\n- **Available** must pass only when work starts. **Run while** must pass at start and throughout work; a false Condition pauses the Job, and a true Condition resumes it. **Visible** independently controls display and never pauses work. Leaving a Condition empty permits it.\n- The **Detailed** recipe interface shows ingredients. **Simple** keeps the controls and hides the ingredients. The requirements still apply.\n- **Duration** is fixed and captured when a job starts. Every Job completes on an eligible simulation step, including 00:00. Conditions do not change its speed.\n\nDuplicating a Production Line gives the copy a fresh UID. Action Items must keep exactly one recipe; switch to Production before saving multiple recipes. Save keeps your changes. Discard restores the saved configuration."
 					}
 				</Markdown>
-				<DropHelp />
-				<OrderHelp />
+				<OutcomeHelp />
 			</>
 		),
 	},
@@ -65,8 +63,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<>
 				<InteractionHelp />
-				<DropHelp />
-				<OrderHelp />
+				<OutcomeHelp />
 			</>
 		),
 	},
@@ -75,8 +72,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<>
 				<InteractionHelp />
-				<DropHelp />
-				<OrderHelp />
+				<OutcomeHelp />
 			</>
 		),
 	},
@@ -89,8 +85,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 						"Intervals each attempt an action at their own period, in authored order. Optional **Available** is checked at each pulse; when it passes, the complete Outcome plan is attempted atomically once. Success keeps the Interval repeating. Replace the Item to enter a new phase with different intervals. Open **Outcomes** to choose a direct sequence, ordered Rolls or Weighted sets. Outcomes make each change explicitly; an empty sequence is a valid idle alternative.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nRemoving an Interval removes its period and action from the definition."
 					}
 				</Markdown>
-				<DropHelp />
-				<OrderHelp />
+				<OutcomeHelp />
 			</>
 		),
 	},

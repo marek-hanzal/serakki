@@ -1,4 +1,4 @@
-// long-file: 386 lines; one Condition editing session: selection, remembered count aliases, UID reservations and tree edits share the draft and its Rule identity keys.
+// long-file: 384 lines; one Condition editing session: selection, remembered count aliases, UID reservations and tree edits share the draft and its Rule identity keys.
 import type { z } from "zod";
 import { GitBranch } from "lucide-react";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
@@ -9,7 +9,7 @@ import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { editConditionTreeFn } from "~studio/condition/fn/editConditionTreeFn";
 import { ConditionTree } from "~studio/condition/ui/ConditionTree";
-import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { readRuleQueryModeFn } from "~studio/rule/fn/readRuleQueryModeFn";
 import { RuleFields } from "~studio/rule/ui/RuleFields";
 import { readRuleAddOptionsFn } from "~studio/rule/ui/readRuleAddOptionsFn";
@@ -71,9 +71,7 @@ export const ConditionFields = ({
 	const currentValue = useRef(value);
 	currentValue.current = value;
 	const panels = useContext(StudioFormPanelsContext);
-	const { submission, conditionRuleKeys } = useLineAuthoring();
-	const localKeys = useRef(new WeakMap<RuleSchema.Type, object>());
-	const keys = conditionRuleKeys ?? localKeys.current;
+	const { submission, conditionRuleKeys: keys } = useFormSession();
 	const [selected, setSelectedFn] = useState<number | object | undefined>(ruleSetUid);
 	const [visit, setVisitFn] = useState(0);
 	const queryModes = useRef(new WeakMap<RuleSchema.Type, readRuleQueryModeFn.QueryMode>());

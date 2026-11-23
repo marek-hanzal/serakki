@@ -4,7 +4,7 @@ import { useContext } from "react";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readFormValuePathFn } from "~studio/item-authoring/fn/readFormValuePathFn";
-import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { SpaceSelector } from "~studio/space-authoring/ui/SpaceSelector";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
@@ -25,8 +25,8 @@ export const DropTargetFields = ({
 }) => {
 	const project = useStudioProject();
 	const panels = useContext(StudioFormPanelsContext);
-	const { values, submission } = useLineAuthoring();
-	const path = readFormValuePathFn(values, target);
+	const { value: item, submission } = useFormSession();
+	const path = readFormValuePathFn(item, target);
 	const firstIssue = submission.issues[0];
 	const focusAttempt =
 		firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)

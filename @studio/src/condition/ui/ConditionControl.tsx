@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { ConditionFields } from "~studio/condition/ui/ConditionFields";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
@@ -44,15 +45,9 @@ export const ConditionControl = (props: ConditionControlProps) => {
 		triggerHidden = false,
 		optional = false,
 	} = props;
-	const {
-		definitions: { conditions },
-		selfItem,
-		onConditionChangeFn,
-		onConditionClearFn,
-		selection,
-		submission,
-	} = useLineAuthoring();
-	const condition = conditions.find(({ uid }) => uid === value);
+	const { value: item, onConditionChangeFn, onConditionClearFn, submission } = useFormSession();
+	const { selection } = useLineAuthoring();
+	const condition = item.conditions.find(({ uid }) => uid === value);
 	const validationIssues = useFormValidationIssues(condition);
 	const submittedIssues = useFormValidationIssues(condition, submission.issues);
 	return (
@@ -71,7 +66,7 @@ export const ConditionControl = (props: ConditionControlProps) => {
 					<div className="min-w-0 flex-1">
 						<ConditionFields
 							value={condition}
-							ownerItem={selfItem}
+							ownerItem={item}
 							ruleSetUid={initialOpen ? selection.ruleSetUid : undefined}
 							validationIssues={validationIssues}
 							submittedIssues={submittedIssues}
@@ -79,7 +74,7 @@ export const ConditionControl = (props: ConditionControlProps) => {
 							openLabel={condition === undefined ? "Set up rules" : "View rules"}
 							openAction={`edit condition ${label.toLowerCase()}`}
 							onChangeFn={(next) => {
-								onConditionChangeFn?.(next);
+								onConditionChangeFn(next);
 								if (next.uid !== value) onChangeFn(next.uid);
 							}}
 						/>
@@ -90,7 +85,7 @@ export const ConditionControl = (props: ConditionControlProps) => {
 							onClick={() => {
 								if (!props.optional) return;
 								props.onChangeFn(undefined);
-								onConditionClearFn?.(value);
+								onConditionClearFn(value);
 							}}
 						/>
 					) : null}

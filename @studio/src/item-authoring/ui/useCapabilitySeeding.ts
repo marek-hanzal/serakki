@@ -3,6 +3,7 @@ import type { useStudioUidCreation } from "~studio/authoring-session/ui/useStudi
 import type { FormValues } from "~studio/item-authoring/type/FormValues";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import { InteractionDraftDefault } from "~studio/item-authoring/ui/InteractionDraftDefault";
+import { createIntervalFn } from "~studio/production-authoring/fn/createIntervalFn";
 
 export namespace useCapabilitySeeding {
 	export interface Props {
@@ -34,12 +35,7 @@ export const useCapabilitySeeding = ({
 						? {
 								...current,
 								interval: [
-									{
-										uid: intervalUid,
-										intervalMs: 5000,
-										type: "sequence",
-										outcome: [],
-									},
+									createIntervalFn(intervalUid),
 								],
 							}
 						: current,

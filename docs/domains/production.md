@@ -14,7 +14,7 @@
 | `production-job` | Portable already-paid Job value | [JobSchema](../../@game/src/production-job/schema/JobSchema.ts) |
 | `item-schedule` | Portable per-Interval phase receipt | [ScheduleStateSchema](../../@game/src/item-schedule/schema/ScheduleStateSchema.ts) |
 | `item-detail` | Value-only presentation contracts and bound UI | [ItemLineReference](../../@game/src/item-detail/type/ItemLineReference.ts), [ItemLineInput](../../@game/src/item-detail/type/ItemLineInput.ts) |
-| `production-authoring` | Shared controlled authoring fields | [LineFields](../../@studio/src/production-authoring/ui/LineFields.tsx), [ProductionFields](../../@studio/src/production-authoring/ui/ProductionFields.tsx) |
+| `production-authoring` | Studio Production Line and Outcome plan fields | [ProductionFields](../../@studio/src/production-authoring/ui/ProductionFields.tsx), [OutcomeControl](../../@studio/src/production-authoring/ui/OutcomeControl.tsx) |
 
 ## Cross-owner invariants
 

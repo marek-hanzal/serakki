@@ -12,7 +12,6 @@ import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollec
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { InputControl } from "~studio/production-authoring/ui/InputControl";
-import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
@@ -32,11 +31,6 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 			value.map((current, currentIndex) => (currentIndex === index ? input : current)),
 		);
 	};
-	const addInputFn = (input: z.infer<typeof LineInputSchema>) =>
-		onChangeFn([
-			...value,
-			structuredClone(input),
-		]);
 	return (
 		<section className="grid min-w-0 content-start gap-3">
 			<FormSectionDivider
@@ -102,7 +96,22 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 						/>
 					</StudioCollectionOption>
 				)}
-				onAddFn={() => addInputFn(DraftDefaults.inputs.materials)}
+				onAddFn={() =>
+					onChangeFn([
+						...value,
+						{
+							type: "materials",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: 0,
+								},
+							},
+							quantity: 1,
+						},
+					])
+				}
 				onDuplicateFn={(index) =>
 					onChangeFn([
 						...value.slice(0, index + 1),

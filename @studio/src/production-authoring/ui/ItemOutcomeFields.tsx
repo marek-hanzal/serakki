@@ -45,7 +45,7 @@ export const ItemOutcomeFields = ({
 	readonly onChangeFn: (value: z.infer<typeof ItemOutcomeSchema>) => void;
 }) => {
 	const project = useStudioProject();
-	const { selfItem, ownerIsSelf, interaction } = useLineAuthoring();
+	const { ownerIsSelf, interaction } = useLineAuthoring();
 	const selfCanUseInventory = !ownerIsSelf && interaction?.branch !== "receiver";
 	const issues = useFormValidationIssues(value);
 	const common = {
@@ -106,17 +106,13 @@ export const ItemOutcomeFields = ({
 						icon: Box,
 						description: "Create the selected Item definition in this quantity.",
 					},
-					...(selfItem === undefined
-						? []
-						: [
-								{
-									value: "self" as const,
-									label: "Self",
-									icon: Move,
-									description:
-										"Relocate exactly this existing identity, preserving its state.",
-								},
-							]),
+					{
+						value: "self",
+						label: "Self",
+						icon: Move,
+						description:
+							"Relocate exactly this existing identity, preserving its state.",
+					},
 				]}
 				onChangeFn={(subject) =>
 					onChangeFn(
@@ -266,8 +262,7 @@ export const ItemOutcomeFields = ({
 								icon: MapIcon,
 								description: "Place in the selected global Space.",
 							},
-							...(selfItem === undefined ||
-							(!selfCanUseInventory && value.subject === "self")
+							...(!selfCanUseInventory && value.subject === "self"
 								? []
 								: [
 										{

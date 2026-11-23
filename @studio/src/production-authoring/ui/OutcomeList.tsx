@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { useLineAuthoringItems } from "~studio/production-authoring/ui/useLineAuthoringItems";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { match } from "ts-pattern";
@@ -51,11 +52,8 @@ export const OutcomeList = ({
 	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const readItemLabelFn = useStudioItemOptionLabel();
 	const project = useStudioProject();
-	const {
-		selfItem: ownerItem,
-		interaction,
-		definitions: { conditions },
-	} = useLineAuthoring();
+	const { value: ownerItem } = useFormSession();
+	const { interaction } = useLineAuthoring();
 	const items = project.config.itemById;
 	const { selfSubjects } = useLineAuthoringItems();
 	const selfItemUid = selfSubjects.length === 1 ? selfSubjects[0].uid : null;
@@ -67,13 +65,7 @@ export const OutcomeList = ({
 			selfItemUid,
 			outcome,
 			ownerItem,
-			items,
-			conditions: conditions,
-			spaces: project.config.spaces,
-			playlists: project.config.music?.playlists,
-			atmospheres: project.config.atmospheres,
-			counters: project.config.counters,
-			groups: project.config.groups,
+			config: project.config,
 			readItemLabelFn,
 		}),
 	);
@@ -87,7 +79,6 @@ export const OutcomeList = ({
 	const addOptions = readOutcomeAddOptionsFn(
 		project.config,
 		appendOutcomeFn,
-		ownerItem !== undefined,
 		interaction === undefined,
 	);
 	return (

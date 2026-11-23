@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";
+import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
@@ -8,11 +9,17 @@ import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readS
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationControl";
 import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
+import { createIntervalFn } from "~studio/production-authoring/fn/createIntervalFn";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
-import { TimerActionControl } from "./TimerActionControl";
-import { useLineAuthoring } from "./useLineAuthoring";
+import { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
+import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
+import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
 
-/** The Item edits ordered intervals; each copied entry owns a fresh timer UID. */
+/**
+ * The Item edits ordered intervals; each copied entry owns a fresh timer UID. A pulse directly
+ * evaluates its gate and Outcomes on the Item itself, so only the selected Interval keeps the
+ * form selection.
+ */
 export const IntervalCollectionControl = ({
 	value,
 	error,
@@ -62,12 +69,7 @@ export const IntervalCollectionControl = ({
 					if (currentValue.current !== value) return false;
 					onEditFn({
 						type: "append",
-						value: {
-							uid,
-							intervalMs: 5000,
-							type: "sequence",
-							outcome: [],
-						},
+						value: createIntervalFn(uid),
 					});
 				})
 			}
@@ -100,6 +102,7 @@ export const IntervalCollectionControl = ({
 		>
 			{(index) => {
 				const timer = timers[index];
+				const timerSelection = selection.intervalUid === timer.uid ? selection : {};
 				const updateFn = (value: ProductionDraft.Interval) =>
 					onEditFn({
 						type: "replace",
@@ -125,11 +128,37 @@ export const IntervalCollectionControl = ({
 								})
 							}
 						/>
-
-						<TimerActionControl
-							value={timer}
-							onChangeFn={updateFn}
-						/>
+						<LineAuthoringContext
+							value={{
+								ownerIsSelf: true,
+								selection: timerSelection,
+							}}
+						>
+							<ConditionControl
+								label="Available"
+								optional
+								value={timer.available}
+								description="Attempt the Outcomes when this Condition passes; otherwise wait for the next period."
+								onChangeFn={(available) =>
+									updateFn({
+										...timer,
+										available,
+									})
+								}
+							/>
+							<OutcomeControl
+								value={timer.type === undefined ? undefined : timer}
+								initialOpen={timerSelection.outcomeIndex !== undefined}
+								onChangeFn={(plan) =>
+									updateFn({
+										...plan,
+										uid: timer.uid,
+										intervalMs: timer.intervalMs,
+										available: timer.available,
+									})
+								}
+							/>
+						</LineAuthoringContext>
 					</div>
 				);
 			}}

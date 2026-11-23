@@ -1,4 +1,4 @@
-// long-file: 289 lines; one OutcomeControl nested-selection scenario; the bulk is the module mocks and a literal roll-set plan driven through edits, moves and a failed-Save submission on route invalidation.
+// long-file: 306 lines; one OutcomeControl nested-selection scenario; the bulk is the module mocks, the Item-rooted form session and a literal roll-set plan driven through edits, moves and a failed-Save submission on route invalidation.
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 
@@ -15,6 +15,12 @@ import { StudioShellNavigationContext } from "~studio/authoring-shell/ui/StudioS
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
+const form = vi.hoisted((): { session: unknown } => ({
+	session: undefined,
+}));
+vi.mock("~studio/item-authoring/ui/useFormSession", () => ({
+	useFormSession: () => form.session,
+}));
 vi.mock("~studio/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => null,
 }));
@@ -81,7 +87,6 @@ vi.mock("~studio/condition/ui/ConditionControl", () => ({
 		),
 }));
 
-import { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
 import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 
@@ -153,6 +158,10 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 					: [
 							{
 								path: [
+									"production",
+									"lines",
+									0,
+									"outcome",
 									"sets",
 									0,
 									"roll",
@@ -162,41 +171,49 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 								message: "Chance must be between 0 and 100%.",
 							},
 						];
+			form.session = {
+				value: {
+					uid: 101,
+					title: "Producer",
+					conditions: timeConditions({
+						daytime: 1001,
+						daytimeRuleSet: 1002,
+						nighttime: 1003,
+						nighttimeRuleSet: 1004,
+					}).conditions,
+					production: {
+						lines: [
+							{
+								uid: 1,
+								title: "",
+								input: [],
+								runtimeMs: 0,
+								outcome: table,
+							},
+						],
+					},
+				},
+				validationIssues: issues,
+				submission: {
+					attempt,
+					issues,
+				},
+				selection: {
+					outcomeSetIndex: 1,
+					outcomeRollIndex: 2,
+					outcomeIndex: 1,
+				},
+			};
 			return (
-				<LineAuthoringContext
-					value={{
-						definitions: {
-							uid: 101,
-							conditions: timeConditions({
-								daytime: 1001,
-								daytimeRuleSet: 1002,
-								nighttime: 1003,
-								nighttimeRuleSet: 1004,
-							}).conditions,
-						},
-						values: table ?? {},
-						validationIssues: issues,
-						submission: {
-							attempt,
-							issues,
-						},
-						selection: {
-							outcomeSetIndex: 1,
-							outcomeRollIndex: 2,
-							outcomeIndex: 1,
-						},
-					}}
-				>
-					<StudioFormPanels title="Line">
-						<OutcomeControl
-							value={table}
-							onChangeFn={(next) => {
-								onChangeFn(next);
-								setTableFn(next);
-							}}
-						/>
-					</StudioFormPanels>
-				</LineAuthoringContext>
+				<StudioFormPanels title="Line">
+					<OutcomeControl
+						value={table}
+						onChangeFn={(next) => {
+							onChangeFn(next);
+							setTableFn(next);
+						}}
+					/>
+				</StudioFormPanels>
 			);
 		},
 	});

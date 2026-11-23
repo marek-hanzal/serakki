@@ -10,6 +10,7 @@ import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider
 import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
 import { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 
 const BranchAction = ({
 	branch,
@@ -117,8 +118,8 @@ export const InteractionField = ({
 	readonly onChangeFn: (interaction: ProductionDraft.Interaction) => void;
 }) => {
 	const issues = useFormValidationIssues(interaction);
-	const { selfItem } = useLineAuthoring();
-	const itemTitle = selfItem?.title.trim();
+	const { value: item } = useFormSession();
+	const itemTitle = item.title.trim();
 	const thisItemLabel = itemTitle ? `This Item · ${itemTitle}` : "This Item";
 	const selfBranch = interaction.on === "apply" ? "dragged" : "receiver";
 	return (

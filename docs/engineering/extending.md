@@ -112,9 +112,9 @@ Example to trace: Simple mode (`simpleMode`). Preferences are host state, never 
 No Game schema change, so no C2. Rules: [studio-control.md](../domains/studio-control.md).
 
 1. Locate the owner schema (`@game/src/item-definition/schema/ItemSchema.ts`, `@game/src/space/schema/SpaceSchema.ts`, Line/Outcome schemas) and its `.describe()` text (the ⓘ source).
-2. Draft default: `@studio/src/item-authoring/fn/createDraftFn.ts` (Item), `@studio/src/production-authoring/ui/DraftDefaults.ts` (Lines/inputs/Outcomes) — only for required fields.
+2. Draft default: `@studio/src/item-authoring/fn/createDraftFn.ts` (Item); a nested entry's default lives in the control that adds it (`@studio/src/item-authoring/ui/ProductionBindingsControl.tsx` Lines, `@studio/src/production-authoring/ui/InputsControl.tsx` inputs, `@studio/src/production-authoring/ui/readOutcomeAddOptionsFn.tsx` Outcomes) — only for required fields.
 3. Draft ↔ saved shape: `@studio/src/item-authoring/schema/createFormSchema.ts`, `@studio/src/item-authoring/fn/prepareItemForSaveFn.ts` — only if the draft differs from the saved value.
-4. Field: a control bound to the Item draft (`useFormSession()` `value` with `editFn`/`updateFn`) in the section detail (e.g. `@studio/src/item-authoring/ui/ItemInterfaceField.tsx` inside `IdentitySection.tsx`; Lines `@studio/src/production-authoring/ui/LineFields.tsx`; Outcomes `OutcomeFields.tsx`). Nested objects open a `StudioFormDetailPanel`.
+4. Field: a control bound to the Item draft (`useFormSession()` `value` with `editFn`/`updateFn`) in the section detail (e.g. `@studio/src/item-authoring/ui/ItemInterfaceField.tsx` inside `IdentitySection.tsx`; Lines `@studio/src/production-authoring/ui/ProductionFields.tsx`; Outcomes `OutcomeFields.tsx`). Nested objects open a `StudioFormDetailPanel`.
 5. Validation display: `@studio/src/item-authoring/fn/readSectionForPathFn.ts` maps a new top-level path to its section; `@studio/src/item-authoring/ui/useFormValidationIssues.ts`; Outcome unions `@studio/src/production-authoring/fn/readOutcomeSchemaIssuesFn.ts`.
 6. Read-only facts, if shown: `@studio/src/studio-control/ui/FactList.tsx` with `@studio/src/studio-control/ui/Fact.tsx`.
 7. MCP item patch, if editable via `edit_items`: `@studio/src/item-authoring/schema/ItemPatchSchema.ts`.

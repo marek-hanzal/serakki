@@ -129,13 +129,7 @@ const readItemSidesFn = (
 								readOutcomePresentationFn({
 									outcome,
 									ownerItem,
-									items: config.itemById,
-									conditions: ownerItem.conditions,
-									spaces: config.spaces,
-									playlists: config.music?.playlists,
-									atmospheres: config.atmospheres,
-									counters: config.counters,
-									groups: config.groups,
+									config,
 									readItemLabelFn: (itemUid, fallback) =>
 										config.itemById.get(itemUid)?.title || fallback,
 								}).label,

@@ -10,6 +10,7 @@ import { RollList } from "~studio/production-authoring/ui/RollList";
 import { OutcomeList } from "~studio/production-authoring/ui/OutcomeList";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { StudioAddChoiceOptions } from "~studio/studio-control/ui/StudioAddChoiceOptions";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
@@ -135,9 +136,10 @@ const OutcomeFields = ({ value, onChangeFn }: Omit<Props, "initialOpen">) => {
 /** A direct sequence opens its Outcome list in the root pane, without a Roll pane. */
 export const OutcomeControl = ({ value, initialOpen, onChangeFn }: Props) => {
 	const panels = useContext(StudioFormPanelsContext);
-	const { selection, values, submission } = useLineAuthoring();
+	const { selection } = useLineAuthoring();
+	const { value: item, submission } = useFormSession();
 	const issues = useFormValidationIssues(value);
-	const path = value === undefined ? undefined : readFormValuePathFn(values, value);
+	const path = value === undefined ? undefined : readFormValuePathFn(item, value);
 	const firstIssue = submission.issues[0];
 	const focusAttempt =
 		firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)

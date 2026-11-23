@@ -54,20 +54,16 @@ export const OrderOutcomeFields = ({
 				error={readStudioFormValidationErrorFn(issues, "target")}
 				description="Self is the exact runtime subject, including the Dragged or Target Item of an Apply/Receive branch. Selected Item searches from the action's physical origin."
 				options={[
-					...(selfItem === undefined
-						? []
-						: [
-								{
-									value: "self" as const,
-									label: "Self",
-									icon: Box,
-									disabled: selfProductions.length === 0,
-									description:
-										selfProductions.length === 0
-											? "The actual Self definitions do not share a Production that can be started. Use Selected Item or change this Line's consumers."
-											: "Start a Production on the Item running this action.",
-								},
-							]),
+					{
+						value: "self",
+						label: "Self",
+						icon: Box,
+						disabled: selfProductions.length === 0,
+						description:
+							selfProductions.length === 0
+								? "The actual Self definitions do not share a Production that can be started. Use Selected Item or change this Line's consumers."
+								: "Start a Production on the Item running this action.",
+					},
 					{
 						value: "query",
 						label: "Selected Item",
@@ -118,7 +114,7 @@ export const OrderOutcomeFields = ({
 								error={readStudioFormValidationErrorFn(issues, "target", "itemUid")}
 								emptyDescription="Create a recipe in the Item’s Behavior → Production section, then return here to choose that Item."
 								includeItemFn={(item) => {
-									const current = item.uid === selfItem?.uid ? selfItem : item;
+									const current = item.uid === selfItem.uid ? selfItem : item;
 									return (current.production?.lines.length ?? 0) > 0;
 								}}
 								onChangeFn={(itemUid) =>

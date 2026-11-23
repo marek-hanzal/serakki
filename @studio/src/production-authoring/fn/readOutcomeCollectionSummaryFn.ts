@@ -6,31 +6,15 @@ import { readOutcomePresentationFn } from "~studio/outcome/fn/readOutcomePresent
 /** Shared authoring labels and searchable identities for outcome sets and rolls. */
 export const readOutcomeCollectionSummaryFn = ({
 	outcomes,
-	ownerItem,
-	items,
-	groups,
-	conditions,
-	spaces,
-	playlists,
-	atmospheres,
-	counters,
-	readItemLabelFn,
+	...context
 }: Omit<readOutcomePresentationFn.Props, "outcome" | "selfItemUid"> & {
 	readonly outcomes: readonly z.infer<typeof OutcomeSchema>[];
 }) => {
 	const entries = outcomes.map((outcome) =>
 		readOutcomePresentationFn({
+			...context,
 			selfItemUid: null,
 			outcome,
-			ownerItem,
-			items,
-			groups,
-			conditions,
-			spaces,
-			playlists,
-			atmospheres,
-			counters,
-			readItemLabelFn,
 		}),
 	);
 	return {

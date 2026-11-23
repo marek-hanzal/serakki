@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
-import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { readFormValuePathFn } from "~studio/item-authoring/fn/readFormValuePathFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 
@@ -12,15 +12,15 @@ export const useFormValidationIssues = (
 	value: object | undefined,
 	issues?: readonly StudioFormValidationIssue[],
 ) => {
-	const { values, validationIssues } = useLineAuthoring();
+	const { value: item, validationIssues } = useFormSession();
 	const source = issues ?? validationIssues;
 	return useMemo(() => {
 		if (value === undefined) return [];
-		const path = readFormValuePathFn(values, value);
+		const path = readFormValuePathFn(item, value);
 		return path === undefined ? [] : readStudioFormValidationIssuesFn(source, path);
 	}, [
+		item,
 		source,
 		value,
-		values,
 	]);
 };

@@ -1,3 +1,4 @@
+// long-file: 253 lines; one Production Line form: recipe name, inputs, Outcome plan, description, timing and gates edit one Line draft.
 import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceReferenceControl";
 import { EyeOff, List } from "lucide-react";
 import { Markdown } from "~/primitive/ui/Markdown";
@@ -6,7 +7,11 @@ import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValida
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationControl";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
-import { LineFields } from "~studio/production-authoring/ui/LineFields";
+import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
+import { StudioTextAreaControl } from "~studio/studio-control/ui/StudioTextAreaControl";
+import { InputsControl } from "~studio/production-authoring/ui/InputsControl";
+import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
+import { match } from "ts-pattern";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
@@ -15,7 +20,7 @@ export namespace ProductionFields {
 	export type Change = Partial<Omit<ProductionDraft.Production, "uid">>;
 }
 
-/** Edits the timed Line and its Production settings in the same draft. */
+/** Edits one Production Line recipe and its timing and gates; the Item draft owns the edits. */
 export const ProductionFields = ({
 	line,
 	onChangeFn,
@@ -29,10 +34,113 @@ export const ProductionFields = ({
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ProductionFields"
 		>
-			<LineFields
-				value={line}
-				onChangeFn={onChangeFn}
-			/>
+			<StudioRootCard dataUi="StudioFormCard">
+				<div className="grid min-w-0 gap-4">
+					<StudioTextControl
+						label="Name"
+						name="production.title"
+						clearLabel="Clear"
+						value={line.title}
+						error={readStudioFormValidationErrorFn(issues, "title")}
+						onChangeFn={(title) =>
+							onChangeFn({
+								title,
+							})
+						}
+					/>
+				</div>
+			</StudioRootCard>
+			<StudioRootCard
+				className="min-w-0 gap-[var(--ak-viewport-gap)]"
+				dataUi="StudioFormCard"
+			>
+				<FormSectionDivider title="Inputs and outcomes" />
+				<InputsControl
+					value={line.input}
+					onChangeFn={(input) =>
+						onChangeFn({
+							input,
+						})
+					}
+				/>
+				<section className="grid min-w-0 content-start gap-3">
+					<FormSectionDivider
+						title="Outcomes"
+						variant="secondary"
+						description={
+							<Markdown>
+								Apply direct outcomes, check chance rolls, or choose weighted sets.
+								Production pays inputs atomically at Job start. All selected
+								Outcomes settle atomically at completion. Blocked output retains the
+								paid Job without charging inputs again.
+							</Markdown>
+						}
+					/>
+					<StudioChoiceControl
+						label="Outcome plan"
+						description="Changing the plan type starts an empty plan."
+						value={line.outcome.type}
+						options={[
+							{
+								value: "sequence",
+								label: "Direct outcomes",
+							},
+							{
+								value: "roll",
+								label: "Rolls",
+							},
+							{
+								value: "roll-set",
+								label: "Weighted sets",
+							},
+						]}
+						onChangeFn={(type) => {
+							if (type === line.outcome.type) return;
+							onChangeFn({
+								outcome: match(type)
+									.returnType<ProductionDraft.OutcomeTable>()
+									.with("sequence", () => ({
+										type: "sequence",
+										outcome: [],
+									}))
+									.with("roll", () => ({
+										type: "roll",
+										roll: [],
+									}))
+									.with("roll-set", () => ({
+										type: "roll-set",
+										sets: [],
+									}))
+									.exhaustive(),
+							});
+						}}
+					/>
+					<OutcomeControl
+						value={line.outcome}
+						onChangeFn={(outcome) =>
+							onChangeFn({
+								outcome: outcome ?? {
+									type: "sequence",
+									outcome: [],
+								},
+							})
+						}
+					/>
+				</section>
+			</StudioRootCard>
+			<StudioRootCard dataUi="StudioFormCard">
+				<StudioTextAreaControl
+					label="Description"
+					name="production.description"
+					value={line.description ?? ""}
+					rows={4}
+					onChangeFn={(description) =>
+						onChangeFn({
+							description,
+						})
+					}
+				/>
+			</StudioRootCard>
 			<StudioRootCard dataUi="StudioFormCard">
 				<FormSectionDivider title="Production Line" />
 				<div className="grid gap-4">
