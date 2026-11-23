@@ -297,7 +297,6 @@ export namespace GameViewSchema {
 	export type Environment = z.infer<typeof environmentSchema>;
 	export type Board = z.infer<typeof boardSchema>;
 	export type NavigationNotice = z.infer<typeof navigationNoticeSchema>;
-	export type RuleHint = z.infer<typeof ruleHintSchema>;
 	export type Detail = z.infer<typeof detailSchema>;
 	export type DetailLine = z.infer<typeof lineSchema>;
 	export type DetailInput = z.infer<typeof inputSchema>;

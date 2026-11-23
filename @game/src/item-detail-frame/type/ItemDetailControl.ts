@@ -8,7 +8,6 @@ export namespace ItemDetailControl {
 		readonly itemId: RuntimeIdSchema.Type;
 		readonly itemUid: IdSchema.Type;
 		readonly watchId: number;
-		readonly origin: HTMLElement | null;
 		/** Automatic following keeps the open Detail's scroll instead of realigning to Lines. */
 		readonly preserveScroll?: boolean;
 		/** Terminal facts retained for presentation, never a live gameplay owner. */
@@ -33,18 +32,15 @@ export namespace ItemDetailControl {
 				readonly phase: "exiting";
 				readonly target: Target;
 				readonly generation: number;
-				readonly restoreFocus: boolean;
 				readonly exitDelayMs: number;
 		  };
 
 	export interface CloseProps {
-		readonly restoreFocus?: boolean;
 		readonly exitDelayMs?: number;
 	}
 
 	export interface OpenProps {
 		readonly itemId: RuntimeIdSchema.Type;
-		readonly origin?: HTMLElement | null;
 	}
 }
 

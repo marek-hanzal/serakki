@@ -67,7 +67,7 @@ export const useBoardSurfaceController = ({
 	const { textures } = useGameSceneRuntime();
 	const [pendingOwners, activateItemFn] = useAtom(TileItemActivationAtom(game));
 	const activateFn = useCallback(
-		(item: TileActorItem, origin: HTMLElement) => {
+		(item: TileActorItem) => {
 			activateItemFn({
 				item: {
 					itemId: item.id,
@@ -76,7 +76,6 @@ export const useBoardSurfaceController = ({
 				},
 				onOpenFx: openItemDetailFx({
 					itemId: item.id,
-					origin,
 				}).pipe(Effect.asVoid),
 			});
 		},

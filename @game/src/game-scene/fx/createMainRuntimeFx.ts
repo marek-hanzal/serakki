@@ -56,7 +56,7 @@ interface CreateMainRuntimeProps {
 	readonly fitPadding?: number;
 	readonly game: GameEngine;
 	readonly host: HTMLElement;
-	readonly onActivateFn: (item: TileActorItem, origin: HTMLElement) => void | PromiseLike<void>;
+	readonly onActivateFn: (item: TileActorItem) => void | PromiseLike<void>;
 	readonly onRejectedDropFn?: () => void;
 	readonly textures: TextureStore;
 	readonly reveal?: boolean;

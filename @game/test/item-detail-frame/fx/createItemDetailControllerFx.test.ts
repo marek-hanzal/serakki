@@ -1,41 +1,22 @@
-// @vitest-environment jsdom
-
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { createItemDetailControllerFx } from "~/item-detail-frame/fx/createItemDetailControllerFx";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 
-const runtimeTarget = ({
-	itemId = 9001,
-	origin = null,
-}: {
-	readonly itemId?: number;
-	readonly origin?: HTMLElement | null;
-} = {}) =>
+const runtimeTarget = () =>
 	({
 		itemUid: 101,
 		watchId: 1,
-		itemId,
-		origin,
+		itemId: 9001,
 	}) satisfies ItemDetailControl.Target;
 
 describe("Item Detail frame controller", () => {
-	it("owns origin retention and generation-safe close settlement", async () => {
+	it("owns generation-safe close settlement", async () => {
 		const controller = Effect.runSync(createItemDetailControllerFx());
-		const origin = document.createElement("button");
-		expect(
-			Effect.runSync(
-				controller.openTargetFx(
-					runtimeTarget({
-						origin,
-					}),
-				),
-			),
-		).toBe(true);
+		expect(Effect.runSync(controller.openTargetFx(runtimeTarget()))).toBe(true);
 		const entering = controller.getSnapshotFn();
 		if (entering.phase !== "entering") throw new Error("Expected entering state.");
-		expect(controller.readOriginFn(document.createElement("button"))).toBe(origin);
 		Effect.runSync(controller.completeEnterFx(entering.generation + 1));
 		expect(controller.getSnapshotFn().phase).toBe("entering");
 		Effect.runSync(controller.completeEnterFx(entering.generation));
@@ -80,21 +61,18 @@ describe("Item Detail frame controller", () => {
 		if (entering.phase !== "entering") throw new Error("Expected entering state.");
 		const delayed = Effect.runPromise(
 			controller.closeFx({
-				restoreFocus: false,
 				exitDelayMs: 360,
 			}),
 		);
 		await Promise.resolve();
 		expect(controller.getSnapshotFn()).toMatchObject({
 			phase: "exiting",
-			restoreFocus: false,
 			exitDelayMs: 360,
 		});
 		const immediate = Effect.runPromise(controller.closeFx());
 		await Promise.resolve();
 		expect(controller.getSnapshotFn()).toMatchObject({
 			phase: "exiting",
-			restoreFocus: false,
 			exitDelayMs: 0,
 		});
 		Effect.runSync(controller.completeExitFx(entering.generation));

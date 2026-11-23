@@ -11,6 +11,7 @@ import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 export namespace ItemActionControls {
 	export interface Props extends useItemDetailPresentation.ContentProps {
 		readonly line?: ProductionLineSchema.Type;
+		readonly ruleDisabled: boolean;
 	}
 }
 
@@ -19,19 +20,25 @@ const ActionButton = ({
 	line,
 	ownerItemId,
 	disabled,
+	ruleDisabled,
 }: {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly line: ProductionLineSchema.Type;
 	readonly ownerItemId: RuntimeIdSchema.Type;
 	readonly disabled: boolean;
+	readonly ruleDisabled: boolean;
 }) => {
 	const { translateLineFn } = useGamePackTranslation();
 	const unavailable =
-		disabled || detail.actionLineDisabled || !detail.canMake || detail.activeJob !== undefined;
+		disabled ||
+		ruleDisabled ||
+		!detail.canMake ||
+		detail.activeJob !== undefined ||
+		detail.projection.actionLine?.playReady !== true;
 	const controller = useItemLineMakeController({
 		ownerItemId,
 		productionUid: line.uid,
-		disabled: unavailable || !detail.actionLinePlayReady,
+		disabled: unavailable,
 		exclusive: true,
 	});
 	return (
@@ -39,8 +46,8 @@ const ActionButton = ({
 			data-action={`start production ${line.title}`}
 			data-ui="ItemActionButton"
 			className="min-h-14 w-full gap-3 px-6 py-3 text-xl whitespace-normal"
-			disabled={unavailable || !detail.actionLinePlayReady || controller.pending}
-			cursorIntent={controller.pending && !detail.actionLineDisabled ? "wait" : undefined}
+			disabled={unavailable || controller.pending}
+			cursorIntent={controller.pending && !ruleDisabled ? "wait" : undefined}
 			onClick={controller.makeFn}
 		>
 			{controller.pending ? (
@@ -60,18 +67,15 @@ export const ItemActionControls = ({
 	disabled,
 	stale,
 	target,
+	ruleDisabled,
 }: ItemActionControls.Props) => {
 	const { translateHintFn } = useGamePackTranslation();
+	const actionLine = detail.projection.actionLine;
+	const blockingHint = actionLine?.enabled === false ? actionLine.blockingHint : undefined;
 	const hint =
-		detail.actionLineDisabled &&
-		detail.actionLine !== undefined &&
-		detail.actionLineBlockingHint !== undefined
-			? translateHintFn(
-					detail.itemUid,
-					detail.actionLineBlockingHint.conditionUid,
-					detail.actionLineBlockingHint.hint,
-				)
-			: undefined;
+		blockingHint === undefined
+			? undefined
+			: translateHintFn(detail.itemUid, blockingHint.conditionUid, blockingHint.hint);
 	if (stale || (line === undefined && hint === undefined)) return null;
 	return (
 		<div
@@ -79,7 +83,7 @@ export const ItemActionControls = ({
 			{...readDataUiFn({
 				dataUi: "ItemActionLine",
 				state: {
-					cursor: detail.actionLineDisabled ? "not-allowed" : undefined,
+					cursor: ruleDisabled ? "not-allowed" : undefined,
 				},
 			})}
 			data-line-uid={line?.uid}
@@ -90,6 +94,7 @@ export const ItemActionControls = ({
 					line={line}
 					ownerItemId={target.itemId}
 					disabled={disabled}
+					ruleDisabled={ruleDisabled}
 				/>
 			)}
 			{hint === undefined ? null : (

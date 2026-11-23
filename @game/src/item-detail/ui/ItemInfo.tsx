@@ -69,7 +69,7 @@ export const ItemInfo = ({
 	const jobProgress = match(detail)
 		.with(
 			{
-				ui: P.union("production", "action"),
+				ui: "action",
 				activeJob: P.select(P.not(undefined)),
 			},
 			(activeJob) =>

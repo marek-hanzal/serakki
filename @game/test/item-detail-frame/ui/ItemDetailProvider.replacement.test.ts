@@ -21,11 +21,9 @@ const board = (boardEpoch: number): GameViewSchema.Board => ({
 
 it("applies a Worker-selected successor and terminal target without replaying open motion or sound", async () => {
 	const { readControl, publishDetailFn, game, playSfxEventFn } = await renderProvider();
-	const origin = document.createElement("button");
 	await act(async () =>
 		openItemDetail(readControl(), {
 			itemId: 9021,
-			origin,
 		}),
 	);
 	const opened = game.getViewFn().view.detail;
@@ -61,7 +59,6 @@ it("applies a Worker-selected successor and terminal target without replaying op
 		target: {
 			itemId: 9023,
 			itemUid: 103,
-			origin,
 			removedAtSequence: 4,
 		},
 	});

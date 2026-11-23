@@ -11,7 +11,6 @@ interface ExitCompletion {
 interface ItemDetailController {
 	readonly getSnapshotFn: () => ItemDetailControl.State;
 	readonly subscribeFn: (listenerFn: () => void) => () => void;
-	readonly readOriginFn: (origin: HTMLElement | null) => HTMLElement | null;
 	readonly openTargetFx: (
 		target: ItemDetailControl.Target,
 	) => Effect.Effect<boolean, never, never>;
@@ -112,7 +111,7 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 	);
 
 	const closeFx = Effect.fn("ItemDetailController.closeFx")(
-		({ restoreFocus = true, exitDelayMs = 0 }: ItemDetailControl.CloseProps = {}) =>
+		({ exitDelayMs = 0 }: ItemDetailControl.CloseProps = {}) =>
 			Effect.gen(function* () {
 				const current = state;
 				return yield* match(current)
@@ -129,13 +128,9 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 						(current) =>
 							Effect.gen(function* () {
 								const nextExitDelayMs = Math.min(current.exitDelayMs, exitDelayMs);
-								if (
-									(!restoreFocus && current.restoreFocus) ||
-									nextExitDelayMs !== current.exitDelayMs
-								)
+								if (nextExitDelayMs !== current.exitDelayMs)
 									publishFn({
 										...current,
-										restoreFocus: current.restoreFocus && restoreFocus,
 										exitDelayMs: nextExitDelayMs,
 									});
 								if (exitCompletion !== undefined)
@@ -157,7 +152,6 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 									phase: "exiting",
 									target: current.target,
 									generation: current.generation,
-									restoreFocus,
 									exitDelayMs,
 								});
 								yield* Deferred.await(deferred);
@@ -213,16 +207,6 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 			listeners.add(listenerFn);
 			return () => listeners.delete(listenerFn);
 		},
-		// A replacement keeps the original Board focus anchor until the overlay closes.
-		readOriginFn: (origin) =>
-			match(state)
-				.with(
-					{
-						phase: "closed",
-					},
-					() => origin,
-				)
-				.otherwise((current) => current.target.origin),
 		openTargetFx,
 		closeFx,
 		completeEnterFx,

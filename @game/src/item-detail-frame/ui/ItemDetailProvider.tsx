@@ -11,7 +11,7 @@ export const ItemDetailProvider = ({
 	game,
 	gameMenu,
 }: PropsWithChildren<ItemDetailProviderProps>) => {
-	const { control } = useItemDetailController({
+	const control = useItemDetailController({
 		game,
 		gameMenu,
 	});

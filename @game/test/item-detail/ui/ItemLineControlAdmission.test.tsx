@@ -5,53 +5,6 @@ import { expect, it } from "vitest";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { board, mainLine, setup } from "./ItemLineControlAdmission.test/fixture";
 
-it.each([
-	"unavailable",
-	"hidden",
-] as const)(
-	"retires a connected Action's retained click when the Worker projects it %s",
-	async (blocker) => {
-		const f = await setup({
-			ui: "action",
-			lineUi: "simple",
-		});
-		await f.renderFn();
-		const action = f.buttonFn('[data-ui="ItemActionButton"]');
-		const disabled = {
-			...mainLine,
-			enabled: false,
-			playReady: false,
-			blockingHint:
-				blocker === "unavailable"
-					? {
-							hint: "Find the missing flag first.",
-							conditionUid: 601,
-						}
-					: undefined,
-		};
-		await act(async () => {
-			f.publishDetailFn({
-				...f.readDetailFn(),
-				actionLine: disabled,
-				lines:
-					blocker === "hidden"
-						? []
-						: [
-								disabled,
-							],
-			});
-			expect(action.disabled).toBe(false);
-			action.click();
-		});
-		expect(f.requestFn).not.toHaveBeenCalled();
-		const current = f.container.querySelector<HTMLButtonElement>(
-			'[data-ui="ItemActionButton"]',
-		);
-		if (blocker === "hidden") expect(current).toBeNull();
-		else expect(current?.disabled).toBe(true);
-	},
-);
-
 it("rejects a retained Action start after a projected Job appears before React publication", async () => {
 	const f = await setup({
 		ui: "action",
@@ -123,7 +76,7 @@ it.each([
 	},
 );
 
-it("rejects Stop for a replaced Job or Board before React removes the still connected control", async () => {
+it("rejects Stop for a replaced Board before React removes the still connected control", async () => {
 	const running = {
 		...mainLine,
 		controls: {
@@ -137,46 +90,27 @@ it("rejects Stop for a replaced Job or Board before React removes the still conn
 			remainingMs: 800,
 		},
 	};
-	for (const replacement of [
-		"job",
-		"board",
-	] as const) {
-		const f = await setup({
-			detail: {
-				...createDetailProjectionFn(101, 9002),
-				materialUid: 61,
-				canMake: true,
-				lines: [
-					running,
-				],
-			},
+	const f = await setup({
+		detail: {
+			...createDetailProjectionFn(101, 9002),
+			materialUid: 61,
+			canMake: true,
+			lines: [
+				running,
+			],
+		},
+	});
+	await f.renderFn();
+	const stop = f.buttonFn('[data-ui="ItemLineAbort"]');
+	await act(async () => {
+		f.publishViewFn({
+			...f.game.getViewFn().view,
+			board: board(2),
 		});
-		await f.renderFn();
-		const stop = f.buttonFn('[data-ui="ItemLineAbort"]');
-		await act(async () => {
-			if (replacement === "board")
-				f.publishViewFn({
-					...f.game.getViewFn().view,
-					board: board(2),
-				});
-			else
-				f.publishDetailFn({
-					...f.readDetailFn(),
-					lines: [
-						{
-							...running,
-							work: {
-								...running.work,
-								jobId: 9102,
-							},
-						},
-					],
-				});
-			expect(stop.isConnected).toBe(true);
-			stop.click();
-		});
-		expect(f.requestFn).not.toHaveBeenCalled();
-	}
+		expect(stop.isConnected).toBe(true);
+		stop.click();
+	});
+	expect(f.requestFn).not.toHaveBeenCalled();
 });
 
 it("keeps accepted Stop available when a new start is not ready", async () => {

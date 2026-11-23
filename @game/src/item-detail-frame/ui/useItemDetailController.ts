@@ -1,4 +1,4 @@
-// long-file: 496 lines; one mounted Detail owner: watch identity, request generation, Board-change retirement, menu preemption, open/close transitions and Escape share one mutable owner state.
+// long-file: 478 lines; one mounted Detail owner: watch identity, request generation, Board-change retirement, menu preemption, open/close transitions and Escape share one mutable owner state.
 import { useAtom } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -31,10 +31,6 @@ export namespace useItemDetailController {
 		readonly game: GameEngine;
 		readonly gameMenu?: GameMenuControl;
 	}
-
-	export interface Output {
-		readonly control: ItemDetailControl;
-	}
 }
 
 /**
@@ -44,7 +40,7 @@ export namespace useItemDetailController {
 export const useItemDetailController = ({
 	game,
 	gameMenu,
-}: useItemDetailController.Props): useItemDetailController.Output => {
+}: useItemDetailController.Props): ItemDetailControl => {
 	const { playSfxEventFn } = useGameAudioControl();
 	// Studio metadata wrappers retain the same Worker session identity.
 	const owner = useMemo(() => {
@@ -195,9 +191,7 @@ export const useItemDetailController = ({
 				controller.getSnapshotFn().phase === "closed"
 			)
 				return;
-			closeFn({
-				restoreFocus: false,
-			});
+			closeFn(undefined);
 		};
 		const unsubscribeFn = subscribeMenuFn(preemptFn);
 		preemptFn();
@@ -235,7 +229,6 @@ export const useItemDetailController = ({
 				)
 					return;
 				closeFn({
-					restoreFocus: false,
 					exitDelayMs: boardChangeDetailExitDelayMs,
 					boardChange: {
 						watchId: current.target.watchId,
@@ -251,10 +244,7 @@ export const useItemDetailController = ({
 					{
 						kind: "unavailable",
 					},
-					() =>
-						closeFn({
-							restoreFocus: false,
-						}),
+					() => closeFn(undefined),
 				)
 				.with(
 					{
@@ -307,12 +297,11 @@ export const useItemDetailController = ({
 	);
 
 	const openItemDetailFx = useCallback(
-		({ itemId, origin = null }: ItemDetailControl.OpenProps) =>
+		({ itemId }: ItemDetailControl.OpenProps) =>
 			Effect.gen(function* () {
 				if (!canOpenFn()) return false;
 				const generation = ++owner.requestGeneration;
 				const boardEpoch = game.getViewFn().view.board?.boardEpoch;
-				const retainedOrigin = controller.readOriginFn(origin);
 				const previous = owner.watch;
 				const watch = game.observeDetailFn({
 					kind: "instance",
@@ -365,16 +354,13 @@ export const useItemDetailController = ({
 				) {
 					watch.closeFn();
 					owner.watch = undefined;
-					closeFn({
-						restoreFocus: false,
-					});
+					closeFn(undefined);
 					return false;
 				}
 				return yield* openTargetFx({
 					itemId: detail.target.itemId,
 					itemUid: detail.target.itemUid,
 					watchId: watch.watchId,
-					origin: retainedOrigin,
 					...match(detail.target)
 						.with(
 							{
@@ -465,7 +451,7 @@ export const useItemDetailController = ({
 		],
 	);
 
-	const control = useMemo<ItemDetailControl>(
+	return useMemo<ItemDetailControl>(
 		() => ({
 			isCurrentFn,
 			isTargetCurrentFn,
@@ -489,8 +475,4 @@ export const useItemDetailController = ({
 			snapshot,
 		],
 	);
-
-	return {
-		control,
-	};
 };

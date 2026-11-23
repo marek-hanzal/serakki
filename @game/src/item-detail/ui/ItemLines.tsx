@@ -1,5 +1,4 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import type { ItemLineBlockingHint } from "~/item-detail/type/ItemLineBlockingHint";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
@@ -41,26 +40,24 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly ownerItemUid: IdSchema.Type;
 	readonly line: ProductionLineSchema.Type;
 	readonly makeDisabled: boolean;
-	readonly materialVisualAvailable: boolean;
-	readonly playReady: boolean;
-	readonly ruleDisabled: boolean;
-	readonly blockingHint?: ItemLineBlockingHint;
-	/** The displayed projection of this exact Line; command receipts never supply gameplay progress. */
+	/**
+	 * The displayed projection of this exact Line; command receipts never supply gameplay progress.
+	 * A row without one is rule-disabled.
+	 */
 	readonly projected?: GameViewSchema.DetailLine;
 }
 
 const ItemLine = ({
 	line,
 	makeDisabled,
-	materialVisualAvailable,
-	playReady,
-	ruleDisabled,
-	blockingHint,
 	projected,
 	...props
 }: ItemLineProps) => {
 	const game = useGameEngine();
 	const { translateHintFn } = useGamePackTranslation();
+	const ruleDisabled = projected?.enabled !== true;
+	const playReady = projected?.playReady === true;
+	const blockingHint = projected?.blockingHint;
 
 	const present = useIsPresent();
 	const disabled = props.disabled || !present || ruleDisabled;
@@ -74,8 +71,9 @@ const ItemLine = ({
 	if (work?.durationMs !== undefined && work.remainingMs !== undefined)
 		progress = work.durationMs === 0 ? 1 : 1 - work.remainingMs / work.durationMs;
 	const canActivate =
-		!disabled && !makeDisabled && playReady && !controller.pending && !ruleDisabled;
-	const colorAvailable = !ruleDisabled && (line.input.length === 0 || materialVisualAvailable);
+		!disabled && !makeDisabled && playReady && !controller.pending;
+	const colorAvailable =
+		!ruleDisabled && (line.input.length === 0 || projected?.materialVisualAvailable === true);
 	return (
 		<motion.div
 			{...linePresenceMotion}
@@ -197,12 +195,6 @@ export const ItemLines = ({
 						key={`line:${line.uid}`}
 						line={line}
 						ownerItemUid={detail.itemUid}
-						ruleDisabled={detail.disabledLineUids.includes(line.uid)}
-						materialVisualAvailable={detail.materialVisualAvailableLineUids.includes(
-							line.uid,
-						)}
-						playReady={detail.playReadyLineUids.includes(line.uid)}
-						blockingHint={detail.lineBlockingHints[line.uid]}
 						productionUid={line.uid}
 						ownerItemId={ownerItemId}
 						disabled={disabled}

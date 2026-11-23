@@ -1,134 +1,61 @@
 // @vitest-environment jsdom
-
-import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
-
-import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Deferred, Effect } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-
+import { expect, it } from "vitest";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
+import { line, renderItemControlFixture } from "../support/renderItemControlFixture";
 
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-const state = vi.hoisted(() => ({
-	enqueueFx: vi.fn(),
-	game: {
-		sessionId: crypto.randomUUID(),
-	},
-}));
-vi.mock("~/game-presentation/ui/useGameEngine", () => ({
-	useGameEngine: () => state.game,
-}));
-vi.mock("~/game-worker/fx/requestGameWorkerFx", () => ({
-	requestGameWorkerFx: ({
-		request,
-	}: {
-		readonly request: GameWorkerProtocolSchema.Operation;
-	}) => {
-		if (request.op !== "production.start") throw new Error("Unexpected request.");
-		return state.enqueueFx(request.payload);
-	},
-}));
-
-beforeEach(() => {
-	state.enqueueFx.mockReset().mockReturnValue(Effect.void);
-	state.game = {
-		sessionId: crypto.randomUUID(),
-	};
-});
-const cleanups: Array<() => Promise<void>> = [];
-afterEach(async () => {
-	for (const cleanupFn of cleanups.splice(0)) await cleanupFn();
-});
 const base: useItemLineMakeController.Props = {
 	ownerItemId: 9001,
-	productionUid: 201,
+	productionUid: line.productionUid,
 	disabled: false,
 };
-const ownerIdentity = {
-	itemUid: 101,
-	location: {
-		space: 1,
-		position: {
-			x: 0,
-			y: 0,
+const started = {
+	jobId: 9100,
+	ownerItemId: 9001,
+	productionUid: line.productionUid,
+};
+const startRequest = (productionUid: IdSchema.Type) => ({
+	op: "production.start",
+	payload: {
+		origin: {
+			kind: "detail",
+			watchId: 1,
 		},
+		ownerItemId: 9001,
+		ownerIdentity: {
+			itemUid: 101,
+			location: {
+				space: 1,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			},
+		},
+		productionUid,
 	},
-};
-const renderController = async (initial = base) => {
-	const registry = AtomRegistry.make({
-		scheduleTask,
-	});
-	const root = createRoot(document.createElement("div"));
-	let output: useItemLineMakeController.Output | undefined;
-	const Probe = (props: useItemLineMakeController.Props) => {
-		output = useItemLineMakeController(props);
-		return null;
-	};
-	const renderFn = (props = initial) =>
-		act(async () =>
-			root.render(
-				<RegistryContext.Provider value={registry}>
-					<ItemDetailIntentContext.Provider
-						value={{
-							canSubmitFn: () => true,
-							owner: {
-								itemId: props.ownerItemId,
-								...ownerIdentity,
-							},
-							origin: {
-								kind: "detail",
-								watchId: 1,
-							},
-						}}
-					>
-						<Probe {...props} />
-					</ItemDetailIntentContext.Provider>
-				</RegistryContext.Provider>,
-			),
-		);
-	const unmountFn = () => act(async () => root.render(null));
-	cleanups.push(async () => {
-		await act(async () => root.unmount());
-		registry.dispose();
-	});
-	await renderFn();
-	return {
-		readFn: () => {
-			if (output === undefined) throw new Error("Missing Make controller.");
-			return output;
-		},
-		renderFn,
-		unmountFn,
-	};
-};
+});
+const renderController = () => renderItemControlFixture(useItemLineMakeController, base);
 
 it("admits only one same-stack Make while the accepted command is waiting", async () => {
-	const ready = Effect.runSync(Deferred.make<void>());
-	const interruptedFn = vi.fn();
-	state.enqueueFx.mockReturnValue(
-		Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
-	);
-	const { readFn } = await renderController();
+	const fixture = await renderController();
+	const ready = Promise.withResolvers<typeof started>();
+	fixture.fixture.requestFn.mockReturnValueOnce(ready.promise);
 	await act(async () => {
-		const makeFn = readFn().makeFn;
+		const makeFn = fixture.readFn().makeFn;
 		makeFn();
 		makeFn();
 	});
-	expect(state.enqueueFx).toHaveBeenCalledTimes(1);
-	expect(readFn().pending).toBe(true);
-	expect(interruptedFn).not.toHaveBeenCalled();
-	await act(async () => {
-		Effect.runSync(Deferred.succeed(ready, undefined));
-	});
-	expect(readFn().pending).toBe(false);
+	expect(fixture.fixture.requestFn).toHaveBeenCalledTimes(1);
+	expect(fixture.readFn().pending).toBe(true);
+	await act(async () => ready.resolve(started));
+	expect(fixture.readFn().pending).toBe(false);
+	expect(fixture.fixture.requestFn.mock.calls[0]?.[1]?.aborted).toBe(false);
 });
 
 it("retires retained Make callbacks on line, owner, disabled, session changes and unmount", async () => {
-	const { readFn, renderFn, unmountFn } = await renderController();
+	const fixture = await renderController();
 	for (const props of [
 		{
 			...base,
@@ -143,99 +70,73 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 			disabled: true,
 		},
 	]) {
-		const retiredFn = readFn().makeFn;
-		await renderFn(props);
+		const retiredFn = fixture.readFn().makeFn;
+		await fixture.renderFn(props);
 		await act(async () => {
 			retiredFn();
-			if (props.disabled) readFn().makeFn();
+			if (props.disabled) fixture.readFn().makeFn();
 		});
-		expect(state.enqueueFx).not.toHaveBeenCalled();
-		await renderFn(base);
+		expect(fixture.fixture.requestFn).not.toHaveBeenCalled();
+		await fixture.renderFn(base);
 	}
-	const retiredFn = readFn().makeFn;
-	state.game = {
-		...state.game,
-		sessionId: crypto.randomUUID(),
-	};
-	await renderFn(base);
+	const retiredFn = fixture.readFn().makeFn;
+	const previous = fixture.fixture;
+	fixture.replaceGameFn().requestFn.mockResolvedValueOnce(started);
+	await fixture.renderFn();
 	await act(async () => retiredFn());
-	expect(state.enqueueFx).not.toHaveBeenCalled();
-	await act(async () => readFn().makeFn());
-	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: 9001,
-		ownerIdentity,
-		origin: {
-			kind: "detail",
-			watchId: 1,
-		},
-		productionUid: base.productionUid,
-	});
-	const lastFn = readFn().makeFn;
-	await unmountFn();
+	expect(previous.requestFn).not.toHaveBeenCalled();
+	expect(fixture.fixture.requestFn).not.toHaveBeenCalled();
+	await act(async () => fixture.readFn().makeFn());
+	expect(fixture.fixture.requestFn).toHaveBeenCalledOnce();
+	expect(fixture.fixture.requestFn.mock.calls[0]?.[0]).toEqual(startRequest(base.productionUid));
+	const lastFn = fixture.readFn().makeFn;
+	await fixture.unmountFn();
 	await act(async () => lastFn());
-	expect(state.enqueueFx).toHaveBeenCalledTimes(1);
+	expect(fixture.fixture.requestFn).toHaveBeenCalledOnce();
 });
 
 it("retains an accepted Make receipt across metadata and disabled presentation changes", async () => {
-	const ready = Effect.runSync(Deferred.make<void>());
-	const interruptedFn = vi.fn();
-	state.enqueueFx.mockReturnValue(
-		Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
-	);
-	const { readFn, renderFn } = await renderController();
-	await act(async () => readFn().makeFn());
-	state.game = {
-		...state.game,
-	};
-	await renderFn({
+	const fixture = await renderController();
+	const ready = Promise.withResolvers<typeof started>();
+	fixture.fixture.requestFn.mockReturnValueOnce(ready.promise);
+	await act(async () => fixture.readFn().makeFn());
+	fixture.wrapMetadataFn();
+	await fixture.renderFn({
 		...base,
 		disabled: true,
 	});
-	expect(readFn().pending).toBe(true);
-	expect(interruptedFn).not.toHaveBeenCalled();
-	await act(async () => readFn().makeFn());
-	expect(state.enqueueFx).toHaveBeenCalledTimes(1);
-	await act(async () => {
-		Effect.runSync(Deferred.succeed(ready, undefined));
-	});
-	expect(readFn().pending).toBe(false);
-	expect(interruptedFn).not.toHaveBeenCalled();
+	expect(fixture.readFn().pending).toBe(true);
+	await act(async () => fixture.readFn().makeFn());
+	expect(fixture.fixture.requestFn).toHaveBeenCalledOnce();
+	await act(async () => ready.resolve(started));
+	expect(fixture.readFn().pending).toBe(false);
+	expect(fixture.fixture.requestFn.mock.calls[0]?.[1]?.aborted).toBe(false);
 });
 
 it("keeps a departed line's late settlement separate from its successor's pending command", async () => {
-	const first = Effect.runSync(Deferred.make<void>());
-	const second = Effect.runSync(Deferred.make<void>());
-	const firstSettledFn = vi.fn();
-	state.enqueueFx
-		.mockReturnValueOnce(
-			Deferred.await(first).pipe(Effect.tap(() => Effect.sync(firstSettledFn))),
-		)
-		.mockReturnValueOnce(Deferred.await(second));
-	const { readFn, renderFn } = await renderController();
-	await act(async () => readFn().makeFn());
-	await renderFn({
+	const fixture = await renderController();
+	const first = Promise.withResolvers<typeof started>();
+	const second = Promise.withResolvers<typeof started>();
+	fixture.fixture.requestFn
+		.mockReturnValueOnce(first.promise)
+		.mockReturnValueOnce(second.promise);
+	await act(async () => fixture.readFn().makeFn());
+	await fixture.renderFn({
 		...base,
 		productionUid: 202,
 	});
-	expect(readFn().pending).toBe(false);
-	await act(async () => readFn().makeFn());
-	expect(readFn().pending).toBe(true);
-	await act(async () => {
-		Effect.runSync(Deferred.succeed(first, undefined));
-	});
-	expect(firstSettledFn).toHaveBeenCalledOnce();
-	expect(readFn().pending).toBe(true);
-	await act(async () => {
-		Effect.runSync(Deferred.succeed(second, undefined));
-	});
-	expect(readFn().pending).toBe(false);
-	expect(state.enqueueFx).toHaveBeenLastCalledWith({
-		origin: {
-			kind: "detail",
-			watchId: 1,
-		},
-		ownerItemId: 9001,
-		ownerIdentity,
-		productionUid: 202,
-	});
+	expect(fixture.readFn().pending).toBe(false);
+	await act(async () => fixture.readFn().makeFn());
+	expect(fixture.readFn().pending).toBe(true);
+	await act(async () => first.resolve(started));
+	expect(fixture.fixture.requestFn.mock.calls[0]?.[1]?.aborted).toBe(false);
+	expect(fixture.readFn().pending).toBe(true);
+	await act(async () =>
+		second.resolve({
+			...started,
+			productionUid: 202,
+		}),
+	);
+	expect(fixture.readFn().pending).toBe(false);
+	expect(fixture.fixture.requestFn.mock.lastCall?.[0]).toEqual(startRequest(202));
 });

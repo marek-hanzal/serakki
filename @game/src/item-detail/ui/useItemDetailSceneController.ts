@@ -1,9 +1,8 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { useCallback } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import { isMatching } from "ts-pattern";
 
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
-import { useRetainedItemDetailProjection } from "~/item-detail-frame/ui/useRetainedItemDetailProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
@@ -25,16 +24,6 @@ export namespace useItemDetailSceneController {
 		readonly itemUid: IdSchema.Type;
 		readonly lines: readonly ProductionLineSchema.Type[];
 		readonly canMake: boolean;
-		readonly disabledLineUids: readonly IdSchema.Type[];
-		readonly lineBlockingHints: Readonly<
-			Record<IdSchema.Type, GameViewSchema.RuleHint | undefined>
-		>;
-		readonly materialVisualAvailableLineUids: readonly IdSchema.Type[];
-		readonly playReadyLineUids: readonly IdSchema.Type[];
-		readonly actionLine?: ProductionLineSchema.Type;
-		readonly actionLineDisabled: boolean;
-		readonly actionLineBlockingHint?: GameViewSchema.RuleHint;
-		readonly actionLinePlayReady: boolean;
 		readonly title: string;
 		readonly activeJob?: GameViewSchema.Detail["activeJob"];
 	}
@@ -43,6 +32,33 @@ export namespace useItemDetailSceneController {
 		readonly stale: boolean;
 	}
 }
+
+/**
+ * Retains the last authoritative projection only to make actor disappearance
+ * visually intelligible during Detail teardown. Retained values are never
+ * permission to issue gameplay commands or pretend the runtime item still exists.
+ */
+const useRetainedProjection = (watchId: number, current: GameViewSchema.Detail | undefined) => {
+	const retained = useRef<
+		| {
+				readonly watchId: number;
+				readonly projection: GameViewSchema.Detail;
+		  }
+		| undefined
+	>(undefined);
+	useLayoutEffect(() => {
+		if (current === undefined) return;
+		retained.current = {
+			watchId,
+			projection: current,
+		};
+	}, [
+		current,
+		watchId,
+	]);
+	if (current !== undefined) return current;
+	return retained.current?.watchId === watchId ? retained.current.projection : undefined;
+};
 
 /** Gameplay facts are already settled; the host adds only static text and media capabilities. */
 export const useItemDetailSceneController = ({
@@ -57,12 +73,7 @@ export const useItemDetailSceneController = ({
 		],
 	);
 	const current = useGameSelector(game.subscribeViewFn, game.getViewFn, selectorFn);
-	const retained = useRetainedItemDetailProjection({
-		available: current !== undefined,
-		targetKey: String(target.watchId),
-		value: current,
-	});
-	const projection = retained.value;
+	const projection = useRetainedProjection(target.watchId, current);
 	if (
 		projection === undefined ||
 		isMatching(
@@ -88,7 +99,6 @@ export const useItemDetailSceneController = ({
 			throw new Error("Detail projection references an unavailable Production definition.");
 		return production;
 	};
-	const actionLine = projection.actionLine;
 	return {
 		stale: projection.target.kind === "removed",
 		detail: {
@@ -106,25 +116,6 @@ export const useItemDetailSceneController = ({
 			})),
 			lines: projection.lines.map(readLineFn),
 			canMake: projection.canMake,
-			disabledLineUids: projection.lines
-				.filter((line) => !line.enabled)
-				.map((line) => line.productionUid),
-			lineBlockingHints: Object.fromEntries(
-				projection.lines.map((line) => [
-					line.productionUid,
-					line.blockingHint,
-				]),
-			),
-			materialVisualAvailableLineUids: projection.lines
-				.filter((line) => line.materialVisualAvailable)
-				.map((line) => line.productionUid),
-			playReadyLineUids: projection.lines
-				.filter((line) => line.playReady)
-				.map((line) => line.productionUid),
-			actionLine: actionLine === null ? undefined : readLineFn(actionLine),
-			actionLineDisabled: actionLine === null || !actionLine.enabled,
-			actionLineBlockingHint: actionLine?.blockingHint,
-			actionLinePlayReady: actionLine?.playReady ?? false,
 			activeJob: projection.activeJob,
 		},
 	};

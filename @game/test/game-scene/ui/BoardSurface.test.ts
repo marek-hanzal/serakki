@@ -221,8 +221,7 @@ describe("BoardSurface", () => {
 				albedo: "resource:producer",
 			}),
 		} satisfies TileActorItem;
-		const canvas = document.createElement("canvas");
-		await createProps.onActivateFn(producer, canvas);
+		await createProps.onActivateFn(producer);
 		expect(boardState.startLine).toHaveBeenCalledOnce();
 		const command = boardState.startLine.mock.calls[0]?.[0];
 		expect(command).toMatchObject({
@@ -235,7 +234,6 @@ describe("BoardSurface", () => {
 		await Effect.runPromise(command.onOpenFx);
 		expect(boardState.openItemDetail).toHaveBeenCalledWith({
 			itemId: producer.id,
-			origin: canvas,
 		});
 	});
 });

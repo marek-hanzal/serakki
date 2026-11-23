@@ -126,7 +126,6 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		});
 		expect(readControlFn().state).toMatchObject({
 			phase: "exiting",
-			restoreFocus: false,
 		});
 		const closeAtom = readControlFn().closeAtom;
 		expect(registry.get(closeAtom).waiting).toBe(true);

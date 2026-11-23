@@ -30,7 +30,7 @@ interface Props {
 	readonly dropSubmission: DropSubmission;
 	readonly game: GameEngine;
 	readonly isTravelingFx: (actor: TileActor) => Effect.Effect<boolean, never, never>;
-	readonly onActivateFn: (item: TileActorItem, origin: HTMLElement) => void | PromiseLike<void>;
+	readonly onActivateFn: (item: TileActorItem) => void | PromiseLike<void>;
 	readonly surface: MainInteractionSurface;
 }
 
@@ -504,7 +504,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					if (closed || interactionBlocked) return;
 					const currentItem = runSyncFn(dragPreview.readCurrentSourceFx(drag));
 					if (currentItem === null || isMovingFn(drag.actor)) return;
-					return onActivateFn(currentItem, application.canvas);
+					return onActivateFn(currentItem);
 				})
 				.catch((cause) => {
 					if (closed) return;

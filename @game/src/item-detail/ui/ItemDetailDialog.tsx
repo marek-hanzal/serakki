@@ -10,7 +10,6 @@ import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { ItemDetailScene } from "~/item-detail/ui/ItemDetailScene";
-import { useItemDetailFocus } from "~/item-detail/ui/useItemDetailFocus";
 
 const itemDetailTransition = {
 	duration: 0.22,
@@ -36,12 +35,6 @@ const OpenItemDetailDialog = ({
 }) => {
 	// The controller owns the close command's settlement and surfaces its lifecycle causes.
 	const closeItemDetailFn = useAtomSet(itemDetail.closeAtom);
-	const focus = useItemDetailFocus({
-		phase: state.phase,
-		origin: state.target.origin,
-		restoreFocus: state.phase === "exiting" ? state.restoreFocus : true,
-		focusKey: `runtime:${state.target.itemId}`,
-	});
 	const disabled = state.phase === "exiting";
 	const transition =
 		state.phase === "exiting"
@@ -97,7 +90,6 @@ const OpenItemDetailDialog = ({
 				}}
 			>
 				<motion.div
-					ref={focus.overlayRef}
 					className={`${ModalStyle.panel} relative flex h-[90%] max-h-full w-[90%] max-w-full cursor-default flex-col overflow-hidden has-[[data-ui=ItemDetailPanel][data-ui-interface=default]]:w-[var(--ak-item-detail-default-modal-width)]`}
 					data-ui="ItemDetailModal"
 					onContextMenu={(event) => {

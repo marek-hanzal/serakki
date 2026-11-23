@@ -72,7 +72,6 @@ it("retains Detail across a Game wrapper change without replaying a historical S
 	);
 	expect(readControl().state).toMatchObject({
 		phase: "exiting",
-		restoreFocus: false,
 		exitDelayMs: 360,
 	});
 	expect(playSfxEventFn).toHaveBeenCalledOnce();

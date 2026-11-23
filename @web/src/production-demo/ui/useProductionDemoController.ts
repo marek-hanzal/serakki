@@ -99,7 +99,6 @@ export const useProductionDemoController = ({
 							itemId: owner.id,
 							itemUid: owner.itemUid,
 							watchId: watch.watchId,
-							origin: null,
 						},
 					});
 					yield* Effect.never;

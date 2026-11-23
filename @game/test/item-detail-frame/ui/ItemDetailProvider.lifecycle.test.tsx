@@ -1,4 +1,4 @@
-// long-file: 413 lines; one provider lifecycle regression group: Game replacement, exit settlement and watch ordering all prove the exact-Game Detail owner.
+// long-file: 412 lines; one provider lifecycle regression group: Game replacement, exit settlement and watch ordering all prove the exact-Game Detail owner.
 // @vitest-environment jsdom
 
 import { Effect, Layer } from "effect";
@@ -385,7 +385,6 @@ it("retires a pending old Board watch without cancelling a new Board watch befor
 			watchId: 2,
 		},
 		exitDelayMs: 360,
-		restoreFocus: false,
 	});
 	expect(closeSecondFn).toHaveBeenCalledOnce();
 	expect(closeThirdFn).not.toHaveBeenCalled();

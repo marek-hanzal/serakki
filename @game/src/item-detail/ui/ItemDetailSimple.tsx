@@ -16,12 +16,16 @@ export const ItemDetailSimple = ({
 	target,
 }: useItemDetailPresentation.ContentProps) => {
 	const { translateLineFn } = useGamePackTranslation();
+	const projection = detail.projection;
 	const action = detail.ui === "action";
 	const line = action
-		? detail.lines.find((candidate) => candidate.uid === detail.actionLine?.uid)
+		? detail.lines.find(
+				(candidate) => candidate.uid === projection.actionLine?.productionUid,
+			)
 		: undefined;
 	const detailed = !stale && line?.ui === "default" ? line : undefined;
-	const projection = detail.projection;
+	// A missing Action projection is rule-disabled without an explanation.
+	const ruleDisabled = projection.actionLine?.enabled !== true;
 	const projectedTarget = isMatching(
 		{
 			target: {
@@ -56,7 +60,7 @@ export const ItemDetailSimple = ({
 							line={detailed}
 							projected={projected}
 							disabled={disabled}
-							ruleDisabled={detail.actionLineDisabled}
+							ruleDisabled={ruleDisabled}
 						/>
 					)
 				}
@@ -78,6 +82,7 @@ export const ItemDetailSimple = ({
 						target={target}
 						disabled={disabled}
 						stale={stale}
+						ruleDisabled={ruleDisabled}
 					/>
 				) : null}
 			</ItemInfo>
