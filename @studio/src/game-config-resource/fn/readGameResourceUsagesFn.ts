@@ -6,7 +6,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { DiagnosticPathSchema } from "~studio/game-config-diagnostic/schema/DiagnosticPathSchema";
 import { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 import { readMarkdownResourcesFn } from "~studio/game-config-resource/fn/readMarkdownResourcesFn";
-import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 
 export namespace readGameResourceUsagesFn {
 	export type Usage =
@@ -134,7 +133,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 	config.materials.forEach((material, index) => {
 		if (material.baked !== undefined)
 			for (const channel of readMaterialTextureChannelsFn(material)) {
-				const resourceUid = readMaterialBakeResourceUidFn(material, channel);
+				const resourceUid = material.baked.resources[channel];
 				if (resourceUid === undefined) continue;
 				usages.push({
 					resourceUid,

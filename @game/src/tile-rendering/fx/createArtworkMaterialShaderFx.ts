@@ -1,4 +1,4 @@
-// long-file: 546 lines; one artwork material shader: the WGSL lobes are generated per transmission variant and fit the uniforms and textures that its faces bind and update.
+// long-file: 534 lines; one artwork material shader: the WGSL lobes are generated per transmission variant and fit the uniforms and textures that its faces bind and update.
 import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
@@ -31,7 +31,6 @@ import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { Light } from "~/lighting/type/Light";
 import type { LightRadiance } from "~/lighting/type/LightRadiance";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
-import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 
 export namespace createArtworkMaterialShaderFx {
@@ -51,7 +50,11 @@ export namespace createArtworkMaterialShaderFx {
 		readonly transmission?: Texture;
 		readonly surface?: Texture;
 		readonly lights?: createArtworkLightSourcesFx.Frame;
-		readonly settings?: ArtworkSurfaceLighting;
+		/**
+		 * Virtual source height in Board cells for incidence and reflection angles. Present only
+		 * while advanced material surfaces are on; absent, the face takes the flat response.
+		 */
+		readonly surfaceHeight?: number;
 		readonly material?: MaterialSchema.Type;
 		readonly ambient: Light;
 		readonly celestialLight?: CelestialLight;
@@ -151,12 +154,6 @@ const surfaceCodeFn = (transmission: boolean) => `fn serakkiSurface(
 )->vec4<f32> {
   let rms=clamp(surfaceSample.rgb*uFactors.rgb,vec3<f32>(0.0),vec3<f32>(1.0));
   if(picture.a<0.00001) { return vec4<f32>(0.0); }
-  let view=uNormalParams.z;
-  if(view==2.0) { return picture; }
-  if(view>=4.0) {
-    let scalar=select(select(rms.b,rms.g,view==5.0),rms.r,view==4.0);
-    return vec4<f32>(vec3<f32>(scalar),picture.a);
-  }
   let front=vec3<f32>(0.0,0.0,1.0);
   let decoded=sampleNormal.rgb*2.0-1.0;
   var normal=front;
@@ -164,7 +161,6 @@ const surfaceCodeFn = (transmission: boolean) => `fn serakkiSurface(
     let blended=mix(front,decoded,uNormalParams.x);
     if(dot(blended,blended)>0.001) { normal=normalize(blended); }
   }
-  if(view==1.0) { return vec4<f32>((normal*.5+.5),picture.a); }
   if(uNormalParams.w==0.0) {
     let lit=picture.rgb*uFlat.rgb;
     let weights=vec3<f32>(0.2126,0.7152,0.0722);
@@ -174,7 +170,7 @@ const surfaceCodeFn = (transmission: boolean) => `fn serakkiSurface(
     if(peak>uAmbient.a) { graded*=uAmbient.a/peak; }
     return vec4<f32>(graded,picture.a);
   }
-  let albedo=select(picture.rgb,vec3<f32>(.34),view==3.0);
+  let albedo=picture.rgb;
   let influence=uNormalParams.y;let roughness=max(.045,rms.r);let a2=pow(roughness,4.0);
   let weights=vec3<f32>(0.2126,0.7152,0.0722);
   let point=uPoseX.xy+materialUv.x*uPoseX.zw+materialUv.y*uPoseY.xy;
@@ -418,7 +414,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 				const active =
 					transport !== undefined &&
 					transport.strength > 0 &&
-					input.settings?.enabled === true &&
+					input.surfaceHeight !== undefined &&
 					input.transmission !== undefined;
 				if (active !== usesTransmission) {
 					usesTransmission = active;
@@ -474,7 +470,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 							input.ambientSaturation,
 							input.lights?.count ?? 0,
 							input.owner,
-							input.settings?.height ?? 2,
+							input.surfaceHeight ?? 0,
 						);
 						const definition = input.material;
 						const selfSource = input.lights?.selfLights.get(input.owner);
@@ -493,16 +489,8 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 						values.normalParams.set(
 							input.normal === undefined ? 0 : (definition?.normal?.strength ?? 0),
 							definition?.normal?.influence ?? 0,
-							{
-								lit: 0,
-								normal: 1,
-								original: 2,
-								clay: 3,
-								roughness: 4,
-								metallic: 5,
-								specular: 6,
-							}[input.settings?.view ?? "lit"],
-							input.settings?.enabled ? 1 : 0,
+							0,
+							input.surfaceHeight === undefined ? 0 : 1,
 						);
 						values.factors.set(
 							definition?.roughness?.factor ?? 1,

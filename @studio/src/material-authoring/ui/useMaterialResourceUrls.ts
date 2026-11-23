@@ -1,7 +1,6 @@
 import { readMaterialTextureChannelsFn } from "~/artwork-material/fn/readMaterialTextureChannelsFn";
 import { useMemo } from "react";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
-import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { useResourceUrls } from "~studio/authoring-session/ui/useResourceUrls";
 
 /** Material previews pin their prepared textures and prepared Artwork from the same project publication. */
@@ -12,7 +11,7 @@ export const useMaterialResourceUrls = (materials: readonly MaterialSchema.Type[
 				material.baked === undefined
 					? []
 					: readMaterialTextureChannelsFn(material).flatMap((channel) => {
-							const uid = readMaterialBakeResourceUidFn(material, channel);
+							const uid = material.baked?.resources[channel];
 							return uid === undefined
 								? []
 								: [

@@ -1,7 +1,6 @@
 import type { z } from "zod";
 import { Effect, FileSystem, Option } from "effect";
 import { match, P } from "ts-pattern";
-import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { readMaterialTextureChannelsFn } from "~/artwork-material/fn/readMaterialTextureChannelsFn";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
@@ -57,7 +56,7 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 	const expected = new Set(
 		props.materials.flatMap((material) =>
 			readMaterialTextureChannelsFn(material).flatMap((channel) => {
-				const uid = readMaterialBakeResourceUidFn(material, channel);
+				const uid = material.baked?.resources[channel];
 				return uid === undefined
 					? []
 					: [

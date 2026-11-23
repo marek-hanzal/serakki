@@ -1,6 +1,6 @@
-// long-file: 305 lines; one frame's ordered light publication: every face's illumination and Material surface inputs, then the light field, fog and bloom, all from one sampled frame.
+// long-file: 259 lines; one frame's ordered light publication: every face's illumination and Material surface inputs, then the light field, fog and bloom, all from one sampled frame.
 import { Effect } from "effect";
-import { isMatching, match, P } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { captureAtmosphereLightingFn } from "~/game-scene/fn/captureAtmosphereLightingFn";
 import type { prepareLightContributorsFx } from "~/game-scene/fx/prepareLightContributorsFx";
@@ -13,25 +13,18 @@ import type { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx"
 import type { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
-import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { createAtmosphereFogFx } from "~/tile-rendering/fx/createAtmosphereFogFx";
 
-export namespace publishLightFrameFx {
-	/** Advanced artwork surfaces: one shared light table and the active surface settings. */
-	export interface SurfaceLighting {
-		readonly sources: createArtworkLightSourcesFx.Owner;
-		readonly readSettingsFn: () => ArtworkSurfaceLighting;
-	}
-}
+/** Virtual light height in Board cells for the incidence and reflection angles of Board artwork. */
+const boardSurfaceHeight = 2;
 
+/** Advanced materials shade a face through its Material surface only when it authors a surface response. */
 const usesMaterialSurfaceFn = (
 	material: MaterialSchema.Type | undefined,
-	settings: ArtworkSurfaceLighting | undefined,
 	transmission: ActorVisual["primaryTransmission"],
 ) =>
 	match({
 		material,
-		settings,
 		transmission,
 	})
 		.with(
@@ -41,51 +34,33 @@ const usesMaterialSurfaceFn = (
 						strength: P.when((strength) => strength > 0),
 					},
 				},
-				settings: {
-					enabled: true,
-				},
 				transmission: P.not(undefined),
 			},
 			() => true,
 		)
 		.with(
 			{
-				material: P.not(undefined),
-				settings: {
-					enabled: true,
-				},
-			},
-			({ material, settings }) =>
-				!isMatching(
+				material: P.union(
 					{
-						view: "lit",
+						normal: P.not(undefined),
 					},
-					settings,
-				) ||
-				match(material)
-					.with(
-						P.union(
-							{
-								normal: P.not(undefined),
-							},
-							{
-								roughness: P.not(undefined),
-							},
-							{
-								metallic: P.not(undefined),
-							},
-							{
-								specular: P.not(undefined),
-							},
-							{
-								selfLight: {
-									strength: P.when((strength) => strength > 0),
-								},
-							},
-						),
-						() => true,
-					)
-					.otherwise(() => false),
+					{
+						roughness: P.not(undefined),
+					},
+					{
+						metallic: P.not(undefined),
+					},
+					{
+						specular: P.not(undefined),
+					},
+					{
+						selfLight: {
+							strength: P.when((strength) => strength > 0),
+						},
+					},
+				),
+			},
+			() => true,
 		)
 		.otherwise(() => false);
 
@@ -94,7 +69,7 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 	application,
 	field,
 	sourceIndex,
-	surfaceLighting,
+	artworkLights,
 	advancedMaterials,
 	layout,
 	sources,
@@ -108,7 +83,7 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 	readonly application: SceneApplication;
 	readonly field: createLightFieldFx.Owner;
 	readonly sourceIndex: createLightSourceIndexFx.Owner;
-	readonly surfaceLighting: publishLightFrameFx.SurfaceLighting;
+	readonly artworkLights: createArtworkLightSourcesFx.Owner;
 	readonly advancedMaterials: boolean;
 	readonly layout: SurfaceLayout;
 	readonly sources: readonly PointLight[];
@@ -124,31 +99,13 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 		width: layout.width / layout.cellSize,
 		height: layout.height / layout.cellSize,
 	});
-	const surfaceSettings = advancedMaterials ? surfaceLighting.readSettingsFn() : undefined;
-	const artworkSources =
-		faces.some(
-			({ visual }) =>
-				!visual.advancedMapsPending &&
-				usesMaterialSurfaceFn(
-					visual.item.material.definition,
-					surfaceSettings,
-					visual.primaryTransmission,
-				),
-		)
-			? yield* surfaceLighting.sources.updateFx(sources)
-			: undefined;
-	const artworkSurface = match({
-		sources: artworkSources,
-		settings: surfaceSettings,
-	})
-		.with(
-			{
-				sources: P.not(undefined),
-				settings: P.not(undefined),
-			},
-			(surface) => surface,
-		)
-		.otherwise(() => undefined);
+	const usesSurfaceFn = (visual: ActorVisual) =>
+		advancedMaterials &&
+		!visual.advancedMapsPending &&
+		usesMaterialSurfaceFn(visual.item.material.definition, visual.primaryTransmission);
+	const artworkSources = faces.some(({ visual }) => usesSurfaceFn(visual))
+		? yield* artworkLights.updateFx(sources)
+		: undefined;
 	for (const { visual, x, y, ownerId, scale } of faces) {
 		const sample = sampleFn(
 			(x * layout.cellSize) / layout.width,
@@ -162,11 +119,8 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 		};
 		let saturation = illumination.saturation;
 		const definition = visual.item.material.definition;
-		const useArtworkSurface =
-			artworkSurface !== undefined &&
-			!visual.advancedMapsPending &&
-			usesMaterialSurfaceFn(definition, artworkSurface.settings, visual.primaryTransmission);
-		if (!useArtworkSurface) {
+		const surfaceLights = usesSurfaceFn(visual) ? artworkSources : undefined;
+		if (surfaceLights === undefined) {
 			const lighting = readPointLightingFn({
 				x,
 				y,
@@ -206,7 +160,7 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 			bloom: glowBloom,
 			size: visual.size,
 		}) ?? Effect.void;
-		if (!useArtworkSurface) {
+		if (surfaceLights === undefined) {
 			yield* owner.updateFx({
 				...input,
 				material: definition,
@@ -245,13 +199,13 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 				normal,
 				transmission: visual.primaryTransmission,
 				surface: packed,
-				lights: artworkSurface.sources,
-				settings: artworkSurface.settings,
+				lights: surfaceLights,
+				surfaceHeight: boardSurfaceHeight,
 				celestialLight: sample.celestialLight,
 				material: definition,
 				emissive,
 				ambientSaturation: illumination.saturation,
-				owner: artworkSurface.sources.owners.get(ownerId) ?? -1,
+				owner: surfaceLights.owners.get(ownerId) ?? -1,
 				origin: [
 					x +
 						Math.SQRT1_2 * imageOffsetX -

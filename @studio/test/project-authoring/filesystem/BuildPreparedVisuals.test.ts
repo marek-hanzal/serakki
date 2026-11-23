@@ -1,6 +1,5 @@
 // long-file: 256 lines; filesystem prepared-visual scenarios share one harness and assert native staging, Build copies and Optimize against the same on-disk pack.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
-import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { Deferred, Effect, FileSystem } from "effect";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
@@ -214,7 +213,7 @@ it("serves a newly saved Material bake from native staging while autosave is blo
 				config,
 			}),
 		);
-		const uid = readMaterialBakeResourceUidFn(saved.config.materials[0]!, "bloom");
+		const uid = saved.config.materials[0]!.baked?.resources.bloom;
 		if (uid === undefined) throw new Error("Saved Material has no bloom binding");
 		const onDisk = join(root, "material", `${uid}.bin`);
 		const before = await readFile(onDisk).catch(() => undefined);

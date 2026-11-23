@@ -1,4 +1,4 @@
-// long-file: 572 lines; one static Atmosphere preview runtime: application, textures, actors, lighting, background and item framing share one Scope, publication semaphore and cursor time.
+// long-file: 565 lines; one static Atmosphere preview runtime: application, textures, actors, lighting, background and item framing share one Scope, publication semaphore and cursor time.
 import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
@@ -275,14 +275,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					ground,
 					readLayoutFn: () => layout,
 				},
-				surfaceLighting: {
-					sources,
-					readSettingsFn: () => ({
-						enabled: true,
-						height: 2,
-						view: "lit",
-					}),
-				},
+				artworkLights: sources,
 			}).pipe(
 				Effect.provideService(MainActorStore, store),
 				Effect.provideService(AnimationDriver, driver),

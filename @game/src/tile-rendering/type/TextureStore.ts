@@ -2,7 +2,6 @@ import type { Effect } from "effect";
 import type { Texture } from "three/webgpu";
 import type { ArtworkShadowMask } from "~/tile-rendering/type/ArtworkShadowMask";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
-import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
 
 export namespace TextureStore {
 	export interface AdvancedLease {
@@ -13,7 +12,6 @@ export namespace TextureStore {
 	}
 	export interface Lease extends AdvancedLease {
 		readonly textureFx: Effect.Effect<Texture, unknown, never>;
-		readonly alphaBoundsFx?: Effect.Effect<ArtworkBounds, unknown, never>;
 		readonly emissiveTextureFx?: Effect.Effect<Texture, unknown, never>;
 		readonly bloomTextureFx?: Effect.Effect<Texture | undefined, unknown, never>;
 		readonly glowTextureFx?: Effect.Effect<Texture, unknown, never>;

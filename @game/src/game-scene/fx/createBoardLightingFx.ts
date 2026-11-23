@@ -1,7 +1,8 @@
-// long-file: 766 lines; one Board lighting clock: committed-time acceptance, retarget coalescing and the bounded handoff share one generation and the mutable handoff whose sampler, light-field LUTs and background every refresh projects. The material celestial key is private to its samplers.
+// long-file: 767 lines; one Board lighting clock: committed-time acceptance, retarget coalescing and the bounded handoff share one generation and the mutable handoff whose sampler, light-field LUTs and background every refresh projects. The material celestial key is private to its samplers.
 import { GameClock } from "~/game-time/constant/GameClock";
 import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import type { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
+import type { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import { match, P } from "ts-pattern";
 import { captureAtmosphereLightingFn } from "~/game-scene/fn/captureAtmosphereLightingFn";
@@ -89,7 +90,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	readEnvironmentFn,
 	application,
 	surface,
-	surfaceLighting,
+	artworkLights,
 	readAdditionalSourcesFn,
 	readGraphicsSettingsFn = () => defaultGraphicsSettings,
 	captureBackgroundFx,
@@ -105,7 +106,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	readonly surface: Pick<MainSurface, "ground" | "readLayoutFn">;
 	readonly readGraphicsSettingsFn?: () => GraphicsSettingsSchema.Type;
 	readonly readAdditionalSourcesFn?: () => readonly PointLight[];
-	readonly surfaceLighting: publishLightFrameFx.SurfaceLighting;
+	readonly artworkLights: createArtworkLightSourcesFx.Owner;
 }) {
 	const driver = yield* AnimationDriver;
 	const store = yield* MainActorStore;
@@ -466,7 +467,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					application,
 					field,
 					sourceIndex,
-					surfaceLighting,
+					artworkLights,
 					advancedMaterials: graphics.advancedMaterials,
 					layout,
 					sources,

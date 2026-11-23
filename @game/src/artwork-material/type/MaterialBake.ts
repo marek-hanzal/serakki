@@ -5,5 +5,5 @@ export interface MaterialBake {
 	readonly textures: Partial<Record<MaterialBake.Channel, Uint8Array>>;
 }
 export namespace MaterialBake {
-	export type Channel = "surface" | "transmission" | "mask" | "bloom" | "glowBloom";
+	export type Channel = keyof MaterialBakeSchema.Type["resources"];
 }

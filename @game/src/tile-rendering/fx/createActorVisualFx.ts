@@ -1,4 +1,4 @@
-// long-file: 279 lines; one actor face: its meshes, node materials, texture leases, glow, lighting and readiness share one face lifetime that late decode results must not outlive.
+// long-file: 275 lines; one actor face: its meshes, node materials, texture leases, glow, lighting and readiness share one face lifetime that late decode results must not outlive.
 import { Effect } from "effect";
 import {
 	EqualStencilFunc,
@@ -25,7 +25,6 @@ import { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import { destroyActorVisualFx } from "~/tile-rendering/fx/destroyActorVisualFx";
 import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
-import { updateActorArtworkLayoutFx } from "~/tile-rendering/fx/updateActorArtworkLayoutFx";
 
 export namespace createActorVisualFx {
 	export interface Props {
@@ -128,6 +127,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		primaryOcclusion,
 		primaryGlow,
 		advancedMapsPending: false,
+		alphaBounds: item.material.definition.baked?.alphaBounds,
 		readyListeners: new Set(),
 		releaseTexturesFn,
 		setAdvancedMaterialsFx: (enabled) => setAdvancedMaterialsFx(enabled),
@@ -231,7 +231,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		Effect.all(
 			{
 				albedo: lease.textureFx,
-				bounds: lease.alphaBoundsFx ?? Effect.succeed(undefined),
 				emissive: lease.emissiveTextureFx ?? Effect.succeed(undefined),
 				bloom: lease.bloomTextureFx ?? Effect.succeed(undefined),
 				glow: lease.glowTextureFx ?? Effect.succeed(undefined),
@@ -247,14 +246,11 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 			if (released || visual.closed || visual.textureGeneration !== generation) return;
 			primary.material.map = loaded.albedo;
 			primary.material.needsUpdate = true;
-			visual.alphaBounds = loaded.bounds;
-			runSyncFn(updateActorArtworkLayoutFx(visual));
 			visual.primaryEmissive = loaded.emissive;
 			visual.primaryBloom = loaded.bloom;
 			visual.primaryGlowTexture = loaded.glow;
 			visual.primaryGlowBloom = loaded.glowBloom;
-			visual.shadowMask = loaded.mask;
-			visual.occlusionMask = loaded.mask;
+			visual.mask = loaded.mask;
 			if (loaded.mask !== undefined) {
 				const mask = texture(loaded.mask.texture);
 				// materialColor must remain the AO tint: a map would multiply it by packed data RGB.

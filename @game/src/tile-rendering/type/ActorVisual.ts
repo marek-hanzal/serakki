@@ -11,7 +11,7 @@ import type { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkL
 import type { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ArtworkShadowMask } from "~/tile-rendering/type/ArtworkShadowMask";
-import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
+import type { MaterialBakeSchema } from "~/artwork-material/schema/MaterialBakeSchema";
 
 export namespace ActorVisual {
 	export interface ReadyListener {
@@ -35,9 +35,9 @@ export interface ActorVisual {
 	primaryBloom?: Texture;
 	primaryGlowTexture?: Texture;
 	primaryGlowBloom?: Texture;
-	alphaBounds?: ArtworkBounds;
-	shadowMask?: ArtworkShadowMask;
-	occlusionMask?: ArtworkShadowMask;
+	readonly alphaBounds?: MaterialBakeSchema.Type["alphaBounds"];
+	/** Shared silhouette for Board shadows and contact occlusion. */
+	mask?: ArtworkShadowMask;
 	readonly primaryOcclusion: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
 	occlusionPose?: {
 		readonly artwork: NonNullable<ActorVisual["artworkLayout"]>;

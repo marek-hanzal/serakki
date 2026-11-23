@@ -1,4 +1,4 @@
-// long-file: 351 lines; one WebGPU application owner: renderer, isometric camera, render pipeline, bloom and fog, frame loop and resize share one host generation and close Scope.
+// long-file: 349 lines; one WebGPU application owner: renderer, isometric camera, render pipeline, bloom and fog, frame loop and resize share one host generation and close Scope.
 import { Effect, Exit, Scope } from "effect";
 import {
 	ACESFilmicToneMapping,
@@ -19,7 +19,6 @@ import { createAtmosphereBloomFx } from "~/tile-rendering/fx/createAtmosphereBlo
 import { createAtmosphereFogFx } from "~/tile-rendering/fx/createAtmosphereFogFx";
 import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
-import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
 
 export namespace createApplicationOwnerFx {
 	export interface Props {
@@ -327,16 +326,15 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 				width: (width + height) * rightX,
 				height: -(width + height) * upXY,
 			}),
-			readCanvasPointFn: (clientX, clientY) =>
-				runSyncFn(
-					readCanvasPointFx({
-						canvas,
-						width: screen.width,
-						height: screen.height,
-						clientX,
-						clientY,
-					}),
-				),
+			// The canvas lives only under translate and positive scale transforms, so its client rectangle maps pixels directly.
+			readCanvasPointFn: (clientX, clientY) => {
+				const bounds = canvas.getBoundingClientRect();
+				if (bounds.width <= 0 || bounds.height <= 0) return null;
+				return {
+					x: ((clientX - bounds.left) * screen.width) / bounds.width,
+					y: ((clientY - bounds.top) * screen.height) / bounds.height,
+				};
+			},
 			addResizeListenerFx: (listenerFn) =>
 				Effect.sync(() => {
 					if (closed) return () => {};

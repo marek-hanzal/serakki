@@ -102,14 +102,7 @@ it.effect("interpolates a seven-hour Background repeat continuously across midni
 		const boardLighting = yield* createBoardLightingFx({
 			captureBackgroundFx: () => Effect.succeed([]),
 			sourceIndex: yield* createLightSourceIndexFx(),
-			surfaceLighting: {
-				sources: yield* createArtworkLightSourcesFx(),
-				readSettingsFn: () => ({
-					enabled: true,
-					height: 2,
-					view: "lit",
-				}),
-			},
+			artworkLights: yield* createArtworkLightSourcesFx(),
 			time: beforeMidnight,
 			readEnvironmentFn: () => environment,
 			application: {

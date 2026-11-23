@@ -18,6 +18,7 @@ export const MaterialBakeSchema = z.strictObject({
 		]),
 		IdSchema,
 	),
+	/** Decoded albedo coverage in source-image coordinates, with exclusive right/bottom edges. */
 	alphaBounds: z.strictObject({
 		left: z.number(),
 		top: z.number(),

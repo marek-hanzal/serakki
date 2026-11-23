@@ -4,7 +4,6 @@ import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { prepareProjectMaterialsFx } from "~studio/project-authoring/fx/prepareProjectMaterialsFx";
 import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
-import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
@@ -77,7 +76,7 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 	const committed = await Effect.runPromise(Fiber.join(pending));
 	held = false;
 	const prepared = (await Effect.runPromise(repository.readProjectFx(initial.projectId)))!;
-	const uid = readMaterialBakeResourceUidFn(prepared.config.materials[0]!, "bloom");
+	const uid = prepared.config.materials[0]!.baked?.resources.bloom;
 	expect(uid).toBeGreaterThan(0);
 	expect(uid).not.toBe(material.uid);
 	const body = repository.readResourcesFn().find((source) => source.identity.resourceUid === uid);

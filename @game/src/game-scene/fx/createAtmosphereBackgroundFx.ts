@@ -1,4 +1,4 @@
-// long-file: 690 lines; one background owner: the offscreen appearance bake and the palette, UV poses and captures that use its targets share the optical padding contract, render targets and appearance scopes. The quarter-depth background camera is private to its pose pass.
+// long-file: 686 lines; one background owner: the offscreen appearance bake and the palette, UV poses and captures that use its targets share the optical padding contract, render targets and appearance scopes. The quarter-depth background camera is private to its pose pass.
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { Effect, Exit, Fiber, Scope } from "effect";
 import { match, P } from "ts-pattern";
@@ -262,11 +262,7 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 			transmission: loaded.transmission,
 			surface: loaded.surface,
 			lights,
-			settings: {
-				enabled: true,
-				height: 1.25,
-				view: "lit",
-			},
+			surfaceHeight: 1.25,
 			material: definition,
 			emissive: loaded.emissive,
 			ambientSaturation: background.saturation,

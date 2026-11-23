@@ -1,4 +1,4 @@
-// long-file: 265 lines; one hover-growth hit-target regression: the bulk is the projected camera and the overlapping two-actor scene it needs.
+// long-file: 285 lines; one hover-growth hit-target regression: the bulk is the projected camera and the overlapping two-actor scene it needs.
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { Effect } from "effect";
@@ -14,6 +14,7 @@ import {
 } from "three/webgpu";
 import { describe, expect, it, vi } from "vitest";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
+import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { createMainSurfaceFx } from "~/game-scene/fx/createMainSurfaceFx";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
@@ -27,6 +28,27 @@ import {
 	createApplication,
 	item,
 } from "~test/game-scene/fx/createMainSurfaceFx.test/fixture";
+
+const bakedMaterialFn = (material: ArtworkMaterial): ArtworkMaterial => ({
+	...material,
+	definition: {
+		...material.definition,
+		baked: {
+			resources: {},
+			alphaBounds: {
+				left: 0.05,
+				right: 0.95,
+				top: 0.05,
+				bottom: 0.95,
+			},
+			mask: {
+				width: 1,
+				height: 1,
+				padding: 0,
+			},
+		},
+	},
+});
 
 describe("main surface", () => {
 	it("keeps overlapping artwork's click and drop target independent of hover growth", async () => {
@@ -86,12 +108,6 @@ describe("main surface", () => {
 			}),
 			acquireMaterialFn: () => ({
 				textureFx: Effect.succeed(texture),
-				alphaBoundsFx: Effect.succeed({
-					left: 0.05,
-					right: 0.95,
-					top: 0.05,
-					bottom: 0.95,
-				}),
 				maskTextureFx: Effect.succeed(undefined),
 				releaseFn: () => {},
 			}),
@@ -103,20 +119,24 @@ describe("main surface", () => {
 				[
 					ActorIds.back,
 					0,
-					createTestArtworkMaterial({
-						materialUid: 309,
-						artworkUid: 310,
-						albedo: "resource:back",
-					}),
+					bakedMaterialFn(
+						createTestArtworkMaterial({
+							materialUid: 309,
+							artworkUid: 310,
+							albedo: "resource:back",
+						}),
+					),
 				],
 				[
 					ActorIds.front,
 					1,
-					createTestArtworkMaterial({
-						materialUid: 311,
-						artworkUid: 312,
-						albedo: "resource:front",
-					}),
+					bakedMaterialFn(
+						createTestArtworkMaterial({
+							materialUid: 311,
+							artworkUid: 312,
+							albedo: "resource:front",
+						}),
+					),
 				],
 			] as const) {
 				const projected = {

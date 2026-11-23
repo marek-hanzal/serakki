@@ -2,7 +2,6 @@ import { Context, Effect } from "effect";
 import {
 	animate,
 	type AnimationPlaybackControls,
-	type MotionValue,
 	motionValue,
 	springValue,
 } from "motion";
@@ -35,74 +34,34 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(() =
 				closeFx: Effect.void,
 				setTargetFx: () => Effect.void,
 			};
-			const disposeAllFn = (disposers: ReadonlyArray<() => void>, message: string) => {
-				const failures: unknown[] = [];
-				for (const disposeFn of disposers) {
-					try {
-						disposeFn();
-					} catch (cause) {
-						failures.push(cause);
-					}
-				}
-				if (failures.length > 0) throw new AggregateError(failures, message);
-			};
-
 			return {
 				createSpringFx: Effect.fn("AnimationDriver.createSpringFx")(
 					({ initialValue, onUpdateFn, options }) =>
 						Effect.sync((): AnimationDriver.Spring => {
 							if (closed) return inactiveSpring;
 							const target = motionValue(initialValue);
-							let value: MotionValue<number>;
-							try {
-								value = springValue<number>(target, options);
-							} catch (cause) {
-								disposeAllFn(
-									[
-										() => target.destroy(),
-									],
-									"Three.js spring acquisition cleanup failed.",
-								);
-								throw cause;
-							}
+							const value = springValue<number>(target, options);
 							let springClosed = false;
-							let removeChangeListenerFn: () => void;
-							try {
-								removeChangeListenerFn = value.on("change", (latest) => {
-									if (closed || springClosed) return;
-									try {
-										onUpdateFn(latest);
-									} catch (cause) {
-										frames.reportCriticalFailureFn(cause);
-									} finally {
-										invalidateFn();
-									}
-								});
-							} catch (cause) {
-								disposeAllFn(
-									[
-										() => value.destroy(),
-										() => target.destroy(),
-									],
-									"Three.js spring subscription cleanup failed.",
-								);
-								throw cause;
-							}
+							const removeChangeListenerFn = value.on("change", (latest) => {
+								if (closed || springClosed) return;
+								try {
+									onUpdateFn(latest);
+								} catch (cause) {
+									frames.reportCriticalFailureFn(cause);
+								} finally {
+									invalidateFn();
+								}
+							});
 							const closeFn = () => {
 								if (springClosed) return;
 								springClosed = true;
 								activeClosers.delete(closeFn);
-								disposeAllFn(
-									[
-										removeChangeListenerFn,
-										// springValue defers retargeting to Motion's post-render step.
-										// Settling first makes an already queued callback a no-op after teardown.
-										() => value.jump(target.get()),
-										() => value.destroy(),
-										() => target.destroy(),
-									],
-									"Three.js spring cleanup failed.",
-								);
+								removeChangeListenerFn();
+								// springValue defers retargeting to Motion's post-render step.
+								// Settling first makes an already queued callback a no-op after teardown.
+								value.jump(target.get());
+								value.destroy();
+								target.destroy();
 							};
 							activeClosers.add(closeFn);
 							return {
@@ -226,16 +185,10 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(() =
 				closeFx: Effect.sync(() => {
 					if (closed) return;
 					closed = true;
-					try {
-						disposeAllFn(
-							[
-								...activeClosers,
-							],
-							"Three.js animation cleanup failed.",
-						);
-					} finally {
-						activeClosers.clear();
-					}
+					for (const closeFn of [
+						...activeClosers,
+					])
+						closeFn();
 				}),
 			};
 		}),

@@ -5,7 +5,6 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMaterialNotFoundError";
-import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 
 /** Resolves the complete prepared Material through the exact session's resource capability. */
 export const resolveArtworkMaterialFx = Effect.fnUntraced(function* ({
@@ -32,7 +31,7 @@ export const resolveArtworkMaterialFx = Effect.fnUntraced(function* ({
 			definition.baked === undefined ? [] : readMaterialTextureChannelsFn(definition),
 			(channel) =>
 				Effect.try(() => {
-					const uid = readMaterialBakeResourceUidFn(definition, channel);
+					const uid = definition.baked?.resources[channel];
 					return uid === undefined ? undefined : getResourceUrlFn(uid);
 				}).pipe(
 					Effect.catch(() => Effect.succeed(undefined)),

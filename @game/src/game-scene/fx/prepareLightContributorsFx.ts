@@ -127,7 +127,7 @@ export const prepareLightContributorsFx = Effect.fnUntraced(function* ({
 				visual.item.lighting?.shadow === false
 			)
 				continue;
-			const mask = visual.shadowMask;
+			const mask = visual.mask;
 			if (mask === undefined) continue;
 			const artwork = visual.artworkLayout;
 			const imageSize = (artwork?.size ?? visual.size) * scale;

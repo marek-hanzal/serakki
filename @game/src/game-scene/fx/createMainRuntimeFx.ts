@@ -1,4 +1,4 @@
-// long-file: 621 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
+// long-file: 612 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
 import { readGameSceneFrameFn } from "~/game-scene/fn/readGameSceneFrameFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
@@ -47,7 +47,6 @@ import { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceI
 import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLightSourcesFx";
 import { createArtworkMaterialShaderFx } from "~/tile-rendering/fx/createArtworkMaterialShaderFx";
 import { ArtworkMaterialShader } from "~/tile-rendering/service/ArtworkMaterialShader";
-import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
 import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";
 
 interface CreateMainRuntimeProps {
@@ -218,11 +217,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const sourceIndex = yield* acquireOwnerFx(createLightSourceIndexFx());
 		const artworkLights = yield* acquireOwnerFx(createArtworkLightSourcesFx());
 		const artworkShader = yield* acquireOwnerFx(createArtworkMaterialShaderFx());
-		const defaultSurfaceSettings: ArtworkSurfaceLighting = {
-			enabled: true,
-			height: 2,
-			view: "lit",
-		};
 		const palette = yield* readScenePaletteFx(host);
 		const actorStore = yield* acquireOwnerFx(createMainActorStoreFx());
 		const actorContext = Context.add(frameContext, MainActorStore, actorStore);
@@ -290,10 +284,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				captureBackgroundFx: (samples) =>
 					backgroundOwner?.captureFx(samples) ?? Effect.succeed([]),
 				readGraphicsSettingsFn: graphics.readFn,
-				surfaceLighting: {
-					sources: artworkLights,
-					readSettingsFn: () => defaultSurfaceSettings,
-				},
+				artworkLights,
 				time: latestTransition.timeOfDayMs,
 				readEnvironmentFn: () => atmosphereEnvironment,
 				application,

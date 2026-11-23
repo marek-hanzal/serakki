@@ -1,4 +1,4 @@
-// long-file: 398 lines; one leased texture cache: per-store leases, process-shared entries, idle decoded budget, load permits and material texture sets share the same entry maps and unload lifecycle.
+// long-file: 394 lines; one leased texture cache: per-store leases, process-shared entries, idle decoded budget, load permits and material texture sets share the same entry maps and unload lifecycle.
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { MaterialBakeSchema } from "~/artwork-material/schema/MaterialBakeSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -349,10 +349,6 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						normalTextureFx: advanced?.normalTextureFx,
 						emissiveTextureFx,
 						glowTextureFx,
-						alphaBoundsFx:
-							definition.baked === undefined
-								? undefined
-								: Effect.succeed(definition.baked.alphaBounds),
 						transmissionTextureFx: advanced?.transmissionTextureFx,
 						surfaceTextureFx: advanced?.surfaceTextureFx,
 						bloomTextureFx: bloom === undefined ? undefined : optionalFx(bloom),

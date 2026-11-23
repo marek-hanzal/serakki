@@ -5,7 +5,6 @@ import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplic
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { writeApplicationLogFx } from "~/diagnostics/fx/writeApplicationLogFx";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
@@ -66,12 +65,7 @@ export const usePreviewMaterial = (
 	const savedUidFn = (channel: MaterialBake.Channel) =>
 		definition === undefined || savedBake === undefined || prepareDraft
 			? undefined
-			: readMaterialBakeResourceUidFn(
-					{
-						baked: savedBake,
-					},
-					channel,
-				);
+			: savedBake.resources[channel];
 	const transmission = useResourceUrl(savedUidFn("transmission"));
 	const transmissionNormal =
 		prepareDraft && definition?.translucency !== undefined ? normal : undefined;
