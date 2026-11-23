@@ -13,7 +13,8 @@
 #include "outcome-plan/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
-#include "session/presentation.hpp"
+#include "presentation/schema/scratch.hpp"
+#include "presentation/schema/state.hpp"
 #include "simulation/schema/scratch.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
@@ -98,7 +99,8 @@ class Session {
     serakki::placement::Scratch placement_scratch_;
     serakki::outcome::Scratch outcome_scratch_;
     serakki::simulation::Scratch simulation_scratch_;
-    Presentation pres_;
+    serakki::presentation::State presentation_;
+    serakki::presentation::Scratch presentation_scratch_;
     serakki::interaction::State interaction_;
 
     serakki::random::RandomService rng_;

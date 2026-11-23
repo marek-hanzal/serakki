@@ -2,11 +2,13 @@
 
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-query/schema/operation.hpp"
+#include "presentation-fact/schema/fact.hpp"
 #include "presentation-hint/fn/select.hpp"
 #include "presentation-hint/schema/observation.hpp"
 #include "board-view/fn/build.hpp"
 #include "runtime/service/runtime.hpp"
-#include "session/presentation.hpp"
+#include "presentation/schema/navigation.hpp"
+#include "presentation/schema/state.hpp"
 #include "skb3-board/fn/write.hpp"
 #include "skb3-detail/fn/write.hpp"
 #include "skb3-hint/fn/write.hpp"
@@ -17,6 +19,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <vector>
 
 namespace serakki::skb3::publication {
@@ -27,27 +30,29 @@ void write(Writer &writer, const Reply &reply) {
     writer::begin(writer, serakki::skb3::message::Kind::query);
     writer::varint(writer, static_cast<std::uint64_t>(serakki::skb3::query::Operation::publication_read));
     writer::varint(writer, reply.sequence);
-    writer::varint(writer, presentation.revision());
-    writer::varint(writer, presentation.steps());
-    writer::boolean(writer, presentation.reset_pending());
-    writer::varint(writer, presentation.reset_revision());
-    const auto navigation = presentation.navigation();
-    writer::boolean(writer, navigation.has_value());
+    writer::varint(writer, presentation.revision);
+    writer::varint(writer, presentation.steps);
+    writer::boolean(writer, presentation.reset_pending);
+    writer::varint(writer, presentation.reset_revision);
+    const auto *navigation = !presentation.navigation_baseline && presentation.navigation
+        ? &*presentation.navigation
+        : nullptr;
+    writer::boolean(writer, navigation != nullptr);
     if (navigation) {
         writer::varint(writer, navigation->sequence);
         writer::boolean(writer, navigation->initialized);
     }
 
-    const auto board = presentation.observes_board()
+    const auto board = presentation.observation
         ? std::optional{serakki::board::view::build(runtime, runtime.current_space(), reply.conditions, reply.inputs)}
         : std::nullopt;
     writer::boolean(writer, board.has_value());
-    if (board) board::write(writer, *board, presentation.epoch(), presentation.board_notice());
+    if (board) board::write(writer, *board, presentation.epoch, presentation.notice);
 
-    const auto watch_id = presentation.watch_id();
+    const auto watch_id = presentation.watch;
     writer::boolean(writer, watch_id.has_value());
     if (watch_id) {
-        detail::write(writer, runtime, *watch_id, presentation.watched_subject(), reply.conditions, reply.inputs);
+        detail::write(writer, runtime, *watch_id, presentation.subject, reply.conditions, reply.inputs);
     }
 
     if (reply.interaction) {
@@ -57,14 +62,14 @@ void write(Writer &writer, const Reply &reply) {
     }
 
     const auto hints = serakki::presentation::hint::select(
-        presentation.facts(),
+        presentation.facts,
         runtime.items(),
         {
             .board = board ? &*board : nullptr,
             .previous = reply.previous,
-            .watched = watch_id ? &presentation.watched_subject() : nullptr,
-            .epoch = presentation.epoch(),
-            .reset_pending = presentation.reset_pending(),
+            .watched = watch_id ? &presentation.subject : nullptr,
+            .epoch = presentation.epoch,
+            .reset_pending = presentation.reset_pending,
         }
     );
     writer::varint(writer, hints.size());

@@ -37,7 +37,8 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Board](../../@engine/src/board-view/fn/build.hpp) and [Detail](../../@engine/src/detail-view/fn/build.hpp) | Views of live Items and work. [Studio Production](../../@engine/src/skb3-production-status/fn/write.hpp) shares the live [Recipe gate](../../@engine/src/production/fn/gate.hpp) evaluation. |
 | [Interaction](../../@engine/src/interaction/schema/state.hpp) | Active host gesture and retirement boundary. Session settles its source hold with the Runtime transaction and publishes the resulting gesture view after commit. |
 | [Presentation facts](../../@engine/src/presentation-fact/schema/fact.hpp) | Pending animation and audio facts from settled records. [Hint selection](../../@engine/src/presentation-hint/fn/select.hpp) matches them to the current observation. |
-| [Session](../../@engine/src/session/session.hpp) | Command settlement, publication of selected [command records](../../@engine/src/record/service/records.hpp), and [presentation](../../@engine/src/session/presentation.hpp). |
+| [Presentation state](../../@engine/src/presentation/schema/state.hpp) | Host observation and pending publication. [Prepare](../../@engine/src/presentation/fn/prepare.hpp) stages the delta before commit and [apply](../../@engine/src/presentation/fn/apply.hpp) publishes it after commit. |
+| [Session](../../@engine/src/session/session.hpp) | Command settlement and publication of selected [command records](../../@engine/src/record/service/records.hpp). |
 
 ```mermaid
 flowchart LR

@@ -1,4 +1,4 @@
-// long-file: 281 lines; routes read-only queries, presentation controls and explicit inspection for one Session.
+// long-file: 286 lines; routes read-only queries, presentation controls and explicit inspection for one Session.
 #include "interaction-view/schema/target.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/fn/target.hpp"
@@ -29,7 +29,10 @@
 #include "skb3-inspection/fn/write.hpp"
 #include "skb3-reply/fn/begin.hpp"
 #include "skb3-state/fn/write.hpp"
-#include "session/presentation.hpp"
+#include "presentation/fn/consume.hpp"
+#include "presentation/fn/observe.hpp"
+#include "presentation/fn/reset.hpp"
+#include "presentation/schema/state.hpp"
 #include "runtime-index/fn/validate.hpp"
 #include "runtime-state/fn/capture.hpp"
 #include "runtime-state/fn/validate.hpp"
@@ -101,7 +104,7 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         wire::reader::require_complete(r);
         wire::writer::begin(w, serakki::skb3::message::Kind::query);
         wire::writer::varint(w, static_cast<std::uint64_t>(op));
-        serakki::skb3::publication::context::write(w, runtime_, pres_, seq_);
+        serakki::skb3::publication::context::write(w, runtime_, presentation_, seq_);
         return;
     }
     case QueryOperation::publication_read: {
@@ -109,7 +112,7 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         const auto &gesture = interaction_.active;
         serakki::skb3::publication::write(
             w,
-            {pres_, runtime_, condition_scratch_, input_scratch_, previous ? &*previous : nullptr,
+            {presentation_, runtime_, condition_scratch_, input_scratch_, previous ? &*previous : nullptr,
              gesture ? &*gesture : nullptr, seq_, simple_mode_}
         );
         return;
@@ -124,7 +127,7 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         wire::writer::boolean(w, found);
         if (found) {
             const auto board = serakki::board::view::build(runtime_, sp_id, condition_scratch_, input_scratch_);
-            serakki::skb3::board::write(w, board, pres_.epoch(), {});
+            serakki::skb3::board::write(w, board, presentation_.epoch, {});
         }
         return;
     }
@@ -205,9 +208,9 @@ void Session::handle_control(std::string_view bytes, Writer &w) try {
 
     switch (op) {
     case ControlOperation::view_set: {
-        const std::uint64_t rev = wire::reader::safe_int(r, false);
-        std::optional<std::uint64_t> obs;
-        if (wire::reader::boolean(r)) obs = wire::reader::safe_int(r, false);
+        const std::uint64_t revision = wire::reader::safe_int(r, false);
+        std::optional<std::uint64_t> observation;
+        if (wire::reader::boolean(r)) observation = wire::reader::safe_int(r, false);
         std::optional<std::uint64_t> watch;
         Identity target = 0;
         if (wire::reader::boolean(r)) {
@@ -215,12 +218,12 @@ void Session::handle_control(std::string_view bytes, Writer &w) try {
             target = wire::reader::safe_int(r, true);
         }
         wire::reader::require_complete(r);
-        if (obs && *obs > rev) bad_msg("boardObservationRevision exceeds viewRevision.");
-        pres_.set_selection(rev, obs, watch, target, seq_);
+        if (observation && *observation > revision) bad_msg("boardObservationRevision exceeds viewRevision.");
+        serakki::presentation::observe(presentation_, revision, observation, watch, target, seq_);
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::control, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
-        wire::writer::varint(w, pres_.revision());
+        wire::writer::varint(w, presentation_.revision);
         return;
     }
     case ControlOperation::interaction_target: {
@@ -237,24 +240,26 @@ void Session::handle_control(std::string_view bytes, Writer &w) try {
     }
     case ControlOperation::publication_consume: {
         const std::uint64_t through = wire::reader::safe_int(r, false);
-        const std::uint64_t rev = wire::reader::safe_int(r, false);
-        const std::uint64_t reset_rev = wire::reader::safe_int(r, false);
-        std::optional<std::uint64_t> nav_seq;
-        if (wire::reader::boolean(r)) nav_seq = wire::reader::safe_int(r, false);
+        const std::uint64_t revision = wire::reader::safe_int(r, false);
+        const std::uint64_t reset_revision = wire::reader::safe_int(r, false);
+        std::optional<std::uint64_t> navigation_sequence;
+        if (wire::reader::boolean(r)) navigation_sequence = wire::reader::safe_int(r, false);
         wire::reader::require_complete(r);
-        if (through > seq_ || rev > pres_.revision() || reset_rev > pres_.reset_revision())
+        if (through > seq_ || revision > presentation_.revision || reset_revision > presentation_.reset_revision)
             bad_msg("Publication consume exceeds engine state.");
-        if (nav_seq && *nav_seq > through) bad_msg("navigationSequence exceeds throughSequence.");
-        pres_.consume(through, rev, reset_rev, nav_seq);
+        if (navigation_sequence && *navigation_sequence > through) bad_msg("navigationSequence exceeds throughSequence.");
+        const bool pending = serakki::presentation::consume(
+            presentation_, through, revision, reset_revision, navigation_sequence
+        );
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::control, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
-        wire::writer::boolean(w, pres_.pending());
+        wire::writer::boolean(w, pending);
         return;
     }
     case ControlOperation::publication_reset: {
         wire::reader::require_complete(r);
-        pres_.reset();
+        serakki::presentation::reset(presentation_);
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::control, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );

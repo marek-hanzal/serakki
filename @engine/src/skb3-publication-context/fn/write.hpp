@@ -6,8 +6,8 @@ namespace serakki::skb3 {
 struct Writer;
 }
 
-namespace neon {
-class Presentation;
+namespace serakki::presentation {
+struct State;
 }
 
 namespace serakki::runtime {
@@ -24,7 +24,7 @@ namespace serakki::skb3::publication::context {
 void write(
     Writer &writer,
     const serakki::runtime::Runtime &runtime,
-    const neon::Presentation &presentation,
+    const serakki::presentation::State &presentation,
     std::uint64_t sequence
 );
 

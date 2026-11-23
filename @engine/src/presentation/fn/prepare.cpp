@@ -1,0 +1,148 @@
+#include "presentation/fn/prepare.hpp"
+
+#include "board/fn/occupant.hpp"
+#include "board-location/schema/location.hpp"
+#include "board-view/schema/notice.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "detail-subject/schema/subject.hpp"
+#include "error/failure.hpp"
+#include "identity/schema/identity.hpp"
+#include "item-state/schema/item_state.hpp"
+#include "kernel/types.hpp"
+#include "presentation-fact/schema/fact.hpp"
+#include "presentation/fn/collect.hpp"
+#include "presentation/schema/command.hpp"
+#include "presentation/schema/delta.hpp"
+#include "presentation/schema/navigation.hpp"
+#include "presentation/schema/scratch.hpp"
+#include "presentation/schema/state.hpp"
+#include "record/service/records.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <variant>
+#include <vector>
+
+namespace serakki::presentation {
+
+using serakki::counter::record::CounterChangeRecord;
+using serakki::identity::Identity;
+using serakki::item::record::InteractionRecord;
+using serakki::item::record::MoveRecord;
+using serakki::item::record::PlaceRecord;
+using serakki::item::record::RemoveRecord;
+using serakki::item::record::SpawnRecord;
+using serakki::slot::Slot;
+using serakki::space::record::NavigationRecord;
+using serakki::space::record::ResetRecord;
+using serakki::uid::Uid;
+
+Delta prepare(const State &state, const serakki::runtime::Runtime &runtime, const Command &command, Scratch &scratch) {
+    Delta delta{};
+    delta.steps = command.steps;
+    const auto &items = runtime.items();
+    const auto &spaces = runtime.spaces();
+    const auto &subject = state.subject;
+    const auto &records = command.records;
+
+    if (state.watch && !subject.removed && items.find(subject.item_id) == neon::kNoSlot) {
+        const serakki::item::state::ItemState *removed = nullptr;
+        for (std::uint32_t index : command.published) {
+            if (const auto *removal = std::get_if<RemoveRecord>(&records.at(index))) {
+                const auto &capture = records.capture(removal->capture);
+                if (capture.id == subject.item_id) removed = &capture;
+            }
+        }
+        if (removed) {
+            const auto &location = removed->location;
+            const Slot space_slot = spaces.find(location.space);
+            const Slot successor = space_slot != neon::kNoSlot
+                ? serakki::board::occupant(spaces[space_slot], location.x, location.y)
+                : neon::kNoSlot;
+            delta.subject = successor != neon::kNoSlot
+                ? serakki::detail::subject::Subject{items.id(successor), {}, 0}
+                : serakki::detail::subject::Subject{removed->id, *removed, command.sequence};
+        }
+    }
+
+    const Identity space = runtime.current_space();
+    const Slot space_slot = spaces.find(space);
+    const Uid definition = space_slot != neon::kNoSlot ? runtime.config().space(spaces[space_slot].active_def).uid : 0;
+    bool initialized = false;
+    bool rebuilt = false;
+    const NavigationRecord *navigation = nullptr;
+
+    /* A single pass finds Board boundaries and the origins needed by facts. */
+    scratch.origins.clear();
+    scratch.moved_items.clear();
+    const bool want_hints = !state.reset_pending && (state.observation || state.watch);
+    for (std::uint32_t index : command.published) {
+        const auto &record = records.at(index);
+        if (std::holds_alternative<CounterChangeRecord>(record)) continue;
+        if (const auto *reset = std::get_if<ResetRecord>(&record)) {
+            if (reset->space == space) {
+                initialized = initialized || reset->initialization;
+                rebuilt = rebuilt || !reset->initialization;
+            }
+        } else if (const auto *entry = std::get_if<NavigationRecord>(&record)) {
+            if (!navigation) navigation = entry;
+        } else if (want_hints) {
+            if (const auto *interaction = std::get_if<InteractionRecord>(&record)) {
+                if (interaction->space == space && interaction->via_move) {
+                    if (interaction->source <= command.base_cursor) scratch.origins.push_back(interaction->source);
+                    if (interaction->target <= command.base_cursor) scratch.origins.push_back(interaction->target);
+                }
+            } else if (const auto *placement = std::get_if<PlaceRecord>(&record)) {
+                if (placement->location.space == space && placement->origin && placement->origin <= command.base_cursor)
+                    scratch.origins.push_back(placement->origin);
+            } else if (const auto *spawn = std::get_if<SpawnRecord>(&record)) {
+                if (spawn->location.space == space && spawn->origin && spawn->origin <= command.base_cursor)
+                    scratch.origins.push_back(spawn->origin);
+            } else if (const auto *move = std::get_if<MoveRecord>(&record)) {
+                if (move->location.space == space) scratch.moved_items.push_back(move->item);
+            }
+        }
+    }
+
+    delta.board_retired = command.before_space != space || command.before_definition != definition || initialized || rebuilt;
+    delta.reset = delta.board_retired;
+
+    if (state.observation && command.sequence > state.observed_after && (navigation || rebuilt)) {
+        if (navigation) {
+            delta.navigation = Navigation{command.sequence, initialized};
+            if (navigation->destroyed_def != 0) {
+                const auto home_uid = runtime.config().start().current_space.uid;
+                const Slot home = spaces.find(0, home_uid);
+                delta.notice = serakki::board::view::Notice{
+                    command.sequence,
+                    definition,
+                    navigation->destroyed_def,
+                    home != neon::kNoSlot && spaces[home].id == space,
+                };
+            }
+        }
+        if (rebuilt && !delta.notice) delta.notice = serakki::board::view::Notice{command.sequence, definition, 0, false};
+    }
+
+    if ((delta.reset && (state.epoch == neon::kMaxSafeInt || state.reset_revision == neon::kMaxSafeInt)) ||
+        command.steps > neon::kMaxSafeInt - state.steps) {
+        throw neon::Failure(neon::WireErrorCode::invalid_runtime, "Presentation counter exhausted.");
+    }
+    if (!want_hints || delta.reset) return delta;
+
+    collect(state, items, space, command, scratch, delta);
+    if (delta.reset && state.reset_revision == neon::kMaxSafeInt)
+        throw neon::Failure(neon::WireErrorCode::invalid_runtime, "Presentation reset counter exhausted.");
+    return delta;
+}
+
+}

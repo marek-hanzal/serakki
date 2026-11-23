@@ -1,4 +1,4 @@
-// long-file: 338 lines; owns Session startup and command settlement, including Record selection at the transaction boundary.
+// long-file: 360 lines; owns Session startup and command settlement, including Record selection at the transaction boundary.
 #include "session/session.hpp"
 
 #include "interaction-view/schema/invalidation.hpp"
@@ -19,6 +19,13 @@
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "outcome/schema/scratch.hpp"
+#include "presentation-fact/constant/limit.hpp"
+#include "presentation-fact/schema/fact.hpp"
+#include "presentation/fn/apply.hpp"
+#include "presentation/fn/prepare.hpp"
+#include "presentation/schema/command.hpp"
+#include "presentation/schema/delta.hpp"
+#include "presentation/schema/state.hpp"
 #include "command-result/schema/advance.hpp"
 #include "skb3-command/fn/write.hpp"
 #include "skb3-command/schema/reply.hpp"
@@ -91,6 +98,7 @@ Session::Session(
       seq_(seq),
       simple_mode_(simple_mode),
       cand_simple_mode_(simple_mode) {
+    presentation_.facts.reserve(serakki::presentation::fact::kLimit);
     runtime_.set_identity_cursor(cursor);
     runtime_.set_time(cfg_->start().time);
     runtime_.set_playlist(cfg_->default_playlist_uid());
@@ -257,23 +265,26 @@ void Session::execute_command(std::string_view bytes) {
 
         /* The published reason uses the settled source and hold. */
         const auto invalidation = gesture ? serakki::interaction::invalidation(runtime_, *gesture) : Invalidation::none;
-        auto delta = pres_.prepare_delta(
+        auto delta = serakki::presentation::prepare(
+            presentation_,
             runtime_,
-            orig_current,
-            orig_def,
-            cmd_base_cursor_,
-            records_,
-            published_,
-            seq_ + (changed ? 1U : 0U),
-            adv ? adv->steps : 0,
-            cfg_->start().current_space.uid
+            {
+                .records = records_,
+                .published = published_,
+                .before_space = orig_current,
+                .before_definition = orig_def,
+                .base_cursor = cmd_base_cursor_,
+                .sequence = seq_ + (changed ? 1U : 0U),
+                .steps = adv ? adv->steps : 0,
+            },
+            presentation_scratch_
         );
 
         sp.commit();
         if (changed) ++seq_;
         rng_ = candidate_rng;
         simple_mode_ = cand_simple_mode_;
-        pres_.apply_delta(std::move(delta));
+        serakki::presentation::apply(presentation_, std::move(delta));
         if (invalidation != Invalidation::none) {
             gesture->invalidated = invalidation;
             gesture->hold = 0;
@@ -315,12 +326,23 @@ void Session::cleanup_interaction(std::uint64_t id) {
             if (seq_ == kMaxSafeInt)
                 throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
             serakki::record::Records empty;
-            auto delta = pres_.prepare_delta(
-                runtime_, prev, prev_def, runtime_.identity_cursor(), empty, {}, seq_ + 1, 0, cfg_->start().current_space.uid
+            auto delta = serakki::presentation::prepare(
+                presentation_,
+                runtime_,
+                {
+                    .records = empty,
+                    .published = {},
+                    .before_space = prev,
+                    .before_definition = prev_def,
+                    .base_cursor = runtime_.identity_cursor(),
+                    .sequence = seq_ + 1,
+                    .steps = 0,
+                },
+                presentation_scratch_
             );
             sp.commit();
             ++seq_;
-            pres_.apply_delta(std::move(delta));
+            serakki::presentation::apply(presentation_, std::move(delta));
         } else {
             sp.commit();
         }

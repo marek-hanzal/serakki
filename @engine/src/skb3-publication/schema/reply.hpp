@@ -10,8 +10,8 @@ struct Board;
 }  // namespace board
 }  // namespace serakki
 
-namespace neon {
-class Presentation;
+namespace serakki::presentation {
+struct State;
 }
 
 namespace serakki::condition {
@@ -38,7 +38,7 @@ namespace serakki::skb3::publication {
  * fences. The previous Board constrains which incremental hints apply.
  */
 struct Reply {
-    const neon::Presentation &presentation;
+    const serakki::presentation::State &presentation;
     serakki::runtime::Runtime &runtime;
     /* Session buffer for Condition gates and their blocking witnesses. */
     serakki::condition::Scratch &conditions;
