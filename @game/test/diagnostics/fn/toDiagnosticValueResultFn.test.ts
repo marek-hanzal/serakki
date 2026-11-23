@@ -62,4 +62,40 @@ describe("toDiagnosticValueResultFn", () => {
 		// Callers record this flag so bounded evidence is never mistaken for complete evidence.
 		expect(tree.truncated).toBe(true);
 	});
+
+	it("bounds the total output of a shared-reference graph before any record guard", () => {
+		// Every level shares one child 40 times; path-only cycle tracking alone would emit 40^5 leaves.
+		let level: Record<string, unknown> = {
+			leaf: "x".repeat(64),
+		};
+		for (let depth = 0; depth < 6; depth += 1) {
+			const parent: Record<string, unknown> = {};
+			for (let index = 0; index < 40; index += 1) parent[`child-${index}`] = level;
+			level = parent;
+		}
+		const failure = new Error("fan-out", {
+			cause: level,
+		});
+
+		const normalized = toDiagnosticValueResultFn(failure);
+
+		expect(normalized.truncated).toBe(true);
+		// The budget leaves the record envelope room below the 64 KiB diagnostic record limit.
+		expect(JSON.stringify(normalized.value).length).toBeLessThanOrEqual(49_152 + 64);
+		expect(JSON.stringify(normalized.value).length).toBeGreaterThan(40_000);
+	});
+
+	it("keeps an escape-heavy scalar inside the total budget", () => {
+		const normalized = toDiagnosticValueResultFn(
+			Array.from(
+				{
+					length: 20,
+				},
+				() => "\u0001".repeat(8_192),
+			),
+		);
+
+		expect(normalized.truncated).toBe(true);
+		expect(JSON.stringify(normalized.value).length).toBeLessThanOrEqual(49_152 + 64);
+	});
 });
