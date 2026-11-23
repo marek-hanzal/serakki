@@ -8,6 +8,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import type { Game } from "~/installed-game/type/Game";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
+import { GameSaveSlotError } from "~/installed-game/error/GameSaveSlotError";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { installGameSessionDiagnosticsFx } from "~/playable-game/fx/installGameSessionDiagnosticsFx";
@@ -39,7 +40,17 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		const checkpoint = (yield* readGameSaveStateFx({
 			saveKey,
 			version: loaded.payload.version,
-		}))?.checkpoint;
+		}).pipe(
+			// Only this bootstrap read turns an inadmissible Current save into clear-authorizing evidence.
+			Effect.mapError((error) =>
+				error instanceof GameSaveSlotError
+					? new GameSaveBootstrapError({
+							cause: error.cause,
+							saveKey: error.saveKey,
+						})
+					: error,
+			),
+		))?.checkpoint;
 		const config = prepareGameConfigFn(loaded.payload.config);
 		// This provisional read seeds this Worker; renderer bootstrap and accepted Settings writes own the global projections.
 		const { simpleMode } = yield* preferences.readFx;
@@ -156,7 +167,13 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 						slot,
 					}).pipe(Effect.provideService(GameSaveStorage, saveStorage));
 					if (saved === undefined)
-						return yield* Effect.fail(new Error("This save is not available."));
+						return yield* Effect.fail(
+							new GameSaveSlotError({
+								cause: new Error("This save is not available."),
+								saveKey,
+								slot,
+							}),
+						);
 					yield* requestGameWorkerFx({
 						game: client,
 						request: {

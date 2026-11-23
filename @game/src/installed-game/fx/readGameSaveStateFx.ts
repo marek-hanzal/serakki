@@ -2,13 +2,14 @@ import { Effect } from "effect";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
-import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
+import { GameSaveSlotError } from "~/installed-game/error/GameSaveSlotError";
 import { readMajorFn } from "~/game-version/fn/readMajorFn";
 import type { VersionSchema } from "~/game-version/schema/VersionSchema";
 
 /**
  * The one compatible-save reader: decodes one slot (Current by default) and admits only the
- * directory's gameplay major, without constructing a Game. Bootstrap remains the recovery authority.
+ * directory's gameplay major, without constructing a Game. An absent slot reads as `undefined`; an
+ * inadmissible one fails with the neutral `GameSaveSlotError`; only bootstrap maps it to `GameSaveBootstrapError`.
  */
 export const readGameSaveStateFx = Effect.fn("readGameSaveStateFx")(function* ({
 	saveKey,
@@ -24,19 +25,21 @@ export const readGameSaveStateFx = Effect.fn("readGameSaveStateFx")(function* ({
 	const saved = yield* decodeSerakkiSaveFx(bytes).pipe(
 		Effect.mapError(
 			(cause) =>
-				new GameSaveBootstrapError({
+				new GameSaveSlotError({
 					cause,
 					saveKey,
+					slot,
 				}),
 		),
 	);
 	if (readMajorFn(saved.version).major !== readMajorFn(version).major)
 		return yield* Effect.fail(
-			new GameSaveBootstrapError({
+			new GameSaveSlotError({
 				cause: new Error(
 					`Save version ${saved.version} is incompatible with directory version ${version}.`,
 				),
 				saveKey,
+				slot,
 			}),
 		);
 	return {

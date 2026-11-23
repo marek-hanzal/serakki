@@ -3,6 +3,7 @@ import { it } from "@effect/vitest";
 import { describe, expect, vi } from "vitest";
 
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
+import { GameSaveSlotError } from "~/installed-game/error/GameSaveSlotError";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import {
@@ -69,9 +70,16 @@ describe("createGameFx restore", () => {
 						code: "admission-rejected",
 					});
 				} else {
-					await expect(
-						Effect.runPromise(game.prepareRestoreFx("manual")),
-					).rejects.toThrow();
+					const failure = await Effect.runPromise(
+						Effect.flip(game.prepareRestoreFx("manual")),
+					);
+					// Restore never raises the clear-authorizing bootstrap failure.
+					expect(failure).toBeInstanceOf(GameSaveSlotError);
+					expect(failure).toMatchObject({
+						_tag: "GameSaveSlotError",
+						saveKey: storages.saveKey,
+						slot: "manual",
+					});
 				}
 				expect(storages.readSaved()).toEqual(rejected);
 				expect(game.getFatalErrorFn()).toBeNull();
