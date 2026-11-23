@@ -10,8 +10,11 @@ namespace serakki::runtime {
 class Runtime;
 }
 namespace neon {
-class MaterialAllocator;
 class ProjectionService;
+}
+
+namespace serakki::production::input {
+struct Scratch;
 }
 
 namespace serakki::skb3::production::status {
@@ -26,7 +29,7 @@ void write(
     serakki::runtime::Runtime &world,
     serakki::identity::Identity owner_id,
     neon::ProjectionService &projection,
-    neon::MaterialAllocator &allocator
+    serakki::production::input::Scratch &input_scratch
 );
 
 }

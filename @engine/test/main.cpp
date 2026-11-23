@@ -15,7 +15,7 @@
 #include "outcome/outcome_types.hpp"
 #include "outcome/planner.hpp"
 #include "placement/schema/scratch.hpp"
-#include "production/material_allocator.hpp"
+#include "production-input/schema/scratch.hpp"
 #include "production/production.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
@@ -232,9 +232,9 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     const Slot trigger = world.spawn_item(world.items().definition_index(owner), inventory, 0, 0);
 
     ConditionEvaluator conditions(cfg);
-    MaterialAllocator allocation(cfg);
+    serakki::production::input::Scratch input_scratch;
     OutcomePlanner planner(cfg, conditions);
-    ProductionService production(cfg, conditions, allocation);
+    ProductionService production(cfg, conditions, input_scratch);
     serakki::placement::Scratch placement;
     OutcomeExecutor executor(cfg, conditions, planner, production, placement);
 

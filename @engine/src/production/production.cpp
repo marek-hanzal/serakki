@@ -3,7 +3,8 @@
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "production/material_allocator.hpp"
+#include "production-input/fn/allocate.hpp"
+#include "production-input/schema/claim.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -15,7 +16,6 @@
 #include "runtime-item/schema/items.hpp"
 
 #include <stdexcept>
-#include <optional>
 #include <span>
 #include <string>
 #include <utility>
@@ -108,14 +108,15 @@ std::expected<Slot, StartRefusal> ProductionService::start(
         return std::unexpected(StartRefusal{StartBlock::available, owner_id, recipe.uid});
     if (!run_w)
         return std::unexpected(StartRefusal{StartBlock::run_while, owner_id, recipe.uid});
-    if (const auto shortage = alloc_.resolve_admitted(world, owner_slot, recipe))
-        return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, *shortage});
+    const auto payment = serakki::production::input::allocate(world, owner_slot, recipe, input_scratch_);
+    if (!payment)
+        return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, payment.error()});
 
     const serakki::board::location::Location origin = world.items().location(owner_slot);
     const std::uint32_t prefix = records.reserve();
     const Slot job_slot = world.create_job(owner_slot, recipe_idx);
     const Identity job_id = world.jobs()[job_slot].id;
-    pay(world, records, owner_id);
+    pay(world, records, owner_id, *payment);
     if (world.jobs().find(job_id) == kNoSlot)
         throw std::logic_error("Material cleanup destroyed its consumer.");
     records.fill(
@@ -140,9 +141,14 @@ ProductionService::cancel(Runtime &world, serakki::record::Records &records, Slo
     return {};
 }
 
-void ProductionService::pay(Runtime &world, serakki::record::Records &records, Identity consumer) {
+void ProductionService::pay(
+    Runtime &world,
+    serakki::record::Records &records,
+    Identity consumer,
+    std::span<const serakki::production::input::Claim> claims
+) {
     const Uid home_uid = cfg_.start().current_space.uid;
-    for (const auto &claim : alloc_.claims()) {
+    for (const auto &claim : claims) {
         if (world.items().id(claim.item_slot) != claim.item_id || world.items().hold(claim.item_slot) != 0)
             throw std::logic_error("Admitted material cohort became stale.");
         const serakki::board::location::Location loc = world.items().location(claim.item_slot);

@@ -5,7 +5,8 @@
 #include "config/config_types.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/types.hpp"
-#include "production/material_allocator.hpp"
+#include "production-input/fn/inspect.hpp"
+#include "production-input/schema/availability.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
@@ -42,14 +43,14 @@ serakki::detail::view::Line ProjectionService::build_detail_line(
     ConditionResult vis{true, 0, {}, false};
     ConditionResult avail{false, 0, {}, false};
     ConditionResult run{false, 0, {}, false};
-    std::optional<std::vector<MaterialAllocator::Availability>> readiness;
+    std::optional<std::vector<serakki::production::input::Availability>> readiness;
 
     if (owner_slot != kNoSlot) {
         vis = eval_recipe_gate(world, owner_slot, line.visible_idx, false);
         avail = eval_recipe_gate(world, owner_slot, line.available_idx, true);
         run = eval_recipe_gate(world, owner_slot, line.run_while_idx, true);
         if (vis.active || item.ui != ItemUi::production) {
-            readiness = alloc_.inspect(world, owner_slot, line);
+            readiness = serakki::production::input::inspect(world, owner_slot, line, input_scratch_);
         }
     }
 
@@ -57,7 +58,7 @@ serakki::detail::view::Line ProjectionService::build_detail_line(
     const bool controllable =
         (owner_slot != kNoSlot) && world.items().hold(owner_slot) == 0 && vis.active && enabled;
     const bool mat_ready =
-        readiness && std::ranges::all_of(*readiness, &MaterialAllocator::Availability::ready);
+        readiness && std::ranges::all_of(*readiness, &serakki::production::input::Availability::ready);
     const bool play_ready = (owner_slot != kNoSlot) && world.items().hold(owner_slot) == 0 &&
                             vis.active && avail.active && run.active && mat_ready && !active_job_slot;
     const bool can_cancel = controllable && item.ui == ItemUi::production && paid;

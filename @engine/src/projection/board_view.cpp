@@ -9,7 +9,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
-#include "production/material_allocator.hpp"
+#include "production-input/fn/ready.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
@@ -72,7 +72,7 @@ bool ProjectionService::shortcut_available(Runtime &world, Slot owner_slot) {
     const auto &line = cfg_.recipe(item.recipes.front());
     const auto avail = eval_recipe_gate(world, owner_slot, line.available_idx, false);
     const auto run = eval_recipe_gate(world, owner_slot, line.run_while_idx, false);
-    const bool mat_ready = alloc_.ready(world, owner_slot, line);
+    const bool mat_ready = serakki::production::input::ready(world, owner_slot, line, input_scratch_);
     const auto vis = eval_recipe_gate(world, owner_slot, line.visible_idx, false);
     return vis.active && avail.active && run.active && world.items().hold(owner_slot) == 0 &&
            world.items().job_slot(owner_slot) == kNoSlot && mat_ready;

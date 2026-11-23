@@ -20,7 +20,7 @@
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
 #include "placement/schema/scratch.hpp"
-#include "production/material_allocator.hpp"
+#include "production-input/schema/scratch.hpp"
 #include "production/production.hpp"
 #include "simulation/simulation.hpp"
 #include "runtime-index/fn/validate.hpp"
@@ -329,9 +329,9 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     const std::uint64_t start_rem0 = world.item_timer_remaining(it0, 0);
 
     ConditionEvaluator cond(cfg);
-    MaterialAllocator alloc(cfg);
+    serakki::production::input::Scratch input_scratch;
     OutcomePlanner planner(cfg, cond);
-    ProductionService prod(cfg, cond, alloc);
+    ProductionService prod(cfg, cond, input_scratch);
     serakki::placement::Scratch placement;
     OutcomeExecutor exec(cfg, cond, planner, prod, placement);
     Simulation sim(cfg, cond, planner, exec);

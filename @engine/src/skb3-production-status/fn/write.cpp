@@ -8,7 +8,8 @@
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "production/material_allocator.hpp"
+#include "production-input/fn/inspect.hpp"
+#include "production-input/schema/availability.hpp"
 #include "projection/projection.hpp"
 #include "runtime-job/schema/jobs.hpp"
 #include "skb3-job-status/fn/write.hpp"
@@ -38,7 +39,7 @@ void write(
     serakki::runtime::Runtime &world,
     serakki::identity::Identity owner_id,
     neon::ProjectionService &projection,
-    neon::MaterialAllocator &allocator
+    serakki::production::input::Scratch &input_scratch
 ) {
     const Slot owner = world.items().find(owner_id);
     if (owner == kNoSlot) {
@@ -71,10 +72,10 @@ void write(
         const auto &line = world.config().recipe(ridx);
         const auto avail = projection.eval_recipe_gate(world, owner, line.available_idx, true);
         const auto run = projection.eval_recipe_gate(world, owner, line.run_while_idx, true);
-        const auto inputs = allocator.inspect(world, owner, line);
+        const auto inputs = serakki::production::input::inspect(world, owner, line, input_scratch);
         const auto shown = projection.eval_recipe_gate(world, owner, line.visible_idx, false);
         const auto missing = static_cast<std::size_t>(
-            std::ranges::count(inputs, false, &neon::MaterialAllocator::Availability::ready)
+            std::ranges::count(inputs, false, &serakki::production::input::Availability::ready)
         );
         const std::size_t rule_cnt = (avail.active ? 0U : 1U) + (run.active ? 0U : 1U);
         const bool enabled = world.items().hold(owner) == 0 && avail.active && run.active;

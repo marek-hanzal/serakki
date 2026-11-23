@@ -131,7 +131,7 @@ void Session::handle_query(std::string_view bytes, Writer &w) try {
         serakki::skb3::reply::begin(
             w, serakki::skb3::message::Kind::query, static_cast<std::uint64_t>(op), seq_, runtime_.identity_cursor()
         );
-        serakki::skb3::production::status::write(w, runtime_, owner, proj_, alloc_);
+        serakki::skb3::production::status::write(w, runtime_, owner, proj_, input_scratch_);
         return;
     }
     case QueryOperation::studio_board_text: {

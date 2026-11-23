@@ -1,0 +1,80 @@
+#include "production-input/fn/count.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
+#include "production-input/fn/reach.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <cstdlib>
+#include <stdexcept>
+
+/*
+ * The integer abs overload comes from cstdlib.
+ */
+// IWYU pragma: no_include <cmath>
+
+namespace serakki::production::input {
+
+using neon::kNoSlot;
+using neon::Reach;
+using serakki::runtime::Runtime;
+using serakki::slot::Slot;
+
+std::uint64_t count(const Runtime &runtime, Slot owner_slot, const neon::MaterialReq &request) {
+    const auto &items = runtime.items();
+    const auto origin = items.location(owner_slot);
+    const Slot space_slot = items.space_slot(owner_slot);
+    if (space_slot == kNoSlot) throw std::logic_error("Live Production owner lost its Space.");
+    const auto &space = runtime.spaces()[space_slot];
+    const auto &config = runtime.config();
+
+    auto eligible = [&](Slot item_slot) noexcept {
+        return item_slot != owner_slot && items.hold(item_slot) == 0 &&
+               config.matches_bound(items.definition_index(item_slot), request.selector_kind, request.selector_idx);
+    };
+
+    const Reach reach = request.reach;
+    std::uint64_t available = 0;
+    if (reach == Reach::board || reach == Reach::away) {
+        for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = runtime.next_space_item(item_slot)) {
+            if (!eligible(item_slot)) continue;
+            if (reach != Reach::board && !within_reach(reach, distance(origin, items.location(item_slot)))) continue;
+            if (++available == request.quantity) return available;
+        }
+        return available;
+    }
+
+    if (reach == Reach::self) return 0;
+    const int radius = (reach == Reach::adjacent) ? 1 : 2;
+    const int origin_x = static_cast<int>(origin.x);
+    const int origin_y = static_cast<int>(origin.y);
+    const int first_y = std::max(0, origin_y - radius);
+    const int last_y = std::min(static_cast<int>(space.height) - 1, origin_y + radius);
+    const int first_x = std::max(0, origin_x - radius);
+    const int last_x = std::min(static_cast<int>(space.width) - 1, origin_x + radius);
+    for (int y = first_y; y <= last_y; ++y) {
+        const std::uint64_t row = space.occupied_rows[y];
+        if (!row) continue;
+        const Slot *cells = space.cells.data() + static_cast<std::size_t>(y) * space.width;
+        const int y_distance = std::abs(y - origin_y);
+        for (int x = first_x; x <= last_x; ++x) {
+            if ((row & (std::uint64_t{1} << x)) == 0) continue;
+            const auto candidate_distance = static_cast<std::uint8_t>(std::max(std::abs(x - origin_x), y_distance));
+            if (!within_reach(reach, candidate_distance)) continue;
+            const Slot occupant = cells[x];
+            if (occupant != kNoSlot && eligible(occupant) && ++available == request.quantity) return available;
+        }
+    }
+    return available;
+}
+
+}

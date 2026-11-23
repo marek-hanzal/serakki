@@ -2,7 +2,7 @@
 
 #include "detail-view/schema/work.hpp"
 #include "error/failure.hpp"
-#include "production/material_allocator.hpp"
+#include "production-input/schema/availability.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <cstddef>
@@ -29,7 +29,7 @@ struct Line {
     bool play_ready = false;
     bool can_cancel = false;
     std::optional<Work> work;
-    std::optional<std::vector<neon::MaterialAllocator::Availability>> readiness;
+    std::optional<std::vector<serakki::production::input::Availability>> readiness;
     std::optional<neon::ConditionResult> blocking_hint;
 };
 

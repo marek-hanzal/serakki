@@ -5,7 +5,8 @@
 | Owner | Responsibility | Entry |
 | --- | --- | --- |
 | `production` | Complete authored recipe values | [ProductionSchema](../../@game/src/production/schema/ProductionSchema.ts), [ProductionLineSchema](../../@game/src/production/schema/ProductionLineSchema.ts) |
-| C++ Production | Immediate admission, disjoint material allocation, payment and cancellation | [production](../../@engine/src/production/production.hpp), [material allocator](../../@engine/src/production/material_allocator.hpp) |
+| C++ Production | Immediate Job admission, payment and cancellation | [production](../../@engine/src/production/production.hpp) |
+| C++ Production input | Disjoint material allocation and input readiness | [allocation](../../@engine/src/production-input/fn/allocate.hpp), [inspection](../../@engine/src/production-input/fn/inspect.hpp) |
 | C++ Conditions | Pinned availability, continuation and deciding references | [conditions](../../@engine/src/condition/condition.hpp) |
 | C++ Outcomes | Ordered selection, RNG and atomic application | [planner](../../@engine/src/outcome/planner.hpp), [executor](../../@engine/src/outcome/executor.hpp) |
 | C++ Simulation | Paid Job credit/completion, step-start timers and navigation | [simulation](../../@engine/src/simulation/simulation.hpp) |
@@ -18,7 +19,7 @@
 
 - A recipe UID belongs to its exact Item definition. Jobs have independent runtime IDs and keep their captured duration and remaining work.
 - Config binds named material selectors to Item or Group indices. Material allocation matches those indices against live Board Items.
-- Start atomically destroys the complete disjoint Board material cohort and its Inventories, then creates paid work. Failure leaves no payment, partial destruction or retained intent.
+- Start creates paid work and destroys the complete disjoint Board material cohort and its Inventories in one transaction. Failure leaves no payment, partial destruction or retained intent.
 - Completion, blocked retry and cancellation neither recharge nor refund.
 - Live Run while gates continuation; Available gates new starts.
 - A missing tool may be replaced by any ordinary matching witness.
@@ -31,7 +32,7 @@ World, admission, persistence and host boundaries belong to [engine](engine.md),
 
 ## Changing this island
 
-- **Start, allocation, payment, cancellation:** C++ [production](../../@engine/src/production/production.hpp), [material allocator](../../@engine/src/production/material_allocator.hpp) and the typed start refusal in the same production owner. Commands enter through [Session](../../@engine/src/session/session.hpp).
+- Start, payment and cancellation enter through Session. Production owns typed start refusals, and input allocation identifies the first shortage. [Session](../../@engine/src/session/session.hpp), [production](../../@engine/src/production/production.hpp), [allocation](../../@engine/src/production-input/fn/allocate.hpp)
 - **Job lifecycle or step order:** C++ [simulation](../../@engine/src/simulation/simulation.hpp) and the Runtime's [phase writers](../../@engine/src/runtime-step/fn/step.cpp).
 - **New persisted state:** follow [Adding persisted World state](engine.md#adding-persisted-world-state).
 - **New events:** [extending.md §3](../engineering/extending.md#3-new-committed-event).

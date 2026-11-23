@@ -11,7 +11,7 @@
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
 #include "placement/schema/scratch.hpp"
-#include "production/material_allocator.hpp"
+#include "production-input/schema/scratch.hpp"
 #include "production/production.hpp"
 #include "projection/projection.hpp"
 #include "session/presentation.hpp"
@@ -94,7 +94,7 @@ class Session {
     std::unique_ptr<Config> cfg_;
     serakki::runtime::Runtime runtime_;
     ConditionEvaluator cond_;
-    MaterialAllocator alloc_;
+    serakki::production::input::Scratch input_scratch_;
     OutcomePlanner planner_;
     ProductionService prod_;
     serakki::placement::Scratch placement_scratch_;

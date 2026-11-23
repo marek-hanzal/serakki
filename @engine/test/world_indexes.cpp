@@ -22,7 +22,7 @@
 #include "placement/schema/scratch.hpp"
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
-#include "production/material_allocator.hpp"
+#include "production-input/schema/scratch.hpp"
 #include "production/production.hpp"
 #include "skb3-state/fn/write.hpp"
 #include "simulation/simulation.hpp"
@@ -330,9 +330,9 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const auto start_timer = world.item_timer_remaining(owner, 0);
 
     ConditionEvaluator conditions(cfg);
-    MaterialAllocator allocation(cfg);
+    serakki::production::input::Scratch input_scratch;
     OutcomePlanner planner(cfg, conditions);
-    ProductionService production(cfg, conditions, allocation);
+    ProductionService production(cfg, conditions, input_scratch);
     serakki::placement::Scratch placement;
     OutcomeExecutor executor(cfg, conditions, planner, production, placement);
     Simulation simulation(cfg, conditions, planner, executor);

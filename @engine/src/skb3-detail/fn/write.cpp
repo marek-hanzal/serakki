@@ -18,6 +18,7 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "detail-view/schema/work.hpp"
 #include "error/failure.hpp"
+#include "production-input/schema/availability.hpp"
 #include "skb3-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
 

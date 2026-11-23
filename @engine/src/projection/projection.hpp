@@ -23,20 +23,23 @@ namespace serakki::runtime {
 class Runtime;
 }
 
+namespace serakki::production::input {
+struct Scratch;
+}
+
 namespace neon {
 class ConditionEvaluator;
 class Config;
 struct ItemDef;
-class MaterialAllocator;
 
 class ProjectionService {
   public:
     ProjectionService(
         const Config &cfg,
         ConditionEvaluator &cond,
-        MaterialAllocator &alloc
+        serakki::production::input::Scratch &input_scratch
     )
-        : cfg_(cfg), cond_(cond), alloc_(alloc) {}
+        : cfg_(cfg), cond_(cond), input_scratch_(input_scratch) {}
 
     [[nodiscard]] serakki::uid::Uid material_for(serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot);
     [[nodiscard]] bool shortcut_available(serakki::runtime::Runtime &world, serakki::slot::Slot owner_slot);
@@ -74,7 +77,7 @@ class ProjectionService {
 
     const Config &cfg_;
     ConditionEvaluator &cond_;
-    MaterialAllocator &alloc_;
+    serakki::production::input::Scratch &input_scratch_;
 };
 
 } // namespace neon
