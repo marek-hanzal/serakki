@@ -1,5 +1,7 @@
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { Effect } from "effect";
+import * as Atom from "effect/reactivity/Atom";
+import { StudioProjectRenameAtom } from "~studio/authoring-session/atom/StudioProjectRenameAtom";
 
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { publishStudioProjectFx } from "~studio/authoring-session/fx/publishStudioProjectFx";
@@ -47,6 +49,13 @@ export const saveProjectConfigFx = Effect.fn("saveStudioProjectConfigFx")(functi
 					expectedRevision,
 					projectId,
 				});
+				if (commit.projectId !== projectId) {
+					const renames = yield* Atom.get(StudioProjectRenameAtom);
+					yield* Atom.set(
+						StudioProjectRenameAtom,
+						new Map(renames).set(projectId, commit.projectId),
+					);
+				}
 				// A changed meta.id publishes under its new identity; the old route retires on navigation.
 				const publicationFx = publishStudioProjectFx(commit.projectId, {
 					commit,

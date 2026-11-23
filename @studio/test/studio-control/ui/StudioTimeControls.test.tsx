@@ -3,8 +3,7 @@ import { act, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-import { z } from "zod";
-import { StudioForm } from "~studio/authoring-form/ui/StudioForm";
+import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationControl";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
 import { StudioTimeInput } from "~studio/studio-control/ui/StudioTimeInput";
@@ -19,31 +18,21 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
-const DurationForm = () => {
-	const form = StudioForm.useAppForm({
-		defaultValues: {
-			runtimeMs: 2500,
-		},
-		validators: {
-			onChange: z.object({
-				runtimeMs: z.number().int().nonnegative(),
-			}),
-		},
-	});
+const DurationEditor = () => {
+	const [runtimeMs, setRuntimeMsFn] = useState(2500);
 	return (
 		<>
-			<form.AppField name="runtimeMs">
-				{(field) => <field.DurationField label="Runtime" />}
-			</form.AppField>
-			<form.Subscribe selector={(state) => state.values.runtimeMs}>
-				{(runtimeMs) => <output>{runtimeMs}</output>}
-			</form.Subscribe>
-			<form.Subscribe selector={(state) => state.isValid}>
-				{(valid) => <output data-valid={valid} />}
-			</form.Subscribe>
+			<StudioDurationControl
+				label="Runtime"
+				name="runtimeMs"
+				min={0}
+				value={runtimeMs}
+				onChangeFn={setRuntimeMsFn}
+			/>
+			<output>{runtimeMs}</output>
 			<button
 				type="button"
-				onClick={() => form.reset()}
+				onClick={() => setRuntimeMsFn(2500)}
 			>
 				Reset
 			</button>
@@ -51,12 +40,12 @@ const DurationForm = () => {
 	);
 };
 
-it("keeps duration text bound to millisecond form values through invalid edits and reset", async () => {
+it("keeps duration text bound to millisecond draft values through invalid edits and reset", async () => {
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
 	roots.push(root);
-	await act(async () => root.render(<DurationForm />));
+	await act(async () => root.render(<DurationEditor />));
 	const input = host.querySelector<HTMLInputElement>('input[name="runtimeMs"]');
 	const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
 	if (input === null || valueSetter === undefined)
@@ -80,13 +69,11 @@ it("keeps duration text bound to millisecond form values through invalid edits a
 	await act(async () => input.focus());
 	await changeFn("01:");
 	expect(host.querySelector("output")?.textContent).toBe("NaN");
-	expect(host.querySelector('[data-valid="false"]')).not.toBeNull();
 	await act(async () => input.blur());
 	expect(input.value).toBe("01:");
 	await act(async () => host.querySelector("button")?.click());
 	expect(input.value).toBe("00:02.5");
 	expect(host.querySelector("output")?.textContent).toBe("2500");
-	expect(host.querySelector('[data-valid="true"]')).not.toBeNull();
 	await changeFn("90");
 	expect(host.querySelector("output")?.textContent).toBe("90000");
 	const wheelEventFn = (deltaY: number) =>

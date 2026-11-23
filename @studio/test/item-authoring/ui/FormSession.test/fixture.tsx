@@ -1,4 +1,4 @@
-// long-file: 527 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
+// long-file: 522 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -253,11 +253,6 @@ vi.mock("~studio/authoring-form/ui/ResourceReferenceControl", () => ({
 				onChangeFn(event.target.value === "" ? 0 : IdKeySchema.parse(event.target.value)),
 		}),
 }));
-vi.mock("~studio/authoring-form/ui/ResourceAutocompleteField", () => ({
-	ResourceAutocompleteField: ({ label }: { readonly label: string }) =>
-		createElement("span", null, label),
-}));
-
 vi.mock("~studio/authoring-form/ui/StudioItemReferenceControl", () => ({
 	StudioItemReferenceControl: ({
 		error,

@@ -1,4 +1,4 @@
-// long-file: 327 lines; one mocked Project form session harness: Shell, router, Atom, unsaved-changes and control stand-ins share one session state.
+// long-file: 288 lines; one mocked Project form session harness: Shell, router, Atom, unsaved-changes and control stand-ins share one session state.
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -6,6 +6,7 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { Effect } from "effect";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -36,8 +37,13 @@ vi.mock("~studio/authoring-shell/ui/StudioShellNavigationContext", async () => {
 
 vi.mock("@effect/atom-react", () => ({
 	scheduleTask: vi.fn(),
-	useAtomSet: () => state.saveConfig,
 	useAtomValue: () => undefined,
+}));
+
+// The Project draft saves one config; this stand-in records the accepted request.
+vi.mock("~studio/project-authoring/fx/saveProjectConfigFx", () => ({
+	saveProjectConfigFx: (props: saveProjectConfigFx.Props) =>
+		Effect.promise(() => state.saveConfig(props)),
 }));
 
 vi.mock("~studio/authoring-session/ui/useStudioUnsavedChangesRegistration", () => ({
@@ -231,16 +237,12 @@ vi.mock("~studio/authoring-session/ui/useStudioProjectSearch", () => ({
 	useStudioProjectSearch: () => useTestStudioProjectSearch(state.project),
 }));
 
-vi.mock("~/primitive/fx/readSettledAsyncResultErrorFx", () => ({
-	readSettledAsyncResultErrorFx: () => Effect.succeed(undefined),
-}));
-
 vi.mock("~studio/project-authoring/fx/readProjectFx", () => ({
 	readProjectFx: () => Effect.succeed(state.project),
 }));
 
-vi.mock("~studio/authoring-form/ui/ResourceAutocompleteField", () => ({
-	ResourceAutocompleteField: ({ label }: { readonly label: string }) =>
+vi.mock("~studio/authoring-form/ui/ResourceReferenceControl", () => ({
+	ResourceReferenceControl: ({ label }: { readonly label: string }) =>
 		createElement("span", null, label),
 }));
 

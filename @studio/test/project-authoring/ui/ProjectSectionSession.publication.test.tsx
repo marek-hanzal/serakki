@@ -6,13 +6,13 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ProjectBoardSection } from "~studio/project-authoring/ui/ProjectBoardSection";
 import { useProjectFormSession } from "~studio/project-authoring/ui/useProjectFormSession";
 import { useProjectFormController } from "~studio/project-authoring/ui/useProjectFormController";
 
 describe("project section form session", () => {
-	it("settles an unchanged normalized save before its awaited terminal callback and stays pristine on publication", async () => {
+	it("settles an unchanged normalized save and stays pristine on publication", async () => {
 		const original = {
 			...boardSpaceProject,
 			config: prepareGameConfigFn({
@@ -24,19 +24,10 @@ describe("project section form session", () => {
 			}),
 		};
 		state.project = original;
-		let releaseTerminalFn = () => {};
-		const terminalGate = new Promise<void>((resolveFn) => {
-			releaseTerminalFn = resolveFn;
-		});
-		const onSavedFn = vi.fn(async () => {
-			await terminalGate;
-		});
 		let controller: useProjectFormController.Output | undefined;
 		const Probe = () => {
 			controller = useProjectFormController({
-				canActFn: () => true,
-				onInvalidSectionFn: () => undefined,
-				onSavedFn,
+				sectionId: "general",
 			});
 			return null;
 		};
@@ -47,37 +38,29 @@ describe("project section form session", () => {
 			if (controller === undefined) throw new Error("Missing normalized save controller.");
 			return controller;
 		};
-		try {
-			await act(async () => renderFn());
-			const form = readFn().form;
-			await act(async () => form.setFieldValue("title", " Original "));
-			expect(readFn().isDirty).toBe(true);
-			let saving: Promise<boolean> | undefined;
-			await act(async () => {
-				saving = readFn().saveFn();
-			});
-			expect(onSavedFn).toHaveBeenCalledOnce();
-			expect(state.saveConfig).toHaveBeenCalledOnce();
-			expect(state.saveConfig.mock.calls[0]?.[0].config.meta.title).toBe("Original");
-			expect(readFn().form).toBe(form);
-			expect(form.state.values.title).toBe("Original");
-			expect(readFn().isDirty).toBe(false);
-			expect(state.unsavedSession?.isDirtyFn()).toBe(false);
-			state.project = {
-				...original,
-				revision: original.revision + 1,
-			};
-			await act(async () => renderFn());
-			expect(readFn().isDirty).toBe(false);
-			expect(state.unsavedSession?.isDirtyFn()).toBe(false);
-			await act(async () => {
-				releaseTerminalFn();
-				await expect(saving).resolves.toBe(true);
-			});
-			expect(state.saveConfig).toHaveBeenCalledOnce();
-		} finally {
-			releaseTerminalFn();
-		}
+		await act(async () => renderFn());
+		await act(async () =>
+			readFn().editFn({
+				title: " Original ",
+			}),
+		);
+		expect(readFn().dirty).toBe(true);
+		await act(async () => {
+			expect(await readFn().saveFn()).toBe(true);
+		});
+		expect(state.saveConfig).toHaveBeenCalledOnce();
+		expect(state.saveConfig.mock.calls[0]?.[0].config.meta.title).toBe("Original");
+		expect(readFn().value.title).toBe("Original");
+		expect(readFn().dirty).toBe(false);
+		expect(state.unsavedSession?.isDirtyFn()).toBe(false);
+		state.project = {
+			...original,
+			revision: original.revision + 1,
+		};
+		await act(async () => renderFn());
+		expect(readFn().dirty).toBe(false);
+		expect(state.unsavedSession?.isDirtyFn()).toBe(false);
+		expect(state.saveConfig).toHaveBeenCalledOnce();
 	});
 
 	it("pins a direct startup edit before a same-turn canonical publication and confirms its original token", async () => {
@@ -102,9 +85,15 @@ describe("project section form session", () => {
 			return session;
 		};
 		await act(async () => renderFn());
-		const initialForm = readSessionFn().form;
+		const initialRoot = readSessionFn().rootRef;
 		await act(async () => {
-			initialForm.setFieldValue("start.currentSpaceUid", U.second);
+			readSessionFn().updateFn((current) => ({
+				...current,
+				start: {
+					...current.start,
+					currentSpaceUid: U.second,
+				},
+			}));
 			state.project = {
 				...original,
 				revision: 2,
@@ -121,8 +110,8 @@ describe("project section form session", () => {
 			};
 			renderFn();
 		});
-		expect(readSessionFn().form).toBe(initialForm);
-		expect(readSessionFn().form.state.values.start.currentSpaceUid).toBe(U.second);
+		expect(readSessionFn().rootRef).toBe(initialRoot);
+		expect(readSessionFn().value.start.currentSpaceUid).toBe(U.second);
 		state.saveConfig.mockImplementation(async ({ config }) => {
 			state.project = {
 				...state.project!,

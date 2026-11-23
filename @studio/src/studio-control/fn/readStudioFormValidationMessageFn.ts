@@ -1,8 +1,15 @@
 import { match, P } from "ts-pattern";
-import type { StandardSchemaV1Issue } from "@tanstack/react-form";
+
 export namespace readStudioFormValidationMessageFn {
-	/** Standard Schema preserves diagnostics; Zod adds these optional message details. */
-	export interface Issue extends StandardSchemaV1Issue {
+	/** A schema diagnostic with Zod's optional message details. */
+	export interface Issue {
+		readonly message: string;
+		readonly path?: ReadonlyArray<
+			| PropertyKey
+			| {
+					readonly key: PropertyKey;
+			  }
+		>;
 		readonly code?: string;
 		readonly expected?: string;
 		readonly inclusive?: boolean;

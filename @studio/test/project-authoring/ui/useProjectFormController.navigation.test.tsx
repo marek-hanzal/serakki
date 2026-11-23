@@ -86,8 +86,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 		path: "/studio/$projectId/project/form",
 		component: () => {
 			controller = useProjectFormController({
-				canActFn: () => true,
-				onInvalidSectionFn: () => undefined,
+				sectionId: "general",
 			});
 			return <Outlet />;
 		},
@@ -145,7 +144,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 	const root = createRoot(host);
 	const readFormFn = () => {
 		if (controller === undefined) throw new Error("Project form did not mount.");
-		return controller.form;
+		return controller;
 	};
 	try {
 		await act(async () => {
@@ -155,8 +154,12 @@ it("retains an encoded project draft across internal redirects and guards a redi
 				</RegistryContext.Provider>,
 			);
 		});
-		const initialForm = readFormFn();
-		await act(async () => initialForm.setFieldValue("title", "Unsaved project title"));
+		const initialRoot = readFormFn().rootRef;
+		await act(async () =>
+			readFormFn().editFn({
+				title: "Unsaved project title",
+			}),
+		);
 		expect(owner.getSnapshotFn().hasDirtySession).toBe(true);
 		await act(async () => {
 			void router.navigate({
@@ -174,9 +177,9 @@ it("retains an encoded project draft across internal redirects and guards a redi
 		});
 		expect(router.state.matches.at(-1)?.routeId).toBe(sectionRoute.id);
 		expect(owner.getSnapshotFn().promptOpen).toBe(false);
-		expect(readFormFn()).toBe(initialForm);
-		expect(initialForm.state.isDirty).toBe(true);
-		expect(initialForm.state.values.title).toBe("Unsaved project title");
+		expect(readFormFn().rootRef).toBe(initialRoot);
+		expect(readFormFn().dirty).toBe(true);
+		expect(readFormFn().value.title).toBe("Unsaved project title");
 		const openTranslationsFn = () =>
 			router.navigate({
 				to: sectionRoute.fullPath,
@@ -190,7 +193,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 		});
 		await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
 		expect(router.state.matches.at(-1)?.routeId).toBe(sectionRoute.id);
-		expect(initialForm.state.values.title).toBe("Unsaved project title");
+		expect(readFormFn().value.title).toBe("Unsaved project title");
 		await act(async () => {
 			await owner.decideFn("cancel");
 		});
@@ -198,7 +201,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 			...params,
 			sectionId: "general",
 		});
-		expect(initialForm.state.isDirty).toBe(true);
+		expect(readFormFn().dirty).toBe(true);
 		await act(async () => {
 			void openTranslationsFn();
 		});

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { mountProjectFormFn } from "./ProjectFormCommands.lifecycle.test/fixture";
 
 it("locks delayed Board edits while the native Form's accepted Save settles", async () => {
@@ -14,18 +14,22 @@ it("locks delayed Board edits while the native Form's accepted Save settles", as
 		return commitFn(request);
 	});
 	try {
-		await act(async () => f.readFn().controller.form.setFieldValue("title", "Accepted draft"));
+		await act(async () =>
+			f.readFn().controller.editFn({
+				title: "Accepted draft",
+			}),
+		);
 		const old = f.readFn();
-		const before = old.controller.form.state.values;
+		const before = old.controller.value;
 		await act(async () => {
 			saving = old.controller.saveFn();
 		});
 		expect(f.replaceConfigFn).toHaveBeenCalledOnce();
-		expect(f.readFn().controller.isSaving).toBe(true);
+		expect(f.readFn().controller.pending).toBe(true);
 		await act(async () => {
 			old.board.setInitializedFn(false);
 		});
-		expect(f.readFn().controller.form.state.values).toBe(before);
+		expect(f.readFn().controller.value).toBe(before);
 		await act(async () => {
 			gate.resolve();
 			expect(await saving).toBe(true);
@@ -44,7 +48,11 @@ it("locks delayed Board edits while the native Form's accepted Save settles", as
 it("saves a changed Project ID under the routed project and lands on the new identity", async () => {
 	const f = await mountProjectFormFn();
 	try {
-		await act(async () => f.readFn().controller.form.setFieldValue("id", "project-three"));
+		await act(async () =>
+			f.readFn().controller.editFn({
+				id: "project-three",
+			}),
+		);
 		await act(async () => {
 			expect(await f.readFn().controller.saveFn()).toBe(true);
 		});
@@ -60,6 +68,36 @@ it("saves a changed Project ID under the routed project and lands on the new ide
 		);
 		expect(f.router.state.location.pathname).toBe(
 			"/studio/project-three/project/detail/introduction",
+		);
+	} finally {
+		await f.unmountFn();
+	}
+});
+
+it("continues a leave prompt's Save of a changed Project ID to the new identity", async () => {
+	const f = await mountProjectFormFn();
+	try {
+		await act(async () =>
+			f.readFn().controller.editFn({
+				id: "project-three",
+			}),
+		);
+		await act(async () => {
+			void f.router.navigate({
+				href: "/studio/project-one/project/detail/general",
+			});
+		});
+		await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));
+		await act(async () => f.unsaved.decideFn("save"));
+		await vi.waitFor(() =>
+			expect(f.router.state.location.pathname).toBe(
+				"/studio/project-three/project/detail/general",
+			),
+		);
+		expect(f.replaceConfigFn).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				projectId: "project-one",
+			}),
 		);
 	} finally {
 		await f.unmountFn();

@@ -4,6 +4,7 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
+	type AnyRoute,
 	createMemoryHistory,
 	createRootRoute,
 	createRoute,
@@ -20,6 +21,8 @@ import { afterAll, beforeAll, vi } from "vitest";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
+import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
+import { Route as ProjectRoute } from "~studio/@routes/_app/studio/$projectId";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -152,9 +155,12 @@ export const mountProjectRouteFn = async ({
 		getParentRoute: () => rootRoute,
 		id: "_app",
 	});
+	// The real Project route redirects a destination that still names a changed Project ID.
+	const beforeLoadFn: AnyRoute["options"]["beforeLoad"] = ProjectRoute.options.beforeLoad;
 	const shellRoute = createRoute({
 		getParentRoute: () => rootRouteApp,
 		path: "/studio/$projectId",
+		beforeLoad: beforeLoadFn,
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -215,6 +221,7 @@ export const mountProjectRouteFn = async ({
 	return {
 		replaceConfigFn,
 		router,
+		unsaved: RendererRuntime.runSync(StudioUnsavedChanges),
 		unmountFn: async () => {
 			await act(async () => root.unmount());
 			for (const releaseFn of releases) releaseFn();

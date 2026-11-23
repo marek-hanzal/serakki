@@ -3,7 +3,6 @@ import { useProjectSectionShortcuts } from "~studio/project-authoring/ui/useProj
 import type { PropsWithChildren } from "react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useProjectFormNavigation } from "~studio/project-authoring/ui/useProjectFormNavigation";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
@@ -27,14 +26,8 @@ export const ProjectFormSession = ({
 		projectId: project.projectId,
 		destination: "form",
 	});
-	const { canActFn, onInvalidSectionFn, onSavedFn, discardFn } = useProjectFormNavigation({
-		projectId: project.projectId,
-		sectionId,
-	});
 	const controller = useProjectFormController({
-		canActFn,
-		onInvalidSectionFn,
-		onSavedFn,
+		sectionId,
 	});
 	const sectionTitle =
 		ProjectSections.find((section) => section.id === sectionId)?.label ?? sectionId;
@@ -47,9 +40,7 @@ export const ProjectFormSession = ({
 				ref={controller.rootRef}
 			>
 				<StudioFormSectionPage
-					confirmation={controller.confirmation}
-					discardFn={discardFn}
-					error={controller.error}
+					draft={controller}
 					leading={
 						<StudioHistoryBackButton
 							params={{
@@ -60,9 +51,6 @@ export const ProjectFormSession = ({
 						/>
 					}
 					rootCard={false}
-					saveEnabled={controller.isDirty}
-					saveFn={controller.saveFn}
-					saving={controller.isSaving}
 					secondaryNavigation={
 						<StudioSectionBar
 							help={<StudioPageHelp {...ProjectSectionHelp[sectionId]} />}

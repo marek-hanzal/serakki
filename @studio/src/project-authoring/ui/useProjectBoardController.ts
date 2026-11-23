@@ -1,5 +1,4 @@
 import type { z } from "zod";
-import { useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { assignProjectInitialSpaceFn } from "~studio/project-authoring/fn/assignProjectInitialSpaceFn";
@@ -25,24 +24,38 @@ export namespace useProjectBoardController {
 export const useProjectBoardController = ({
 	initialSpace,
 }: useProjectBoardController.Props): useProjectBoardController.Output => {
-	const { form, validationIssues, canEditFn, project } = useProjectFormSession();
-	const start = useStore(form.store, (state) => state.values.start);
+	const {
+		value: { start },
+		updateFn,
+		validationIssues,
+		project,
+	} = useProjectFormSession();
 	const [selectedSpace, selectSpaceFn] = useState(initialSpace ?? start.currentSpaceUid);
-	const setInitializedFn = (enabled: boolean) => {
-		if (canEditFn())
-			form.setFieldValue(
-				"start.initialSpaceUids",
-				assignProjectInitialSpaceFn(start.initialSpaceUids, selectedSpace, enabled),
-			);
-	};
-	const setCurrentSpaceFn = (spaceUid: number) => {
-		if (!canEditFn()) return;
-		form.setFieldValue("start.currentSpaceUid", spaceUid);
-		form.setFieldValue(
-			"start.initialSpaceUids",
-			assignProjectInitialSpaceFn(start.initialSpaceUids, spaceUid, true),
-		);
-	};
+	const setInitializedFn = (enabled: boolean) =>
+		updateFn((current) => ({
+			...current,
+			start: {
+				...current.start,
+				initialSpaceUids: assignProjectInitialSpaceFn(
+					current.start.initialSpaceUids,
+					selectedSpace,
+					enabled,
+				),
+			},
+		}));
+	const setCurrentSpaceFn = (spaceUid: number) =>
+		updateFn((current) => ({
+			...current,
+			start: {
+				...current.start,
+				currentSpaceUid: spaceUid,
+				initialSpaceUids: assignProjectInitialSpaceFn(
+					current.start.initialSpaceUids,
+					spaceUid,
+					true,
+				),
+			},
+		}));
 	return {
 		selectedSpace,
 		spaces: project.config.spaces,

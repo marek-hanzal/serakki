@@ -48,7 +48,7 @@ Repository operations live in [`ProjectRepository`](../../@studio/src/project-au
 
 - Refresh drains admitted writes and source transfers, releases Board, rereads disk (source and resources), discards drafts and save errors, publishes the Project, then recreates Board, even at an unchanged revision. It never watches files, merges or undoes interrupted writes; a failed Refresh preserves drafts.
 - Navigation and replacement check admission before and after draft decisions.
-- A Project ID change is an ordinary Project form save of `meta.id`: the repository rekeys the project, publication uses the new ID and the form returns to its new route.
+- A Project ID change is an ordinary Project form save of `meta.id`: the repository rekeys the project, publication uses the new ID and the form returns to its new route. [`StudioProjectRenameAtom`](../../@studio/src/authoring-session/atom/StudioProjectRenameAtom.ts) redirects any destination still naming the old ID, such as a leave prompt's continuation, until navigation arrives at the new ID.
 - Authoring drafts share [useStudioDraftSession](../../@studio/src/authoring-session/ui/useStudioDraftSession.ts).
 - Project drafts apply only changed fields to fresh config; other drafts replace their edited entry. Draft retention and conflict rules live on `useStudioDraftSession`.
 

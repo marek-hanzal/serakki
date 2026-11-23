@@ -1,10 +1,12 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
+import { createFileRoute, createLazyRoute, redirect } from "@tanstack/react-router";
 import { Effect, Result } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { encodeRouteIdFn } from "~/routing/fn/encodeRouteIdFn";
 import { decodeRouteIdFn } from "~/routing/fn/decodeRouteIdFn";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
+import { StudioProjectRenameAtom } from "~studio/authoring-session/atom/StudioProjectRenameAtom";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { StudioBoardLaunchSearchSchema } from "~studio/studio-board/schema/StudioBoardLaunchSearchSchema";
@@ -33,6 +35,32 @@ export const Route = createFileRoute("/_app/studio/$projectId")({
 		stringify: ({ projectId }) => ({
 			projectId: encodeRouteIdFn(projectId),
 		}),
+	},
+	// A destination still naming a changed Project ID moves to the new ID; arriving there retires the rename.
+	beforeLoad: ({ buildLocation, location, params, preload }) => {
+		if (preload) return;
+		const renames = RendererAtomRegistry.get(StudioProjectRenameAtom);
+		const renamed = renames.get(params.projectId);
+		if (renamed === undefined) {
+			const arrived = [
+				...renames,
+			].filter(([, to]) => to !== params.projectId);
+			if (arrived.length !== renames.size)
+				RendererAtomRegistry.set(StudioProjectRenameAtom, new Map(arrived));
+			return;
+		}
+		const readRootFn = (projectId: string) =>
+			buildLocation({
+				to: "/studio/$projectId",
+				params: {
+					projectId,
+				},
+			}).pathname;
+		const root = readRootFn(params.projectId);
+		throw redirect({
+			href: `${readRootFn(renamed)}${location.href.slice(root.length)}`,
+			replace: true,
+		});
 	},
 	loader: {
 		handler: ({ abortController, context, params }) =>

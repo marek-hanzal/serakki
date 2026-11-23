@@ -4,7 +4,6 @@ import { mountProjectRouteFn } from "./harness";
 import { act } from "react";
 import { ProjectFormContext } from "~studio/project-authoring/ui/ProjectFormContext";
 import { useProjectFormController } from "~studio/project-authoring/ui/useProjectFormController";
-import { useProjectFormNavigation } from "~studio/project-authoring/ui/useProjectFormNavigation";
 import { useProjectBoardController } from "~studio/project-authoring/ui/useProjectBoardController";
 import { ProjectSections } from "~studio/project-authoring/constant/ProjectSections";
 import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
@@ -12,7 +11,6 @@ import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSec
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 export const mountProjectFormFn = async () => {
 	let controller: useProjectFormController.Output | undefined;
-	let navigation: useProjectFormNavigation.Output | undefined;
 	let board: useProjectBoardController.Output | undefined;
 	const BoardProbe = () => {
 		board = useProjectBoardController({
@@ -20,21 +18,9 @@ export const mountProjectFormFn = async () => {
 		});
 		return null;
 	};
-	const Probe = ({
-		projectId,
-		sectionId,
-	}: {
-		readonly projectId: string;
-		readonly sectionId: ProjectSectionId;
-	}) => {
-		navigation = useProjectFormNavigation({
-			projectId,
-			sectionId,
-		});
+	const Probe = ({ sectionId }: { readonly sectionId: ProjectSectionId }) => {
 		controller = useProjectFormController({
-			canActFn: navigation.canActFn,
-			onInvalidSectionFn: navigation.onInvalidSectionFn,
-			onSavedFn: navigation.onSavedFn,
+			sectionId,
 		});
 		return (
 			<ProjectFormContext value={controller}>
@@ -43,9 +29,8 @@ export const mountProjectFormFn = async () => {
 		);
 	};
 	const f = await mountProjectRouteFn({
-		formViewFn: (projectId, sectionId) => (
+		formViewFn: (_projectId, sectionId) => (
 			<Probe
-				projectId={projectId}
 				sectionId={ProjectSections.find(({ id }) => id === sectionId)?.id ?? "general"}
 			/>
 		),
@@ -56,11 +41,10 @@ export const mountProjectFormFn = async () => {
 		}),
 	);
 	const readFn = () => {
-		if (controller === undefined || navigation === undefined || board === undefined)
+		if (controller === undefined || board === undefined)
 			throw new Error("Missing Project form.");
 		return {
 			controller,
-			navigation,
 			board,
 		};
 	};

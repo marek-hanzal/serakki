@@ -25,7 +25,8 @@ Owners live in `@studio/src/studio-control/ui`: `StudioFormLayout` (page forms),
 
 ## Form validation and controls
 
-- Item and Project forms validate submit-first: after the first attempt, field and section feedback projects the same current validation result without reparsing the draft.
+- Every catalogue Edit form, Item and Project included, keeps one local draft in [`useStudioCatalogEntryDraft`](../../@studio/src/authoring-session/ui/useStudioCatalogEntryDraft.ts); controls read its value and write through `editFn`/`updateFn`. Item fields reach it through `useFormSession`, nested Line, Outcome and Condition controls through `LineAuthoringContext`.
+- Validation runs on Save through the entry's save schema: a failed Save publishes its issues for field feedback, and the Item and Project forms open the section of the first one; an edit clears them, and a new project-relative schema rechecks them.
 - Published validation inputs trigger revalidation; a new config snapshot invalidates prepared Line ownership even when the revision marker is unchanged.
 - Save and repository admission remain separate validation boundaries. Back-arrow field controls clear a value and may leave a required field empty in the draft; bin controls remove collection entries or definitions.
 - Collection plus menus choose the Rule, Condition, roll or Outcome type before appending; the chosen type is not switched inside the entry detail. Available types follow the owning context.
