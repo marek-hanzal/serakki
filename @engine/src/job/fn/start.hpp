@@ -1,7 +1,9 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
+#include "uid/schema/uid.hpp"
 
 namespace serakki::condition {
 struct Scratch;
@@ -36,6 +38,19 @@ namespace serakki::job {
     serakki::slot::Slot owner_slot,
     neon::DefIdx recipe_index,
     bool require_visible,
+    serakki::condition::Scratch &conditions,
+    serakki::production::input::Scratch &inputs
+);
+
+/*
+ * Starts explicit Production by resolving the live owner and its Recipe
+ * UID before admitting payment. The caller owns the savepoint and publication.
+ */
+[[nodiscard]] state::JobState start(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    serakki::identity::Identity owner_id,
+    serakki::uid::Uid recipe_uid,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs
 );

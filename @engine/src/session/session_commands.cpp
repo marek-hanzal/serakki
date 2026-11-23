@@ -1,10 +1,9 @@
-// long-file: 355 lines; routes commands and admits their operation-specific references in transaction order.
+// long-file: 332 lines; decodes commands and routes them inside the Session transaction.
 #include "interaction/fn/cancel.hpp"
 #include "interaction/fn/drop.hpp"
 #include "interaction/fn/start.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "session/session.hpp"
-#include "config/config.hpp"
 #include "drop/fn/execute.hpp"
 #include "drop/schema/command.hpp"
 #include "drop/schema/exact_command.hpp"
@@ -45,10 +44,6 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
-#include "slot/schema/slot.hpp"
-#include "job-runtime/schema/job_runtime.hpp"
-#include "runtime-job/schema/jobs.hpp"
-#include "runtime-item/schema/items.hpp"
 #include "command-result/schema/advance.hpp"
 #include "command-result/schema/result.hpp"
 #include "interaction-view/schema/target.hpp"
@@ -58,7 +53,6 @@
 #include "skb3-reader/fn/read.hpp"
 
 #include <cstdint>
-#include <memory>
 #include <optional>
 #include <string>
 #include <variant>
@@ -86,7 +80,6 @@ using serakki::command::result::CommandResult;
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
 using serakki::uid::Uid;
-using serakki::slot::Slot;
 using serakki::random::RandomService;
 
 namespace {
@@ -119,7 +112,6 @@ serakki::item::reference::Board read_production_owner(Reader &reader) noexcept {
 } // namespace
 
 CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &candidate_rng) {
-    const auto &items = runtime_.items();
     switch (op) {
     case Operation::ui_item_activate:
     case Operation::ui_production_start:
@@ -208,19 +200,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         const Uid recipe_uid = wire::reader::uid(r);
         require_wire_complete(r);
         check_non_ui_origin(origin);
-        const Slot owner = items.find(owner_id);
-        if (owner == kNoSlot)
-            throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Owner missing.");
-        const DefIdx def_idx = items.definition_index(owner);
-        const DefIdx recipe_index = cfg_->find_recipe(def_idx, recipe_uid);
-        if (recipe_index == kNoDef) {
-            throw Failure(
-                WireErrorCode::production_line_not_found,
-                {{FailureField::item_id, owner_id}, {FailureField::production_uid, recipe_uid}},
-                "Production recipe missing."
-            );
-        }
-        return serakki::job::start(runtime_, records_, owner, recipe_index, false, condition_scratch_, input_scratch_);
+        return serakki::job::start(runtime_, records_, owner_id, recipe_uid, condition_scratch_, input_scratch_);
     }
     case Operation::item_activate: {
         const OriginKind origin = serakki::skb3::origin::read(r);
@@ -236,10 +216,7 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         const Identity job_id = wire::reader::safe_int(r, true);
         require_wire_complete(r);
         check_non_ui_origin(origin);
-        const Slot job_slot = runtime_.jobs().find(job_id);
-        if (job_slot == kNoSlot || items.id(runtime_.jobs()[job_slot].owner_slot) != owner_id) return false;
-        serakki::job::cancel(runtime_, records_, job_slot);
-        return true;
+        return serakki::job::cancel(runtime_, records_, owner_id, job_id);
     }
     case Operation::simulation_advance: {
         const std::uint64_t steps = wire::reader::safe_int(r, false);

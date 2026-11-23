@@ -6,6 +6,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
+#include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "kernel/types.hpp"
@@ -16,6 +17,7 @@
 #include "runtime-job/schema/jobs.hpp"
 #include "runtime/service/runtime.hpp"
 #include "slot/schema/slot.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <expected>
 #include <string>
@@ -52,6 +54,32 @@ state::JobState start(
         .duration_ms = job.duration_ms,
         .remaining_ms = runtime.job_remaining_ms(*started),
     };
+}
+
+state::JobState start(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    serakki::identity::Identity owner_id,
+    serakki::uid::Uid recipe_uid,
+    serakki::condition::Scratch &conditions,
+    serakki::production::input::Scratch &inputs
+) {
+    const auto &items = runtime.items();
+    const auto owner_slot = items.find(owner_id);
+    if (owner_slot == neon::kNoSlot)
+        throw neon::Failure(
+            neon::WireErrorCode::item_not_found, {{neon::FailureField::item_id, owner_id}}, "Owner missing."
+        );
+
+    const auto recipe_index = runtime.config().find_recipe(items.definition_index(owner_slot), recipe_uid);
+    if (recipe_index == neon::kNoDef)
+        throw neon::Failure(
+            neon::WireErrorCode::production_line_not_found,
+            {{neon::FailureField::item_id, owner_id}, {neon::FailureField::production_uid, recipe_uid}},
+            "Production recipe missing."
+        );
+
+    return start(runtime, records, owner_slot, recipe_index, false, conditions, inputs);
 }
 
 }

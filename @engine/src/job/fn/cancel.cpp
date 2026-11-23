@@ -4,7 +4,9 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
+#include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "kernel/types.hpp"
 #include "record/service/records.hpp"
 #include "runtime-item/schema/items.hpp"
 #include "runtime-job/schema/jobs.hpp"
@@ -36,6 +38,20 @@ void cancel(
     runtime.erase_job(job_slot);
     using serakki::job::record::JobRecord;
     records.append(JobRecord{JobRecord::Kind::cancelled, space_id, job_id, owner_id, owner_uid, recipe_uid});
+}
+
+bool cancel(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    serakki::identity::Identity owner_id,
+    serakki::identity::Identity job_id
+) {
+    const auto &jobs = runtime.jobs();
+    const auto job_slot = jobs.find(job_id);
+    if (job_slot == neon::kNoSlot || runtime.items().id(jobs[job_slot].owner_slot) != owner_id) return false;
+
+    cancel(runtime, records, job_slot);
+    return true;
 }
 
 }
