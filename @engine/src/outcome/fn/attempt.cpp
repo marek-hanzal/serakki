@@ -5,7 +5,11 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "outcome/schema/catalog.hpp"
+#include "outcome/schema/choice.hpp"
+#include "outcome/schema/counter.hpp"
+#include "outcome/schema/effect.hpp"
+#include "outcome/schema/program.hpp"
 #include "counter/fn/apply.hpp"
 #include "counter/schema/value.hpp"
 #include "kernel/types.hpp"
@@ -46,7 +50,8 @@ neon::OutcomeStatus attempt(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &config = runtime.config();
-    const auto &program = config.outcome(program_idx);
+    const auto &catalog = config.outcomes();
+    const auto &program = catalog.programs[program_idx];
     const auto &condition = context.condition;
     if (program.fast_direct_counters && condition.self_slot != neon::kNoSlot &&
         condition.self_mark == runtime.undo_mark() && condition.subject_id != 0 &&
@@ -54,9 +59,12 @@ neon::OutcomeStatus attempt(
         const auto owner_slot = condition.self_slot;
         if (runtime.items().hold(owner_slot) != 0) return std::unexpected(held(condition.subject_id));
         const auto owner_uid = config.item(runtime.items().definition_index(owner_slot)).uid;
-        const auto &choice = config.choices(*program.choices)[0];
-        for (const auto &effect : config.effects(*choice.entries)) {
-            const auto &adjustment = std::get<neon::CounterEff>(effect.body);
+        const auto &choice = catalog.choices[program.choices->begin];
+        const auto entries = *choice.entries;
+        for (const auto &effect : std::span<const Effect>(catalog.effects).subspan(
+                 entries.begin, entries.count
+             )) {
+            const auto &adjustment = std::get<Counter>(effect.operation);
             serakki::counter::apply(
                 runtime, records, owner_slot, {condition.subject_id, owner_uid, *adjustment.counter, *adjustment.delta}
             );

@@ -2,7 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "placement/schema/kind.hpp"
 #include "error/failure.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
@@ -71,7 +71,7 @@ Result execute(
         ? Position{origin->x, origin->y}
         : Position{definition.width / 2U, definition.height / 2U};
     const auto cells = serakki::placement::plan(
-        space, definition, anchor, neon::PlacementKind::drop, 1, std::nullopt, random, scratch
+        space, definition, anchor, serakki::placement::Kind::drop, 1, std::nullopt, random, scratch
     );
     if (!cells)
         throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");

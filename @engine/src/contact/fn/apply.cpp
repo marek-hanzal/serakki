@@ -5,7 +5,9 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "outcome/schema/catalog.hpp"
+#include "outcome/schema/fault.hpp"
+#include "outcome/schema/program.hpp"
 #include "contact/schema/branch.hpp"
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
@@ -34,6 +36,7 @@
 #include <expected>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace serakki::contact {
 
@@ -104,7 +107,7 @@ OutcomeStatus apply(
             origin,
             {config.item(owner_def).uid, owner_def},
         };
-        const auto &program = config.outcome(*program_index);
+        const auto &program = config.outcomes().programs[*program_index];
         if (!program.available) throw Failure(WireErrorCode::invalid_runtime, program.available.error().message);
         if (program.available->uid != 0) {
             const auto gate = serakki::condition::evaluate(*program.available, context, scratch.condition, true);

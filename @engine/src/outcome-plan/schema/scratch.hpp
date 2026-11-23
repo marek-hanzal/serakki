@@ -2,8 +2,8 @@
 
 #include <vector>
 
-namespace neon {
-struct ChoiceBranch;
+namespace serakki::outcome {
+struct Choice;
 }
 
 namespace serakki::outcome::plan {
@@ -15,7 +15,7 @@ namespace serakki::outcome::plan {
  */
 struct Scratch {
     /* Available weighted branches in authored order for the current draw. */
-    std::vector<const neon::ChoiceBranch *> eligible;
+    std::vector<const outcome::Choice *> eligible;
 };
 
 }

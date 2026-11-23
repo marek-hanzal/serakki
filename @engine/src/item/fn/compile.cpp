@@ -33,7 +33,9 @@ namespace {
 
 }
 
-void compile(skb3::value::Value authored, Definition &definition, neon::ConfigBuilder &builder) {
+void compile(
+    skb3::value::Value authored, Definition &definition, outcome::Catalog &outcomes, neon::ConfigBuilder &builder
+) {
     const auto ui = authored.at("ui").as_string();
     if (ui == "detail")
         definition.ui = Ui::detail;
@@ -66,7 +68,7 @@ void compile(skb3::value::Value authored, Definition &definition, neon::ConfigBu
         if (const auto lines = production->find("lines")) {
             if (!lines->is_array()) invalid_item("production.lines must be array.");
             for (const auto line : *lines) {
-                auto recipe = serakki::recipe::compile(line, definition.idx, builder);
+                auto recipe = serakki::recipe::compile(line, definition.idx, outcomes, builder);
                 const auto recipe_index = builder.register_recipe(std::move(recipe));
                 definition.recipes.push_back(recipe_index);
             }
@@ -80,7 +82,7 @@ void compile(skb3::value::Value authored, Definition &definition, neon::ConfigBu
         if (!interactions->is_array()) invalid_item("item.interactions must be array.");
         definition.interactions.reserve(interactions->size());
         for (const auto interaction : *interactions) {
-            definition.interactions.push_back(contact::compile(interaction, definition.idx, builder));
+            definition.interactions.push_back(contact::compile(interaction, definition.idx, outcomes, builder));
         }
     }
 }

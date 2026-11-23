@@ -2,7 +2,8 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "outcome/schema/spawn_target.hpp"
+#include "space-destination/schema/kind.hpp"
 #include "kernel/types.hpp"
 #include "outcome-placement/schema/target.hpp"
 #include "outcome-plan/schema/destination.hpp"
@@ -25,7 +26,7 @@
 namespace serakki::outcome::placement {
 
 using neon::DestFailReason;
-using neon::DestKind;
+using DestinationKind = serakki::space::destination::Kind;
 using neon::DestRefusal;
 using neon::kNoSlot;
 using neon::OutcomeRefusal;
@@ -53,7 +54,7 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
     const auto &items = runtime.items();
     Slot space_slot = kNoSlot;
     switch (destination.kind) {
-    case DestKind::parent: {
+    case DestinationKind::parent: {
         const Slot inventory_slot = spaces.find(destination.captured_space);
         const Slot owner_slot = inventory_slot != kNoSlot && spaces[inventory_slot].owner_id != 0
             ? items.find(spaces[inventory_slot].owner_id)
@@ -62,19 +63,19 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
             return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_owner}, "missing-owner"});
         return Target{items.space_slot(owner_slot), items.location(owner_slot)};
     }
-    case DestKind::previous:
+    case DestinationKind::previous:
         if (destination.captured_space != 0)
             space_slot = spaces.find(destination.captured_space);
         if (space_slot == kNoSlot)
             return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_previous}, "missing-previous"});
         break;
-    case DestKind::global: {
+    case DestinationKind::global: {
         auto space = serakki::space::destination::ensure(runtime, records, destination.space, 0);
         if (!space) return std::unexpected(std::move(space.error()));
         space_slot = *space;
         break;
     }
-    case DestKind::inventory: {
+    case DestinationKind::inventory: {
         if (items.find(destination.owner_id) != kNoSlot) {
             auto space = serakki::space::destination::ensure(runtime, records, destination.space, destination.owner_id);
             if (!space) return std::unexpected(std::move(space.error()));

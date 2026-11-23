@@ -4,6 +4,10 @@ namespace neon {
 struct ConfigBuilder;
 }
 
+namespace serakki::outcome {
+struct Catalog;
+}
+
 namespace serakki::skb3::value {
 class Value;
 }
@@ -16,6 +20,11 @@ struct Definition;
  * Completes a registered Item after Conditions can be resolved. Registers its
  * Recipes in authored order so the later Interval pass can resolve Order targets.
  */
-void compile(skb3::value::Value authored, Definition &definition, neon::ConfigBuilder &builder);
+void compile(
+    skb3::value::Value authored,
+    Definition &definition,
+    outcome::Catalog &outcomes,
+    neon::ConfigBuilder &builder
+);
 
 }

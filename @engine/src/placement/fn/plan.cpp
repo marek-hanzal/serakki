@@ -1,6 +1,6 @@
 #include "placement/fn/plan.hpp"
 
-#include "config/config_types.hpp"
+#include "placement/schema/kind.hpp"
 #include "grid-position/schema/position.hpp"
 #include "location/schema/location.hpp"
 #include "placement/schema/scratch.hpp"
@@ -90,7 +90,7 @@ std::optional<std::span<const Position>> plan(
     const serakki::space::runtime::SpaceRuntime &space,
     const serakki::space::Definition &definition,
     Position anchor,
-    neon::PlacementKind kind,
+    Kind kind,
     std::uint64_t quantity,
     std::optional<Position> ignored_location,
     serakki::random::State &random,
@@ -113,7 +113,7 @@ std::optional<std::span<const Position>> plan(
 
     positions.reserve(static_cast<std::size_t>(quantity));
 
-    if (kind == neon::PlacementKind::drop) {
+    if (kind == Kind::drop) {
         /*
          * Clamping to the active Board subtracts the same distance from
          * every candidate on an axis, preserving order and ties.

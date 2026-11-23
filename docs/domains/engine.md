@@ -8,7 +8,7 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 
 | Owner | Responsibility |
 | --- | --- |
-| [Config](../../@engine/src/config/config.hpp) | Compiled definitions, dense references, Condition and Outcome programs, and deferred operand faults. |
+| [Config](../../@engine/src/config/config.hpp) | Owns the compiled definitions, their dense references and the Condition and Outcome catalogs. |
 | [Selector](../../@engine/src/selector/fn/read.hpp) and [Query](../../@engine/src/query/fn/read.hpp) | Selector binds Item and Group UIDs to definition indices. Query adds a search scope. The consumer owns the admission policy for unresolved references. |
 | [SKB3 Tree](../../@engine/src/skb3-tree/schema/tree.hpp) | Stores the hierarchy of tagged values that Config compilation traverses. |
 | [SKB3 Reader](../../@engine/src/skb3-reader/fn/read.hpp) and [Writer](../../@engine/src/skb3-writer/fn/write.hpp) | Byte primitives operate on borrowed input and reusable output data. Message framing and dispatch live in `skb3-*`. Type and projection codecs live in the owning domain's `fn/` under its `skb3` namespace, as in [CounterState](../../@engine/src/counter-state/fn/read.hpp) and [Board view](../../@engine/src/board-view/fn/write.hpp). |
@@ -67,7 +67,7 @@ flowchart LR
 - Semantic writers own their invariants and update canonical values and derived indexes together, inside the caller's undo boundary. Every invariant has a named writer and a proof; command settlement never substitutes a whole-world scan.
 - The checkpoint reader validates saved state before World restore. Session's `inspect` captures live state, applies the same validator, then validates the World indexes.
 - An operation reads a pinned observation, then resolves, admits and plans in domain order before applying through semantic writers. Counter prerequisites are admitted before Condition evaluation.
-- Compilation preserves authored order and error precedence. Operands admitted at run time retain their deferred faults.
+- [Outcome compilation](../../@engine/src/outcome/fn/compile.hpp) binds authored effects in order into the [catalog](../../@engine/src/outcome/schema/catalog.hpp). Interval operands are admitted at Construct. Faults deferred by Recipe and Contact compilation surface when selection reaches them.
 - [Condition compilation](../../@engine/src/condition/fn/compile.hpp) admits authored rule trees and binds definition references before Session creation. The [catalog](../../@engine/src/condition/schema/catalog.hpp) owns program indices and their shared tables. Evaluation resolves live origins and subjects against the pinned snapshot.
 - [Recipe compilation](../../@engine/src/recipe/fn/compile.hpp) binds each supplied gate to a Condition index on its owning Item definition. Production, Tick, and projections evaluate those indices against the live World.
 - [Item compilation](../../@engine/src/item/fn/compile.hpp) fills the registered Item definitions after their Conditions are available. [Artwork compilation](../../@engine/src/artwork/fn/compile.hpp) binds alternatives to Condition indices on the same Item.

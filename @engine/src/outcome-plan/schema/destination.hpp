@@ -1,6 +1,6 @@
 #pragma once
 
-#include "config/config_types.hpp"
+#include "space-destination/schema/kind.hpp"
 #include "identity/schema/identity.hpp"
 #include "definition/schema/def_ref.hpp"
 
@@ -12,7 +12,7 @@ namespace serakki::outcome::plan {
  * the executor can use to initialize a destination on demand.
  */
 struct Destination {
-    neon::DestKind kind = neon::DestKind::global;
+    serakki::space::destination::Kind kind = serakki::space::destination::Kind::global;
 
     /* Distinguishes a Self Inventory from one owned by the contact target. */
     bool owner_is_self = true;

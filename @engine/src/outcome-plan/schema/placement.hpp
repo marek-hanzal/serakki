@@ -1,7 +1,8 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
+#include "outcome/schema/spawn_target.hpp"
+#include "placement/schema/kind.hpp"
 #include "identity/schema/identity.hpp"
 #include "outcome-plan/schema/destination.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -29,13 +30,13 @@ struct Placement {
     std::uint64_t quantity = 1;
 
     /* Drop uses a nearby cell and random placement draws a free cell. */
-    neon::PlacementKind placement = neon::PlacementKind::drop;
+    serakki::placement::Kind placement = serakki::placement::Kind::drop;
 
     /* Optional destination for placement by the selected strategy. */
     std::optional<Destination> dest;
 
     /* Optional explicit target cell. An effect supplies at most one address. */
-    std::optional<neon::SpawnTarget> target;
+    std::optional<outcome::SpawnTarget> target;
 
     /* Captured source Item for placement Records. */
     serakki::identity::Identity origin_item = 0;

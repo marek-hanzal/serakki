@@ -199,14 +199,14 @@ Config Config::compile(Value cfg) {
     b.owned_uids.insert(b.rule_group_uids.begin(), b.rule_group_uids.end());
 
     for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
-        serakki::item::compile(item_vals[item_index], out.items_[item_index], b);
+        serakki::item::compile(item_vals[item_index], out.items_[item_index], out.outcomes_, b);
     }
 
     /* Interval Order targets need the complete Recipe catalog. */
     for (DefIdx item_index = 0; item_index < out.items_.size(); ++item_index) {
         const auto intervals = item_vals[item_index].find("interval");
         if (!intervals) continue;
-        out.items_[item_index].intervals = serakki::interval::compile(*intervals, item_index, b);
+        out.items_[item_index].intervals = serakki::interval::compile(*intervals, item_index, out.outcomes_, b);
         out.total_interval_slots_ = std::max(out.total_interval_slots_, intervals->size());
     }
 

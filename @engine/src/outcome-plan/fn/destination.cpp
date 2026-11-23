@@ -2,7 +2,8 @@
 
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
-#include "config/config_types.hpp"
+#include "outcome/schema/destination.hpp"
+#include "space-destination/schema/kind.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "outcome-plan/fn/require.hpp"
@@ -16,24 +17,24 @@
 
 namespace serakki::outcome::plan {
 
-Destination destination(const neon::DestSpec &spec, const Context &context, serakki::identity::Identity self_id) {
+Destination destination(const outcome::Destination &spec, const Context &context, serakki::identity::Identity self_id) {
     Destination resolved{};
     resolved.kind = spec.kind;
     switch (spec.kind) {
-    case neon::DestKind::previous: {
+    case serakki::space::destination::Kind::previous: {
         auto &runtime = context.condition.runtime;
         serakki::runtime::undo::RewindGuard rewind(runtime, context.condition.population_mark);
         resolved.captured_space = runtime.previous_space();
         break;
     }
-    case neon::DestKind::parent:
+    case serakki::space::destination::Kind::parent:
         resolved.captured_space = require_origin(context.condition.origin).space;
         break;
-    case neon::DestKind::global:
+    case serakki::space::destination::Kind::global:
         resolved.space = require(spec.space);
         break;
-    case neon::DestKind::inventory:
-        resolved.owner_is_self = spec.owner == neon::OwnerRole::self;
+    case serakki::space::destination::Kind::inventory:
+        resolved.owner_is_self = spec.owner == outcome::Destination::Owner::self;
         if (resolved.owner_is_self) {
             require_self(self_id);
             resolved.owner_id = self_id;

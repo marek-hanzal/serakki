@@ -3,7 +3,11 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "outcome/schema/catalog.hpp"
+#include "outcome/schema/choice.hpp"
+#include "outcome/schema/counter.hpp"
+#include "outcome/schema/effect.hpp"
+#include "outcome/schema/program.hpp"
 #include "counter/fn/apply.hpp"
 #include "job-handle/schema/job_handle.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -32,6 +36,7 @@
 #include <optional>
 #include <span>
 #include <variant>
+#include <vector>
 
 namespace serakki::production::input {
 struct Scratch;
@@ -75,16 +80,20 @@ inline void complete(
     const auto origin = items.location(owner_slot);
     const auto owner_uid = config.item(definition_index).uid;
     const auto &recipe = config.recipe(job.recipe_idx);
-    const auto &program = config.outcome(recipe.outcome);
+    const auto &catalog = config.outcomes();
+    const auto &program = catalog.programs[recipe.outcome];
     using serakki::job::record::JobRecord;
     if (program.fast_direct_counters) {
         runtime.erase_job(job_slot);
         serakki::record::append(
             records, JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid}
         );
-        const auto &choice = config.choices(*program.choices)[0];
-        for (const auto &effect : config.effects(*choice.entries)) {
-            const auto &adjustment = std::get<neon::CounterEff>(effect.body);
+        const auto &choice = catalog.choices[program.choices->begin];
+        const auto entries = *choice.entries;
+        for (const auto &effect : std::span<const serakki::outcome::Effect>(catalog.effects).subspan(
+                 entries.begin, entries.count
+             )) {
+            const auto &adjustment = std::get<serakki::outcome::Counter>(effect.operation);
             serakki::counter::apply(
                 runtime, records, owner_slot, {owner_id, owner_uid, *adjustment.counter, *adjustment.delta}
             );

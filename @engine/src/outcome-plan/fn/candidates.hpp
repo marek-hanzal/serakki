@@ -2,8 +2,8 @@
 
 #include <vector>
 
-namespace neon {
-struct OrderTargetSpec;
+namespace serakki::outcome {
+struct OrderTarget;
 }
 
 namespace serakki::board::location {
@@ -26,7 +26,7 @@ struct OrderCandidate;
 void candidates(
     const serakki::runtime::Runtime &runtime,
     const serakki::board::location::Location &origin,
-    const neon::OrderTargetSpec &target,
+    const outcome::OrderTarget &target,
     std::vector<OrderCandidate> &output
 );
 

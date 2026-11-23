@@ -6,6 +6,10 @@ namespace neon {
 struct ConfigBuilder;
 }
 
+namespace serakki::outcome {
+struct Catalog;
+}
+
 namespace serakki::skb3::value {
 class Value;
 }
@@ -19,6 +23,11 @@ struct Definitions;
  * are available to Order. Claims UIDs globally, validates periods and
  * Outcomes, then assigns each compiled definition its receipt slot.
  */
-[[nodiscard]] Definitions compile(skb3::value::Value authored, neon::DefIdx owner_item, neon::ConfigBuilder &builder);
+[[nodiscard]] Definitions compile(
+    skb3::value::Value authored,
+    neon::DefIdx owner_item,
+    outcome::Catalog &outcomes,
+    neon::ConfigBuilder &builder
+);
 
 }

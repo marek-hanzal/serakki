@@ -1,4 +1,4 @@
-// long-file: 297 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
+// long-file: 329 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
 #include "outcome-plan/fn/select.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -6,7 +6,15 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "outcome/schema/catalog.hpp"
+#include "outcome/schema/choice.hpp"
+#include "outcome/schema/compiled.hpp"
+#include "outcome/schema/effect.hpp"
+#include "outcome/schema/form.hpp"
+#include "outcome/schema/program.hpp"
+#include "outcome/schema/roll.hpp"
+#include "outcome/schema/spawn_target.hpp"
+#include "space-destination/schema/kind.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
@@ -49,6 +57,22 @@
 #include <variant>
 #include <vector>
 
+namespace serakki::outcome {
+struct Atmosphere;
+struct Counter;
+struct Invalid;
+struct Move;
+struct Navigation;
+struct Order;
+struct Placement;
+struct Playlist;
+struct Remove;
+struct Replace;
+struct Reset;
+struct Time;
+struct Transfer;
+}
+
 namespace serakki::outcome::plan {
 
 using neon::DefIdx;
@@ -62,7 +86,7 @@ using serakki::runtime::undo::RewindGuard;
 using serakki::uid::Uid;
 
 void select(
-    const neon::OutcomeProgram &program,
+    const outcome::Program &program,
     const Context &context,
     serakki::random::State &random,
     serakki::condition::Scratch &condition_scratch,
@@ -79,6 +103,7 @@ void select(
 
     auto &runtime = condition.runtime;
     const auto &config = runtime.config();
+    const auto &catalog = config.outcomes();
 
     /* Capture Self from its own snapshot before evaluating any branch. */
     Identity self_id = 0;
@@ -95,7 +120,7 @@ void select(
     plan.origin_item = self_id;
     plan.owner_def = self_def;
 
-    const auto available = [&](const neon::Compiled<DefRef> &gate) -> bool {
+    const auto available = [&](const outcome::Compiled<DefRef> &gate) -> bool {
         const DefRef reference = require(gate);
         return reference.uid == 0 || serakki::condition::evaluate(reference, condition, condition_scratch).active;
     };
@@ -105,9 +130,12 @@ void select(
      * evaluates availability in authored order and draws only with a choice.
      */
     const auto form = require(program.form);
-    const auto choices = config.choices(require(program.choices));
-    const neon::ChoiceBranch *chosen = nullptr;
-    if (form != neon::OutcomeForm::weighted) {
+    const auto choice_range = require(program.choices);
+    const auto choices = std::span<const outcome::Choice>(catalog.choices).subspan(
+        choice_range.begin, choice_range.count
+    );
+    const outcome::Choice *chosen = nullptr;
+    if (form != outcome::Form::weighted) {
         chosen = choices.empty() ? nullptr : &choices.front();
     } else {
         auto &eligible = scratch.eligible;
@@ -135,14 +163,14 @@ void select(
     }
     if (!chosen) return;
 
-    const auto resolve_effect = [&](const neon::EffectInstr &instruction) {
+    const auto resolve_effect = [&](const outcome::Effect &instruction) {
         if (!available(instruction.available)) return;
         std::visit(
             [&](const auto &operation) {
                 using Operation = std::decay_t<decltype(operation)>;
-                if constexpr (std::is_same_v<Operation, neon::InvalidEff>) {
+                if constexpr (std::is_same_v<Operation, outcome::Invalid>) {
                     throw Failure(WireErrorCode::invalid_runtime, operation.fault.message);
-                } else if constexpr (std::is_same_v<Operation, neon::CounterEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Counter>) {
                     require_self(self_id);
                     const DefRef counter = require(operation.counter);
                     if (!counter.found()) {
@@ -155,7 +183,7 @@ void select(
                         );
                     }
                     plan.effects.emplace_back(Counter{self_id, self_def.uid, counter, require(operation.delta)});
-                } else if constexpr (std::is_same_v<Operation, neon::TransferEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Transfer>) {
                     require_self(self_id);
                     const DefRef counter = require(operation.counter);
                     if (!counter.found()) {
@@ -167,19 +195,19 @@ void select(
                         );
                     }
                     plan.effects.emplace_back(Transfer{self_id, counter});
-                } else if constexpr (std::is_same_v<Operation, neon::ClockEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Time>) {
                     plan.effects.emplace_back(Time{require(operation.time)});
-                } else if constexpr (std::is_same_v<Operation, neon::AtmoEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Atmosphere>) {
                     const auto &origin = require_origin(condition.origin);
                     const DefRef atmosphere = require(operation.atmosphere);
                     const auto duration_ms = require(operation.duration_ms);
                     plan.effects.emplace_back(Atmosphere{origin.space, atmosphere.uid, duration_ms});
-                } else if constexpr (std::is_same_v<Operation, neon::PlaylistEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Playlist>) {
                     plan.effects.emplace_back(Playlist{operation.playlist_uid});
-                } else if constexpr (std::is_same_v<Operation, neon::RemoveEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Remove>) {
                     require_self(self_id);
                     plan.effects.emplace_back(Remove{self_id});
-                } else if constexpr (std::is_same_v<Operation, neon::ReplaceEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Replace>) {
                     require_self(self_id);
                     const DefRef item = require(operation.item);
                     if (!item.found()) {
@@ -190,9 +218,9 @@ void select(
                         );
                     }
                     plan.effects.emplace_back(Replace{self_id, item});
-                } else if constexpr (std::is_same_v<Operation, neon::SpaceNavEff>) {
-                    plan.effects.emplace_back(Navigation{destination(require(operation.dest), context, self_id)});
-                } else if constexpr (std::is_same_v<Operation, neon::SpaceResetEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Navigation>) {
+                    plan.effects.emplace_back(Navigation{destination(require(operation.destination), context, self_id)});
+                } else if constexpr (std::is_same_v<Operation, outcome::Reset>) {
                     const DefRef layout = require(operation.space);
                     const DefRef target = require(operation.target_space);
                     if (target.uid != 0) {
@@ -201,10 +229,10 @@ void select(
                         const auto &origin = require_origin(condition.origin);
                         plan.effects.emplace_back(Reset{layout, origin.space, {}});
                     }
-                } else if constexpr (std::is_same_v<Operation, neon::MoveEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Move>) {
                     require_self(self_id);
                     plan.effects.emplace_back(serakki::move::Selection{self_id, self_def, require(operation.target)});
-                } else if constexpr (std::is_same_v<Operation, neon::OrderEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Order>) {
                     const Uid recipe_uid = require(operation.recipe_uid);
                     const auto target = require(operation.target);
                     Order order{};
@@ -238,11 +266,11 @@ void select(
                     }
                     order.candidate_count = static_cast<std::uint32_t>(plan.order_candidates.size()) - order.candidate_begin;
                     plan.effects.emplace_back(order);
-                } else if constexpr (std::is_same_v<Operation, neon::ItemEff>) {
+                } else if constexpr (std::is_same_v<Operation, outcome::Placement>) {
                     Placement placement{};
                     placement.is_self = operation.is_self;
                     placement.placement = require(operation.placement);
-                    const auto &dest = require(operation.dest);
+                    const auto &dest = require(operation.destination);
                     const auto &target = require(operation.target);
                     if (dest && target)
                         throw Failure(WireErrorCode::invalid_runtime, "Item outcome cannot specify both destination and target.");
@@ -252,14 +280,14 @@ void select(
                         placement.quantity = 1;
                     } else {
                         placement.item = require(operation.item);
-                        const auto range = require(operation.qty);
-                        placement.quantity = range.min_q == range.max_q
-                            ? range.min_q
-                            : serakki::random::integer(random, range.min_q, range.max_q);
+                        const auto range = require(operation.quantity);
+                        placement.quantity = range.minimum == range.maximum
+                            ? range.minimum
+                            : serakki::random::integer(random, range.minimum, range.maximum);
                     }
                     if (dest) {
                         placement.dest = destination(*dest, context, self_id);
-                        if (operation.is_self && placement.dest->kind == neon::DestKind::inventory &&
+                        if (operation.is_self && placement.dest->kind == serakki::space::destination::Kind::inventory &&
                             placement.dest->owner_is_self) {
                             throw Failure(
                                 WireErrorCode::invalid_runtime,
@@ -273,20 +301,24 @@ void select(
                     plan.effects.emplace_back(std::move(placement));
                 }
             },
-            instruction.body
+            instruction.operation
         );
     };
 
     const auto branch_form = require(chosen->form);
     const auto entries = require(chosen->entries);
-    if (branch_form == neon::OutcomeForm::sequence) {
-        for (const auto &effect : config.effects(entries)) resolve_effect(effect);
-    } else if (branch_form == neon::OutcomeForm::rolls) {
-        for (const auto &roll : config.chances(entries)) {
+    if (branch_form == outcome::Form::sequence) {
+        const auto effects = std::span<const outcome::Effect>(catalog.effects).subspan(entries.begin, entries.count);
+        for (const auto &effect : effects) resolve_effect(effect);
+    } else if (branch_form == outcome::Form::rolls) {
+        const auto rolls = std::span<const outcome::Roll>(catalog.rolls).subspan(entries.begin, entries.count);
+        for (const auto &roll : rolls) {
             const auto percent = require(roll.chance);
-            if (percent == neon::ChanceGroup::kPercentScale ||
-                (percent != 0 && serakki::random::below(random, neon::ChanceGroup::kPercentScale) < percent)) {
-                for (const auto &effect : config.effects(require(roll.effects))) resolve_effect(effect);
+            if (percent == outcome::Roll::kPercentScale ||
+                (percent != 0 && serakki::random::below(random, outcome::Roll::kPercentScale) < percent)) {
+                const auto range = require(roll.effects);
+                const auto effects = std::span<const outcome::Effect>(catalog.effects).subspan(range.begin, range.count);
+                for (const auto &effect : effects) resolve_effect(effect);
             }
         }
     } else {

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
+#include "outcome/schema/compiled.hpp"
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 
@@ -15,7 +15,7 @@ namespace serakki::outcome::plan {
  * it. Earlier gates and draws can leave the operand unread.
  */
 template <typename T>
-[[nodiscard]] const T &require(const neon::Compiled<T> &operand) {
+[[nodiscard]] const T &require(const Compiled<T> &operand) {
     if (!operand) throw neon::Failure(neon::WireErrorCode::invalid_runtime, operand.error().message);
     return *operand;
 }

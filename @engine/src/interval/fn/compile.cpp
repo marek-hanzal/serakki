@@ -1,6 +1,7 @@
 #include "interval/fn/compile.hpp"
 
 #include "config/config_builder.hpp"
+#include "outcome/fn/compile.hpp"
 #include "error/failure.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
@@ -21,7 +22,9 @@ using neon::ConfigBuilder;
 using neon::Failure;
 using neon::WireErrorCode;
 
-Definitions compile(skb3::value::Value authored, neon::DefIdx owner_item, ConfigBuilder &builder) {
+Definitions compile(
+    skb3::value::Value authored, neon::DefIdx owner_item, outcome::Catalog &outcomes, ConfigBuilder &builder
+) {
     if (!authored.is_array() || authored.size() == 0)
         throw Failure(WireErrorCode::invalid_message, "item.interval must be a nonempty array.");
 
@@ -40,7 +43,7 @@ Definitions compile(skb3::value::Value authored, neon::DefIdx owner_item, Config
         const auto period = ConfigBuilder::read_u64(interval.at("intervalMs"));
         if (period < neon::kStepMs)
             throw Failure(WireErrorCode::invalid_message, "Interval period is shorter than one simulation step.");
-        const auto outcome = builder.compile_outcome(interval, ConfigBuilder::OutcomeOwner::interval, owner_item);
+        const auto outcome = outcome::compile(interval, outcome::Source::interval, owner_item, outcomes, builder);
         definitions.by_uid.push_back(static_cast<std::uint32_t>(definitions.authored.size()));
         definitions.authored.push_back({.uid = uid, .period_ms = period, .outcome = outcome});
     }

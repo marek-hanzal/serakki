@@ -23,8 +23,6 @@ struct Recipe;
 namespace neon {
 
 struct ConfigBuilder {
-    enum class OutcomeOwner { production, interval, interaction };
-
     Config &out;
     std::unordered_set<serakki::uid::Uid> owned_uids;
     std::vector<serakki::uid::Uid> rule_group_uids;
@@ -52,8 +50,6 @@ struct ConfigBuilder {
         const auto *p = out.conditions().by_uid.find(uid);
         return {uid, p ? *p : kNoDef};
     }
-
-    std::uint32_t compile_outcome(serakki::skb3::value::Value plan_val, OutcomeOwner owner, DefIdx owner_item);
 };
 
 } // namespace neon

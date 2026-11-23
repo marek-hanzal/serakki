@@ -1,7 +1,7 @@
 #include "outcome-plan/fn/candidates.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "config/config_types.hpp"
+#include "outcome/schema/order_target.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
@@ -50,7 +50,7 @@ bool matches(serakki::query::Reach reach, serakki::location::Coordinate distance
 void candidates(
     const serakki::runtime::Runtime &runtime,
     const BoardLocation &origin,
-    const neon::OrderTargetSpec &target,
+    const outcome::OrderTarget &target,
     std::vector<OrderCandidate> &output
 ) {
     const Slot space_slot = runtime.spaces().find(origin.space);

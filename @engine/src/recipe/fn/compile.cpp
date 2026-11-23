@@ -2,6 +2,7 @@
 
 #include "config/config.hpp"
 #include "config/config_builder.hpp"
+#include "outcome/fn/compile.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "query/fn/read.hpp"
@@ -29,7 +30,9 @@ using neon::WireErrorCode;
 using serakki::skb3::value::Value;
 using serakki::uid::Uid;
 
-Recipe compile(Value line, DefIdx owner_item, ConfigBuilder &builder) {
+Recipe compile(
+    Value line, DefIdx owner_item, outcome::Catalog &outcomes, ConfigBuilder &builder
+) {
     Recipe recipe;
     recipe.uid = ConfigBuilder::read_uid(line.at("uid"));
     builder.own_uid(recipe.uid);
@@ -70,7 +73,7 @@ Recipe compile(Value line, DefIdx owner_item, ConfigBuilder &builder) {
         });
     }
 
-    recipe.outcome = builder.compile_outcome(line.at("outcome"), ConfigBuilder::OutcomeOwner::production, owner_item);
+    recipe.outcome = outcome::compile(line.at("outcome"), outcome::Source::production, owner_item, outcomes, builder);
     return recipe;
 }
 

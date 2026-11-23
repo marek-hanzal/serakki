@@ -20,8 +20,8 @@ Trace `space-reset` for a command record and a reference, or `counter-transfer` 
 4. `@studio/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, only if the Outcome names a UID.
 5. `@studio/src/game-config/fn/optimizeGameConfigFn.ts`, `@studio/src/outcome/fn/optimizeOutcomeTableFn.ts` — normally untouched (they rearrange leaves generically); change only if the new type merges or simplifies.
 6. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — normally untouched: Outcomes cross inside `production.lines` / `interactions` unchanged. Strip here only presentation-only fields.
-7. `@engine/src/config/config_types.hpp` — compiled Outcome instruction.
-8. `@engine/src/config/program_compiler.cpp` — lower the authored tag and resolve operand references at their admission boundary.
+7. Define the compiled value in `@engine/src/outcome/schema/` and add it to [Operation](../../@engine/src/outcome/schema/operation.hpp).
+8. [Outcome compilation](../../@engine/src/outcome/fn/compile.cpp) lowers the authored tag and resolves references at their admission boundary.
 9. [Outcome Plan schema](../../@engine/src/outcome-plan/schema/effect.hpp) — an effect value when selection captures data for application.
 10. [Outcome selection](../../@engine/src/outcome-plan/fn/select.cpp) — resolve the effect and its pinned inputs.
 11. [Outcome application](../../@engine/src/outcome/fn/apply.cpp) dispatches the step to its [Runtime writer](../domains/engine.md#ownership).
@@ -43,8 +43,8 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 2. `@game/src/rule/schema/RuleSchema.ts` — new union member extended with the shared `fields` (`not`, `hint`); a large schema gets its own file beside `PatternRuleSchema.ts` or in its owning domain (`@game/src/counter/schema/CounterRuleSchema.ts`).
 3. `@studio/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, if the Rule names a UID.
 4. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — `readRuleFn` passes Rules through; change only for presentation-only fields.
-5. `@engine/src/config/config_types.hpp` — compiled Condition opcode and operand.
-6. `@engine/src/config/program_compiler.cpp` — Rule lowering in `compile_condition` and deferred faults for operands admitted at run time.
+5. Add the compiled [Operation](../../@engine/src/condition/schema/operation.hpp) and its [Operand](../../@engine/src/condition/schema/operand.hpp).
+6. [Condition compilation](../../@engine/src/condition/fn/compile.cpp) binds the rule and admits its references before creating a Session.
 7. [Condition evaluation](../../@engine/src/condition/fn/evaluate.cpp) selects the deciding rule.
 8. Prove the Rule in the affected native or Game Condition tests.
 9. `@studio/src/condition/fn/optimizeConditionsFn.ts` — only if the Rule simplifies or merges.

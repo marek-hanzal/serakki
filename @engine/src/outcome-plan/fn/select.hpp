@@ -1,7 +1,7 @@
 #pragma once
 
-namespace neon {
-struct OutcomeProgram;
+namespace serakki::outcome {
+struct Program;
 }
 
 namespace serakki::condition {
@@ -25,7 +25,7 @@ struct Scratch;
  * and consumes random draws in authored order before any effect writes.
  */
 void select(
-    const neon::OutcomeProgram &program,
+    const outcome::Program &program,
     const Context &context,
     serakki::random::State &random,
     serakki::condition::Scratch &condition_scratch,

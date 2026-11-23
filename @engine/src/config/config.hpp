@@ -3,14 +3,13 @@
 #include "atmosphere/schema/definition.hpp"
 #include "condition/schema/catalog.hpp"
 #include "condition/schema/program.hpp"
-#include "config/config_types.hpp"
-#include "config/schema/slice.hpp"
 #include "contact/schema/index.hpp"
 #include "item-group/fn/contains.hpp"
 #include "item-group/schema/membership.hpp"
 #include "item/schema/definition.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "outcome/schema/catalog.hpp"
 #include "playlist/schema/catalog.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "selector/schema/kind.hpp"
@@ -44,6 +43,7 @@ class Config {
     [[nodiscard]] const serakki::playlist::Catalog &playlists() const noexcept { return playlists_; }
     [[nodiscard]] const serakki::contact::Index &contacts() const noexcept { return contacts_; }
     [[nodiscard]] const serakki::condition::Catalog &conditions() const noexcept { return conditions_; }
+    [[nodiscard]] const serakki::outcome::Catalog &outcomes() const noexcept { return outcomes_; }
 
     [[nodiscard]] DefIdx find_counter(serakki::uid::Uid uid) const noexcept {
         const auto *p = counter_by_uid_.find(uid);
@@ -80,19 +80,6 @@ class Config {
         const auto *p = recipe_by_uid_.find(recipe_uid);
         if (!p) return kNoDef;
         return recipes_[*p].owner_item == item_idx ? *p : kNoDef;
-    }
-
-    [[nodiscard]] const OutcomeProgram &outcome(std::uint32_t i) const noexcept {
-        return outcome_programs_[i];
-    }
-    [[nodiscard]] std::span<const ChoiceBranch> choices(Slice s) const noexcept {
-        return std::span<const ChoiceBranch>(choices_).subspan(s.begin, s.count);
-    }
-    [[nodiscard]] std::span<const ChanceGroup> chances(Slice s) const noexcept {
-        return std::span<const ChanceGroup>(chances_).subspan(s.begin, s.count);
-    }
-    [[nodiscard]] std::span<const EffectInstr> effects(Slice s) const noexcept {
-        return std::span<const EffectInstr>(effects_).subspan(s.begin, s.count);
     }
 
     /* A named selector supplies an admitted index into its definition catalog. */
@@ -139,10 +126,7 @@ class Config {
 
     serakki::condition::Catalog conditions_;
 
-    std::vector<OutcomeProgram> outcome_programs_;
-    std::vector<ChoiceBranch> choices_;
-    std::vector<ChanceGroup> chances_;
-    std::vector<EffectInstr> effects_;
+    serakki::outcome::Catalog outcomes_;
 
     serakki::contact::Index contacts_;
     std::uint32_t total_interval_slots_ = 0;

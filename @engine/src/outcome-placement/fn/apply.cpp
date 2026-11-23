@@ -2,7 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "config/config.hpp"
-#include "config/config_types.hpp"
+#include "space-destination/schema/kind.hpp"
 #include "error/failure.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
@@ -34,7 +34,7 @@
 namespace serakki::outcome::placement {
 
 using neon::DestFailReason;
-using neon::DestKind;
+using DestinationKind = serakki::space::destination::Kind;
 using neon::DestRefusal;
 using neon::kNoSlot;
 using neon::OutcomeRefusal;
@@ -82,7 +82,7 @@ neon::OutcomeStatus apply(
         if (self_slot == kNoSlot || items.definition_index(self_slot) != expected_definition)
             return {};
         if (items.hold(self_slot) != 0) return std::unexpected(serakki::outcome::held(effect.self_id));
-    } else if (effect.dest && effect.dest->kind == DestKind::inventory &&
+    } else if (effect.dest && effect.dest->kind == DestinationKind::inventory &&
                effect.dest->owner_is_self && items.find(effect.dest->owner_id) == kNoSlot) {
         return {};
     }

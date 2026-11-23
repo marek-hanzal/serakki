@@ -1,6 +1,7 @@
 #include "contact/fn/compile.hpp"
 
 #include "config/config_builder.hpp"
+#include "outcome/fn/compile.hpp"
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -21,7 +22,9 @@ using neon::ConfigBuilder;
 using neon::Failure;
 using neon::WireErrorCode;
 
-Rule compile(skb3::value::Value authored, neon::DefIdx owner_item, ConfigBuilder &builder) {
+Rule compile(
+    skb3::value::Value authored, neon::DefIdx owner_item, outcome::Catalog &outcomes, ConfigBuilder &builder
+) {
     Rule rule;
     rule.uid = ConfigBuilder::read_uid(authored.at("uid"));
     builder.own_uid(rule.uid);
@@ -38,9 +41,9 @@ Rule compile(skb3::value::Value authored, neon::DefIdx owner_item, ConfigBuilder
         throw Failure(WireErrorCode::invalid_message, "Interaction selector definition is missing.");
 
     if (const auto dragged = authored.find("dragged"); dragged && !dragged->is_null())
-        rule.dragged = builder.compile_outcome(*dragged, ConfigBuilder::OutcomeOwner::interaction, owner_item);
+        rule.dragged = outcome::compile(*dragged, outcome::Source::interaction, owner_item, outcomes, builder);
     if (const auto receiver = authored.find("receiver"); receiver && !receiver->is_null())
-        rule.receiver = builder.compile_outcome(*receiver, ConfigBuilder::OutcomeOwner::interaction, owner_item);
+        rule.receiver = outcome::compile(*receiver, outcome::Source::interaction, owner_item, outcomes, builder);
     return rule;
 }
 

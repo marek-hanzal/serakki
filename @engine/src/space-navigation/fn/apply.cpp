@@ -1,6 +1,6 @@
 #include "space-navigation/fn/apply.hpp"
 
-#include "config/config_types.hpp"
+#include "space-destination/schema/kind.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/destination.hpp"
 #include "outcome-plan/schema/navigation.hpp"
@@ -28,19 +28,19 @@ neon::OutcomeStatus apply(
     const auto &spaces = runtime.spaces();
     serakki::slot::Slot target_slot = neon::kNoSlot;
     switch (destination.kind) {
-    case neon::DestKind::previous:
+    case serakki::space::destination::Kind::previous:
         if (destination.captured_space == 0) return {};
         target_slot = spaces.find(destination.captured_space);
         break;
-    case neon::DestKind::global:
-    case neon::DestKind::inventory: {
-        const auto owner_id = destination.kind == neon::DestKind::inventory ? destination.owner_id : 0;
+    case serakki::space::destination::Kind::global:
+    case serakki::space::destination::Kind::inventory: {
+        const auto owner_id = destination.kind == serakki::space::destination::Kind::inventory ? destination.owner_id : 0;
         auto target = serakki::space::destination::ensure(runtime, records, destination.space, owner_id);
         if (!target) return std::unexpected(std::move(target.error()));
         target_slot = *target;
         break;
     }
-    case neon::DestKind::parent:
+    case serakki::space::destination::Kind::parent:
         return {};
     }
 

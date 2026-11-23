@@ -3,8 +3,8 @@
 #include "identity/schema/identity.hpp"
 #include "outcome-plan/schema/destination.hpp"
 
-namespace neon {
-struct DestSpec;
+namespace serakki::outcome {
+struct Destination;
 }
 
 namespace serakki::outcome::plan {
@@ -17,7 +17,7 @@ struct Context;
  * participant. The executor handles live Space lookup and initialization.
  */
 [[nodiscard]] Destination destination(
-    const neon::DestSpec &spec, const Context &context, serakki::identity::Identity self_id
+    const outcome::Destination &spec, const Context &context, serakki::identity::Identity self_id
 );
 
 }
