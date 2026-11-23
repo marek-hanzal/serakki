@@ -1,6 +1,6 @@
 #pragma once
 
-#include "interaction-view/schema/view.hpp"
+#include "interaction/schema/pending.hpp"
 #include "interaction/schema/state.hpp"
 #include "identity/schema/identity.hpp"
 #include "condition/schema/scratch.hpp"
@@ -105,11 +105,7 @@ class Session {
     std::uint64_t last_op_ = 0;
     serakki::command::result::CommandResult result_{};
     std::optional<Failure> failure_;
-    /* Gesture ID to retire during cleanup once the command has settled. */
-    std::optional<std::uint64_t> interaction_to_retire_;
-
-    /* Tentative gesture and hold that become visible together after commit. */
-    std::optional<serakki::interaction::view::View> interaction_to_start_;
+    serakki::interaction::Pending interaction_pending_;
 };
 
 } // namespace neon

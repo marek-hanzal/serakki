@@ -1,10 +1,11 @@
-// long-file: 277 lines; owns Session startup and the transaction boundary for commands.
+// long-file: 278 lines; owns Session startup and the transaction boundary for commands.
 #include "session/session.hpp"
 
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/fn/invalidation.hpp"
 #include "interaction/fn/retire.hpp"
+#include "interaction/schema/pending.hpp"
 #include "interaction/schema/state.hpp"
 #include "item-activate/schema/result.hpp"
 #include "item-hold/fn/release.hpp"
@@ -131,8 +132,8 @@ void Session::execute_command(std::string_view bytes) {
     last_op_ = 0;
     const Identity base_cursor = runtime_.identity_cursor();
     cand_simple_mode_ = simple_mode_;
-    interaction_to_retire_.reset();
-    interaction_to_start_.reset();
+    interaction_pending_.retire.reset();
+    interaction_pending_.start.reset();
 
     auto r = wire::reader::open(bytes);
     wire::reader::header(r, serakki::skb3::message::Kind::command);
@@ -208,9 +209,9 @@ void Session::execute_command(std::string_view bytes) {
             gesture->invalidated = invalidation;
             gesture->hold = 0;
         }
-        if (interaction_to_start_) {
-            gesture = *interaction_to_start_;
-            interaction_to_retire_.reset();
+        if (interaction_pending_.start) {
+            gesture = *interaction_pending_.start;
+            interaction_pending_.retire.reset();
         }
     } catch (const WireInvalidMessage &) {
         bad_msg("Malformed SKB3 command.");
@@ -226,7 +227,7 @@ void Session::execute_command(std::string_view bytes) {
         published_.clear();
         records_.clear();
     }
-    if (interaction_to_retire_) cleanup_interaction(*interaction_to_retire_);
+    if (interaction_pending_.retire) cleanup_interaction(*interaction_pending_.retire);
 }
 
 void Session::cleanup_interaction(std::uint64_t id) {

@@ -1,7 +1,7 @@
-// long-file: 395 lines; routes commands and admits their operation-specific references in transaction order.
-#include "interaction-view/schema/invalidation.hpp"
-#include "interaction-view/schema/view.hpp"
-#include "interaction/schema/state.hpp"
+// long-file: 372 lines; routes commands and admits their operation-specific references in transaction order.
+#include "interaction/fn/cancel.hpp"
+#include "interaction/fn/drop.hpp"
+#include "interaction/fn/start.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "session/session.hpp"
 #include "config/config.hpp"
@@ -10,7 +10,6 @@
 #include "drop/schema/command.hpp"
 #include "drop/schema/exact_command.hpp"
 #include "drop/schema/semantic_command.hpp"
-#include "drop/schema/semantic_occupant.hpp"
 #include "error/failure.hpp"
 #include "game-start/fn/execute.hpp"
 #include "item-activate/fn/board.hpp"
@@ -325,52 +324,30 @@ CommandResult Session::dispatch_ui_command(Operation op, Reader &r, RandomServic
         return serakki::job::start(runtime_, records_, owner, ridx, false, condition_scratch_, input_scratch_);
     }
     case Operation::ui_interaction_start: {
-        const std::uint64_t id = wire::reader::safe_int(r, false);
+        const std::uint64_t interaction_id = wire::reader::safe_int(r, false);
         const OriginKind origin = serakki::skb3::origin::read(r);
         const Reference ref = serakki::skb3::item::reference::read(r);
         require_wire_complete(r);
         check_ui_origin(origin);
         if (ref.exact) bad_msg("Interaction start requires semantic identity.");
-        if (interaction_.retired_through && id <= *interaction_.retired_through) return false;
-        if (interaction_.active) {
-            throw Failure(
-                WireErrorCode::interaction_busy,
-                {{FailureField::item_id, ref.item}},
-                "Another interaction owns the source."
-            );
-        }
-        interaction_to_retire_ = id;
-        const serakki::item::reference::Board source{ref.item, ref.definition, ref.location};
-        const auto hold = serakki::item::hold::acquire(runtime_, source);
-        if (!hold) return false;
-        interaction_to_start_ = serakki::interaction::view::View{
-            id, hold->hold_id, source, 0, {}, serakki::interaction::view::Invalidation::none
-        };
-        return true;
+        return serakki::interaction::start(
+            runtime_, interaction_, interaction_pending_, interaction_id, {ref.item, ref.definition, ref.location}
+        );
     }
     case Operation::ui_interaction_cancel: {
-        const std::uint64_t id = wire::reader::safe_int(r, false);
+        const std::uint64_t interaction_id = wire::reader::safe_int(r, false);
         require_wire_complete(r);
-        interaction_to_retire_ = id;
-        if (const auto &gesture = interaction_.active; gesture && gesture->id == id && gesture->hold) {
-            (void)serakki::item::hold::release(runtime_, {gesture->source.id, gesture->hold});
-        }
+        serakki::interaction::cancel(runtime_, interaction_, interaction_pending_, interaction_id);
         return std::monostate{};
     }
     case Operation::ui_interaction_execute: {
         const std::uint8_t kind = wire::reader::u8(r);
         serakki::drop::Command command;
         if (kind == 0U) {
-            const std::uint64_t id = wire::reader::safe_int(r, false);
+            const std::uint64_t interaction_id = wire::reader::safe_int(r, false);
             const auto target = serakki::skb3::drop::read_target(r);
             require_wire_complete(r);
-            interaction_to_retire_ = id;
-            const auto &gesture = interaction_.active;
-            if (!gesture || gesture->id != id ||
-                gesture->invalidated != serakki::interaction::view::Invalidation::none || !gesture->hold) {
-                throw Failure(WireErrorCode::interaction_retired, "Interaction no longer owns its source.");
-            }
-            command = serakki::drop::SemanticCommand{gesture->hold, gesture->source, target.location, target.occupant};
+            command = serakki::interaction::drop(interaction_, interaction_pending_, interaction_id, target);
         } else if (kind == 1U) {
             const OriginKind origin = serakki::skb3::origin::read(r);
             command = serakki::skb3::drop::read_semantic(r, 0);
