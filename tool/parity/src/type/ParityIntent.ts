@@ -62,16 +62,16 @@ export type ParityIntent =
 			readonly item: ParityExactItem;
 	  }
 	| {
-			readonly op: "studio.showSpace";
+			readonly op: "space.select";
 			readonly space: number;
 	  }
 	| {
-			readonly op: "studio.relocateItem";
+			readonly op: "item.relocate";
 			readonly itemId: number;
 			readonly location: Location;
 	  }
 	| {
-			readonly op: "studio.resetSpace";
+			readonly op: "space.reset";
 			readonly space: number;
 			readonly spaceUid: number;
 	  }

@@ -100,7 +100,7 @@ it.effect(
 			])
 				engine.resultFn(
 					engine.commandFn({
-						op: "studio.showSpace",
+						op: "space.select",
 						payload: {
 							space: roomFn(uid),
 						},

@@ -725,16 +725,16 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 			originFn(writer, propFn(writer, payload, "origin"));
 			itemRefFn(writer, propFn(writer, payload, "item"));
 			return;
-		case Skb3.Command["studio.showSpace"]:
+		case Skb3.Command["space.select"]:
 			if (!checkKeysFn(writer, payload, ["space"])) return;
 			safeIntFn(writer, propFn(writer, payload, "space"), true);
 			return;
-		case Skb3.Command["studio.relocateItem"]:
+		case Skb3.Command["item.relocate"]:
 			if (!checkKeysFn(writer, payload, ["itemId", "location"])) return;
 			safeIntFn(writer, propFn(writer, payload, "itemId"), true);
 			locFn(writer, propFn(writer, payload, "location"));
 			return;
-		case Skb3.Command["studio.resetSpace"]:
+		case Skb3.Command["space.reset"]:
 			if (!checkKeysFn(writer, payload, ["space", "spaceUid"])) return;
 			safeIntFn(writer, propFn(writer, payload, "space"), true);
 			uidFn(writer, propFn(writer, payload, "spaceUid"));

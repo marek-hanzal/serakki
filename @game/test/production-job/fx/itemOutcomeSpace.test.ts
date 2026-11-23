@@ -161,7 +161,7 @@ it.effect(
 			expect(restored.readCheckpointFn()).toEqual(saved);
 			restored.resultFn(
 				restored.commandFn({
-					op: "studio.relocateItem",
+					op: "item.relocate",
 					payload: {
 						itemId: blocker.id,
 						location: {

@@ -24,7 +24,7 @@ it.effect(
 			])
 				f.engine.resultFn(
 					f.engine.commandFn({
-						op: "studio.showSpace",
+						op: "space.select",
 						payload: {
 							space,
 						},

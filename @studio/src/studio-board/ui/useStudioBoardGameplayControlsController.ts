@@ -119,7 +119,7 @@ export const useStudioBoardGameplayControlsController = ({
 				requestGameWorkerFx({
 					game,
 					request: {
-						op: "studio.resetSpace",
+						op: "space.reset",
 						payload: {
 							spaceUid: uid,
 							space: game.getStatusFn().currentSpace,

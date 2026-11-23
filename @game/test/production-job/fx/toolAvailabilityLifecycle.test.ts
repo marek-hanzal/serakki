@@ -179,7 +179,7 @@ it.effect(
 			const relocateFn = (fixture: typeof engine, x: number, y: number) =>
 				fixture.resultFn(
 					fixture.commandFn({
-						op: "studio.relocateItem",
+						op: "item.relocate",
 						payload: {
 							itemId: tool.id,
 							location: {

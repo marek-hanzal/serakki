@@ -207,7 +207,7 @@ describe("Worker publication credit", () => {
 			publication.acknowledgeFn(frames[3].publicationId);
 			await Effect.runPromise(
 				commandFx({
-					op: "studio.resetSpace",
+					op: "space.reset",
 					payload: {
 						space: initial.state.currentSpace,
 						spaceUid: 10,

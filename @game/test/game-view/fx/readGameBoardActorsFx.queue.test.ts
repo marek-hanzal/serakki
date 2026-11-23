@@ -131,7 +131,7 @@ it("keeps interleaved work attached to its exact owner across Spaces", async () 
 				expect(home?.view.board?.actors[1]?.running).toBe(false);
 				expect(yield* fixture.inspectFx).toEqual(before);
 				yield* fixture.commandFx({
-					op: "studio.showSpace",
+					op: "space.select",
 					payload: {
 						space: 2,
 					},

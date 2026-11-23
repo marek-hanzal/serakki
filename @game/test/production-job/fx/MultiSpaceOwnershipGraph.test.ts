@@ -127,7 +127,7 @@ it.effect(
 			engine.resultFn(engine.advanceFn(4));
 			engine.resultFn(
 				engine.commandFn({
-					op: "studio.relocateItem",
+					op: "item.relocate",
 					payload: {
 						itemId: owner.id,
 						location: {
@@ -142,7 +142,7 @@ it.effect(
 			);
 			engine.resultFn(
 				engine.commandFn({
-					op: "studio.showSpace",
+					op: "space.select",
 					payload: {
 						space: remote,
 					},

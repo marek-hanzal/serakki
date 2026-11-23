@@ -137,7 +137,7 @@ export const setupFx = Effect.fn(function* (twoBags = false) {
 	const moveFn = (itemId: number, space: number, x = 0) =>
 		engine.resultFn(
 			engine.commandFn({
-				op: "studio.relocateItem",
+				op: "item.relocate",
 				payload: {
 					itemId,
 					location: {

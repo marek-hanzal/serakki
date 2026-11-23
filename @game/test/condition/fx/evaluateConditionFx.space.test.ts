@@ -106,7 +106,7 @@ it.effect(
 			]);
 			world.resultFn(
 				world.commandFn({
-					op: "studio.showSpace",
+					op: "space.select",
 					payload: {
 						space: 1,
 					},
@@ -119,7 +119,7 @@ it.effect(
 			]);
 			world.resultFn(
 				world.commandFn({
-					op: "studio.resetSpace",
+					op: "space.reset",
 					payload: {
 						space: 3,
 						spaceUid: U.room,

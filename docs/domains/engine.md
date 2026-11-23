@@ -23,8 +23,9 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Placement](../../@engine/src/placement/fn/plan.hpp) | Finds free Board cells for spawns and Outcome drops. |
 | [Outcome placement](../../@engine/src/outcome-placement/fn/apply.hpp) | Resolves a live target, plans its cells, and places Self or spawns Items. |
 | [Space destination](../../@engine/src/space-destination/fn/ensure.hpp) | Finds or initializes a Global or Inventory Space for navigation and placement. |
-| [Space navigation](../../@engine/src/space-navigation/fn/apply.hpp) | Applies a selected destination to the current Space. |
-| [Space reset](../../@engine/src/space-reset/fn/apply.hpp) | Resolves the live target and rebuilds its Board with the selected definition. |
+| [Space navigation](../../@engine/src/space-navigation/fn/apply.hpp) | Applies an Outcome destination or [selects an initialized Space](../../@engine/src/space-navigation/fn/select.hpp) by identity. |
+| [Item relocation](../../@engine/src/item-relocate/fn/execute.hpp) | Places an unheld Item at an exact Board cell with a new revision. |
+| [Space reset](../../@engine/src/space-reset/fn/apply.hpp) | Rebuilds a target Board with the selected definition. [Exact reset](../../@engine/src/space-reset/fn/execute.hpp) takes a live identity and definition UID. |
 | [Remove](../../@engine/src/item-remove/fn/apply.hpp) | Retires the captured Self and its Inventory tree in the owning Outcome. |
 | [Counter write](../../@engine/src/counter/fn/apply.hpp) | Applies a selected delta to an admitted Item slot and records the changed value. |
 | [Replace](../../@engine/src/item-replace/fn/apply.hpp) and [Counter Transfer](../../@engine/src/counter-transfer/fn/apply.hpp) | Replaces Self and lets later effects in the same Outcome copy its captured Counter state to the successor. |

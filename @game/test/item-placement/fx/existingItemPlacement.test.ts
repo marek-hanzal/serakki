@@ -48,7 +48,7 @@ it.effect("relocates Board identities without losing passive state or Inventory 
 			}),
 			before = fixture.readCheckpointFn();
 		const reply = fixture.commandFn({
-			op: "studio.relocateItem",
+			op: "item.relocate",
 			payload: {
 				itemId: source.id,
 				location: boardFn(source.location.space, 0, 2),
@@ -84,7 +84,7 @@ it.effect("relocates Board identities without losing passive state or Inventory 
 		const unchanged = fixture.readCheckpointFn();
 		expect(
 			fixture.commandFn({
-				op: "studio.relocateItem",
+				op: "item.relocate",
 				payload: {
 					itemId: source.id,
 					location: live.location,

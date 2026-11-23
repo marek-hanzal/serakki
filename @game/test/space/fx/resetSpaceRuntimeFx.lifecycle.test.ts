@@ -85,7 +85,7 @@ it.effect(
 			const fixture = yield* createInventoryExecutionFx(config, inventoryCheckpointFn(state));
 			const before = yield* fixture.stateFx;
 			yield* fixture.commandFx({
-				op: "studio.resetSpace",
+				op: "space.reset",
 				payload: {
 					space: 1,
 					spaceUid: U.room7,

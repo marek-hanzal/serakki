@@ -342,7 +342,7 @@ it.effect("rejects a public invalid write without changing checkpoint or committ
 		const fixture = yield* restoreEngineFixtureFx(loaded, checkpointFn(state));
 		const before = fixture.readCheckpointFn();
 		const reply = fixture.commandFn({
-			op: "studio.relocateItem",
+			op: "item.relocate",
 			payload: {
 				itemId: I.first,
 				location: state.items[1]!.location,

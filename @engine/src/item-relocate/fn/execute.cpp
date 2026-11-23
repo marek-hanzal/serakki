@@ -1,0 +1,82 @@
+#include "item-relocate/fn/execute.hpp"
+
+#include "board-location/schema/location.hpp"
+#include "board/fn/occupant.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "item-relocate/schema/result.hpp"
+#include "kernel/types.hpp"
+#include "record/service/records.hpp"
+#include "runtime-item/schema/items.hpp"
+#include "runtime-space/schema/spaces.hpp"
+#include "runtime/service/runtime.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "uid/schema/uid.hpp"
+
+#include <string>
+
+namespace serakki::item::relocate {
+
+using neon::Failure;
+using neon::FailureField;
+using neon::WireErrorCode;
+using neon::kNoSlot;
+using serakki::identity::Identity;
+using serakki::slot::Slot;
+using serakki::uid::Uid;
+
+Result execute(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    Identity item,
+    serakki::board::location::Location destination
+) {
+    const auto &items = runtime.items();
+    const auto &spaces = runtime.spaces();
+    const Slot item_slot = items.find(item);
+    if (item_slot == kNoSlot)
+        throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, item}}, "Item does not exist.");
+    if (items.hold(item_slot) != 0)
+        throw Failure(WireErrorCode::item_held, {{FailureField::item_id, item}}, "Item is held.");
+
+    const Slot destination_slot = spaces.find(destination.space);
+    Slot ancestor = destination_slot;
+    while (ancestor != kNoSlot && spaces[ancestor].owner_id != 0) {
+        const Identity owner = spaces[ancestor].owner_id;
+        if (owner == item) {
+            throw Failure(
+                WireErrorCode::placement_unavailable,
+                {{FailureField::reason, "inventory:self"}},
+                "inventory:self"
+            );
+        }
+        const Slot owner_slot = items.find(owner);
+        if (owner_slot == kNoSlot) break;
+        ancestor = items.space_slot(owner_slot);
+    }
+    if (destination_slot == kNoSlot) {
+        throw Failure(
+            WireErrorCode::space_not_found, {{FailureField::space, destination.space}}, "Space missing."
+        );
+    }
+
+    const auto &board = spaces[destination_slot];
+    const auto &definition = runtime.config().space(board.active_def);
+    const Slot occupant = serakki::board::occupant(board, destination.x, destination.y);
+    if (!definition.contains(destination.x, destination.y) || (occupant != kNoSlot && occupant != item_slot)) {
+        throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
+    }
+
+    const auto previous = items.location(item_slot);
+    const Uid definition_uid = runtime.item_uid(item_slot);
+    if (previous == destination)
+        (void)runtime.revise_item(item_slot);
+    else
+        runtime.relocate_item(item_slot, destination_slot, destination.x, destination.y, true);
+    records.append(serakki::item::record::PlaceRecord{item, definition_uid, previous, destination, item});
+    return {item, definition_uid, previous, destination};
+}
+
+}

@@ -4,9 +4,9 @@
 #include "command-result/schema/advance.hpp"
 #include "command-result/schema/hold.hpp"
 #include "command-result/schema/job.hpp"
-#include "command-result/schema/relocation.hpp"
 #include "command-result/schema/terminal.hpp"
 #include "drop/schema/result.hpp"
+#include "item-relocate/schema/result.hpp"
 #include "receive/schema/result.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -27,7 +27,7 @@ using CommandResult = std::variant<
     TerminalResult,
     JobSnapshot,
     std::optional<HoldResult>,
-    RelocationResult,
+    serakki::item::relocate::Result,
     serakki::drop::Result,
     serakki::receive::Result,
     serakki::skb3::activation::Result,

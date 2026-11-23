@@ -22,6 +22,10 @@
 #include <type_traits>
 #include <variant>
 
+namespace serakki::item::relocate {
+struct Result;
+}
+
 namespace serakki {
 namespace receive {
 struct Result;
@@ -32,7 +36,6 @@ namespace result {
 struct AdvanceResult;
 struct HoldResult;
 struct JobSnapshot;
-struct RelocationResult;
 struct TerminalResult;
 }  // namespace result
 }  // namespace command
@@ -78,7 +81,7 @@ void write(Writer &writer, const Reply &reply) {
                         writer::varint(writer, e->item);
                         writer::varint(writer, e->hold);
                     }
-                } else if constexpr (std::is_same_v<T, serakki::command::result::RelocationResult>) {
+                } else if constexpr (std::is_same_v<T, serakki::item::relocate::Result>) {
                     writer::varint(writer, e.item);
                     writer::varint(writer, e.def_uid);
                     location::write(writer, e.previous);

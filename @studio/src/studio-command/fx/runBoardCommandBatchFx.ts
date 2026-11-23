@@ -264,7 +264,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				case "reset_space":
 					yield* requireManualFx;
 					yield* requestFx({
-						op: "studio.resetSpace",
+						op: "space.reset",
 						payload: command.data,
 					});
 					return {
@@ -380,7 +380,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					yield* requireManualFx;
 					const { itemId, targetSpace, x, y } = command.data;
 					const result = yield* requestFx({
-						op: "studio.relocateItem",
+						op: "item.relocate",
 						payload: {
 							itemId,
 							location: {
@@ -487,7 +487,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					};
 				case "show_space": {
 					const result = yield* requestFx({
-						op: "studio.showSpace",
+						op: "space.select",
 						payload: command.data,
 					});
 					yield* showSpaceFx(session, result.space);

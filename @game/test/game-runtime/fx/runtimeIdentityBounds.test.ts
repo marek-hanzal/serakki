@@ -129,7 +129,7 @@ it.effect("issues the final safe runtime identity once and keeps wide Space iden
 		// Navigation issues no identity, so the exhausted world still reaches the wide Space.
 		expect(
 			exhausted.commandFn({
-				op: "studio.showSpace",
+				op: "space.select",
 				payload: {
 					space: wideSpace,
 				},

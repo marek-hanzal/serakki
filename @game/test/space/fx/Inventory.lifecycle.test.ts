@@ -30,7 +30,7 @@ it.effect("returns to the existing rebuilt home instead of surviving history aft
 			second = state.items[1]!;
 		const fixture = yield* createInventoryExecutionFx(config, inventoryCheckpointFn(state));
 		yield* fixture.commandFx({
-			op: "studio.resetSpace",
+			op: "space.reset",
 			payload: {
 				space: 1,
 				spaceUid: U.room7,
@@ -138,7 +138,7 @@ it.effect(
 			const inner = yield* fixture.enterFx(child.id);
 			yield* fixture.enterFx(checkpoint.state.items[0]!.id);
 			yield* fixture.commandFx({
-				op: "studio.resetSpace",
+				op: "space.reset",
 				payload: {
 					space: outer.currentSpace,
 					spaceUid: U.room,
@@ -159,7 +159,7 @@ it.effect(
 				reset.items.filter(({ location }) => location.space === outer.currentSpace),
 			).toHaveLength(1);
 			yield* fixture.commandFx({
-				op: "studio.resetSpace",
+				op: "space.reset",
 				payload: {
 					space: 1,
 					spaceUid: U.room7,

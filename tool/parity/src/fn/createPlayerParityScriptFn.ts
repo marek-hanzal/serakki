@@ -257,7 +257,7 @@ export const createPlayerParityScriptFn = ({
 		}
 		if (roll < 85)
 			return {
-				op: "studio.relocateItem",
+				op: "item.relocate",
 				itemId: item.itemId,
 				location: locationFn(),
 			};
@@ -265,12 +265,12 @@ export const createPlayerParityScriptFn = ({
 			const space = pickFn(state.spaces);
 			return chanceFn(0.4)
 				? {
-						op: "studio.resetSpace",
+						op: "space.reset",
 						space: space?.id ?? unknownIdentity,
 						spaceUid: space?.activeDef ?? unknownIdentity,
 					}
 				: {
-						op: "studio.showSpace",
+						op: "space.select",
 						space: space?.id ?? unknownIdentity,
 					};
 		}

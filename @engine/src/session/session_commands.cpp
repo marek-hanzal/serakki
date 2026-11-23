@@ -1,11 +1,10 @@
-// long-file: 624 lines; routes admitted gameplay, UI and Studio commands in domain and transaction order.
+// long-file: 580 lines; routes commands and admits their operation-specific references in transaction order.
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-activation/schema/result.hpp"
 #include "session/session.hpp"
-#include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "runtime-undo/schema/mark.hpp"
 #include "condition/fn/evaluate.hpp"
@@ -19,6 +18,8 @@
 #include "drop/schema/semantic_command.hpp"
 #include "drop/schema/semantic_occupant.hpp"
 #include "error/failure.hpp"
+#include "item-relocate/fn/execute.hpp"
+#include "item-relocate/schema/result.hpp"
 #include "job/fn/cancel.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
@@ -40,6 +41,8 @@
 #include "skb3-origin/fn/read.hpp"
 #include "skb3-receive/fn/read.hpp"
 #include "simulation/fn/advance.hpp"
+#include "space-navigation/fn/select.hpp"
+#include "space-reset/fn/execute.hpp"
 #include "record/service/records.hpp"
 #include "runtime/service/runtime.hpp"
 #include "identity/schema/identity.hpp"
@@ -54,7 +57,6 @@
 #include "command-result/schema/advance.hpp"
 #include "command-result/schema/hold.hpp"
 #include "command-result/schema/job.hpp"
-#include "command-result/schema/relocation.hpp"
 #include "command-result/schema/result.hpp"
 #include "command-result/schema/terminal.hpp"
 #include "interaction-view/schema/target.hpp"
@@ -97,7 +99,6 @@ using serakki::command::result::CommandResult;
 using serakki::runtime::Runtime;
 
 using serakki::item::record::DisappearRecord;
-using serakki::item::record::PlaceRecord;
 using serakki::item::record::SpawnRecord;
 
 using serakki::identity::Identity;
@@ -310,68 +311,23 @@ CommandResult Session::dispatch_command(Operation op, Reader &r, RandomService &
         }
         return retire_item(s);
     }
-    case Operation::studio_show_space: {
-        const Identity sp_id = wire::reader::safe_int(r, true);
+    case Operation::space_select: {
+        const Identity space = wire::reader::safe_int(r, true);
         require_wire_complete(r);
-        if (runtime_.spaces().find(sp_id) == kNoSlot) {
-            throw Failure(WireErrorCode::space_not_found, {{FailureField::space, sp_id}}, "Space not initialized.");
-        }
-        runtime_.set_current_space(sp_id);
+        serakki::space::navigation::select(runtime_, space);
         return std::monostate{};
     }
-    case Operation::studio_relocate_item: {
-        const Identity id = wire::reader::safe_int(r, true);
-        const BoardLocation dst = wire::location::read(r);
+    case Operation::item_relocate: {
+        const Identity item = wire::reader::safe_int(r, true);
+        const BoardLocation destination = wire::location::read(r);
         require_wire_complete(r);
-        const Slot s = items.find(id);
-        if (s == kNoSlot)
-            throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, id}}, "Item does not exist.");
-        if (items.hold(s) != 0)
-            throw Failure(WireErrorCode::item_held, {{FailureField::item_id, id}}, "Item is held.");
-        Slot anc = runtime_.spaces().find(dst.space);
-        while (anc != kNoSlot && runtime_.spaces()[anc].owner_id != 0) {
-            const Identity o = runtime_.spaces()[anc].owner_id;
-            if (o == id) {
-                throw Failure(
-                    WireErrorCode::placement_unavailable,
-                    {{FailureField::reason, "inventory:self"}},
-                    "inventory:self"
-                );
-            }
-            const Slot p = items.find(o);
-            if (p == kNoSlot) break;
-            anc = items.space_slot(p);
-        }
-        const Slot dst_sp = runtime_.spaces().find(dst.space);
-        if (dst_sp == kNoSlot) {
-            throw Failure(WireErrorCode::space_not_found, {{FailureField::space, dst.space}}, "Space missing.");
-        }
-        const auto &board = runtime_.spaces()[dst_sp];
-        const auto &sdef = cfg_->space(board.active_def);
-        const Slot occ = serakki::board::occupant(board, dst.x, dst.y);
-        if (!sdef.contains(dst.x, dst.y) || (occ != kNoSlot && occ != s)) {
-            throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
-        }
-        const BoardLocation prev = items.location(s);
-        const Uid uid = runtime_.item_uid(s);
-        if (prev == dst)
-            (void)runtime_.revise_item(s);
-        else
-            runtime_.relocate_item(s, dst_sp, dst.x, dst.y, true);
-        records_.append(PlaceRecord{id, uid, prev, dst, id});
-        return serakki::command::result::RelocationResult{id, uid, prev, dst};
+        return serakki::item::relocate::execute(runtime_, records_, item, destination);
     }
-    case Operation::studio_reset_space: {
-        const Identity sp_id = wire::reader::safe_int(r, true);
-        const Uid sp_uid = wire::reader::uid(r);
+    case Operation::space_reset: {
+        const Identity space = wire::reader::safe_int(r, true);
+        const Uid definition_uid = wire::reader::uid(r);
         require_wire_complete(r);
-        const DefIdx def_idx = cfg_->find_space(sp_uid);
-        if (def_idx == kNoDef)
-            throw Failure(WireErrorCode::space_not_found, {{FailureField::space_uid, sp_uid}}, "Space def missing.");
-        const Slot sp_slot = runtime_.spaces().find(sp_id);
-        if (sp_slot == kNoSlot)
-            throw Failure(WireErrorCode::space_not_found, {{FailureField::space, sp_id}}, "Space missing.");
-        runtime_.reset_space(sp_slot, def_idx, records_, cfg_->start().current_space.uid);
+        serakki::space::reset::execute(runtime_, records_, space, definition_uid);
         return std::monostate{};
     }
     case Operation::production_start:

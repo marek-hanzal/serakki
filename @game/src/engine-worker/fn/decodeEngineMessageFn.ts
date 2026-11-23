@@ -766,8 +766,8 @@ const commandResultFn = (reader: Reader, op: number): unknown => {
 		case Skb3.Command["world.setTime"]:
 		case Skb3.Command["game.start"]:
 		case Skb3.Command["interaction.release"]:
-		case Skb3.Command["studio.showSpace"]:
-		case Skb3.Command["studio.resetSpace"]:
+		case Skb3.Command["space.select"]:
+		case Skb3.Command["space.reset"]:
 		case Skb3.Command["ui.interaction.cancel"]:
 			return null;
 		case Skb3.Command["production.cancelJob"]:
@@ -784,7 +784,7 @@ const commandResultFn = (reader: Reader, op: number): unknown => {
 						holdId: safeIntFn(reader, true),
 					}
 				: null;
-		case Skb3.Command["studio.relocateItem"]:
+		case Skb3.Command["item.relocate"]:
 			return {
 				itemId: safeIntFn(reader, true),
 				itemUid: uidFn(reader),

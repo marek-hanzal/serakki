@@ -129,7 +129,7 @@ describe("C++ Worker finite operation admission", () => {
 						});
 						if (change === "relocation")
 							yield* f.commandFx({
-								op: "studio.relocateItem",
+								op: "item.relocate",
 								payload: {
 									itemId: f.owner.id,
 									location: {
@@ -150,7 +150,7 @@ describe("C++ Worker finite operation admission", () => {
 							});
 						if (change === "navigation")
 							yield* f.commandFx({
-								op: "studio.showSpace",
+								op: "space.select",
 								payload: {
 									space: f.remote.id,
 								},
@@ -252,7 +252,7 @@ describe("C++ Worker finite operation admission", () => {
 					};
 					const accepted = f.requestFx(operation);
 					yield* f.commandFx({
-						op: "studio.showSpace",
+						op: "space.select",
 						payload: {
 							space: f.remote.id,
 						},

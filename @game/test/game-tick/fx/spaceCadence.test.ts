@@ -167,7 +167,7 @@ it.effect("preserves all-room progress through JSON save/load and navigation", (
 		if (remote === undefined) throw new Error("Cadence fixture lost its remote room.");
 		loaded.resultFn(
 			loaded.commandFn({
-				op: "studio.showSpace",
+				op: "space.select",
 				payload: {
 					space: remote.id,
 				},

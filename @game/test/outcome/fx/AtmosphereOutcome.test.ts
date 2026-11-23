@@ -47,7 +47,7 @@ it.effect(
 			])
 				f.engine.resultFn(
 					f.engine.commandFn({
-						op: "studio.showSpace",
+						op: "space.select",
 						payload: {
 							space,
 						},
@@ -215,7 +215,7 @@ it.effect(
 			expect(destroyed.state.spaces.some(({ id }) => id === room)).toBe(false);
 			f.engine.resultFn(
 				f.engine.commandFn({
-					op: "studio.resetSpace",
+					op: "space.reset",
 					payload: {
 						space: f.lab,
 						spaceUid: A.home,

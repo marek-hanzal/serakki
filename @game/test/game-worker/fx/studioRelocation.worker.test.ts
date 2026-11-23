@@ -1,4 +1,4 @@
-// long-file: 316 lines; studio.relocateItem scenarios on one Worker server fixture; the main proof walks paid work, clocks, Counters and nested Inventory through one relocation.
+// long-file: 316 lines; item.relocate scenarios on one Worker server fixture; the main proof walks paid work, clocks, Counters and nested Inventory through one relocation.
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -51,7 +51,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 		};
 		const relocateFn = (itemId: number, space: number, x = 0, y = 0) =>
 			fixture.requestFn({
-				op: "studio.relocateItem",
+				op: "item.relocate",
 				payload: {
 					itemId,
 					location: locationFn(space, x, y),
@@ -81,7 +81,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 		expect(source.counters).toEqual(checkpoint.state.items[0]?.counters);
 		const receipt = await relocateFn(forgeId, remote);
 		expect(receipt).toMatchObject({
-			op: "studio.relocateItem",
+			op: "item.relocate",
 			value: {
 				itemId: forgeId,
 				itemUid: U.forge,
@@ -282,7 +282,7 @@ it("rejects fixture relocation outside a Manual ephemeral session before mutatio
 			});
 			await expect(
 				fixture.requestFn({
-					op: "studio.relocateItem",
+					op: "item.relocate",
 					payload: {
 						itemId: forgeId,
 						location: locationFn(remote),

@@ -99,7 +99,7 @@ describe("Board Item semantic identity", () => {
 				const second = fixture.spawnFn(U.forge, 1);
 				fixture.resultFn(
 					fixture.commandFn({
-						op: "studio.relocateItem",
+						op: "item.relocate",
 						payload: {
 							itemId: second.id,
 							location: locationFn(second.location.space, 4),
@@ -353,7 +353,7 @@ describe("Board Item semantic identity", () => {
 				expect(fixture.readCheckpointFn()).toEqual(before);
 				fixture.resultFn(
 					fixture.commandFn({
-						op: "studio.relocateItem",
+						op: "item.relocate",
 						payload: {
 							itemId: target.id,
 							location: locationFn(target.location.space, 4),

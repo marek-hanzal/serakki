@@ -403,18 +403,18 @@ export const createEngineWorkerExecutionFx = (
 						if (
 							// biome-ignore lint/plugin/review-long-condition: Manual advance and ephemeral relocation have distinct admission requirements but retain one control-unavailable rejection before execution.
 							(operation.op === "simulation.advance" && !admission.manual) ||
-							(operation.op === "studio.relocateItem" &&
+							(operation.op === "item.relocate" &&
 								(!admission.manual || !admission.ephemeral))
 						)
 							throw {
 								code: "control-unavailable",
 								message: "This operation requires an admitted Manual tool session.",
 							} satisfies GameWorkerErrorSchema.Type;
-						if (operation.op === "studio.showSpace" && !admission.ephemeral)
+						if (operation.op === "space.select" && !admission.ephemeral)
 							throw {
 								code: "control-unavailable",
 								message:
-									"Showing an exact Space requires an ephemeral Studio session.",
+									"Selecting a Space requires an ephemeral session.",
 							} satisfies GameWorkerErrorSchema.Type;
 						if (!onCommitFn()) throw cancelled;
 						return match(operation)
@@ -547,7 +547,7 @@ export const createEngineWorkerExecutionFx = (
 							)
 							.with(
 								{
-									op: "studio.resetSpace",
+									op: "space.reset",
 								},
 								({ op, payload }) => {
 									commandFn(op, payload);
@@ -559,7 +559,7 @@ export const createEngineWorkerExecutionFx = (
 							)
 							.with(
 								{
-									op: "studio.showSpace",
+									op: "space.select",
 								},
 								({ op, payload }) => {
 									commandFn(op, payload);
@@ -574,7 +574,7 @@ export const createEngineWorkerExecutionFx = (
 							)
 							.with(
 								{
-									op: "studio.relocateItem",
+									op: "item.relocate",
 								},
 								({ op, payload }) => ({
 									op,

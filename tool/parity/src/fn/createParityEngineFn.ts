@@ -338,16 +338,16 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 					() => commandFn(intent.op, payload),
 				);
 			}
-			case "studio.showSpace":
+			case "space.select":
 				return commandFn(intent.op, {
 					space: intent.space,
 				});
-			case "studio.relocateItem":
+			case "item.relocate":
 				return commandFn(intent.op, {
 					itemId: intent.itemId,
 					location: intent.location,
 				});
-			case "studio.resetSpace":
+			case "space.reset":
 				return commandFn(intent.op, {
 					space: intent.space,
 					spaceUid: intent.spaceUid,

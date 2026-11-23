@@ -154,7 +154,7 @@ it("resolves candidates and direct intent in the source Space independently of t
 				)?.itemHoldId;
 				expect(hold).toEqual(expect.any(Number));
 				yield* f.commandFx({
-					op: "studio.showSpace",
+					op: "space.select",
 					payload: {
 						space: viewed.id,
 					},
@@ -188,7 +188,7 @@ it("resolves candidates and direct intent in the source Space independently of t
 					},
 				});
 				yield* f.commandFx({
-					op: "studio.relocateItem",
+					op: "item.relocate",
 					payload: {
 						itemId: tool.id,
 						location: f.locationFn(1, remote.id),
@@ -264,7 +264,7 @@ it("requires the exact Item definition, tolerates stationary revision changes, a
 				expect((yield* f.inspectFx).state.items[0]?.itemHoldId).toBeUndefined();
 				const revision = f.sourceItem.revision;
 				yield* f.commandFx({
-					op: "studio.relocateItem",
+					op: "item.relocate",
 					payload: {
 						itemId: source.itemId,
 						location: source.location,
@@ -362,7 +362,7 @@ it.each([
 						stale = yield* f.sourceFx;
 					if (reason === "source-moved") {
 						yield* f.commandFx({
-							op: "studio.relocateItem",
+							op: "item.relocate",
 							payload: {
 								itemId: stale.itemId,
 								location: f.locationFn(2),
@@ -372,7 +372,7 @@ it.each([
 					} else {
 						expect(yield* f.beginFx(1)).toBe(true);
 						yield* f.commandFx({
-							op: "studio.resetSpace",
+							op: "space.reset",
 							payload: {
 								space: stale.location.space,
 								spaceUid: U.home,

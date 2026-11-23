@@ -1,0 +1,28 @@
+#pragma once
+
+#include "identity/schema/identity.hpp"
+#include "uid/schema/uid.hpp"
+
+namespace serakki::record {
+class Records;
+}
+
+namespace serakki::runtime {
+class Runtime;
+}
+
+namespace serakki::space::reset {
+
+/*
+ * Rebuilds an initialized Space identified by its runtime identity,
+ * using an exact definition UID. The reset retires the old Board contents
+ * and records their removal in the caller's transaction.
+ */
+void execute(
+    serakki::runtime::Runtime &runtime,
+    serakki::record::Records &records,
+    serakki::identity::Identity space,
+    serakki::uid::Uid definition_uid
+);
+
+}

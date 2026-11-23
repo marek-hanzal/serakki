@@ -235,7 +235,7 @@ describe("player Item hold", () => {
 				hold = fixture.holdFn(target);
 			fixture.resultFn(
 				fixture.commandFn({
-					op: "studio.resetSpace",
+					op: "space.reset",
 					payload: {
 						space: target.location.space,
 						spaceUid: U.home,
@@ -468,7 +468,7 @@ describe("player Item hold", () => {
 				const childHold = fixture.holdFn(child);
 				fixture.resultFn(
 					fixture.commandFn({
-						op: "studio.showSpace",
+						op: "space.select",
 						payload: {
 							space: ancestor.location.space,
 						},

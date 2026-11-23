@@ -204,9 +204,9 @@ A complete request for an unknown operation in `0..255` returns `UnsupportedOper
 | `5` | `interaction.hold` | `itemId: varint`, `itemUid: varint`, `location: Location` | `opt<(itemId: varint, holdId: varint)>` (absent → `null`) |
 | `6` | `interaction.release` | `itemId: varint`, `holdId: varint` | *(empty → `null`)* |
 | `7` | `item.remove` | `origin: Origin`, `item: ItemRef` | `StateItem` |
-| `8` | `studio.showSpace` | `space: varint` | *(empty → `null`)* |
-| `9` | `studio.relocateItem` | `itemId: varint`, `location: Location` | `itemId: varint`, `itemUid: varint`, `previousLocation: Location`, `location: Location` |
-| `10` | `studio.resetSpace` | `space: varint`, `spaceUid: varint` | *(empty → `null`)* |
+| `8` | `space.select` | `space: varint` | *(empty → `null`)* |
+| `9` | `item.relocate` | `itemId: varint`, `location: Location` | `itemId: varint`, `itemUid: varint`, `previousLocation: Location`, `location: Location` |
+| `10` | `space.reset` | `space: varint`, `spaceUid: varint` | *(empty → `null`)* |
 | `11` | `production.start` | `origin: Origin`, `ownerItemId: varint`, `productionUid: varint` | `JobState` |
 | `12` | `item.activate` | `origin: Origin`, `item: ItemRef` | `JobState` |
 | `13` | `production.cancelJob` | `origin: Origin`, `ownerItemId: varint`, `jobId: varint` | `bool` |

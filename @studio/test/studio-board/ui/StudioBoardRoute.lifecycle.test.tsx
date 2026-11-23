@@ -117,7 +117,7 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		expect(state.providerMounts).toBe(1);
 		await act(async () => {
 			await first.resource.game.requestFn({
-				op: "studio.resetSpace",
+				op: "space.reset",
 				payload: {
 					space: first.resource.game.getStatusFn().currentSpace,
 					spaceUid,

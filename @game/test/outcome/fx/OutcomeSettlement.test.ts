@@ -299,7 +299,7 @@ it.effect(
 				throw new Error("Settlement fixture lost its presented Board.");
 			f.engine.resultFn(
 				f.engine.commandFn({
-					op: "studio.showSpace",
+					op: "space.select",
 					payload: {
 						space: remote.id,
 					},

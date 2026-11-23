@@ -185,7 +185,7 @@ it("shows initialized Spaces in order before capture without rebuilding world st
 			.find(
 				(message) =>
 					message.kind === "request" &&
-					message.operation.op === "studio.showSpace" &&
+					message.operation.op === "space.select" &&
 					message.operation.payload.space === unknownSpace,
 			);
 		// biome-ignore lint/plugin/review-if-heavy-block: Each guard establishes a different runtime or transport receipt before the next assertion and retains its specific missing-evidence failure.

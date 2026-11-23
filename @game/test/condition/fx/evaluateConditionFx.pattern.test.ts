@@ -119,7 +119,7 @@ it.effect(
 			const relocateFn = (itemId: number, x: number, y: number) =>
 				world.resultFn(
 					world.commandFn({
-						op: "studio.relocateItem",
+						op: "item.relocate",
 						payload: {
 							itemId,
 							location: {

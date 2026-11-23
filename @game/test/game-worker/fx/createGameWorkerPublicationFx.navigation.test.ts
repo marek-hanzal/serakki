@@ -122,7 +122,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		if (roomRead.op !== "board.read" || roomRead.value.value.kind !== "ready")
 			throw new Error("Missing room query.");
 		await fixture.requestFn({
-			op: "studio.resetSpace",
+			op: "space.reset",
 			payload: {
 				space: roomRead.value.value.board.space,
 				spaceUid: U.room7,
@@ -183,7 +183,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		expect(boardFn().navigationNotice).toBeNull();
 		const room = boardFn().space;
 		await fixture.requestFn({
-			op: "studio.resetSpace",
+			op: "space.reset",
 			payload: {
 				space: room,
 				spaceUid: U.room7,
@@ -214,7 +214,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		await nextFrameFn();
 		expect(applied.view.board).toBeNull();
 		await fixture.requestFn({
-			op: "studio.resetSpace",
+			op: "space.reset",
 			payload: {
 				space: room,
 				spaceUid: U.room,

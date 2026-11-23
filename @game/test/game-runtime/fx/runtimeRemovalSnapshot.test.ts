@@ -125,7 +125,7 @@ it.effect(
 			});
 			const before = fixture.readCheckpointFn();
 			const missing = fixture.commandFn({
-				op: "studio.resetSpace",
+				op: "space.reset",
 				payload: {
 					space: before.state.currentSpace,
 					spaceUid: 999,
@@ -135,7 +135,7 @@ it.effect(
 			expect(missing.events).toEqual([]);
 			expect(fixture.readCheckpointFn().state).toEqual(before.state);
 			const reply = fixture.commandFn({
-				op: "studio.resetSpace",
+				op: "space.reset",
 				payload: {
 					space: before.state.currentSpace,
 					spaceUid: 11,

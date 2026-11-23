@@ -1,4 +1,4 @@
-// long-file: 1138 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
+// long-file: 1137 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
@@ -253,10 +253,9 @@ const playerOwnerFields = {
  * `simulation.advance` a bounded manual step count (tool work, never elapsed-time
  * compensation). `view.set` selects the Board and at most one Detail watch.
  * `session.preferences` carries host assistance and is never saved. Engine-forwarded
- * command semantics (`item.*`, `world.setTime`): docs/skb3.md. `studio.showSpace` and
- * `studio.relocateItem` are ephemeral (relocation preserves ownership and paid work);
- * `studio.resetSpace` resets one initialized Space atomically. `board.read` and `studio.*` reads are explicit pinned tool reads, never a
- * UI subscription.
+ * commands follow docs/skb3.md. `space.select` requires an ephemeral session;
+ * `item.relocate` also requires manual admission. `board.read` and the Studio
+ * queries are explicit pinned tool reads, never a UI subscription.
  */
 const operationSchema = z.discriminatedUnion("op", [
 	z
@@ -435,13 +434,13 @@ const operationSchema = z.discriminatedUnion("op", [
 		})
 		.strict(),
 	z.strictObject({
-		op: z.literal("studio.showSpace"),
+		op: z.literal("space.select"),
 		payload: z.strictObject({
 			space: RuntimeIdSchema,
 		}),
 	}),
 	z.strictObject({
-		op: z.literal("studio.relocateItem"),
+		op: z.literal("item.relocate"),
 		payload: z.strictObject({
 			itemId: RuntimeIdSchema,
 			location: BoardLocationSchema,
@@ -450,7 +449,7 @@ const operationSchema = z.discriminatedUnion("op", [
 
 	z
 		.object({
-			op: z.literal("studio.resetSpace"),
+			op: z.literal("space.reset"),
 			payload: z
 				.object({
 					space: RuntimeIdSchema,
@@ -763,14 +762,14 @@ const resultSchema = z.discriminatedUnion("op", [
 		})
 		.strict(),
 	z.strictObject({
-		op: z.literal("studio.showSpace"),
+		op: z.literal("space.select"),
 		value: z.strictObject({
 			space: RuntimeIdSchema,
 			spaceUid: IdSchema,
 		}),
 	}),
 	z.strictObject({
-		op: z.literal("studio.relocateItem"),
+		op: z.literal("item.relocate"),
 		value: z.strictObject({
 			itemId: RuntimeIdSchema,
 			itemUid: IdSchema,
@@ -780,7 +779,7 @@ const resultSchema = z.discriminatedUnion("op", [
 	}),
 	z
 		.object({
-			op: z.literal("studio.resetSpace"),
+			op: z.literal("space.reset"),
 			value: z
 				.object({
 					space: RuntimeIdSchema,
