@@ -1,5 +1,4 @@
-// long-file: 1014 lines; one lighting-frame owner: shadow-footprint culling, the ground WGSL, mask atlas, history targets and version-keyed invalidation share one caster geometry and GPU resource set behind updateFx.
-import { LightFalloffProfiles } from "~/lighting/constant/LightFalloffProfiles";
+// long-file: 981 lines; one lighting-frame owner: shadow-footprint culling, the ground WGSL, mask atlas, history targets and version-keyed invalidation share one caster geometry and GPU resource set behind updateFx.
 import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
 import { boardStencil } from "~/tile-rendering/constant/boardStencil";
@@ -11,13 +10,11 @@ import {
 	CustomBlending,
 	DataTexture,
 	DataUtils,
-	FloatType,
 	HalfFloatType,
 	LinearFilter,
 	MaxEquation,
 	Mesh,
 	MeshBasicNodeMaterial,
-	NearestFilter,
 	OneFactor,
 	OrthographicCamera,
 	PlaneGeometry,
@@ -54,7 +51,6 @@ import type { ArtworkShadowMask } from "~/tile-rendering/type/ArtworkShadowMask"
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { readShadowFillFn } from "~/lighting/fn/readShadowFillFn";
 import { readShadowPoseFn } from "~/lighting/fn/readShadowPoseFn";
-import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 
 export namespace createLightFieldFx {
 	export interface Caster {
@@ -90,7 +86,6 @@ export namespace createLightFieldFx {
 	}
 	export interface Owner {
 		readonly atmosphere: Texture;
-		readonly sourceTexture: Texture;
 		readonly readSourceVersionFn: () => number;
 		readonly captureFx: Effect.Effect<void>;
 		readonly updateFx: (frame: Frame) => Effect.Effect<void>;
@@ -210,12 +205,13 @@ const isMovedCasterOutsideSourceFn = ({
 // Exposure is selected from unoccluded energy. Each mask removes only its own
 // source, while local light fills the atmospheric Sun/Moon mask independently.
 const localLightCode = `
-    let source=textureLoad(sources,vec2<i32>((index%64)*2,index/64),0);
+    let source=textureLoad(sources,vec2<i32>((index%64)*4,index/64),0);
     let delta=point-source.xy;
     let squared=dot(delta,delta);
     if(squared>=source.z*source.z){continue;}
-    let color=textureLoad(sources,vec2<i32>((index%64)*2+1,index/64),0);
-    let falloff=lightFalloff(squared,source.z,source.w);
+    let color=textureLoad(sources,vec2<i32>((index%64)*4+1,index/64),0);
+    let profile=textureLoad(sources,vec2<i32>((index%64)*4+2,index/64),0).a;
+    let falloff=lightFalloff(squared,source.z,profile);
     let tile=f32(index+1);let column=tile%uLayout.x;let row=floor(tile/uLayout.x);
     let coverage=textureSampleLevel(masks,maskSampler,(vec2<f32>(column,row)+interior)/uLayout.xy,0.0).r;
     let energy=color.rgb*falloff;
@@ -265,8 +261,11 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	application,
 	ground,
 	sourceIndex,
+	sources,
 }: {
-	readonly sourceIndex?: LightSourceIndex;
+	readonly sourceIndex: LightSourceIndex;
+	/** Borrowed shared light table of createArtworkLightSourcesFx; its owner outlives this field. */
+	readonly sources: Texture;
 	readonly application: SceneApplication;
 	readonly ground: Mesh<BufferGeometry, MeshBasicNodeMaterial>;
 }) {
@@ -278,17 +277,13 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	});
 	atlas.texture.generateMipmaps = false;
 	atlas.texture.minFilter = atlas.texture.magFilter = LinearFilter;
-	const sourceTexture = new DataTexture(new Float32Array(128 * 4), 128, 1, RGBAFormat, FloatType);
-	sourceTexture.generateMipmaps = false;
-	sourceTexture.minFilter = sourceTexture.magFilter = NearestFilter;
-	sourceTexture.needsUpdate = true;
 	const atmosphere = new DataTexture(new Uint16Array(8), 2, 1, RGBAFormat, HalfFloatType);
 	atmosphere.generateMipmaps = false;
 	atmosphere.minFilter = atmosphere.magFilter = LinearFilter;
 	atmosphere.needsUpdate = true;
 	const atmosphereNode = texture(atmosphere),
 		atlasNode = texture(atlas.texture),
-		sourceNode = texture(sourceTexture);
+		sourceNode = texture(sources);
 	const board = uniform(new Vector4()),
 		meta = uniform(new Vector4()),
 		layout = uniform(new Vector4(1, 1, tileSize, 0)),
@@ -303,9 +298,9 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	// History starts on the atlas but later changes independently; keep its sampler binding distinct.
 	const historyNode = uniformTexture(atlas.texture);
 	const historyUV = normalized.mul(vec3(1, -1, 1).xy).add(vec3(0, 1, 0).xy);
-	const indexNode = uniformTexture(sourceIndex?.texture ?? sourceTexture);
-	const indexBounds = uniform(sourceIndex?.bounds ?? new Vector4());
-	const indexLayout = uniform(sourceIndex?.layout ?? new Vector4(0, 0, 0, 0));
+	const indexNode = uniformTexture(sourceIndex.texture);
+	const indexBounds = uniform(sourceIndex.bounds);
+	const indexLayout = uniform(sourceIndex.layout);
 	const shadeFn = wgslFn(groundCode, [
 		wgsl(LightFalloffCode),
 		wgsl(lightSourceIndexShader),
@@ -492,7 +487,6 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			previousFillSources = [];
 		}).pipe(
 			Effect.ensuring(Effect.sync(() => atlas.dispose())),
-			Effect.ensuring(Effect.sync(() => sourceTexture.dispose())),
 			Effect.ensuring(Effect.sync(() => atmosphere.dispose())),
 			Effect.ensuring(Effect.sync(() => material.dispose())),
 			Effect.ensuring(Effect.sync(() => unitGeometry.dispose())),
@@ -516,7 +510,6 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	);
 	return {
 		atmosphere,
-		sourceTexture,
 		readSourceVersionFn: () => sourceVersion,
 		captureFx,
 		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Atlas preparation, invalidation and rendering publish one coherent lighting frame and restore the previous GPU target.
@@ -586,7 +579,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			]);
 			const sourcesChanged = !equalValuesFn(previousSources, sourceKey);
 			if (sourcesChanged) {
-				// Table publication includes photometry; coverage and fill have narrower inputs.
+				// The source version keys fog over the shared table's photometry; coverage and fill have narrower inputs.
 				const geometryKey = frame.sources.flatMap((source) => [
 					source.ownerId,
 					source.x,
@@ -612,32 +605,6 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				}
 				previousSources = sourceKey;
 				sourceVersion++;
-				const height = Math.max(1, Math.ceil(frame.sources.length / 64)),
-					data = new Float32Array(128 * height * 4);
-				for (const [index, source] of frame.sources.entries()) {
-					const energy = readLightRadianceFn(source);
-					data.set(
-						[
-							source.x,
-							source.y,
-							source.radius,
-							LightFalloffProfiles[source.falloff].index,
-							energy.red,
-							energy.green,
-							energy.blue,
-							source.saturation,
-						],
-						index * 8,
-					);
-				}
-				// Retire native storage before resizing; floor and fog nodes keep the shared Texture identity.
-				if (sourceTexture.image.height !== height) sourceTexture.dispose();
-				sourceTexture.image = {
-					data,
-					width: 128,
-					height,
-				};
-				sourceTexture.needsUpdate = true;
 			}
 			let castersChanged =
 				previousCellSize !== cellSize || previousSamples.length !== frame.casters.length;

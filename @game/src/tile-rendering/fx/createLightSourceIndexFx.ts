@@ -27,7 +27,7 @@ interface Grid {
 	readonly rows: number;
 }
 
-// Float32 source coordinates match the two existing GPU tables. A small margin includes
+// Float32 source coordinates match the shared artwork light table. A small margin includes
 // border candidates conservatively; the original per-fragment radius test remains authoritative.
 const readCellsFn = (source: PointLight, grid: Grid) => {
 	const { columns, rows } = grid;

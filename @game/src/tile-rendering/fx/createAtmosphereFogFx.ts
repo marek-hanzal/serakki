@@ -1,4 +1,4 @@
-// long-file: 361 lines; one fog volume owner: its WGSL height, light, integral and sample functions feed the light and integral materials, render targets and scene fogNode that share one lazy resource lifetime.
+// long-file: 362 lines; one fog volume owner: its WGSL height, light, integral and sample functions feed the light and integral materials, render targets and scene fogNode that share one lazy resource lifetime.
 import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import { Effect } from "effect";
 import {
@@ -73,10 +73,11 @@ const lightCode = `fn fogIrradiance(coordinate:vec2<f32>, board:vec4<f32>, uPara
   let density=textureSampleLevel(field,fieldSampler,vec2<f32>(lut.x*.5,lut.y),0.0).r;
   var energy=textureSampleLevel(field,fieldSampler,vec2<f32>(.5+lut.x*.5,lut.y),0.0).rgb/max(density,0.000001);
   for(var index=0;index<i32(uParams.x);index++) {
-    let source=textureLoad(sources,vec2<i32>((index%64)*2,index/64),0);
+    let source=textureLoad(sources,vec2<i32>((index%64)*4,index/64),0);
     let delta=point-source.xy; let squared=dot(delta,delta);
     if(squared>=source.z*source.z) {continue;}
-    energy+=textureLoad(sources,vec2<i32>((index%64)*2+1,index/64),0).rgb*lightFalloff(squared,source.z,source.w);
+    let profile=textureLoad(sources,vec2<i32>((index%64)*4+2,index/64),0).a;
+    energy+=textureLoad(sources,vec2<i32>((index%64)*4+1,index/64),0).rgb*lightFalloff(squared,source.z,profile);
   }
   return vec4<f32>(energy,1.0);
 }`;

@@ -1,4 +1,4 @@
-// long-file: 767 lines; one Board lighting clock: committed-time acceptance, retarget coalescing and the bounded handoff share one generation and the mutable handoff whose sampler, light-field LUTs and background every refresh projects. The material celestial key is private to its samplers.
+// long-file: 768 lines; one Board lighting clock: committed-time acceptance, retarget coalescing and the bounded handoff share one generation and the mutable handoff whose sampler, light-field LUTs and background every refresh projects. The material celestial key is private to its samplers.
 import { GameClock } from "~/game-time/constant/GameClock";
 import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import type { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
@@ -182,6 +182,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				application,
 				ground: surface.ground,
 				sourceIndex: sourceIndex.frame,
+				sources: artworkLights.texture,
 			}),
 			(field) => field.closeFx,
 		);

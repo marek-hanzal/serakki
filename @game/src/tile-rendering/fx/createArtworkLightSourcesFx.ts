@@ -7,6 +7,8 @@ import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 
 export namespace createArtworkLightSourcesFx {
 	export interface Owner {
+		/** Stable identity; the ground, fog and surface materials bind it once. */
+		readonly texture: Texture;
 		readonly updateFx: (sources: readonly PointLight[]) => Effect.Effect<Frame>;
 		readonly closeFx: Effect.Effect<void>;
 	}
@@ -22,7 +24,7 @@ export namespace createArtworkLightSourcesFx {
 	}
 }
 
-/** One shared table for all surface materials. Nearest float texels need no optional float32 filtering support. */
+/** The one light table for the ground, fog and surface materials. Nearest float texels need no optional float32 filtering support. */
 export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesFx")(function* () {
 	const texture = new DataTexture(new Float32Array(256 * 4), 256, 1, RGBAFormat, FloatType);
 	texture.generateMipmaps = false;
@@ -30,6 +32,7 @@ export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesF
 	texture.needsUpdate = true;
 	let previous = new Float32Array(0);
 	return {
+		texture,
 		updateFx: Effect.fnUntraced(function* (
 			sources: readonly PointLight[],
 		): Effect.fn.Return<createArtworkLightSourcesFx.Frame> {

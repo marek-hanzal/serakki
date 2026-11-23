@@ -1,4 +1,4 @@
-// long-file: 259 lines; one frame's ordered light publication: every face's illumination and Material surface inputs, then the light field, fog and bloom, all from one sampled frame.
+// long-file: 258 lines; one frame's ordered light publication: every face's illumination and Material surface inputs, then the light field, fog and bloom, all from one sampled frame.
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
@@ -103,9 +103,8 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 		advancedMaterials &&
 		!visual.advancedMapsPending &&
 		usesMaterialSurfaceFn(visual.item.material.definition, visual.primaryTransmission);
-	const artworkSources = faces.some(({ visual }) => usesSurfaceFn(visual))
-		? yield* artworkLights.updateFx(sources)
-		: undefined;
+	// The ground and fog read this table too, so it publishes even without surface faces.
+	const artworkSources = yield* artworkLights.updateFx(sources);
 	for (const { visual, x, y, ownerId, scale } of faces) {
 		const sample = sampleFn(
 			(x * layout.cellSize) / layout.width,
@@ -242,7 +241,7 @@ export const publishLightFrameFx = Effect.fnUntraced(function* ({
 					fieldSize: fieldLighting.size,
 					height: fog.height,
 					board: layout,
-					sources: field.sourceTexture,
+					sources: artworkLights.texture,
 					sourceCount: sources.length,
 					sourceVersion: field.readSourceVersionFn(),
 				},
