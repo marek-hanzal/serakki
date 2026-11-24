@@ -1,4 +1,4 @@
-// long-file: 450 lines; lowers one authored Outcome into its choice, roll and effect tables.
+// long-file: 461 lines; lowers one authored Outcome into its choice, roll and effect tables.
 #include "outcome/fn/compile.hpp"
 
 #include "skb3-value/fn/unsigned_integer.hpp"
@@ -75,10 +75,22 @@ namespace {
 
 struct InvalidOperand final : std::exception {};
 
-/* Playlist admission failures cross the catches for deferred operands. */
-struct InvalidPlaylistUid {};
+/* Carries a Construct rejection past the catches for deferred operands. */
+struct InvalidConfig {
+    /* Diagnostic for the authored value that failed compilation. */
+    const char *message;
+};
 
 [[noreturn]] void invalid_operand() { throw InvalidOperand{}; }
+
+/* Reads a bounded integer whose failure makes the whole Config invalid. */
+std::int64_t bounded_integer(Value field, std::int64_t minimum, std::int64_t maximum, const char *message) {
+    if (value::is_integer(field)) {
+        const auto number = value::integer(field);
+        if (number >= minimum && number <= maximum) return number;
+    }
+    throw InvalidConfig{message};
+}
 
 } // namespace
 
@@ -197,7 +209,8 @@ ProgramIndex compile(
             const auto playlist_uid = compile_operand([&] {
                 return uid::read(value::at(authored_effect, "playlistUid"));
             });
-            if (!playlist_uid || !config.playlists.uids.contains(*playlist_uid)) throw InvalidPlaylistUid{};
+            if (!playlist_uid || !config.playlists.uids.contains(*playlist_uid))
+                throw InvalidConfig{"Playlist Outcome must reference an existing playlist."};
             effect.operation = Playlist{*playlist_uid};
         } else if (type == "remove") {
             effect.operation = Remove{};
@@ -337,13 +350,11 @@ ProgramIndex compile(
             compiled_rolls.reserve(value::size(rolls));
             for (const auto authored_roll : rolls) {
                 Roll roll{};
-                roll.chance = compile_operand([&] {
-                    const auto chance = value::find(authored_roll, "chance");
-                    if (!chance) return Roll::kPercentScale;
-                    const auto percent = value::unsigned_integer(*chance);
-                    if (percent > Roll::kPercentScale) invalid_operand();
-                    return static_cast<std::uint32_t>(percent);
-                });
+                if (const auto chance = value::find(authored_roll, "chance")) {
+                    roll.chance = static_cast<std::uint32_t>(bounded_integer(
+                        *chance, 0, Roll::kPercentScale, "Outcome chance must be a whole percentage."
+                    ));
+                }
                 roll.effects = compile_operand([&] {
                     return compile_effects(value::at(authored_roll, "outcome")).value();
                 });
@@ -357,13 +368,13 @@ ProgramIndex compile(
     auto compile_choice = [&](Value authored_choice, bool weighted) -> Choice {
         Choice choice{};
         choice.available = read_gate(authored_choice, weighted);
-        if (weighted) choice.weight = compile_operand([&] {
-            const auto encoded = value::find(authored_choice, "weight");
-            if (!encoded) return std::uint8_t{1};
-            const auto weight = value::unsigned_integer(*encoded);
-            if (weight == 0 || weight > Choice::kMaxWeight) invalid_operand();
-            return static_cast<std::uint8_t>(weight);
-        });
+        if (weighted) {
+            if (const auto weight = value::find(authored_choice, "weight")) {
+                choice.weight = static_cast<std::uint8_t>(bounded_integer(
+                    *weight, 1, Choice::kMaxWeight, "Outcome weight must be an integer within its allowed range."
+                ));
+            }
+        }
         choice.form = compile_operand([&] {
             const auto form = value::text(value::at(authored_choice, "type"));
             if (form == "sequence") return Form::sequence;
@@ -443,8 +454,8 @@ ProgramIndex compile(
     const auto index = static_cast<ProgramIndex>(catalog.programs.size());
     catalog.programs.push_back(std::move(program));
     return index;
-} catch (const InvalidPlaylistUid &) {
-    throw error::make(WireErrorCode::invalid_message, "Playlist Outcome must reference an existing playlist.");
+} catch (const InvalidConfig &failure) {
+    throw error::make(WireErrorCode::invalid_message, failure.message);
 }
 
 }

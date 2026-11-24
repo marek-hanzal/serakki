@@ -17,8 +17,8 @@ struct Choice {
     /* Optional Condition governing eligibility for weighted selection. */
     Compiled<definition::Reference> available = definition::Reference{};
 
-    /* Relative share among eligible branches. */
-    Compiled<std::uint8_t> weight = std::uint8_t{1};
+    /* Construct admits the relative weight so selection can sum it directly. */
+    std::uint8_t weight = 1;
 
     /* Tells the planner whether the entries refer to effects or rolls. */
     Compiled<Form> form = Form::sequence;

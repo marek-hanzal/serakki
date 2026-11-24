@@ -152,12 +152,12 @@ void select(
             chosen = eligible.front();
         } else {
             std::uint64_t total = 0;
-            for (const auto *choice : eligible) total += require(choice->weight);
+            for (const auto *choice : eligible) total += choice->weight;
             const auto ticket = serakki::random::below(random, total);
             std::uint64_t boundary = 0;
             chosen = eligible.back();
             for (const auto *choice : eligible) {
-                boundary += require(choice->weight);
+                boundary += choice->weight;
                 if (ticket < boundary) {
                     chosen = choice;
                     break;
@@ -318,7 +318,7 @@ void select(
     } else if (branch_form == outcome::Form::rolls) {
         const auto rolls = std::span<const outcome::Roll>(catalog.rolls).subspan(entries.begin, entries.count);
         for (const auto &roll : rolls) {
-            const auto percent = require(roll.chance);
+            const auto percent = roll.chance;
             if (percent == outcome::Roll::kPercentScale ||
                 (percent != 0 && serakki::random::below(random, outcome::Roll::kPercentScale) < percent)) {
                 const auto range = require(roll.effects);

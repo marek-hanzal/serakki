@@ -20,7 +20,7 @@ import {
 import { createInteractionConstructInputsFn } from "./nativeSkb3Admission.test/interactionConstructInputs";
 import { createItemPresentationConstructInputsFn } from "./nativeSkb3Admission.test/itemPresentationConstructInputs";
 import { createMaterialConstructInputsFn } from "./nativeSkb3Admission.test/materialConstructInputs";
-import { createPlaylistConstructInputsFn } from "./nativeSkb3Admission.test/playlistConstructInputs";
+import { createOutcomeConstructInputsFn } from "./nativeSkb3Admission.test/outcomeConstructInputs";
 import { createRecipeConstructInputsFn } from "./nativeSkb3Admission.test/recipeConstructInputs";
 
 /** Reads the durable checkpoint bytes through the engine's save query. */
@@ -212,9 +212,9 @@ it("rejects invalid authored defaults in Construct, including unused Items and S
 	}
 });
 
-it("rejects invalid Playlist Outcomes in Construct even when their owner and branch never run", async () => {
+it("rejects invalid Outcome probabilities, weights and playlists in Construct even for dormant Items", async () => {
 	const binding = await Effect.runPromise(loadTestEngineBindingFx());
-	const { valid, invalid } = createPlaylistConstructInputsFn();
+	const { valid, invalid } = createOutcomeConstructInputsFn();
 	binding.createFn(binding.encodeFn(valid)).free();
 	for (const [name, input] of invalid)
 		expect(constructFailureFn(binding, input), name).toEqual({

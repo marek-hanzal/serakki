@@ -8,7 +8,7 @@ interface PlaylistInput {
 }
 
 /* Operand bytes go directly to Construct. The producer has no starting instance. */
-export const createPlaylistConstructInputsFn = () => {
+export const createOutcomeConstructInputsFn = () => {
 	const config = createSessionConfigFn();
 	config.spaces[0]!.board = [];
 	const base = readCoreGameConfigFn(prepareGameConfigFn(config));
@@ -28,23 +28,40 @@ export const createPlaylistConstructInputsFn = () => {
 			effect,
 		],
 	});
-	const rollFn = (effect: PlaylistInput) => ({
+	const rollFn = (effect: PlaylistInput, chance: number | string = 0) => ({
 		type: "roll",
 		roll: [
 			{
-				chance: 0,
+				chance,
 				outcome: [
 					effect,
 				],
 			},
 		],
 	});
+	const weightedFn = ({
+		effect = playlist,
+		chance = 0,
+		weight = 1,
+	}: {
+		effect?: PlaylistInput;
+		chance?: number | string;
+		weight?: number;
+	} = {}) => ({
+		type: "roll-set",
+		sets: [
+			{
+				...rollFn(effect, chance),
+				weight,
+			},
+		],
+	});
 	const constructFn = ({
-		recipe = playlist,
-		apply = playlist,
-		receive = playlist,
-		interval = playlist,
-	}: Partial<Record<"recipe" | "apply" | "receive" | "interval", PlaylistInput>> = {}) => ({
+		recipe = weightedFn(),
+		apply = sequenceFn(playlist),
+		receive = rollFn(playlist),
+		interval = sequenceFn(playlist),
+	}: Partial<Record<"recipe" | "apply" | "receive" | "interval", object>> = {}) => ({
 		config: {
 			...base,
 			music: {
@@ -61,15 +78,7 @@ export const createPlaylistConstructInputsFn = () => {
 						lines: [
 							{
 								...line,
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											...rollFn(recipe),
-											weight: 1,
-										},
-									],
-								},
+								outcome: recipe,
 							},
 						],
 					},
@@ -80,7 +89,7 @@ export const createPlaylistConstructInputsFn = () => {
 							selector: {
 								type: "any",
 							},
-							dragged: sequenceFn(apply),
+							dragged: apply,
 						},
 						{
 							uid: 82,
@@ -88,14 +97,14 @@ export const createPlaylistConstructInputsFn = () => {
 							selector: {
 								type: "any",
 							},
-							receiver: rollFn(receive),
+							receiver: receive,
 						},
 					],
 					interval: [
 						{
 							uid: 83,
 							intervalMs: 100,
-							...sequenceFn(interval),
+							...interval,
 						},
 					],
 				},
@@ -120,36 +129,74 @@ export const createPlaylistConstructInputsFn = () => {
 			[
 				"unknown playlist in a zero-chance Recipe roll of a weighted set",
 				constructFn({
-					recipe: missing,
+					recipe: weightedFn({
+						effect: missing,
+					}),
 				}),
 			],
 			[
 				"unknown playlist in the dragged Apply branch",
 				constructFn({
-					apply: missing,
+					apply: sequenceFn(missing),
 				}),
 			],
 			[
 				"missing UID in the receiver Receive roll",
 				constructFn({
-					receive: {
+					receive: rollFn({
 						type: "playlist",
-					},
+					}),
 				}),
 			],
 			[
 				"string UID in the receiver Receive roll",
 				constructFn({
-					receive: {
+					receive: rollFn({
 						...playlist,
 						playlistUid: "80",
-					},
+					}),
 				}),
 			],
 			[
 				"unknown playlist in an Interval",
 				constructFn({
-					interval: missing,
+					interval: sequenceFn(missing),
+				}),
+			],
+			[
+				"chance above 100 in a nested Recipe roll",
+				constructFn({
+					recipe: weightedFn({
+						chance: 101,
+					}),
+				}),
+			],
+			[
+				"negative chance in the receiver Receive roll",
+				constructFn({
+					receive: rollFn(playlist, -1),
+				}),
+			],
+			[
+				"string chance in the receiver Receive roll",
+				constructFn({
+					receive: rollFn(playlist, "50"),
+				}),
+			],
+			[
+				"zero weight in the Recipe's only set",
+				constructFn({
+					recipe: weightedFn({
+						weight: 0,
+					}),
+				}),
+			],
+			[
+				"weight above 128 in the dragged Apply branch",
+				constructFn({
+					apply: weightedFn({
+						weight: 129,
+					}),
 				}),
 			],
 		] as const,
