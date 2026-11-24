@@ -21,7 +21,7 @@ import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/cr
 afterEach(() => vi.unstubAllGlobals());
 
 it.effect(
-	"records the interrupted native step without a false completion and isolates progress observer defects",
+	"records the interrupted native step without a false completion",
 	() =>
 		Effect.gen(function* () {
 			const transport = yield* createGameWorkerTransportFixtureFx();
@@ -41,14 +41,7 @@ it.effect(
 					writeDiagnosticRecordFx: (record) =>
 						Effect.sync(() => {
 							records.push(record);
-						}).pipe(
-							Effect.andThen(
-								record.event === "board-command-step" &&
-									record.data?.commandId === "manual"
-									? Effect.die("Observer defect")
-									: Effect.void,
-							),
-						),
+						}),
 				}),
 			);
 			const project: ProjectPayloadSchema.Type = {
@@ -94,46 +87,17 @@ it.effect(
 				),
 			);
 			yield* Deferred.await(captureEntered);
-			expect(
-				records
-					.filter((record) => record.event === "board-command-step")
-					.map(({ data }) => ({
-						requestId: data?.requestId,
-						commandId: data?.commandId,
-						status: data?.status,
-					})),
-			).toEqual([
-				{
-					requestId: "native-request",
-					commandId: "manual",
-					status: "started",
-				},
-				{
-					requestId: "native-request",
-					commandId: "manual",
-					status: "success",
-				},
-				{
+			yield* Fiber.interrupt(fiber);
+			const steps = records.filter((record) => record.event === "board-command-step");
+			expect(steps).toHaveLength(1);
+			expect(steps[0]).toMatchObject({
+				sessionId: state.resource.game.diagnosticSessionId,
+				data: {
 					requestId: "native-request",
 					commandId: "image",
-					status: "started",
+					status: "interrupted",
 				},
-			]);
-			yield* Fiber.interrupt(fiber);
-			expect(
-				records.filter((record) => record.event === "board-command-step").at(-1)?.data,
-			).toMatchObject({
-				requestId: "native-request",
-				commandId: "image",
-				status: "interrupted",
 			});
-			expect(
-				records
-					.filter((record) => record.event === "board-command-step")
-					.every(
-						(record) => record.sessionId === state.resource.game.diagnosticSessionId,
-					),
-			).toBe(true);
 			expect(records.some((record) => record.event === "board-command-batch-completed")).toBe(
 				false,
 			);

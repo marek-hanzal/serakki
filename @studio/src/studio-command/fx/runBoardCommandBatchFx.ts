@@ -1,4 +1,4 @@
-// long-file: 558 lines; one ordered Board command batch: every command branch shares the replaceable session, direction pacing and step receipts it builds.
+// long-file: 553 lines; one ordered Board command batch: every command branch shares the replaceable session, direction pacing and step receipts it builds.
 import type { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDirectionFx";
 import { readRuntimeInspectionFn } from "~studio/studio-board/fn/readRuntimeInspectionFn";
 import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
@@ -96,11 +96,8 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		id: string;
 		dataUrl: string;
 	}> = [];
-	const recordStepFx = (
-		command: BoardCommandSchema.Command,
-		index: number,
-		status: "started" | "success" | "failed" | "interrupted",
-	) =>
+	// An interrupted batch writes no completion record, so its interrupted step is the only evidence.
+	const recordInterruptedFx = (command: BoardCommandSchema.Command, index: number) =>
 		Effect.suspend(() =>
 			writeDiagnosticRecordFx({
 				category: [
@@ -108,14 +105,14 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					"board",
 				],
 				event: "board-command-step",
-				level: status === "failed" || status === "interrupted" ? "warning" : "info",
+				level: "warning",
 				data: {
 					requestId: requestId ?? null,
 					commandId: command.id.slice(0, 8192),
 					commandIdTruncated: command.id.length > 8192,
 					commandType: command.type,
 					index,
-					status,
+					status: "interrupted",
 				},
 			}),
 		).pipe(Effect.catchCause(() => Effect.void));
@@ -163,7 +160,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			pausedMs += (yield* Clock.currentTimeMillis) - before;
 		});
 	for (const [index, command] of commands.entries()) {
-		yield* recordStepFx(command, index, "started");
 		const step = Effect.gen(function* () {
 			yield* waitForCommandFx(command);
 			// Each command yields its own Effect program; a switch keeps that ordering and the narrowed payload in this generator.
@@ -517,9 +513,8 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			}
 		});
 		const result = yield* Effect.exit(
-			step.pipe(Effect.onInterrupt(() => recordStepFx(command, index, "interrupted"))),
+			step.pipe(Effect.onInterrupt(() => recordInterruptedFx(command, index))),
 		);
-		yield* recordStepFx(command, index, Exit.isFailure(result) ? "failed" : "success");
 		if (Exit.isFailure(result)) {
 			const failure = readExactCauseFailureFn(result.cause);
 			// Only an isolated rejection has a settled step result; preserve every other Cause.

@@ -28,7 +28,6 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 			provided.clients ?? (yield* createBackendClientsFx<StudioEventSchema.Type>());
 		const bridge = yield* createStudioCommandBridgeFx({
 			clients,
-			writeDiagnosticRecordFx: () => unusedFx,
 		});
 		const sourceTransfers = yield* Semaphore.make(1);
 		const runPromiseFn = <A, E>(

@@ -195,7 +195,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const sourceTransfers = yield* Semaphore.make(1);
 	const commandBridge = yield* createStudioCommandBridgeFx({
 		clients,
-		writeDiagnosticRecordFx: diagnostics.writeFx,
 		activateFn: () => {
 			const window = BrowserWindow.getAllWindows()[0];
 			if (window === undefined) throw new Error("The Studio window is unavailable.");

@@ -3,19 +3,14 @@ import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema"
 import { afterEach, expect, it, vi } from "vitest";
 import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
-import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 
 afterEach(() => vi.useRealTimers());
 
-const fixture = (records: DiagnosticRecordSchema.Type[] = []) => {
+const fixture = () => {
 	const clients = Effect.runSync(createBackendClientsFx<StudioEventSchema.Type>());
 	const bridge = Effect.runSync(
 		createStudioCommandBridgeFx({
 			clients,
-			writeDiagnosticRecordFx: (record) =>
-				Effect.sync(() => {
-					records.push(record);
-				}),
 		}),
 	);
 	const client = clients.connectFn(crypto.randomUUID());
@@ -92,10 +87,9 @@ it("disconnect returns unknown once, and a late old response cannot settle its s
 	clients.closeFn();
 });
 
-it("timeout reports requested cancellation and records late confirmation without resettlement", async () => {
+it("timeout reports requested cancellation and ignores a late confirmation", async () => {
 	vi.useFakeTimers();
-	const records: DiagnosticRecordSchema.Type[] = [];
-	const { clients, bridge, client } = fixture(records);
+	const { clients, bridge, client } = fixture();
 	const response = Effect.runPromise(bridge.runFx("A", []));
 	const event = await Effect.runPromise(Queue.take(client.events));
 	if (event.type !== "studio-request") throw new Error("Missing request");
@@ -128,12 +122,6 @@ it("timeout reports requested cancellation and records late confirmation without
 		},
 	});
 	await vi.advanceTimersByTimeAsync(1);
-	expect(records.filter((record) => record.event === "studio-command-failed")).toHaveLength(1);
-	expect(
-		records.find((record) => record.event === "studio-command-late-response")?.data,
-	).toMatchObject({
-		cancellation: "confirmed",
-	});
 	expect(settled).toMatchObject({
 		failure: {
 			cancellation: "requested",
@@ -175,24 +163,6 @@ it("rejects malformed results and mismatched Refresh project identity", async ()
 		},
 	});
 	expect((await refresh)._tag).toBe("Failure");
-	bridge.closeFn();
-	clients.closeFn();
-});
-
-it("keeps admission failure authoritative when the diagnostic observer defects", async () => {
-	const clients = Effect.runSync(createBackendClientsFx<StudioEventSchema.Type>());
-	const bridge = Effect.runSync(
-		createStudioCommandBridgeFx({
-			clients,
-			writeDiagnosticRecordFx: () => Effect.die("diagnostic failure"),
-		}),
-	);
-	await expect(Effect.runPromise(bridge.runFx("missing", []))).resolves.toMatchObject({
-		failure: {
-			code: "admission",
-			executionStatus: "not_started",
-		},
-	});
 	bridge.closeFn();
 	clients.closeFn();
 });

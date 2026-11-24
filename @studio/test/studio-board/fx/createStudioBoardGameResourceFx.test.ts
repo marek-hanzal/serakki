@@ -313,18 +313,22 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				),
 				Effect.provideService(ApplicationDiagnostics, {
 					writeApplicationLogFx: () => Effect.void,
-					writeDiagnosticRecordFx: (record) =>
-						record.event === "board-command-step" &&
-						record.data?.commandId === "late-image" &&
-						record.data?.status === "started"
-							? Deferred.succeed(screenshotStarted, undefined).pipe(Effect.asVoid)
-							: Effect.void,
+					writeDiagnosticRecordFx: () => Effect.void,
 				}),
 			);
 			const project = createProject(1);
 			yield* owner.syncFx(project);
 			const state = yield* SubscriptionRef.get(owner.state);
 			if (state.type !== "ready") throw new Error("Board is missing.");
+			// The batch activates its session immediately before the screenshot step starts.
+			const requestFn = state.resource.game.requestFn;
+			vi.spyOn(state.resource.game, "requestFn").mockImplementation((request) =>
+				requestFn(request).then((response) => {
+					if (request.op === "session.activate")
+						Effect.runSync(Deferred.succeed(screenshotStarted, undefined));
+					return response;
+				}),
+			);
 			const batch = yield* Effect.forkChild(
 				owner.runCommandsFx(project, [
 					{

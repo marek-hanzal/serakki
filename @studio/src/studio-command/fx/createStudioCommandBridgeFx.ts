@@ -1,4 +1,4 @@
-// long-file: 400 lines; one MCP request correlation bridge: owner registration, pending requests, cancellation, response admission and diagnostics share one owner slot and pending map.
+// long-file: 322 lines; one MCP request correlation bridge: owner registration, pending requests, cancellation and response admission share one owner slot and pending map.
 import { Effect } from "effect";
 import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { isMatching, match, P } from "ts-pattern";
@@ -7,7 +7,6 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import type { BackendClient } from "~/client/type/BackendClient";
 import type { BackendClients } from "~/client/service/BackendClients";
 import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
-import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { BoardCommandRequestFailureSchema } from "~studio/studio-command/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
 import { StudioCommandResultSchema } from "~studio/studio-command/schema/StudioCommandResultSchema";
@@ -42,40 +41,13 @@ export namespace createStudioCommandBridgeFx {
 
 /** Correlates MCP requests with the exact connected client that owns the open project. */
 export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeFx")(function* ({
-	writeDiagnosticRecordFx,
 	clients,
 	activateFn,
 }: {
 	readonly clients: BackendClients<StudioEventSchema.Type>;
 	readonly activateFn?: () => void;
-	readonly writeDiagnosticRecordFx: (
-		record: DiagnosticRecordSchema.Type,
-	) => Effect.Effect<void, unknown>;
 }) {
-	const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
 	return yield* Effect.sync((): createStudioCommandBridgeFx.Output => {
-		const recordFn = (
-			event: string,
-			requestId: string,
-			data: DiagnosticRecordSchema.Type["data"] = {},
-		) => {
-			void runPromiseFn(
-				Effect.suspend(() =>
-					writeDiagnosticRecordFx({
-						category: [
-							"studio",
-							"command",
-						],
-						level: event === "studio-command-failed" ? "warning" : "info",
-						event,
-						data: {
-							requestId,
-							...data,
-						},
-					}),
-				).pipe(Effect.catchCause(() => Effect.void)),
-			);
-		};
 		const failureFn = (
 			failure: BoardCommandRequestFailureSchema.Type,
 		): BoardCommandBatchResultSchema.Type => ({
@@ -122,12 +94,6 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 					/* A disconnected client cannot acknowledge cancellation. */
 				}
 			}
-			recordFn("studio-command-failed", id, {
-				code,
-				executionStatus: "unknown",
-				cancellation,
-				message,
-			});
 			request.resolveFn(
 				failureFn({
 					requestId: id,
@@ -149,21 +115,6 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 				);
 			}
 		};
-		const readResponseDiagnosticFn = (result: StudioCommandResultSchema.Type) =>
-			match(result)
-				.with(
-					{
-						failure: P.select(),
-					},
-					({ executionStatus, cancellation }) => ({
-						executionStatus,
-						cancellation,
-					}),
-				)
-				.otherwise(({ status }) => ({
-					executionStatus: status,
-					cancellation: "not_requested",
-				}));
 		const onResponseFn = (
 			sender: BackendClient<StudioEventSchema.Type>,
 			candidate: unknown,
@@ -188,31 +139,13 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 					)
 					.otherwise(() => undefined),
 			);
-			if (request === undefined) {
-				// A late response is evidence, never a second settlement or cancellation confirmation for the caller.
-				if (owner?.sender === sender && result.success)
-					recordFn(
-						"studio-command-late-response",
-						candidate.id,
-						readResponseDiagnosticFn(result.data),
-					);
-				return;
-			}
-			if (request.sender !== sender) return;
+			// A late response is never a second settlement or cancellation confirmation for the caller.
+			if (request === undefined || request.sender !== sender) return;
 			pending.delete(candidate.id);
 			request.cleanupFn();
 			if (result.success) {
-				recordFn(
-					"studio-command-settled",
-					candidate.id,
-					readResponseDiagnosticFn(result.data),
-				);
 				request.resolveFn(result.data);
 			} else {
-				recordFn("studio-command-failed", candidate.id, {
-					code: "invalid_response",
-					executionStatus: "unknown",
-				});
 				request.resolveFn(
 					failureFn({
 						requestId: candidate.id,
@@ -248,23 +181,12 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 					Effect.tryPromise({
 						try: (signal) =>
 							new Promise<StudioCommandResultSchema.Type>((resolveFn) => {
-								recordFn("studio-command-started", id, {
-									kind: request.kind,
-									commandCount:
-										request.kind === "board" ? request.commands.length : 0,
-									timeoutMs: 120_000,
-								});
 								const target = owner;
 								if (
 									target === undefined ||
 									target.projectId !== projectId ||
 									clients.readFn(target.sender.id) !== target.sender
 								) {
-									recordFn("studio-command-failed", id, {
-										code: "admission",
-										executionStatus: "not_started",
-										kind: request.kind,
-									});
 									resolveFn(
 										failureFn({
 											code: "admission",
