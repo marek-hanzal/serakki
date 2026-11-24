@@ -528,7 +528,7 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 				return {
 					kind: "accepted",
 					value: null,
-					};
+				};
 			}
 		}
 	};

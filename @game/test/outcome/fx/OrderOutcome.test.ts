@@ -123,7 +123,7 @@ it.effect(
 			]);
 			fixture.startFn(fixture.source.id, U.waterLine);
 			const before = fixture.engine.readCheckpointFn();
-						fixture.engine.resultFn(fixture.engine.advanceFn());
+			fixture.engine.resultFn(fixture.engine.advanceFn());
 			const after = fixture.engine.readCheckpointFn();
 			expect(after.state.items).toEqual(before.state.items);
 			expect(after.state.jobs).toEqual(before.state.jobs);
@@ -141,7 +141,7 @@ it.effect(
 	() =>
 		Effect.gen(function* () {
 			const fixture = yield* setupFx(configFn());
-						fixture.engine.resultFn(fixture.engine.advanceFn());
+			fixture.engine.resultFn(fixture.engine.advanceFn());
 			const accepted = fixture.engine.readCheckpointFn();
 			expect(accepted.state.jobs).toMatchObject([
 				{

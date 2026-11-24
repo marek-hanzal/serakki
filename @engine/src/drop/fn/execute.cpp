@@ -16,6 +16,7 @@
 #include "drop/schema/reason.hpp"
 #include "drop/schema/rejected.hpp"
 #include "drop/schema/result.hpp"
+#include "drop/schema/semantic_command.hpp" // IWYU pragma: keep
 #include "drop/schema/swapped.hpp"
 #include "error/fn/item_id.hpp"
 #include "error/schema/failure.hpp"
@@ -47,10 +48,6 @@
 #include <utility>
 #include <variant>
 #include <vector>
-
-namespace serakki::drop {
-    struct SemanticCommand;
-}
 
 namespace serakki::drop {
 
