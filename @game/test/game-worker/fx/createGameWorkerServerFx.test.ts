@@ -290,7 +290,7 @@ describe("createGameWorkerServerFx", () => {
 		}
 	});
 
-	it("freezes a failed save while retaining readonly diagnostics and a flushing close retry", async () => {
+	it("freezes a failed final save while retaining readonly diagnostics and a close retry", async () => {
 		const fixture = await Effect.runPromise(
 			createGameWorkerServerFixtureFx({
 				autoSave: false,
@@ -307,9 +307,11 @@ describe("createGameWorkerServerFx", () => {
 				op: "session.activate",
 				payload: {},
 			});
-			const saveId = fixture.sendFn({
-				op: "save.manual",
-				payload: {},
+			const failedCloseId = fixture.sendFn({
+				op: "session.close",
+				payload: {
+					save: "flush",
+				},
 			});
 			const write = await fixture.waitFn(
 				(message): message is HostSave => message.kind === "host-request",
@@ -326,7 +328,7 @@ describe("createGameWorkerServerFx", () => {
 					},
 				},
 			});
-			expect((await fixture.replyFn(saveId)).outcome).toMatchObject({
+			expect((await fixture.replyFn(failedCloseId)).outcome).toMatchObject({
 				kind: "error",
 				error: {
 					code: "save-failed",
@@ -385,9 +387,7 @@ describe("createGameWorkerServerFx", () => {
 					message.kind === "host-request" && message.hostRequestId > write.hostRequestId,
 			);
 			fixture.acknowledgeSaveFn(retry);
-			// The frozen session retries the checkpoint it failed to write.
-			expect(retry.payload.slot).toBe("current");
-			expect(retry.payload.capturedAtSequence).toBe(write.payload.capturedAtSequence);
+			expect(retry.payload).toEqual(write.payload);
 			expect((await fixture.replyFn(closeId)).outcome).toMatchObject({
 				kind: "ok",
 				result: {
