@@ -1,21 +1,17 @@
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import {
 	InteractionTestUids as U,
 	createInteractionTestConfig,
 	sequenceFn,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import {
-	InteractionRefs as R,
-	attemptInteractionFx,
-} from "~test/item-apply-receive/support/attemptInteractionFx";
+import { attemptInteractionFx } from "~test/item-apply-receive/support/attemptInteractionFx";
 
 const removeReplace = 601;
 
-it.effect("publishes one committed item:interacted event with pre-interaction identities", () =>
+it.effect("settles one committed interaction with pre-interaction identities", () =>
 	Effect.gen(function* () {
-		const { fixture, before, attempt, events, after } = yield* attemptInteractionFx(
+		const { fixture, before, attempt, after } = yield* attemptInteractionFx(
 			createInteractionTestConfig({
 				rule: {
 					uid: removeReplace,
@@ -54,43 +50,10 @@ it.effect("publishes one committed item:interacted event with pre-interaction id
 				current: null,
 			},
 		});
-		expect(events).toEqual([
-			{
-				type: GameEventEnumSchema.enum.ItemInteracted,
-				space: 1,
-				sourceItemId: R.source.id,
-				sourceItemUid: U.source,
-				targetItemId: R.target.id,
-				targetItemUid: U.target,
-				on: "apply",
-				interactionUid: removeReplace,
-			},
-			{
-				type: GameEventEnumSchema.enum.ItemRemoved,
-				snapshot: {
-					...source,
-					revision: expect.any(Number),
-				},
-			},
-			{
-				type: GameEventEnumSchema.enum.ItemDisappeared,
-				itemId: source.id,
-				itemUid: source.itemUid,
-				location: source.location,
-				space: 1,
-			},
-			{
-				type: GameEventEnumSchema.enum.ItemRemoved,
-				snapshot: target,
-			},
-			expect.objectContaining({
-				type: GameEventEnumSchema.enum.ItemSpawned,
-				itemUid: U.result,
-				originItemId: target.id,
-				location: target.location,
-			}),
-		]);
 		expect(after.items.some((item) => item.id === target.id)).toBe(false);
-		expect(after.items.find((item) => item.itemUid === U.result)?.id).not.toBe(target.id);
+		expect(after.items.some((item) => item.id === source.id)).toBe(false);
+		const replacement = after.items.find((item) => item.itemUid === U.result);
+		expect(replacement?.id).not.toBe(target.id);
+		expect(replacement?.location).toEqual(target.location);
 	}),
 );

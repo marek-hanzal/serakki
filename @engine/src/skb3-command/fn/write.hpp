@@ -10,7 +10,7 @@ namespace serakki::skb3::command {
 
     /*
      * Writes one complete command reply. The sequence and cursor identify the
-     * settlement, and Records appear in publication order before its outcome.
+     * settlement before its outcome.
      */
     void write(Writer &writer, const Reply &reply);
 

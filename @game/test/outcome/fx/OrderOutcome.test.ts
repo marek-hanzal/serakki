@@ -1,7 +1,6 @@
-// long-file: 333 lines; one Order owner: producer choice, rollback, Interval repetition, candidate geometry and captured targets share the Order fixture; the formatter expands the receipts.
+// long-file: 304 lines; one Order owner: producer choice, rollback, Interval repetition, candidate geometry and captured targets share the Order fixture; the formatter expands the authored literals.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import type { z } from "zod";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
@@ -124,9 +123,7 @@ it.effect(
 			]);
 			fixture.startFn(fixture.source.id, U.waterLine);
 			const before = fixture.engine.readCheckpointFn();
-			const reply = fixture.engine.advanceFn();
-			fixture.engine.resultFn(reply);
-			expect(reply.events).toEqual([]);
+						fixture.engine.resultFn(fixture.engine.advanceFn());
 			const after = fixture.engine.readCheckpointFn();
 			expect(after.state.items).toEqual(before.state.items);
 			expect(after.state.jobs).toEqual(before.state.jobs);
@@ -144,8 +141,7 @@ it.effect(
 	() =>
 		Effect.gen(function* () {
 			const fixture = yield* setupFx(configFn());
-			const reply = fixture.engine.advanceFn();
-			fixture.engine.resultFn(reply);
+						fixture.engine.resultFn(fixture.engine.advanceFn());
 			const accepted = fixture.engine.readCheckpointFn();
 			expect(accepted.state.jobs).toMatchObject([
 				{
@@ -158,9 +154,6 @@ it.effect(
 			expect(accepted.state.items.find(({ id }) => id === fixture.ticket.id)).toEqual(
 				fixture.ticket,
 			);
-			expect(
-				eventsFn(reply.events).filter(({ type }) => type === "job:started"),
-			).toHaveLength(1);
 			const restored = yield* createEngineFixtureFx({
 				config: fixture.prepared,
 				initial: {
@@ -293,7 +286,7 @@ it.effect("does not substitute new or replaced targets after resolution", () =>
 			},
 			order,
 		]);
-		const { initial, before, reply, after } = yield* restoreAndOrderFx(fixture, (item) => {
+		const { initial, before, after } = yield* restoreAndOrderFx(fixture, (item) => {
 			if (item.id === fixture.far.id) return atFn(item, 0, 1);
 			if (item.id === fixture.ticket.id) return atFn(item, 4, 2);
 			return item;
@@ -306,7 +299,6 @@ it.effect("does not substitute new or replaced targets after resolution", () =>
 				remainingMs: 0,
 			},
 		]);
-		expect(reply.events).toEqual([]);
 		expect(after.identityCursor).toBeGreaterThan(before.identityCursor);
 	}),
 );

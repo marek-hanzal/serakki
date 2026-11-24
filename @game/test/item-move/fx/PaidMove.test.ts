@@ -89,14 +89,6 @@ it.effect(
 					},
 				});
 				expect(reply.outcome.kind).toBe("ok");
-				expect(
-					reply.events.filter(
-						(event) =>
-							typeof event === "object" &&
-							event !== null &&
-							Object.getOwnPropertyDescriptor(event, "type")?.value === "item:moved",
-					),
-				).toEqual([]);
 				const blocked = first.readCheckpointFn();
 				expect(blocked.state.jobs).toEqual(
 					paid.state.jobs.map((job) => ({

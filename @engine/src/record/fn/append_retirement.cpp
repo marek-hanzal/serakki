@@ -29,7 +29,7 @@ namespace serakki::record {
                 append(
                     records,
                     JobRecord{
-                        JobRecord::Kind::owner_removed,
+                        JobRecord::Kind::aborted,
                         job.space,
                         job.job_id,
                         job.owner_id,

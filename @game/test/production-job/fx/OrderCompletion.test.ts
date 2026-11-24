@@ -56,9 +56,7 @@ it.effect(
 			]);
 			const engine = yield* restoreEngineFixtureFx(prepared, blocked);
 			expect(engine.readCheckpointFn()).toEqual(blocked);
-			const retried = engine.advanceFn();
-			engine.resultFn(retried);
-			expect(retried.events).toEqual([]);
+			engine.resultFn(engine.advanceFn());
 			expect(engine.readCheckpointFn().state.jobs).toEqual(blocked.state.jobs);
 			engine.spawnFn(U.forge, 1, 0, owner.location.space);
 			const target = engine

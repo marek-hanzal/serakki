@@ -9,7 +9,6 @@ import type { ParityScript, ParityStepView } from "~parity/type/ParityScript";
 /** Gameplay coverage of one scenario, from the reference engine's canonical observations. */
 interface ParityCoverage {
 	readonly outcomes: Record<string, number>;
-	readonly facts: Record<string, number>;
 	readonly refusals: Record<string, number>;
 	readonly results: Record<string, number>;
 	readonly views: Record<string, number>;
@@ -63,7 +62,6 @@ export const runParityLockstepFx = ({
 		Effect.gen(function* () {
 			const coverage: ParityCoverage = {
 				outcomes: {},
-				facts: {},
 				refusals: {},
 				results: {},
 				views: {},
@@ -76,9 +74,6 @@ export const runParityLockstepFx = ({
 				countFn(coverage.outcomes, `${op}:${kind}`);
 				if (kind === "created") return;
 				if (kind === "accepted") {
-					const facts = readFn(outcome, "facts");
-					if (Array.isArray(facts))
-						for (const fact of facts) countFn(coverage.facts, String(readFn(fact, "type")));
 					const value = readFn(outcome, "value");
 					const resultKind = readFn(value, "kind");
 					const reason = readFn(value, "reason");

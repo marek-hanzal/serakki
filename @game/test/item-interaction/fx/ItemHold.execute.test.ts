@@ -91,7 +91,6 @@ it.effect("commits the lease cleanup alone when an active interaction execute fa
 				code: EngineErrorCode.InvalidRuntime,
 			},
 		});
-		expect(reply.events).toEqual([]);
 		const released = fixture.readCheckpointFn();
 		expect(released.sequence).toBe(held.sequence + 1);
 		expect(released.random).toEqual(held.random);

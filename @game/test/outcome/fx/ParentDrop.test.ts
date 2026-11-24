@@ -138,7 +138,7 @@ it.effect(
 					y: 0,
 				},
 			});
-			const reply = f.completeFn(f.bag.id, P.invalid);
+			f.completeFn(f.bag.id, P.invalid);
 			const rejected = f.engine.readCheckpointFn();
 			expect(rejected.state.items).toEqual(accepted.state.items);
 			expect(rejected.state.spaces).toEqual(accepted.state.spaces);
@@ -148,6 +148,5 @@ it.effect(
 					remainingMs: 0,
 				},
 			]);
-			expect(reply.events).toEqual([]);
 		}),
 );

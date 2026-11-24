@@ -104,12 +104,11 @@ export const attemptInteractionFx = (
 			target = before.state.items.find(({ id }) => id === InteractionRefs.target.id);
 		if (!source || !target)
 			throw new Error("Expected exact authored interaction participants.");
-		const { result: attempt, reply } = fixture.dropFn(exactDropCommandFn(source, target));
+		const { result: attempt } = fixture.dropFn(exactDropCommandFn(source, target));
 		return {
 			fixture,
 			before: before.state,
 			after: fixture.readCheckpointFn().state,
 			attempt,
-			events: reply.events,
 		};
 	});

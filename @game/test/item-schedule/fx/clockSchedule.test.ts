@@ -128,7 +128,7 @@ it.effect("consumes rejected pulses and applies a later eligible pulse without q
 		});
 		const owner = engine.readCheckpointFn().state.items[0];
 		if (owner === undefined) throw new Error("Rejected pulse fixture lost its owner.");
-		expect(engine.advanceFn(3).events).toEqual([]);
+		engine.resultFn(engine.advanceFn(3));
 		expect(engine.readCheckpointFn().state.items[0]?.schedule).toEqual({
 			[U.interval]: {
 				remainingMs: 200,

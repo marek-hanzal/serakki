@@ -1,6 +1,5 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { configFn, productionUid, OrderTestUids as U, setupFx } from "./OrderOutcome.test/fixture";
 
 it.effect("defers a self-ordering zero-duration Job to one completion per Tick cohort", () =>
@@ -28,8 +27,7 @@ it.effect("defers a self-ordering zero-duration Job to one completion per Tick c
 		startFn(near.id, productionUid);
 		expect(engine.readCheckpointFn().identityCursor).toBe(initial.identityCursor + 1);
 		for (let index = 0; index < 2; index++) {
-			const reply = engine.advanceFn();
-			engine.resultFn(reply);
+			engine.resultFn(engine.advanceFn());
 			const current = engine.readCheckpointFn();
 			expect(current.identityCursor).toBe(initial.identityCursor + index + 2);
 			expect(current.state.jobs).toEqual([
@@ -41,9 +39,6 @@ it.effect("defers a self-ordering zero-duration Job to one completion per Tick c
 					remainingMs: 0,
 				},
 			]);
-			expect(
-				eventsFn(reply.events).filter(({ type }) => type === "job:completed"),
-			).toHaveLength(1);
 		}
 	}),
 );
@@ -81,16 +76,11 @@ it.effect.each([
 		expect(first.id).toBeLessThan(second.id);
 		expect(far.id).toBeGreaterThan(near.id);
 
-		const reply = engine.advanceFn();
-		engine.resultFn(reply);
-		expect(
-			eventsFn(reply.events)
-				.filter(({ type }) => type === "job:completed")
-				.map(({ jobId }) => jobId),
-		).toEqual([
-			first.id,
-			second.id,
-		]);
-		expect(engine.readCheckpointFn().state.jobs).toEqual([]);
+		engine.resultFn(engine.advanceFn());
+		const after = engine.readCheckpointFn().state;
+		expect(after.jobs).toEqual([]);
+		// Each completion's Counter cost issues an owner revision, so revision order replays completion order.
+		const revisionFn = (id: number) => after.items.find((item) => item.id === id)?.revision ?? 0;
+		expect(revisionFn(first.ownerItemId)).toBeLessThan(revisionFn(second.ownerItemId));
 	}),
 );

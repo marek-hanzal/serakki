@@ -34,7 +34,7 @@ describe("Apply/Receive drops", () => {
 		"reuses the tool's own cell when a use drop has no closer free cell on a full board",
 		() =>
 			Effect.gen(function* () {
-				const { before, after, attempt, events } = yield* attemptInteractionFx(
+				const { before, after, attempt } = yield* attemptInteractionFx(
 					createInteractionTestConfig({
 						board: {
 							width: 2,
@@ -80,14 +80,6 @@ describe("Apply/Receive drops", () => {
 					source.location,
 				);
 				expect(after.items).toHaveLength(2);
-				expect(events).toContainEqual(
-					expect.objectContaining({
-						type: "item:placed",
-						itemId: source.id,
-						originItemId: source.id,
-						location: source.location,
-					}),
-				);
 			}),
 	);
 	it.effect(
@@ -141,7 +133,7 @@ describe("Apply/Receive drops", () => {
 				});
 				expect(after.items.find((item) => item.id === R.target.id)?.itemUid).toBe(U.target);
 				const reverse = participantsFn(after, true);
-				const { reply, result } = fixture.dropFn(
+				const { result } = fixture.dropFn(
 					exactDropCommandFn(reverse.source, reverse.target),
 				);
 				expect(result.kind).toBe("swap");
@@ -152,17 +144,6 @@ describe("Apply/Receive drops", () => {
 				expect(
 					swapped.items.find((item) => item.id === reverse.target.id)?.location,
 				).toEqual(reverse.source.location);
-				expect(reply.events).toEqual([
-					{
-						type: "item:swapped",
-						sourceItemId: reverse.source.id,
-						sourceItemUid: U.target,
-						targetItemId: reverse.target.id,
-						targetItemUid: U.source,
-						sourceLocation: reverse.source.location,
-						targetLocation: reverse.target.location,
-					},
-				]);
 			}),
 	);
 });

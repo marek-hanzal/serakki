@@ -146,7 +146,6 @@ it.effect(
 			const before = engine.readCheckpointFn();
 			const attempt = engine.advanceFn();
 			expect(attempt.outcome.kind).toBe("ok");
-			expect(attempt.events).toEqual([]);
 			const saved = engine.readCheckpointFn();
 			expect(saved.state.jobs).toHaveLength(1);
 			expect(saved.state.jobs[0]?.remainingMs).toBe(0);

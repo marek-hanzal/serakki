@@ -1,6 +1,5 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { z } from "zod";
 import {
 	configFn,
 	itemOutcome,
@@ -43,8 +42,8 @@ it.effect(
 			const f = yield* setupFx(config),
 				twin = f.initial.state.items[1];
 			f.startFn();
-			const events = f.stepFn(),
-				after = f.engine.readCheckpointFn();
+			f.stepFn();
+			const after = f.engine.readCheckpointFn();
 			expect(after.state.items).toEqual([
 				twin,
 			]);
@@ -53,26 +52,9 @@ it.effect(
 			expect(after.state.currentSpace).toBe(
 				after.state.spaces.find(({ creatingDef }) => creatingDef === U.room2)?.id,
 			);
-			expect(
-				events.some(({ type }) => type === "item:placed" || type === "job:aborted"),
-			).toBe(false);
-			expect(events.filter(({ type }) => type === "item:removed")).toMatchObject([
-				{
-					snapshot: {
-						id: f.owner.id,
-					},
-				},
-			]);
-			expect(events).toContainEqual({
-				type: "item:disappeared",
-				space: f.owner.location.space,
-				itemId: f.owner.id,
-				itemUid: U.owner,
-				location: f.owner.location,
-			});
 		}),
 );
-it.effect("reports explicit removal while a later reset erases same-transaction Item output", () =>
+it.effect("lets a later reset erase same-transaction Item output after explicit removal", () =>
 	Effect.gen(function* () {
 		const config = configFn(
 			tableFn([
@@ -88,20 +70,7 @@ it.effect("reports explicit removal while a later reset erases same-transaction 
 		);
 		const f = yield* setupFx(config);
 		f.startFn();
-		const events = f.stepFn();
+		f.stepFn();
 		expect(f.engine.readCheckpointFn().state.items).toEqual([]);
-		expect(events.map(({ type }) => type)).toContain("space:reset");
-		expect(events.map(({ type }) => type)).toContain("item:disappeared");
-		expect(events.some(({ type }) => type === "item:spawned")).toBe(false);
-		for (const event of events.filter(({ type }) => type === "item:removed"))
-			expect(
-				z
-					.object({
-						snapshot: z.object({
-							itemUid: z.number(),
-						}),
-					})
-					.parse(event).snapshot.itemUid,
-			).not.toBe(U.reward);
 	}),
 );

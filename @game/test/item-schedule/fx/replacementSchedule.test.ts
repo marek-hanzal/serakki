@@ -1,6 +1,5 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { isMatching } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { NativeDropItemResultSchema } from "~/engine-worker/schema/NativeDropItemResultSchema";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -28,16 +27,6 @@ const setupFx = Effect.fn(function* (config: ReturnType<typeof createConfigFn>) 
 		target,
 	};
 });
-const disappearedFn = (events: readonly unknown[]) =>
-	events.filter((event) =>
-		isMatching(
-			{
-				type: "item:disappeared",
-			},
-			event,
-		),
-	);
-
 it.effect(
 	"does not retroactively age a fresh Lifetime or implicitly remove its surviving owner",
 	() =>
@@ -107,10 +96,8 @@ it.effect.each([
 			expect(first.state.items).toHaveLength(1);
 			expect(first.state.items[0]?.id).not.toBe(target.id);
 			expect(first.state.items[0]?.schedule?.[U.phase].remainingMs).toBe(100);
-			const next = engine.advanceFn();
-			expect(next.outcome.kind).toBe("ok");
+			expect(engine.advanceFn().outcome.kind).toBe("ok");
 			expect(engine.readCheckpointFn().state.items).toEqual([]);
-			expect(disappearedFn(next.events)).toHaveLength(1);
 		}),
 );
 
@@ -138,10 +125,8 @@ it.effect("ages a replacement normally when it already existed before the step",
 			).kind,
 		).toBe("interaction");
 		expect(engine.readCheckpointFn().state.items[0]?.schedule?.[U.phase].remainingMs).toBe(100);
-		const reply = engine.advanceFn();
-		expect(reply.outcome.kind).toBe("ok");
+		expect(engine.advanceFn().outcome.kind).toBe("ok");
 		expect(engine.readCheckpointFn().state.items).toEqual([]);
-		expect(disappearedFn(reply.events)).toHaveLength(1);
 	}),
 );
 

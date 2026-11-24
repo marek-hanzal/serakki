@@ -46,9 +46,7 @@ it.effect("keeps an oversized completion ready without RNG, IDs or a partial ear
 			1,
 			2,
 		]) {
-			const reply = engine.advanceFn(steps);
-			engine.resultFn(reply);
-			expect(reply.events).toEqual([]);
+			engine.resultFn(engine.advanceFn(steps));
 			const blocked = engine.readCheckpointFn();
 			expect(blocked.state.jobs).toMatchObject([
 				{

@@ -1,7 +1,6 @@
 import type { z } from "zod";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -32,15 +31,13 @@ const runFx = Effect.fn(function* (outcomes: z.infer<typeof OutcomeSchema>[], ta
 	const before = engine.readCheckpointFn();
 	const target = before.state.items.find(({ itemUid }) => itemUid === U.target);
 	engine.resultFn(engine.startLineFn(actor.id, U.line));
-	const reply = engine.advanceFn();
-	engine.resultFn(reply);
+	engine.resultFn(engine.advanceFn());
 	return {
 		before,
 		actor,
 		target,
 		remote: remote?.id,
 		after: engine.readCheckpointFn(),
-		events: eventsFn(reply.events),
 	};
 });
 
@@ -88,17 +85,6 @@ it.effect(
 				2,
 				3,
 			]);
-			expect(
-				result.events
-					.filter(
-						({ type }) => type.startsWith("item:") || type.startsWith("job:aborted"),
-					)
-					.map(({ type }) => type),
-			).toEqual([
-				"item:spawned",
-				"item:spawned",
-				"item:spawned",
-			]);
 		}),
 );
 it.effect(
@@ -123,13 +109,6 @@ it.effect(
 					y: 0,
 				},
 			});
-			expect(
-				result.events
-					.filter(({ type }) => type.startsWith("item:"))
-					.map(({ type }) => type),
-			).toEqual([
-				"item:spawned",
-			]);
 		}),
 );
 it.effect(
@@ -154,6 +133,5 @@ it.effect(
 					remainingMs: 0,
 				},
 			]);
-			expect(result.events).toEqual([]);
 		}),
 );

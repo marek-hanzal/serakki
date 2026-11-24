@@ -1,7 +1,6 @@
-// long-file: 375 lines; one Replace owner: hard replacement, rollback and Counter transfer share the Replace Line setup; the formatter expands the authored literals.
+// long-file: 364 lines; one Replace owner: hard replacement, rollback and Counter transfer share the Replace Line setup; the formatter expands the authored literals.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import type { z } from "zod";
 import type { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -103,11 +102,7 @@ const setupFx = Effect.fn(function* (
 		prepared,
 		startFn: (ownerItemId: number = near.id, productionUid: number = R.replace) =>
 			engine.resultFn(engine.startLineFn(ownerItemId, productionUid)),
-		stepFn: () => {
-			const reply = engine.advanceFn();
-			engine.resultFn(reply);
-			return eventsFn(reply.events);
-		},
+		stepFn: () => engine.resultFn(engine.advanceFn()),
 	};
 });
 
@@ -130,8 +125,8 @@ it.effect(
 				},
 			);
 			startFn();
-			const events = stepFn(),
-				after = engine.readCheckpointFn();
+			stepFn();
+			const after = engine.readCheckpointFn();
 			const successor = after.state.items.find(
 				({ itemUid, id }) => itemUid === U.forge && id !== far.id,
 			);
@@ -150,12 +145,6 @@ it.effect(
 			});
 			expect(successor?.revision).not.toBe(near.revision);
 			expect(after.state.spaces.some(({ ownerId }) => ownerId === successor?.id)).toBe(false);
-			expect(
-				events.filter(({ type }) => type.startsWith("item:")).map(({ type }) => type),
-			).toEqual([
-				"item:removed",
-				"item:spawned",
-			]);
 			const restored = yield* createEngineFixtureFx({
 				config: prepared,
 				initial: {
@@ -208,7 +197,7 @@ it.effect(
 					rolls,
 				);
 				startFn();
-				expect(stepFn()).toEqual([]);
+				stepFn();
 				const after = engine.readCheckpointFn();
 				expect(after.state.items).toEqual(seed.state.items);
 				expect(after.state.spaces).toEqual(seed.state.spaces);
@@ -322,7 +311,7 @@ it.effect(
 				},
 			);
 			startFn();
-			expect(stepFn()).toEqual([]);
+			stepFn();
 			const blocked = engine.readCheckpointFn();
 			expect(blocked.state.items).toEqual(seed.state.items);
 			const job = blocked.state.jobs[0];

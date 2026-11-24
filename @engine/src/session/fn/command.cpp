@@ -216,10 +216,6 @@ namespace serakki::session {
             failure = error::make(WireErrorCode::invalid_runtime, "Runtime identity cursor exhausted.");
         }
 
-        if (failure) {
-            session.published_records.clear();
-            serakki::record::clear(session.records);
-        }
         if (draft.interaction.retire) {
             cleanup_interaction(session, *draft.interaction.retire);
         }
@@ -230,7 +226,6 @@ namespace serakki::session {
                 .sequence = session.sequence,
                 .session = session,
                 .records = session.records,
-                .published = session.published_records,
                 .result = result,
                 .failure = failure ? &*failure : nullptr,
             }

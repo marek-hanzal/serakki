@@ -5,7 +5,6 @@ import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 export const NativeCommandReplySchema = z.strictObject({
 	sequence: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
 	identityCursor: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-	events: z.array(z.unknown()),
 	outcome: z.discriminatedUnion("kind", [
 		z.strictObject({
 			kind: z.literal("ok"),

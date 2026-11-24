@@ -121,12 +121,10 @@ export const completeRollFx = Effect.fn("completeRollFx")(function* (
 	const owner = engine.readCheckpointFn().state.items[0];
 	if (owner === undefined) throw new Error("Roll fixture lost its owner.");
 	engine.resultFn(engine.startLineFn(owner.id, L.line));
-	const reply = engine.advanceFn();
-	engine.resultFn(reply);
+	engine.resultFn(engine.advanceFn());
 	const after = engine.readCheckpointFn();
 	expect(after.state.jobs).toEqual([]);
 	return {
-		events: reply.events,
 		random: after.random,
 		counter: after.state.items.find(({ id }) => id === owner.id)?.counters?.[L.counter]?.value,
 		spawned: after.state.items.filter(({ itemUid }) => itemUid === L.target).length,

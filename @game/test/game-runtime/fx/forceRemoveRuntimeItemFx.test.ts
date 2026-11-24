@@ -116,28 +116,6 @@ it.effect(
 				peer,
 			]);
 			expect(after.state.jobs).toEqual([]);
-			expect(reply.events).toEqual([
-				{
-					type: "item:disappeared",
-					space: owner.location.space,
-					itemId: owner.id,
-					itemUid: owner.itemUid,
-					location: owner.location,
-				},
-				{
-					type: "job:aborted",
-					space: owner.location.space,
-					jobId: 301,
-					ownerItemId: owner.id,
-					itemUid: owner.itemUid,
-					productionUid: U.line,
-					reason: "owner-removed",
-				},
-				{
-					type: "item:removed",
-					snapshot: terminal,
-				},
-			]);
 			expect(before.state.jobs).toHaveLength(1);
 			expect(after.random).toEqual(before.random);
 			expect(after.sequence).toBe(before.sequence + 1);

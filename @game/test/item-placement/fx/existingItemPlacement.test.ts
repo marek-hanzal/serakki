@@ -71,16 +71,6 @@ it.effect("relocates Board identities without losing passive state or Inventory 
 			other.location,
 		);
 		expect(after.identityCursor).toBe(before.identityCursor + 1);
-		expect(reply.events).toEqual([
-			{
-				type: "item:placed",
-				itemId: source.id,
-				itemUid: U.log,
-				originItemId: source.id,
-				previousLocation: source.location,
-				location: live.location,
-			},
-		]);
 		const unchanged = fixture.readCheckpointFn();
 		expect(
 			fixture.commandFn({

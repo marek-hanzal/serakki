@@ -193,7 +193,6 @@ it.effect(
 			const before = engine.readCheckpointFn();
 			const blockedReply = engine.advanceFn(10);
 			expect(blockedReply.outcome.kind).toBe("ok");
-			expect(blockedReply.events).toEqual([]);
 			const blocked = engine.readCheckpointFn();
 			expect(blocked.state.items).toEqual(before.state.items);
 			expect(blocked.state.jobs[0]).toMatchObject({

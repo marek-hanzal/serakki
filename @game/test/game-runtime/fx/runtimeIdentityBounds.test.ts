@@ -117,7 +117,6 @@ it.effect("issues the final safe runtime identity once and keeps wide Space iden
 		expect(exhausted.startLineFn(ownerItemId, BoundsUids.line)).toEqual({
 			sequence: before.sequence,
 			identityCursor: Number.MAX_SAFE_INTEGER,
-			events: [],
 			outcome: {
 				kind: "error",
 				error: {

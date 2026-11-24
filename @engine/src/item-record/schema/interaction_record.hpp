@@ -8,8 +8,7 @@ namespace serakki::item::record {
 
     /*
      * A successful Apply or Receive contact. It captures the participants and
-     * selected rule before Outcomes can remove either Item. Session uses it
-     * for publication and the immediate interaction reply.
+     * selected rule for publication before Outcomes can remove either Item.
      */
     struct InteractionRecord {
         /* Space where the initiating Item was when contact began. */

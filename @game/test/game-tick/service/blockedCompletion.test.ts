@@ -1,6 +1,5 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { z } from "zod";
 import { JobTestUids as U, outputJobConfigFn } from "~test/production-job/support/jobTestConfig";
 import {
 	createEngineFixtureFx,
@@ -144,9 +143,7 @@ it.effect("keeps paid work until both placement and availability permit completi
 			},
 		});
 		expect(engine.readCheckpointFn()).toEqual(blocked);
-		const retried = engine.advanceFn();
-		engine.resultFn(retried);
-		expect(retried.events).toEqual([]);
+		engine.resultFn(engine.advanceFn());
 		expect(engine.readCheckpointFn().state.jobs).toEqual(blocked.state.jobs);
 		const setTimeFn = (time: number) =>
 			engine.resultFn(
@@ -167,7 +164,6 @@ it.effect("keeps paid work until both placement and availability permit completi
 		expect(paused.outcome.kind).toBe("ok");
 		expect(engine.readCheckpointFn().state.jobs).toEqual(blocked.state.jobs);
 		expect(engine.readCheckpointFn().state.items).toEqual(cleared.state.items);
-		expect(paused.events).toEqual([]);
 		setTimeFn(43_200_000);
 		const recovered = engine.advanceFn(2);
 		expect(recovered.outcome.kind).toBe("ok");
@@ -177,20 +173,5 @@ it.effect("keeps paid work until both placement and availability permit completi
 		expect(final.state.items.filter(({ itemUid }) => itemUid === U.tool)).toHaveLength(1);
 		expect(final.state.items.find(({ id }) => id === tool.id)).toEqual(tool);
 		expect(final.state.items.filter(({ itemUid }) => itemUid === B.ingot)).toHaveLength(1);
-		const facts = z
-			.array(
-				z
-					.object({
-						type: z.string(),
-					})
-					.catchall(z.unknown()),
-			)
-			.parse(recovered.events);
-		expect(facts.filter(({ type }) => type === "job:completed")).toMatchObject([
-			{
-				jobId: blocked.state.jobs[0]?.id,
-			},
-		]);
-		expect(facts.some(({ type }) => type === "item:consumed")).toBe(false);
 	}),
 );

@@ -153,7 +153,7 @@ it.effect(
 it.effect("rejects the chosen full receiver without trying the neighboring empty cell", () =>
 	Effect.gen(function* () {
 		const fixture = yield* setupFx(createConfigFn(), 1, 3);
-		const reply = runFn(fixture);
+		runFn(fixture);
 		const { state } = fixture.engine.readCheckpointFn();
 		expect(state.items).toEqual(fixture.before.state.items);
 		expect(state.items.find(({ id }) => id === fixture.source.id)?.location.position.x).toBe(1);
@@ -163,7 +163,6 @@ it.effect("rejects the chosen full receiver without trying the neighboring empty
 				remainingMs: 0,
 			},
 		]);
-		expect(reply.events).toEqual([]);
 	}),
 );
 it.effect(
@@ -190,7 +189,7 @@ it.effect(
 				},
 			];
 			const fixture = yield* setupFx(config, 1);
-			const reply = runFn(fixture);
+			runFn(fixture);
 			const after = fixture.engine.readCheckpointFn();
 			expect(after.state.items).toEqual(fixture.before.state.items);
 			expect(after.state.spaces).toEqual(fixture.before.state.spaces);
@@ -201,6 +200,5 @@ it.effect(
 				},
 			]);
 			expect(after.identityCursor).toBeGreaterThan(fixture.before.identityCursor);
-			expect(reply.events).toEqual([]);
 		}),
 );

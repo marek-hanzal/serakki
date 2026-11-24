@@ -1,4 +1,4 @@
-// long-file: 1724 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1564 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import { projectConfigFn } from "~/skb3-config/fn/projectConfigFn";
@@ -455,162 +455,6 @@ const failureFn = (reader: Reader): unknown => {
 					issues,
 				},
 			};
-		}
-		default:
-			reader.invalid = true;
-			return null;
-	}
-};
-
-const interactionEventBodyFn = (reader: Reader) => {
-	const space = safeIntFn(reader, true);
-	const sourceItemId = safeIntFn(reader, true);
-	const sourceItemUid = uidFn(reader);
-	const targetItemId = safeIntFn(reader, true);
-	const targetItemUid = uidFn(reader);
-	const interactionUid = uidFn(reader);
-	const flags = flagsFn(reader, 7);
-	const value: Record<string, unknown> = {
-		type: "item:interacted",
-		space,
-		sourceItemId,
-		sourceItemUid,
-		targetItemId,
-		targetItemUid,
-		interactionUid,
-		on: (flags & 1) !== 0 ? "receive" : "apply",
-	};
-	if ((flags & 2) !== 0) value.via = "move";
-	if ((flags & 4) !== 0) value.targetLocation = locationFn(reader);
-	return value;
-};
-
-const eventFn = (reader: Reader): unknown => {
-	const tag = byteFn(reader);
-	switch (tag) {
-		case Skb3.EventTag.JobStarted:
-			return {
-				type: "job:started",
-				space: safeIntFn(reader, true),
-				jobId: safeIntFn(reader, true),
-				ownerItemId: safeIntFn(reader, true),
-				itemUid: uidFn(reader),
-				productionUid: uidFn(reader),
-			};
-		case Skb3.EventTag.JobCompleted:
-			return {
-				type: "job:completed",
-				space: safeIntFn(reader, true),
-				jobId: safeIntFn(reader, true),
-				ownerItemId: safeIntFn(reader, true),
-				itemUid: uidFn(reader),
-				productionUid: uidFn(reader),
-			};
-		case Skb3.EventTag.JobAborted: {
-			const space = safeIntFn(reader, true);
-			const jobId = safeIntFn(reader, true);
-			const ownerItemId = safeIntFn(reader, true);
-			const itemUid = uidFn(reader);
-			const productionUid = uidFn(reader);
-			const reasonCode = byteFn(reader);
-			if (reasonCode > 1) {
-				reader.invalid = true;
-				return null;
-			}
-			return {
-				type: "job:aborted",
-				space,
-				jobId,
-				ownerItemId,
-				itemUid,
-				productionUid,
-				reason: reasonCode === 0 ? "owner-removed" : "player-cancelled",
-			};
-		}
-		case Skb3.EventTag.SpaceReset:
-		case Skb3.EventTag.SpaceInit:
-			return {
-				type: tag === Skb3.EventTag.SpaceReset ? "space:reset" : "space:init",
-				space: safeIntFn(reader, true),
-				spaceUid: uidFn(reader),
-			};
-		case Skb3.EventTag.ItemMoved:
-			return {
-				type: "item:moved",
-				itemId: safeIntFn(reader, true),
-				itemUid: uidFn(reader),
-				previousLocation: locationFn(reader),
-				location: locationFn(reader),
-			};
-		case Skb3.EventTag.ItemPlaced:
-			return {
-				type: "item:placed",
-				itemId: safeIntFn(reader, true),
-				itemUid: uidFn(reader),
-				previousLocation: locationFn(reader),
-				location: locationFn(reader),
-				originItemId: safeIntFn(reader, true),
-			};
-		case Skb3.EventTag.ItemSwapped:
-			return {
-				type: "item:swapped",
-				sourceItemId: safeIntFn(reader, true),
-				sourceItemUid: uidFn(reader),
-				targetItemId: safeIntFn(reader, true),
-				targetItemUid: uidFn(reader),
-				sourceLocation: locationFn(reader),
-				targetLocation: locationFn(reader),
-			};
-		case Skb3.EventTag.ItemInteracted:
-			return interactionEventBodyFn(reader);
-		case Skb3.EventTag.ItemDisappeared:
-			return {
-				type: "item:disappeared",
-				space: safeIntFn(reader, true),
-				itemId: safeIntFn(reader, true),
-				itemUid: uidFn(reader),
-				location: locationFn(reader),
-			};
-		case Skb3.EventTag.CounterChanged:
-			return {
-				type: "counter:changed",
-				itemId: safeIntFn(reader, true),
-				itemUid: uidFn(reader),
-				counterUid: uidFn(reader),
-				previous: counterFn(reader),
-				state: counterFn(reader),
-			};
-		case Skb3.EventTag.ItemRemoved:
-			return {
-				type: "item:removed",
-				snapshot: stateItemFn(reader),
-			};
-		case Skb3.EventTag.ItemSpawned:
-			return {
-				type: "item:spawned",
-				itemId: safeIntFn(reader, true),
-				itemUid: uidFn(reader),
-				// Zero when the spawn has no originating Item, such as `item.spawn`.
-				originItemId: safeIntFn(reader, false),
-				location: locationFn(reader),
-			};
-		case Skb3.EventTag.ItemConsumed:
-			return {
-				type: "item:consumed",
-				space: safeIntFn(reader, true),
-				sourceItemId: safeIntFn(reader, true),
-				ownerItemId: safeIntFn(reader, true),
-				itemUid: uidFn(reader),
-				sourceLocation: locationFn(reader),
-			};
-		case Skb3.EventTag.CurrentSpaceChanged: {
-			const value: Record<string, unknown> = {
-				type: "current-space:changed",
-				previousSpace: safeIntFn(reader, false),
-				currentSpace: safeIntFn(reader, true),
-			};
-			if (boolFn(reader)) value.destroyedSpaceUid = uidFn(reader);
-			return value;
 		}
 		default:
 			reader.invalid = true;
@@ -1663,9 +1507,6 @@ export function decodeEngineMessageFn(
 				const op = varintFn(reader);
 				const sequence = safeIntFn(reader, false);
 				const identityCursor = safeIntFn(reader, false);
-				const eventCount = countFn(reader, 3);
-				const events: unknown[] = new Array(eventCount);
-				for (let i = 0; i < eventCount && !reader.invalid; i++) events[i] = eventFn(reader);
 				const outcomeKind = byteFn(reader);
 				let outcome: unknown;
 				if (outcomeKind === 0) {
@@ -1684,7 +1525,6 @@ export function decodeEngineMessageFn(
 				value = {
 					sequence,
 					identityCursor,
-					events,
 					outcome,
 				};
 				break;

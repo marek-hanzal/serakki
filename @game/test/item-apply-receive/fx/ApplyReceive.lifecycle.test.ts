@@ -1,4 +1,4 @@
-// long-file: 338 lines; one busy-participant lifecycle contract for Apply/Receive source, target and Replace construction.
+// long-file: 312 lines; one busy-participant lifecycle contract for Apply/Receive source, target and Replace construction.
 import type { z } from "zod";
 import { Effect } from "effect";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
@@ -163,33 +163,7 @@ it.effect.each([
 			} else {
 				expect(source).toBeUndefined();
 				expect(result.after.jobs).toEqual([]);
-				expect(result.events).toContainEqual(
-					expect.objectContaining({
-						type: "job:aborted",
-						jobId: L.sourceJob,
-						reason: "owner-removed",
-					}),
-				);
-				expect(result.events).toContainEqual(
-					expect.objectContaining({
-						type: "item:removed",
-						snapshot: expect.objectContaining({
-							counters: {
-								[L.charge]: {
-									min: 0,
-									max: 10,
-									value: 4,
-								},
-							},
-						}),
-					}),
-				);
 			}
-			expect(
-				result.events.some(
-					(event) => Reflect.get(Object(event), "type") === "job:completed",
-				),
-			).toBe(false);
 			expect(
 				result.after.items.some(
 					({ itemUid }) => itemUid === U.output || itemUid === U.result,

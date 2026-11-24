@@ -1,11 +1,11 @@
-// long-file: 296 lines; one Move-contact owner: the free close cell, directional contact and a replaced receiver share one ring-blocked Board; the formatter expands the authored literals.
+// long-file: 273 lines; one Move-contact owner: the free close cell, directional contact and a replaced receiver share one ring-blocked Board; the formatter expands the authored literals.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
-import { tableFn, eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 
 const U = {
 	source: 11,
@@ -152,13 +152,11 @@ const runFx = Effect.fn(function* ({
 	const target = before.state.items.find(({ itemUid }) => itemUid === U.target);
 	if (source === undefined) throw new Error("Move fixture has no source.");
 	engine.resultFn(engine.startLineFn(source.id, U.line));
-	const reply = engine.advanceFn();
-	engine.resultFn(reply);
+	engine.resultFn(engine.advanceFn());
 	return {
 		source,
 		target,
 		after: engine.readCheckpointFn(),
-		events: eventsFn(reply.events),
 	};
 });
 
@@ -178,18 +176,6 @@ it.effect("moves the same runtime identity to the only legal close cell", () =>
 		expect(
 			result.after.state.items.find(({ id }) => id === result.source.id)?.location,
 		).toEqual(locationFn(2, 1, space));
-		for (const type of [
-			"item:moved",
-			"item:placed",
-		])
-			expect(result.events).toContainEqual(
-				expect.objectContaining({
-					type,
-					itemId: result.source.id,
-					previousLocation: locationFn(1, 1, space),
-					location: locationFn(2, 1, space),
-				}),
-			);
 	}),
 );
 
@@ -221,14 +207,6 @@ it.effect(
 			expect(
 				result.after.state.items.find(({ itemUid }) => itemUid === U.result)?.location,
 			).toEqual(locationFn(2, 1, result.source.location.space));
-			expect(result.events).toContainEqual(
-				expect.objectContaining({
-					type: "item:interacted",
-					sourceItemId: result.source.id,
-					targetItemId: result.target?.id,
-					via: "move",
-				}),
-			);
 		}),
 );
 
@@ -283,7 +261,6 @@ it.effect("requeries a replaced target's receiver rule for a later sibling Move"
 				],
 			},
 		});
-		expect(result.events.filter(({ type }) => type === "item:interacted")).toHaveLength(2);
 		const room = result.after.state.spaces.find(
 			({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.room7,
 		);

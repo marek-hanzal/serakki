@@ -21,13 +21,11 @@ it.effect("advances an empty world by exact fixed steps and wraps a 64-minute cy
 				const steps = Math.min(6000, remaining);
 				const advanced = engine.advanceFn(steps);
 				expect(advanced.outcome.kind).toBe("ok");
-				expect(advanced.events).toEqual([]);
 				remaining -= steps;
 			}
 			expect(engine.readCheckpointFn().state.timeOfDayMs).toBe((expected || 86_400_000) - 2_250);
 			const finalStep = engine.advanceFn();
 			expect(finalStep.outcome.kind).toBe("ok");
-			expect(finalStep.events).toEqual([]);
 			expect(engine.readCheckpointFn().state.timeOfDayMs).toBe(expected);
 		}
 		expect(initial.state.timeOfDayMs).toBe(0);

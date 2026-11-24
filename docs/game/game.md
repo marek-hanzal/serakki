@@ -304,7 +304,7 @@ One Board placement policy serves ordinary drops, Line Outcomes and existing-ide
 
 ## Committed facts
 
-- [`src/game-event`](../../@game/src/game-event) owns strict transient facts projected from already-applied transition results. Event-only commits do not mutate Runtime; rejected drafts publish no facts. Transition subscribers observe current-plus-tail; event subscribers discard that replay.
+- [`src/game-event`](../../@game/src/game-event) names the committed facts presentation cues; the engine projects them from already-applied command records. Event-only commits do not mutate Runtime; rejected drafts publish no facts. Transition subscribers observe current-plus-tail; event subscribers discard that replay.
 - Slow or failing callbacks cannot delay or roll back Runtime, Tick, save or another subscriber; afterward the fatal session fail-stop applies.
 - Each fact keeps its physical Space at emission: owner-based facts capture it explicitly, Board-location facts carry it.
 - A Swap emits one `item:swapped` with both identities and original locations, instead of separate placement events. A Move records `item:moved`; an empty-cell Move also records `item:placed`, kept only if the Item still occupies that cell at batch end; an occupied-cell Move records `item:interacted`, which makes no claim that any mutation occurred.

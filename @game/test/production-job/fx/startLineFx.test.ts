@@ -68,23 +68,6 @@ describe("paid Production admission", () => {
 				remainingMs: 1000,
 			});
 			expect(paid.state.items.filter(({ itemUid }) => itemUid === U.water)).toHaveLength(3);
-			expect(reply.events).toContainEqual(
-				expect.objectContaining({
-					type: "job:started",
-					jobId: job.id,
-					ownerItemId: owner.id,
-					productionUid: U.line,
-				}),
-			);
-			expect(
-				reply.events.filter(
-					(event) =>
-						typeof event === "object" &&
-						event !== null &&
-						"type" in event &&
-						event.type === "item:consumed",
-				),
-			).toHaveLength(3);
 			const restored = yield* createEngineFixtureFx({
 				config,
 				initial: {

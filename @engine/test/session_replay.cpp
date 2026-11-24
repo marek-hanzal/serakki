@@ -1,4 +1,4 @@
-// long-file: 330 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
+// long-file: 323 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
 #include "board-location/fn/read.hpp"
 #include "board-location/schema/location.hpp"
 #include "check.hpp"
@@ -204,7 +204,7 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     serakki::session::index::validate(*restored);
 }
 
-/** Positions a reader after the transaction header of a command reply, at its events. */
+/** Positions a reader after the transaction header of a command reply, at its outcome. */
 static serakki::skb3::Reader read_command_reply(
     const serakki::skb3::Writer &reply,
     serakki::skb3::command::Operation op
@@ -219,7 +219,6 @@ static serakki::skb3::Reader read_command_reply(
 
 static WireErrorCode command_failure(const serakki::skb3::Writer &reply, serakki::skb3::command::Operation op) {
     serakki::skb3::Reader r = read_command_reply(reply, op);
-    ENGINE_CHECK(wire::reader::count(r, 1) == 0);
     ENGINE_CHECK(wire::reader::u8(r) == 1U);
     (void)wire::reader::u8(r); // failure kind
     return static_cast<WireErrorCode>(wire::reader::varint(r));
@@ -232,8 +231,8 @@ static void write_location(serakki::skb3::Writer &w, Identity space, std::uint64
 }
 
 /**
- * Item spawning publishes its creation like any other spawn, and Item removal
- * accepts only Items of the active Space for every origin.
+ * Item spawning returns the placed Item, and Item removal accepts only Items
+ * of the active Space for every origin.
  */
 void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config) {
     constexpr Identity home = 1;
@@ -272,19 +271,13 @@ void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config) {
         wire::writer::boolean(w, false);
     });
     serakki::skb3::Reader sr = read_command_reply(spawned, serakki::skb3::command::Operation::item_spawn);
-    ENGINE_CHECK(wire::reader::count(sr, 1) == 1);
-    ENGINE_CHECK(wire::reader::u8(sr) == 11U); // item:spawned
+    ENGINE_CHECK(wire::reader::u8(sr) == 0U);
     const Identity spawned_id = wire::reader::safe_int(sr, true);
     ENGINE_CHECK(spawned_id > other_item + 2);
-    ENGINE_CHECK(wire::reader::uid(sr) == 2U);
-    ENGINE_CHECK(wire::reader::safe_int(sr, false) == 0U); // originItemId
-    const auto spawned_at = serakki::board::location::skb3::read(sr);
-    ENGINE_CHECK(wire::reader::u8(sr) == 0U);
-    ENGINE_CHECK(wire::reader::safe_int(sr, true) == spawned_id);
     const Identity spawned_revision = wire::reader::safe_int(sr, true);
     ENGINE_CHECK(wire::reader::flags(sr, 7U) == 0U);
     ENGINE_CHECK(wire::reader::uid(sr) == 2U);
-    ENGINE_CHECK(serakki::board::location::skb3::read(sr) == spawned_at);
+    const auto spawned_at = serakki::board::location::skb3::read(sr);
     wire::reader::require_complete(sr);
     ENGINE_CHECK(spawned_at.space == home && spawned_at != (serakki::board::location::Location{{0, 0}, home}));
 

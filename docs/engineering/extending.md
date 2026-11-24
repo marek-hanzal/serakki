@@ -25,7 +25,7 @@ Trace `space-reset` for a command record and a reference, or `counter-transfer` 
 9. [Outcome Plan schema](../../@engine/src/outcome-plan/schema/effect.hpp) — an effect value when selection captures data for application.
 10. [Outcome selection](../../@engine/src/outcome-plan/fn/select.cpp) — resolve the effect and its pinned inputs.
 11. [Outcome application](../../@engine/src/outcome/fn/apply.cpp) dispatches the step to its [domain writer](../domains/engine.md#ownership).
-12. If the operation produces an observable result, add its record and event as described in [recipe 3](#3-new-committed-event).
+12. If the operation produces a presented result, add its record as described in [recipe 3](#3-new-committed-record).
 13. Persisted state — only if the Outcome adds canonical World data: follow recipe 5.
 14. Prove the behavior at its owner in `@engine/test/` or `@game/test/outcome/`.
 15. Studio presentation: `@studio/src/outcome/fn/readOutcomePresentationFn.ts` (label, summary, search terms) and `@studio/src/outcome/ui/OutcomeOption.tsx` (reference chips); the Edit lists and the read-only Item View both render these rows.
@@ -52,20 +52,18 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 11. `docs/mcp/gameplay-rules.md` and `wiki/studio/rules.md`; deletion blockers derive from step 3.
 12. Content C1–C3. Validate: `mise -C @engine run test`, `mise -C @studio run test -- test/condition`, module `check`s.
 
-## 3. New committed event
+## 3. New committed record
 
-Trace [`ResetRecord`](../../@engine/src/space-record/schema/reset_record.hpp) → [`Tag::space_reset`](../../@engine/src/skb3-event/schema/tag.hpp) → `space:reset`. See the [binary boundary map](../domains/engine-worker.md#changing-this-island).
+Command records describe one commit for presentation only: audio cues, Detail and Board visuals. They never reach the command reply. Trace [`ResetRecord`](../../@engine/src/space-record/schema/reset_record.hpp) → [presentation collection](../../@engine/src/presentation/fn/collect.cpp).
 
 1. Define the struct in `@engine/src/<domain>-record/schema/` and add it to [`Record`](../../@engine/src/record/schema/record.hpp).
 2. Append the Record at the operation's writer, as in [Space reset](../../@engine/src/space-reset/fn/replace.cpp).
-3. Select records for publication through [`record::select`](../../@engine/src/record/fn/select.hpp) during [command settlement](../../@engine/src/session/fn/command.cpp).
-4. Document the event in the [wire specification](../skb3.md#event-committed-command-facts), assign its [tag](../../@engine/src/skb3-event/schema/tag.hpp), and encode it in the [event writer](../../@engine/src/skb3-event/fn/write.cpp).
-5. `@game/src/engine-worker/constant/Skb3.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.
-6. `@game/src/game-event/schema/GameEventEnumSchema.ts` — event name.
-7. For an assignable sound, update `@game/src/sfx-event/schema/SfxEventEnumSchema.ts`, the cue in `@engine/src/session/presentation.cpp`, the label in `@studio/src/sfx-authoring/constant/SfxEventPresentation.ts` and content C2. See the [SFX contract](../game/presentation.md#sfx).
-8. For a Board visual, trace `@engine/src/session/presentation.cpp` → `@game/src/game-view/schema/GameViewSchema.ts` → `@game/src/game-scene/ui/useBoardSurfaceController.ts`.
-9. Prove publication through the affected engine scenario. When encoding changes, prove the codec boundary in `@game/test/engine-worker/fn/engineMessageCodec.test.ts`.
-10. Validate: `mise -C @engine run test`, `mise -C @game run test -- test/engine-worker`, module `check`s.
+3. Select records for presentation through [`record::select`](../../@engine/src/record/fn/select.hpp) during [command settlement](../../@engine/src/session/fn/command.cpp).
+4. Consume the record in [presentation preparation](../../@engine/src/presentation/fn/prepare.cpp) or [collection](../../@engine/src/presentation/fn/collect.cpp).
+5. For an assignable sound, add the [cue sound](../../@engine/src/presentation-fact/schema/sound.hpp) and its name in `@game/src/game-event/schema/GameEventEnumSchema.ts`, then update `@game/src/sfx-event/schema/SfxEventEnumSchema.ts`, the audio hint decoder in `@game/src/engine-worker/fn/decodeEngineMessageFn.ts`, the label in `@studio/src/sfx-authoring/constant/SfxEventPresentation.ts`, the [wire specification](../skb3.md) and content C2. See the [SFX contract](../game/presentation.md#sfx).
+6. For a Board visual, trace [presentation collection](../../@engine/src/presentation/fn/collect.cpp) → `@game/src/game-view/schema/GameViewSchema.ts` → `@game/src/game-scene/ui/useBoardSurfaceController.ts`.
+7. Prove the presented result through the affected engine scenario (a `publication.read` view or hint). When encoding changes, prove the codec boundary in `@game/test/engine-worker/fn/engineMessageCodec.test.ts`.
+8. Validate: `mise -C @engine run test`, `mise -C @game run test -- test/engine-worker`, module `check`s.
 
 ## 4. New Game Worker protocol operation
 

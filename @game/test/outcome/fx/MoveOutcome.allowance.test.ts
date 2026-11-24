@@ -123,12 +123,10 @@ const sessionFx = Effect.fn(function* () {
 		runFn: (productionUid: number) => {
 			engine.resultFn(engine.startLineFn(owner.id, productionUid));
 			const before = engine.readCheckpointFn();
-			const reply = engine.advanceFn();
-			engine.resultFn(reply);
+			engine.resultFn(engine.advanceFn());
 			const after = engine.readCheckpointFn();
 			return {
 				before,
-				reply,
 				after,
 				owner: after.state.items.find(({ id }) => id === owner.id),
 			};
@@ -136,8 +134,6 @@ const sessionFx = Effect.fn(function* () {
 	};
 });
 
-const movedFn = (events: readonly unknown[]) =>
-	events.filter((event) => Reflect.get(Object(event), "type") === "item:moved").length;
 const cellFn = (x: number, y: number) => ({
 	x,
 	y,
@@ -149,7 +145,8 @@ it.effect(
 		Effect.gen(function* () {
 			const capped = yield* sessionFx(),
 				first = capped.runFn(L.capped);
-			expect(movedFn(first.reply.events)).toBe(128);
+			// Each of the 128 capped Moves and the Counter tail issues one revision; the last two authored Moves never run.
+			expect(first.after.identityCursor - first.before.identityCursor).toBe(129);
 			expect(first.after.state.jobs).toEqual([]);
 			expect(first.after.state.timeOfDayMs).toBe(43_200_000);
 			expect(first.owner?.counters?.[L.counter]?.value).toBe(6);
@@ -161,7 +158,7 @@ it.effect(
 				1582863382,
 			]);
 			const second = capped.runFn(L.capped);
-			expect(movedFn(second.reply.events)).toBe(128);
+			expect(second.after.identityCursor - second.before.identityCursor).toBe(129);
 			expect(second.owner?.counters?.[L.counter]?.value).toBe(7);
 			expect(second.owner?.location.position).toEqual(cellFn(3, 1));
 			expect(second.after.random).toEqual([
@@ -172,7 +169,6 @@ it.effect(
 			]);
 			// A late capacity refusal discards the capped Moves and the tail but keeps their draws and IDs.
 			const blocked = (yield* sessionFx()).runFn(L.blocked);
-			expect(blocked.reply.events).toEqual([]);
 			expect(blocked.after.state.items).toEqual(blocked.before.state.items);
 			expect(blocked.after.state.jobs).toEqual(blocked.before.state.jobs);
 			expect(blocked.after.state.jobs).toHaveLength(1);

@@ -41,7 +41,7 @@ it.effect(
 				}).kind,
 			).toBe("interaction");
 			const before = fixture.readCheckpointFn();
-			const { result, reply } = fixture.dropFn({
+			const { result } = fixture.dropFn({
 				kind: "exact",
 				source: exactReferenceFn(source),
 				target: {
@@ -57,7 +57,6 @@ it.effect(
 				kind: "reject",
 				reason: "blocked",
 			});
-			expect(reply.events).toEqual([]);
 			const after = fixture.readCheckpointFn();
 			expect(after.state).toEqual(before.state);
 			expect(after.random).toEqual(before.random);

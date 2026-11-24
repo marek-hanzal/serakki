@@ -1,4 +1,4 @@
-// long-file: 257 lines; one Atmosphere fixture ties selection, transitions, checkpoint restore and rollback to exact Space instances.
+// long-file: 256 lines; one Atmosphere fixture ties selection, transitions, checkpoint restore and rollback to exact Space instances.
 import { expect, it } from "@effect/vitest";
 import { Effect, Result } from "effect";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -153,8 +153,7 @@ it.effect(
 				),
 			).toBe(true);
 			const before = f.engine.readCheckpointFn();
-			const blocked = f.runFn(actor.id, P.blocked);
-			expect(blocked.events).toEqual([]);
+			f.runFn(actor.id, P.blocked);
 			const rolled = f.engine.readCheckpointFn();
 			expect(rolled.state.items).toEqual(before.state.items);
 			expect(rolled.state.atmosphereBySpace?.[f.lab]).toEqual({

@@ -1,11 +1,9 @@
 import { z } from "zod";
 
-/** The finite vocabulary of committed gameplay events published by one Game. */
+/** The finite vocabulary of committed gameplay facts that presentation cues by name. */
 export const GameEventEnumSchema = z
 	.enum({
 		SpaceInit: "space:init",
-		SpaceReset: "space:reset",
-		CounterChanged: "counter:changed",
 		CurrentSpaceChanged: "current-space:changed",
 		JobStarted: "job:started",
 		JobCompleted: "job:completed",
@@ -17,9 +15,8 @@ export const GameEventEnumSchema = z
 		ItemSwapped: "item:swapped",
 		ItemConsumed: "item:consumed",
 		ItemDisappeared: "item:disappeared",
-		ItemRemoved: "item:removed",
 	})
 	.meta({
 		id: "GameEventEnumSchema",
-		description: "The finite vocabulary of committed gameplay events published by one Game.",
+		description: "The finite vocabulary of committed gameplay facts that presentation cues by name.",
 	});

@@ -14,7 +14,7 @@ describe("C++ drop stale and ignored identity", () => {
 			const fixture = yield* createDropFixtureFx(),
 				source = fixture.spawnFn(U.source, 0);
 			const before = fixture.readCheckpointFn();
-			const { result, reply } = fixture.dropFn({
+			const { result } = fixture.dropFn({
 				kind: "exact",
 				source: exactReferenceFn(source),
 				target: {
@@ -32,7 +32,6 @@ describe("C++ drop stale and ignored identity", () => {
 				itemId: source.id,
 				location: source.location,
 			});
-			expect(reply.events).toEqual([]);
 			expect(fixture.readCheckpointFn()).toEqual(before);
 		}),
 	);

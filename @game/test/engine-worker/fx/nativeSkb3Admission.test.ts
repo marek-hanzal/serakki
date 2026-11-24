@@ -1,4 +1,4 @@
-// long-file: 266 lines; one native SKB3 admission suite: malformed command bytes, unknown op codes and each Construct definition refusal share the engine fixture, checkpoint read and native-error decoding.
+// long-file: 265 lines; one native SKB3 admission suite: malformed command bytes, unknown op codes and each Construct definition refusal share the engine fixture, checkpoint read and native-error decoding.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -124,7 +124,6 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 					ops.map(([, code]) => ({
 						sequence: 0,
 						identityCursor: 0,
-						events: [],
 						outcome: {
 							kind: "error",
 							error: {

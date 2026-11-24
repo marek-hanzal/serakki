@@ -9,13 +9,11 @@
 #include "record/schema/records.hpp"
 #include "session/schema/session.hpp"
 #include "skb3-command/schema/reply.hpp"
-#include "skb3-event/fn/write.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-reply/fn/begin.hpp"
 #include "skb3-writer/fn/write.hpp"
 
 #include <cstdint>
-#include <span>
 #include <type_traits>
 #include <variant>
 #include <vector>
@@ -54,10 +52,6 @@ namespace serakki::skb3::command {
             reply.sequence,
             reply.session.identity_cursor
         );
-        writer::varint(writer, reply.published.size());
-        for (std::uint32_t record_index : reply.published) {
-            serakki::skb3::event::write(writer, reply.records.entries[record_index], reply.records);
-        }
         writer::u8(writer, reply.failure ? 1U : 0U);
         if (reply.failure) {
             serakki::error::skb3::write(writer, *reply.failure);

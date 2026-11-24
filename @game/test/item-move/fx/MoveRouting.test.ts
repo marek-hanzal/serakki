@@ -43,7 +43,7 @@ describe("targeted Move routing", () => {
 							approach,
 						],
 					}),
-					[source, , , upper] = f.ids;
+					[source] = f.ids;
 				for (const mark of "abcdefg") {
 					f.stepFn();
 					expect(f.locationFn(source)).toEqual(f.markFn(mark));
@@ -54,27 +54,7 @@ describe("targeted Move routing", () => {
 						0,
 					]);
 				}
-				expect(f.stepFn().events).toEqual([
-					expect.objectContaining({
-						type: "item:moved",
-						itemId: source,
-						location: f.markFn("3"),
-					}),
-					expect.objectContaining({
-						type: "item:interacted",
-						sourceItemId: source,
-						targetItemId: upper,
-						via: "move",
-					}),
-					expect.objectContaining({
-						type: "counter:changed",
-						itemId: source,
-					}),
-					expect.objectContaining({
-						type: "counter:changed",
-						itemId: upper,
-					}),
-				]);
+				f.stepFn();
 				expect(f.locationFn(source)).toEqual(f.markFn("g"));
 				expect(f.countersFn()).toEqual([
 					1,
@@ -103,7 +83,7 @@ describe("targeted Move routing", () => {
 					approach,
 				],
 			});
-			expect(trapped.stepFn().events).toEqual([]);
+			trapped.stepFn();
 			unchangedFn(trapped);
 			const f = yield* createRoutingFixtureFx({
 					map: [
@@ -119,8 +99,8 @@ describe("targeted Move routing", () => {
 						approach,
 					],
 				}),
-				[source, target, blocker] = f.ids;
-			expect(f.stepFn().events).toEqual([]);
+				[source, , blocker] = f.ids;
+			f.stepFn();
 			unchangedFn(f);
 			const occupant = f.initial.state.items.find(({ id }) => id === blocker);
 			if (occupant === undefined) throw new Error("Corner fixture lost its blocker.");
@@ -131,13 +111,7 @@ describe("targeted Move routing", () => {
 				0,
 				0,
 			]);
-			expect(f.stepFn().events).toContainEqual(
-				expect.objectContaining({
-					type: "item:interacted",
-					sourceItemId: source,
-					targetItemId: target,
-				}),
-			);
+			f.stepFn();
 			expect(f.locationFn(source)).toEqual(f.markFn("2"));
 			expect(f.countersFn()).toEqual([
 				1,
@@ -167,34 +141,17 @@ describe("targeted Move routing", () => {
 							approach,
 						],
 					}),
-					[source, lower, upper] = f.ids;
+					[source, lower] = f.ids;
 				f.stepFn();
 				expect(f.locationFn(source)).toEqual(f.markFn("a"));
-				expect(f.stepFn().events).toEqual([
-					expect.objectContaining({
-						type: "item:moved",
-						itemId: source,
-						previousLocation: f.markFn("a"),
-						location: f.markFn("2"),
-					}),
-					expect.objectContaining({
-						type: "item:interacted",
-						sourceItemId: source,
-						targetItemId: upper,
-						on: "apply",
-						via: "move",
-					}),
-					expect.objectContaining({
-						type: "counter:changed",
-						itemId: source,
-					}),
-					expect.objectContaining({
-						type: "counter:changed",
-						itemId: upper,
-					}),
-				]);
+				f.stepFn();
 				const after = f.readCheckpointFn();
 				expect(f.locationFn(source)).toEqual(f.markFn("a"));
+				expect(f.countersFn()).toEqual([
+					1,
+					0,
+					1,
+				]);
 				expect(after.state.items.find(({ id }) => id === lower)).toEqual(
 					f.initial.state.items.find(({ id }) => id === lower),
 				);

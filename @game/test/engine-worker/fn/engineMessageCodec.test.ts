@@ -1,4 +1,4 @@
-// long-file: 376 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
+// long-file: 328 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
 import { describe, expect, it } from "@effect/vitest";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
@@ -37,14 +37,13 @@ const textFn = (value: string) => {
 	return bytesFn(varintFn(bytes.byteLength), bytes);
 };
 const magic = Uint8Array.from([0x53, 0x4b, 0x42, 0x33]);
-const cmdHeaderFn = (op: number, events = 0) =>
+const cmdHeaderFn = (op: number) =>
 	bytesFn(
 		magic,
 		Skb3.MessageKind.Command,
 		varintFn(op),
 		varintFn(Number.MAX_SAFE_INTEGER),
 		varintFn(Number.MAX_SAFE_INTEGER),
-		varintFn(events),
 	);
 
 describe("C++ SKB3 binary message bytes", () => {
@@ -241,25 +240,7 @@ describe("C++ SKB3 binary message bytes", () => {
 			value: bytesFn(magic, Skb3.MessageKind.Command, op, 1),
 		});
 		const source = bytesFn(
-			cmdHeaderFn(op, 3),
-			Skb3.EventTag.SpaceInit,
-			varintFn(2 ** 40),
-			varintFn(0xfffffffe),
-			Skb3.EventTag.SpaceReset,
-			varintFn(2 ** 40),
-			varintFn(0xffffffff),
-			Skb3.EventTag.CounterChanged,
-			varintFn(Number.MAX_SAFE_INTEGER),
-			varintFn(0xffffffff),
-			varintFn(10),
-			3,
-			0,
-			3, // min -2
-			varintFn(200), // max 100
-			3,
-			4, // value 2
-			3,
-			varintFn(200),
+			cmdHeaderFn(op),
 			0, // outcome ok
 			varintFn(100), // simulatedMs
 		);
@@ -273,34 +254,6 @@ describe("C++ SKB3 binary message bytes", () => {
 		const expected = {
 			sequence: Number.MAX_SAFE_INTEGER,
 			identityCursor: Number.MAX_SAFE_INTEGER,
-			events: [
-				{
-					type: "space:init",
-					space: 2 ** 40,
-					spaceUid: 0xfffffffe,
-				},
-				{
-					type: "space:reset",
-					space: 2 ** 40,
-					spaceUid: 0xffffffff,
-				},
-				{
-					type: "counter:changed",
-					itemId: Number.MAX_SAFE_INTEGER,
-					itemUid: 0xffffffff,
-					counterUid: 10,
-					previous: {
-						value: 0,
-						min: -2,
-						max: 100,
-					},
-					state: {
-						value: 2,
-						min: -2,
-						max: 100,
-					},
-				},
-			],
 			outcome: {
 				kind: "ok",
 				result: 100,
@@ -318,8 +271,7 @@ describe("C++ SKB3 binary message bytes", () => {
 		for (const bytes of [
 			bytesFn(empty, 0),
 			bytesFn(cmdHeaderFn(Skb3.Command["game.start"]), 2),
-			bytesFn(cmdHeaderFn(Skb3.Command["game.start"], 1), 255, 0),
-			new TextEncoder().encode('{"sequence":1,"events":[]}'),
+			new TextEncoder().encode('{"sequence":1}'),
 			bytesFn(new TextEncoder().encode("SKB2"), 1, 0),
 		])
 			expect(decodeEngineMessageFn(bytes).ok).toBe(false);

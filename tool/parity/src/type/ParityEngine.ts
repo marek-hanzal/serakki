@@ -26,13 +26,12 @@ export interface ParityWorld {
 /**
  * Gameplay result of one intent in the adapter's raw identities. `accepted`
  * carries the result value, `refused` the gameplay refusal and `failed` a host
- * failure of a non-command channel; facts are the committed gameplay events.
+ * failure of a non-command channel.
  */
 export type ParityOutcome =
 	| {
 			readonly kind: "accepted";
 			readonly value: unknown;
-			readonly facts: readonly unknown[];
 	  }
 	| {
 			readonly kind: "refused";

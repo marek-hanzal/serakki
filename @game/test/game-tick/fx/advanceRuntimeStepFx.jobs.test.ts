@@ -11,8 +11,9 @@ const U = {
 	workshop: 101,
 	home: 201,
 	build: 601,
+	built: 102,
 } as const;
-/** `count` idle workshops whose input-free line lasts `runtimeMs`. */
+/** `count` idle workshops whose input-free line lasts `runtimeMs` and replaces its owner with a fresh identity. */
 const configFn = (count: number, runtimeMs: number) =>
 	createTestConfigFn({
 		start: {
@@ -34,12 +35,20 @@ const configFn = (count: number, runtimeMs: number) =>
 							input: [],
 							outcome: {
 								type: "sequence",
-								outcome: [],
+								outcome: [
+									{
+										type: "replace",
+										itemUid: U.built,
+									},
+								],
 							},
 							runtimeMs,
 						},
 					],
 				},
+			},
+			{
+				uid: U.built,
 			},
 		],
 		spaces: [
@@ -106,21 +115,27 @@ it.effect.each([
 		expect(paid.state.jobs.every(({ remainingMs }) => remainingMs === durationMs)).toBe(true);
 		if (durationMs === 100) {
 			expect(advanced.state.jobs).toEqual([]);
-			expect(reply.events).toEqual(
+			// Each completion issues its replacement identity, so ascending identities replay the completion order.
+			expect(
+				[
+					...advanced.state.items,
+				]
+					.sort((a, b) => a.id - b.id)
+					.map(({ itemUid, location }) => [
+						itemUid,
+						location,
+					]),
+			).toEqual(
 				[
 					...paid.state.jobs,
 				]
 					.sort((a, b) => a.id - b.id)
-					.map((job) => ({
-						type: "job:completed",
-						jobId: job.id,
-						ownerItemId: job.ownerItemId,
-						itemUid: U.workshop,
-						productionUid: U.build,
-						space: paid.state.currentSpace,
-					})),
+					.map(({ ownerItemId }) => [
+						U.built,
+						paid.state.items.find(({ id }) => id === ownerItemId)?.location,
+					]),
 			);
-			expect(engine.advanceFn(10).events).toEqual([]);
+			engine.resultFn(engine.advanceFn(10));
 			expect(engine.readCheckpointFn().state.jobs).toEqual([]);
 		} else {
 			expect(advanced.state.jobs).toHaveLength(3);
@@ -131,7 +146,6 @@ it.effect.each([
 			const manual = engine.advanceFn(6000);
 			expect(manual.outcome.kind).toBe("ok");
 			expect(manual.sequence).toBe(advanced.sequence + 1);
-			expect(manual.events).toEqual([]);
 			expect(
 				engine
 					.readCheckpointFn()

@@ -57,7 +57,6 @@ it.effect.each([
 				},
 			]);
 			expect(result.state.jobs).toEqual([]);
-			expect(result.events.some((event) => event.type === "item:spawned")).toBe(false);
 		}),
 );
 

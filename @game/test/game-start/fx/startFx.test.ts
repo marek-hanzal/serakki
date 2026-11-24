@@ -117,7 +117,6 @@ it.effect("rejects an already populated runtime without changing it", () =>
 				],
 			],
 		});
-		expect(reply.events).toEqual([]);
 		expect(fixture.readCheckpointFn()).toEqual(before);
 	}),
 );
@@ -149,7 +148,6 @@ it.effect("rolls back the complete start when Space creation exhausts runtime id
 				code: EngineErrorCode.InvalidRuntime,
 			},
 		});
-		expect(reply.events).toEqual([]);
 		const after = fixture.readCheckpointFn();
 		expect(after.state).toEqual(before.state);
 		expect(after.sequence).toBe(before.sequence);

@@ -1,17 +1,16 @@
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
-import { isMatching, P } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import {
 	createStartedEngineFixtureFx,
 	restoreEngineFixtureFx,
 } from "~test/engine-worker/support/createEngineFixtureFx";
 import { createSessionConfigFn } from "~test/engine-worker/support/createSessionFixtureFx";
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 
 it.effect(
-	"publishes the complete removed Item, including changes made inside the removal transaction",
+	"keeps the watched Detail on the terminal Item, including changes made inside the removal transaction",
 	() =>
 		Effect.gen(function* () {
 			const config = createSessionConfigFn(5000);
@@ -51,50 +50,49 @@ it.effect(
 					},
 				],
 			};
-			const fixture = yield* createStartedEngineFixtureFx({
-				config: prepareGameConfigFn(config),
-			});
+			const fixture = yield* createDropFixtureFx(config);
 			const before = fixture.readCheckpointFn(),
 				initial = before.state.items[0]!;
+			fixture.controlFn("view.set", {
+				viewRevision: 1,
+				boardObservationRevision: null,
+				detail: {
+					watchId: 1,
+					target: {
+						kind: "instance",
+						itemId: initial.id,
+					},
+				},
+			});
 			fixture.resultFn(fixture.startLineFn(initial.id, 30));
 			const reply = fixture.advanceFn(50);
 			expect(reply.outcome.kind).toBe("ok");
 			expect(fixture.readCheckpointFn().state.items).toEqual([]);
-			const removed = reply.events.filter(
-				isMatching({
-					type: "item:removed",
-					snapshot: P._,
-				}),
-			);
-			expect(removed).toHaveLength(1);
-			const terminal = StateItemSchema.parse(removed[0]?.snapshot);
+			const terminal = fixture.viewFn().detail;
 			expect(terminal).toMatchObject({
-				id: initial.id,
-				itemUid: 1,
-				location: initial.location,
-				counters: {
-					70: {
+				target: {
+					kind: "removed",
+					itemId: initial.id,
+					itemUid: 1,
+					removedAtSequence: reply.sequence,
+				},
+				counters: [
+					{
+						uid: 70,
 						min: 0,
 						max: 10,
 						value: 7,
 					},
-				},
-				schedule: {
-					71: {
-						remainingMs: 100,
-					},
-				},
+				],
 			});
-			expect(terminal.revision).not.toBe(initial.revision);
 			expect(initial.schedule?.[71]?.remainingMs).toBe(5000);
-			const retained = structuredClone(terminal);
 			fixture.spawnFn(2, 1);
-			expect(terminal).toEqual(retained);
+			expect(fixture.viewFn().detail).toEqual(terminal);
 			expect(before.state.items[0]?.counters?.[70]?.value).toBe(2);
 		}),
 );
 it.effect(
-	"does not publish a removed snapshot when a missing or failing reset transaction is refused",
+	"leaves the World untouched when a missing or failing reset transaction is refused",
 	() =>
 		Effect.gen(function* () {
 			const config = createSessionConfigFn();
@@ -132,7 +130,6 @@ it.effect(
 				},
 			});
 			expect(missing.outcome.kind).toBe("error");
-			expect(missing.events).toEqual([]);
 			expect(fixture.readCheckpointFn().state).toEqual(before.state);
 			const reply = fixture.commandFn({
 				op: "space.reset",
@@ -147,7 +144,6 @@ it.effect(
 					code: EngineErrorCode.InvalidRuntime,
 				},
 			});
-			expect(reply.events).toEqual([]);
 			const after = fixture.readCheckpointFn();
 			expect(after.state).toEqual(before.state);
 			expect(after.sequence).toBe(before.sequence);

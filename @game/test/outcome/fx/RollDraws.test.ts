@@ -1,4 +1,4 @@
-// long-file: 282 lines; one draw-order suite compares the stream position and effects of roll rules.
+// long-file: 268 lines; one draw-order suite compares the stream position and effects of roll rules.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import type { z } from "zod";
@@ -61,7 +61,6 @@ it.effect.each<{
 	readonly outcome: z.input<typeof OutcomePlanSchema>;
 	readonly seed: GameRandomStateSchema.Type;
 	readonly counter: number;
-	readonly changes: number;
 	readonly spawned: number;
 	readonly random: GameRandomStateSchema.Type;
 }>([
@@ -76,7 +75,6 @@ it.effect.each<{
 		},
 		seed,
 		counter: 6,
-		changes: 1,
 		spawned: 0,
 		random: seed,
 	},
@@ -91,7 +89,6 @@ it.effect.each<{
 		},
 		seed,
 		counter: 5,
-		changes: 0,
 		spawned: 0,
 		random: seed,
 	},
@@ -105,7 +102,6 @@ it.effect.each<{
 		},
 		seed,
 		counter: 6,
-		changes: 1,
 		spawned: 0,
 		random: seed,
 	},
@@ -150,7 +146,6 @@ it.effect.each<{
 			0x2468ace1,
 		],
 		counter: 7,
-		changes: 1,
 		spawned: 2,
 		random: [
 			2494544584,
@@ -171,7 +166,6 @@ it.effect.each<{
 		},
 		...weightBoundary,
 		counter: 7,
-		changes: 1,
 		spawned: 0,
 	},
 	{
@@ -187,7 +181,6 @@ it.effect.each<{
 		},
 		...weightBoundary,
 		counter: 7,
-		changes: 1,
 		spawned: 0,
 	},
 	{
@@ -200,7 +193,6 @@ it.effect.each<{
 			12605441,
 		],
 		counter: 8,
-		changes: 2,
 		spawned: 0,
 		random: [
 			15224335,
@@ -216,7 +208,6 @@ it.effect.each<{
 			...failing,
 		],
 		counter: 5,
-		changes: 0,
 		spawned: 0,
 		random: [
 			857776784,
@@ -225,15 +216,10 @@ it.effect.each<{
 			3837013768,
 		],
 	},
-])("$name", ({ outcome, seed, counter, changes, spawned, random }) =>
+])("$name", ({ outcome, seed, counter, spawned, random }) =>
 	Effect.gen(function* () {
 		const result = yield* completeRollFx(outcome, seed);
 		expect(result.counter).toBe(counter);
-		expect(
-			result.events.filter(
-				(event) => Reflect.get(Object(event), "type") === "counter:changed",
-			),
-		).toHaveLength(changes);
 		expect(result.spawned).toBe(spawned);
 		expect(result.random).toEqual(random);
 	}),

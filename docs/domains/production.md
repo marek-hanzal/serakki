@@ -36,7 +36,7 @@ World, admission, persistence and host boundaries belong to [engine](engine.md),
 - Start, payment and cancellation enter through Session. Production owns typed start refusals, and input allocation identifies the first shortage. [Session command](../../@engine/src/session/fn/command.hpp), [start refusal](../../@engine/src/production/schema/start_refusal.hpp), [allocation](../../@engine/src/production-input/fn/allocate.hpp)
 - **Job lifecycle or step order:** C++ [Job completion](../../@engine/src/job/fn/complete.hpp), [simulation](../../@engine/src/simulation/fn/advance.hpp) and its [phase writers](../../@engine/src/simulation/fn/step.cpp).
 - **New persisted state:** follow [Adding persisted World state](engine.md#adding-persisted-world-state).
-- **New events:** [extending.md §3](../engineering/extending.md#3-new-committed-event).
+- **New committed records:** [extending.md §3](../engineering/extending.md#3-new-committed-record).
 - **Player Stop (cancel Job):** `useItemLineWorkController` sends `production.cancelJob` → [engine-worker execution](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts) maps it to SKB3 `ui.production.cancelJob` → [`production::control::cancel`](../../@engine/src/production-control/fn/cancel.hpp) → [`job::cancel`](../../@engine/src/job/fn/cancel.hpp).
 - **Detail status shown to the player:** [GameViewSchema](../../@game/src/game-view/schema/GameViewSchema.ts) and [useItemLineWorkController](../../@game/src/item-detail/ui/useItemLineWorkController.ts).
 - **Authored recipe shape:** [ProductionSchema](../../@game/src/production/schema/ProductionSchema.ts), Studio [production-authoring](../../@studio/src/production-authoring), and Studio MCP readers of recipes.

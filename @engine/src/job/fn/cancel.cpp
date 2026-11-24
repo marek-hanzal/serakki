@@ -46,7 +46,7 @@ namespace serakki::job {
         using serakki::job::record::JobRecord;
         serakki::record::append(
             records,
-            JobRecord{JobRecord::Kind::cancelled, space_id, job_id, owner_id, owner_uid, recipe_uid}
+            JobRecord{JobRecord::Kind::aborted, space_id, job_id, owner_id, owner_uid, recipe_uid}
         );
     }
 

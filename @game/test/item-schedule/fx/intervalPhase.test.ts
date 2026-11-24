@@ -1,9 +1,7 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { isMatching, P } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import {
 	createCaptureConfigFn,
@@ -20,53 +18,25 @@ const startFx = (config: GameConfigSchema.Type) =>
 			simpleMode: true,
 		},
 	});
-const removedFn = (events: readonly unknown[]) =>
-	events.flatMap((event) =>
-		isMatching(
-			{
-				type: "item:removed",
-				snapshot: P._,
-			},
-			event,
-		)
-			? [
-					StateItemSchema.parse(event.snapshot),
-				]
-			: [],
-	);
-
 it.effect.each([
 	[
 		"Owner",
 		true,
-		1000,
 	],
 	[
 		"Peer",
 		false,
-		900,
 	],
 ] as const)(
-	"captures a Peer paid during the Interval phase with its own turn frontier when the %s turn comes first",
-	([, ownerFirst, remainingMs]) =>
+	"pays a Peer as material during the Interval phase when the %s turn comes first",
+	([, ownerFirst]) =>
 		Effect.gen(function* () {
 			const engine = yield* startFx(createCaptureConfigFn(ownerFirst));
-			const reply = engine.advanceFn(1);
-			expect(reply.outcome.kind).toBe("ok");
-			expect(removedFn(reply.events)).toMatchObject([
-				{
-					itemUid: U.peer,
-					schedule: {
-						[U.peerInterval]: {
-							remainingMs,
-						},
-					},
-				},
-			]);
-			expect(engine.readCheckpointFn().state.items).toMatchObject([
-				{
+			expect(engine.advanceFn(1).outcome.kind).toBe("ok");
+			expect(engine.readCheckpointFn().state.items).toEqual([
+				expect.objectContaining({
 					itemUid: U.owner,
-				},
+				}),
 			]);
 		}),
 );
@@ -192,7 +162,6 @@ it.effect(
 			expect(before.random).toEqual(seed);
 			const reply = engine.advanceFn(2);
 			expect(reply.outcome.kind).toBe("ok");
-			expect(reply.events).toEqual([]);
 			const after = engine.readCheckpointFn();
 			// Each consumed pulse restarts the full period; rolled-back writes leave no Counter or revision.
 			expect(after.state.items.find(({ id }) => id === owner.id)).toEqual(owner);

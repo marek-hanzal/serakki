@@ -21,7 +21,7 @@ namespace serakki::record {
      * keeps its start. Intermediate navigations are replaced by one appended
      * record from before_space to the final Space, if it changed.
      *
-     * Replaces published with indices into records for presentation and SKB3.
+     * Replaces published with indices into records for presentation.
      */
     void select(
         const serakki::session::Session &session,

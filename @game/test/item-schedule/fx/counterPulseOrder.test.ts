@@ -24,22 +24,6 @@ const hitCounters = [
 		title: "Hits",
 	},
 ];
-const changedFn = (itemId: number, max: number, previous: number, value: number) => ({
-	type: "counter:changed",
-	itemId,
-	itemUid: U.clock,
-	counterUid: U.hits,
-	previous: {
-		min: 0,
-		max,
-		value: previous,
-	},
-	state: {
-		min: 0,
-		max,
-		value,
-	},
-});
 const hitFn = (delta: number) => ({
 	type: "counter" as const,
 	counterUid: U.hits,
@@ -103,24 +87,17 @@ it.effect("keeps a general pulse's snapshot intact across ordered Self Counter w
 			),
 		});
 		const initial = engine.readCheckpointFn();
-		const owner = initial.state.items[0];
-		if (owner === undefined) throw new Error("Ordered pulse fixture lost its owner.");
 		const reply = engine.advanceFn();
 		expect(reply.outcome.kind).toBe("ok");
 		const final = engine.readCheckpointFn();
 		expect(final.state.timeOfDayMs).toBe(54_000_000);
 		expect(final.state.items[0]?.counters?.[U.hits]?.value).toBe(2);
 		expect(initial.state.items[0]?.counters?.[U.hits]?.value).toBe(0);
-		expect(reply.events).toEqual([
-			changedFn(owner.id, 3, 0, 1),
-			changedFn(owner.id, 3, 1, 3),
-			changedFn(owner.id, 3, 3, 2),
-		]);
 	}),
 );
 
 it.effect(
-	"publishes Self Counter pulses in identity order and leaves a saturated Counter untouched",
+	"applies Self Counter pulses in identity order and leaves a saturated Counter untouched",
 	() =>
 		Effect.gen(function* () {
 			const config = prepareGameConfigFn(
@@ -165,11 +142,18 @@ it.effect(
 			const ids = initial.state.items.map(({ id }) => id).sort((a, b) => a - b);
 			const first = engine.advanceFn();
 			expect(first.outcome.kind).toBe("ok");
-			expect(first.events).toEqual(ids.map((itemId) => changedFn(itemId, 1, 0, 1)));
 			const pinned = engine.readCheckpointFn();
+			// Each pulse write issues a revision, so ascending revisions by identity replay the pulse order.
+			const revisions = ids.map(
+				(itemId) => pinned.state.items.find(({ id }) => id === itemId)?.revision ?? 0,
+			);
+			expect(revisions).toEqual(revisions.toSorted((a, b) => a - b));
+			expect(pinned.state.items.map((item) => item.counters?.[U.hits]?.value)).toEqual([
+				1,
+				1,
+			]);
 			const saturated = engine.advanceFn();
 			expect(saturated.outcome.kind).toBe("ok");
-			expect(saturated.events).toEqual([]);
 			for (const item of engine.readCheckpointFn().state.items) {
 				expect(item.counters?.[U.hits]?.value).toBe(1);
 				expect(item.schedule?.[U.pulse]).toEqual({

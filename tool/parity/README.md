@@ -1,6 +1,6 @@
 # Engine gameplay parity
 
-Repository-only lockstep comparison of gameplay outcomes, committed facts,
+Repository-only lockstep comparison of gameplay outcomes,
 session state and player views across native `@engine` builds. Both Sessions use
 the [Game's native SKB3 binding](../../docs/domains/engine-worker.md).
 
@@ -34,7 +34,7 @@ llvm-cov summary and HTML under `.out/coverage/`.
   from the Game engine tests with their faulty mutants and identity-shifted twins.
 - [`src/kernel.ts`](src/kernel.ts) runs one scenario through
   [`runParityLockstepFx`](src/fx/runParityLockstepFx.ts), which also tallies the
-  gameplay coverage (outcomes, facts, refusals, results, observed views and hints).
+  gameplay coverage (outcomes, refusals, results, observed views and hints).
 - [`ParityIntent`](src/type/ParityIntent.ts) is the engine-neutral gameplay
   vocabulary. [`createParityEngineFn`](src/fn/createParityEngineFn.ts) drives
   either engine exactly as the Game Worker does, including Board observation,

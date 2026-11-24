@@ -52,17 +52,6 @@ export const tableFn = <Outcome extends z.infer<typeof OutcomeSchema>>(
 		...outcome,
 	],
 });
-/** Engine event receipts narrowed to their tag; every other field stays as published. */
-export const eventsFn = (events: readonly unknown[]) =>
-	z
-		.array(
-			z
-				.object({
-					type: z.string(),
-				})
-				.catchall(z.unknown()),
-		)
-		.parse(events);
 export const spaceFn = (space: z.infer<typeof SpaceDestinationSchema>) =>
 	({
 		type: "space",
@@ -216,10 +205,6 @@ export const setupFx = Effect.fn(function* (config: ReturnType<typeof configFn>)
 		owner,
 		startFn: (productionUid: number = uids.run) =>
 			engine.resultFn(engine.startLineFn(owner.id, productionUid)),
-		stepFn: (steps = 1) => {
-			const reply = engine.advanceFn(steps);
-			engine.resultFn(reply);
-			return eventsFn(reply.events);
-		},
+		stepFn: (steps = 1) => engine.resultFn(engine.advanceFn(steps)),
 	};
 });

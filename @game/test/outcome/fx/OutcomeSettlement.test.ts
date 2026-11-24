@@ -1,11 +1,10 @@
-// long-file: 378 lines; one Outcome-settlement navigation owner: mixed rolls, rollback retries, the Default start and round-trip suppression share the owner fixture; the formatter expands the receipts.
+// long-file: 313 lines; one Outcome-settlement navigation owner: mixed rolls, rollback retries, the Default start and round-trip suppression share the owner fixture.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { z } from "zod";
 import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
-import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 import {
 	itemOutcome,
 	tableFn,
@@ -97,9 +96,9 @@ it.effect(
 				});
 			const f = yield* setupFx(config);
 			f.startFn();
-			const paid = f.engine.readCheckpointFn(),
-				events = f.stepFn(),
-				after = f.engine.readCheckpointFn();
+			const paid = f.engine.readCheckpointFn();
+			f.stepFn();
+			const after = f.engine.readCheckpointFn();
 			expect(after.identityCursor).toBe(paid.identityCursor + 8);
 			expect(after.state.items.find(({ id }) => id === f.owner.id)?.revision).toBe(
 				paid.identityCursor + 8,
@@ -122,67 +121,12 @@ it.effect(
 				},
 			});
 			expect(
-				events
-					.filter(({ type }) => type === "counter:changed")
-					.map((event) =>
-						z
-							.object({
-								previous: CounterStateSchema,
-								state: CounterStateSchema,
-							})
-							.parse(event),
-					),
-			).toEqual(
-				[
-					[
-						8,
-						10,
-					],
-					[
-						10,
-						0,
-					],
-					[
-						0,
-						1,
-					],
-					[
-						1,
-						3,
-					],
-				].map(([previous, value]) => ({
-					previous: {
-						min: 0,
-						max: 10,
-						value: previous,
-					},
-					state: {
-						min: 0,
-						max: 10,
-						value,
-					},
-				})),
-			);
-			expect(
 				after.state.items.find(({ itemUid }) => itemUid === U.reward)?.location.space,
 			).toBe(f.owner.location.space);
-			expect(events.filter(({ type }) => type === "current-space:changed")).toEqual([
-				{
-					type: "current-space:changed",
-					previousSpace: f.owner.location.space,
-					currentSpace: room.id,
-				},
-			]);
 			f.startFn(901);
-			expect(
-				f
-					.stepFn()
-					.some(
-						({ type }) =>
-							type === "counter:changed" || type === "current-space:changed",
-					),
-			).toBe(false);
+			f.stepFn();
 			expect(f.engine.readCheckpointFn().state.items).toEqual(after.state.items);
+			expect(f.engine.readCheckpointFn().state.currentSpace).toBe(room.id);
 			f.startFn(902);
 			f.stepFn();
 			expect(f.engine.readCheckpointFn().state.currentPlaylistUid).toBe(U.quiet);
@@ -239,7 +183,7 @@ it.effect("rolls navigation back with failed item placement, including repeated 
 		f.startFn();
 		const paid = f.engine.readCheckpointFn();
 		for (let attempt = 0; attempt < 2; attempt++) {
-			expect(f.stepFn()).toEqual([]);
+			f.stepFn();
 			const after = f.engine.readCheckpointFn();
 			expect(after.state.items).toEqual(f.initial.state.items);
 			expect(after.state.spaces).toEqual(f.initial.state.spaces);
@@ -305,8 +249,8 @@ it.effect(
 					},
 				}),
 			);
-			const events = f.stepFn(),
-				after = f.engine.readCheckpointFn();
+			f.stepFn();
+			const after = f.engine.readCheckpointFn();
 			const target = after.state.spaces.find(
 				({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.room2,
 			);
@@ -317,13 +261,6 @@ it.effect(
 				currentPlaylistUid: U.ambient,
 				jobs: [],
 			});
-			expect(events.filter(({ type }) => type === "current-space:changed")).toEqual([
-				{
-					type: "current-space:changed",
-					previousSpace: remote.id,
-					currentSpace: target.id,
-				},
-			]);
 		}),
 );
 it.effect("suppresses round-trip navigation and leaves a gated destination unopened", () =>
@@ -364,13 +301,13 @@ it.effect("suppresses round-trip navigation and leaves a gated destination unope
 		});
 		const f = yield* setupFx(config);
 		f.startFn(901);
-		expect(f.stepFn().some(({ type }) => type === "current-space:changed")).toBe(false);
+		f.stepFn();
+		expect(f.engine.readCheckpointFn().state.currentSpace).toBe(f.initial.state.currentSpace);
 		f.startFn();
-		const events = f.stepFn(),
-			after = f.engine.readCheckpointFn();
+		f.stepFn();
+		const after = f.engine.readCheckpointFn();
 		expect(after.state.currentSpace).toBe(f.initial.state.currentSpace);
 		expect(after.state.previousSpace).toBeUndefined();
-		expect(events.some(({ type }) => type === "current-space:changed")).toBe(false);
 		expect(after.state.spaces.some(({ creatingDef }) => creatingDef === U.room7)).toBe(false);
 	}),
 );

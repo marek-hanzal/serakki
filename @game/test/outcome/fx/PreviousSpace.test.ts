@@ -10,9 +10,10 @@ it.effect(
 		Effect.gen(function* () {
 			const { engine, owner, initial, roomFn, finishFn } = yield* setupFx();
 			expect(initial.state.previousSpace).toBeUndefined();
-			expect(finishFn(U.run).some(({ type }) => type === "current-space:changed")).toBe(
-				false,
-			);
+			finishFn(U.run);
+			expect(engine.readCheckpointFn().state).toMatchObject({
+				currentSpace: initial.state.currentSpace,
+			});
 			expect(engine.readCheckpointFn().state.previousSpace).toBeUndefined();
 			finishFn(P.first);
 			const final = engine.readCheckpointFn();
@@ -60,30 +61,22 @@ it.effect(
 		}),
 );
 it.effect(
-	"uses committed history throughout mixed rolls and records only their final transition",
+	"uses committed history throughout mixed rolls and keeps only their final transition",
 	() =>
 		Effect.gen(function* () {
 			const { engine, roomFn, finishFn } = yield* setupFx();
 			finishFn(P.toB);
-			const returned = finishFn(P.mixed);
+			finishFn(P.mixed);
 			expect(engine.readCheckpointFn().state).toMatchObject({
 				currentSpace: roomFn(U.home),
 				previousSpace: roomFn(U.room7),
 			});
-			expect(returned.filter(({ type }) => type === "current-space:changed")).toEqual([
-				{
-					type: "current-space:changed",
-					previousSpace: roomFn(U.room7),
-					currentSpace: roomFn(U.home),
-				},
-			]);
 			finishFn(P.home);
-			const roundTrip = finishFn(P.roundTrip);
+			finishFn(P.roundTrip);
 			expect(engine.readCheckpointFn().state).toMatchObject({
 				currentSpace: roomFn(U.home),
 				previousSpace: roomFn(U.room7),
 			});
-			expect(roundTrip.some(({ type }) => type === "current-space:changed")).toBe(false);
 		}),
 );
 it.effect(
@@ -115,13 +108,13 @@ it.effect(
 		}),
 );
 it.effect(
-	"preserves existing history and publishes nothing when a later placement rolls the return back",
+	"preserves existing history when a later placement rolls the return back",
 	() =>
 		Effect.gen(function* () {
 			const { engine, roomFn, finishFn } = yield* setupFx(1);
 			finishFn(P.toB);
 			const before = engine.readCheckpointFn();
-			const rejected = finishFn(P.blocked);
+			finishFn(P.blocked);
 			const after = engine.readCheckpointFn();
 			expect(after.state).toMatchObject({
 				currentSpace: roomFn(U.room7),
@@ -133,6 +126,5 @@ it.effect(
 					remainingMs: 0,
 				},
 			]);
-			expect(rejected).toEqual([]);
 		}),
 );

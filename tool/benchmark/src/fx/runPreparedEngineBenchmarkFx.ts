@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
 import { Effect } from "effect";
-import { z } from "zod";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
@@ -14,26 +14,38 @@ import type { EngineBenchmarkInputSchema } from "~benchmark/schema/EngineBenchma
 
 const warmupSteps = 350;
 const measuredSteps = 700;
-const eventSchema = z.object({
-	type: z.string(),
-});
-const counterSchema = z.object({
-	counterUid: z.number(),
-	previous: z.object({
-		value: z.number(),
-	}),
-	state: z.object({
-		value: z.number(),
-	}),
-});
 const requiredActivity = [
-	"item:moved",
-	"item:interacted",
-	"job:completed",
+	"item moved",
+	"job completed",
 	"benchmark Counter hit",
+	"benchmark contact",
 ];
+/** Gameplay activity a later checkpoint of the same World shows against an earlier one. */
+const activityFn = (
+	before: CheckpointSchema.Type["state"],
+	after: CheckpointSchema.Type["state"],
+	activity: Set<string>,
+) => {
+	const earlier = new Map(before.items.map((item) => [item.id, item]));
+	const raisedFn = (
+		previous: CheckpointSchema.Type["state"]["items"][number],
+		item: CheckpointSchema.Type["state"]["items"][number],
+		counterUid: number,
+	) => (item.counters?.[counterUid]?.value ?? 0) > (previous.counters?.[counterUid]?.value ?? 0);
+	for (const item of after.items) {
+		const previous = earlier.get(item.id);
+		if (previous === undefined) continue;
+		if (!isDeepStrictEqual(previous.location, item.location)) activity.add("item moved");
+		if (raisedFn(previous, item, EngineBenchmarkUids.counters.hits))
+			activity.add("benchmark Counter hit");
+		if (raisedFn(previous, item, EngineBenchmarkUids.counters.contacts))
+			activity.add("benchmark contact");
+	}
+	const remaining = new Set(after.jobs.map(({ id }) => id));
+	if (before.jobs.some(({ id }) => !remaining.has(id))) activity.add("job completed");
+};
 
-/** Time one gameplay tick through the host binding. Validate activity and World integrity outside timing. */
+/** Time one gameplay tick through the host binding. Validate activity and World admission outside timing. */
 export const runPreparedEngineBenchmarkFx = (
 	input: EngineBenchmarkInputSchema.Type,
 	checkpoint: CheckpointSchema.Type,
@@ -79,18 +91,24 @@ export const runPreparedEngineBenchmarkFx = (
 			assert.deepEqual(parsed, raw, "Benchmark checkpoint reader repaired data");
 			return parsed;
 		});
-		const inspectFx = (expected: CheckpointSchema.Type) =>
-			Effect.gen(function* () {
-				const integrity = binding.decodeFn(engine.inspect());
-				assert.ok(typeof integrity === "object" && integrity !== null);
-				assert.equal(
-					Object.getOwnPropertyDescriptor(integrity, "worldIntegrity")?.value,
-					true,
-					"Complete benchmark world integrity",
-				);
-				assert.deepEqual(yield* readCheckpointFx, expected, "Inspector changed benchmark world");
-			});
-		yield* inspectFx(checkpoint);
+		/** Restore admission validates the complete World; a refused checkpoint throws. */
+		const admitFx = (admitted: CheckpointSchema.Type) =>
+			Effect.sync(() =>
+				binding
+					.createFn(
+						binding.encodeFn({
+							config: readCoreGameConfigFn(config),
+							preferences: {
+								simpleMode: false,
+							},
+							initial: {
+								kind: "restore",
+								checkpoint: admitted,
+							},
+						}),
+					)
+					.free(),
+			);
 
 		const operation = {
 			op: Skb3.Command["simulation.advance"],
@@ -100,7 +118,9 @@ export const runPreparedEngineBenchmarkFx = (
 		};
 		const samples: number[] = [];
 		const activity = new Set<string>();
+		let observed = checkpoint.state;
 		for (let index = 0; index < warmupSteps + measuredSteps; index++) {
+			if (index === warmupSteps) observed = (yield* readCheckpointFx).state;
 			const started = performance.now();
 			const raw = binding.decodeFn(engine.command(binding.encodeFn(operation)));
 			const elapsed = performance.now() - started;
@@ -113,17 +133,10 @@ export const runPreparedEngineBenchmarkFx = (
 			if (index < warmupSteps) continue;
 
 			samples.push(elapsed);
-			for (const event of reply.events) {
-				const { type } = eventSchema.parse(event);
-				activity.add(type);
-				if (type === "counter:changed") {
-					const { counterUid, previous, state } = counterSchema.parse(event);
-					if (counterUid === EngineBenchmarkUids.counters.hits && state.value > previous.value)
-						activity.add("benchmark Counter hit");
-				}
-			}
 			if (samples.length % 50 === 0) {
 				const { state } = yield* readCheckpointFx;
+				activityFn(observed, state, activity);
+				observed = state;
 				const paidItems = input.ultra
 					? state.jobs.filter((job) => materialLines.has(job.productionUid)).length
 					: 0;
@@ -139,6 +152,6 @@ export const runPreparedEngineBenchmarkFx = (
 				activity.clear();
 			}
 		}
-		yield* inspectFx(yield* readCheckpointFx);
+		yield* admitFx(yield* readCheckpointFx);
 		return summarizeEngineBenchmarkFn(samples);
 	});

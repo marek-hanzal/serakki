@@ -1,4 +1,4 @@
-// long-file: 355 lines; one admission table plus its acceptance and canonical-order counterparts.
+// long-file: 354 lines; one admission table plus its acceptance and canonical-order counterparts.
 import type { z } from "zod";
 import { Effect, Result } from "effect";
 import { expect, it } from "@effect/vitest";
@@ -349,7 +349,6 @@ it.effect("rejects a public invalid write without changing checkpoint or committ
 			},
 		});
 		expect(reply.outcome.kind).toBe("error");
-		expect(reply.events).toEqual([]);
 		expect(fixture.readCheckpointFn()).toEqual(before);
 	}),
 );

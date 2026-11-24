@@ -1,4 +1,4 @@
-// long-file: 380 lines; one Order admission-snapshot owner: material siblings, nested Self namespace and sibling Atmosphere gates share the Order fixture; the formatter expands the authored literals.
+// long-file: 378 lines; one Order admission-snapshot owner: material siblings, nested Self namespace and sibling Atmosphere gates share the Order fixture; the formatter expands the authored literals.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -351,8 +351,7 @@ it.effect.each([
 			]);
 			const { engine, initial: before, source, near } = fixture;
 			fixture.startFn(source.id, U.waterLine);
-			const reply = engine.advanceFn();
-			engine.resultFn(reply);
+			engine.resultFn(engine.advanceFn());
 			const after = engine.readCheckpointFn();
 			if (starts) {
 				expect(after.state.jobs).toMatchObject([
@@ -374,7 +373,6 @@ it.effect.each([
 					},
 				]);
 				expect(after.state.atmosphereBySpace).toEqual(before.state.atmosphereBySpace);
-				expect(reply.events).toEqual([]);
 			}
 		}),
 );

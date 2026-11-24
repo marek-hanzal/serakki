@@ -6,11 +6,7 @@ import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationS
 /** Every committed gameplay or explicit presentation event assignable to one SFX resource. */
 export const SfxEventEnumSchema = z
 	.enum({
-		...GameEventEnumSchema.exclude([
-			"CounterChanged",
-			"ItemRemoved",
-			"SpaceReset",
-		]).enum,
+		...GameEventEnumSchema.enum,
 		...PresentationSfxEventEnumSchema.enum,
 	})
 	.meta({

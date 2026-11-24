@@ -7,9 +7,8 @@
 namespace serakki::counter::record {
 
     /*
-     * An applied write to one Counter on an Item. Capturing both states at the
-     * write keeps its value and bounds available for counter:changed even if a
-     * later step changes the Counter again.
+     * An applied write to one Counter on an Item, with both states captured at
+     * the write so a later step changing the Counter again leaves them intact.
      */
     struct CounterChangeRecord {
         /* Session Item identity and the Item and Counter definition UIDs. */

@@ -1,4 +1,4 @@
-// long-file: 273 lines; placement scenarios share the Board drop boundary for target admission and atomic move or swap.
+// long-file: 251 lines; placement scenarios share the Board drop boundary for target admission and atomic move or swap.
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import {
@@ -20,7 +20,7 @@ const observedDropFx = (target: "empty" | "occupied") =>
 			source = fixture.spawnFn(U.source, 0),
 			occupant = target === "occupied" ? fixture.spawnFn(U.target, 1) : null;
 		const previousBoard = fixture.observeBoardFn();
-		const { result, reply } = fixture.dropFn({
+		const { result } = fixture.dropFn({
 			kind: "exact",
 			source: exactReferenceFn(source),
 			target: {
@@ -37,7 +37,6 @@ const observedDropFx = (target: "empty" | "occupied") =>
 			source,
 			occupant,
 			result,
-			events: reply.events,
 			audio: fixture.viewFn(previousBoard).hints.filter((hint) => hint.kind === "audio"),
 		};
 	});
@@ -45,7 +44,7 @@ const observedDropFx = (target: "empty" | "occupied") =>
 describe("C++ drop move storage and swap", () => {
 	it.effect("moves one exact source to an empty slot and returns explicit identities", () =>
 		Effect.gen(function* () {
-			const { fixture, source, result, events, audio } = yield* observedDropFx("empty");
+			const { fixture, source, result, audio } = yield* observedDropFx("empty");
 			const location = emptyLocation(source.location.space);
 			expect(result).toMatchObject({
 				kind: "move",
@@ -59,40 +58,19 @@ describe("C++ drop move storage and swap", () => {
 					event: "item:placed",
 				}),
 			]);
-			expect(events).toEqual([
-				{
-					type: "item:placed",
-					itemId: source.id,
-					itemUid: U.source,
-					originItemId: source.id,
-					previousLocation: source.location,
-					location,
-				},
-			]);
 		}),
 	);
 	it.effect(
 		"swaps two non-interactionable occupied Board items and returns both actor identities",
 		() =>
 			Effect.gen(function* () {
-				const { fixture, source, occupant, result, events, audio } =
+				const { fixture, source, occupant, result, audio } =
 					yield* observedDropFx("occupied");
 				if (occupant === null) throw new Error("Expected the swap target.");
 				expect(audio).toEqual([
 					expect.objectContaining({
 						event: "item:swapped",
 					}),
-				]);
-				expect(events).toEqual([
-					{
-						type: "item:swapped",
-						sourceItemId: source.id,
-						sourceItemUid: U.source,
-						targetItemId: occupant.id,
-						targetItemUid: U.target,
-						sourceLocation: source.location,
-						targetLocation: occupant.location,
-					},
 				]);
 				expect(result).toMatchObject({
 					kind: "swap",

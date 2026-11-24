@@ -1,4 +1,4 @@
-// long-file: 332 lines; one Board material query owner: reach, self-exclusion and slot allocation share one setup and status reader.
+// long-file: 325 lines; one Board material query owner: reach, self-exclusion and slot allocation share one setup and status reader.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
@@ -99,6 +99,12 @@ const setupFx = Effect.fn(function* (config: ReturnType<typeof configFn>) {
 		return line;
 	};
 	const startFn = () => engine.startLineFn(owner.id, U.build);
+	/** Starts the Line and returns which of `ids` the payment consumed. */
+	const consumedFn = (...ids: number[]) => {
+		engine.resultFn(startFn());
+		const remaining = new Set(engine.readCheckpointFn().state.items.map(({ id }) => id));
+		return ids.filter((id) => !remaining.has(id));
+	};
 	return {
 		engine,
 		owner,
@@ -106,25 +112,14 @@ const setupFx = Effect.fn(function* (config: ReturnType<typeof configFn>) {
 		spawnFn: engine.spawnFn,
 		statusFn,
 		startFn,
+		consumedFn,
 	};
 });
-const consumedFn = (events: readonly unknown[]) =>
-	z
-		.array(
-			z
-				.object({
-					type: z.string(),
-				})
-				.catchall(z.unknown()),
-		)
-		.parse(events)
-		.filter(({ type }) => type === "item:consumed")
-		.map(({ sourceItemId }) => sourceItemId);
 it.effect(
 	"excludes its own identity even when Any reach and the selector include its definition",
 	() =>
 		Effect.gen(function* () {
-			const { engine, spawnFn, statusFn, startFn } = yield* setupFx(
+			const { engine, owner, spawnFn, statusFn, startFn, consumedFn } = yield* setupFx(
 				configFn([
 					{
 						distance: "any",
@@ -145,7 +140,7 @@ it.effect(
 			expect(startFn().outcome.kind).toBe("error");
 			expect(engine.readCheckpointFn()).toEqual(before);
 			const other = spawnFn(U.workshop, 1);
-			expect(consumedFn(startFn().events)).toEqual([
+			expect(consumedFn(owner.id, other.id)).toEqual([
 				other.id,
 			]);
 		}),
@@ -154,7 +149,7 @@ it.effect(
 	"selects the closest Board material including diagonals without admitting remote stock",
 	() =>
 		Effect.gen(function* () {
-			const { engine, remote, spawnFn, statusFn, startFn } = yield* setupFx(
+			const { engine, remote, spawnFn, statusFn, consumedFn } = yield* setupFx(
 				configFn([
 					{
 						distance: "far",
@@ -171,7 +166,7 @@ it.effect(
 			]);
 			const far = spawnFn(U.water, 2);
 			const diagonal = spawnFn(U.water, 1, 1);
-			expect(consumedFn(startFn().events)).toEqual([
+			expect(consumedFn(far.id, diagonal.id)).toEqual([
 				diagonal.id,
 			]);
 			expect(engine.readCheckpointFn().state.items.some(({ id }) => id === far.id)).toBe(
@@ -304,7 +299,7 @@ it.effect(
 );
 it.effect("reassigns a broad earlier slot instead of stealing the narrow slot's only source", () =>
 	Effect.gen(function* () {
-		const { spawnFn, statusFn, startFn } = yield* setupFx(
+		const { spawnFn, statusFn, consumedFn } = yield* setupFx(
 			configFn([
 				{
 					distance: "far",
@@ -322,11 +317,9 @@ it.effect("reassigns a broad earlier slot instead of stealing the narrow slot's 
 			true,
 			true,
 		]);
-		const reply = startFn();
-		expect(reply.outcome.kind).toBe("ok");
-		expect(consumedFn(reply.events)).toEqual([
-			far.id,
+		expect(consumedFn(close.id, far.id)).toEqual([
 			close.id,
+			far.id,
 		]);
 	}),
 );

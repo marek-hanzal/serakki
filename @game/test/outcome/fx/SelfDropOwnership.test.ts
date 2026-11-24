@@ -9,7 +9,7 @@ import {
 	nestedConfigFn,
 	NavigationTestUids as N,
 } from "./SelfDropOwnership.test/fixture";
-import { SettlementTestUids as U, eventsFn } from "./OutcomeSettlement.test/fixture";
+import { SettlementTestUids as U } from "./OutcomeSettlement.test/fixture";
 const setupFx = Effect.fn(function* (nested = false) {
 	const config = nested ? nestedConfigFn() : configFn();
 	const home = config.spaces.find(({ uid }) => uid === U.home);
@@ -39,11 +39,7 @@ const setupFx = Effect.fn(function* (nested = false) {
 	if (actor === undefined) throw new Error("Self Drop fixture lost its actor.");
 	const startFn = (ownerItemId: number, productionUid: number) =>
 		engine.resultFn(engine.startLineFn(ownerItemId, productionUid));
-	const stepFn = () => {
-		const reply = engine.advanceFn();
-		engine.resultFn(reply);
-		return eventsFn(reply.events);
-	};
+	const stepFn = () => engine.resultFn(engine.advanceFn());
 	const navigateFn = (ownerItemId: number, productionUid: number) => {
 		startFn(ownerItemId, productionUid);
 		stepFn();
@@ -74,7 +70,7 @@ it.effect(
 				throw new Error("Self Drop fixture lost its room or guest.");
 			expect(before.state.previousSpace).toBe(room.id);
 			startFn(actor.id, U.run);
-			const events = stepFn();
+			stepFn();
 			const blocked = engine.readCheckpointFn();
 			expect(blocked.state.items.find(({ id }) => id === actor.id)).toEqual(
 				before.state.items.find(({ id }) => id === actor.id),
@@ -85,9 +81,6 @@ it.effect(
 					remainingMs: 0,
 				},
 			]);
-			expect(
-				events.some(({ type }) => type === "item:placed" || type === "job:completed"),
-			).toBe(false);
 			stepFn();
 			expect(engine.readCheckpointFn().state.jobs).toEqual(blocked.state.jobs);
 			startFn(guest.id, U.run);
@@ -121,7 +114,7 @@ it.effect(
 			expect(before.state.currentSpace).toBe(initial.state.currentSpace);
 			expect(before.state.previousSpace).toBe(inner.state.currentSpace);
 			startFn(actor.id, U.run);
-			const events = stepFn();
+			stepFn();
 			const blocked = engine.readCheckpointFn();
 			expect(blocked.state.items.find(({ id }) => id === actor.id)).toEqual(
 				before.state.items.find(({ id }) => id === actor.id),
@@ -132,9 +125,6 @@ it.effect(
 					remainingMs: 0,
 				},
 			]);
-			expect(
-				events.some(({ type }) => type === "item:placed" || type === "job:completed"),
-			).toBe(false);
 			const cyclic = {
 				...before,
 				state: {

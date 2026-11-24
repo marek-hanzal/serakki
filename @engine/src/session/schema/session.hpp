@@ -108,7 +108,7 @@ namespace serakki::session {
         /* Active host preference copied into each command Draft. */
         bool simple_mode = false;
 
-        /* Command records and the selected indices to encode in its reply. */
+        /* Command records and the indices selected for presentation. */
         record::Records records{};
         std::vector<std::uint32_t> published_records{};
         record::Scratch record_scratch{};

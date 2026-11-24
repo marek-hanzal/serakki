@@ -17,34 +17,19 @@ describe("Apply/Receive branch order", () => {
 			const fixture = yield* createDropFixtureFx(receiveConfig),
 				incoming = fixture.spawnFn(U.source, 0),
 				receiver = fixture.spawnFn(U.target, 1);
-			const { reply, result } = fixture.dropFn(exactDropCommandFn(incoming, receiver));
+			const { result } = fixture.dropFn(exactDropCommandFn(incoming, receiver));
 			expect(result).toMatchObject({
 				kind: "interaction",
 				on: "receive",
 			});
-			expect(reply.events).toEqual([
-				expect.objectContaining({
-					type: "item:interacted",
-					sourceItemId: incoming.id,
-					targetItemId: receiver.id,
-				}),
-				expect.objectContaining({
-					type: "counter:changed",
-					itemId: receiver.id,
-				}),
-				expect.objectContaining({
-					type: "counter:changed",
-					itemId: incoming.id,
-				}),
-			]);
-			expect(
-				fixture
-					.readCheckpointFn()
-					.state.items.map((item) => item.counters?.[L.counter]?.value),
-			).toEqual([
+			const { items } = fixture.readCheckpointFn().state;
+			expect(items.map((item) => item.counters?.[L.counter]?.value)).toEqual([
 				1,
 				1,
 			]);
+			// Each counter change issues a revision, so the earlier issue marks the branch that ran first.
+			const revisionFn = (id: number) => items.find((item) => item.id === id)?.revision ?? 0;
+			expect(revisionFn(receiver.id)).toBeLessThan(revisionFn(incoming.id));
 		}),
 	);
 	it.effect("binds a later Recipe and checks the actual Self of the contact", () =>
@@ -83,7 +68,6 @@ describe("Apply/Receive branch order", () => {
 					],
 				]),
 			});
-			expect(refusal.events).toEqual([]);
 			expect(fixture.readCheckpointFn()).toEqual(before);
 		}),
 	);

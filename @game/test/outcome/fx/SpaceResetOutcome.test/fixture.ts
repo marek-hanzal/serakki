@@ -6,7 +6,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
-import { tableFn, eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 
 export const SpaceResetUids = {
 	tree: 11,
@@ -153,11 +153,9 @@ export const setupFx = Effect.fn(function* (outcomes: z.infer<typeof OutcomeSche
 		remote,
 		runFn: (productionUid: number) => {
 			engine.resultFn(engine.startLineFn(actor.id, productionUid));
-			const reply = engine.advanceFn();
-			engine.resultFn(reply);
+			engine.resultFn(engine.advanceFn());
 			return {
 				state: engine.readCheckpointFn().state,
-				events: eventsFn(reply.events),
 			};
 		},
 	};

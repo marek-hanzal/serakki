@@ -1,4 +1,4 @@
-// long-file: 613 lines; intent dispatch and the Game Worker observation, watch, interaction and publication state it drives share one Session lifetime.
+// long-file: 609 lines; intent dispatch and the Game Worker observation, watch, interaction and publication state it drives share one Session lifetime.
 import { Effect } from "effect";
 import { z } from "zod";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
@@ -38,7 +38,6 @@ const contextSchema = z.object({
 });
 // Command settlements as data: refusal shapes are protocol, compared canonically.
 const commandReplySchema = z.object({
-	events: z.array(z.unknown()),
 	outcome: z.discriminatedUnion("kind", [
 		z.object({
 			kind: z.literal("ok"),
@@ -115,7 +114,6 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 			? {
 					kind: "accepted",
 					value: reply.outcome.result,
-					facts: reply.events,
 				}
 			: {
 					kind: "refused",
@@ -134,7 +132,6 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 			return {
 				kind: "accepted",
 				value: op === Skb3.Query["checkpoint.save"] ? raw : EngineReadReplySchema.parse(raw).value,
-				facts: [],
 			};
 		} catch (cause) {
 			return {
@@ -531,8 +528,7 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 				return {
 					kind: "accepted",
 					value: null,
-					facts: [],
-				};
+					};
 			}
 		}
 	};

@@ -99,16 +99,6 @@ it.effect(
 			const after = engine.readCheckpointFn();
 			expect(after.state.items).toEqual(before.state.items);
 			expect(after.state.jobs).toEqual([]);
-			expect(reply.events).toContainEqual(
-				expect.objectContaining({
-					type: "job:aborted",
-					jobId: job.id,
-					ownerItemId: owner.id,
-					productionUid: U.line,
-					reason: "player-cancelled",
-				}),
-			);
-			expect(reply.events).toHaveLength(1);
 			engine.resultFn(engine.advanceFn(20));
 			expect(engine.readCheckpointFn().state.items).toEqual(after.state.items);
 		}),
@@ -150,7 +140,6 @@ it.effect("ignores stale or foreign job identities instead of cancelling another
 				kind: "ok",
 				result: false,
 			});
-			expect(reply.events).toEqual([]);
 			expect(engine.readCheckpointFn()).toEqual(before);
 		}
 	}),

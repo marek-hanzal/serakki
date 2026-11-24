@@ -29,7 +29,6 @@ it.effect("keeps a missing maximum Item UID as a coded admission refusal", () =>
 				],
 			],
 		});
-		expect(reply.events).toEqual([]);
 		expect(fixture.readCheckpointFn()).toEqual(before);
 	}),
 );

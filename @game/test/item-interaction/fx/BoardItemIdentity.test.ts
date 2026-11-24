@@ -1,4 +1,4 @@
-// long-file: 382 lines; one semantic Board identity contract across activation, held drop, Item removal and stale references on the same config.
+// long-file: 379 lines; one semantic Board identity contract across activation, held drop, Item removal and stale references on the same config.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -205,9 +205,6 @@ describe("Board Item semantic identity", () => {
 						},
 					},
 				});
-				expect(reply.events.map((event) => Reflect.get(Object(event), "type"))).toEqual([
-					"item:swapped",
-				]);
 			}),
 	);
 	it.effect(

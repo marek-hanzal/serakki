@@ -16,11 +16,10 @@ namespace serakki::job::record {
         enum class Kind : std::uint8_t {
             started,
             completed,
-            owner_removed,
-            cancelled,
+            aborted,
         };
 
-        /* Selects the published lifecycle event and, for an abort, its reason. */
+        /* Selects the lifecycle transition that presentation shows. */
         Kind kind = Kind::started;
 
         /* Space occupied by the owner when the transition happened. */

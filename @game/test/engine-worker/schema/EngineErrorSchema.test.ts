@@ -81,7 +81,6 @@ describe("C++ SKB3 numeric wire errors", () => {
 			varintFn(Skb3.Command["game.start"]),
 			varintFn(7),
 			varintFn(Number.MAX_SAFE_INTEGER),
-			varintFn(0), // 0 events
 			1, // outcome = error
 			failureBody,
 		);
@@ -89,7 +88,6 @@ describe("C++ SKB3 numeric wire errors", () => {
 		expect(reply).toEqual({
 			sequence: 7,
 			identityCursor: Number.MAX_SAFE_INTEGER,
-			events: [],
 			outcome: {
 				kind: "error",
 				error: expectedError,

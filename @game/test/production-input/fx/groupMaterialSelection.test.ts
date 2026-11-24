@@ -1,7 +1,6 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
-import { z } from "zod";
 import {
 	InputTestUids as U,
 	inputRuntimeTestConfig,
@@ -185,7 +184,6 @@ it.effect(
 					payload: target,
 				});
 				expect(refused.outcome.kind).toBe("error");
-				expect(refused.events).toEqual([]);
 				expect(shortage.readCheckpointFn()).toEqual(short);
 				const started = engine.commandFn({
 					op: "production.start",
@@ -196,31 +194,6 @@ it.effect(
 					owner.id,
 				]);
 				expect(engine.readCheckpointFn().state.jobs).toHaveLength(1);
-				const consumption = z
-					.array(
-						z
-							.object({
-								type: z.string(),
-							})
-							.catchall(z.unknown()),
-					)
-					.parse(started.events)
-					.filter(({ type }) => type === "item:consumed")
-					.map(({ sourceItemId }) => sourceItemId);
-				expect(consumption).toHaveLength(3);
-				expect(new Set(consumption)).toEqual(
-					new Set([
-						a.id,
-						b.id,
-						c.id,
-					]),
-				);
-				if (selected === inputs)
-					expect(consumption).toEqual([
-						b.id,
-						c.id,
-						a.id,
-					]);
 				expect(initial.state.items).toHaveLength(4);
 			}
 		}),

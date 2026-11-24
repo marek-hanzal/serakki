@@ -7,10 +7,9 @@ import {
 	SpaceResetUids as U,
 } from "./SpaceResetOutcome.test/fixture";
 import { Effect } from "effect";
-import { eventsFn } from "./OutcomeSettlement.test/fixture";
 
 it.effect(
-	"resets only the outcome origin space, preserving authored item/reset order and final spawn facts",
+	"resets only the outcome origin space, preserving authored item/reset order and the final spawn",
 	() =>
 		Effect.gen(function* () {
 			const f = yield* setupFx([
@@ -43,16 +42,6 @@ it.effect(
 				U.lens,
 				U.log,
 			]);
-			expect(after.events.filter(({ type }) => type === "space:reset")).toEqual([
-				{
-					type: "space:reset",
-					space: f.remote,
-					spaceUid: U.next,
-				},
-			]);
-			const spawns = after.events.filter(({ type }) => type === "item:spawned");
-			expect(spawns).toHaveLength(1);
-			expect(after.state.items.some(({ id }) => id === spawns[0]?.itemId)).toBe(true);
 		}),
 );
 it.effect(
@@ -71,7 +60,6 @@ it.effect(
 			const refused = f.runFn(901);
 			expect(refused.state.items).toEqual(f.before.state.items);
 			expect(refused.state.spaces).toEqual(f.before.state.spaces);
-			expect(refused.events).toEqual([]);
 			const job = refused.state.jobs[0];
 			if (job === undefined) throw new Error("Named reset refusal lost its ready Job.");
 			f.engine.resultFn(
@@ -124,18 +112,6 @@ it.effect(
 					],
 				]),
 			);
-			expect(after.events.filter(({ type }) => type === "space:reset")).toEqual([
-				{
-					type: "space:reset",
-					space: home,
-					spaceUid: U.next,
-				},
-				{
-					type: "space:reset",
-					space: named,
-					spaceUid: U.next,
-				},
-			]);
 		}),
 );
 it.effect(
@@ -159,7 +135,6 @@ it.effect(
 					remainingMs: 0,
 				},
 			]);
-			expect(after.events).toEqual([]);
 		}),
 );
 
@@ -203,37 +178,19 @@ it.effect.each([
 			throw new Error("Space reset fixture needs two ready Jobs.");
 		expect(resetJob.id).toBeLessThan(laterJob.id);
 
-		const reply = f.engine.advanceFn();
-		f.engine.resultFn(reply);
-		const events = eventsFn(reply.events);
+		f.engine.resultFn(f.engine.advanceFn());
 		const after = f.engine.readCheckpointFn();
-		const completed = rejectReset ? laterJob : resetJob;
-		expect(events.filter(({ type }) => type === "job:completed")).toMatchObject([
-			{
-				jobId: completed.id,
-				ownerItemId: completed.ownerItemId,
-				space: rejectReset ? owner.location.space : f.remote,
-			},
-		]);
 
 		if (rejectReset) {
 			expect(after.state.items).toEqual(paid.state.items);
 			expect(after.state.jobs).toEqual([
 				resetJob,
 			]);
-			expect(events.filter(({ type }) => type === "space:reset")).toEqual([]);
 			/* The draft reset issues a Lens identity and revision before the later reset refuses. */
 			expect(spaceIdFn(after.state, U.room2)).toBe(paid.identityCursor + 3);
 		} else {
 			expect(after.state.items.some(({ id }) => id === owner.id)).toBe(false);
 			expect(after.state.jobs).toEqual([]);
-			expect(events.filter(({ type }) => type === "space:reset")).toEqual([
-				{
-					type: "space:reset",
-					space: owner.location.space,
-					spaceUid: U.next,
-				},
-			]);
 		}
 	}),
 );

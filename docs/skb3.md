@@ -128,27 +128,6 @@ Values and effective bounds are signed whole amounts in `[-1,000,000, 1,000,000]
        - `7` (`location:unavailable`): `itemId: varint`, `location: Location`
        - `8` (`location:occupied`): `itemIds: array<varint>`, `location: Location`
 
-### `Event` (committed command facts)
-Each event starts with `tag: u8`:
-
-| Tag | Event type | Positional fields |
-| --- | --- | --- |
-| `0` | `job:started` | `space: varint`, `jobId: varint`, `ownerItemId: varint`, `itemUid: varint`, `productionUid: varint` |
-| `1` | `job:completed` | `space: varint`, `jobId: varint`, `ownerItemId: varint`, `itemUid: varint`, `productionUid: varint` |
-| `2` | `job:aborted` | `space: varint`, `jobId: varint`, `ownerItemId: varint`, `itemUid: varint`, `productionUid: varint`, `reason: u8` (`0` = `"owner-removed"`, `1` = `"player-cancelled"`) |
-| `3` | `space:reset` | `space: varint`, `spaceUid: varint` |
-| `4` | `item:moved` | `itemId: varint`, `itemUid: varint`, `previousLocation: Location`, `location: Location` |
-| `5` | `item:placed` | `itemId: varint`, `itemUid: varint`, `previousLocation: Location`, `location: Location`, `originItemId: varint` |
-| `6` | `item:swapped` | `sourceItemId: varint`, `sourceItemUid: varint`, `targetItemId: varint`, `targetItemUid: varint`, `sourceLocation: Location`, `targetLocation: Location` |
-| `7` | `item:interacted` | `space: varint`, `sourceItemId: varint`, `sourceItemUid: varint`, `targetItemId: varint`, `targetItemUid: varint`, `interactionUid: varint`, `flags: u8` (bit `0`: `receive`, bit `1`: `via="move"`, bit `2`: has `targetLocation`), `[targetLocation: Location]` |
-| `8` | `item:disappeared` | `space: varint`, `itemId: varint`, `itemUid: varint`, `location: Location` |
-| `9` | `counter:changed` | `itemId: varint`, `itemUid: varint`, `counterUid: varint`, `previous: CounterState`, `state: CounterState` |
-| `10` | `item:removed` | `snapshot: StateItem` |
-| `11` | `item:spawned` | `itemId: varint`, `itemUid: varint`, `originItemId: varint` (`0` = no originating Item), `location: Location` |
-| `12` | `item:consumed` | `space: varint`, `sourceItemId: varint`, `ownerItemId: varint`, `itemUid: varint`, `sourceLocation: Location` |
-| `13` | `current-space:changed` | `previousSpace: varint`, `currentSpace: varint`, `destroyedSpaceUid: opt<varint>` |
-| `14` | `space:init` | `space: varint`, `spaceUid: varint` |
-
 ### Reference & interaction sub-records
 
 - **`Origin`** (`u8` tag):
@@ -268,7 +247,7 @@ A complete request for an unknown operation in `0..255` returns `UnsupportedOper
 | `22` | `ui.interaction.execute` | `kind: u8` (`0` = active: `interactionId: varint`, `target: SlotTarget`; `1` = semantic: `origin: Origin`, `source: (itemId: varint, itemUid: varint, location: Location)`, `target: SlotTarget`; `2` = exact: `source: (itemId: varint, revision: varint, location: Location)`, `target: ExactSlotTarget`) | `DropResult` |
 
 - `world.setTime` admits `timeOfDayMs` with the same clock rule as the `time` Outcome.
-- `item.spawn` places one Item with canonical Drop placement around `origin`, or around the centre of the active Space when `origin` is absent, and publishes `item:spawned`.
+- `item.spawn` places one Item with canonical Drop placement around `origin`, or around the centre of the active Space when `origin` is absent.
 - `item.remove` accepts `tool` with an exact `ItemRef`, or `board` with epoch and a semantic `ItemRef`; other origin and reference pairs return `InvalidMessage`. For every origin the Item must be in the active Space, otherwise `ItemOutsideActiveSpaceError`.
 - No operation carries a permission gate; which surfaces send them is host UI policy.
 
@@ -276,8 +255,7 @@ A complete request for an unknown operation in `0..255` returns `UnsupportedOper
 1. `op: varint` (echoed operation code)
 2. `sequence: varint`
 3. `identityCursor: varint`
-4. `events: array<Event>`
-5. `outcomeKind: u8`:
+4. `outcomeKind: u8`:
    - `0` (`ok`): `<accepted result for op>`
    - `1` (`error`): `Failure`
 

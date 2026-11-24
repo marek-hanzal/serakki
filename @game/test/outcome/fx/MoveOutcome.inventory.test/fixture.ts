@@ -8,7 +8,7 @@ import {
 	createStartedEngineFixtureFx,
 } from "~test/engine-worker/support/createEngineFixtureFx";
 import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
-import { tableFn, eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 
 export const InventoryMoveUids = {
 	source: 11,
@@ -182,8 +182,7 @@ export const walkFx = Effect.fn(function* (config: ReturnType<typeof configFn>) 
 	const source = engine.spawnFn(L.source, 0, 0, home.id);
 	const portal = engine.spawnFn(L.portal, 1, 0, home.id);
 	engine.resultFn(engine.startLineFn(source.id, L.walk));
-	const reply = engine.advanceFn();
-	engine.resultFn(reply);
+	engine.resultFn(engine.advanceFn());
 	const checkpoint = engine.readCheckpointFn();
 	const restored = yield* createEngineFixtureFx({
 		config: prepared,
@@ -198,6 +197,5 @@ export const walkFx = Effect.fn(function* (config: ReturnType<typeof configFn>) 
 		state: checkpoint.state,
 		hydrated: restored.readCheckpointFn(),
 		checkpoint,
-		events: eventsFn(reply.events),
 	};
 });

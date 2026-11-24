@@ -5,7 +5,6 @@ import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import {
 	configFn,
-	eventsFn,
 	itemOutcome,
 	SettlementTestUids as U,
 	spaceFn,
@@ -147,9 +146,7 @@ export const setupFx = Effect.fn(function* (width = 3, duration = 0) {
 	};
 	const finishFn = (uid: number) => {
 		engine.resultFn(engine.startLineFn(owner.id, uid));
-		const reply = engine.advanceFn();
-		engine.resultFn(reply);
-		return eventsFn(reply.events);
+		engine.resultFn(engine.advanceFn());
 	};
 	return {
 		engine,

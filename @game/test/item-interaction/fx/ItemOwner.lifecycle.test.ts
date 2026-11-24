@@ -58,21 +58,6 @@ describe("C++ Item owner lifecycle", () => {
 				expect(after.state.items.filter(({ itemUid }) => itemUid === uid)).toEqual(
 					before.state.items.filter(({ itemUid }) => itemUid === uid),
 				);
-			expect(
-				reply.events.filter(
-					(event) => Reflect.get(Object(event), "type") === "job:aborted",
-				),
-			).toEqual([
-				expect.objectContaining({
-					ownerItemId: owner.id,
-					reason: "owner-removed",
-				}),
-			]);
-			expect(
-				reply.events.some(
-					(event) => Reflect.get(Object(event), "type") === "job:completed",
-				),
-			).toBe(false);
 			fixture.resultFn(fixture.advanceFn(20));
 			expect(fixture.readCheckpointFn().state.items).toEqual(after.state.items);
 		}),
@@ -84,22 +69,8 @@ describe("C++ Item owner lifecycle", () => {
 			for (let x = 1; x <= 3; x++) fixture.spawnFn(U.water, x);
 			fixture.spawnFn(U.tool, 4);
 			const before = fixture.readCheckpointFn();
-			const reply = fixture.removeFn(owner.id);
-			fixture.resultFn(reply);
+			fixture.resultFn(fixture.removeFn(owner.id));
 			const after = fixture.readCheckpointFn();
-			expect(reply.events[0]).toEqual({
-				type: "item:disappeared",
-				space: owner.location.space,
-				itemId: owner.id,
-				itemUid: U.forge,
-				location: owner.location,
-			});
-			expect(reply.events.slice(1).length).toBeGreaterThan(0);
-			expect(
-				reply.events
-					.slice(1)
-					.some((event) => Reflect.get(Object(event), "type") === "item:disappeared"),
-			).toBe(false);
 			expect(after.state.items).toEqual(
 				before.state.items.filter(({ id }) => id !== owner.id),
 			);

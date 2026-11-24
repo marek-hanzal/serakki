@@ -38,7 +38,6 @@ it.effect(
 			]) {
 				const reply = engine.advanceFn();
 				expect(reply.outcome.kind).toBe("ok");
-				expect(reply.events).toEqual([]);
 				expect(engine.readCheckpointFn().state.items[0]).toMatchObject({
 					id: original.id,
 					revision: original.revision,

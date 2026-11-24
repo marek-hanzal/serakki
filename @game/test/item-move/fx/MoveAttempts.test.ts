@@ -1,4 +1,4 @@
-// long-file: 288 lines; one atomic Move attempt contract: routing scope, blocking, selector re-evaluation and rollback share one Interval fixture.
+// long-file: 280 lines; one atomic Move attempt contract: routing scope, blocking, selector re-evaluation and rollback share one Interval fixture.
 import type { z } from "zod";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -119,9 +119,7 @@ describe("C++ Move Outcome routing and atomic attempts", () => {
 					mover = fixture.spawnFn(U.source, 0),
 					goal = fixture.spawnFn(U.target, 2),
 					fuel = fixture.spawnFn(U.output, 1);
-				const blocked = fixture.advanceFn();
-				fixture.resultFn(blocked);
-				expect(blocked.events).toEqual([]);
+				fixture.resultFn(fixture.advanceFn());
 				expect(
 					fixture.readCheckpointFn().state.items.find(({ id }) => id === mover.id)
 						?.location,
@@ -177,9 +175,7 @@ describe("C++ Move Outcome routing and atomic attempts", () => {
 					}),
 				);
 				const before = fixture.readCheckpointFn();
-				const blocked = fixture.advanceFn();
-				fixture.resultFn(blocked);
-				expect(blocked.events).toEqual([]);
+				fixture.resultFn(fixture.advanceFn());
 				expect(
 					fixture.readCheckpointFn().state.items.map(({ id, revision, location }) => ({
 						id,
@@ -250,10 +246,8 @@ describe("C++ Move Outcome routing and atomic attempts", () => {
 					mover = fixture.spawnFn(U.source, 0);
 				fixture.spawnFn(U.target, scenario.targetX);
 				const before = fixture.readCheckpointFn();
-				const reply = fixture.advanceFn();
-				fixture.resultFn(reply);
+				fixture.resultFn(fixture.advanceFn());
 				const after = fixture.readCheckpointFn();
-				expect(reply.events).toEqual([]);
 				expect(after.state.items).toEqual(before.state.items);
 				expect(after.random).toEqual(before.random);
 				expect(after.state.items.find(({ id }) => id === mover.id)?.location).toEqual(
@@ -276,10 +270,8 @@ describe("C++ Move Outcome routing and atomic attempts", () => {
 			fixture.spawnFn(U.target, 2);
 			fixture.holdFn(source);
 			const before = fixture.readCheckpointFn();
-			const reply = fixture.advanceFn();
-			fixture.resultFn(reply);
+			fixture.resultFn(fixture.advanceFn());
 			const after = fixture.readCheckpointFn();
-			expect(reply.events).toEqual([]);
 			expect(after.state.items).toEqual(before.state.items);
 			expect(after.random).toEqual(before.random);
 			expect(after.identityCursor).toBe(before.identityCursor);

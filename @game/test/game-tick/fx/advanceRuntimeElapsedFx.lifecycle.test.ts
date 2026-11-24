@@ -1,10 +1,8 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { isMatching } from "ts-pattern";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { JobTestUids as U, outputJobConfigFn } from "~test/production-job/support/jobTestConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { z } from "zod";
 
 const T = {
 	output: 14,
@@ -12,7 +10,7 @@ const T = {
 } as const;
 
 it.effect(
-	"publishes a temporary item's lifecycle only across boundaries exposing its identity",
+	"exposes a temporary item only across split boundaries and settles grouped advances identically",
 	() =>
 		Effect.gen(function* () {
 			const config = outputJobConfigFn({
@@ -99,13 +97,7 @@ it.effect(
 						sequence = reply.sequence;
 						commits.push({
 							sequence,
-							events: z
-								.object({
-									type: z.string(),
-								})
-								.catchall(z.unknown())
-								.array()
-								.parse(reply.events),
+							items: engine.readCheckpointFn().state.items,
 						});
 					}
 					return {
@@ -135,56 +127,16 @@ it.effect(
 			expect(split.state.jobs).toEqual([]);
 			expect(split.commits).toHaveLength(2);
 			expect(grouped.commits).toHaveLength(1);
-			const spawned = split.commits[0]?.events.find((event) =>
-				isMatching(
-					{
-						type: "item:spawned",
-						itemUid: T.output,
-					},
-					event,
-				),
-			);
-			if (spawned === undefined)
-				throw new Error("Expected the split commit to expose the Item.");
 			expect(
-				split.commits[1]?.events.filter((event) => event.type === "counter:changed"),
-			).toEqual([
-				{
-					type: "counter:changed",
-					itemId: spawned.itemId,
-					itemUid: T.output,
-					counterUid: T.energy,
-					previous: {
-						min: 0,
-						max: 10,
-						value: 5,
-					},
-					state: {
-						min: 0,
-						max: 10,
-						value: 4,
-					},
+				split.commits[0]?.items.find(({ itemUid }) => itemUid === T.output)?.counters,
+			).toEqual({
+				[T.energy]: {
+					min: 0,
+					max: 10,
+					value: 5,
 				},
-			]);
-			expect(split.commits[1]?.events).toEqual(
-				expect.arrayContaining([
-					expect.objectContaining({
-						type: "item:removed",
-						snapshot: expect.objectContaining({
-							itemUid: T.output,
-						}),
-					}),
-				]),
-			);
-			expect(
-				grouped.commits
-					.flatMap((commit) => commit.events)
-					.filter((event) => event.type.startsWith("item:")),
-			).toEqual([]);
-			expect(
-				grouped.commits
-					.flatMap((commit) => commit.events)
-					.filter((event) => event.type === "counter:changed"),
-			).toEqual([]);
+			});
+			expect(split.commits[1]?.items.some(({ itemUid }) => itemUid === T.output)).toBe(false);
+			expect(grouped.commits[0]?.items).toEqual(split.commits[1]?.items);
 		}),
 );

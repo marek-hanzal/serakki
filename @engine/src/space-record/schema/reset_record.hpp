@@ -8,7 +8,7 @@ namespace serakki::space::record {
     /*
      * Records that a Space was populated from a definition. The same payload
      * describes first initialization and resetting an existing Space. Its flag
-     * lets Session publish the corresponding event.
+     * lets presentation tell the two apart.
      */
     struct ResetRecord {
         /* Session Space identity. An existing Space keeps this through reset. */

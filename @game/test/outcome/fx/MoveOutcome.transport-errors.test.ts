@@ -94,8 +94,7 @@ it.effect(
 			engine.resultFn(engine.startLineFn(source.id, T.run));
 			engine.resultFn(engine.advanceFn());
 			const running = engine.readCheckpointFn();
-			const blockedReply = engine.advanceFn();
-			engine.resultFn(blockedReply);
+			engine.resultFn(engine.advanceFn());
 			const blocked = engine.readCheckpointFn();
 			expect(blocked.state.jobs).toMatchObject([
 				{
@@ -113,7 +112,6 @@ it.effect(
 			expect(blocked.state.items.find(({ id }) => id === source.id)?.location).toEqual(
 				source.location,
 			);
-			expect(blockedReply.events).toEqual([]);
 			const restored = yield* createEngineFixtureFx({
 				config: prepared,
 				initial: {

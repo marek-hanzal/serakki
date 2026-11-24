@@ -105,7 +105,6 @@ const kernel = resolve(output, "build/kernel.mjs");
 
 const parts = [
 	"outcomes",
-	"facts",
 	"refusals",
 	"results",
 	"views",
@@ -197,7 +196,6 @@ const failed = results.filter(
 let comparedSteps = 0;
 const coverage: Record<(typeof parts)[number], Record<string, number>> = {
 	outcomes: {},
-	facts: {},
 	refusals: {},
 	results: {},
 	views: {},

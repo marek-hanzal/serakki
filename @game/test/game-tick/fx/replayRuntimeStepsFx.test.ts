@@ -1,5 +1,4 @@
 import { expect, it } from "@effect/vitest";
-import { z } from "zod";
 import { Effect } from "effect";
 import {
 	createEngineFixtureFx,
@@ -9,15 +8,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-const eventTypes = z.array(
-	z
-		.object({
-			type: z.string(),
-		})
-		.catchall(z.unknown()),
-);
-
-it.effect("omits a started Job erased by a Space reset in a later step of the same commit", () =>
+it.effect("erases a Job started earlier in the same commit when a later step resets its Space", () =>
 	Effect.gen(function* () {
 		const base = createJobTestConfig();
 		const config = GameConfigSchema.parse({
@@ -133,19 +124,6 @@ it.effect("omits a started Job erased by a Space reset in a later step of the sa
 				},
 			],
 		});
-		const events = eventTypes.parse(reply.events);
-		expect(events).toContainEqual(
-			expect.objectContaining({
-				type: "space:reset",
-			}),
-		);
-		expect(events).toContainEqual(
-			expect.objectContaining({
-				type: "job:completed",
-				jobId: job.id,
-			}),
-		);
-		expect(events.some(({ type }) => type === "job:started")).toBe(false);
 		expect(paid.state.items).toHaveLength(2);
 		expect(paid.state.jobs).toEqual([
 			job,

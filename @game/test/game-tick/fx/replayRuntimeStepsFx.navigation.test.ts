@@ -87,13 +87,6 @@ const createConfigFn = (destination: Destination) =>
 			},
 		],
 	});
-const eventTypes = z.array(
-	z
-		.object({
-			type: z.string(),
-		})
-		.catchall(z.unknown()),
-);
 const runFx = (steps: number[], destination: Destination = "previous") =>
 	Effect.scoped(
 		Effect.gen(function* () {
@@ -115,17 +108,10 @@ const runFx = (steps: number[], destination: Destination = "previous") =>
 				if (owner === undefined) throw new Error("Navigation fixture lost its owner.");
 				engine.resultFn(engine.startLineFn(owner.id, productionUid ?? 0));
 			}
-			let events: readonly unknown[] = [];
-			for (const elapsedMs of steps) {
-				const reply = engine.advanceFn(elapsedMs / SimulationStepMs);
-				expect(reply.outcome.kind).toBe("ok");
-				events = reply.events;
-			}
+			for (const elapsedMs of steps)
+				expect(engine.advanceFn(elapsedMs / SimulationStepMs).outcome.kind).toBe("ok");
 			const { state } = engine.readCheckpointFn();
 			return {
-				events: eventTypes
-					.parse(events)
-					.filter(({ type }) => type === "current-space:changed"),
 				spaces: state.spaces,
 				timeOfDayMs: state.timeOfDayMs,
 				currentSpace: state.currentSpace,
@@ -158,8 +144,6 @@ it.effect("settles Previous Space between navigation steps sharing one publicati
 		});
 		expect(grouped.currentSpace).toBe(split.currentSpace);
 		expect(grouped.previousSpace).toBe(split.previousSpace);
-		// The outer transition is net-zero, despite navigation in both complete steps.
-		expect(grouped.events).toEqual([]);
 	}),
 );
 
@@ -197,18 +181,5 @@ it.effect(
 				jobs: 0,
 			});
 			expect(grouped.previousSpace).toBe(split.previousSpace);
-			expect(grouped.events).toEqual([
-				{
-					type: "current-space:changed",
-					previousSpace: readSpaceInstanceIdFn({
-						spaces: grouped.spaces,
-						spaceUid: U.start,
-					}),
-					currentSpace: readSpaceInstanceIdFn({
-						spaces: grouped.spaces,
-						spaceUid: U.room2,
-					}),
-				},
-			]);
 		}),
 );

@@ -45,11 +45,6 @@ it.effect(
 			const startFn = () => engine.startLineFn(owner.id, C.work);
 			const admission = startFn();
 			expect(admission.outcome.kind).toBe("ok");
-			expect(admission.events).not.toContainEqual(
-				expect.objectContaining({
-					type: "counter:changed",
-				}),
-			);
 			const started = engine.readCheckpointFn();
 			expect(started.state.jobs).toHaveLength(1);
 			expect(started.state.jobs[0]?.remainingMs).toBe(200);
@@ -98,24 +93,12 @@ it.effect(
 			).toBe(1);
 			const retries = engine.advanceFn(3);
 			expect(retries.outcome.kind).toBe("ok");
-			expect(retries.events).not.toContainEqual(
-				expect.objectContaining({
-					type: "counter:changed",
-				}),
-			);
 			const retried = engine.readCheckpointFn();
 			expect(retried.state.jobs).toEqual(blocked.state.jobs);
 			expect(retried.state.items).toEqual(blocked.state.items);
 			expect(retried.identityCursor).toBe(blocked.identityCursor + 3);
 			engine.resultFn(engine.removeFn(blocker.id));
-			const completion = engine.advanceFn();
-			engine.resultFn(completion);
-			expect(completion.events).toContainEqual(
-				expect.objectContaining({
-					type: "job:completed",
-					jobId: started.state.jobs[0]?.id,
-				}),
-			);
+			engine.resultFn(engine.advanceFn());
 			const completed = engine.readCheckpointFn();
 			expect(completed.state.jobs).toHaveLength(0);
 			expect(completed.state.items.filter(({ itemUid }) => itemUid === U.tool)).toHaveLength(
