@@ -28,11 +28,7 @@ export const readEngineRequestErrorFn = (
 			message: "The interaction no longer owns its source.",
 		}))
 		.with(
-			P.union(
-				EngineErrorCode.OwnerUnavailable,
-				EngineErrorCode.ItemNotFoundError,
-				EngineErrorCode.ItemHeldError,
-			),
+			P.union(EngineErrorCode.ItemNotFoundError, EngineErrorCode.ItemHeldError),
 			() => ({
 				code: "owner-unavailable",
 				message: "The Item is no longer available for this operation.",
@@ -53,11 +49,7 @@ export const readEngineRequestErrorFn = (
 			message: "The Item is not in the active Space.",
 		}))
 		.with(
-			P.union(
-				EngineErrorCode.StaleReference,
-				EngineErrorCode.BoardItemReferenceConflictError,
-				EngineErrorCode.RevisionConflictError,
-			),
+			P.union(EngineErrorCode.BoardItemReferenceConflictError, EngineErrorCode.RevisionConflictError),
 			() => ({
 				code: "stale-reference",
 				message: "The Item no longer has the selected identity and location.",
@@ -65,7 +57,6 @@ export const readEngineRequestErrorFn = (
 		)
 		.with(
 			P.union(
-				EngineErrorCode.AdmissionRejected,
 				EngineErrorCode.LineRunUnavailableError,
 				EngineErrorCode.SpaceNotFoundError,
 				EngineErrorCode.PlacementUnavailableError,

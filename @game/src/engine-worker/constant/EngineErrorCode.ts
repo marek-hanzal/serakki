@@ -6,12 +6,9 @@ export const EngineErrorCode = {
 
 	InvalidRuntime: 0x00020001,
 	RuntimeInvalidError: 0x00020002,
-	CounterEvaluationError: 0x00020003,
-	InputRunPlanInvalidError: 0x00020004,
 
 	UnsupportedOperation: 0x00040001,
 
-	AdmissionRejected: 0x00050001,
 	RuntimeNotEmptyError: 0x00050002,
 	ActionLineUnavailableError: 0x00050003,
 	PlacementUnavailableError: 0x00050004,
@@ -19,14 +16,11 @@ export const EngineErrorCode = {
 	OutcomeContextError: 0x00050006,
 	OrderReferenceError: 0x00050007,
 	AtmosphereTransitionError: 0x00050008,
-	JobNotFoundError: 0x00050009,
-	JobNotReadyError: 0x0005000a,
 	LineRunUnavailableError: 0x0005000b,
 	SpaceNotFoundError: 0x0005000e,
 	JobOwnerBusyError: 0x00050012,
 	ItemOutsideActiveSpaceError: 0x00050014,
 
-	OwnerUnavailable: 0x00060001,
 	ItemNotFoundError: 0x00060002,
 	ItemHeldError: 0x00060003,
 	InteractionBusy: 0x00060004,
@@ -35,7 +29,6 @@ export const EngineErrorCode = {
 	ControlUnavailable: 0x00070001,
 	ProductionLineNotFoundError: 0x00070002,
 
-	StaleReference: 0x00080001,
 	BoardItemReferenceConflictError: 0x00080002,
 	RevisionConflictError: 0x00080003,
 

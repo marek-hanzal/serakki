@@ -12,12 +12,9 @@ namespace serakki::error {
 
         invalid_runtime = 0x00020001,
         runtime_invalid = 0x00020002,
-        counter_evaluation = 0x00020003,
-        input_run_plan_invalid = 0x00020004,
 
         unsupported_operation = 0x00040001,
 
-        admission_rejected = 0x00050001,
         runtime_not_empty = 0x00050002,
         action_line_unavailable = 0x00050003,
         placement_unavailable = 0x00050004,
@@ -25,14 +22,11 @@ namespace serakki::error {
         outcome_context = 0x00050006,
         order_reference = 0x00050007,
         atmosphere_transition = 0x00050008,
-        job_not_found = 0x00050009,
-        job_not_ready = 0x0005000a,
         line_run_unavailable = 0x0005000b,
         space_not_found = 0x0005000e,
         job_owner_busy = 0x00050012,
         item_outside_active_space = 0x00050014,
 
-        owner_unavailable = 0x00060001,
         item_not_found = 0x00060002,
         item_held = 0x00060003,
         interaction_busy = 0x00060004,
@@ -41,7 +35,6 @@ namespace serakki::error {
         control_unavailable = 0x00070001,
         production_line_not_found = 0x00070002,
 
-        stale_reference = 0x00080001,
         board_item_reference_conflict = 0x00080002,
         revision_conflict = 0x00080003,
 
