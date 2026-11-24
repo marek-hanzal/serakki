@@ -1,14 +1,10 @@
-// long-file: 319 lines; one Material preview: local preview lighting state, its controls, the section's map selection and the map and result renders share one lifecycle.
+// long-file: 252 lines; one Material preview: local preview lighting state, its controls and the result render share one lifecycle; the caller supplies any map strip.
 import type { MaterialEditSection } from "~studio/material-authoring/type/MaterialEditSection";
-import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
-import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { ImageOff, Lightbulb, Moon } from "lucide-react";
-import { useMemo, useState, type PropsWithChildren } from "react";
-import { match } from "ts-pattern";
+import { useMemo, useState, type PropsWithChildren, type ReactNode } from "react";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { PointLight } from "~/lighting/type/PointLight";
-import { MaterialSectionOptions } from "~studio/material-authoring/constant/MaterialSectionOptions";
 import { usePreviewMaterial } from "~studio/material-authoring/ui/usePreviewMaterial";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { Select } from "~/primitive/ui/Select";
@@ -40,64 +36,18 @@ const lightingOptions = [
 	},
 ] as const;
 
-const MaterialMapPreview = ({ artworkUid }: { readonly artworkUid: number | undefined }) => {
-	const url = useResourceUrl(artworkUid, "pack");
-	return url === undefined ? (
-		<div
-			className="grid size-full place-items-center text-subtle"
-			title="No map"
-		>
-			<ImageOff className="size-8" />
-		</div>
-	) : (
-		<MediaImage
-			src={url}
-			alt=""
-			draggable={false}
-			className="size-full object-contain"
-		/>
-	);
-};
-
-/** Preview lighting stays local across tabs; the section picks the maps beside the result. */
+/** Preview lighting stays local across tabs; an optional map strip sits above the result. */
 export const MaterialPreview = ({
 	material,
 	section,
+	maps,
 	children,
 }: PropsWithChildren<{
 	readonly material: MaterialSchema.Type;
 	readonly section: MaterialEditSection;
+	readonly maps?: ReactNode;
 }>) => {
 	const enabled = section === "artwork" || material[section] !== undefined;
-	const maps = match(section)
-		.with("artwork", () => [
-			{
-				label: "Base Artwork",
-				artworkUid: material.artworkUid,
-			},
-		])
-		.with("selfLight", () => [
-			{
-				label: "Source canvas",
-				artworkUid: material.artworkUid,
-			},
-		])
-		.with("translucency", () => [
-			{
-				label: "Transmission mask",
-				artworkUid: material.translucency?.artworkUid,
-			},
-			{
-				label: "Thickness map",
-				artworkUid: material.translucency?.thicknessArtworkUid,
-			},
-		])
-		.otherwise((channel) => [
-			{
-				label: `${MaterialSectionOptions.find(({ value }) => value === channel)?.label} map`,
-				artworkUid: material[channel]?.artworkUid,
-			},
-		]);
 	const [mode, setModeFn] = useState<"light" | "self" | "dark">("light");
 	const [direction, setDirectionFn] = useState(225);
 	const [intensity, setIntensityFn] = useState(3);
@@ -189,27 +139,10 @@ export const MaterialPreview = ({
 			detail={
 				enabled ? (
 					<div
-						className="grid h-full min-h-0 min-w-0 grid-rows-2 gap-4 overflow-hidden"
+						className="grid h-full min-h-0 min-w-0 auto-rows-fr gap-4 overflow-hidden"
 						data-ui="MaterialPreview"
 					>
-						<div
-							className="flex min-h-0 min-w-0 gap-4"
-							data-ui="MaterialMapPreviews"
-						>
-							{maps.map(({ label, artworkUid }) => (
-								<div
-									key={label}
-									className="flex min-h-0 min-w-0 flex-1 flex-col gap-2"
-								>
-									<p className="shrink-0 text-sm text-muted">{label}</p>
-									<div className="relative min-h-0 flex-1 [container-type:size]">
-										<div className="absolute top-1/2 left-1/2 size-[min(100cqw,100cqh)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl bg-canvas">
-											<MaterialMapPreview artworkUid={artworkUid} />
-										</div>
-									</div>
-								</div>
-							))}
-						</div>
+						{maps}
 						<div
 							className="flex min-h-0 min-w-0 flex-col gap-2"
 							data-ui="MaterialResultPreview"

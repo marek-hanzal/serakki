@@ -17,6 +17,7 @@ import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioSh
 import { MaterialSectionOptions } from "~studio/material-authoring/constant/MaterialSectionOptions";
 import { MaterialDeleteSection } from "~studio/material-authoring/ui/MaterialDeleteSection";
 import { MaterialHelp } from "~studio/material-authoring/ui/MaterialHelp";
+import { MaterialMapPreviews } from "~studio/material-authoring/ui/MaterialMapPreviews";
 import { MaterialPreview } from "~studio/material-authoring/ui/MaterialPreview";
 import { MaterialSectionFacts } from "~studio/material-authoring/ui/MaterialSectionFacts";
 
@@ -125,6 +126,12 @@ export const StudioMaterialDetail = ({
 						<MaterialPreview
 							material={material}
 							section={section}
+							maps={
+								<MaterialMapPreviews
+									material={material}
+									section={section}
+								/>
+							}
 						>
 							<MaterialSectionFacts
 								material={material}

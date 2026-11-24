@@ -1,11 +1,10 @@
-// long-file: 363 lines; one Material Edit page: routed section navigation, channel enable and disable with their starting values and the active section's fields share one selected section and one draft.
+// long-file: 306 lines; one Material Edit page: routed section navigation, channel enable and disable with their starting values and the active section's fields share one selected section and one draft.
 import type { MaterialEditSection } from "~studio/material-authoring/type/MaterialEditSection";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { useNavigate } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Blend, Droplets, Gem, Lightbulb, Mountain, PowerOff } from "lucide-react";
-import { useState } from "react";
+import { PowerOff } from "lucide-react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
@@ -25,57 +24,8 @@ import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { LinkButton } from "~/primitive/ui/LinkButton";
-import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { Tooltip } from "~/primitive/ui/Tooltip";
-import { Status } from "~/primitive/ui/Status";
-
-const channelPresentation = {
-	normal: {
-		icon: Mountain,
-		title: "Give this surface depth with a normal map.",
-		description:
-			"The map changes how light follows the surface. Without it, the Artwork stays flat.",
-	},
-	roughness: {
-		icon: Droplets,
-		title: "Control how broadly this surface reflects light.",
-		description: "Use a constant or a grayscale map, from smooth to rough.",
-	},
-	metallic: {
-		icon: Gem,
-		title: "Give this surface a metallic reflection.",
-		description:
-			"Use a constant or a grayscale map to choose which areas reflect the Artwork color as metal.",
-	},
-	specular: {
-		icon: Blend,
-		title: "Add reflected highlights to this surface.",
-		description: "Use a constant or a grayscale map to control dielectric reflections.",
-	},
-	translucency: {
-		icon: Droplets,
-		title: "Let light pass through thin parts.",
-		description:
-			"Choose a transmission mask and a thickness map to scatter incident light through the surface.",
-	},
-	selfLight: {
-		icon: Lightbulb,
-		title: "Illuminate this surface with its own light.",
-		description:
-			"Position the Item’s existing light on the Artwork. Works with opaque surfaces and optional Translucency; requires Item Lighting.",
-	},
-	emissive: {
-		icon: Lightbulb,
-		title: "Let this surface glow in the dark.",
-		description:
-			"Add visible emission and bloom. Item Lighting separately controls light cast onto the Board and nearby Items.",
-	},
-	glow: {
-		icon: Lightbulb,
-		title: "Glow is disabled",
-		description: undefined,
-	},
-} as const;
+import { DisabledCapabilityStatus } from "~studio/studio-control/ui/DisabledCapabilityStatus";
 
 const scalarDefaults = {
 	roughness: 0.65,
@@ -86,7 +36,7 @@ const scalarDefaults = {
 const editSections = MaterialSectionOptions.filter((option) => option.value !== "delete");
 
 interface StudioMaterialFormProps extends useStudioMaterialFormController.Props {
-	readonly section?: MaterialEditSection;
+	readonly section: MaterialEditSection;
 }
 
 /** Surface tabs share one revision-pinned Material draft; a saved Material keeps its tab in the route. */
@@ -101,12 +51,8 @@ export const StudioMaterialForm = createClientOnlyFn((props: StudioMaterialFormP
 			props.materialUid,
 		]),
 	});
-	const [creationSection, setCreationSectionFn] = useState<MaterialEditSection>("artwork");
-	const section = props.section ?? creationSection;
-	const controller = useStudioMaterialFormController({
-		...props,
-		section,
-	});
+	const { section } = props;
+	const controller = useStudioMaterialFormController(props);
 	const material = controller.material;
 	const activeSection = match(section)
 		.with("artwork", (section) => ({
@@ -125,7 +71,7 @@ export const StudioMaterialForm = createClientOnlyFn((props: StudioMaterialFormP
 				),
 		}));
 	const enabledChannel = activeSection.fields === undefined ? undefined : activeSection.section;
-	const enableChannelFn = (channel: keyof typeof channelPresentation) => {
+	const enableChannelFn = (channel: Exclude<MaterialEditSection, "artwork">) => {
 		match(channel)
 			.with("normal", () =>
 				controller.editFn({
@@ -194,24 +140,33 @@ export const StudioMaterialForm = createClientOnlyFn((props: StudioMaterialFormP
 				}),
 			);
 	};
+	const sectionLabel =
+		MaterialSectionOptions.find(({ value }) => value === section)?.label ?? "Material";
 	const disabled = controller.pending || controller.missing || !navigation.enabled;
 	const openSectionFn = (section: MaterialEditSection) => {
 		if (disabled || !canActFn()) return;
-		if (props.materialUid === undefined) {
-			setCreationSectionFn(section);
-			return;
-		}
-		void navigate({
-			to: "/studio/$projectId/materials/$materialUid/form",
-			params: {
-				projectId: project.projectId,
-				materialUid: material.uid,
-			},
-			search: {
-				section,
-			},
-			replace: true,
-		});
+		void (controller.isNew
+			? navigate({
+					to: "/studio/$projectId/materials/new",
+					params: {
+						projectId: project.projectId,
+					},
+					search: {
+						section,
+					},
+					replace: true,
+				})
+			: navigate({
+					to: "/studio/$projectId/materials/$materialUid/form",
+					params: {
+						projectId: project.projectId,
+						materialUid: material.uid,
+					},
+					search: {
+						section,
+					},
+					replace: true,
+				}));
 	};
 	return (
 		<StudioFormSectionPage
@@ -285,12 +240,7 @@ export const StudioMaterialForm = createClientOnlyFn((props: StudioMaterialFormP
 				className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 pt-6"
 				data-ui="StudioMaterialForm"
 			>
-				<FormSectionDivider
-					title={
-						MaterialSectionOptions.find(({ value }) => value === section)?.label ??
-						"Material"
-					}
-				/>
+				<FormSectionDivider title={sectionLabel} />
 				{controller.validationError !== undefined ? (
 					<p className="text-danger">{controller.validationError}</p>
 				) : null}
@@ -336,22 +286,15 @@ export const StudioMaterialForm = createClientOnlyFn((props: StudioMaterialFormP
 								enabled={fields !== undefined}
 							>
 								{fields ?? (
-									<Status
-										dataUi="MaterialChannelDisabled"
-										icon={channelPresentation[channel].icon}
+									<DisabledCapabilityStatus
+										data-action={`enable material ${channel}`}
+										icon={PowerOff}
+										title={`${sectionLabel} is disabled`}
 										size="large"
-										variant="flat"
-										title={channelPresentation[channel].title}
-										description={channelPresentation[channel].description}
-										action={
-											<PrimaryButton
-												data-action={`enable material ${channel}`}
-												disabled={disabled}
-												onClick={() => enableChannelFn(channel)}
-											>
-												Enable
-											</PrimaryButton>
-										}
+										actionLabel="Enable"
+										onEnableFn={() => {
+											if (!disabled) enableChannelFn(channel);
+										}}
 									/>
 								)}
 							</StudioCapabilityTransition>
