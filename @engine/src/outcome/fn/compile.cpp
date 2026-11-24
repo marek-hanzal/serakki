@@ -111,20 +111,34 @@ ProgramIndex compile(
         invalid("Recipe completion plans put Conditions on their sets or effects.");
     Program program{
         .available_idx = source == Source::production ? kNoIndex : available(authored, owner_item, config.conditions),
-        .form = form(authored),
     };
+    const auto authored_form = form(authored);
     program.choices.begin = static_cast<std::uint32_t>(catalog.choices.size());
-    if (program.form == Form::weighted) {
+    if (authored_form == Form::weighted) {
         const auto sets = value::at(authored, "sets");
         if (!value::is_array(sets) || value::size(sets) == 0) invalid("Outcome sets must be a nonempty array.");
         for (const auto branch : sets) catalog.choices.push_back(compile_choice(branch, form(branch), true));
         program.choices.count = value::size(sets);
+
+        const auto choices = std::span<const Choice>(catalog.choices).subspan(program.choices.begin, program.choices.count);
+        const auto gated = [](const Choice &choice) { return choice.available_idx != kNoIndex; };
+        if (std::ranges::any_of(choices, gated)) {
+            program.selection = Program::Selection::gated;
+        } else if (choices.size() > 1) {
+            program.selection = Program::Selection::precomputed;
+            program.weights_begin = static_cast<definition::Index>(catalog.weights.size());
+            std::uint64_t total = 0;
+            for (const auto &choice : choices) {
+                total += choice.weight;
+                catalog.weights.push_back(total);
+            }
+        }
     } else {
-        catalog.choices.push_back(compile_choice(authored, program.form, false));
+        catalog.choices.push_back(compile_choice(authored, authored_form, false));
         program.choices.count = 1;
     }
 
-    if (program.available_idx == kNoIndex && program.form == Form::sequence) {
+    if (program.available_idx == kNoIndex && authored_form == Form::sequence) {
         const auto entries = catalog.choices[program.choices.begin].entries;
         program.fast_direct_counters = std::ranges::all_of(
             std::span<const Effect>(catalog.effects).subspan(entries.begin, entries.count),

@@ -1,4 +1,4 @@
-// long-file: 264 lines; selects one Outcome's effects, capturing their live context in authored and random draw order.
+// long-file: 278 lines; selects one Outcome's effects in authored and random draw order against the same pinned context.
 #include "outcome-plan/fn/select.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -51,6 +51,7 @@
 #include "config/schema/slice.hpp"
 #include "item/schema/catalog.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -122,38 +123,51 @@ void select(
     };
 
     /*
-     * Sequence and rolls use the single compiled branch. Weighted selection
-     * evaluates availability in authored order and draws only with a choice.
+     * Construct picks the selection mode. Evaluate live branch gates in
+     * authored order and spend a draw only when multiple choices pass.
      */
     const auto choices = std::span<const outcome::Choice>(catalog.choices).subspan(
         program.choices.begin, program.choices.count
     );
     const outcome::Choice *chosen = nullptr;
-    if (program.form != outcome::Form::weighted) {
+    switch (program.selection) {
+    case outcome::Program::Selection::single:
         chosen = &choices.front();
-    } else {
-        auto &eligible = scratch.eligible;
-        eligible.clear();
+        break;
+    case outcome::Program::Selection::precomputed: {
+        const auto weights = std::span<const std::uint64_t>(catalog.weights).subspan(
+            program.weights_begin, choices.size()
+        );
+        const auto ticket = serakki::random::below(random, weights.back());
+        const auto boundary = std::ranges::upper_bound(weights, ticket);
+        chosen = &choices[boundary - weights.begin()];
+        break;
+    }
+    case outcome::Program::Selection::gated: {
+        auto &alternatives = scratch.alternatives;
+        alternatives.clear();
+        std::uint64_t additional_weight = 0;
         for (const auto &choice : choices) {
-            if (available(choice.available_idx)) eligible.push_back(&choice);
-        }
-        if (eligible.empty()) return;
-        if (eligible.size() == 1) {
-            chosen = eligible.front();
-        } else {
-            std::uint64_t total = 0;
-            for (const auto *choice : eligible) total += choice->weight;
-            const auto ticket = serakki::random::below(random, total);
-            std::uint64_t boundary = 0;
-            chosen = eligible.back();
-            for (const auto *choice : eligible) {
-                boundary += choice->weight;
-                if (ticket < boundary) {
-                    chosen = choice;
-                    break;
-                }
+            if (!available(choice.available_idx)) continue;
+            if (chosen == nullptr) {
+                chosen = &choice;
+            } else {
+                additional_weight += choice.weight;
+                alternatives.push_back(&choice);
             }
         }
+        if (chosen == nullptr) return;
+        if (additional_weight == 0) break;
+
+        std::uint64_t boundary = chosen->weight;
+        const auto ticket = serakki::random::below(random, boundary + additional_weight);
+        for (const auto *choice : alternatives) {
+            if (ticket < boundary) break;
+            chosen = choice;
+            boundary += choice->weight;
+        }
+        break;
+    }
     }
     const auto resolve_effect = [&](const outcome::Effect &instruction) {
         if (!available(instruction.available_idx)) return;

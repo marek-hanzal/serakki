@@ -1,4 +1,4 @@
-// long-file: 261 lines; one draw-order table compares the stream position and effects of each roll rule.
+// long-file: 282 lines; one draw-order suite compares the stream position and effects of roll rules.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import type { z } from "zod";
@@ -30,6 +30,30 @@ const failing = [
 	4198238221,
 	583070848,
 ] as const;
+const weightBoundary = {
+	// One quarter of the draw range lands on the second eligible branch in both fixtures.
+	seed: [
+		1,
+		1719664640,
+		3,
+		4,
+	],
+	random: [
+		1719664645,
+		1719664642,
+		2,
+		9012,
+	],
+} satisfies Record<"seed" | "random", GameRandomStateSchema.Type>;
+
+const weightedSequenceFn = (delta: number, weight: number, available?: number) => ({
+	type: "sequence" as const,
+	weight,
+	available,
+	outcome: [
+		counterFn(delta),
+	],
+});
 
 // Draw order is part of the save contract: the next stream words pin how many draws each rule spent.
 it.effect.each<{
@@ -46,37 +70,44 @@ it.effect.each<{
 		outcome: {
 			type: "roll-set",
 			sets: [
-				{
-					type: "sequence",
-					available: L.closed,
-					outcome: [
-						counterFn(50),
-					],
-				},
-				{
-					type: "sequence",
-					available: L.open,
-					outcome: [
-						counterFn(1),
-					],
-				},
+				weightedSequenceFn(50, 128, L.closed),
+				weightedSequenceFn(1, 128, L.open),
 			],
 		},
-		seed: [
-			1,
-			2,
-			3,
-			4,
-		],
+		seed,
 		counter: 6,
 		changes: 1,
 		spawned: 0,
-		random: [
-			1,
-			2,
-			3,
-			4,
-		],
+		random: seed,
+	},
+	{
+		name: "a weighted set with no eligible branches applies no effect and leaves the RNG alone",
+		outcome: {
+			type: "roll-set",
+			sets: [
+				weightedSequenceFn(50, 128, L.closed),
+				weightedSequenceFn(1, 1, L.closed),
+			],
+		},
+		seed,
+		counter: 5,
+		changes: 0,
+		spawned: 0,
+		random: seed,
+	},
+	{
+		name: "an ungated singleton spends no selection draw even with the maximum branch weight",
+		outcome: {
+			type: "roll-set",
+			sets: [
+				weightedSequenceFn(1, 128),
+			],
+		},
+		seed,
+		counter: 6,
+		changes: 1,
+		spawned: 0,
+		random: seed,
 	},
 	{
 		name: "a quantity range draws at its leaf before the next chance while 0% and 100% never draw",
@@ -129,45 +160,35 @@ it.effect.each<{
 		],
 	},
 	{
-		name: "eligible weights can sum past 128 and select the cumulative interval with one draw",
+		name: "a ticket on the cumulative weight boundary selects the next ungated set with one draw",
 		outcome: {
 			type: "roll-set",
 			sets: [
-				{
-					type: "sequence",
-					weight: 64,
-					outcome: [
-						counterFn(1),
-					],
-				},
-				{
-					type: "sequence",
-					weight: 128,
-					outcome: [
-						counterFn(2),
-					],
-				},
-				{
-					type: "sequence",
-					weight: 64,
-					outcome: [
-						counterFn(3),
-					],
-				},
+				weightedSequenceFn(1, 64),
+				weightedSequenceFn(2, 128),
+				weightedSequenceFn(3, 64),
 			],
 		},
-		seed: [
-			1110993931,
-			286554632,
-			2431677446,
-			2165318166,
-		],
+		...weightBoundary,
 		counter: 7,
 		changes: 1,
 		spawned: 0,
-		random: [
-			...failing,
-		],
+	},
+	{
+		name: "a blocked branch is excluded from the cumulative weight of a gated set",
+		outcome: {
+			type: "roll-set",
+			sets: [
+				weightedSequenceFn(1, 48, L.open),
+				weightedSequenceFn(50, 128, L.closed),
+				weightedSequenceFn(2, 24),
+				weightedSequenceFn(3, 120, L.open),
+			],
+		},
+		...weightBoundary,
+		counter: 7,
+		changes: 1,
+		spawned: 0,
 	},
 	{
 		name: "one passing chance draw applies every sibling leaf of its roll group",

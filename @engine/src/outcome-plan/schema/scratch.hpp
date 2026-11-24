@@ -14,8 +14,8 @@ namespace serakki::outcome::plan {
  * effects and candidates independently of this capacity.
  */
 struct Scratch {
-    /* Available weighted branches in authored order for the current draw. */
-    std::vector<const outcome::Choice *> eligible;
+    /* Eligible branches after the first one, held in authored order for a gated draw. */
+    std::vector<const outcome::Choice *> alternatives;
 };
 
 }
