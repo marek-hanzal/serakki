@@ -6,6 +6,7 @@ import { Status } from "~/primitive/ui/Status";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
 interface DisabledCapabilityStatusProps {
+	readonly "data-action": string;
 	readonly actionLabel: string;
 	readonly icon: LucideIcon;
 	readonly onEnableFn: () => void;
@@ -16,6 +17,7 @@ interface DisabledCapabilityStatusProps {
 
 /** Explains one disabled optional capability in an Edit form and enables it in place, also on E. */
 export const DisabledCapabilityStatus = ({
+	"data-action": action,
 	actionLabel,
 	icon,
 	onEnableFn,
@@ -40,7 +42,7 @@ export const DisabledCapabilityStatus = ({
 		<Status
 			action={
 				<PrimaryButton
-					data-action={actionLabel.toLowerCase()}
+					data-action={action}
 					className="gap-1.5"
 					onClick={onEnableFn}
 				>

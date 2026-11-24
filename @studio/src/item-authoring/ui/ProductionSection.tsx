@@ -18,6 +18,7 @@ export const ProductionSection = () => {
 			>
 				{production === undefined ? (
 					<DisabledCapabilityStatus
+						data-action="enable production"
 						icon={Factory}
 						title="No Production configured"
 						summary="Add Production Lines players can start on this Item."
