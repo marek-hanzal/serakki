@@ -23,7 +23,7 @@
 #include "space/fn/contains.hpp"
 #include "space/schema/definition.hpp"
 #include "undo/schema/savepoint.hpp"
-#include "undo/service/rewind_guard.hpp"
+#include "undo/schema/pin.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/fn/find.hpp"
 #include "condition/fn/prepare.hpp"
@@ -108,7 +108,7 @@ using serakki::board::matches;
 using serakki::board::occupant;
 
 using serakki::session::Session;
-using serakki::undo::RewindGuard;
+using serakki::undo::Pin;
 using serakki::undo::Savepoint;
 using serakki::job::record::JobRecord;
 using serakki::identity::Identity;
@@ -262,7 +262,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
                        serakki::item::find(items, retired_id) == kNoSlot);
             check_board_indexes(world);
             {
-                RewindGuard pin(world, before);
+                Pin pin(world, before);
                 check_original();
             }
             NEON_CHECK(
@@ -443,7 +443,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const Identity new_job_id = world.jobs.rows[new_job].id;
     NEON_CHECK(new_job == job && new_job_id != job_id && serakki::job::find(world.jobs, job_id) == kNoSlot);
     {
-        RewindGuard pin(world, before_job);
+        Pin pin(world, before_job);
         NEON_CHECK(world.jobs.head == kNoSlot && serakki::job::find(world.jobs, new_job_id) == kNoSlot);
         NEON_CHECK(world.items.job_slots[replacement] == kNoSlot && serakki::undo::deferred(world) == 0);
     }

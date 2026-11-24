@@ -18,7 +18,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "slot/schema/slot_count.hpp"
 #include "undo/schema/savepoint.hpp"
-#include "undo/service/rewind_guard.hpp"
+#include "undo/schema/pin.hpp"
 #include "undo/schema/marks.hpp"
 #include "undo/schema/mark.hpp"
 #include "condition/fn/prepare.hpp"
@@ -77,7 +77,7 @@ using serakki::counter::Bounds;
 using serakki::counter::Value;
 
 using serakki::session::Session;
-using serakki::undo::RewindGuard;
+using serakki::undo::Pin;
 using serakki::undo::Savepoint;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
@@ -121,7 +121,7 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
         serakki::counter::set(w, it0, 101, 0, transferred);
         NEON_CHECK(serakki::counter::current(w.items, it0, 0) == transferred && w.items.revisions[it0] == delta_rev);
         {
-            RewindGuard g(w, before_transfer);
+            Pin transfer_pin(w, before_transfer);
             NEON_CHECK(serakki::counter::current(w.items, it0, 0) == d->second && w.items.revisions[it0] == delta_rev);
         }
         serakki::item::move(w, it0, sp10, 2, 2, true);
@@ -137,7 +137,7 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
         NEON_CHECK(w.items.live_count == 3);
 
         {
-            RewindGuard g(w, m0);
+            Pin entry_pin(w, m0);
             NEON_CHECK(w.items.live_count == 2);
             NEON_CHECK(w.items.revisions[it0] == orig_rev0 && w.items.revisions[it1] == orig_rev1);
             NEON_CHECK(serakki::counter::current(w.items, it0, 0) == orig_c0);
@@ -267,7 +267,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
         };
         check_reset_board();
         {
-            RewindGuard rewind(world, before);
+            Pin earlier_pin(world, before);
             check_original_board();
         }
         check_reset_board();
@@ -311,10 +311,10 @@ static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const
         const serakki::slot::SlotCount deferred_before = serakki::undo::deferred(world);
 
         for (int i = 0; i < 64; ++i) {
-            RewindGuard g1(world, mid);
+            Pin middle_pin(world, mid);
             NEON_CHECK(serakki::item::find(world.items, world.items.ids[created]) == created);
             {
-                RewindGuard g2(world, m0);
+                Pin entry_pin(world, m0);
                 NEON_CHECK(world.items.live_count == 2);
                 NEON_CHECK(world.spaces.live_count == 2);
             }
@@ -442,7 +442,7 @@ static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) 
         NEON_CHECK(serakki::space::address::find(world.spaces.by_address, {root_id, 11}) == kNoSlot);
         inspect(world);
         {
-            RewindGuard g(world, before);
+            Pin earlier_pin(world, before);
             NEON_CHECK(serakki::space::address::find(world.spaces.by_address, {root_id, 11}) == root_inv_a);
             NEON_CHECK(serakki::space::first_owned(world.spaces, world.items.ids[root]) == root_inv_a);
             NEON_CHECK(world.spaces.rows[root_inv_a].owner_next == root_inv_b);

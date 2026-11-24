@@ -45,7 +45,7 @@
 #include "random/fn/below.hpp"
 #include "random/fn/integer.hpp"
 #include "item/schema/items.hpp"
-#include "undo/service/rewind_guard.hpp"
+#include "undo/schema/pin.hpp"
 #include "session/schema/session.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -87,7 +87,7 @@ using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
-using serakki::undo::RewindGuard;
+using serakki::undo::Pin;
 using serakki::uid::Uid;
 
 void select(
@@ -114,7 +114,7 @@ void select(
     Identity self_id = 0;
     DefRef self_def{};
     if (condition.self_slot != neon::kNoSlot) {
-        RewindGuard rewind(session, condition.self_mark);
+        Pin self_pin(session, condition.self_mark);
         const auto &items = session.items;
         self_id = items.ids[condition.self_slot];
         if (self_id != 0) {
@@ -267,7 +267,7 @@ void select(
                                 "The selected Item has no referenced Production."
                             );
                         }
-                        RewindGuard rewind(session, condition.population_mark);
+                        Pin population_pin(session, condition.population_mark);
                         candidates(session, origin, target, plan.order_candidates);
                     }
                     order.candidate_count = static_cast<std::uint32_t>(plan.order_candidates.size()) - order.candidate_begin;

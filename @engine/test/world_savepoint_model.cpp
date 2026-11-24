@@ -13,7 +13,7 @@
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "undo/schema/savepoint.hpp"
-#include "undo/service/rewind_guard.hpp"
+#include "undo/schema/pin.hpp"
 #include "config/schema/config.hpp"
 #include "counter/fn/find.hpp"
 #include "counter/fn/has.hpp"
@@ -60,7 +60,7 @@ using serakki::counter::Bounds;
 using serakki::counter::Value;
 
 using serakki::session::Session;
-using serakki::undo::RewindGuard;
+using serakki::undo::Pin;
 using serakki::undo::Savepoint;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
@@ -185,11 +185,11 @@ void test_world_savepoint_model(const Config &cfg) {
                         for (int pass = 0; pass < 3; ++pass) {
                             begin_step("rewind to inner");
                             {
-                                RewindGuard read_inner(world, inner_mark);
+                                Pin read_inner(world, inner_mark);
                                 check_board(before_inner);
                                 begin_step("rewind to outer");
                                 {
-                                    RewindGuard read_outer(world, outer_mark);
+                                    Pin read_outer(world, outer_mark);
                                     check_board(before_outer);
                                     begin_step("replay to inner");
                                 }
@@ -244,7 +244,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
                 begin_step("rewind outer after rollback");
                 {
-                    RewindGuard read_outer(world, outer_mark);
+                    Pin read_outer(world, outer_mark);
                     check_board(before_outer);
                     begin_step("replay draft after rollback");
                 }

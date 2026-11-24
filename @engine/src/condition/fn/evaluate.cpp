@@ -45,7 +45,7 @@
 #include "space-address/schema/key.hpp"
 #include "space/schema/spaces.hpp"
 #include "undo/schema/mark.hpp"
-#include "undo/service/rewind_guard.hpp"
+#include "undo/schema/pin.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
@@ -85,7 +85,7 @@ using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
 using serakki::session::Session;
 using serakki::undo::Mark;
-using serakki::undo::RewindGuard;
+using serakki::undo::Pin;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
@@ -120,7 +120,7 @@ Result execute(
         context.population_mark == context.context_mark && context.context_mark == context.self_mark;
 
     const auto with_mark = [&](Mark mark, auto &&read) -> decltype(auto) {
-        RewindGuard guard(session, mark);
+        Pin pin(session, mark);
         return read();
     };
 
@@ -128,7 +128,7 @@ Result execute(
      * A shared mark covers the entire evaluation with one rewind. Different
      * marks rewind only the reads that need their respective snapshots.
      */
-    RewindGuard outer_guard(session, same_snapshot ? context.population_mark : serakki::undo::mark(session.journal));
+    Pin evaluation_pin(session, same_snapshot ? context.population_mark : serakki::undo::mark(session.journal));
 
     Slot self_slot = context.self_slot;
     Mark self_mark = context.self_mark;

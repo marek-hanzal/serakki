@@ -12,7 +12,7 @@
 #include "outcome-plan/fn/require.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome-plan/schema/destination.hpp"
-#include "undo/service/rewind_guard.hpp"
+#include "undo/schema/pin.hpp"
 #include "session/schema/session.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "session/schema/header.hpp"
@@ -27,7 +27,7 @@ Destination destination(const outcome::Destination &spec, const Context &context
     switch (spec.kind) {
     case serakki::space::destination::Kind::previous: {
         auto &session = context.condition.session;
-        serakki::undo::RewindGuard rewind(session, context.condition.population_mark);
+        serakki::undo::Pin population_pin(session, context.condition.population_mark);
         resolved.captured_space = session.header.previous_space;
         break;
     }
