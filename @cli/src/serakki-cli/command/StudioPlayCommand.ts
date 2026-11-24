@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { Console, Effect } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
+import { isMatching } from "ts-pattern";
 import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 import { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
 import { readBoardCommandReceiptFn } from "~studio/studio-command/fn/readBoardCommandReceiptFn";
@@ -11,7 +12,9 @@ export const StudioPlayCommand = Command.make(
 	"play",
 	{
 		file: Flag.String("file").pipe(
-			Flag.withDescription("JSONL Board commands for the project currently open in Studio."),
+			Flag.withDescription(
+				"JSONL Board commands for the project currently open in Studio; screenshot rows are rejected.",
+			),
 		),
 	},
 	({ file }) =>
@@ -25,13 +28,27 @@ export const StudioPlayCommand = Command.make(
 					BoardCommandSchema.parse({
 						commands: source.split(/\r?\n/u).flatMap((line, index) => {
 							if (line.trim().length === 0) return [];
+							let row: unknown;
 							try {
-								return [
-									JSON.parse(line),
-								];
+								row = JSON.parse(line);
 							} catch {
 								throw new Error(`Invalid JSON on command row ${index + 1}.`);
 							}
+							// Playback prints only the JSON receipt, so captured PNGs would be lost.
+							if (
+								isMatching(
+									{
+										type: "screenshot",
+									},
+									row,
+								)
+							)
+								throw new Error(
+									`Command row ${index + 1} is a screenshot; capture Board screenshots through MCP board_command.`,
+								);
+							return [
+								row,
+							];
 						}),
 					}),
 				catch: (cause) => cause,

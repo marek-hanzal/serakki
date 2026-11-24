@@ -22,7 +22,7 @@ This domain owns execution against the currently open project and its ephemeral 
 
 ## JSONL playback
 
-`serakki-cli studio play` sends one ordinary Board command per nonblank line to the open Studio project. Timeline, keyframe and button rules are the `.describe()` texts and refinements of `BoardCommandSchema`. Press timelines in `project/serakki-press/production/scenes/` use this contract and request their reset Space and modes explicitly.
+`serakki-cli studio play` sends one ordinary Board command per nonblank line to the open Studio project. It rejects `screenshot` rows before dispatch, since it prints only the JSON receipt; screenshots go through MCP `board_command`. Timeline, keyframe and button rules are the `.describe()` texts and refinements of `BoardCommandSchema`. Press timelines in `project/serakki-press/production/scenes/` use this contract and request their reset Space and modes explicitly.
 
 ## Impact
 
