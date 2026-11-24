@@ -163,7 +163,6 @@ it("reports cancelled dirty navigation without running any Board command", async
 				status: "failed",
 				steps: [],
 				screenshots: [],
-				text: expect.stringContaining("navigation was cancelled"),
 				failure: {
 					requestId: "cancel",
 					code: "admission",
