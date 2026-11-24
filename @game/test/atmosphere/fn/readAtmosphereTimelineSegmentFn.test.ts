@@ -75,13 +75,3 @@ it.each([22, 23])("samples the full midnight handoff with a preceding phase at %
 	});
 	expect(readFn(targetMs)).toEqual({ from: to });
 });
-
-it("rejects a midnight blend that exceeds the full gap by one millisecond", () => {
-	const result = AtmosphereLightingSchema.safeParse(timelineFn(23, durationMs + 1));
-	expect(result.error?.issues[0]?.path).toEqual([
-		"phases",
-		0,
-		"blend",
-		"durationMs",
-	]);
-});

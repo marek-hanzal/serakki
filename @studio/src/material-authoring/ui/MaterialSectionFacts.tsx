@@ -43,7 +43,7 @@ const EmissionFacts = ({
 	</>
 );
 
-/** Read-only values of one Material section; maps are named here and pictured by the preview. */
+/** Read-only values of one Material section; maps are named here and pictured by `MaterialMapPreviews`. */
 export const MaterialSectionFacts = ({
 	material,
 	section,

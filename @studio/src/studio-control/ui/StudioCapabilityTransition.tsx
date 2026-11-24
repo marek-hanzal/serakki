@@ -2,14 +2,21 @@ import { AnimatePresence, motion } from "motion/react";
 import type { PropsWithChildren } from "react";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
 
-/** Swaps the disabled status and enabled fields within the same Studio panel: the new side fades in and the old one leaves at once. */
+/**
+ * Swaps the disabled status and enabled fields within the same Studio panel. The old side has no
+ * exit animation and `popLayout` takes it out of layout before paint, so the new side fades in at
+ * its final position.
+ */
 export const StudioCapabilityTransition = ({
 	enabled,
 	children,
 }: PropsWithChildren<{
 	readonly enabled: boolean;
 }>) => (
-	<AnimatePresence initial={false}>
+	<AnimatePresence
+		initial={false}
+		mode="popLayout"
+	>
 		{children === null ? null : (
 			<motion.div
 				key={enabled ? "enabled" : "disabled"}

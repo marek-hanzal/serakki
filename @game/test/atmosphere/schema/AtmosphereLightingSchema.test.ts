@@ -50,6 +50,19 @@ it("requires unique ascending phase times and blends that fit after the precedin
 			],
 		),
 	).toBeUndefined();
+	// A blend may fill the whole gap, including the gap across midnight.
+	expect(
+		issuesFn(
+			[
+				2,
+				14,
+			],
+			[
+				12,
+				10,
+			],
+		),
+	).toBeUndefined();
 	expect(
 		issuesFn(
 			[
