@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Power } from "lucide-react";
 import { useIsPresent } from "motion/react";
-
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { Status } from "~/primitive/ui/Status";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
@@ -15,7 +14,7 @@ interface DisabledCapabilityStatusProps {
 	readonly title: string;
 }
 
-/** The form counterpart of DisabledCapabilityDetail: explains one disabled capability and enables it in place, also on E. */
+/** Explains one disabled optional capability in an Edit form and enables it in place, also on E. */
 export const DisabledCapabilityStatus = ({
 	actionLabel,
 	icon,

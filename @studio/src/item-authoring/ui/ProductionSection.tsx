@@ -2,7 +2,7 @@ import { Factory } from "lucide-react";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { ProductionBindingsControl } from "~studio/item-authoring/ui/ProductionBindingsControl";
 import { StudioCapabilityTransition } from "~studio/studio-control/ui/StudioCapabilityTransition";
-import { DisabledCapabilityStatus } from "~studio/item-authoring/ui/DisabledCapabilityStatus";
+import { DisabledCapabilityStatus } from "~studio/studio-control/ui/DisabledCapabilityStatus";
 
 /** Production owns its recipes and work settings. */
 export const ProductionSection = () => {
