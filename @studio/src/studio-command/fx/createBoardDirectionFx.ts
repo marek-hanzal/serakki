@@ -1,4 +1,4 @@
-// long-file: 435 lines; one directed-playback session on one mounted canvas: camera and pointer tracks, Item locate bindings, button contact and close share pose, pointer point, held state and the activity guard.
+// long-file: 426 lines; one directed-playback session on one mounted canvas: camera and pointer tracks, Item locate bindings, button contact and close share pose, pointer point, held state and the activity guard.
 import { boardCellSize } from "~/game-scene/constant/boardCellSize";
 import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
@@ -103,12 +103,6 @@ export const createBoardDirectionFx = Effect.fn("createBoardDirectionFx")(functi
 			},
 		];
 	});
-	if (
-		timed &&
-		((cameras.length > 0 && cameras[0]?.atMs !== 0) ||
-			(pointers.length > 0 && pointers[0]?.atMs !== 0))
-	)
-		return yield* Effect.fail(new Error("Camera and pointer tracks must start at atMs: 0."));
 	let pose:
 		| Extract<
 				BoardCommandSchema.Direction,
@@ -127,6 +121,15 @@ export const createBoardDirectionFx = Effect.fn("createBoardDirectionFx")(functi
 		  }
 		| undefined;
 	const pointerId = -1;
+	const readLayoutFn = (spaceUid: number) => {
+		const definition = game.config.spaces.find((space) => space.uid === spaceUid);
+		return definition === undefined
+			? undefined
+			: readMainLayoutFn({
+					boardWidth: definition.width,
+					boardHeight: definition.height,
+				});
+	};
 	const assertActiveFx = Effect.try({
 		try: () => {
 			if (closed || !isCurrentFn() || !canvas.isConnected)
@@ -205,15 +208,9 @@ export const createBoardDirectionFx = Effect.fn("createBoardDirectionFx")(functi
 				try: () => {
 					if (pose === undefined)
 						throw new Error("Set a camera pose before directing the pointer.");
-					const definition = game.config.spaces.find(
-						(space) => space.uid === board.spaceUid,
-					);
-					if (definition === undefined)
+					const layout = readLayoutFn(board.spaceUid);
+					if (layout === undefined)
 						throw new Error("The directed Space definition is absent.");
-					const layout = readMainLayoutFn({
-						boardWidth: definition.width,
-						boardHeight: definition.height,
-					});
 					const dx = x * layout.cellSize - pose.x * layout.width;
 					const dy = y * layout.cellSize - pose.y * layout.height;
 					const rect = canvas.getBoundingClientRect();
@@ -248,15 +245,9 @@ export const createBoardDirectionFx = Effect.fn("createBoardDirectionFx")(functi
 			const board = yield* assertActiveFx;
 			return yield* Effect.try({
 				try: () => {
-					const definition = game.config.spaces.find(
-						(space) => space.uid === board.spaceUid,
-					);
-					if (pose === undefined || definition === undefined)
+					const layout = readLayoutFn(board.spaceUid);
+					if (pose === undefined || layout === undefined)
 						throw new Error("The directed camera is not ready.");
-					const layout = readMainLayoutFn({
-						boardWidth: definition.width,
-						boardHeight: definition.height,
-					});
 					const rect = canvas.getBoundingClientRect();
 					const dx = ((location.x - 0.5) * rect.width) / pose.zoom;
 					const dy = ((location.y - 0.5) * rect.height) / pose.zoom;

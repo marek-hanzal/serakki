@@ -4,7 +4,7 @@ This domain owns execution against the currently open project and its ephemeral 
 
 | Owner | Contract |
 | --- | --- |
-| [BoardCommandSchema](../../@studio/src/studio-command/schema/BoardCommandSchema.ts) | The shared command batch; [BoardCommandInputSchema](../../@studio/src/authoring-mcp/schema/BoardCommandInputSchema.ts) adds only MCP response presentation |
+| [BoardCommandSchema](../../@studio/src/studio-command/schema/BoardCommandSchema.ts) | The shared command batch; [BoardCommandInputSchema](../../@studio/src/authoring-mcp/schema/BoardCommandInputSchema.ts) adds only its MCP catalog `$id` and title |
 | [createStudioCommandBridgeFx](../../@studio/src/studio-command/fx/createStudioCommandBridgeFx.ts) | Binds host requests to the exact connected project owner; the backend event connection carries commands/cancellation and HTTP carries correlated results |
 | [createClientStudioCommandBridgeFx](../../@studio/src/studio-command/fx/createClientStudioCommandBridgeFx.ts) | Draft/navigation admission, canonical reread and request cancellation |
 | [runBoardCommandBatchFx](../../@studio/src/studio-command/fx/runBoardCommandBatchFx.ts) | Serializes actions and their typed receipts; Studio Board keeps its game/resource lifecycle |
@@ -15,7 +15,6 @@ This domain owns execution against the currently open project and its ephemeral 
 - Admission reuses the renderer draft Save / Discard / Cancel decision and never navigates to another project.
 - The complete batch is admitted before dispatch; project identity comes from the live owner, never a CLI flag.
 - Successful earlier actions stay applied when a later action fails; there is no rollback.
-- `mode`, `reset` and `show_space` are explicit commands. `reset` may take `data: {spaceUid}` to start from that authored Space without changing Project Start; `show_space` only selects an initialized runtime Space ID.
 - Gameplay clocks and randomness keep their ordinary owners; this is directing, not deterministic replay.
 - An editor, hidden/unfocused window, retired canvas/game or changed displayed Space stops directing.
 - Closing the request scope cancels a held gesture; cancellation never becomes a pointer-up/drop.

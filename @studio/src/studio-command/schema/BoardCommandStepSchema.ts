@@ -12,6 +12,7 @@ import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSc
 import { RuntimeInstancesSchema } from "~/engine-worker/schema/RuntimeInstancesSchema";
 import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
+import { StudioBoardModeSchema } from "~studio/studio-board/schema/StudioBoardModeSchema";
 const SuccessBaseSchema = z
 	.object({
 		id: OpaqueIdSchema,
@@ -43,11 +44,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("mode"),
 		result: z
 			.object({
-				mode: z.enum([
-					"manual",
-					"default",
-					"speed_up",
-				]),
+				mode: StudioBoardModeSchema,
 			})
 			.strict(),
 	}).strict(),

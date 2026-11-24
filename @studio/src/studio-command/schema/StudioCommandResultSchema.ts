@@ -4,14 +4,10 @@ import { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/Boa
 import { ProjectRefreshResultSchema } from "~studio/project-authoring/schema/ProjectRefreshResultSchema";
 
 /** Board settlement or completed source replacement from the trusted renderer. */
-export const StudioCommandResultSchema = z
-	.union([
-		BoardCommandBatchResultSchema,
-		ProjectRefreshResultSchema,
-	])
-	.meta({
-		$id: "urn:serakki:schema:studio-result",
-	});
+export const StudioCommandResultSchema = z.union([
+	BoardCommandBatchResultSchema,
+	ProjectRefreshResultSchema,
+]);
 
 export type StudioCommandResultSchema = typeof StudioCommandResultSchema;
 export namespace StudioCommandResultSchema {

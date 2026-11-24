@@ -28,18 +28,9 @@ export const BoardCommandBatchResultSchema = z
 		z
 			.object({
 				status: z.literal("failed"),
-				steps: z.array(BoardCommandStepSchema).length(0),
+				steps: z.tuple([]),
 				text: z.string(),
-				screenshots: z
-					.array(
-						z
-							.object({
-								id: OpaqueIdSchema,
-								dataUrl: z.string(),
-							})
-							.strict(),
-					)
-					.length(0),
+				screenshots: z.tuple([]),
 				failure: BoardCommandRequestFailureSchema,
 			})
 			.strict(),

@@ -1,4 +1,4 @@
-// long-file: 312 lines; one client Studio command bridge: project/Board admission, Board navigation, command execution and transport settlement share one router, write admission and shutdown lifetime.
+// long-file: 310 lines; one client Studio command bridge: project/Board admission, Board navigation, command execution and transport settlement share one router, write admission and shutdown lifetime.
 import { Effect, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
@@ -12,7 +12,6 @@ import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSc
 import type { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import { readProjectFx } from "~studio/project-authoring/fx/readProjectFx";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import { StudioCommandRequestSchema } from "~studio/studio-command/schema/StudioCommandRequestSchema";
 import type { StudioCommandResultSchema } from "~studio/studio-command/schema/StudioCommandResultSchema";
 import type { ProjectRefreshResultSchema } from "~studio/project-authoring/schema/ProjectRefreshResultSchema";
 
@@ -77,18 +76,14 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 		refreshProjectFn,
 	}: createClientStudioCommandBridgeFx.Props) =>
 		Effect.gen(function* () {
-			const ownsProjectFn = (state: BoardRouter["state"], projectId: string) =>
+			const isRouteOpenFn = (
+				state: BoardRouter["state"],
+				routeId: "/_app/studio/$projectId" | "/_app/studio/$projectId/board",
+				projectId: string,
+			) =>
 				state.matches.some(
 					(match) =>
-						match.routeId === "/_app/studio/$projectId" &&
-						"projectId" in match.params &&
-						match.params.projectId === projectId &&
-						match.status === "success",
-				);
-			const isBoardOpenFn = (state: BoardRouter["state"], projectId: string) =>
-				state.matches.some(
-					(match) =>
-						match.routeId === "/_app/studio/$projectId/board" &&
+						match.routeId === routeId &&
 						"projectId" in match.params &&
 						match.params.projectId === projectId &&
 						match.status === "success",
@@ -107,7 +102,7 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 								"Studio requests are blocked by a project operation. No Board commands ran.",
 							),
 						);
-					if (!ownsProjectFn(router.state, projectId))
+					if (!isRouteOpenFn(router.state, "/_app/studio/$projectId", projectId))
 						return Effect.fail(
 							new Error("This project is no longer open in the Studio."),
 						);
@@ -117,7 +112,7 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 				projectId: string,
 			) {
 				yield* assertCurrentProjectFx(projectId);
-				if (isBoardOpenFn(router.state, projectId)) return;
+				if (isRouteOpenFn(router.state, "/_app/studio/$projectId/board", projectId)) return;
 				const allowed = yield* Effect.tryPromise({
 					try: () => unsavedChanges.requestLeaveFn(),
 					catch: (cause) => cause,
@@ -141,7 +136,7 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 					catch: (cause) => cause,
 				});
 				yield* assertCurrentProjectFx(projectId);
-				if (!isBoardOpenFn(router.state, projectId))
+				if (!isRouteOpenFn(router.state, "/_app/studio/$projectId/board", projectId))
 					return yield* Effect.fail(
 						new Error(
 							"Studio Board navigation did not finish successfully. No Board commands ran.",
@@ -169,7 +164,6 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 								throw new Error("Studio request was cancelled before execution.");
 							return runEffectFn(
 								Effect.gen(function* () {
-									StudioCommandRequestSchema.parse(request);
 									if (request.kind === "refresh") {
 										yield* assertCurrentProjectFx(request.projectId);
 										executionStarted = true;
@@ -208,7 +202,11 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 										router.state.matches !== routeVisit ||
 										registry.get(replacementAtom) !== replacementEpoch ||
 										(board.type === "ready" && currentBoard !== board) ||
-										!isBoardOpenFn(router.state, request.projectId)
+										!isRouteOpenFn(
+											router.state,
+											"/_app/studio/$projectId/board",
+											request.projectId,
+										)
 									)
 										return yield* Effect.fail(
 											new Error(

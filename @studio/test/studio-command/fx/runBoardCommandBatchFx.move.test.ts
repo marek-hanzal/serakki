@@ -169,6 +169,7 @@ it("pins both move participants from one current exact read after Counter commit
 				setModeFx: () => Effect.die("Unexpected mode change."),
 				captureBoardFx: () => Effect.die("Unexpected Board capture."),
 				showSpaceFx: () => Effect.die("Unexpected Space navigation."),
+				createDirectionFx: () => Effect.die("Unexpected Board direction."),
 			}),
 		);
 		expect(batch.steps[0]).toMatchObject({

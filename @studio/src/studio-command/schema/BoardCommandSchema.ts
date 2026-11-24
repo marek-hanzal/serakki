@@ -1,4 +1,4 @@
-// long-file: 390 lines; one discriminated Board command union whose variant descriptions are the client contract.
+// long-file: 394 lines; one discriminated Board command union whose variant descriptions are the client contract.
 import { CameraPoseSchema } from "~/game-scene/schema/CameraPoseSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
@@ -8,6 +8,7 @@ import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInsta
 import { z } from "zod";
 
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { StudioBoardModeSchema } from "~studio/studio-board/schema/StudioBoardModeSchema";
 
 const CoordinateSchema = z.number().int().nonnegative();
@@ -198,7 +199,10 @@ export const BoardCommandSchema = z
 										.positive()
 										.safe()
 										.max(600_000)
-										.multipleOf(100, "Use whole 100 ms simulation steps."),
+										.multipleOf(
+											SimulationStepMs,
+											`Use whole ${SimulationStepMs} ms simulation steps.`,
+										),
 								})
 								.strict(),
 						})

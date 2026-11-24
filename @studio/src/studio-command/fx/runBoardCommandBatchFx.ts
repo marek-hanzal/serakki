@@ -1,4 +1,4 @@
-// long-file: 652 lines; one ordered Board command batch: every command branch shares the replaceable session, direction pacing, step log and Markdown result it builds.
+// long-file: 649 lines; one ordered Board command batch: every command branch shares the replaceable session, direction pacing, step log and Markdown result it builds.
 import { match } from "ts-pattern";
 import type { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDirectionFx";
 import { readRuntimeInspectionFn } from "~studio/studio-board/fn/readRuntimeInspectionFn";
@@ -20,6 +20,7 @@ import { formatBoardSnapshotTextFn } from "~studio/studio-board/fn/formatBoardSn
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 export namespace runBoardCommandBatchFx {
 	export type Session = Pick<GameWorkerClient, "sessionId" | "getStatusFn" | "requestFn">;
@@ -27,7 +28,7 @@ export namespace runBoardCommandBatchFx {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly session: runBoardCommandBatchFx.Session;
 		readonly commands: BoardCommandSchema.Type["commands"];
-		readonly createDirectionFx?: (
+		readonly createDirectionFx: (
 			session: runBoardCommandBatchFx.Session,
 			commands: BoardCommandSchema.Type["commands"],
 		) => Effect.Effect<createBoardDirectionFx.Output, unknown>;
@@ -159,10 +160,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 	let pausedMs = 0;
 	const acquireDirectionFx = Effect.gen(function* () {
 		if (direction !== undefined) return direction;
-		if (createDirectionFx === undefined)
-			return yield* Effect.fail(
-				new Error("Open the Studio Board before directing its presentation."),
-			);
 		direction = yield* Effect.acquireRelease(
 			createDirectionFx(session, commands),
 			(owner) => owner.closeFx,
@@ -475,16 +472,16 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					yield* requestFx({
 						op: "simulation.advance",
 						payload: {
-							steps: command.data.elapsedMs / 100,
+							steps: command.data.elapsedMs / SimulationStepMs,
 						},
 					});
 					return {
 						type: "tick" as const,
 						result: {
 							elapsedMs: command.data.elapsedMs,
-							steps: command.data.elapsedMs / 100,
+							steps: command.data.elapsedMs / SimulationStepMs,
 						},
-						text: `Advanced ${command.data.elapsedMs} ms (${command.data.elapsedMs / 100} simulation steps).`,
+						text: `Advanced ${command.data.elapsedMs} ms (${command.data.elapsedMs / SimulationStepMs} simulation steps).`,
 					};
 				case "show_space": {
 					const result = yield* requestFx({
