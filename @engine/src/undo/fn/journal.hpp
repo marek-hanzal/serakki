@@ -12,6 +12,7 @@ struct Session;
 namespace serakki::undo {
 struct Entry;
 struct Journal;
+struct Savepoint;
 
 /* Returns the end of the draft journal for the next pinned read. */
 [[nodiscard]] serakki::undo::Mark mark(const serakki::undo::Journal &journal) noexcept;
@@ -30,6 +31,9 @@ serakki::undo::Marks begin(serakki::undo::Journal &journal) noexcept;
 
 /* Settles one level and releases deferred slots at the outer boundary. */
 void commit(serakki::session::Session &session) noexcept;
+
+/* Accepts this boundary and disarms its destructor's rollback. */
+void commit(Savepoint &savepoint) noexcept;
 
 /* Reverses all entries since a savepoint and truncates their snapshots. */
 void rollback(serakki::session::Session &session, undo::Marks marks);

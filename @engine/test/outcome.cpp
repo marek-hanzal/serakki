@@ -25,7 +25,8 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
-#include "undo/service/savepoint.hpp"
+#include "undo/fn/journal.hpp"
+#include "undo/schema/savepoint.hpp"
 #include "session/fn/create.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
@@ -76,7 +77,7 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     serakki::random::State random{.words = {1, 2, 3, 4}};
     Savepoint transaction(world);
     NEON_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, input_scratch));
-    transaction.commit();
+    serakki::undo::commit(transaction);
 
     NEON_CHECK(serakki::space::find(world.spaces, inventory_id) == kNoSlot);
     NEON_CHECK(serakki::item::find(world.items, owner_id) == kNoSlot);

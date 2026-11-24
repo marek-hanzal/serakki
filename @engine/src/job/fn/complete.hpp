@@ -29,7 +29,7 @@
 #include "record/schema/records.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
-#include "undo/service/savepoint.hpp"
+#include "undo/schema/savepoint.hpp"
 #include "session/schema/session.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -127,7 +127,7 @@ inline void complete(
             completion,
             JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid}
         );
-        savepoint.commit();
+        serakki::undo::commit(savepoint);
     } catch (...) {
         serakki::record::truncate(records, record_mark);
         throw;

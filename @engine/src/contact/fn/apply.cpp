@@ -28,7 +28,7 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "undo/schema/mark.hpp"
-#include "undo/service/savepoint.hpp"
+#include "undo/schema/savepoint.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "definition/schema/def_ref.hpp"
@@ -157,7 +157,7 @@ OutcomeStatus apply(
                 return status;
             }
         }
-        savepoint.commit();
+        serakki::undo::commit(savepoint);
     } catch (...) {
         serakki::record::truncate(records, record_mark);
         throw;

@@ -17,7 +17,7 @@
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "slot/schema/slot_count.hpp"
-#include "undo/service/savepoint.hpp"
+#include "undo/schema/savepoint.hpp"
 #include "undo/service/rewind_guard.hpp"
 #include "undo/schema/marks.hpp"
 #include "undo/schema/mark.hpp"
@@ -176,7 +176,7 @@ static void test_world_savepoint_restores_dirty(const Config &cfg) {
     }
     NEON_CHECK(world.header.time == Clock{1});
     NEON_CHECK(world.dirty);
-    outer.commit();
+    serakki::undo::commit(outer);
     NEON_CHECK(world.dirty);
 }
 
@@ -280,7 +280,7 @@ static void test_world_reset_rollback_preserves_board_index(const Config &cfg) {
     const Slot added = serakki::item::create(world, item_def, remote, 62, 3);
     NEON_CHECK(occupant(world.spaces.rows[remote], 62, 3) == added && world.spaces.rows[remote].empty_count == 253);
     NEON_CHECK(world.items.ids[added] > reset_cursor && world.items.revisions[added] > reset_cursor);
-    next.commit();
+    serakki::undo::commit(next);
     inspect(world);
 }
 
@@ -403,7 +403,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
         serakki::simulation::advance(world, records, rng, 15, simulation_scratch, outcome_scratch, input_scratch);
         const auto c_re = serakki::counter::value(world.items, it0, 0);
         NEON_CHECK(c_re && c_re->units == expected_after_15);
-        tx.commit();
+        serakki::undo::commit(tx);
     }
     inspect(world);
 }

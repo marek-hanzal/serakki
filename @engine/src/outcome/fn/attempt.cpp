@@ -27,7 +27,7 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
-#include "undo/service/savepoint.hpp"
+#include "undo/schema/savepoint.hpp"
 #include "session/schema/session.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "item/schema/definition.hpp"
@@ -101,7 +101,7 @@ neon::OutcomeStatus attempt(
     try {
         auto status = apply(session, records, selected, random, scratch, inputs);
         if (status) {
-            savepoint.commit();
+            serakki::undo::commit(savepoint);
         } else {
             serakki::record::truncate(records, record_mark);
         }

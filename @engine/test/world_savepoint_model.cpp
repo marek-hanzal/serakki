@@ -12,7 +12,7 @@
 #include "item/fn/find.hpp"
 #include "board/fn/occupant.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "undo/service/savepoint.hpp"
+#include "undo/schema/savepoint.hpp"
 #include "undo/service/rewind_guard.hpp"
 #include "config/schema/config.hpp"
 #include "counter/fn/find.hpp"
@@ -256,7 +256,7 @@ void test_world_savepoint_model(const Config &cfg) {
                     live[1][from_x] = {};
                     check_board(live);
                     begin_step("commit outer");
-                    outer.commit();
+                    serakki::undo::commit(outer);
                 } else {
                     begin_step("rollback outer");
                 }

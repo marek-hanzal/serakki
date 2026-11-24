@@ -15,7 +15,8 @@
 #include "item-hold/schema/hold.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
-#include "undo/service/savepoint.hpp"
+#include "undo/fn/journal.hpp"
+#include "undo/schema/savepoint.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/failure.hpp"
 #include "error/schema/wire_error_code.hpp"
@@ -93,11 +94,11 @@ void cleanup_interaction(Session &session, Identity id) {
                 },
                 session.presentation_scratch
             );
-            transaction.commit();
+            serakki::undo::commit(transaction);
             ++session.sequence;
             serakki::presentation::apply(session.presentation, std::move(delta));
         } else {
-            transaction.commit();
+            serakki::undo::commit(transaction);
         }
     }
     serakki::interaction::retire(session.interaction, id);
@@ -182,7 +183,7 @@ void command(Session &session, std::string_view bytes, Writer &writer) {
             session.presentation_scratch
         );
 
-        transaction.commit();
+        serakki::undo::commit(transaction);
         if (changed) ++session.sequence;
         session.random = draft.random;
         session.simple_mode = draft.simple_mode;

@@ -13,7 +13,7 @@
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "undo/service/savepoint.hpp"
+#include "undo/schema/savepoint.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "error/schema/failure.hpp"

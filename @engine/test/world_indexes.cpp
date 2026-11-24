@@ -22,7 +22,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/contains.hpp"
 #include "space/schema/definition.hpp"
-#include "undo/service/savepoint.hpp"
+#include "undo/schema/savepoint.hpp"
 #include "undo/service/rewind_guard.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/fn/find.hpp"
@@ -286,7 +286,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
     const Slot first_inventory = serakki::space::ensure_inventory(world, items.ids[first], remote_def, nullptr);
     const Slot second_inventory = serakki::space::ensure_inventory(world, items.ids[second], remote_def, nullptr);
     NEON_CHECK(first_inventory == discarded_inventory && first_inventory != second_inventory);
-    accepted.commit();
+    serakki::undo::commit(accepted);
     const auto first_handle = serakki::item::handle::capture(items, first);
     NEON_CHECK(serakki::item::handle::live(items, first_handle) && !serakki::item::handle::live(items, discarded));
     check_board_indexes(world);
@@ -429,7 +429,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
 
     Savepoint retry(world);
     finish_job();
-    retry.commit();
+    serakki::undo::commit(retry);
     const Slot retiring_job = serakki::job::create(world, owner, recipe);
     const Identity retiring_job_id = world.jobs.rows[retiring_job].id;
     (void)serakki::retirement::retire(world, owner, cfg.start.current_space.uid);
@@ -465,7 +465,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     NEON_CHECK(completion->owner == replacement_id);
     NEON_CHECK(serakki::job::find(world.jobs, new_job_id) == kNoSlot &&
                world.items.job_slots[replacement] == kNoSlot);
-    reuse.commit();
+    serakki::undo::commit(reuse);
 }
 
 void test_world_indexes(const Config &cfg) {

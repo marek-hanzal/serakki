@@ -1,24 +1,24 @@
 #include "undo/fn/journal.hpp"
-#include "undo/service/savepoint.hpp"
 #include "session/schema/session.hpp"
 #include "undo/schema/marks.hpp"
+#include "undo/schema/savepoint.hpp"
 
 namespace serakki::undo {
 
-Savepoint::Savepoint(serakki::session::Session &session) noexcept
-    : session_(&session), marks_(serakki::undo::begin(session.journal)), dirty_at_entry_(session.dirty) {}
+Savepoint::Savepoint(serakki::session::Session &owner) noexcept
+    : session(&owner), marks(serakki::undo::begin(owner.journal)), dirty_at_entry(owner.dirty) {}
 
 Savepoint::~Savepoint() {
-    if (session_) {
-        serakki::undo::rollback(*session_, marks_);
-        session_->dirty = dirty_at_entry_;
+    if (session) {
+        serakki::undo::rollback(*session, marks);
+        session->dirty = dirty_at_entry;
     }
 }
 
-void Savepoint::commit() noexcept {
-    if (session_) {
-        serakki::undo::commit(*session_);
-        session_ = nullptr;
+void commit(Savepoint &savepoint) noexcept {
+    if (savepoint.session) {
+        serakki::undo::commit(*savepoint.session);
+        savepoint.session = nullptr;
     }
 }
 
