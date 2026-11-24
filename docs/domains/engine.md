@@ -17,8 +17,6 @@ Source follows the repository's [domain layout](../../AGENTS.md#architecture). C
 | [Spaces](../../@engine/src/space/schema/spaces.hpp) | Live slots, identity and address lookup, and the lists used for checkpoint, Inventory and Atmosphere traversal. [List edits](../../@engine/src/space/fn/link.hpp) serve lifecycle writes and undo. |
 | [Items](../../@engine/src/item/schema/items.hpp) | Live Item columns and their identity and traversal indexes. [List edits](../../@engine/src/item/fn/link.hpp) preserve checkpoint order and [handle checks](../../@engine/src/item-handle/fn/live.hpp) qualify deferred Interval work. |
 | [Board index](../../@engine/src/board-index/fn/edit.hpp) | Maintains occupied cells, definition lookups, row bits and capacity from the active layout and live Item locations. Layout, occupancy, Routing and Placement share the [Board row representation](../../@engine/src/board/schema/rows.hpp). Lifecycle writes and journal replay use the same operations. |
-| [Session index validator](../../@engine/src/session-index/fn/validate.hpp) | Checks live Board occupancy, counts and Inventory lists against the World rows. |
-| [State capture](../../@engine/src/session-state/fn/capture.hpp) | Assembles the live gameplay snapshot for validation. |
 | [State validator](../../@engine/src/session-state/fn/validate.hpp) | Shares gameplay checks between checkpoint decoding and live state. |
 | [Move](../../@engine/src/move/fn/execute.hpp) | Applies one Move Outcome using Routing and Contact. |
 | [Drop](../../@engine/src/drop/fn/execute.hpp) | Classifies and settles Board gestures and exact Drops. |
@@ -68,7 +66,7 @@ flowchart LR
 
 - There is one canonical World; no arbitrary mutable State, field-writing callback, backend adapter, fallback engine, runtime handler registry or Effect interpreter.
 - Semantic writers own their invariants and update canonical values and derived indexes together, inside the caller's undo boundary. Every invariant has a named writer and a proof; command settlement never substitutes a whole-world scan.
-- The checkpoint reader validates saved state before World restore. Engine tests [capture](../../@engine/src/session-state/fn/capture.hpp) live state, apply the same validator, then [validate the World indexes](../../@engine/src/session-index/fn/validate.hpp).
+- The checkpoint reader validates saved state before World restore. Engine tests [capture](../../@engine/test/session_state_capture.hpp) live state, apply the same validator, then [validate the World indexes](../../@engine/test/session_index_validate.hpp).
 - An operation reads a pinned observation, then resolves, admits and plans in domain order before applying through semantic writers. Counter prerequisites are admitted before Condition evaluation.
 - [Outcome compilation](../../@engine/src/outcome/fn/compile.hpp) admits every plan, branch and operand during Construct and stores them in [authored order](../../@engine/src/outcome/schema/catalog.hpp). The completed Recipe catalog supplies Order indices. The authored Item supplies Condition indices for gates, including both branches of a contact.
 - [Condition compilation](../../@engine/src/condition/fn/compile.hpp) fills the [catalog](../../@engine/src/condition/schema/catalog.hpp) before Item compilation binds gates through [UID lookup](../../@engine/src/condition/fn/find.hpp). Evaluation resolves live origins and subjects against the pinned snapshot.
@@ -93,7 +91,7 @@ flowchart LR
 A new canonical World record (like a Job, hold or schedule) touches, in order:
 
 1. Live fields owned by the [Session](../../@engine/src/session/schema/session.hpp), their domain writers and any required [undo entries](../../@engine/src/undo/schema/entry.hpp).
-2. [`session::state::State`](../../@engine/src/session-state/schema/state.hpp), [live state capture](../../@engine/src/session-state/fn/capture.cpp), [state validation](../../@engine/src/session-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read.cpp) and [Session restore](../../@engine/src/session/fn/restore.cpp).
+2. [`session::state::State`](../../@engine/src/session-state/schema/state.hpp), [test state capture](../../@engine/test/session_state_capture.cpp), [state validation](../../@engine/src/session-state/fn/validate.cpp), [checkpoint reading](../../@engine/src/checkpoint/fn/read.cpp) and [Session restore](../../@engine/src/session/fn/restore.cpp).
 3. [SKB3 State serialization](../../@engine/src/session-state/fn/write.cpp) for checkpoints and world inspection.
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).

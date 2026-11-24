@@ -76,7 +76,7 @@ namespace serakki::retirement {
         const Identity id = session.items.ids[root_slot];
         const BoardLocation loc = session.items.locations[root_slot];
         report.items.push_back(
-            serakki::item::state::capture(session.items, session.config->items, session.header, root_slot, true)
+            serakki::item::state::capture(session.items, session.config->items, session.header, root_slot)
         );
         report.item_orders.push_back(session.items.order_keys[root_slot]);
         const Slot jslot = session.items.job_slots[root_slot];

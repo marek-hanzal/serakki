@@ -14,13 +14,12 @@ namespace serakki::session {
 
 namespace serakki::item::state {
 
-    /* Captures values by slot. Include the hold for live inspection and retirement records. */
+    /* Captures values by slot, including any active hold, for retirement records and command results. */
     [[nodiscard]] serakki::item::state::ItemState capture(
         const serakki::item::Items &items,
         const serakki::item::Catalog &catalog,
         const serakki::session::Header &header,
-        serakki::slot::Slot item_slot,
-        bool include_hold = true
+        serakki::slot::Slot item_slot
     );
 
 } // namespace serakki::item::state

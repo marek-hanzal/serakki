@@ -15,8 +15,9 @@ namespace serakki::session::state {
 
     /*
      * Gameplay values of one Session at a save or validation boundary.
-     * Checkpoint decoding and live capture assemble the same values to check how
-     * instances refer to one another and to definitions in Config.
+     * Checkpoint decoding assembles these values to check how instances refer
+     * to one another and to definitions in Config; engine tests capture the
+     * same values from a live Session.
      *
      * On restore, session::restore creates the Spaces, places their Items and
      * reinstates Jobs and Atmosphere overrides. Session rebuilds its slot lookups,
@@ -60,7 +61,7 @@ namespace serakki::session::state {
          * Live Items in Session traversal order. Each entry carries its identity,
          * revision, definition UID, Board location, Counters and Interval progress.
          * Restore uses locations and Interval progress to rebuild Board occupancy
-         * and timer deadlines. Inspection also captures interaction holds.
+         * and timer deadlines. A live capture also carries interaction holds.
          */
         std::vector<serakki::item::state::ItemState> items;
 

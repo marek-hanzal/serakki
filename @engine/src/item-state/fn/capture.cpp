@@ -29,13 +29,12 @@ namespace serakki::item::state {
         const serakki::item::Items &items,
         const serakki::item::Catalog &catalog,
         const serakki::session::Header &header,
-        Slot item_slot,
-        bool include_hold
+        Slot item_slot
     ) {
         serakki::item::state::ItemState state{};
         state.id = items.ids[item_slot];
         state.revision = items.revisions[item_slot];
-        state.hold = include_hold ? items.holds[item_slot] : 0;
+        state.hold = items.holds[item_slot];
         state.def_uid = catalog.entries[items.definitions[item_slot]].uid;
         state.location = items.locations[item_slot];
         if (items.has_counters[item_slot]) {

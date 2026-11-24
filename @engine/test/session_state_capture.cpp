@@ -1,3 +1,5 @@
+#include "session_state_capture.hpp"
+
 #include "item-state/fn/capture.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -12,7 +14,6 @@
 #include "job-state/fn/capture.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "job/schema/jobs.hpp"
-#include "session-state/fn/capture.hpp"
 #include "session-state/schema/state.hpp"
 #include "session/schema/header.hpp"
 #include "session/schema/session.hpp"
@@ -52,7 +53,7 @@ namespace serakki::session::state {
         const auto &items = session.items;
         for (Slot item_slot = items.head; item_slot != kNoSlot; item_slot = items.next_in_order[item_slot]) {
             state.items.push_back(
-                serakki::item::state::capture(session.items, session.config->items, session.header, item_slot, true)
+                serakki::item::state::capture(session.items, session.config->items, session.header, item_slot)
             );
         }
         const auto &jobs = session.jobs;

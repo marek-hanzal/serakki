@@ -1,4 +1,4 @@
-#include "session-index/fn/validate.hpp"
+#include "session_index_validate.hpp"
 
 #include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
