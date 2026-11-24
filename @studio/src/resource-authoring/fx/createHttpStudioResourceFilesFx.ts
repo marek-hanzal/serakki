@@ -5,8 +5,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { type StudioResourceFiles } from "~studio/resource-authoring/service/StudioResourceFiles";
-import { ResourceImportLimit } from "~studio/resource-authoring/constant/ResourceImportLimit";
-import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 const resultSchema = z
 	.object({
 		project: ProjectPayloadSchema,
@@ -18,39 +16,32 @@ export const createHttpStudioResourceFilesFx = Effect.gen(function* () {
 	const connection = yield* StudioConnection;
 	return {
 		importResourcesFx: (props) =>
-			props.files.length > ResourceImportLimit
-				? Effect.fail(
-						new ProjectRepositoryError({
-							operation: "upsert-resource",
-							message: `Select at most ${ResourceImportLimit} files to import.`,
+			invokeProjectTransportFx({
+				readyFx: connection.readyFx,
+				callFn: async () => {
+					const body = new FormData();
+					for (const file of props.files) body.append("files", file, file.name);
+					const search = new URLSearchParams({
+						metadata: JSON.stringify({
+							projectId: props.projectId,
+							type: props.type,
 						}),
-					)
-				: invokeProjectTransportFx({
-						readyFx: connection.readyFx,
-						callFn: async () => {
-							const body = new FormData();
-							for (const file of props.files) body.append("files", file, file.name);
-							const search = new URLSearchParams({
-								metadata: JSON.stringify({
-									projectId: props.projectId,
-									type: props.type,
-								}),
-							});
-							const response = await connection.fetchFn(
-								`${connection.baseUrl}/studio/resources/import?${search}`,
-								{
-									method: "POST",
-									body,
-								},
-							);
-							if (!response.ok) throw response;
-							return response.json();
+					});
+					const response = await connection.fetchFn(
+						`${connection.baseUrl}/studio/resources/import?${search}`,
+						{
+							method: "POST",
+							body,
 						},
-						operation: "upsert-resource",
-						parseFn: (value) => resultSchema.parse(value),
-						requestMessage: `The selected ${props.type} could not be imported.`,
-						responseMessage: `The imported ${props.type} response is invalid.`,
-					}),
+					);
+					if (!response.ok) throw response;
+					return response.json();
+				},
+				operation: "upsert-resource",
+				parseFn: (value) => resultSchema.parse(value),
+				requestMessage: `The selected ${props.type} could not be imported.`,
+				responseMessage: `The imported ${props.type} response is invalid.`,
+			}),
 		replaceResourceFx: (props) =>
 			invokeProjectTransportFx({
 				readyFx: connection.readyFx,

@@ -1,4 +1,4 @@
-// long-file: 462 lines; one real Studio router and runtime harness (bridge stubs, route tree, Shell mount and file-selection event) shared by the catalogue shortcut, catalogue control, import, delete, SFX and Board suites that mount it.
+// long-file: 451 lines; one real Studio router and runtime harness (bridge stubs, route tree, Shell mount and file-selection event) shared by the catalogue shortcut, catalogue control, import, delete, SFX and Board suites that mount it.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -392,19 +392,10 @@ export const createFixtureFn = async ({
 		refreshProjectFn,
 		importResourcesFn,
 		replaceConfigFn,
-		readProjectFn,
-		leaveFn,
 		admission: RendererRuntime.runSync(ProjectWriteAdmission),
 		exitFn: () => buttonFn("StudioExit").click(),
 		refreshFn: () => buttonFn("StudioProjectRefresh").click(),
 		isPendingFn: () => buttonFn("StudioExit").disabled,
-		filterButtonFn: (filter: "all" | "unused") => {
-			const button = host.querySelector<HTMLButtonElement>(
-				`[data-ui="${family === "artwork" ? "StudioArtworkFilter" : "StudioImageFilter"}"][data-action="open section ${filter}"]`,
-			);
-			if (button === null) throw new Error(`Missing ${filter}.`);
-			return button;
-		},
 		navigateFn: (href: string) =>
 			act(async () => {
 				await router.navigate({

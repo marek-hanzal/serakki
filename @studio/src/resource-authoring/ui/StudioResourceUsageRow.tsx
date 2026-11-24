@@ -10,7 +10,6 @@ import { StudioListRow } from "~studio/authoring-shell/ui/StudioListRow";
 /** Owns the common row behavior and destinations for one saved resource usage. */
 export const StudioResourceUsageRow = ({
 	dataUi,
-	detail,
 	leading,
 	project,
 	title,
@@ -18,7 +17,6 @@ export const StudioResourceUsageRow = ({
 	usage,
 }: {
 	readonly dataUi: string;
-	readonly detail?: ReactNode;
 	readonly leading?: ReactNode;
 	readonly project: ProjectPayloadSchema.Type;
 	readonly title?: ReactNode;
@@ -32,7 +30,7 @@ export const StudioResourceUsageRow = ({
 
 	const row = {
 		dataUi,
-		detail: detail ?? usage.roleLabel,
+		detail: usage.roleLabel,
 		leading,
 		title: title ?? material?.title ?? usage.ownerLabel,
 		trailing,

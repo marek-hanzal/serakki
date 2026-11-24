@@ -9,49 +9,36 @@ import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/
 
 export namespace importStudioRemoteArtworkFx {
 	export interface Props {
-		readonly input: {
-			readonly file: {
-				readonly download_url: string;
-				readonly mime_type?: string;
-				readonly file_name?: string;
-			};
-			readonly revision: number;
+		readonly file: {
+			readonly mime_type?: string;
+			readonly file_name?: string;
 		};
+		readonly bytes: Buffer;
+		readonly revision: number;
 		readonly projectId: string;
 		readonly isProjectCurrentFn: () => boolean;
 		readonly repository: OwnedStudioProjectRepository;
-		readonly downloadBytesFx: (url: string) => Effect.Effect<Buffer, unknown, never>;
 	}
 }
 
-/** Bridges ChatGPT's temporary file URL into the Studio's canonical Artwork import. */
+/** Stages downloaded remote bytes as one file for the Studio's canonical Artwork import. */
 export const importStudioRemoteArtworkFx = Effect.fn("importStudioRemoteArtworkFx")(
 	({
-		input,
+		file,
+		bytes,
+		revision,
 		projectId,
 		isProjectCurrentFn,
 		repository,
-		downloadBytesFx,
 	}: importStudioRemoteArtworkFx.Props) =>
 		Effect.gen(function* () {
-			const project = yield* repository.readProjectFx(projectId);
-			if (project === null)
-				return yield* Effect.fail(new Error("The open Studio project is unavailable."));
-			if (project.revision !== input.revision)
-				return yield* Effect.fail(
-					new Error(
-						`Project revision changed; read the project again (current: ${project.revision}).`,
-					),
-				);
-
 			const name =
-				input.file.file_name ??
-				`Imported artwork.${match(input.file.mime_type)
+				file.file_name ??
+				`Imported artwork.${match(file.mime_type)
 					.with("image/avif", () => "avif")
 					.with("image/webp", () => "webp")
 					.otherwise(() => "png")}`;
 
-			const bytes = yield* downloadBytesFx(input.file.download_url);
 			return yield* Effect.acquireUseRelease(
 				Effect.tryPromise({
 					try: () => mkdtemp(join(tmpdir(), "serakki-mcp-artwork-")),
@@ -71,7 +58,7 @@ export const importStudioRemoteArtworkFx = Effect.fn("importStudioRemoteArtworkF
 								}),
 						}).pipe(Effect.uninterruptible);
 						const imported = yield* importStudioSelectedResourceFilesFx({
-							expectedRevision: input.revision,
+							expectedRevision: revision,
 							admitWriteFn: isProjectCurrentFn,
 							files: [
 								{

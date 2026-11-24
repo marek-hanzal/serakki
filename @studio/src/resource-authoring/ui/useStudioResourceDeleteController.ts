@@ -186,15 +186,13 @@ export const useStudioResourceDeleteController = ({
 					projectId: project.projectId,
 					expectedRevision: project.revision,
 					resourceUid,
-					onDeletedFn: async () => {
-						if (!ownsSourceFn()) return;
-						await returnFn(
+					onDeletedFn: () =>
+						returnFn(
 							router.buildLocation(
 								readStudioResourceListTargetFn(type, project.projectId),
 							),
 							true,
-						);
-					},
+						),
 				}).pipe(Effect.asVoid),
 			);
 			if (ownsSourceFn())

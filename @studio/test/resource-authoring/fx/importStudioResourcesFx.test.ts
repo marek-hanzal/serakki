@@ -7,7 +7,6 @@ import {
 import { Effect, Fiber } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
 import { createTestRendererRuntime } from "~test/support/layer/TestRendererLayer";
@@ -39,30 +38,6 @@ const props = {
 } as const;
 afterEach(() => vi.unstubAllGlobals());
 describe("resource import settlement", () => {
-	it("rejects import before native dispatch during project replacement", async () => {
-		const { rendererRuntime, atomRegistry } = createTestRendererRuntime({});
-		const admission = await rendererRuntime.runPromise(ProjectWriteAdmission);
-		const release = Effect.runSync(admission.acquireReplacementFx(() => false));
-		const importResourcesFn = vi.fn(async () => response);
-		vi.stubGlobal("serakkiStudio", {
-			studio: {
-				importResourcesFn,
-			},
-		});
-		try {
-			await expect(
-				rendererRuntime.runPromise(importStudioResourcesFx(props)),
-			).rejects.toMatchObject({
-				operation: "upsert-resource",
-			});
-			expect(importResourcesFn).not.toHaveBeenCalled();
-			expect(atomRegistry.get(StudioProjectAtom("project"))).toBeUndefined();
-		} finally {
-			Effect.runSync(release);
-			await rendererRuntime.dispose();
-			atomRegistry.dispose();
-		}
-	});
 	it("publishes a dispatched native commit even when its caller is interrupted", async () => {
 		let finishNative!: (value: typeof response) => void;
 		const native = new Promise<typeof response>((resolve) => {

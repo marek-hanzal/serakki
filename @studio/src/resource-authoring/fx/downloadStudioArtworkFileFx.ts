@@ -7,96 +7,37 @@ import { Effect } from "effect";
 // Keep the families separate so ::ffff:0:0/96 cannot reject every IPv4 host.
 const blockedIpv4Addresses = new BlockList();
 const blockedIpv6Addresses = new BlockList();
-for (const [address, prefix] of [
-	[
-		"0.0.0.0",
-		8,
-	],
-	[
-		"10.0.0.0",
-		8,
-	],
-	[
-		"100.64.0.0",
-		10,
-	],
-	[
-		"127.0.0.0",
-		8,
-	],
-	[
-		"169.254.0.0",
-		16,
-	],
-	[
-		"172.16.0.0",
-		12,
-	],
-	[
-		"192.0.0.0",
-		24,
-	],
-	[
-		"192.0.2.0",
-		24,
-	],
-	[
-		"192.168.0.0",
-		16,
-	],
-	[
-		"198.18.0.0",
-		15,
-	],
-	[
-		"198.51.100.0",
-		24,
-	],
-	[
-		"203.0.113.0",
-		24,
-	],
-	[
-		"224.0.0.0",
-		4,
-	],
-	[
-		"240.0.0.0",
-		4,
-	],
-] as const)
-	blockedIpv4Addresses.addSubnet(address, prefix, "ipv4");
-for (const [address, prefix] of [
-	[
-		"::",
-		128,
-	],
-	[
-		"::1",
-		128,
-	],
-	[
-		"::ffff:0:0",
-		96,
-	],
-	[
-		"2001:db8::",
-		32,
-	],
-	[
-		"fc00::",
-		7,
-	],
-	[
-		"fe80::",
-		10,
-	],
-	[
-		"ff00::",
-		8,
-	],
-] as const)
-	blockedIpv6Addresses.addSubnet(address, prefix, "ipv6");
+for (const subnet of [
+	"0.0.0.0/8",
+	"10.0.0.0/8",
+	"100.64.0.0/10",
+	"127.0.0.0/8",
+	"169.254.0.0/16",
+	"172.16.0.0/12",
+	"192.0.0.0/24",
+	"192.0.2.0/24",
+	"192.168.0.0/16",
+	"198.18.0.0/15",
+	"198.51.100.0/24",
+	"203.0.113.0/24",
+	"224.0.0.0/4",
+	"240.0.0.0/4",
+]) {
+	const slash = subnet.indexOf("/");
+	blockedIpv4Addresses.addSubnet(subnet.slice(0, slash), Number(subnet.slice(slash + 1)), "ipv4");
+}
+for (const subnet of [
+	"::/128",
+	"::1/128",
+	"::ffff:0:0/96",
+	"2001:db8::/32",
+	"fc00::/7",
+	"fe80::/10",
+	"ff00::/8",
+]) {
+	const slash = subnet.indexOf("/");
+	blockedIpv6Addresses.addSubnet(subnet.slice(0, slash), Number(subnet.slice(slash + 1)), "ipv6");
+}
 
 const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
 	url: URL,

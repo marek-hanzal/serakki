@@ -234,11 +234,9 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 					return yield* writeProjectFx(input.token, (project) =>
 						Effect.gen(function* () {
 							const imported = yield* importStudioRemoteArtworkFx({
-								input: {
-									file: input.file,
-									revision: project.revision,
-								},
-								downloadBytesFx: () => Effect.succeed(bytes),
+								file: input.file,
+								bytes,
+								revision: project.revision,
 								isProjectCurrentFn: () =>
 									readProjectContextFn() === project.projectId,
 								projectId: project.projectId,

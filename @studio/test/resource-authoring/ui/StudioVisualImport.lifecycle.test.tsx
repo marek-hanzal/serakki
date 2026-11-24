@@ -1,14 +1,13 @@
-// long-file: 287 lines; visual file-picker lifecycle scenarios run for both artwork and image families on one shared catalog fixture and controller capture.
 // @vitest-environment jsdom
 
-import { act, type ChangeEvent } from "react";
+import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { useStudioArtworkManagerController } from "~studio/artwork-authoring/ui/useStudioArtworkManagerController";
 import type { useStudioImageManagerController } from "~studio/image-authoring/ui/useStudioImageManagerController";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { createFixtureFn } from "./StudioVisualCatalog.shortcuts.test/fixture";
+import { createFixtureFn, selectionFn } from "./StudioVisualCatalog.shortcuts.test/fixture";
 
 const controllers = vi.hoisted(
 	(): {
@@ -48,40 +47,17 @@ afterEach(async () => {
 	delete controllers.images;
 	vi.restoreAllMocks();
 });
-const selectionFn = (input: HTMLInputElement) => {
-	Object.defineProperty(input, "files", {
-		configurable: true,
-		value: [
-			new File(
-				[
-					"test",
-				],
-				"selected.png",
-				{
-					type: "image/png",
-				},
-			),
+const selectedFiles = [
+	new File(
+		[
+			"test",
 		],
-	});
-	const event = new Event("change");
-	return {
-		bubbles: event.bubbles,
-		cancelable: event.cancelable,
-		currentTarget: input,
-		defaultPrevented: event.defaultPrevented,
-		eventPhase: event.eventPhase,
-		isTrusted: event.isTrusted,
-		nativeEvent: event,
-		preventDefault: () => event.preventDefault(),
-		isDefaultPrevented: () => event.defaultPrevented,
-		stopPropagation: () => event.stopPropagation(),
-		isPropagationStopped: () => false,
-		persist: () => undefined,
-		target: input,
-		timeStamp: event.timeStamp,
-		type: event.type,
-	} satisfies ChangeEvent<HTMLInputElement>;
-};
+		"selected.png",
+		{
+			type: "image/png",
+		},
+	),
+];
 
 describe.each([
 	"artwork",
@@ -123,7 +99,7 @@ describe.each([
 				});
 			});
 			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledWith("visual-b"));
-			await act(async () => oldChangeFn(selectionFn(input)));
+			await act(async () => oldChangeFn(selectionFn(input, selectedFiles)));
 			expect(f.importResourcesFn).not.toHaveBeenCalled();
 		} finally {
 			await act(async () => {
@@ -133,13 +109,13 @@ describe.each([
 		}
 		await act(async () => {
 			oldOpenFn();
-			oldChangeFn(selectionFn(input));
-			controllerFn().onFilesChangeFn(selectionFn(inputFn()));
+			oldChangeFn(selectionFn(input, selectedFiles));
+			controllerFn().onFilesChangeFn(selectionFn(inputFn(), selectedFiles));
 		});
 		expect(f.importResourcesFn).not.toHaveBeenCalled();
 		await act(async () => {
 			openFn()();
-			controllerFn().onFilesChangeFn(selectionFn(inputFn()));
+			controllerFn().onFilesChangeFn(selectionFn(inputFn(), selectedFiles));
 		});
 		await vi.waitFor(() =>
 			expect(f.importResourcesFn).toHaveBeenCalledExactlyOnceWith({
@@ -154,7 +130,7 @@ describe.each([
 			}),
 		);
 		await f.navigateFn(path);
-		await act(async () => oldChangeFn(selectionFn(input)));
+		await act(async () => oldChangeFn(selectionFn(input, selectedFiles)));
 		expect(f.importResourcesFn).toHaveBeenCalledOnce();
 	});
 
@@ -169,14 +145,14 @@ describe.each([
 			const input = inputFn();
 			const changeFn = controllerFn().onFilesChangeFn;
 			await act(async () => {
-				changeFn(selectionFn(input));
-				changeFn(selectionFn(input));
+				changeFn(selectionFn(input, selectedFiles));
+				changeFn(selectionFn(input, selectedFiles));
 			});
 			await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledOnce());
 			await vi.waitFor(() => expect(controllerFn().importPending).toBe(false));
 			await act(async () => {
 				openFn()();
-				controllerFn().onFilesChangeFn(selectionFn(inputFn()));
+				controllerFn().onFilesChangeFn(selectionFn(inputFn(), selectedFiles));
 			});
 			await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledTimes(2));
 		});
@@ -200,7 +176,7 @@ describe.each([
 				});
 			await act(async () => {
 				openFn()();
-				controllerFn().onFilesChangeFn(selectionFn(inputFn()));
+				controllerFn().onFilesChangeFn(selectionFn(inputFn(), selectedFiles));
 			});
 			await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledOnce());
 			try {
