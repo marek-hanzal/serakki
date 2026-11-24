@@ -18,7 +18,7 @@
 #include "outcome-plan/schema/destination.hpp"
 #include "outcome-plan/schema/placement.hpp"
 #include "outcome/fn/held.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "placement/fn/plan.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
@@ -44,11 +44,8 @@
 
 namespace serakki::outcome::placement {
 
-using neon::DestFailReason;
 using DestinationKind = serakki::space::destination::Kind;
-using neon::DestRefusal;
 using neon::kNoSlot;
-using neon::OutcomeRefusal;
 using BoardLocation = serakki::board::location::Location;
 using serakki::grid::Position;
 using serakki::identity::Identity;
@@ -78,7 +75,7 @@ bool contains_owner_in_ancestry(const Session &session, Identity self_id, Slot s
 
 }
 
-neon::OutcomeStatus apply(
+Status apply(
     Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect,
@@ -111,7 +108,9 @@ neon::OutcomeStatus apply(
         );
     }
     if (effect.is_self && contains_owner_in_ancestry(session, effect.self_id, target.space_slot))
-        return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::self_inventory}, "self-inventory"});
+        return std::unexpected(Refusal{
+            DestinationRefusal{DestinationRefusal::Reason::self_inventory}, "self-inventory"
+        });
 
     const auto &destination = session.spaces.rows[target.space_slot];
     const std::optional<Position> ignored_location =
@@ -123,8 +122,8 @@ neon::OutcomeStatus apply(
         effect.quantity, ignored_location, random, scratch
     );
     if (!cells) {
-        if (effect.dest) return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::full}, "full"});
-        return std::unexpected(OutcomeRefusal{neon::FullRefusal{}, "board:full"});
+        if (effect.dest) return std::unexpected(Refusal{DestinationRefusal{DestinationRefusal::Reason::full}, "full"});
+        return std::unexpected(Refusal{FullRefusal{}, "board:full"});
     }
 
     const Identity space_id = destination.id;

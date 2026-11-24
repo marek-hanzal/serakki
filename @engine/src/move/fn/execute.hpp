@@ -1,6 +1,6 @@
 #pragma once
 
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "undo/schema/mark.hpp"
 
 #include <cstdint>
@@ -36,7 +36,7 @@ struct Selection;
  * contact, population predicates use the caller's mark and Move records
  * are reserved before the contact's effects.
  */
-[[nodiscard]] neon::OutcomeStatus execute(
+[[nodiscard]] serakki::outcome::Status execute(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const Selection &selection,

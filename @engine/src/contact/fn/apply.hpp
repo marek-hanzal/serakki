@@ -1,6 +1,6 @@
 #pragma once
 
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "undo/schema/mark.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -36,7 +36,7 @@ struct Rule;
  * savepoint rolls back and the branch Records are discarded. The caller
  * owns the contact record and settles random draws with the command.
  */
-[[nodiscard]] neon::OutcomeStatus apply(
+[[nodiscard]] serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::undo::Mark population_mark,

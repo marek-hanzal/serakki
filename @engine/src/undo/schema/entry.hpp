@@ -3,9 +3,10 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
+#include "time/schema/milliseconds.hpp"
 #include "undo/schema/operation.hpp"
 #include "undo/schema/snapshot_index.hpp"
-#include "slot/schema/slot.hpp"
 
 #include <cstdint>
 
@@ -17,49 +18,63 @@ namespace serakki::undo {
  * changes stay inline. Larger values live in the journal's side buffers.
  */
 struct Entry {
-    Operation op = Operation::header;
-    std::uint8_t flags = 0; /* Bit 0 includes a revision in a move or Counter edit. */
-    std::uint16_t aux16 = 0; /* Offset in the Item's Counter or Interval values. */
+    /*
+     * Selects the reversible write and which payload member carries its data.
+     */
+    Operation operation = Operation::header;
+
+    /*
+     * A move or Counter edit restores its saved Item revision only when it
+     * issued a new one.
+     */
+    bool restore_revision = false;
+
+    /*
+     * Offset within the affected Item's own Counter or Interval values.
+     */
+    std::uint16_t index = 0;
+
+    /*
+     * Storage slot of the Item, Space or Job selected by the operation.
+     */
     serakki::slot::Slot slot = neon::kNoSlot;
 
-    union Payload {
+    /*
+     * Inline rollback data. Producers initialize the member selected by
+     * operation. The snapshot index addresses that operation's side buffer.
+     */
+    union {
+        SnapshotIndex snapshot_index;
+        neon::DefIdx space_definition;
+        serakki::identity::Identity item_revision;
+        serakki::identity::Identity item_hold;
+        serakki::time::Milliseconds interval_deadline_ms;
+
+        /*
+         * Identity of the last Item credited in this Interval phase. Pinned
+         * reads use the frontier to interpret deadlines for owners still waiting.
+         */
+        serakki::identity::Identity timer_frontier;
+
         struct {
-            std::uint64_t a;
-            std::uint64_t b;
-            std::uint64_t c;
-        } u64;
+            serakki::time::Milliseconds remaining_ms;
+            serakki::time::Milliseconds deadline_ms;
+        } job_clock;
         struct {
             serakki::counter::state::CounterState state;
-            serakki::identity::Identity rev;
-        } counter_rev;
+            serakki::identity::Identity revision;
+        } counter;
         struct {
-            serakki::identity::Identity rev;
-            serakki::identity::Identity other_rev;
-            serakki::slot::Slot other;
-        } item_swap;
+            serakki::identity::Identity revision;
+            serakki::identity::Identity other_revision;
+            serakki::slot::Slot other_slot;
+        } swap;
         struct {
-            serakki::identity::Identity rev;
+            serakki::identity::Identity revision;
             std::uint32_t x;
             std::uint32_t y;
-        } move_same;
-        struct {
-            SnapshotIndex idx;
-        } snap;
-        neon::DefIdx space_definition;
-
-        Payload() noexcept : u64{0, 0, 0} {}
-        Payload(serakki::counter::state::CounterState state, serakki::identity::Identity rev) noexcept
-            : counter_rev{state, rev} {}
-        Payload(
-            serakki::slot::Slot other, serakki::identity::Identity rev, serakki::identity::Identity other_rev
-        ) noexcept
-            : item_swap{rev, other_rev, other} {}
-    } p{};
-
-    [[nodiscard]] static std::uint16_t checked_index(std::uint32_t index);
-
-  private:
-    [[noreturn, gnu::cold, gnu::noinline]] static void reject_index();
+        } move;
+    } payload{.snapshot_index = kNoSnapshot};
 };
 
 static_assert(sizeof(Entry) == 32, "An undo entry must remain exactly 32 bytes.");

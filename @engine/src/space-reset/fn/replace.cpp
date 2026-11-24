@@ -102,11 +102,11 @@ void replace(
 
     /* 3. Replace active_def and rebuild grid. */
     if (session.spaces.rows[space_slot].active_def != new_def_idx) {
-        undo::Entry e{};
-        e.op = undo::Operation::space_active_def;
-        e.slot = space_slot;
-        e.p.space_definition = session.spaces.rows[space_slot].active_def;
-        serakki::undo::log(session.journal, e);
+        serakki::undo::log(session.journal, undo::Entry{
+            .operation = undo::Operation::space_active_def,
+            .slot = space_slot,
+            .payload = {.space_definition = session.spaces.rows[space_slot].active_def},
+        });
         session.spaces.rows[space_slot].active_def = new_def_idx;
         serakki::board::index::rebuild(session.spaces, session.items, session.config->spaces, space_slot);
     }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 #include <optional>
 
@@ -23,7 +23,7 @@ namespace serakki::counter::transfer {
  * to that Replace's exact successor. Missing capture or successor yields
  * a no-op. A hold on the matching live successor refuses the effect.
  */
-[[nodiscard]] neon::OutcomeStatus apply(
+[[nodiscard]] serakki::outcome::Status apply(
     serakki::session::Session &session,
     const serakki::outcome::plan::Transfer &effect,
     const std::optional<serakki::item::replace::Replacement> &replacement

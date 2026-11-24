@@ -9,7 +9,7 @@
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/replace.hpp"
 #include "outcome/fn/held.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "record/fn/append.hpp"
 #include "record/fn/append_retirement.hpp"
 #include "record/schema/records.hpp"
@@ -29,7 +29,7 @@
 
 namespace serakki::item::replace {
 
-std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
+std::expected<std::optional<Replacement>, serakki::outcome::Refusal> apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Replace &effect,

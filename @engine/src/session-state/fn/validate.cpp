@@ -1,4 +1,4 @@
-/* long-file: 289 lines; one validator checks identities, references and gameplay invariants across the same Session snapshot. */
+/* long-file: 278 lines; one validator checks identities, references and gameplay invariants across the same Session snapshot. */
 #include "session-state/fn/validate.hpp"
 
 #include "space/fn/find.hpp"
@@ -12,7 +12,6 @@
 #include "error/fn/make.hpp"
 #include "error/schema/failure_field.hpp"
 #include "error/schema/wire_error_code.hpp"
-#include "error/world_issue.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_counter_state.hpp"
@@ -29,6 +28,7 @@
 #include "kernel/types.hpp"
 #include "playlist/schema/catalog.hpp"
 #include "recipe/fn/find.hpp"
+#include "session-state/schema/issue.hpp"
 #include "session-state/schema/state.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-address/fn/insert_or_assign.hpp"
@@ -65,19 +65,9 @@ using serakki::config::Config;
 
 namespace {
 
-using neon::AtmosphereIssue;
-using neon::CounterIssue;
 using neon::DefIdx;
 using serakki::error::FailureField;
-using neon::JobReferenceIssue;
-using neon::JobTimeIssue;
-using neon::LocationIssue;
-using neon::OccupiedLocationIssue;
-using neon::PlaylistIssue;
-using neon::ScheduleIssue;
-using neon::ScheduleIssueReason;
 using serakki::error::WireErrorCode;
-using neon::WorldIssue;
 using neon::kMaxSafeInt;
 using neon::kNoDef;
 using serakki::identity::Identity;
@@ -182,8 +172,7 @@ void validate(const State &state, const Config &config) {
         for (std::size_t v : path) color[v] = 2;
     }
 
-    // Collect typed WorldIssues.
-    std::vector<WorldIssue> issues;
+    std::vector<Issue> issues;
     for (const auto &it : state.items) {
         if (it.counters) {
             std::unordered_set<Uid> seen_c;
@@ -209,11 +198,11 @@ void validate(const State &state, const Config &config) {
             if (found == phases.end() || found->second == 0 || found->second > tm.period_ms) bad_phase = true;
         }
         if (timers.empty() && it.schedule)
-            issues.emplace_back(ScheduleIssue{it.id, ScheduleIssueReason::unexpected});
+            issues.emplace_back(ScheduleIssue{it.id, ScheduleIssue::Reason::unexpected});
         else if (!timers.empty() && !it.schedule)
-            issues.emplace_back(ScheduleIssue{it.id, ScheduleIssueReason::missing});
+            issues.emplace_back(ScheduleIssue{it.id, ScheduleIssue::Reason::missing});
         else if (bad_phase)
-            issues.emplace_back(ScheduleIssue{it.id, ScheduleIssueReason::invalid_phase});
+            issues.emplace_back(ScheduleIssue{it.id, ScheduleIssue::Reason::invalid_phase});
     }
 
     if (state.atmospheres) {

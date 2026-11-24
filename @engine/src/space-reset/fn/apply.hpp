@@ -1,6 +1,6 @@
 #pragma once
 
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 namespace serakki::outcome::plan {
 struct Reset;
@@ -22,7 +22,7 @@ namespace serakki::space::reset {
  * initialized it earlier in the same Outcome. An implicit target uses its
  * captured Space identity and skips a retired Space.
  */
-[[nodiscard]] neon::OutcomeStatus apply(
+[[nodiscard]] serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Reset &effect

@@ -8,7 +8,7 @@
 #include "outcome-placement/schema/target.hpp"
 #include "outcome-plan/schema/destination.hpp"
 #include "outcome-plan/schema/placement.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
@@ -30,14 +30,11 @@
 
 namespace serakki::outcome::placement {
 
-using neon::DestFailReason;
 using DestinationKind = serakki::space::destination::Kind;
-using neon::DestRefusal;
 using neon::kNoSlot;
-using neon::OutcomeRefusal;
 using serakki::slot::Slot;
 
-std::expected<std::optional<Target>, OutcomeRefusal> resolve(
+std::expected<std::optional<Target>, Refusal> resolve(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect
@@ -65,14 +62,16 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
             ? serakki::item::find(items, spaces.rows[inventory_slot].owner_id)
             : kNoSlot;
         if (owner_slot == kNoSlot)
-            return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_owner}, "missing-owner"});
+            return std::unexpected(Refusal{DestinationRefusal{DestinationRefusal::Reason::missing_owner}, "missing-owner"});
         return Target{items.space_slots[owner_slot], items.locations[owner_slot]};
     }
     case DestinationKind::previous:
         if (destination.captured_space != 0)
             space_slot = serakki::space::find(spaces, destination.captured_space);
         if (space_slot == kNoSlot)
-            return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_previous}, "missing-previous"});
+            return std::unexpected(Refusal{
+                DestinationRefusal{DestinationRefusal::Reason::missing_previous}, "missing-previous"
+            });
         break;
     case DestinationKind::global: {
         auto space = serakki::space::destination::ensure(session, records, destination.space, 0);
@@ -89,7 +88,7 @@ std::expected<std::optional<Target>, OutcomeRefusal> resolve(
                 break;
             }
         }
-        return std::unexpected(OutcomeRefusal{DestRefusal{DestFailReason::missing_owner}, "missing-owner"});
+        return std::unexpected(Refusal{DestinationRefusal{DestinationRefusal::Reason::missing_owner}, "missing-owner"});
     }
     }
 

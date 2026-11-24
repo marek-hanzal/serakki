@@ -3,7 +3,6 @@
 #include "error/fn/make.hpp"
 #include "error/schema/failure.hpp"
 #include "error/schema/failure_field.hpp"
-#include "error/schema/single_job_ref.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "production/schema/start_block.hpp"

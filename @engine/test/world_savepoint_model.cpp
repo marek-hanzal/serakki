@@ -128,7 +128,7 @@ void test_world_savepoint_model(const Config &cfg) {
                     const auto &item = expected[y][x];
                     const Slot slot = item.handle.slot;
                     check(occupant(world.spaces.rows[home], x, y) == slot, "Board occupancy differs");
-                    if (!item.handle) continue;
+                    if (slot == kNoSlot) continue;
                     check(serakki::item::handle::live(items, item.handle), "expected Item handle is dead");
                     check(
                         items.ids[slot] == item.id && serakki::item::find(items, item.id) == slot,
@@ -146,8 +146,8 @@ void test_world_savepoint_model(const Config &cfg) {
             }
             check(items.live_count == population, "Item count differs");
             check(world.identity_cursor == cursor, "identity cursor differs");
-            if (created.handle && !created_visible) check_absent(created);
-            if (previous.handle) check_absent(previous);
+            if (created.handle.slot != kNoSlot && !created_visible) check_absent(created);
+            if (previous.handle.slot != kNoSlot) check_absent(previous);
         };
         check_board(live);
 
@@ -173,7 +173,7 @@ void test_world_savepoint_model(const Config &cfg) {
                 created = spawn(from_x);
                 const Slot slot = created.handle.slot;
                 live[1][from_x] = created;
-                if (previous.handle)
+                if (previous.handle.slot != kNoSlot)
                     check(slot == previous.handle.slot, "settled Item slot was not reused");
                 check_board(live);
 

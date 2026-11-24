@@ -1,7 +1,7 @@
 #pragma once
 
 #include "outcome-placement/schema/target.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 #include <expected>
 #include <optional>
@@ -26,7 +26,7 @@ namespace serakki::outcome::placement {
  * anchor whose Space is gone yields an empty result. An explicit target
  * cell or named destination can initialize a Space inside the transaction.
  */
-[[nodiscard]] std::expected<std::optional<Target>, neon::OutcomeRefusal> resolve(
+[[nodiscard]] std::expected<std::optional<Target>, Refusal> resolve(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect

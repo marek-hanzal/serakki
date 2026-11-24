@@ -1,6 +1,6 @@
 #pragma once
 
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 #include <cstdint>
 
@@ -33,7 +33,7 @@ struct Scratch;
  * one savepoint for Session and a matching mark for Records. A direct
  * Counter sequence can write to its verified Self without that savepoint.
  */
-[[nodiscard]] neon::OutcomeStatus attempt(
+[[nodiscard]] Status attempt(
     serakki::session::Session &session,
     serakki::record::Records &records,
     std::uint32_t program_idx,

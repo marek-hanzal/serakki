@@ -1,10 +1,9 @@
 #include "space/fn/lifecycle.hpp"
 #include "space-destination/fn/ensure.hpp"
-
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "outcome/fn/held.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "space-address/fn/find.hpp"
@@ -20,15 +19,15 @@
 
 namespace serakki::space::destination {
 
-std::expected<serakki::slot::Slot, neon::OutcomeRefusal> ensure(
+std::expected<serakki::slot::Slot, serakki::outcome::Refusal> ensure(
     serakki::session::Session &session,
     serakki::record::Records &records,
     neon::DefRef definition,
     serakki::identity::Identity owner_id
 ) {
     if (!definition.found()) {
-        return std::unexpected(neon::OutcomeRefusal{
-            neon::SpaceRefusal{0, definition.uid}, "Space definition is missing."
+        return std::unexpected(serakki::outcome::Refusal{
+            serakki::outcome::SpaceRefusal{0, definition.uid}, "Space definition is missing."
         });
     }
     if (owner_id == 0)

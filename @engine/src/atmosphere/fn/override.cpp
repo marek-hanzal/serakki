@@ -74,11 +74,11 @@ void install(
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
         const auto snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.atmospheres.size());
         session.journal.atmospheres.push_back(previous_override);
-        undo::Entry entry{};
-        entry.op = undo::Operation::space_atmosphere;
-        entry.slot = space_slot;
-        entry.p.snap.idx = snapshot_index;
-        session.journal.entries.push_back(entry);
+        session.journal.entries.push_back({
+            .operation = undo::Operation::space_atmosphere,
+            .slot = space_slot,
+            .payload = {.snapshot_index = snapshot_index},
+        });
     }
 
     if (!previous_override.present) serakki::atmosphere::link_override(session.spaces, space_slot);
@@ -130,11 +130,11 @@ void clear(serakki::session::Session &session, Slot space_slot) {
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
         const auto snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.atmospheres.size());
         session.journal.atmospheres.push_back(space.atmosphere);
-        undo::Entry entry{};
-        entry.op = undo::Operation::space_atmosphere;
-        entry.slot = space_slot;
-        entry.p.snap.idx = snapshot_index;
-        session.journal.entries.push_back(entry);
+        session.journal.entries.push_back({
+            .operation = undo::Operation::space_atmosphere,
+            .slot = space_slot,
+            .payload = {.snapshot_index = snapshot_index},
+        });
     }
     if (space.atmosphere.from_uid != 0) serakki::atmosphere::unlink_transition(session.spaces, space_slot);
     serakki::atmosphere::unlink_override(session.spaces, space_slot);
@@ -152,11 +152,11 @@ void advance(serakki::session::Session &session, Identity step_cutoff) {
             if (session.journal.transaction_depth > 0 && !session.journal.applying) {
                 const auto snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.atmospheres.size());
                 session.journal.atmospheres.push_back(previous_override);
-                undo::Entry entry{};
-                entry.op = undo::Operation::space_atmosphere;
-                entry.slot = space_slot;
-                entry.p.snap.idx = snapshot_index;
-                session.journal.entries.push_back(entry);
+                session.journal.entries.push_back({
+                    .operation = undo::Operation::space_atmosphere,
+                    .slot = space_slot,
+                    .payload = {.snapshot_index = snapshot_index},
+                });
             }
             if (elapsed_ms >= previous_override.duration_ms) {
                 session.spaces.rows[space_slot].atmosphere.from_uid = 0;

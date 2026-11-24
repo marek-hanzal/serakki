@@ -1,6 +1,6 @@
 #pragma once
 
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 namespace serakki::outcome::plan {
 struct Navigation;
@@ -22,7 +22,7 @@ namespace serakki::space::navigation {
  * Inventory destinations can initialize a Space. A changed current Space
  * appends a Navigation Record for command settlement.
  */
-[[nodiscard]] neon::OutcomeStatus apply(
+[[nodiscard]] serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Navigation &effect

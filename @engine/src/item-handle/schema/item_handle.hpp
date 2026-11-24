@@ -14,7 +14,8 @@ namespace serakki::item::handle {
  */
 struct ItemHandle {
     /*
-     * Position in the Item columns. kNoSlot marks an empty handle.
+     * Position in the Item columns. kNoSlot means no occupant was captured.
+     * handle::live checks whether a captured occupant still owns its slot.
      */
     serakki::slot::Slot slot = neon::kNoSlot;
 
@@ -24,10 +25,6 @@ struct ItemHandle {
      */
     Generation generation = 0;
 
-    /*
-     * Reports whether a slot was captured. handle::live validates its occupant.
-     */
-    explicit constexpr operator bool() const noexcept { return slot != neon::kNoSlot; }
     friend constexpr bool operator==(ItemHandle, ItemHandle) noexcept = default;
 };
 

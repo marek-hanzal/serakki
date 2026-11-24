@@ -1,5 +1,7 @@
 #pragma once
 
+#include "session-state/schema/issue.hpp"
+
 namespace serakki::skb3 {
 struct Writer;
 }
@@ -18,5 +20,11 @@ namespace serakki::session::state::skb3 {
  * include_hold so transient pointer ownership stays out of saved state.
  */
 void write(serakki::skb3::Writer &writer, const serakki::session::Session &session, bool include_hold = true);
+
+/*
+ * Appends one State validation issue to a runtime-invalid response. The
+ * enclosing Failure supplies its code and the number of issues.
+ */
+void write(serakki::skb3::Writer &writer, const Issue &issue);
 
 }

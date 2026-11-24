@@ -1,7 +1,7 @@
 #pragma once
 
 #include "kernel/types.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 namespace serakki::outcome::plan {
 struct Remove;
@@ -23,7 +23,7 @@ namespace serakki::item::remove {
  * A hold refuses the attempt before retirement. The caller settles the
  * tree's removal and Self's disappearance with the other Outcome effects.
  */
-[[nodiscard]] neon::OutcomeStatus apply(
+[[nodiscard]] serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Remove &effect,

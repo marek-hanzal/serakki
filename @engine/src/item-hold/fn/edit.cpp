@@ -19,11 +19,11 @@ using serakki::slot::Slot;
 Identity issue(serakki::session::Session &session, Slot item_slot) {
     const Identity h = serakki::identity::issue(session.identity_cursor);
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
-        undo::Entry entry{};
-        entry.op = undo::Operation::item_hold;
-        entry.slot = item_slot;
-        entry.p.u64.a = session.items.holds[item_slot];
-        session.journal.entries.push_back(entry);
+        session.journal.entries.push_back({
+            .operation = undo::Operation::item_hold,
+            .slot = item_slot,
+            .payload = {.item_hold = session.items.holds[item_slot]},
+        });
     }
     session.items.holds[item_slot] = h;
     session.dirty = true;
@@ -33,11 +33,11 @@ Identity issue(serakki::session::Session &session, Slot item_slot) {
 void clear(serakki::session::Session &session, Slot item_slot) {
     if (session.items.holds[item_slot] == 0) return;
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
-        undo::Entry entry{};
-        entry.op = undo::Operation::item_hold;
-        entry.slot = item_slot;
-        entry.p.u64.a = session.items.holds[item_slot];
-        session.journal.entries.push_back(entry);
+        session.journal.entries.push_back({
+            .operation = undo::Operation::item_hold,
+            .slot = item_slot,
+            .payload = {.item_hold = session.items.holds[item_slot]},
+        });
     }
     session.items.holds[item_slot] = 0;
     session.dirty = true;

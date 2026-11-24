@@ -5,7 +5,7 @@
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/remove.hpp"
 #include "outcome/fn/held.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "record/fn/append.hpp"
 #include "record/fn/append_retirement.hpp"
 #include "record/schema/records.hpp"
@@ -22,7 +22,7 @@
 
 namespace serakki::item::remove {
 
-neon::OutcomeStatus apply(
+serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Remove &effect,

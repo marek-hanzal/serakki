@@ -10,7 +10,7 @@
 #include "outcome-plan/schema/order.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "outcome-plan/schema/plan.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "production/fn/start.hpp"
 #include "production/schema/start_refusal.hpp"
 #include "item/fn/find.hpp"
@@ -29,7 +29,7 @@
 
 namespace serakki::production::order {
 
-neon::OutcomeStatus apply(
+serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Order &order,
@@ -53,7 +53,7 @@ neon::OutcomeStatus apply(
             {config.items.entries[definition_index].uid, definition_index},
         };
         if (!serakki::production::start(session, records, owner_slot, recipe_index, context, condition_scratch, inputs)) {
-            return std::unexpected(neon::OutcomeRefusal{neon::OrderRefusal{}, "order-unavailable"});
+            return std::unexpected(serakki::outcome::Refusal{serakki::outcome::OrderRefusal{}, "order-unavailable"});
         }
         return {};
     }
@@ -78,7 +78,7 @@ neon::OutcomeStatus apply(
             return {};
     }
 
-    return std::unexpected(neon::OutcomeRefusal{neon::OrderRefusal{}, "order-unavailable"});
+    return std::unexpected(serakki::outcome::Refusal{serakki::outcome::OrderRefusal{}, "order-unavailable"});
 }
 
 }

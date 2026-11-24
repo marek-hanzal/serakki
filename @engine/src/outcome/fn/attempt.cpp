@@ -20,6 +20,7 @@
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome/fn/apply.hpp"
 #include "outcome/fn/held.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "record/fn/mark.hpp"
 #include "record/fn/truncate.hpp"
@@ -37,13 +38,12 @@
 #include <cstdint>
 #include <expected>
 #include <span>
-#include <variant>
 #include <vector>
 #include <memory>
 
 namespace serakki::outcome {
 
-neon::OutcomeStatus attempt(
+Status attempt(
     serakki::session::Session &session,
     serakki::record::Records &records,
     std::uint32_t program_idx,

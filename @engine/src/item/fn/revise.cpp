@@ -19,11 +19,11 @@ using serakki::slot::Slot;
 Identity revise(serakki::session::Session &session, Slot item_slot) {
     const Identity next = serakki::identity::issue(session.identity_cursor);
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
-        undo::Entry entry{};
-        entry.op = undo::Operation::item_rev;
-        entry.slot = item_slot;
-        entry.p.u64.a = session.items.revisions[item_slot];
-        session.journal.entries.push_back(entry);
+        session.journal.entries.push_back({
+            .operation = undo::Operation::item_rev,
+            .slot = item_slot,
+            .payload = {.item_revision = session.items.revisions[item_slot]},
+        });
     }
     session.items.revisions[item_slot] = next;
     session.dirty = true;

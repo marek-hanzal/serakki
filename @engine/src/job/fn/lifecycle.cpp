@@ -79,11 +79,11 @@ Slot create(serakki::session::Session &session, Slot owner_slot, DefIdx recipe_i
     const auto &r = session.config->recipes.entries[recipe_idx];
     const Identity id = serakki::identity::issue(session.identity_cursor);
     const Slot job_slot = serakki::job::insert(session, id, owner_slot, recipe_idx, r.runtime_ms, r.runtime_ms);
-    undo::Entry entry{};
-    entry.op = undo::Operation::create_job;
-    entry.slot = job_slot;
-    entry.p.snap.idx = undo::kNoSnapshot;
-    serakki::undo::log(session.journal, entry);
+    serakki::undo::log(session.journal, undo::Entry{
+        .operation = undo::Operation::create_job,
+        .slot = job_slot,
+        .payload = {.snapshot_index = undo::kNoSnapshot},
+    });
     session.dirty = true;
     return job_slot;
 }
@@ -122,11 +122,11 @@ void erase(serakki::session::Session &session, Slot job_slot) {
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
         const auto snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.jobs.size());
         session.journal.jobs.push_back(serakki::job::snapshot(session.jobs, job_slot));
-        undo::Entry entry{};
-        entry.op = undo::Operation::destroy_job;
-        entry.slot = job_slot;
-        entry.p.snap.idx = snapshot_index;
-        session.journal.entries.push_back(entry);
+        session.journal.entries.push_back({
+            .operation = undo::Operation::destroy_job,
+            .slot = job_slot,
+            .payload = {.snapshot_index = snapshot_index},
+        });
     }
 
     serakki::job::detach(session, job_slot);

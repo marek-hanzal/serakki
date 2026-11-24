@@ -7,6 +7,10 @@
 #include "identity/schema/identity.hpp"
 #include "counter/fn/adjust.hpp"
 #include "counter/schema/value.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/failure_ref.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "vector/fn/edit.hpp"
 #include "vector/fn/view.hpp"
 #include "kernel/types.hpp"
@@ -20,7 +24,9 @@
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
+#include <limits>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 #include <span>
@@ -34,6 +40,29 @@ using serakki::counter::state::CounterState;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
+
+namespace {
+
+[[noreturn, gnu::cold, gnu::noinline]] void reject_index() {
+    throw error::make(
+        serakki::error::WireErrorCode::invalid_runtime,
+        {{serakki::error::FailureField::reason, "undo-index-out-of-range"}},
+        "Counter or Interval index exceeds the undo journal capacity."
+    );
+}
+
+/*
+ * Counter positions can be wider than the offset stored in an undo entry.
+ * Check the position before issuing a revision or adding anything to the log.
+ */
+[[nodiscard]] std::uint16_t checked_index(std::uint32_t index) {
+    if (index > std::numeric_limits<std::uint16_t>::max()) [[unlikely]] {
+        reject_index();
+    }
+    return static_cast<std::uint16_t>(index);
+}
+
+}
 
 std::optional<CounterState> current(const serakki::item::Items &items, Slot item_slot, DefIdx counter_idx) noexcept {
     if (counter_idx == kNoDef) return {};
@@ -59,15 +88,15 @@ change(serakki::session::Session &session, Slot item_slot, DefIdx counter_idx, V
             after.value = serakki::counter::adjust(before.bounds, before.value, delta);
             if (after == before) return std::pair{before, after};
             const bool record_undo = session.journal.transaction_depth > 0 && !session.journal.applying;
-            const auto index = record_undo ? undo::Entry::checked_index(counter_index) : std::uint16_t{0};
+            const auto index = record_undo ? checked_index(counter_index) : std::uint16_t{0};
             const Identity revision = serakki::identity::issue(session.identity_cursor);
             if (record_undo) {
                 session.journal.entries.push_back({
-                    .op = undo::Operation::item_counter_set,
-                    .flags = 1U,
-                    .aux16 = index,
+                    .operation = undo::Operation::item_counter_set,
+                    .restore_revision = true,
+                    .index = index,
                     .slot = item_slot,
-                    .p = {before, session.items.revisions[item_slot]},
+                    .payload = {.counter = {.state = before, .revision = session.items.revisions[item_slot]}},
                 });
             }
             entries[counter_index].state = after;
@@ -88,10 +117,10 @@ void set(serakki::session::Session &session, Slot item_slot, Uid uid, DefIdx cou
         if (entries[position].state == state) return;
         if (session.journal.transaction_depth > 0 && !session.journal.applying) {
             session.journal.entries.push_back({
-                .op = undo::Operation::item_counter_set,
-                .aux16 = undo::Entry::checked_index(position),
+                .operation = undo::Operation::item_counter_set,
+                .index = checked_index(position),
                 .slot = item_slot,
-                .p = {entries[position].state, 0},
+                .payload = {.counter = {.state = entries[position].state, .revision = 0}},
             });
         }
         entries[position].state = state;
@@ -100,11 +129,12 @@ void set(serakki::session::Session &session, Slot item_slot, Uid uid, DefIdx cou
     }
     const bool old_has = session.items.has_counters[item_slot] != 0;
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
-        undo::Entry entry{};
-        entry.op = undo::Operation::item_counter_add;
-        entry.aux16 = undo::Entry::checked_index(position);
-        entry.slot = item_slot;
-        entry.p.snap.idx = static_cast<undo::SnapshotIndex>(session.journal.counter_adds.size());
+        const undo::Entry entry{
+            .operation = undo::Operation::item_counter_add,
+            .index = checked_index(position),
+            .slot = item_slot,
+            .payload = {.snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.counter_adds.size())},
+        };
         session.journal.counter_adds.push_back({uid, counter_idx, state, false, old_has});
         session.journal.entries.push_back(entry);
     }

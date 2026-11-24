@@ -7,7 +7,7 @@
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/transfer.hpp"
 #include "outcome/fn/held.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
@@ -19,7 +19,7 @@
 
 namespace serakki::counter::transfer {
 
-neon::OutcomeStatus apply(
+serakki::outcome::Status apply(
     serakki::session::Session &session,
     const serakki::outcome::plan::Transfer &effect,
     const std::optional<serakki::item::replace::Replacement> &replacement

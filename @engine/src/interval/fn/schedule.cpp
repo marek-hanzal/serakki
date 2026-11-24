@@ -105,22 +105,22 @@ void credit(serakki::session::Session &session, Slot item_slot, std::vector<DefI
         if (deadline <= timeline) {
             due_definitions.push_back(index);
             if (record_undo) {
-                undo::Entry entry{};
-                entry.op = undo::Operation::item_timer_set;
-                entry.aux16 = interval.receipt_slot;
-                entry.slot = item_slot;
-                entry.p.u64.a = deadline;
-                session.journal.entries.push_back(entry);
+                session.journal.entries.push_back({
+                    .operation = undo::Operation::item_timer_set,
+                    .index = interval.receipt_slot,
+                    .slot = item_slot,
+                    .payload = {.interval_deadline_ms = deadline},
+                });
             }
             deadline += interval.period_ms;
         }
         earliest = std::min(earliest, deadline);
     }
     if (record_undo) {
-        undo::Entry entry{};
-        entry.op = undo::Operation::timer_frontier;
-        entry.p.u64.a = session.header.timer_frontier;
-        session.journal.entries.push_back(entry);
+        session.journal.entries.push_back({
+            .operation = undo::Operation::timer_frontier,
+            .payload = {.timer_frontier = session.header.timer_frontier},
+        });
     }
     session.header.timer_frontier = session.items.ids[item_slot];
     timing::wheel::rekey(session.intervals.wheel, item_slot, earliest);

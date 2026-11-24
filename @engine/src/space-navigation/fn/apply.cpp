@@ -4,7 +4,7 @@
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/destination.hpp"
 #include "outcome-plan/schema/navigation.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "space/fn/find.hpp"
@@ -22,7 +22,7 @@
 
 namespace serakki::space::navigation {
 
-neon::OutcomeStatus apply(
+serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Navigation &effect

@@ -175,11 +175,11 @@ Slot create(
     );
     if (has_sched) serakki::interval::activate(session.intervals, session.items, item_slot);
 
-    undo::Entry e{};
-    e.op = undo::Operation::create_item;
-    e.slot = item_slot;
-    e.p.snap.idx = undo::kNoSnapshot;
-    serakki::undo::log(session.journal, e);
+    serakki::undo::log(session.journal, undo::Entry{
+        .operation = undo::Operation::create_item,
+        .slot = item_slot,
+        .payload = {.snapshot_index = undo::kNoSnapshot},
+    });
     session.dirty = true;
     return item_slot;
 }

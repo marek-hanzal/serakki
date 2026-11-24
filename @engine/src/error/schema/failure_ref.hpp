@@ -1,11 +1,10 @@
 #pragma once
 
-#include "error/schema/single_job_ref.hpp"
+#include "error/schema/single_job_ref.hpp" // IWYU pragma: export
 
 #include <cstdint>
 #include <string>
-#include <utility>
-#include <variant>
+#include <variant> // IWYU pragma: export
 
 namespace serakki::error {
 
@@ -18,11 +17,6 @@ struct FailureRef {
 
     /* An unsigned value, a diagnostic reason, or a blocking Job identity. */
     std::variant<std::uint64_t, std::string, SingleJobRef> value;
-
-    FailureRef(FailureField field_id, std::uint64_t number) : field(field_id), value(number) {}
-    FailureRef(FailureField field_id, const char *text) : field(field_id), value(std::string(text)) {}
-    FailureRef(FailureField field_id, std::string text) : field(field_id), value(std::move(text)) {}
-    FailureRef(FailureField field_id, SingleJobRef job) : field(field_id), value(job) {}
 };
 
 }

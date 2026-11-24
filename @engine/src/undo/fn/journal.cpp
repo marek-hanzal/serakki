@@ -1,4 +1,4 @@
-/* long-file: 479 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
+/* long-file: 484 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
 #include "undo/fn/journal.hpp"
 
 #include "item/fn/lifecycle.hpp"
@@ -171,12 +171,12 @@ void log(serakki::undo::Journal &journal, undo::Entry entry) {
 
 void log(serakki::undo::Journal &journal, const serakki::session::Header &header) {
     if (journal.transaction_depth > 0 && !journal.applying) {
-        const auto idx = static_cast<undo::SnapshotIndex>(journal.headers.size());
+        const auto snapshot_index = static_cast<undo::SnapshotIndex>(journal.headers.size());
         journal.headers.push_back(header);
-        undo::Entry entry{};
-        entry.op = undo::Operation::header;
-        entry.p.snap.idx = idx;
-        journal.entries.push_back(entry);
+        journal.entries.push_back({
+            .operation = undo::Operation::header,
+            .payload = {.snapshot_index = snapshot_index},
+        });
     }
 }
 
@@ -186,20 +186,21 @@ template <undo::Mode Mode>
 void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::ReplayMarks *replay_marks) {
     constexpr bool kRollback = (Mode == undo::Mode::rollback);
     constexpr bool kReplay = (Mode == undo::Mode::replay);
-    switch (entry.op) {
+    auto &payload = entry.payload;
+    switch (entry.operation) {
     case undo::Operation::header: {
         if constexpr (kRollback) {
-            session.header = session.journal.headers[entry.p.snap.idx];
+            session.header = session.journal.headers[payload.snapshot_index];
         } else {
-            std::swap(session.header, session.journal.headers[entry.p.snap.idx]);
+            std::swap(session.header, session.journal.headers[payload.snapshot_index]);
         }
         return;
     }
     case undo::Operation::timer_frontier: {
         if constexpr (kRollback) {
-            session.header.timer_frontier = entry.p.u64.a;
+            session.header.timer_frontier = payload.timer_frontier;
         } else {
-            std::swap(session.header.timer_frontier, entry.p.u64.a);
+            std::swap(session.header.timer_frontier, payload.timer_frontier);
         }
         return;
     }
@@ -208,25 +209,26 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
             serakki::space::erase(session, entry.slot, true);
             return;
         } else {
-            if (entry.p.snap.idx == undo::kNoSnapshot) {
-                entry.p.snap.idx = static_cast<undo::SnapshotIndex>(session.journal.spaces.size());
+            if (payload.snapshot_index == undo::kNoSnapshot) {
+                payload.snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.spaces.size());
                 session.journal.spaces.push_back(serakki::space::snapshot(session.spaces, entry.slot));
             } else {
-                session.journal.spaces[entry.p.snap.idx] = serakki::space::snapshot(session.spaces, entry.slot);
+                session.journal.spaces[payload.snapshot_index] = serakki::space::snapshot(session.spaces, entry.slot);
             }
             serakki::space::erase(session, entry.slot, false);
-            entry.op = undo::Operation::destroy_space;
+            entry.operation = undo::Operation::destroy_space;
             return;
         }
     }
     case undo::Operation::destroy_space: {
-        const auto snapshot = session.journal.spaces[entry.p.snap.idx];
+        const auto snapshot = session.journal.spaces[payload.snapshot_index];
         serakki::space::restore(session, snapshot);
         if constexpr (!kRollback) {
-            entry.op = undo::Operation::create_space;
+            entry.operation = undo::Operation::create_space;
             entry.slot = snapshot.slot;
             if constexpr (kReplay) {
-                if (replay_marks && entry.p.snap.idx >= replay_marks->spaces) entry.p.snap.idx = undo::kNoSnapshot;
+                if (replay_marks && payload.snapshot_index >= replay_marks->spaces)
+                    payload.snapshot_index = undo::kNoSnapshot;
             }
         }
         return;
@@ -234,16 +236,16 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
     case undo::Operation::space_active_def: {
         auto &space = session.spaces.rows[entry.slot];
         const DefIdx current_definition = space.active_def;
-        space.active_def = entry.p.space_definition;
-        if constexpr (!kRollback) entry.p.space_definition = current_definition;
+        space.active_def = payload.space_definition;
+        if constexpr (!kRollback) payload.space_definition = current_definition;
         serakki::board::index::rebuild(session.spaces, session.items, session.config->spaces, entry.slot);
         return;
     }
     case undo::Operation::space_atmosphere: {
         auto &sp = session.spaces.rows[entry.slot];
         const serakki::space::runtime::AtmosphereOverride cur = sp.atmosphere;
-        const serakki::space::runtime::AtmosphereOverride target = session.journal.atmospheres[entry.p.snap.idx];
-        if constexpr (!kRollback) session.journal.atmospheres[entry.p.snap.idx] = cur;
+        const serakki::space::runtime::AtmosphereOverride target = session.journal.atmospheres[payload.snapshot_index];
+        if constexpr (!kRollback) session.journal.atmospheres[payload.snapshot_index] = cur;
         if (cur.present && !target.present) serakki::atmosphere::unlink_override(session.spaces, entry.slot);
         if (cur.from_uid != 0 && target.from_uid == 0) serakki::atmosphere::unlink_transition(session.spaces, entry.slot);
         sp.atmosphere = target;
@@ -256,25 +258,26 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
             serakki::item::erase(session, entry.slot, true);
             return;
         } else {
-            if (entry.p.snap.idx == undo::kNoSnapshot) {
-                entry.p.snap.idx = static_cast<undo::SnapshotIndex>(session.journal.items.size());
+            if (payload.snapshot_index == undo::kNoSnapshot) {
+                payload.snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.items.size());
                 session.journal.items.push_back(serakki::item::snapshot(session.items, entry.slot));
             } else {
-                session.journal.items[entry.p.snap.idx] = serakki::item::snapshot(session.items, entry.slot);
+                session.journal.items[payload.snapshot_index] = serakki::item::snapshot(session.items, entry.slot);
             }
             serakki::item::erase(session, entry.slot, false);
-            entry.op = undo::Operation::destroy_item;
+            entry.operation = undo::Operation::destroy_item;
             return;
         }
     }
     case undo::Operation::destroy_item: {
-        const auto &snapshot = session.journal.items[entry.p.snap.idx];
+        const auto &snapshot = session.journal.items[payload.snapshot_index];
         serakki::item::restore(session, snapshot);
         if constexpr (!kRollback) {
-            entry.op = undo::Operation::create_item;
+            entry.operation = undo::Operation::create_item;
             entry.slot = snapshot.slot;
             if constexpr (kReplay) {
-                if (replay_marks && entry.p.snap.idx >= replay_marks->items) entry.p.snap.idx = undo::kNoSnapshot;
+                if (replay_marks && payload.snapshot_index >= replay_marks->items)
+                    payload.snapshot_index = undo::kNoSnapshot;
             }
         }
         return;
@@ -284,21 +287,21 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
         const auto cur_x = static_cast<std::uint32_t>(session.items.locations[s].x);
         const auto cur_y = static_cast<std::uint32_t>(session.items.locations[s].y);
         serakki::board::index::erase(session.spaces, session.items, session.config->spaces, s);
-        session.items.locations[s].x = entry.p.move_same.x;
-        session.items.locations[s].y = entry.p.move_same.y;
+        session.items.locations[s].x = payload.move.x;
+        session.items.locations[s].y = payload.move.y;
         serakki::board::index::insert(session.spaces, session.items, session.config->spaces, s);
         if constexpr (kRollback) {
-            if (entry.flags & 1U) session.items.revisions[s] = entry.p.move_same.rev;
+            if (entry.restore_revision) session.items.revisions[s] = payload.move.revision;
         } else {
-            entry.p.move_same.x = cur_x;
-            entry.p.move_same.y = cur_y;
-            if (entry.flags & 1U) std::swap(session.items.revisions[s], entry.p.move_same.rev);
+            payload.move.x = cur_x;
+            payload.move.y = cur_y;
+            if (entry.restore_revision) std::swap(session.items.revisions[s], payload.move.revision);
         }
         return;
     }
     case undo::Operation::move_cross_space: {
         const Slot s = entry.slot;
-        auto &snapshot = session.journal.moves[entry.p.snap.idx];
+        auto &snapshot = session.journal.moves[payload.snapshot_index];
         const Slot cur_sp = session.items.space_slots[s];
         const serakki::location::Coordinate cur_x = session.items.locations[s].x;
         const serakki::location::Coordinate cur_y = session.items.locations[s].y;
@@ -328,50 +331,50 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
         return;
     }
     case undo::Operation::item_swap: {
-        auto &swap = entry.p.item_swap;
-        serakki::board::index::swap(session.spaces, session.items, session.config->spaces, entry.slot, swap.other);
+        auto &swap = payload.swap;
+        serakki::board::index::swap(session.spaces, session.items, session.config->spaces, entry.slot, swap.other_slot);
         if constexpr (kRollback) {
-            session.items.revisions[entry.slot] = swap.rev;
-            session.items.revisions[swap.other] = swap.other_rev;
+            session.items.revisions[entry.slot] = swap.revision;
+            session.items.revisions[swap.other_slot] = swap.other_revision;
         } else {
-            std::swap(session.items.revisions[entry.slot], swap.rev);
-            std::swap(session.items.revisions[swap.other], swap.other_rev);
+            std::swap(session.items.revisions[entry.slot], swap.revision);
+            std::swap(session.items.revisions[swap.other_slot], swap.other_revision);
         }
         return;
     }
     case undo::Operation::item_rev: {
         if constexpr (kRollback) {
-            session.items.revisions[entry.slot] = entry.p.u64.a;
+            session.items.revisions[entry.slot] = payload.item_revision;
         } else {
-            std::swap(session.items.revisions[entry.slot], entry.p.u64.a);
+            std::swap(session.items.revisions[entry.slot], payload.item_revision);
         }
         return;
     }
     case undo::Operation::item_hold: {
         if constexpr (kRollback) {
-            session.items.holds[entry.slot] = entry.p.u64.a;
+            session.items.holds[entry.slot] = payload.item_hold;
         } else {
-            std::swap(session.items.holds[entry.slot], entry.p.u64.a);
+            std::swap(session.items.holds[entry.slot], payload.item_hold);
         }
         return;
     }
     case undo::Operation::item_counter_set: {
-        auto &state = vector::view(session.items.counter_entries[entry.slot])[entry.aux16].state;
+        auto &state = vector::view(session.items.counter_entries[entry.slot])[entry.index].state;
         if constexpr (kRollback) {
-            state = entry.p.counter_rev.state;
-            if (entry.flags & 1U) session.items.revisions[entry.slot] = entry.p.counter_rev.rev;
+            state = payload.counter.state;
+            if (entry.restore_revision) session.items.revisions[entry.slot] = payload.counter.revision;
         } else {
-            std::swap(state, entry.p.counter_rev.state);
-            if (entry.flags & 1U) std::swap(session.items.revisions[entry.slot], entry.p.counter_rev.rev);
+            std::swap(state, payload.counter.state);
+            if (entry.restore_revision) std::swap(session.items.revisions[entry.slot], payload.counter.revision);
         }
         return;
     }
     case undo::Operation::item_counter_add: {
         auto &counters = session.items.counter_entries[entry.slot];
-        auto &snapshot = session.journal.counter_adds[entry.p.snap.idx];
+        auto &snapshot = session.journal.counter_adds[payload.snapshot_index];
         if (!snapshot.present) {
-            const auto counter = vector::view(counters)[entry.aux16];
-            vector::erase(counters, entry.aux16);
+            const auto counter = vector::view(counters)[entry.index];
+            vector::erase(counters, entry.index);
             if (counter.definition_index != kNoDef && counter.definition_index < 64)
                 session.items.counter_masks[entry.slot] &= ~(std::uint64_t{1} << counter.definition_index);
             const bool cur_has = session.items.has_counters[entry.slot] != 0;
@@ -385,7 +388,8 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
             }
         } else {
             vector::insert(
-                counters, entry.aux16, serakki::counter::runtime::CounterRuntime{snapshot.uid, snapshot.definition_index, snapshot.state}
+                counters, entry.index,
+                serakki::counter::runtime::CounterRuntime{snapshot.uid, snapshot.definition_index, snapshot.state}
             );
             if (snapshot.definition_index != kNoDef && snapshot.definition_index < 64)
                 session.items.counter_masks[entry.slot] |= (std::uint64_t{1} << snapshot.definition_index);
@@ -399,11 +403,11 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
         return;
     }
     case undo::Operation::item_timer_set: {
-        auto &deadline = vector::view(session.items.deadlines[entry.slot])[entry.aux16];
+        auto &deadline = vector::view(session.items.deadlines[entry.slot])[entry.index];
         if constexpr (kRollback) {
-            deadline = entry.p.u64.a;
+            deadline = payload.interval_deadline_ms;
         } else {
-            std::swap(deadline, entry.p.u64.a);
+            std::swap(deadline, payload.interval_deadline_ms);
         }
         if (!session.items.timer_dirty[entry.slot]) {
             session.items.timer_dirty[entry.slot] = 1;
@@ -415,20 +419,20 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
         const Slot s = entry.slot;
         if constexpr (!kRollback) {
             const auto snapshot = serakki::job::snapshot(session.jobs, s);
-            if (entry.p.snap.idx == undo::kNoSnapshot) {
-                entry.p.snap.idx = static_cast<undo::SnapshotIndex>(session.journal.jobs.size());
+            if (payload.snapshot_index == undo::kNoSnapshot) {
+                payload.snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.jobs.size());
                 session.journal.jobs.push_back(snapshot);
             } else {
-                session.journal.jobs[entry.p.snap.idx] = snapshot;
+                session.journal.jobs[payload.snapshot_index] = snapshot;
             }
-            entry.op = undo::Operation::destroy_job;
+            entry.operation = undo::Operation::destroy_job;
         }
         serakki::job::detach(session, s);
         if constexpr (kRollback) session.jobs.deferred_free.push_back(s);
         return;
     }
     case undo::Operation::destroy_job: {
-        const auto &snapshot = session.journal.jobs[entry.p.snap.idx];
+        const auto &snapshot = session.journal.jobs[payload.snapshot_index];
         const Slot s = snapshot.slot;
         auto &j = session.jobs.rows[s];
         j.id = snapshot.id;
@@ -448,25 +452,26 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
             timing::wheel::insert(session.jobs.wheel, s, j.deadline_ms);
         ++session.jobs.live_count;
         if constexpr (!kRollback) {
-            entry.op = undo::Operation::create_job;
+            entry.operation = undo::Operation::create_job;
             entry.slot = s;
             if constexpr (kReplay) {
-                if (replay_marks && entry.p.snap.idx >= replay_marks->jobs) entry.p.snap.idx = undo::kNoSnapshot;
+                if (replay_marks && payload.snapshot_index >= replay_marks->jobs)
+                    payload.snapshot_index = undo::kNoSnapshot;
             }
         }
         return;
     }
     case undo::Operation::job_clock: {
-        auto &j = session.jobs.rows[entry.slot];
+        auto &job = session.jobs.rows[entry.slot];
         if constexpr (kRollback) {
-            j.remaining_ms = entry.p.u64.a;
-            j.deadline_ms = entry.p.u64.b;
+            job.remaining_ms = payload.job_clock.remaining_ms;
+            job.deadline_ms = payload.job_clock.deadline_ms;
         } else {
-            std::swap(j.remaining_ms, entry.p.u64.a);
-            std::swap(j.deadline_ms, entry.p.u64.b);
+            std::swap(job.remaining_ms, payload.job_clock.remaining_ms);
+            std::swap(job.deadline_ms, payload.job_clock.deadline_ms);
         }
-        if (!j.conditional && !j.wheel_dirty) {
-            j.wheel_dirty = true;
+        if (!job.conditional && !job.wheel_dirty) {
+            job.wheel_dirty = true;
             session.jobs.dirty_slots.push_back(entry.slot);
         }
         return;

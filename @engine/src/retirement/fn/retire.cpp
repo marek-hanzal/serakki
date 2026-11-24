@@ -91,13 +91,13 @@ void retire_item(serakki::session::Session &session, Slot root_slot, retirement:
         vector::push_back(owned_spaces, space_slot);
     }
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
-        const auto snap_idx = static_cast<undo::SnapshotIndex>(session.journal.items.size());
+        const auto snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.items.size());
         session.journal.items.push_back(serakki::item::snapshot(session.items, root_slot));
-        undo::Entry e{};
-        e.op = undo::Operation::destroy_item;
-        e.slot = root_slot;
-        e.p.snap.idx = snap_idx;
-        serakki::undo::log(session.journal, e);
+        serakki::undo::log(session.journal, undo::Entry{
+            .operation = undo::Operation::destroy_item,
+            .slot = root_slot,
+            .payload = {.snapshot_index = snapshot_index},
+        });
     }
     serakki::item::erase(session, root_slot, true);
     for (Slot space_slot : vector::view(owned_spaces)) {
@@ -157,13 +157,13 @@ void retire_space(
     if (session.header.previous_space == destroyed_id) serakki::space::navigation::set_previous(session, 0);
 
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
-        const auto snap_idx = static_cast<undo::SnapshotIndex>(session.journal.spaces.size());
+        const auto snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.spaces.size());
         session.journal.spaces.push_back(serakki::space::snapshot(session.spaces, space_slot));
-        undo::Entry e{};
-        e.op = undo::Operation::destroy_space;
-        e.slot = space_slot;
-        e.p.snap.idx = snap_idx;
-        serakki::undo::log(session.journal, e);
+        serakki::undo::log(session.journal, undo::Entry{
+            .operation = undo::Operation::destroy_space,
+            .slot = space_slot,
+            .payload = {.snapshot_index = snapshot_index},
+        });
     }
     serakki::space::erase(session, space_slot, true);
 

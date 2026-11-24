@@ -20,7 +20,7 @@
 #include "outcome-plan/schema/context.hpp"
 #include "outcome/fn/apply.hpp"
 #include "outcome/fn/held.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "record/fn/mark.hpp"
 #include "record/fn/truncate.hpp"
@@ -46,10 +46,8 @@
 namespace serakki::contact {
 
 using neon::DefIdx;
-using neon::InteractionRefusal;
 using neon::kNoSlot;
-using neon::OutcomeRefusal;
-using neon::OutcomeStatus;
+using serakki::outcome::Status;
 using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
@@ -59,7 +57,7 @@ using serakki::undo::Mark;
 using serakki::undo::Savepoint;
 using serakki::slot::Slot;
 
-OutcomeStatus apply(
+Status apply(
     Session &session,
     Records &records,
     Mark population_mark,
@@ -93,7 +91,7 @@ OutcomeStatus apply(
      * Both sides see the same snapshot, with each side's actual Self as
      * subject. The rule owner supplies the authored programs and Conditions.
      */
-    auto prepare_branch = [&](bool receiver) -> OutcomeStatus {
+    auto prepare_branch = [&](bool receiver) -> Status {
         const auto program_index = receiver ? rule.receiver : rule.dragged;
         if (!program_index) return {};
         const Slot subject_slot = receiver ? target_slot : source_slot;
@@ -116,8 +114,8 @@ OutcomeStatus apply(
         if (program.available->uid != 0) {
             const auto gate = serakki::condition::evaluate(*program.available, context, scratch.condition, true);
             if (!gate.active) {
-                return std::unexpected(OutcomeRefusal{
-                    InteractionRefusal{rule.uid, receiver, 0, gate},
+                return std::unexpected(outcome::Refusal{
+                    Refusal{rule.uid, receiver, 0, gate},
                     "Selected interaction is unavailable.",
                 });
             }
@@ -147,8 +145,8 @@ OutcomeStatus apply(
             const Slot live_subject = serakki::item::find(items, branch.subject_id);
             if (live_subject == kNoSlot || items.definitions[live_subject] != branch.subject_def) {
                 serakki::record::truncate(records, record_mark);
-                return std::unexpected(OutcomeRefusal{
-                    InteractionRefusal{rule.uid, branch.receiver, branch.subject_id, {}},
+                return std::unexpected(outcome::Refusal{
+                    Refusal{rule.uid, branch.receiver, branch.subject_id, {}},
                     "Selected interaction is unavailable.",
                 });
             }

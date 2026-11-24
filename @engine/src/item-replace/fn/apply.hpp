@@ -2,7 +2,7 @@
 
 #include "item-replace/schema/replacement.hpp"
 #include "kernel/types.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 #include <expected>
 #include <optional>
@@ -28,7 +28,7 @@ namespace serakki::item::replace {
  * result. A hold refuses the effect. A successful result carries the
  * Counters for later Transfer.
  */
-[[nodiscard]] std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
+[[nodiscard]] std::expected<std::optional<Replacement>, serakki::outcome::Refusal> apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Replace &effect,

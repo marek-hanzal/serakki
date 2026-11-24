@@ -1,12 +1,11 @@
 #pragma once
 
+#include "contact/schema/refusal.hpp"
 #include "error/schema/failure_ref.hpp"
-#include "error/schema/interaction_failure_detail.hpp"
-#include "error/world_issue.hpp"
+#include "session-state/schema/issue.hpp"
 
 #include <cstdint>
 #include <string>
-#include <variant>
 #include <vector>
 
 namespace serakki::error {
@@ -22,8 +21,8 @@ struct Failure {
     using Payload = std::variant<
         std::monostate,
         std::vector<FailureRef>,
-        InteractionFailureDetail,
-        std::vector<neon::WorldIssue>>;
+        contact::Refusal,
+        std::vector<session::state::Issue>>;
 
     /* Stable reason used to classify the failure and write it over SKB3. */
     WireErrorCode code;

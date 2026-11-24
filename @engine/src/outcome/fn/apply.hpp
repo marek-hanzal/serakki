@@ -1,6 +1,6 @@
 #pragma once
 
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 namespace serakki::production::input {
 struct Scratch;
@@ -31,7 +31,7 @@ struct Scratch;
  * transaction. A retired origin ends application. The Move allowance and
  * the last Replace lineage belong to this plan's application.
  */
-[[nodiscard]] neon::OutcomeStatus apply(
+[[nodiscard]] Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Plan &plan,

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 namespace serakki::condition {
 struct Scratch;
@@ -33,7 +33,7 @@ namespace serakki::production::order {
  * start or an exhausted query rejects the Outcome and lets the caller roll
  * back its effects.
  */
-[[nodiscard]] neon::OutcomeStatus apply(
+[[nodiscard]] serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Order &order,

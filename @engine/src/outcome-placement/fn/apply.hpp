@@ -1,7 +1,7 @@
 #pragma once
 
 #include "kernel/types.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 
 namespace serakki::outcome::plan {
 struct Placement;
@@ -31,7 +31,7 @@ namespace serakki::outcome::placement {
  * Self or spawns the selected Items in plan order. The caller settles any
  * Space initialization, placement writes and Records with the Outcome.
  */
-[[nodiscard]] neon::OutcomeStatus apply(
+[[nodiscard]] Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect,

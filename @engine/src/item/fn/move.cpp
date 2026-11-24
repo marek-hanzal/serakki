@@ -48,14 +48,18 @@ void move(
         x <= UINT32_MAX && y <= UINT32_MAX) {
         const Identity next_rev = bump_revision ? serakki::identity::issue(session.identity_cursor) : 0;
         if (session.journal.transaction_depth > 0 && !session.journal.applying) {
-            undo::Entry entry{};
-            entry.op = undo::Operation::move_same_space;
-            entry.flags = bump_revision ? 1U : 0U;
-            entry.slot = item_slot;
-            entry.p.move_same.rev = session.items.revisions[item_slot];
-            entry.p.move_same.x = static_cast<std::uint32_t>(old_location.x);
-            entry.p.move_same.y = static_cast<std::uint32_t>(old_location.y);
-            session.journal.entries.push_back(entry);
+            session.journal.entries.push_back({
+                .operation = undo::Operation::move_same_space,
+                .restore_revision = bump_revision,
+                .slot = item_slot,
+                .payload = {
+                    .move = {
+                        .revision = session.items.revisions[item_slot],
+                        .x = static_cast<std::uint32_t>(old_location.x),
+                        .y = static_cast<std::uint32_t>(old_location.y),
+                    },
+                },
+            });
         }
         serakki::board::index::erase(session.spaces, session.items, session.config->spaces, item_slot);
         session.items.locations[item_slot].x = x;
@@ -71,11 +75,11 @@ void move(
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
         const auto snapshot_index = static_cast<undo::SnapshotIndex>(session.journal.moves.size());
         session.journal.moves.push_back({old_space, old_previous, old_next, old_location.x, old_location.y});
-        undo::Entry entry{};
-        entry.op = undo::Operation::move_cross_space;
-        entry.slot = item_slot;
-        entry.p.snap.idx = snapshot_index;
-        session.journal.entries.push_back(entry);
+        session.journal.entries.push_back({
+            .operation = undo::Operation::move_cross_space,
+            .slot = item_slot,
+            .payload = {.snapshot_index = snapshot_index},
+        });
     }
 
     serakki::board::index::erase(session.spaces, session.items, session.config->spaces, item_slot);
@@ -109,10 +113,16 @@ void swap(serakki::session::Session &session, Slot first_slot, Slot second_slot)
         throw std::logic_error("Swap requires two distinct Items in the same Board.");
     const Identity first_revision = serakki::identity::issue(session.identity_cursor);
     const Identity second_revision = serakki::identity::issue(session.identity_cursor);
-    serakki::undo::log(session.journal, {
-        .op = undo::Operation::item_swap,
+    serakki::undo::log(session.journal, undo::Entry{
+        .operation = undo::Operation::item_swap,
         .slot = first_slot,
-        .p = {second_slot, session.items.revisions[first_slot], session.items.revisions[second_slot]},
+        .payload = {
+            .swap = {
+                .revision = session.items.revisions[first_slot],
+                .other_revision = session.items.revisions[second_slot],
+                .other_slot = second_slot,
+            },
+        },
     });
     serakki::board::index::swap(session.spaces, session.items, session.config->spaces, first_slot, second_slot);
     session.items.revisions[first_slot] = first_revision;

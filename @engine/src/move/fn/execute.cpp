@@ -10,7 +10,7 @@
 #include "kernel/types.hpp"
 #include "move/schema/selection.hpp"
 #include "outcome/fn/held.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "record/fn/append.hpp"
 #include "record/fn/fill.hpp"
@@ -40,10 +40,9 @@
 namespace serakki::move {
 
 using neon::kNoSlot;
-using neon::MoveBlockReason;
-using neon::MoveRefusal;
-using neon::OutcomeRefusal;
-using neon::OutcomeStatus;
+using serakki::outcome::MoveRefusal;
+using serakki::outcome::Refusal;
+using serakki::outcome::Status;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
 using serakki::item::record::InteractionRecord;
@@ -55,7 +54,7 @@ using serakki::undo::Mark;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
 
-OutcomeStatus execute(
+Status execute(
     Session &session,
     Records &records,
     const Selection &selection,
@@ -74,7 +73,7 @@ OutcomeStatus execute(
 
     const BoardLocation previous = items.locations[source];
     const auto step = serakki::routing::next(session, source, selection.target, random, scratch.routing);
-    if (!step) return std::unexpected(OutcomeRefusal{MoveRefusal{MoveBlockReason::no_route}, "no-route"});
+    if (!step) return std::unexpected(Refusal{MoveRefusal{MoveRefusal::Reason::no_route}, "no-route"});
 
     const BoardLocation destination{step->cell, previous.space};
     if (step->contact_slot == kNoSlot) {
@@ -98,7 +97,7 @@ OutcomeStatus execute(
     );
     if (!contact) {
         return std::unexpected(
-            OutcomeRefusal{MoveRefusal{MoveBlockReason::no_interaction}, "no-interaction"}
+            Refusal{MoveRefusal{MoveRefusal::Reason::no_interaction}, "no-interaction"}
         );
     }
 

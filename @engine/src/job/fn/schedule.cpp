@@ -39,12 +39,11 @@ bool credit(serakki::session::Session &session, Slot job_slot) {
     auto &run = session.jobs.rows[job_slot];
     if (run.remaining_ms == 0) return true;
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
-        undo::Entry entry{};
-        entry.op = undo::Operation::job_clock;
-        entry.slot = job_slot;
-        entry.p.u64.a = run.remaining_ms;
-        entry.p.u64.b = run.deadline_ms;
-        session.journal.entries.push_back(entry);
+        session.journal.entries.push_back({
+            .operation = undo::Operation::job_clock,
+            .slot = job_slot,
+            .payload = {.job_clock = {.remaining_ms = run.remaining_ms, .deadline_ms = run.deadline_ms}},
+        });
     }
     run.remaining_ms = run.remaining_ms > kStepMs ? run.remaining_ms - kStepMs : 0;
     session.dirty = true;
@@ -57,12 +56,11 @@ void collect(serakki::session::Session &session, Identity cutoff, JobHandleVecto
         auto &run = session.jobs.rows[job_slot];
         if (!run.alive || run.conditional || run.id > cutoff) continue;
         if (session.journal.transaction_depth > 0 && !session.journal.applying) {
-            undo::Entry entry{};
-            entry.op = undo::Operation::job_clock;
-            entry.slot = job_slot;
-            entry.p.u64.a = run.remaining_ms;
-            entry.p.u64.b = run.deadline_ms;
-            session.journal.entries.push_back(entry);
+            session.journal.entries.push_back({
+                .operation = undo::Operation::job_clock,
+                .slot = job_slot,
+                .payload = {.job_clock = {.remaining_ms = run.remaining_ms, .deadline_ms = run.deadline_ms}},
+            });
         }
         run.remaining_ms = 0;
         run.deadline_ms = session.header.job_timeline_ms + kStepMs;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "slot/schema/slot.hpp"
 
 #include <expected>
@@ -27,7 +27,7 @@ namespace serakki::space::destination {
  * Inventory is usable when its owner is held. Initializing a Space appends
  * its Record inside the caller's transaction.
  */
-[[nodiscard]] std::expected<serakki::slot::Slot, neon::OutcomeRefusal> ensure(
+[[nodiscard]] std::expected<serakki::slot::Slot, serakki::outcome::Refusal> ensure(
     serakki::session::Session &session,
     serakki::record::Records &records,
     neon::DefRef definition,

@@ -2,7 +2,6 @@
 #include "clock/fn/set.hpp"
 #include "playlist/fn/select.hpp"
 #include "outcome/fn/apply.hpp"
-
 #include "board-location/schema/location.hpp"
 #include "counter/fn/apply.hpp"
 #include "counter-transfer/fn/apply.hpp"
@@ -14,6 +13,7 @@
 #include "outcome-placement/fn/apply.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome/fn/held.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "production-order/fn/apply.hpp"
 #include "item/fn/find.hpp"
@@ -31,7 +31,6 @@
 #include <optional>
 #include <type_traits>
 #include <utility>
-#include <variant>
 #include <vector>
 
 namespace serakki::move {
@@ -54,7 +53,7 @@ struct Transfer;
 
 namespace serakki::outcome {
 
-neon::OutcomeStatus apply(
+Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const plan::Plan &plan,
@@ -73,7 +72,7 @@ neon::OutcomeStatus apply(
         /* Retired Space slots stay reserved until the enclosing transaction settles. */
         if (!spaces.rows[origin_slot].alive) break;
         auto status = std::visit(
-            [&](const auto &selected) -> neon::OutcomeStatus {
+            [&](const auto &selected) -> Status {
                 using Effect = std::decay_t<decltype(selected)>;
 
                 if constexpr (std::is_same_v<Effect, plan::Counter>) {

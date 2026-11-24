@@ -7,6 +7,8 @@
 #include "atmosphere/schema/definition.hpp"
 #include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
+#include "board-location/fn/write.hpp"
+#include "identity/schema/identity.hpp"
 #include "atmosphere-state/fn/write.hpp"
 #include "item-state/fn/write.hpp"
 #include "job-state/fn/write.hpp"
@@ -21,9 +23,13 @@
 #include "space/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
 #include "session/schema/header.hpp"
+#include "session-state/schema/issue.hpp"
 
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
+#include <utility>
+#include <variant>
 #include <vector>
 #include <memory>
 
@@ -31,7 +37,21 @@ namespace serakki::session::state::skb3 {
 
 namespace wire = serakki::skb3;
 
+using neon::kMaxSafeInt;
 using serakki::slot::Slot;
+
+namespace {
+
+std::uint8_t schedule_reason_code(ScheduleIssue::Reason reason) noexcept {
+    switch (reason) {
+    case ScheduleIssue::Reason::unexpected: return 0;
+    case ScheduleIssue::Reason::missing: return 1;
+    case ScheduleIssue::Reason::invalid_phase: return 2;
+    }
+    std::unreachable();
+}
+
+} // namespace
 
 void write(serakki::skb3::Writer &writer, const serakki::session::Session &session, bool include_hold) {
     const std::uint8_t flags = static_cast<std::uint8_t>(
@@ -88,6 +108,57 @@ void write(serakki::skb3::Writer &writer, const serakki::session::Session &sessi
             }
         }
     }
+}
+
+void write(serakki::skb3::Writer &writer, const Issue &issue) {
+    std::visit(
+        [&](const auto &entry) {
+            using IssueType = std::decay_t<decltype(entry)>;
+            if constexpr (std::is_same_v<IssueType, CounterIssue>) {
+                wire::writer::u8(writer, 0);
+                wire::writer::varint(writer, entry.item);
+                wire::writer::varint(writer, entry.counter);
+                wire::writer::boolean(writer, entry.known);
+            } else if constexpr (std::is_same_v<IssueType, ScheduleIssue>) {
+                wire::writer::u8(writer, 1);
+                wire::writer::varint(writer, entry.item);
+                wire::writer::u8(writer, schedule_reason_code(entry.reason));
+            } else if constexpr (std::is_same_v<IssueType, AtmosphereIssue>) {
+                wire::writer::u8(writer, 2);
+                wire::writer::varint(writer, entry.space);
+            } else if constexpr (std::is_same_v<IssueType, PlaylistIssue>) {
+                wire::writer::u8(writer, 3);
+                wire::writer::varint(writer, entry.playlist);
+            } else if constexpr (std::is_same_v<IssueType, JobReferenceIssue>) {
+                if (entry.recipe) {
+                    wire::writer::u8(writer, 5);
+                    wire::writer::varint(writer, entry.job);
+                    wire::writer::varint(writer, entry.owner);
+                    wire::writer::varint(writer, *entry.recipe);
+                } else {
+                    wire::writer::u8(writer, 4);
+                    wire::writer::varint(writer, entry.job);
+                    wire::writer::varint(writer, entry.owner);
+                }
+            } else if constexpr (std::is_same_v<IssueType, JobTimeIssue>) {
+                wire::writer::u8(writer, 6);
+                wire::writer::varint(writer, entry.job);
+                wire::writer::varint(writer, entry.duration_ms);
+                wire::writer::varint(writer, entry.remaining_ms);
+                wire::writer::u8(writer, entry.duration_ms > kMaxSafeInt ? 0U : 1U);
+            } else if constexpr (std::is_same_v<IssueType, LocationIssue>) {
+                wire::writer::u8(writer, 7);
+                wire::writer::varint(writer, entry.item);
+                serakki::board::location::skb3::write(writer, entry.location);
+            } else if constexpr (std::is_same_v<IssueType, OccupiedLocationIssue>) {
+                wire::writer::u8(writer, 8);
+                wire::writer::varint(writer, entry.items.size());
+                for (serakki::identity::Identity item_id : entry.items) wire::writer::varint(writer, item_id);
+                serakki::board::location::skb3::write(writer, entry.location);
+            }
+        },
+        issue
+    );
 }
 
 }

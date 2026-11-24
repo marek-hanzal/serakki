@@ -3,7 +3,7 @@
 #include "config/schema/config.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/reset.hpp"
-#include "outcome/outcome_types.hpp"
+#include "outcome/schema/refusal.hpp"
 #include "space/fn/find.hpp"
 #include "space-address/fn/find.hpp"
 #include "space-address/schema/key.hpp"
@@ -19,14 +19,14 @@
 
 namespace serakki::space::reset {
 
-neon::OutcomeStatus apply(
+serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Reset &effect
 ) {
     if (!effect.new_def.found()) {
-        return std::unexpected(neon::OutcomeRefusal{
-            neon::SpaceRefusal{0, effect.new_def.uid}, "Reset Space definition is missing."
+        return std::unexpected(serakki::outcome::Refusal{
+            serakki::outcome::SpaceRefusal{0, effect.new_def.uid}, "Reset Space definition is missing."
         });
     }
 
@@ -35,14 +35,14 @@ neon::OutcomeStatus apply(
     serakki::slot::Slot target_slot = neon::kNoSlot;
     if (target.uid != 0) {
         if (!target.found()) {
-            return std::unexpected(neon::OutcomeRefusal{
-                neon::SpaceRefusal{0, target.uid}, "Reset target Space definition is missing."
+            return std::unexpected(serakki::outcome::Refusal{
+                serakki::outcome::SpaceRefusal{0, target.uid}, "Reset target Space definition is missing."
             });
         }
         target_slot = serakki::space::address::find(spaces.by_address, {0, target.uid});
         if (target_slot == neon::kNoSlot) {
-            return std::unexpected(neon::OutcomeRefusal{
-                neon::SpaceRefusal{0, target.uid}, "Reset target Space is not initialized."
+            return std::unexpected(serakki::outcome::Refusal{
+                serakki::outcome::SpaceRefusal{0, target.uid}, "Reset target Space is not initialized."
             });
         }
     } else {

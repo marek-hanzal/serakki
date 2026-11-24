@@ -105,11 +105,11 @@ namespace {
 Slot create(serakki::session::Session &session, Identity owner_id, Uid creating_def, DefIdx active_def) {
     const Identity id = serakki::identity::issue(session.identity_cursor);
     const Slot slot = serakki::space::insert(session, id, owner_id, creating_def, active_def);
-    undo::Entry e{};
-    e.op = undo::Operation::create_space;
-    e.slot = slot;
-    e.p.snap.idx = undo::kNoSnapshot;
-    serakki::undo::log(session.journal, e);
+    serakki::undo::log(session.journal, undo::Entry{
+        .operation = undo::Operation::create_space,
+        .slot = slot,
+        .payload = {.snapshot_index = undo::kNoSnapshot},
+    });
     session.dirty = true;
     return slot;
 }
