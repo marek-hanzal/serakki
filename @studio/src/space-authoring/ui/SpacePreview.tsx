@@ -5,34 +5,13 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useMaterialResourceUrls } from "~studio/material-authoring/ui/useMaterialResourceUrls";
-import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
-import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
-import { useAtmospherePreviewController } from "~studio/atmosphere-authoring/ui/useAtmospherePreviewController";
+import { AtmospherePreviewCanvas } from "~studio/atmosphere-authoring/ui/AtmospherePreviewCanvas";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
-import { match, P } from "ts-pattern";
 
 type SpacePreviewValue = Pick<
 	z.infer<typeof SpaceSchema>,
 	"width" | "height" | "mask" | "board" | "atmosphereUid"
 >;
-
-const ReadySpacePreview = (props: useAtmospherePreviewController.Props) => {
-	const { hostRef, failed } = useAtmospherePreviewController(props);
-	return (
-		<div className="relative h-[min(65dvh,48rem)] min-h-80 overflow-hidden rounded-xl border border-line bg-canvas">
-			<div
-				ref={hostRef}
-				className="pointer-events-none size-full"
-			/>
-			{failed ? (
-				<p className="absolute inset-0 grid place-items-center bg-canvas text-sm text-muted">
-					Preview unavailable
-				</p>
-			) : null}
-		</div>
-	);
-};
 
 /** Authored base visuals at noon, without a Worker, simulation, gestures or saved-game state. */
 export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) => {
@@ -60,50 +39,6 @@ export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) =
 			space.board,
 		],
 	);
-	const materials = useMemo(() => {
-		const materialUids = new Set([
-			...geometry.board.flatMap(({ itemUid }) => {
-				const item = project.config.itemById.get(itemUid);
-				return item === undefined
-					? []
-					: [
-							item.artwork.materialUid,
-						];
-			}),
-			...(lighting === undefined
-				? []
-				: readAtmosphereBackgroundsFn(lighting).flatMap(({ background }) =>
-						background?.materialUid === undefined
-							? []
-							: [
-									background.materialUid,
-								],
-					)),
-		]);
-		return [
-			...new Set(
-				[
-					...materialUids,
-				].flatMap((uid) => {
-					const material = readArtworkMaterialFn({
-						materials: project.config.materials,
-						uid,
-					});
-					return material === undefined
-						? []
-						: [
-								material,
-							];
-				}),
-			),
-		];
-	}, [
-		geometry.board,
-		lighting,
-		project.config.itemById,
-		project.config.materials,
-	]);
-	const resources = useMaterialResourceUrls(materials);
 	const validSize = SizeSchema.safeParse({
 		width: space.width,
 		height: space.height,
@@ -115,40 +50,15 @@ export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) =
 		>
 			<figcaption className="flex items-center justify-between text-sm font-semibold">
 				<span>Space preview</span>
-				<span className="font-normal tabular-nums text-muted">{formatGameTimeFn(12 * GameClock.HourMs)}</span>
+				<span className="font-normal tabular-nums text-muted">
+					{formatGameTimeFn(12 * GameClock.HourMs)}
+				</span>
 			</figcaption>
-			{match({
-				lighting,
-				validSize,
-				loading: !resources.ready,
-			})
-				.with(
-					{
-						lighting: P.nonNullable,
-						validSize: true,
-						loading: false,
-					},
-					({ lighting }) => (
-						<ReadySpacePreview
-							lighting={lighting}
-							time={12 * GameClock.HourMs}
-							space={geometry}
-							config={project.config}
-							resources={resources.urls}
-						/>
-					),
-				)
-				.with(
-					{
-						lighting: P.nonNullable,
-						validSize: true,
-						loading: true,
-					},
-					() => <p className="text-sm text-muted">Loading preview…</p>,
-				)
-				.otherwise(() => (
-					<p className="text-sm text-muted">Preview unavailable</p>
-				))}
+			<AtmospherePreviewCanvas
+				lighting={validSize ? lighting : undefined}
+				time={12 * GameClock.HourMs}
+				space={geometry}
+			/>
 		</figure>
 	);
 };

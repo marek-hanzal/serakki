@@ -1,4 +1,4 @@
-// long-file: 338 lines; one Atmosphere phase timeline editor: the 24h gap and insertion rules serve only its add, move and remove handlers and its phase collection.
+// long-file: 336 lines; one Atmosphere phase timeline editor: the 24h gap and insertion rules serve only its add, move and remove handlers and its phase collection.
 import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
@@ -309,26 +309,24 @@ export const AtmosphereTimelineFields = ({
 						) : null}
 						<AtmosphereLightingFields
 							value={phase.frame}
-							phasePreview={
-								<AtmospherePreview
-									time={phase.timeOfDayMs}
-									lighting={{
-										...value,
-										phases: [
-											{
-												...phase,
-												title: "Preview",
-											},
-										],
-									}}
-								/>
-							}
 							onChangeFn={(frame) =>
 								changePhaseFn({
 									...phase,
 									frame,
 								})
 							}
+						/>
+						<AtmospherePreview
+							time={phase.timeOfDayMs}
+							lighting={{
+								...value,
+								phases: [
+									{
+										...phase,
+										title: "Preview",
+									},
+								],
+							}}
 						/>
 					</div>
 				);

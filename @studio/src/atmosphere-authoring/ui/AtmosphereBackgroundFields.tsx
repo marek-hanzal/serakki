@@ -1,4 +1,4 @@
-// long-file: 284 lines; one Background capability panel: its default, Material-derived controls, bloom availability and enable/disable edit one phase value.
+// long-file: 280 lines; one Background capability panel: its default, Material-derived controls, bloom availability and enable/disable edit one phase value.
 import { AtmosphereBackgroundModeEnumSchema } from "~/atmosphere/schema/AtmosphereBackgroundModeEnumSchema";
 import { Button } from "~/primitive/ui/Button";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
@@ -7,7 +7,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
 import { MaterialSelector } from "~studio/material-authoring/ui/MaterialSelector";
 import { EyeOff, Image, PowerOff } from "lucide-react";
-import type { ReactNode } from "react";
 import { StudioCapabilityTransition } from "~studio/studio-control/ui/StudioCapabilityTransition";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
@@ -34,11 +33,9 @@ const defaultBackground = {
 /** Edits one timeline phase's background appearance. */
 export const AtmosphereBackgroundFields = ({
 	value,
-	preview,
 	onChangeFn,
 }: {
 	readonly value?: AtmosphereBackgroundSchema.Type;
-	readonly preview: ReactNode;
 	readonly onChangeFn: (background: AtmosphereBackgroundSchema.Type | undefined) => void;
 }) => {
 	const { config } = useStudioProject();
@@ -231,7 +228,6 @@ export const AtmosphereBackgroundFields = ({
 					) : null}
 				</div>
 			)}
-			{preview}
 		</div>
 	) : (
 		<Status

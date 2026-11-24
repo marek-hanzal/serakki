@@ -1,6 +1,5 @@
 import type { z } from "zod";
 import { CloudFog, PowerOff } from "lucide-react";
-import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import { StudioCapabilityTransition } from "~studio/studio-control/ui/StudioCapabilityTransition";
 import type { AtmosphereFogSchema } from "~/atmosphere/schema/AtmosphereFogSchema";
@@ -17,11 +16,9 @@ import { Status } from "~/primitive/ui/Status";
 export const AtmosphereFogFields = ({
 	value: fog,
 	onChangeFn,
-	preview,
 }: {
 	readonly value?: z.infer<typeof AtmosphereFogSchema>;
 	readonly onChangeFn: (fog: z.infer<typeof AtmosphereFogSchema> | undefined) => void;
-	readonly preview: ReactNode;
 }) => (
 	<StudioFormDetailPanel
 		title="Ground fog"
@@ -132,7 +129,6 @@ export const AtmosphereFogFields = ({
 								})
 							}
 						/>
-						<div className="col-span-3 min-w-0">{preview}</div>
 					</div>
 				)}
 			</StudioCapabilityTransition>

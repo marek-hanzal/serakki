@@ -1,5 +1,4 @@
 import { PowerOff, SunMoon } from "lucide-react";
-import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import { StudioCapabilityTransition } from "~studio/studio-control/ui/StudioCapabilityTransition";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
@@ -15,11 +14,9 @@ import { formatLightingPercentFn } from "~studio/atmosphere-authoring/fn/formatL
 export const AtmosphereSunMoonFields = ({
 	value,
 	onChangeFn,
-	preview,
 }: {
 	readonly value: AtmosphereLightingFrameSchema.Type["body"];
 	readonly onChangeFn: (body: AtmosphereLightingFrameSchema.Type["body"]) => void;
-	readonly preview: ReactNode;
 }) => (
 	<StudioFormDetailPanel
 		title="Sun / Moon"
@@ -96,7 +93,6 @@ export const AtmosphereSunMoonFields = ({
 								})
 							}
 						/>
-						<div className="col-span-2 min-w-0">{preview}</div>
 					</div>
 				)}
 			</StudioCapabilityTransition>

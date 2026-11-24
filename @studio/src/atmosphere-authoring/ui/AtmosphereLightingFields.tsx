@@ -1,5 +1,4 @@
 import { Sun } from "lucide-react";
-import type { ReactNode } from "react";
 import { AtmosphereBackgroundFields } from "~studio/atmosphere-authoring/ui/AtmosphereBackgroundFields";
 import { AtmosphereFogFields } from "~studio/atmosphere-authoring/ui/AtmosphereFogFields";
 import { AtmosphereSunMoonFields } from "~studio/atmosphere-authoring/ui/AtmosphereSunMoonFields";
@@ -70,11 +69,9 @@ const BoardOcclusionField = ({
 
 export const AtmosphereLightingFields = ({
 	value,
-	phasePreview,
 	onChangeFn,
 }: {
 	readonly value: AtmosphereLightingFrameSchema.Type;
-	readonly phasePreview: ReactNode;
 	readonly onChangeFn: (frame: AtmosphereLightingFrameSchema.Type) => void;
 }) => (
 	<div
@@ -205,13 +202,11 @@ export const AtmosphereLightingFields = ({
 							</section>
 						);
 					})}
-					{phasePreview}
 				</div>
 			)}
 		</StudioFormDetailPanel>
 		<AtmosphereBackgroundFields
 			value={value.background}
-			preview={phasePreview}
 			onChangeFn={(background) =>
 				onChangeFn({
 					...value,
@@ -221,7 +216,6 @@ export const AtmosphereLightingFields = ({
 		/>
 		<AtmosphereFogFields
 			value={value.fog}
-			preview={phasePreview}
 			onChangeFn={(fog) =>
 				onChangeFn({
 					...value,
@@ -231,7 +225,6 @@ export const AtmosphereLightingFields = ({
 		/>
 		<AtmosphereSunMoonFields
 			value={value.body}
-			preview={phasePreview}
 			onChangeFn={(body) =>
 				onChangeFn({
 					...value,

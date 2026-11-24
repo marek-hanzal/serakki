@@ -1,31 +1,35 @@
+// long-file: 268 lines; one preview lifetime: the Materials its frame shows, their resource loads, the canvas runtime and its frame and cursor updates share one mount and failure state.
 import type { z } from "zod";
 import { Cause, Effect, Exit } from "effect";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createAtmospherePreviewFx } from "~studio/tile-rendering/fx/createAtmospherePreviewFx";
 import { readTileActorVisualFx } from "~studio/tile-presentation/fx/readTileActorVisualFx";
-import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
+import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { useMaterialResourceUrls } from "~studio/material-authoring/ui/useMaterialResourceUrls";
 
 export namespace useAtmospherePreviewController {
 	export interface Props {
-		readonly lighting: AtmosphereLightingSchema.Type;
+		/** Omitted when the caller has nothing to preview, such as an invalid draft. */
+		readonly lighting: AtmosphereLightingSchema.Type | undefined;
 		readonly time: number;
+		/**
+		 * The fixed sample's Items. The sample shows only the Atmosphere: its Items lose their own
+		 * lamps, emission and glow. A Space instead places its own Board with all of its light.
+		 */
 		readonly items?: readonly ItemSchema.Type[];
 		readonly space?: Pick<z.infer<typeof SpaceSchema>, "width" | "height" | "mask" | "board">;
-		readonly config: GameConfig;
-		readonly resources: ReadonlyMap<number, MediaUrl>;
 		readonly zoom?: number;
-		readonly atmosphereOnly?: boolean;
 	}
 	export interface Output {
 		readonly hostRef: React.RefObject<HTMLDivElement | null>;
-		readonly failed: boolean;
+		readonly status: "loading" | "ready" | "unavailable";
 	}
 }
 
@@ -40,23 +44,92 @@ const reportExitFn = (
 	else setFailedFn(true);
 };
 
-/** Supervises the canvas and its replaceable resource loads under one mount lifetime. */
+/** Supervises the canvas, the Materials it shows and their replaceable resource loads under one mount lifetime. */
 export const useAtmospherePreviewController = ({
 	lighting,
 	time,
 	items,
 	space,
-	config,
-	resources,
 	zoom,
-	atmosphereOnly = false,
 }: useAtmospherePreviewController.Props): useAtmospherePreviewController.Output => {
+	const { config } = useStudioProject();
 	const hostRef = useRef<HTMLDivElement>(null);
 	const [runtime, setRuntimeFn] = useState<createAtmospherePreviewFx.Runtime>();
 	const [failed, setFailedFn] = useState(false);
+	const entries = useMemo(
+		() =>
+			space === undefined
+				? (items ?? []).map((item) => ({
+						item,
+						position: undefined,
+					}))
+				: space.board.flatMap(({ itemUid, x, y }) => {
+						const item = config.itemById.get(itemUid);
+						return item === undefined
+							? []
+							: [
+									{
+										item,
+										position: {
+											x,
+											y,
+										},
+									},
+								];
+					}),
+		[
+			items,
+			space,
+			config.itemById,
+		],
+	);
+	const backgroundUids = useMemo(
+		() => [
+			...new Set(
+				lighting === undefined
+					? []
+					: readAtmosphereBackgroundsFn(lighting).flatMap(({ background }) =>
+							background?.materialUid === undefined
+								? []
+								: [
+										background.materialUid,
+									],
+						),
+			),
+		],
+		[
+			lighting,
+		],
+	);
+	const materials = useMemo(
+		() =>
+			[
+				...new Set([
+					...entries.map(({ item }) => item.artwork.materialUid),
+					...backgroundUids,
+				]),
+			].flatMap((uid) => {
+				const material = readArtworkMaterialFn({
+					materials: config.materials,
+					uid,
+				});
+				return material === undefined
+					? []
+					: [
+							material,
+						];
+			}),
+		[
+			entries,
+			backgroundUids,
+			config.materials,
+		],
+	);
+	const resources = useMaterialResourceUrls(materials);
+	const available = lighting !== undefined;
 	useEffect(() => {
 		const host = hostRef.current;
-		if (host === null) return;
+		if (host === null || !available) return;
 		const controller = new AbortController();
 		setFailedFn(false);
 		void RendererRuntime.runPromiseExit(
@@ -90,48 +163,30 @@ export const useAtmospherePreviewController = ({
 		};
 	}, [
 		zoom,
+		available,
 	]);
 	useEffect(() => {
-		if (runtime === undefined) return;
+		if (runtime === undefined || lighting === undefined || !resources.ready) return;
 		const controller = new AbortController();
 		const getResourceUrlFn = (uid: number) => {
-			const url = resources.get(uid);
+			const url = resources.urls.get(uid);
 			if (url === undefined) throw new Error(`Preview resource ${uid} is not ready.`);
 			return url;
+		};
+		const game = {
+			config,
+			getResourceUrlFn,
 		};
 		setFailedFn(false);
 		void RendererRuntime.runPromiseExit(
 			Effect.gen(function* () {
-				const entries =
-					space === undefined
-						? (items ?? []).map((item) => ({
-								item,
-								position: undefined,
-							}))
-						: space.board.flatMap(({ itemUid, x, y }) => {
-								const item = config.itemById.get(itemUid);
-								return item === undefined
-									? []
-									: [
-											{
-												item,
-												position: {
-													x,
-													y,
-												},
-											},
-										];
-							});
 				const visuals = yield* Effect.forEach(entries, ({ item, position }) =>
 					readTileActorVisualFx({
 						item,
-						game: {
-							config,
-							getResourceUrlFn,
-						},
+						game,
 					}).pipe(
 						Effect.map((visual) => {
-							if (!atmosphereOnly)
+							if (space !== undefined)
 								return {
 									...visual,
 									position,
@@ -168,24 +223,11 @@ export const useAtmospherePreviewController = ({
 					time: "cursor",
 					items: visuals,
 					space,
-					backgroundMaterials: yield* Effect.forEach(
-						[
-							...new Set(
-								readAtmosphereBackgroundsFn(lighting).flatMap(({ background }) =>
-									background?.materialUid === undefined
-										? []
-										: [
-												background.materialUid,
-											],
-								),
-							),
-						],
-						(materialUid) =>
-							resolveArtworkMaterialFx({
-								materialUid,
-								config,
-								getResourceUrlFn,
-							}),
+					backgroundMaterials: yield* Effect.forEach(backgroundUids, (materialUid) =>
+						resolveArtworkMaterialFx({
+							materialUid,
+							...game,
+						}),
 					),
 				});
 			}),
@@ -197,11 +239,11 @@ export const useAtmospherePreviewController = ({
 	}, [
 		runtime,
 		lighting,
-		items,
+		entries,
+		backgroundUids,
 		space,
 		config,
 		resources,
-		atmosphereOnly,
 	]);
 	useEffect(() => {
 		if (runtime === undefined) return;
@@ -214,8 +256,13 @@ export const useAtmospherePreviewController = ({
 		runtime,
 		time,
 	]);
+	if (!available || failed)
+		return {
+			hostRef,
+			status: "unavailable",
+		};
 	return {
 		hostRef,
-		failed,
+		status: runtime !== undefined && resources.ready ? "ready" : "loading",
 	};
 };
