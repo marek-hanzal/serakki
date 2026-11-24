@@ -18,7 +18,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 const route = getRouteApi("/_app/studio/$projectId/items/$itemUid/detail/$sectionId");
 
 export const DetailSectionRoute = createClientOnlyFn(() => {
-	const { itemUid, sectionId } = route.useParams();
+	const { projectId, itemUid, sectionId } = route.useParams();
 	const search = route.useSearch();
 	const item = useStudioProject().config.itemById.get(itemUid);
 	const section = readSectionIdFn(sectionId);
@@ -65,8 +65,11 @@ export const DetailSectionRoute = createClientOnlyFn(() => {
 				direction={direction}
 			/>
 		))
-		.with("delete", () => {
-			return <DeleteSection item={item} />;
-		})
+		.with("delete", () => (
+			<DeleteSection
+				key={`${projectId}:${item.uid}`}
+				item={item}
+			/>
+		))
 		.exhaustive();
 });

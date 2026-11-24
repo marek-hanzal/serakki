@@ -34,7 +34,12 @@ const Probe = () => {
 	const project = useStudioProject();
 	const item = project.config.itemById.get(IdSchema.parse(itemUid));
 	if (!item) return null;
-	return <Controller item={item} />;
+	return (
+		<Controller
+			key={`${project.projectId}:${item.uid}`}
+			item={item}
+		/>
+	);
 };
 const Controller = ({ item }: useDeleteController.Props) => {
 	current = useDeleteController({

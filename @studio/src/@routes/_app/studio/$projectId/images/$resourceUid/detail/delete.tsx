@@ -6,11 +6,15 @@ export const Route = createFileRoute("/_app/studio/$projectId/images/$resourceUi
 		"~studio/resource-authoring/ui/StudioVisualDeleteSection"
 	);
 	return createLazyRoute("/_app/studio/$projectId/images/$resourceUid/detail/delete")({
-		component: () => (
-			<StudioVisualDeleteSection
-				resourceUid={Route.useParams().resourceUid}
-				type="image"
-			/>
-		),
+		component: () => {
+			const { projectId, resourceUid } = Route.useParams();
+			return (
+				<StudioVisualDeleteSection
+					key={`${projectId}:${resourceUid}`}
+					resourceUid={resourceUid}
+					type="image"
+				/>
+			);
+		},
 	});
 });

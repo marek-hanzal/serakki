@@ -1,12 +1,10 @@
-import { use, useCallback, useMemo } from "react";
-import { RegistryContext, useAtomRef } from "@effect/atom-react";
+import { useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
@@ -15,8 +13,6 @@ import { deleteStudioItemFx } from "~studio/item-authoring/fx/deleteStudioItemFx
 import { forceDeleteFx } from "~studio/item-authoring/fx/forceDeleteFx";
 import { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
-
-import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 export namespace useDeleteController {
@@ -43,27 +39,15 @@ export const useDeleteController = ({
 	item,
 }: useDeleteController.Props): useDeleteController.Output => {
 	const project = useStudioProject();
-	const registry = use(RegistryContext);
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
-	const owner = useMemo(
-		() => ({
-			state: AtomRef.make<{
-				readonly confirming: "safe" | "force" | null;
-				readonly result: AsyncResult.AsyncResult<void, unknown>;
-			}>({
-				confirming: null,
-				result: AsyncResult.initial(),
-			}),
-		}),
-		[
-			project,
-			item,
-			router,
-			navigation.enabled,
-		],
-	);
-	const state = useAtomRef(owner.state);
+	const [state, setStateFn] = useState<{
+		readonly confirming: "safe" | "force" | null;
+		readonly result: AsyncResult.AsyncResult<void, unknown>;
+	}>({
+		confirming: null,
+		result: AsyncResult.initial(),
+	});
 	const ownsVisitFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
@@ -76,21 +60,16 @@ export const useDeleteController = ({
 			},
 		},
 	});
-	const ownsSourceFn = useCallback(
-		() =>
-			ownsVisitFn() &&
-			registry.get(StudioProjectAtom(project.projectId)) === project &&
-			project.config.itemById.get(item.uid) === item,
+	const owner = useMemo(
+		() => ({}),
 		[
-			ownsVisitFn,
-			registry,
-			project,
-			item,
+			project.projectId,
+			item.uid,
 		],
 	);
 	const { returnFn } = useStudioReturnNavigation({
 		owner,
-		ownsSourceFn,
+		ownsSourceFn: ownsVisitFn,
 	});
 	const blockers = useMemo(
 		() =>
@@ -123,104 +102,60 @@ export const useDeleteController = ({
 	);
 	const admitsFn = (confirming: "safe" | "force") =>
 		confirming === "safe" ? blockers.length === 0 : forceImpact !== undefined;
-	const openFn = useCallback(
-		(force: boolean) => {
-			if (
-				!ownsSourceFn() ||
-				owner.state.value !== state ||
-				state.confirming !== null ||
-				state.result.waiting
-			)
-				return;
-			if (!admitsFn(force ? "force" : "safe")) return;
-			owner.state.set({
-				confirming: force ? "force" : "safe",
-				result: AsyncResult.initial(),
-			});
-		},
-		[
-			ownsSourceFn,
-			owner,
-			state,
-			blockers.length,
-			forceImpact,
-		],
-	);
-	const cancelFn = useCallback(() => {
-		if (!ownsSourceFn() || owner.state.value !== state || state.result.waiting) return;
-		owner.state.set({
+	const openFn = (force: boolean) => {
+		const confirming = force ? "force" : "safe";
+		if (!ownsVisitFn() || state.confirming !== null || state.result.waiting) return;
+		if (!admitsFn(confirming)) return;
+		setStateFn({
+			confirming,
+			result: AsyncResult.initial(),
+		});
+	};
+	const cancelFn = () => {
+		if (!ownsVisitFn() || state.result.waiting) return;
+		setStateFn({
 			confirming: null,
 			result: AsyncResult.initial(),
 		});
-	}, [
-		ownsSourceFn,
-		owner,
-		state,
-	]);
-	const confirmFn = useCallback(async () => {
-		if (
-			!ownsSourceFn() ||
-			owner.state.value !== state ||
-			state.confirming === null ||
-			state.result.waiting
-		)
-			return;
-		if (!admitsFn(state.confirming)) return;
-		const pending = {
-			confirming: state.confirming,
-			result: AsyncResult.initial<void, unknown>(true),
-		};
-		// The dialog snapshot owns same-tick admission; old Cancel/Confirm cannot borrow a reopened dialog.
-		owner.state.set(pending);
-		try {
-			const exit = await RendererRuntime.runPromiseExit(
-				deleteStudioItemFx({
-					projectId: project.projectId,
-					expectedRevision: project.revision,
-					itemUid: item.uid,
-					force: state.confirming === "force",
-					onDeletedFn: async () => {
-						if (!ownsSourceFn()) return;
-						const target = router.buildLocation({
+	};
+	const confirmFn = async () => {
+		const { confirming } = state;
+		if (!ownsVisitFn() || confirming === null || state.result.waiting) return;
+		if (!admitsFn(confirming)) return;
+		setStateFn({
+			confirming,
+			result: AsyncResult.initial(true),
+		});
+		const exit = await RendererRuntime.runPromiseExit(
+			deleteStudioItemFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				itemUid: item.uid,
+				force: confirming === "force",
+				onDeletedFn: () =>
+					returnFn(
+						router.buildLocation({
 							to: "/studio/$projectId/items/list",
 							params: {
 								projectId: project.projectId,
 							},
-						});
-						await returnFn(target, true);
-					},
-				}).pipe(Effect.asVoid),
-			);
-			if (ownsSourceFn())
-				owner.state.set({
-					confirming: state.confirming,
-					result: AsyncResult.fromExit(exit),
-				});
-			else if (
-				Exit.isFailure(exit) &&
-				!Cause.hasInterruptsOnly(exit.cause) &&
-				Option.isNone(readExactCauseFailureFn(exit.cause))
-			)
-				console.error("Retired Item deletion failed.", exit.cause);
-		} finally {
-			// Retirement releases this claim without publishing its outcome into a successor.
-			if (owner.state.value === pending)
-				owner.state.set({
-					confirming: null,
-					result: AsyncResult.initial(),
-				});
-		}
-	}, [
-		blockers.length,
-		forceImpact,
-		state,
-		project,
-		item,
-		owner,
-		ownsSourceFn,
-		returnFn,
-		router,
-	]);
+						}),
+						true,
+					),
+			}).pipe(Effect.asVoid),
+		);
+		if (ownsVisitFn())
+			setStateFn({
+				confirming,
+				result: AsyncResult.fromExit(exit),
+			});
+		else if (
+			Exit.isFailure(exit) &&
+			!Cause.hasInterruptsOnly(exit.cause) &&
+			Option.isNone(readExactCauseFailureFn(exit.cause))
+		)
+			console.error("Retired Item deletion failed.", exit.cause);
+	};
 	return {
 		blockers,
 		forceImpact,

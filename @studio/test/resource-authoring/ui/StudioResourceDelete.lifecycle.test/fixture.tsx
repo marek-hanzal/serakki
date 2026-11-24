@@ -20,12 +20,26 @@ const useResourceUid = () => {
 	if (!resourceUid) throw Error("Missing resource UID.");
 	return resourceUid;
 };
-const View = ({ type }: { readonly type: Exclude<ResourceTypeSchema.Type, "material"> }) => {
+const Controller = ({ resourceUid, type }: useStudioResourceDeleteController.Props) => {
 	current = useStudioResourceDeleteController({
-		resourceUid: useResourceUid(),
+		resourceUid,
 		type,
 	});
 	return null;
+};
+/** Production delete routes remount per project and resource. */
+const View = ({ type }: { readonly type: Exclude<ResourceTypeSchema.Type, "material"> }) => {
+	const { projectId } = useParams({
+		strict: false,
+	});
+	const resourceUid = useResourceUid();
+	return (
+		<Controller
+			key={`${projectId}:${resourceUid}`}
+			resourceUid={resourceUid}
+			type={type}
+		/>
+	);
 };
 export const pathFn = (
 	type: Exclude<ResourceTypeSchema.Type, "material">,

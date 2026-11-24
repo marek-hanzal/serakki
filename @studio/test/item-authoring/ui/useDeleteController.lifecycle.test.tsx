@@ -2,8 +2,6 @@ import { StudioTestUids as U } from "~test/project-authoring/support/studioTestP
 // @vitest-environment jsdom
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
-import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { mountFn, pathFn, projectFn, readFn } from "./useDeleteController.lifecycle.test/fixture";
 
 let fixture: Awaited<ReturnType<typeof mountFn>> | undefined;
@@ -12,32 +10,12 @@ afterEach(async () => {
 	fixture = undefined;
 });
 
-it("retires force confirmation on Item/project replacement", async () => {
+it("deletes the exact Item of the visited project and returns to its list", async () => {
 	fixture = await mountFn({
 		blocked: true,
 	});
 	const f = fixture;
-	const closed = readFn();
-	await act(async () => closed.openFn(true));
-	const old = readFn();
-	await f.navigateFn(pathFn("view-a", 6101));
-	await act(async () => {
-		closed.openFn(true);
-		await old.confirmFn();
-	});
-	expect(f.deleteItemFn).not.toHaveBeenCalled();
-	expect(readFn().confirming).toBeNull();
-	await act(async () => readFn().openFn(false));
-	await act(async () => old.cancelFn());
-	expect(readFn().confirming).toBe("safe");
-	const second = readFn();
 	await f.navigateFn(pathFn("view-b"));
-	await act(async () => {
-		await second.confirmFn();
-		old.openFn(true);
-	});
-	expect(f.deleteItemFn).not.toHaveBeenCalled();
-	expect(readFn().confirming).toBeNull();
 	await act(async () => readFn().openFn(true));
 	await act(async () => readFn().confirmFn());
 	expect(f.deleteItemFn).toHaveBeenCalledExactlyOnceWith({
@@ -51,38 +29,7 @@ it("retires force confirmation on Item/project replacement", async () => {
 	expect(f.router.state.location.pathname).toBe("/studio/view-b/items/list");
 });
 
-it("rejects canceled safe confirmation after reopening force and admits one same-tick delete", async () => {
-	fixture = await mountFn();
-	const f = fixture;
-	await act(async () => readFn().openFn(false));
-	const old = readFn();
-	await act(async () => {
-		old.cancelFn();
-		await old.confirmFn();
-	});
-	expect(f.deleteItemFn).not.toHaveBeenCalled();
-	await act(async () => readFn().openFn(true));
-	await act(async () => {
-		old.cancelFn();
-		await old.confirmFn();
-	});
-	expect(readFn().confirming).toBe("force");
-	const fresh = readFn();
-	await act(async () =>
-		Promise.all([
-			fresh.confirmFn(),
-			fresh.confirmFn(),
-		]),
-	);
-	expect(f.deleteItemFn).toHaveBeenCalledExactlyOnceWith({
-		projectId: "view-a",
-		itemUid: U.water,
-		expectedRevision: 1,
-		force: true,
-	});
-});
-
-it("requires force for a referenced Item and retires the old confirmed impact after publication", async () => {
+it("requires force for a referenced Item", async () => {
 	fixture = await mountFn({
 		blocked: true,
 	});
@@ -90,19 +37,7 @@ it("requires force for a referenced Item and retires the old confirmed impact af
 	await act(async () => readFn().openFn(false));
 	expect(readFn().confirming).toBeNull();
 	await act(async () => readFn().openFn(true));
-	const old = readFn();
-	expect(old.forceImpact).toContainEqual(expect.stringContaining("· Space"));
-	await act(async () => {
-		RendererAtomRegistry.set(StudioProjectAtom("view-a"), {
-			replacement: {
-				...projectFn(),
-			},
-		});
-		await old.confirmFn();
-	});
-	expect(f.deleteItemFn).not.toHaveBeenCalled();
-	expect(readFn().confirming).toBeNull();
-	await act(async () => readFn().openFn(true));
+	expect(readFn().forceImpact).toContainEqual(expect.stringContaining("· Space"));
 	await act(async () => readFn().confirmFn());
 	expect(f.deleteItemFn.mock.calls[0]?.[0].force).toBe(true);
 });

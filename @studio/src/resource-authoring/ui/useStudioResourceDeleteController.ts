@@ -1,14 +1,11 @@
-import { use, useCallback, useMemo } from "react";
-import { RegistryContext, useAtomRef } from "@effect/atom-react";
+import { useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
-import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
@@ -82,7 +79,6 @@ export const useStudioResourceDeleteController = ({
 	type,
 }: useStudioResourceDeleteController.Props): useStudioResourceDeleteController.Output => {
 	const project = useStudioProject();
-	const registry = use(RegistryContext);
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
 	const usages = useMemo(
@@ -96,135 +92,76 @@ export const useStudioResourceDeleteController = ({
 		],
 	);
 	const canDelete = type === "music" || type === "sfx" || usages.length === 0;
-	const owner = useMemo(
-		() => ({
-			state: AtomRef.make<{
-				readonly confirming: boolean;
-				readonly result: AsyncResult.AsyncResult<void, unknown>;
-			}>({
-				confirming: false,
-				result: AsyncResult.initial(),
-			}),
-		}),
-		[
-			project,
-			resourceUid,
-			type,
-			canDelete,
-			router,
-			navigation.enabled,
-		],
-	);
-	const state = useAtomRef(owner.state);
+	const [state, setStateFn] = useState<{
+		readonly confirming: boolean;
+		readonly result: AsyncResult.AsyncResult<void, unknown>;
+	}>({
+		confirming: false,
+		result: AsyncResult.initial(),
+	});
 	const ownsVisitFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
 		route: readDeleteRouteFn(type, project.projectId, resourceUid),
 	});
-	const ownsSourceFn = useCallback(
-		() =>
-			ownsVisitFn() &&
-			registry.get(StudioProjectAtom(project.projectId)) === project &&
-			project.resources.some(
-				(resource) => resource.uid === resourceUid && resource.type === type,
-			),
+	const owner = useMemo(
+		() => ({}),
 		[
-			ownsVisitFn,
-			registry,
-			project,
+			project.projectId,
 			resourceUid,
 			type,
 		],
 	);
 	const { returnFn } = useStudioReturnNavigation({
 		owner,
-		ownsSourceFn,
+		ownsSourceFn: ownsVisitFn,
 	});
-	const openFn = useCallback(() => {
-		if (!ownsSourceFn() || !canDelete || owner.state.value !== state || state.confirming)
-			return;
-		owner.state.set({
+	const openFn = () => {
+		if (!ownsVisitFn() || !canDelete || state.confirming) return;
+		setStateFn({
 			confirming: true,
 			result: AsyncResult.initial(),
 		});
-	}, [
-		ownsSourceFn,
-		canDelete,
-		owner,
-		state,
-	]);
-	const cancelFn = useCallback(() => {
-		if (!ownsSourceFn() || owner.state.value !== state || state.result.waiting) return;
-		owner.state.set({
+	};
+	const cancelFn = () => {
+		if (!ownsVisitFn() || state.result.waiting) return;
+		setStateFn({
 			confirming: false,
 			result: AsyncResult.initial(),
 		});
-	}, [
-		ownsSourceFn,
-		owner,
-		state,
-	]);
-	const confirmFn = useCallback(async () => {
-		if (
-			// biome-ignore lint/plugin/review-long-condition: Confirmation requires the same live owner and confirmation state, delete authority and an idle request before consuming the action.
-			!ownsSourceFn() ||
-			!canDelete ||
-			owner.state.value !== state ||
-			!state.confirming ||
-			state.result.waiting
-		)
-			return;
-		const pending = {
+	};
+	const confirmFn = async () => {
+		if (!ownsVisitFn() || !canDelete || !state.confirming || state.result.waiting) return;
+		setStateFn({
 			confirming: true,
-			result: AsyncResult.initial<void, unknown>(true),
-		};
-		// The dialog snapshot owns same-tick admission; old Cancel/Confirm cannot borrow a reopened dialog.
-		owner.state.set(pending);
-		try {
-			const exit = await RendererRuntime.runPromiseExit(
-				deleteStudioResourceFx({
-					projectId: project.projectId,
-					expectedRevision: project.revision,
-					resourceUid,
-					onDeletedFn: () =>
-						returnFn(
-							router.buildLocation(
-								readStudioResourceListTargetFn(type, project.projectId),
-							),
-							true,
+			result: AsyncResult.initial(true),
+		});
+		const exit = await RendererRuntime.runPromiseExit(
+			deleteStudioResourceFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				resourceUid,
+				onDeletedFn: () =>
+					returnFn(
+						router.buildLocation(
+							readStudioResourceListTargetFn(type, project.projectId),
 						),
-				}).pipe(Effect.asVoid),
-			);
-			if (ownsSourceFn())
-				owner.state.set({
-					confirming: true,
-					result: AsyncResult.fromExit(exit),
-				});
-			else if (
-				Exit.isFailure(exit) &&
-				!Cause.hasInterruptsOnly(exit.cause) &&
-				Option.isNone(readExactCauseFailureFn(exit.cause))
-			)
-				console.error("Retired resource deletion failed.", exit.cause);
-		} finally {
-			// Retirement releases this claim without publishing its outcome into a successor.
-			if (owner.state.value === pending)
-				owner.state.set({
-					confirming: false,
-					result: AsyncResult.initial(),
-				});
-		}
-	}, [
-		canDelete,
-		state,
-		router,
-		type,
-		project,
-		resourceUid,
-		owner,
-		ownsSourceFn,
-		returnFn,
-	]);
+						true,
+					),
+			}).pipe(Effect.asVoid),
+		);
+		if (ownsVisitFn())
+			setStateFn({
+				confirming: true,
+				result: AsyncResult.fromExit(exit),
+			});
+		else if (
+			Exit.isFailure(exit) &&
+			!Cause.hasInterruptsOnly(exit.cause) &&
+			Option.isNone(readExactCauseFailureFn(exit.cause))
+		)
+			console.error("Retired resource deletion failed.", exit.cause);
+	};
 	return {
 		usages,
 		confirming: state.confirming,
