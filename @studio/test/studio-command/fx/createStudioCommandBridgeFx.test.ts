@@ -30,7 +30,6 @@ const result = {
 	status: "success",
 	steps: [],
 	screenshots: [],
-	text: "done",
 } as const;
 
 it("settles only from the exact client generation and keeps B when A clears late", async () => {
@@ -119,7 +118,6 @@ it("timeout reports requested cancellation and records late confirmation without
 			status: "failed",
 			steps: [],
 			screenshots: [],
-			text: "Cancelled",
 			failure: {
 				requestId: event.request.id,
 				code: "cancelled",

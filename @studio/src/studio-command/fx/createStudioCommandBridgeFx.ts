@@ -1,4 +1,4 @@
-// long-file: 401 lines; one MCP request correlation bridge: owner registration, pending requests, cancellation, response admission and diagnostics share one owner slot and pending map.
+// long-file: 400 lines; one MCP request correlation bridge: owner registration, pending requests, cancellation, response admission and diagnostics share one owner slot and pending map.
 import { Effect } from "effect";
 import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { isMatching, match, P } from "ts-pattern";
@@ -82,7 +82,6 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 			status: "failed",
 			steps: [],
 			screenshots: [],
-			text: failure.message,
 			failure,
 		});
 		let owner:
@@ -376,9 +375,9 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 							)
 							.with(
 								{
-									status: "failed",
+									failure: P.select(),
 								},
-								({ text }) => Effect.fail(new Error(text)),
+								({ message }) => Effect.fail(new Error(message)),
 							)
 							.otherwise(() =>
 								Effect.fail(new Error("Invalid Studio Refresh response.")),

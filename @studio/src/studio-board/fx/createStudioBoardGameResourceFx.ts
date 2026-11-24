@@ -334,7 +334,6 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 						);
 					const initialSessionId = current.game.diagnosticSessionId;
 					const result = yield* runBoardCommandBatchFx({
-						project,
 						session: current.game,
 						commands,
 						requestId,

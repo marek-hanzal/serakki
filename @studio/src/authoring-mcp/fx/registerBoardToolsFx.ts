@@ -1,6 +1,5 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
-import { isMatching, P } from "ts-pattern";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { readMcpJsonResultFn } from "~studio/authoring-mcp/fn/readMcpJsonResultFn";
 import { formatMcpErrorFn } from "~studio/authoring-mcp/fn/formatMcpErrorFn";
@@ -13,6 +12,7 @@ import type { StudioMcpRepositoryRunPromiseFn } from "~studio/authoring-mcp/type
 import type { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
 import { BoardCommandRequestFailureSchema } from "~studio/studio-command/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandStepSchema } from "~studio/studio-command/schema/BoardCommandStepSchema";
+import { readBoardCommandReceiptFn } from "~studio/studio-command/fn/readBoardCommandReceiptFn";
 
 export namespace registerBoardToolsFx {
 	export interface Props
@@ -23,38 +23,14 @@ export namespace registerBoardToolsFx {
 }
 
 /** The Board receipt; image blocks follow the JSON text in `images` order. */
-const readBoardCommandResultFn = (result: BoardCommandBatchResultSchema.Type): CallToolResult => {
-	const failure = isMatching(
-		{
-			failure: P._,
-		},
-		result,
-	)
-		? result.failure
-		: undefined;
-	return {
-		...readMcpJsonResultFn(
-			{
-				status: result.status,
-				executionStatus: failure?.executionStatus ?? result.status,
-				...(failure === undefined
-					? {}
-					: {
-							failure,
-						}),
-				steps: result.steps,
-				...(result.screenshots.length === 0
-					? {}
-					: {
-							images: result.screenshots.map(({ id }) => id),
-						}),
-			},
-			// The batch result schema admits only base64 PNG data URLs.
-			result.screenshots.map(({ dataUrl }) => dataUrl.slice(dataUrl.indexOf(",") + 1)),
-		),
-		isError: result.status === "failed",
-	};
-};
+const readBoardCommandResultFn = (result: BoardCommandBatchResultSchema.Type): CallToolResult => ({
+	...readMcpJsonResultFn(
+		readBoardCommandReceiptFn(result),
+		// The batch result schema admits only base64 PNG data URLs.
+		result.screenshots.map(({ dataUrl }) => dataUrl.slice(dataUrl.indexOf(",") + 1)),
+	),
+	isError: result.status === "failed",
+});
 
 /** Board command execution; screenshot publication follows its settlement. */
 export const registerBoardToolsFx = Effect.fn("registerBoardToolsFx")(function* ({

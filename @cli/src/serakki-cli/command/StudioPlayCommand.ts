@@ -3,6 +3,7 @@ import { Console, Effect } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
 import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 import { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
+import { readBoardCommandReceiptFn } from "~studio/studio-command/fn/readBoardCommandReceiptFn";
 import { requestStudioCliFx } from "~cli/serakki-cli/fx/requestStudioCliFx";
 import { resolveStudioUserDataPathsFx } from "~cli/serakki-cli/fx/resolveStudioUserDataPathsFx";
 
@@ -46,7 +47,7 @@ export const StudioPlayCommand = Command.make(
 				return yield* Effect.fail(
 					new Error("Start Studio and open a project before playing Board commands."),
 				);
-			yield* Console.log(result.text);
+			yield* Console.log(JSON.stringify(readBoardCommandReceiptFn(result)));
 			if (result.status === "failed")
 				return yield* Effect.fail(new Error("Studio Board command playback failed."));
 		}).pipe(

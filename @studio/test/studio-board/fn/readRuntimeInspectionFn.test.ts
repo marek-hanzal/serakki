@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 import { readRuntimeInspectionFn } from "~studio/studio-board/fn/readRuntimeInspectionFn";
 import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
-import { formatRuntimeInspectionFn } from "~studio/studio-board/fn/formatRuntimeInspectionFn";
 
 it("keeps nonempty counters and paid Jobs bound to the exact selected item rather than its inventory ownership closure", () => {
 	const ownerId = 1,
@@ -97,12 +96,4 @@ it("keeps nonempty counters and paid Jobs bound to the exact selected item rathe
 			snapshot.jobs[0],
 		],
 	});
-	const text = formatRuntimeInspectionFn(result);
-	expect(text).toContain("701: 4");
-	expect(text).toContain("400 ms / 1000 ms");
-	const childJob = snapshot.jobs.find(({ ownerItemId }) => ownerItemId === childId);
-	if (childJob === undefined) throw new Error("Missing descendant Job witness.");
-	expect(text).not.toContain(`- ${childJob.id}:`);
-	expect(text).not.toContain("901");
-	expect(text).not.toMatch(/inventory/iu);
 });

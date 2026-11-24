@@ -4,7 +4,6 @@ import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/cr
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { runBoardCommandBatchFx } from "~studio/studio-command/fx/runBoardCommandBatchFx";
@@ -138,18 +137,6 @@ it("pins both move participants from one current exact read after Counter commit
 		const beforeBatch = worker.toWorker.length;
 		const batch = await Effect.runPromise(
 			runBoardCommandBatchFx({
-				project: {
-					projectId: "identity",
-					version: {
-						major: 1,
-						minor: 0,
-					},
-					revision: 1,
-					createdAtMs: 0,
-					updatedAtMs: 0,
-					config: prepareGameConfigFn(config),
-					resources: [],
-				},
 				session: client,
 				commands: [
 					{

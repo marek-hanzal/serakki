@@ -9,7 +9,6 @@ const SettledBatchSchema = z
 			"failed",
 		]),
 		steps: z.array(BoardCommandStepSchema).max(64),
-		text: z.string(),
 		screenshots: z
 			.array(
 				z
@@ -32,7 +31,6 @@ export const BoardCommandBatchResultSchema = z.union([
 		.object({
 			status: z.literal("failed"),
 			steps: z.tuple([]),
-			text: z.string(),
 			screenshots: z.tuple([]),
 			failure: BoardCommandRequestFailureSchema,
 		})

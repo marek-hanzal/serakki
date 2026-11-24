@@ -107,7 +107,8 @@ describe("Studio Board Manual settlement", () => {
 						})
 						.find(
 							(message) =>
-								message.kind === "request" && message.operation.op === "session.open",
+								message.kind === "request" &&
+								message.operation.op === "session.open",
 						);
 					if (open?.kind !== "request" || open.operation.op !== "session.open")
 						throw new Error("Missing successor session.open.");
@@ -126,9 +127,7 @@ describe("Studio Board Manual settlement", () => {
 							},
 						],
 					);
-					expect(result.text).toContain(
-						`Board mode at start: ${manual ? "manual" : "default"}`,
-					);
+					expect(result.status).toBe("success");
 				} finally {
 					yield* Deferred.succeed(releaseMode, undefined);
 					yield* owner.shutdownFx;

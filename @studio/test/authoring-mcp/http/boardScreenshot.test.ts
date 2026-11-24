@@ -43,7 +43,6 @@ it("pairs Board screenshot image blocks with command IDs and returns their PNG b
 						mimeType: "image/png" as const,
 					},
 				})),
-				text: '# Board command log\n\nID: "before"\n\nID: "after"',
 				screenshots: commands.flatMap((command) =>
 					command.type === "screenshot"
 						? [

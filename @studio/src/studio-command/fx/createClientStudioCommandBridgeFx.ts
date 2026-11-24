@@ -1,4 +1,4 @@
-// long-file: 310 lines; one client Studio command bridge: project/Board admission, Board navigation, command execution and transport settlement share one router, write admission and shutdown lifetime.
+// long-file: 308 lines; one client Studio command bridge: project/Board admission, Board navigation, command execution and transport settlement share one router, write admission and shutdown lifetime.
 import { Effect, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
@@ -241,8 +241,6 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 										status: "failed",
 										steps: [],
 										screenshots: [],
-										text:
-											cause instanceof Error ? cause.message : String(cause),
 										failure: {
 											requestId: request.id,
 											executionStatus: executionStarted

@@ -1,12 +1,9 @@
-// long-file: 649 lines; one ordered Board command batch: every command branch shares the replaceable session, direction pacing, step log and Markdown result it builds.
-import { match } from "ts-pattern";
+// long-file: 558 lines; one ordered Board command batch: every command branch shares the replaceable session, direction pacing and step receipts it builds.
 import type { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDirectionFx";
 import { readRuntimeInspectionFn } from "~studio/studio-board/fn/readRuntimeInspectionFn";
-import { formatRuntimeInspectionFn } from "~studio/studio-board/fn/formatRuntimeInspectionFn";
 import { readSingleLineValueFn } from "~studio/single-line-text/fn/readSingleLineValueFn";
 import { escapeJsonLineSeparatorsFn } from "~studio/single-line-text/fn/escapeJsonLineSeparatorsFn";
 import type { StudioBoardModeSchema } from "~studio/studio-board/schema/StudioBoardModeSchema";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Clock, Effect, Exit, Option } from "effect";
 import type { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
@@ -15,17 +12,14 @@ import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchem
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 import type { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
-import { formatBoardLineStatusFn } from "~studio/studio-board/fn/formatBoardLineStatusFn";
 import { formatBoardSnapshotTextFn } from "~studio/studio-board/fn/formatBoardSnapshotTextFn";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 export namespace runBoardCommandBatchFx {
 	export type Session = Pick<GameWorkerClient, "sessionId" | "getStatusFn" | "requestFn">;
 	export interface Props {
-		readonly project: ProjectPayloadSchema.Type;
 		readonly session: runBoardCommandBatchFx.Session;
 		readonly commands: BoardCommandSchema.Type["commands"];
 		readonly createDirectionFx: (
@@ -53,7 +47,6 @@ export namespace runBoardCommandBatchFx {
 
 /** Runs ordered Studio Board actions and retains committed steps when a later step fails. */
 export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(function* ({
-	project,
 	session: initialSession,
 	commands,
 	readModeFn,
@@ -103,30 +96,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		id: string;
 		dataUrl: string;
 	}> = [];
-	const output = [
-		"# Board command log",
-		`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`,
-		`Revision: ${project.revision}`,
-		`Board mode at start: ${readModeFn()}`,
-	];
-	const sectionFn = (
-		index: number,
-		command: BoardCommandSchema.Command,
-		status: "success" | "failed" | "skipped",
-		result: string,
-	) => {
-		let fenceLength = 3;
-		for (const match of result.matchAll(/`+/g))
-			fenceLength = Math.max(fenceLength, match[0].length + 1);
-		const fence = "`".repeat(fenceLength);
-		return [
-			`## ${index + 1}. ${command.type}`,
-			`ID: ${escapeJsonLineSeparatorsFn(JSON.stringify(command.id))}`,
-			`Status: ${status}`,
-			"Result:",
-			`${fence}text\n${result}\n${fence}`,
-		].join("\n\n");
-	};
 	const recordStepFx = (
 		command: BoardCommandSchema.Command,
 		index: number,
@@ -186,53 +155,37 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				}
 			}
 		});
+	const directFx = (command: BoardCommandSchema.Direction) =>
+		Effect.gen(function* () {
+			const owner = yield* acquireDirectionFx;
+			const before = yield* Clock.currentTimeMillis;
+			yield* owner.commandFx(command);
+			pausedMs += (yield* Clock.currentTimeMillis) - before;
+		});
 	for (const [index, command] of commands.entries()) {
 		yield* recordStepFx(command, index, "started");
-		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One timed step uses the current session and direction owner through reset or mutation and returns the receipt of exactly that completed command.
 		const step = Effect.gen(function* () {
 			yield* waitForCommandFx(command);
 			// Each command yields its own Effect program; a switch keeps that ordering and the narrowed payload in this generator.
 			switch (command.type) {
 				case "camera":
+					yield* directFx(command);
+					return {
+						type: "camera" as const,
+						result: command.data,
+					};
 				case "pointer":
-				case "button": {
-					const owner = yield* acquireDirectionFx;
-					const before = yield* Clock.currentTimeMillis;
-					yield* owner.commandFx(command);
-					pausedMs += (yield* Clock.currentTimeMillis) - before;
-					return match(command)
-						.with(
-							{
-								type: "camera",
-							},
-							({ data }) => ({
-								type: "camera" as const,
-								result: data,
-								text: "Applied camera direction.",
-							}),
-						)
-						.with(
-							{
-								type: "pointer",
-							},
-							({ data }) => ({
-								type: "pointer" as const,
-								result: data,
-								text: "Applied pointer direction.",
-							}),
-						)
-						.with(
-							{
-								type: "button",
-							},
-							({ data }) => ({
-								type: "button" as const,
-								result: data,
-								text: "Applied button direction.",
-							}),
-						)
-						.exhaustive();
-				}
+					yield* directFx(command);
+					return {
+						type: "pointer" as const,
+						result: command.data,
+					};
+				case "button":
+					yield* directFx(command);
+					return {
+						type: "button" as const,
+						result: command.data,
+					};
 				case "reset":
 					if (direction !== undefined) {
 						yield* direction.closeFx;
@@ -248,7 +201,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						result: {
 							currentSpace: session.getStatusFn().currentSpace,
 						},
-						text: "Board reset to its authored start state.",
 					};
 				case "mode":
 					yield* setModeFx(command.data.mode);
@@ -257,7 +209,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						result: {
 							mode: readModeFn(),
 						},
-						text: `Mode: ${readModeFn()}`,
 					};
 				case "reset_space":
 					yield* requireManualFx;
@@ -270,7 +221,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						result: {
 							...command.data,
 						},
-						text: `Rebuilt Space from definition ${readSingleLineValueFn(command.data.spaceUid)} to Space ${readSingleLineValueFn(command.data.space)}.`,
 					};
 				case "spawn_item": {
 					yield* requireManualFx;
@@ -295,7 +245,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							itemUid: created.itemUid,
 							location: created.location,
 						},
-						text: `Spawned item ${readSingleLineValueFn(itemUid)} [instance:${readSingleLineValueFn(created.itemId)}] at Space ${readSingleLineValueFn(space)} (${created.location.position.x}, ${created.location.position.y}).`,
 					};
 				}
 				case "remove_item": {
@@ -326,7 +275,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							itemUid: item.itemUid,
 							previousLocation: item.location,
 						},
-						text: `Removed item ${readSingleLineValueFn(item.itemUid)} [instance:${readSingleLineValueFn(item.itemId)}].`,
 					};
 				}
 				case "start_line": {
@@ -349,7 +297,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							ownerItemId,
 							productionUid: request.productionUid,
 						},
-						text: `Started Job ${readSingleLineValueFn(request.jobId)} on item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.productionUid)}. Inputs were paid atomically; completion waits for an eligible Tick.`,
 					};
 				}
 				case "cancel_job": {
@@ -369,9 +316,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							...command.data,
 							cancelled,
 						},
-						text: cancelled
-							? `Cancelled active Job ${readSingleLineValueFn(command.data.jobId)} on item instance ${readSingleLineValueFn(command.data.ownerItemId)}. Committed consumed material is not refunded.`
-							: `No active Job ${readSingleLineValueFn(command.data.jobId)} belongs to item instance ${readSingleLineValueFn(command.data.ownerItemId)}; nothing changed.`,
 					};
 				}
 				case "relocate_item": {
@@ -393,7 +337,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					return {
 						type: "relocate_item" as const,
 						result,
-						text: `Relocated instance ${readSingleLineValueFn(itemId)} to Space ${readSingleLineValueFn(targetSpace)} (${x}, ${y}); identity and owned state preserved.`,
 					};
 				}
 				case "move": {
@@ -452,7 +395,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					return {
 						type: "move" as const,
 						result,
-						text: `Player drop result: ${result.kind}.`,
 					};
 				}
 				case "set_time": {
@@ -464,7 +406,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					return {
 						type: "set_time" as const,
 						result,
-						text: `World time set to ${formatGameTimeFn(result.timeOfDayMs)}.`,
 					};
 				}
 				case "tick":
@@ -481,7 +422,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							elapsedMs: command.data.elapsedMs,
 							steps: command.data.elapsedMs / SimulationStepMs,
 						},
-						text: `Advanced ${command.data.elapsedMs} ms (${command.data.elapsedMs / SimulationStepMs} simulation steps).`,
 					};
 				case "show_space": {
 					const result = yield* requestFx({
@@ -492,7 +432,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					return {
 						type: "show_space" as const,
 						result,
-						text: `Displayed runtime Space ${readSingleLineValueFn(result.space)} (authored Space UID: ${readSingleLineValueFn(result.spaceUid)}).`,
 					};
 				}
 				case "board": {
@@ -500,14 +439,12 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						op: "board.layout",
 						payload: command.data ?? {},
 					});
-					const text = formatBoardSnapshotTextFn(layout);
 					return {
 						type: "board" as const,
 						result: {
 							space: layout.space,
-							text,
+							text: formatBoardSnapshotTextFn(layout),
 						},
-						text,
 					};
 				}
 				case "line_status": {
@@ -515,11 +452,9 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						op: "production.status",
 						payload: command.data,
 					});
-					const status = value;
 					return {
 						type: "line_status" as const,
-						result: status,
-						text: formatBoardLineStatusFn(status),
+						result: value,
 					};
 				}
 				case "runtime": {
@@ -548,17 +483,12 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						return {
 							type: "runtime" as const,
 							result,
-							text: formatRuntimeInspectionFn(result),
 						};
 					}
 
 					return {
 						type: "runtime" as const,
 						result: value.value,
-						text:
-							command.data?.itemId === undefined
-								? "Complete runtime state captured for this step."
-								: `Runtime details for live item instance ${escapeJsonLineSeparatorsFn(JSON.stringify(command.data.itemId))} captured for this step.`,
 					};
 				}
 				case "instances": {
@@ -569,7 +499,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					return {
 						type: "instances" as const,
 						result,
-						text: `Read ${result.instances.length} live instance(s); ${result.missingItemIds.length} requested identity/identities missing.`,
 					};
 				}
 				case "screenshot": {
@@ -583,7 +512,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						result: {
 							mimeType: "image/png" as const,
 						},
-						text: "Captured the current visible Board canvas as PNG.",
 					};
 				}
 			}
@@ -604,7 +532,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				status: "failed",
 				error,
 			});
-			output.push(sectionFn(index, command, "failed", error));
 			for (const [skippedIndex, skippedCommand] of commands.entries()) {
 				if (skippedIndex <= index) continue;
 				const error = `Skipped after command ${escapeJsonLineSeparatorsFn(JSON.stringify(command.id))} failed.`;
@@ -614,36 +541,18 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					status: "skipped",
 					error,
 				});
-				output.push(sectionFn(skippedIndex, skippedCommand, "skipped", error));
 			}
-			output.push("Earlier successful commands remain committed.");
 			break;
 		}
-		const { text, ...outcome } = result.value;
 		steps.push({
 			id: command.id,
-			...outcome,
+			...result.value,
 			status: "success",
 		});
-		output.push(sectionFn(index, command, "success", text));
 	}
-	const failedStep = steps.find((step) => step.status === "failed");
-	const status = failedStep === undefined ? "success" : "failed";
-	output.splice(
-		1,
-		0,
-		`Batch status: ${status}`,
-		`Steps: ${steps.filter((step) => step.status === "success").length} succeeded, ${steps.filter((step) => step.status === "failed").length} failed, ${steps.filter((step) => step.status === "skipped").length} skipped.`,
-		...(failedStep === undefined
-			? []
-			: [
-					`Failed command: ${escapeJsonLineSeparatorsFn(JSON.stringify(failedStep.id))}. Earlier successful commands remain committed; failed steps may have applied effects before failing. Later steps were not run. Read a snapshot before retrying.`,
-				]),
-	);
 	return {
-		status,
+		status: steps.some((step) => step.status === "failed") ? "failed" : "success",
 		steps,
-		text: output.join("\n\n"),
 		screenshots,
 	} satisfies BoardCommandBatchResultSchema.Type;
 }, Effect.scoped);
