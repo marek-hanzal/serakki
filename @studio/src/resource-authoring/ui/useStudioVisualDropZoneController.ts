@@ -26,22 +26,13 @@ export namespace useStudioVisualDropZoneController {
 	}
 }
 
-/** Owns the native picker intent, draft blob lease and drag presentation for one mounted visual resource form. */
+/** Owns the native picker, draft blob lease and drag presentation for one mounted visual resource form. */
 export const useStudioVisualDropZoneController = ({
 	currentUrl,
 	file,
 	onFileFn,
 }: useStudioVisualDropZoneController.Props): useStudioVisualDropZoneController.Output => {
 	const inputRef = useRef<HTMLInputElement>(null);
-	const pickerRef = useRef<HTMLInputElement | null>(null);
-	useLayoutEffect(
-		() => () => {
-			pickerRef.current = null;
-		},
-		[
-			onFileFn,
-		],
-	);
 	const [dragging, setDraggingFn] = useState(false);
 	const [selectedUrl, setSelectedUrlFn] = useState<string>();
 	useLayoutEffect(() => {
@@ -61,14 +52,9 @@ export const useStudioVisualDropZoneController = ({
 		onFileFn(event.dataTransfer.files.item(0) ?? undefined);
 	};
 	const previewUrl = selectedUrl ?? currentUrl;
-	const openPickerFn = () => {
-		pickerRef.current = inputRef.current;
-		inputRef.current?.click();
-	};
+	const openPickerFn = () => inputRef.current?.click();
 	const pickedFn = (event: ChangeEvent<HTMLInputElement>) => {
-		const ownsSelection = pickerRef.current === event.currentTarget;
-		pickerRef.current = null;
-		if (ownsSelection) onFileFn(event.currentTarget.files?.[0]);
+		onFileFn(event.currentTarget.files?.[0]);
 		event.currentTarget.value = "";
 	};
 	const dragEnterFn = (event: DragEvent<HTMLButtonElement>) => {

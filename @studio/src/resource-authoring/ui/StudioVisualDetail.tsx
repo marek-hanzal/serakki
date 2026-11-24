@@ -1,9 +1,7 @@
-import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
-import { Markdown } from "~/primitive/ui/Markdown";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { FileQuestion, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
 
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
@@ -11,17 +9,28 @@ import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
-import { useStudioVisualDetailController } from "~studio/resource-authoring/ui/useStudioVisualDetailController";
+import { StudioVisualNotFound } from "~studio/resource-authoring/ui/StudioVisualNotFound";
+import { useRouter } from "@tanstack/react-router";
+import { P } from "ts-pattern";
+import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
+import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
+import { StudioArtworkDetailSections } from "~studio/artwork-authoring/type/StudioArtworkDetailSections";
+import { StudioImageDetailSections } from "~studio/image-authoring/type/StudioImageDetailSections";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 import { StudioVisualTitle } from "~studio/resource-authoring/ui/StudioVisualTitle";
 import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
-import { Status } from "~/primitive/ui/Status";
 import { Tooltip } from "~/primitive/ui/Tooltip";
 
 export namespace StudioVisualDetail {
-	export interface Props extends useStudioVisualDetailController.Props {
+	export interface Props {
+		readonly filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
+		readonly resourceUid: number;
+		readonly type: "artwork" | "image";
 		readonly contentMode?: "scroll" | "viewport";
 		readonly sectionTitle?: string;
 		readonly extraActions?: ReactNode;
@@ -40,10 +49,44 @@ export const StudioVisualDetail = ({
 	sectionTitle,
 	type,
 }: PropsWithChildren<StudioVisualDetail.Props>) => {
-	const { projectId, resource, editActionRef, sections } = useStudioVisualDetailController({
-		filter,
-		resourceUid,
-		type,
+	const project = useStudioProject();
+	const { projectId } = project;
+	const router = useRouter();
+	const editActionRef = useStudioEditShortcut();
+	const resource = project.resources.find(
+		(entry) => entry.uid === resourceUid && entry.type === type,
+	);
+	const sections: ReadonlyArray<
+		StudioArtworkDetailSections.Section | StudioImageDetailSections.Section
+	> = type === "artwork" ? StudioArtworkDetailSections : StudioImageDetailSections;
+	useSectionShortcuts<StudioArtworkDetailSections.Section | StudioImageDetailSections.Section>({
+		enabled: resource !== undefined,
+		options: sections,
+		route: {
+			path:
+				type === "artwork"
+					? "/studio/$projectId/artwork/$resourceUid/detail"
+					: "/studio/$projectId/images/$resourceUid/detail",
+			params: {
+				projectId,
+				resourceUid,
+			},
+			// A missing search value reads as its route default.
+			search: {
+				filter: filter === "all" ? P.optional(P.union("all", null)) : filter,
+			},
+		},
+		onSelectFn: (section) =>
+			void router.navigate({
+				to: section.to,
+				params: {
+					projectId,
+					resourceUid,
+				},
+				search: {
+					filter,
+				},
+			}),
 	});
 	const leading = (
 		<StudioHistoryBackButton
@@ -58,32 +101,11 @@ export const StudioVisualDetail = ({
 	);
 	if (resource === undefined)
 		return (
-			<StudioSectionPage
-				header={
-					<StudioSectionNavigation
-						leading={leading}
-						title={
-							<StudioSectionTitle
-								section={type === "artwork" ? "Artwork" : "Image"}
-								name={resourceUid}
-							/>
-						}
-					/>
-				}
-			>
-				<Status
-					dataUi={type === "artwork" ? "StudioArtworkNotFound" : "StudioImageNotFound"}
-					description={
-						<Markdown>
-							{type === "artwork"
-								? "This Artwork is not present in the project. Return to Artwork and choose an available entry."
-								: "This Image is not present in the project. Return to Images and choose an available entry."}
-						</Markdown>
-					}
-					icon={FileQuestion}
-					title={type === "artwork" ? "Artwork not found" : "Image not found"}
-				/>
-			</StudioSectionPage>
+			<StudioVisualNotFound
+				filter={filter}
+				resourceUid={resourceUid}
+				type={type}
+			/>
 		);
 	return (
 		<StudioSectionPage

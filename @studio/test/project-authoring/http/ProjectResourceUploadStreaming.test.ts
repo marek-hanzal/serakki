@@ -123,13 +123,13 @@ it.each([
 					}
 				: {
 						projectId: studioProjectIpcProject.projectId,
-						resourceUid: 401,
-						expectedRevision: 1,
+						resourceUid: "401",
+						expectedRevision: "1",
 						title: "Updated",
 						type: "image",
 					};
 		const url = new URL(`http://localhost/api/studio/resources/${kind}`);
-		url.searchParams.set("metadata", JSON.stringify(metadata));
+		for (const [key, value] of Object.entries(metadata)) url.searchParams.set(key, value);
 		const abort = new AbortController();
 		const init = {
 			method: "POST",

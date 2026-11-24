@@ -22,10 +22,8 @@ export const createHttpStudioResourceFilesFx = Effect.gen(function* () {
 					const body = new FormData();
 					for (const file of props.files) body.append("files", file, file.name);
 					const search = new URLSearchParams({
-						metadata: JSON.stringify({
-							projectId: props.projectId,
-							type: props.type,
-						}),
+						projectId: props.projectId,
+						type: props.type,
 					});
 					const response = await connection.fetchFn(
 						`${connection.baseUrl}/studio/resources/import?${search}`,
@@ -49,13 +47,11 @@ export const createHttpStudioResourceFilesFx = Effect.gen(function* () {
 					const body = new FormData();
 					body.append("files", props.file, props.file.name);
 					const search = new URLSearchParams({
-						metadata: JSON.stringify({
-							projectId: props.projectId,
-							resourceUid: props.resourceUid,
-							expectedRevision: props.expectedRevision,
-							title: props.title,
-							type: props.type,
-						}),
+						projectId: props.projectId,
+						resourceUid: String(props.resourceUid),
+						expectedRevision: String(props.expectedRevision),
+						title: props.title,
+						type: props.type,
 					});
 					const response = await connection.fetchFn(
 						`${connection.baseUrl}/studio/resources/replace?${search}`,

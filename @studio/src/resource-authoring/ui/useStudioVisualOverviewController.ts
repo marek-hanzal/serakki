@@ -1,7 +1,6 @@
 import type { z } from "zod";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useRouter, useRouterState } from "@tanstack/react-router";
 import { use } from "react";
 import * as Atom from "effect/reactivity/Atom";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
@@ -104,28 +103,6 @@ export const useStudioVisualOverviewController = ({
 	const project = useStudioProject();
 	const navigation = useStudioShellNavigation();
 	const registry = use(RegistryContext);
-	const router = useRouter();
-	const location = useRouterState({
-		select: (state) => state.location,
-	});
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			project,
-			resource,
-			location,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	const original = useVisualPreview({
 		uid: resource.uid,
 		version: resource.version,
@@ -167,11 +144,7 @@ export const useStudioVisualOverviewController = ({
 		optimizeError: RendererRuntime.runSync(readSettledAsyncResultErrorFx(result)),
 		optimizeFn: () => {
 			if (
-				// biome-ignore lint/plugin/review-long-condition: Optimization requires the originating route and live owner, a permitted navigation state and an idle operation before dispatch.
-				!owner.active ||
-				router.state.location !== location ||
 				!optimizeAvailable ||
-				!navigation.enabled ||
 				!navigation.canNavigateFn() ||
 				registry.get(optimizeAtom).waiting
 			)

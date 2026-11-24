@@ -1,24 +1,20 @@
-import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioResourceFiles } from "~studio/resource-authoring/service/StudioResourceFiles";
-import { FileQuestion } from "lucide-react";
 
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioArtworkSectionHelp } from "~studio/artwork-authoring/ui/StudioArtworkSectionHelp";
 import { StudioImageSectionHelp } from "~studio/image-authoring/ui/StudioImageSectionHelp";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
-import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
-import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { useStudioResourceEditController } from "~studio/resource-authoring/ui/useStudioResourceEditController";
-import { Status } from "~/primitive/ui/Status";
 import { StudioVisualTitle } from "~studio/resource-authoring/ui/StudioVisualTitle";
 import { StudioVisualDropZone } from "~studio/resource-authoring/ui/StudioVisualDropZone";
+import { StudioVisualNotFound } from "~studio/resource-authoring/ui/StudioVisualNotFound";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
@@ -45,46 +41,11 @@ export const StudioVisualEdit = ({ filter, resourceUid, type }: StudioVisualEdit
 	});
 	if (controller.missing && !controller.retainDraft)
 		return (
-			<StudioSectionPage
-				header={
-					<StudioSectionNavigation
-						leading={
-							<StudioHistoryBackButton
-								params={{
-									projectId,
-								}}
-								search={{
-									filter,
-								}}
-								to={
-									artwork
-										? "/studio/$projectId/artwork"
-										: "/studio/$projectId/images"
-								}
-							/>
-						}
-						title={
-							<StudioSectionTitle
-								section={artwork ? "Artwork" : "Image"}
-								name={resourceUid}
-							/>
-						}
-					/>
-				}
-			>
-				<Status
-					dataUi={artwork ? "StudioArtworkNotFound" : "StudioImageNotFound"}
-					description={
-						<Markdown>
-							{artwork
-								? "This Artwork is not present in the project. Return to Artwork and choose an available entry."
-								: "This Image is not present in the project. Return to Images and choose an available entry."}
-						</Markdown>
-					}
-					icon={FileQuestion}
-					title={artwork ? "Artwork not found" : "Image not found"}
-				/>
-			</StudioSectionPage>
+			<StudioVisualNotFound
+				filter={filter}
+				resourceUid={resourceUid}
+				type={type}
+			/>
 		);
 	return (
 		<StudioFormSectionPage

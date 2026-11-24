@@ -54,10 +54,7 @@ export const projectFn = (id = "visual-a") => {
 	if (!project) throw Error("Missing project.");
 	return project;
 };
-export const mountFn = async (
-	type: Exclude<ResourceTypeSchema.Type, "material"> = "image",
-	projectLoaderFn?: (projectId: string) => Promise<void> | undefined,
-) => {
+export const mountFn = async (type: Exclude<ResourceTypeSchema.Type, "material"> = "image") => {
 	/** Visual delete visits carry the catalogue filter their deletion returns to. */
 	const hrefFn = (path: string) =>
 		type === "artwork" || type === "image" ? `${path}?filter=unused` : path;
@@ -65,7 +62,6 @@ export const mountFn = async (
 		family: type === "image" ? "images" : type,
 		initialPath: hrefFn(pathFn(type)),
 		deleteViewFn: () => <View type={type} />,
-		projectLoaderFn,
 	});
 	await act(async () => {
 		for (const id of [

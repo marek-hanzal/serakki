@@ -215,15 +215,6 @@ export const useStudioResourceEditController = ({
 		submission.attempt,
 	]);
 	const { editFn } = draft;
-	const setFileFn = useCallback(
-		(file: File | undefined) =>
-			editFn({
-				file,
-			}),
-		[
-			editFn,
-		],
-	);
 	return {
 		formRef,
 		title: draft.value.title,
@@ -233,7 +224,10 @@ export const useStudioResourceEditController = ({
 			}),
 		titleError: readStudioFormValidationErrorFn(draft.validationIssues, "title"),
 		file: draft.value.file,
-		setFileFn,
+		setFileFn: (file) =>
+			editFn({
+				file,
+			}),
 		retainDraft: draft.dirty || draft.pending,
 		isNew: draft.isNew,
 		dirty: draft.dirty,

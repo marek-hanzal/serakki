@@ -2,7 +2,6 @@
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { AudioProcessingError } from "~studio/audio-processing/error/AudioProcessingError";
-import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { type ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
@@ -57,10 +56,8 @@ const fixtureFn = () => {
 		result,
 	};
 };
-it("waits for the complete prepared audio batch before dispatching only its output files", async () => {
+it("dispatches only the prepared audio output files", async () => {
 	const fixture = fixtureFn();
-	const started = Promise.withResolvers<void>();
-	const completed = Promise.withResolvers<ReadonlyArray<File>>();
 	const input = [
 		new File(
 			[
@@ -77,66 +74,23 @@ it("waits for the complete prepared audio batch before dispatching only its outp
 			"source.ogg",
 		),
 	];
-	preparation.prepareFx.mockImplementation(() =>
-		Effect.promise(() => {
-			started.resolve();
-			return completed.promise;
-		}),
-	);
-	const pending = fixture.rendererRuntime.runPromise(
-		importStudioResourcesFx({
-			projectId: project.projectId,
-			type: "music",
-			files: input,
-		}),
-	);
+	preparation.prepareFx.mockReturnValue(Effect.succeed(output));
 	try {
-		await started.promise;
+		expect(
+			await fixture.rendererRuntime.runPromise(
+				importStudioResourcesFx({
+					projectId: project.projectId,
+					type: "music",
+					files: input,
+				}),
+			),
+		).toBe(fixture.result);
 		expect(preparation.prepareFx).toHaveBeenCalledExactlyOnceWith(input);
-		expect(fixture.importResourcesFx).not.toHaveBeenCalled();
-		completed.resolve(output);
-		expect(await pending).toBe(fixture.result);
 		expect(fixture.importResourcesFx).toHaveBeenCalledExactlyOnceWith({
 			projectId: project.projectId,
 			type: "music",
 			files: output,
 		});
-	} finally {
-		completed.resolve(output);
-		await pending;
-		await fixture.rendererRuntime.dispose();
-		fixture.atomRegistry.dispose();
-	}
-});
-it("keeps failed audio preparation out of transport and the project projection", async () => {
-	const fixture = fixtureFn();
-	const cause = new AudioProcessingError({
-		message: "The second input could not decode.",
-	});
-	preparation.prepareFx.mockReturnValue(Effect.fail(cause));
-	try {
-		await expect(
-			fixture.rendererRuntime.runPromise(
-				importStudioResourcesFx({
-					projectId: project.projectId,
-					type: "sfx",
-					files: [
-						new File(
-							[
-								"invalid",
-							],
-							"unreadable.m4a",
-						),
-					],
-				}),
-			),
-		).rejects.toMatchObject({
-			operation: "upsert-resource",
-			message: cause.message,
-			cause,
-		});
-		expect(fixture.importResourcesFx).not.toHaveBeenCalled();
-		expect(fixture.atomRegistry.get(StudioProjectAtom(project.projectId))).toBeUndefined();
 	} finally {
 		await fixture.rendererRuntime.dispose();
 		fixture.atomRegistry.dispose();

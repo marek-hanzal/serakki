@@ -1,5 +1,4 @@
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { use, useMemo, useRef, type ChangeEventHandler, type RefObject } from "react";
@@ -63,14 +62,13 @@ const readImportRouteFn = (
 	}
 };
 
-/** Owns the resource catalog's picker lease; accepted imports retain their Effect-owned settlement. */
+/** Owns the resource catalog's file import; accepted imports retain their Effect-owned settlement. */
 export const useStudioResourceImport = ({
 	projectId,
 	type,
 	isImportBlockedFn,
 }: useStudioResourceImport.Props): useStudioResourceImport.Output => {
 	const registry = use(RegistryContext);
-	const router = useRouter();
 	const navigation = useStudioShellNavigation();
 	const importBlocked = isImportBlockedFn?.() ?? false;
 	const filesInputRef = useRef<HTMLInputElement>(null);
@@ -96,21 +94,6 @@ export const useStudioResourceImport = ({
 	const result = useAtomValue(commandAtom);
 	const importFn = useAtomSet(commandAtom);
 	const isImportPendingFn = () => registry.get(commandAtom).waiting;
-	// One picker lease per visit: a pick opened under a predecessor lease is refused.
-	const owner = useMemo(
-		(): {
-			pickerInput: HTMLInputElement | null;
-		} => ({
-			pickerInput: null,
-		}),
-		[
-			projectId,
-			type,
-			router,
-			navigation.enabled,
-			importBlocked,
-		],
-	);
 	const ownsVisitFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
@@ -120,17 +103,13 @@ export const useStudioResourceImport = ({
 	const openFilesImportFn = () => {
 		const input = filesInputRef.current;
 		if (input === null || !canImportFn()) return;
-		owner.pickerInput = input;
 		input.click();
 	};
 	const onFilesChangeFn: ChangeEventHandler<HTMLInputElement> = (event) => {
 		const input = event.currentTarget;
 		const files = Array.from(input.files ?? []);
 		input.value = "";
-		const ownsSelection = owner.pickerInput === input;
-		owner.pickerInput = null;
-		// React can reuse the input and deliver an old pick to the new handler after replacement.
-		if (!ownsSelection || !canImportFn() || files.length === 0) return;
+		if (!canImportFn() || files.length === 0) return;
 		importFn(files);
 	};
 	return {

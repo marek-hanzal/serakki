@@ -4,7 +4,7 @@ import { stat } from "node:fs/promises";
 import { Effect } from "effect";
 import { withStudioResourceUploadsFx } from "~studio/resource-authoring/fx/withStudioResourceUploadsFx";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
@@ -13,39 +13,24 @@ import { type StudioLocalBackend } from "~studio/server/service/StudioLocalBacke
 import { StudioRequest } from "~studio/client/service/StudioRequest";
 import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 const replaceResourceFileSchema = z
-	.string()
-	.transform((value, context) => {
-		try {
-			return JSON.parse(value);
-		} catch {
-			context.addIssue({
-				code: "custom",
-				message: "Invalid upload metadata.",
-			});
-			return z.NEVER;
-		}
+	.object({
+		projectId: OpaqueIdSchema,
+		resourceUid: IdKeySchema,
+		expectedRevision: z.coerce.number().int().nonnegative(),
+		title: ResourceMetadataSchema.shape.title,
+		type: z.enum([
+			"artwork",
+			"image",
+		]),
 	})
-	.pipe(
-		z
-			.object({
-				projectId: OpaqueIdSchema,
-				resourceUid: IdSchema,
-				expectedRevision: z.coerce.number().int().nonnegative(),
-				title: ResourceMetadataSchema.shape.title,
-				type: z.enum([
-					"artwork",
-					"image",
-				]),
-			})
-			.strict(),
-	);
+	.strict();
 
 export const handleResourceReplaceFn = async (admitted: {
 	readonly local: StudioLocalBackend;
 	readonly request: Request;
 }) => {
 	const parsed = replaceResourceFileSchema.safeParse(
-		new URL(admitted.request.url).searchParams.get("metadata"),
+		Object.fromEntries(new URL(admitted.request.url).searchParams),
 	);
 	if (!parsed.success)
 		return new Response("Invalid resource replacement.", {

@@ -10,35 +10,20 @@ import { type StudioLocalBackend } from "~studio/server/service/StudioLocalBacke
 import { StudioRequest } from "~studio/client/service/StudioRequest";
 import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 const importResourcesSchema = z
-	.string()
-	.transform((value, context) => {
-		try {
-			return JSON.parse(value);
-		} catch {
-			context.addIssue({
-				code: "custom",
-				message: "Invalid upload metadata.",
-			});
-			return z.NEVER;
-		}
+	.object({
+		projectId: OpaqueIdSchema,
+		type: ResourceTypeSchema.exclude([
+			"material",
+		]),
 	})
-	.pipe(
-		z
-			.object({
-				projectId: OpaqueIdSchema,
-				type: ResourceTypeSchema.exclude([
-					"material",
-				]),
-			})
-			.strict(),
-	);
+	.strict();
 
 export const handleResourceImportFn = async (admitted: {
 	readonly local: StudioLocalBackend;
 	readonly request: Request;
 }) => {
 	const parsed = importResourcesSchema.safeParse(
-		new URL(admitted.request.url).searchParams.get("metadata"),
+		Object.fromEntries(new URL(admitted.request.url).searchParams),
 	);
 	if (!parsed.success)
 		return new Response("Invalid resource import.", {
