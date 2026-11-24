@@ -14,12 +14,11 @@ Every `@` directory is an independent module with its own `mise.toml`; follow it
 
 ```bash
 mise build
-mise game:build -- --target macos-arm64 --project ../project/serakki
-mise run game:preview
+mise -C @game run preview-macos
 mise run check
 ```
 
-Root [shortcuts](mise.toml), build flows and launch flags: [development.md](docs/engineering/development.md). Authored content lives in [project/](project/); native measurements in [tool/benchmark/](tool/benchmark/README.md); website infrastructure in [infra/](infra/README.md).
+See [development.md](docs/engineering/development.md) for build flows and launch flags. Authored content lives in [project/](project/); native measurements in [tool/benchmark/](tool/benchmark/README.md); website infrastructure in [infra/](infra/README.md).
 
 ## Find your way
 

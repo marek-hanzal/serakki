@@ -10,7 +10,7 @@ mise -C <module> install        # pinned tools
 mise -C <module> run install    # npm dependencies, where provided
 ```
 
-- The root [`mise.toml`](../../mise.toml) forwards shortcuts to module tasks. Desktop tasks use mise 2026.11.7 or newer for shared output locks.
+- Desktop tasks use mise 2026.11.7 or newer for shared output locks.
 - Modules that import Game or Studio source (Studio, Web, CLI, benchmark) also need those modules' `install`.
 - macOS needs Xcode Command Line Tools and produces builds for macOS 14 or later. Windows needs Visual Studio C++ Build Tools with MSVC x64 and the Windows SDK. Mise provides Xmake and the Windows LLVM toolchain.
 
@@ -26,11 +26,13 @@ There is no hosted CI. [Testing](testing.md) owns scope, evidence and closing ga
 
 Game and Studio use explicit builds followed by Electron preview; neither has a Vite dev server. Build current source before preview.
 
-`mise build` at the repository root builds the host's production addon and C++ core. Game and Studio build one package for the required `--target` on each call.
+`mise build` at the repository root builds the C++ core, both Game editions, and Studio for the host. The desktop builds include the native addons and the CLI. On macOS arm64 it also builds Web and its WASM reactor. It builds Mini first so the shared Game staging directory is ready for the standard edition at the end.
+
+For a single desktop package, run the module's build with the required `--target`.
 
 ```sh
-mise game:build -- --target macos-arm64 --project ../project/serakki
-mise studio:build -- --target windows-x64
+mise -C @game run build -- --target macos-arm64 --project ../project/serakki
+mise -C @studio run build -- --target windows-x64
 ```
 
 - Game builds the renderer, packs the projects and the shared [`project/serakki-tutorial`](../../project/serakki-tutorial/README.md) with the host CLI and stages the target's Electron resources. Studio builds the renderer and bundles a CLI for the selected target.
@@ -39,7 +41,7 @@ mise studio:build -- --target windows-x64
 - Low-level phases operate on shared prepared output; finish a matching sequence before switching source, platform or edition.
 - `package-*` only packages and `preview-macos` only opens prepared output; neither rebuilds. `package-win -- --dir` emits only the unpacked app.
 - All desktop writers share the native `serakki-desktop` mise lock; close a preview before replacing its files.
-- Outputs are unsigned: a macOS `.app`, or an NSIS installer plus `win-unpacked/`, under `<app>/.out/desktop/release/`. Package success does not prove installation, launch, Steam overlay, Cloud or Proton execution.
+- Outputs are unsigned: a macOS `.app`, or an NSIS installer plus `win-unpacked/`, under `<app>/.out/desktop/release/` (`release/mini/` for Mini). Package success does not prove installation, launch, Steam overlay, Cloud or Proton execution.
 - The CLI `run` task executes the prepared `@cli/.out/build/serakki.mjs` and fails if it is missing; compile first. Artwork and Image import go through the CLI; Music/SFX import is manual in Studio.
 
 ## Launch flags
@@ -80,7 +82,7 @@ Identity, overlay, storage root and Auto-Cloud rules: [Steam integration](../dom
 - A test run proves behavior on its executing OS. Run the Windows packages on Windows to verify the cross-built runtime.
 - Linux has no native build. Linux gameplay validation runs the Windows build through Proton, recording the BuildID, distribution, Proton version and graphics environment, and exercises launch, interaction, overlay, audio, save/reload and Cloud where advertised.
 - Game and Studio `build --target` compile and package. `package-*` assembles prepared files. Packaging, upload, installation, launch and gameplay are separate evidence.
-- For an authorized implementation or validation task, the agent may deploy the version under test to the development website with `mise run web:deploy-dev` ([infra](../../infra/README.md)) after verifying the target. Production deployment, release publication, and provider, DNS or state-backend changes need separate authorization. A read-only review never deploys.
+- For an authorized implementation or validation task, the agent may deploy the version under test to the development website after verifying the target. See the [infra deployment commands](../../infra/README.md). Production deployment, release publication, and provider, DNS or state-backend changes need separate authorization. A read-only review never deploys.
 
 ## Release preparation
 

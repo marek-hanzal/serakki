@@ -15,4 +15,4 @@ mise run preview-macos
 mise run check
 ```
 
-Use `--mode mini --project ../project/serakki-mini` for Mini and `--target windows-x64` for Windows x64. From the repository root use `mise game:build` with the same flags after `--`.
+Use `--mode mini --project ../project/serakki-mini` for Mini and `--target windows-x64` for Windows x64.

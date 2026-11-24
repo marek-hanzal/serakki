@@ -2,17 +2,15 @@
 # Module pins take precedence over globally installed tools in task shells.
 activate_aggressive = true
 
-[tasks]
-build = { dir = "{{ config_root }}", run = "mise -C @napi run build" }
-"game:build" = { dir = "{{ config_root }}", run = "mise -C @game run build --" }
-"game:preview" = { dir = "{{ config_root }}", run = "mise -C @game run preview-macos --" }
-"studio:build" = { dir = "{{ config_root }}", run = "mise -C @studio run build --" }
-"studio:preview" = { dir = "{{ config_root }}", run = "mise -C @studio run preview-macos --" }
-"web:build" = { dir = "{{ config_root }}", run = "mise -C @web run build --" }
-"web:preview" = { dir = "{{ config_root }}", run = "mise -C @web run preview --" }
-"web:dev" = { dir = "{{ config_root }}", run = "mise -C @web run dev --" }
-"web:deploy-dev" = { dir = "{{ config_root }}", run = "mise -C infra -E dev run deploy --" }
-"web:deploy-prod" = { dir = "{{ config_root }}", run = "mise -C infra -E prod run deploy --" }
+[tasks.build]
+dir = "{{ config_root }}"
+run = [
+  "mise -C @engine run build",
+  "mise -C @game run build -- --target {{ os(macos='macos-arm64', windows='windows-x64') }} --mode mini --project ../project/serakki-mini",
+  "mise -C @game run build -- --target {{ os(macos='macos-arm64', windows='windows-x64') }} --project ../project/serakki",
+  "mise -C @studio run build -- --target {{ os(macos='macos-arm64', windows='windows-x64') }}",
+  "{% if os() == 'macos' %}mise -C @web run build{% endif %}",
+]
 
 [tasks.check]
 dir = "{{ config_root }}"

@@ -46,8 +46,8 @@ another identity location. No repository-wide dotenv file is loaded.
 From the repository root:
 
 ```bash
-mise run web:deploy-dev
-mise run web:deploy-prod
+mise -C infra -E dev run deploy
+mise -C infra -E prod run deploy
 ```
 
 Each deploy builds the current Web with the origin derived from `workspace.json`,

@@ -24,4 +24,4 @@ mise run test
 mise run check
 ```
 
-From the repository root use `mise -C @web run <task>` or the `web:*` shortcuts. Set `SERAKKI_APP_ORIGIN` for another origin, e.g. `SERAKKI_APP_ORIGIN=http://127.0.0.1:4217 mise run build` then `mise run preview -- --port 4217`. Publish with `mise run web:deploy-dev` or `web:deploy-prod` ([infra](../infra/README.md)).
+From the repository root use `mise -C @web run <task>`. Set `SERAKKI_APP_ORIGIN` for another origin, e.g. `SERAKKI_APP_ORIGIN=http://127.0.0.1:4217 mise run build` then `mise run preview -- --port 4217`. See [infra](../infra/README.md) for deployment.

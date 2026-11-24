@@ -17,4 +17,4 @@ mise run preview-macos
 mise run check
 ```
 
-Use `--target windows-x64` for Windows x64. From the repository root use `mise studio:build` with the target after `--`.
+Use `--target windows-x64` for Windows x64.
