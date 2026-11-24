@@ -15,7 +15,7 @@ const consumed = z.strictObject({
 /** Observes the Board of an existing World; publication receipts cross the raw native controls. */
 export const observeFixtureBoardFn = (
 	fixture: Pick<
-		Effect.Effect.Success<ReturnType<typeof createEngineFixtureFx>>,
+		Effect.Success<ReturnType<typeof createEngineFixtureFx>>,
 		"binding" | "engine"
 	>,
 ) => {
