@@ -22,8 +22,8 @@ namespace serakki::routing {
 struct Scratch;
 
 /*
- * Picks one step on the source Item's live Board. A selector asks for the
- * first hop of a shortest path to an unheld matching Item. Ties use Board
+ * Picks one step on the source Item's live Board. A selector bound during
+ * Construct asks for the first hop of a shortest path to an unheld matching Item. Ties use Board
  * scan order for the target, then for the first hop.
  * Without a selector, Wander chooses among legal adjacent cells, including
  * occupied cells with a matching Apply or Receive header. It draws randomness

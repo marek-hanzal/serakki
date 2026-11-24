@@ -14,8 +14,10 @@ namespace serakki::contact {
 
 namespace detail {
 
-/* Scans the authored lists in precedence order for both build and direct lookup. */
-[[nodiscard]] Match scan(const serakki::config::Config &config, definition::Index source, definition::Index target) noexcept;
+/* Resolves compiled selector rows and supplies the entries of the small pair table. */
+[[nodiscard]] Match lookup(
+    const Index &index, const item::Catalog &items, definition::Index source, definition::Index target
+) noexcept;
 
 }
 
@@ -30,7 +32,7 @@ namespace detail {
     if (!matches.empty()) {
         return matches[static_cast<std::size_t>(source) * config.items.entries.size() + target];
     }
-    return detail::scan(config, source, target);
+    return detail::lookup(config.contacts, config.items, source, target);
 }
 
 }

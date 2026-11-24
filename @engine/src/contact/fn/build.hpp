@@ -10,7 +10,7 @@ struct Index;
 
 /*
  * Resolves the contact index after all Item rules and selectors are admitted.
- * Every entry uses the same precedence as direct lookup.
+ * Selectors share one precedence across the pair table and sparse rows.
  */
 [[nodiscard]] Index build(const serakki::config::Config &config);
 

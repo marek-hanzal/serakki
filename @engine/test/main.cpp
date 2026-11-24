@@ -25,6 +25,7 @@ void test_skb3_roundtrip();
 void test_skb3_tagged_admission();
 void test_clock();
 void test_counter();
+void test_contact_precedence();
 void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg);
 void test_world_transactions(const Config &cfg);
 void test_world_savepoint_model(const Config &cfg);
@@ -206,6 +207,7 @@ int main() {
     test_skb3_tagged_admission();
     test_clock();
     test_counter();
+    test_contact_precedence();
     const std::array duplicate_cell{AuthoredBoardCell{1, 0, 0}, AuthoredBoardCell{2, 0, 0}};
     const std::array disabled_cell{AuthoredBoardCell{1, 1, 1}};
     const std::array outside_board{AuthoredBoardCell{1, 64, 0}};
