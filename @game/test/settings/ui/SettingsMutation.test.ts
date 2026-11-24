@@ -28,7 +28,7 @@ describe("Settings mutation authority", () => {
 		);
 		const fullscreen = await settingsOptionByValue(
 			container,
-			"SettingsWindowModeOptions",
+			"SettingsWindowMode",
 			"fullscreen",
 		);
 		const back = buttonByText(container, "Back");
@@ -58,7 +58,7 @@ describe("Settings mutation authority", () => {
 		);
 		const fullscreen = await settingsOptionByValue(
 			container,
-			"SettingsWindowModeOptions",
+			"SettingsWindowMode",
 			"fullscreen",
 		);
 
@@ -91,7 +91,7 @@ describe("Settings mutation authority", () => {
 		);
 		const fullscreen = await settingsOptionByValue(
 			container,
-			"SettingsWindowModeOptions",
+			"SettingsWindowMode",
 			"fullscreen",
 		);
 

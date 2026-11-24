@@ -36,30 +36,24 @@ export const SettingsWindowMode = () => {
 	const model = useModelContext();
 	if (model.selectWindowModeFn === undefined) return null;
 	return (
-		<fieldset
-			className="mx-4 mb-4 grid gap-3"
-			disabled={model.blocked}
+		<div
+			className="ak-list-row flex items-center justify-between gap-4 px-4 py-3"
+			data-ui="SettingsWindowMode"
 		>
-			<header className="flex min-w-0 items-center gap-3">
-				<h2 className="text-xl font-semibold">{translate("Window")}</h2>
-				<span className="min-w-0 flex-1 border-t border-line/70" />
-			</header>
-			<div data-ui="SettingsWindowModeOptions">
-				<Select
-					label={translate("Window")}
-					actionLabel="window mode"
-					size="control"
-					fill
-					disabled={model.blocked}
-					value={model.windowMode}
-					onChangeFn={model.selectWindowModeFn}
-					options={WindowModeOptions.map((option) => ({
-						...option,
-						label: translate(option.label),
-						description: translate(option.description),
-					}))}
-				/>
-			</div>
-		</fieldset>
+			<span className="text-sm font-semibold text-foreground">{translate("Window")}</span>
+			<Select
+				label={translate("Window")}
+				actionLabel="window mode"
+				size="control"
+				disabled={model.blocked}
+				value={model.windowMode}
+				onChangeFn={model.selectWindowModeFn}
+				options={WindowModeOptions.map((option) => ({
+					...option,
+					label: translate(option.label),
+					description: translate(option.description),
+				}))}
+			/>
+		</div>
 	);
 };
