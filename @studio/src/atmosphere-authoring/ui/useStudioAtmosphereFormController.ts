@@ -135,10 +135,15 @@ export const useStudioAtmosphereFormController = ({
 				title,
 			}),
 		lighting: draft.value.lighting,
+		// The timeline shows each phase's name, start and transition issues at their own fields.
 		lightingError: readStudioFormValidationErrorFn(
 			draft.validationIssues.filter(
 				({ path }) =>
-					!(path[0] === "lighting" && path[1] === "phases" && path[3] === "title"),
+					!(
+						path[0] === "lighting" &&
+						path[1] === "phases" &&
+						(path[3] === "title" || path[3] === "timeOfDayMs" || path[3] === "blend")
+					),
 			),
 			"lighting",
 		),

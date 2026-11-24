@@ -1,4 +1,4 @@
-// long-file: 383 lines; one Atmosphere phase timeline editor: the 24h gap, blend-fit and insertion rules serve only its add, move and remove handlers and its phase collection.
+// long-file: 338 lines; one Atmosphere phase timeline editor: the 24h gap and insertion rules serve only its add, move and remove handlers and its phase collection.
 import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
@@ -24,21 +24,6 @@ import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectio
 
 const readIncomingGapFn = (time: number, previousTime: number) =>
 	(time - previousTime + GameClock.DayMs) % GameClock.DayMs;
-
-const readBlendErrorFn = (
-	phases: readonly z.infer<typeof AtmospherePhaseSchema>[],
-	index: number,
-) => {
-	const phase = phases[index];
-	const previous = phases.at(index - 1);
-	if (phases.length < 2 || phase === undefined || previous === undefined) return undefined;
-	const { durationMs } = phase.blend;
-	if (!Number.isFinite(durationMs)) return "Enter a transition duration in HH:mm.";
-	const gapMs = readIncomingGapFn(phase.timeOfDayMs, previous.timeOfDayMs);
-	return durationMs > gapMs
-		? `The transition must fit between ${formatGameTimeFn(previous.timeOfDayMs)} and ${formatGameTimeFn(phase.timeOfDayMs)}.`
-		: undefined;
-};
 
 const canInsertPhaseFn = (
 	phases: readonly z.infer<typeof AtmospherePhaseSchema>[],
@@ -89,8 +74,6 @@ export const AtmosphereTimelineFields = ({
 	const { phases } = value;
 	const initialIndex = phases.findIndex(({ uid }) => uid === initialPhaseUid);
 	const [selectedIndex, setSelectedIndexFn] = useState(Math.max(0, initialIndex));
-	const [timeError, setTimeErrorFn] = useState<string>();
-	const [durationError, setDurationErrorFn] = useState<string>();
 	const index = Math.max(0, Math.min(selectedIndex, phases.length - 1));
 	const addTime =
 		onChangeFn === undefined
@@ -101,11 +84,6 @@ export const AtmosphereTimelineFields = ({
 			...value,
 			phases: next,
 		});
-	const selectPhaseFn = (nextIndex: number) => {
-		setTimeErrorFn(undefined);
-		setDurationErrorFn(undefined);
-		setSelectedIndexFn(nextIndex);
-	};
 	const placePhaseFn = (
 		replacement: z.infer<typeof AtmospherePhaseSchema>,
 		replacedIndex: number,
@@ -119,16 +97,7 @@ export const AtmosphereTimelineFields = ({
 			...remaining,
 			replacement,
 		].sort((a, b) => a.timeOfDayMs - b.timeOfDayMs);
-		const invalid = next.find(
-			(_, phaseIndex) => readBlendErrorFn(next, phaseIndex) !== undefined,
-		);
-		if (invalid !== undefined) {
-			setTimeErrorFn(
-				`Shorten the transition into ${formatGameTimeFn(invalid.timeOfDayMs)} before moving this phase.`,
-			);
-			return;
-		}
-		selectPhaseFn(next.indexOf(replacement));
+		setSelectedIndexFn(next.indexOf(replacement));
 		onPhaseSelectFn?.(replacement.uid);
 		changePhasesFn(next);
 	};
@@ -195,8 +164,7 @@ export const AtmosphereTimelineFields = ({
 			itemLabelFn={phaseLabelFn}
 			renderItemContentFn={(entry, label) => {
 				const { timeOfDayMs, blend } = phases[entry];
-				const start =
-					(timeOfDayMs - blend.durationMs + GameClock.DayMs) % GameClock.DayMs;
+				const start = (timeOfDayMs - blend.durationMs + GameClock.DayMs) % GameClock.DayMs;
 				return (
 					<StudioCollectionOption label={label}>
 						{phases.length > 1 && blend.durationMs > 0 ? (
@@ -209,7 +177,7 @@ export const AtmosphereTimelineFields = ({
 			}}
 			onSelectedIndexChangeFn={(entry) => {
 				// Create sorts the new phase and selects it before the shared append notification.
-				if (entry < phases.length) selectPhaseFn(entry);
+				if (entry < phases.length) setSelectedIndexFn(entry);
 			}}
 			onEntrySelectFn={(entry) => onPhaseSelectFn?.(phases[entry].uid)}
 			onAddFn={addTime === undefined ? undefined : addPhaseFn}
@@ -225,7 +193,20 @@ export const AtmosphereTimelineFields = ({
 							lighting={value}
 						/>
 					);
-				const blendError = durationError ?? readBlendErrorFn(phases, entry);
+				const timeError = readStudioFormValidationErrorFn(
+					validationIssues,
+					"lighting",
+					"phases",
+					entry,
+					"timeOfDayMs",
+				);
+				const blendError = readStudioFormValidationErrorFn(
+					validationIssues,
+					"lighting",
+					"phases",
+					entry,
+					"blend",
+				);
 				return (
 					<div className="grid gap-6">
 						<div className={phases.length > 1 ? "grid grid-cols-2 gap-4" : undefined}>
@@ -262,18 +243,7 @@ export const AtmosphereTimelineFields = ({
 										time={phase.timeOfDayMs}
 										invalid={timeError !== undefined}
 										onCommitFn={(time) => {
-											if (time === phase.timeOfDayMs) {
-												setTimeErrorFn(undefined);
-												return;
-											}
-											if (
-												phases.some((other) => other.timeOfDayMs === time)
-											) {
-												setTimeErrorFn(
-													"Another phase already uses this time.",
-												);
-												return;
-											}
+											if (time === phase.timeOfDayMs) return;
 											placePhaseFn(
 												{
 													...phase,
@@ -323,23 +293,15 @@ export const AtmosphereTimelineFields = ({
 											title="Transition duration"
 											time={phase.blend.durationMs}
 											invalid={blendError !== undefined}
-											onCommitFn={(durationMs) => {
-												const replacement = {
+											onCommitFn={(durationMs) =>
+												changePhaseFn({
 													...phase,
 													blend: {
 														...phase.blend,
 														durationMs,
 													},
-												};
-												const error = readBlendErrorFn(
-													phases.map((phase, phaseIndex) =>
-														phaseIndex === entry ? replacement : phase,
-													),
-													entry,
-												);
-												setDurationErrorFn(error);
-												if (error === undefined) changePhaseFn(replacement);
-											}}
+												})
+											}
 										/>
 									</StudioValueField>
 								)}
