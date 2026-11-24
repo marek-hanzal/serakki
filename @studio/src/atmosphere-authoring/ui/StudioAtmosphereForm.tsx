@@ -29,6 +29,8 @@ const editSections = AtmosphereSectionOptions.filter((option) => option.value !=
 
 interface StudioAtmosphereFormProps extends useStudioAtmosphereFormController.Props {
 	readonly section?: "general" | "timeline";
+	/** Deep-links the timeline phase this Edit visit opens. */
+	readonly phaseUid?: number;
 }
 
 /** Edits one retained Atmosphere draft across its General and Timeline routes. */
@@ -51,16 +53,11 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 	});
 	const section = props.section ?? creation.section;
 	const phaseUid = props.atmosphereUid === undefined ? creation.phaseUid : props.phaseUid;
-	const [selected, setSelectedFn] = useState<{
-		readonly seed?: number;
-		readonly uid?: number;
-	}>();
-	const selectedUid =
-		selected !== undefined && selected.seed === phaseUid ? selected.uid : phaseUid;
+	const [openPhaseUid, setOpenPhaseUidFn] = useState<number>();
 	const controller = useStudioAtmosphereFormController({
 		...props,
 		section,
-		phaseUid: selectedUid,
+		openPhaseUid,
 	});
 	const { lighting } = controller;
 	const [previewTime, setPreviewTimeFn] = useState(12 * GameClock.HourMs);
@@ -85,7 +82,6 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 	const disabled = controller.pending || controller.missing || !navigation.enabled;
 	const openSectionFn = (section: "general" | "timeline", phaseUid?: number) => {
 		if (disabled || !canActFn()) return;
-		setSelectedFn(undefined);
 		if (props.atmosphereUid === undefined) {
 			setCreationFn({
 				section,
@@ -129,7 +125,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 						}}
 						search={{
 							section,
-							phaseUid: section === "timeline" ? selectedUid : undefined,
+							entryUid: section === "timeline" ? openPhaseUid : undefined,
 						}}
 					/>
 				)
@@ -163,12 +159,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 							key={phaseUid}
 							value={lighting}
 							initialPhaseUid={phaseUid}
-							onPhaseSelectFn={(uid) =>
-								setSelectedFn({
-									seed: phaseUid,
-									uid,
-								})
-							}
+							onPhaseSelectFn={setOpenPhaseUidFn}
 							onChangeFn={controller.setLightingFn}
 							referencedPhaseUids={referencedPhaseUids}
 							validationIssues={controller.validationIssues}

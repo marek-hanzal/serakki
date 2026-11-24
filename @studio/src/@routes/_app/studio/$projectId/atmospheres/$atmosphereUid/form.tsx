@@ -1,8 +1,8 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
-import { AtmosphereSectionSearchSchema } from "~studio/atmosphere-authoring/schema/AtmosphereSectionSearchSchema";
+import { AtmosphereFormSearchSchema } from "~studio/atmosphere-authoring/schema/AtmosphereFormSearchSchema";
 
 export const Route = createFileRoute("/_app/studio/$projectId/atmospheres/$atmosphereUid/form")({
-	validateSearch: AtmosphereSectionSearchSchema,
+	validateSearch: AtmosphereFormSearchSchema,
 }).lazy(async () => {
 	const { StudioAtmosphereRoute } = await import(
 		"~studio/atmosphere-authoring/ui/StudioAtmosphereRoute"

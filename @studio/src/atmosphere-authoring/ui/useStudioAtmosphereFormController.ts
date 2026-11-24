@@ -25,7 +25,8 @@ export namespace useStudioAtmosphereFormController {
 		readonly atmosphereUid?: number;
 		readonly atmosphere?: z.infer<typeof AtmosphereSchema>;
 		readonly section?: "general" | "timeline" | "delete";
-		readonly phaseUid?: number;
+		/** The timeline phase open in Edit; Save and Discard name it for the View to reveal. */
+		readonly openPhaseUid?: number;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
 		readonly atmosphereUid: number;
@@ -46,7 +47,7 @@ export const useStudioAtmosphereFormController = ({
 	initialLighting,
 	atmosphere,
 	section = "general",
-	phaseUid,
+	openPhaseUid,
 }: useStudioAtmosphereFormController.Props): useStudioAtmosphereFormController.Output => {
 	const project = useStudioProject();
 	const router = useRouter();
@@ -85,7 +86,7 @@ export const useStudioAtmosphereFormController = ({
 				},
 				search: {
 					section,
-					phaseUid: section === "timeline" ? phaseUid : undefined,
+					entryUid: section === "timeline" ? openPhaseUid : undefined,
 				},
 			}),
 		}),
@@ -94,7 +95,7 @@ export const useStudioAtmosphereFormController = ({
 			project.projectId,
 			identity.uid,
 			section,
-			phaseUid,
+			openPhaseUid,
 		],
 	);
 	const definitionRoute =

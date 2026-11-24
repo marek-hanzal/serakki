@@ -1,9 +1,9 @@
-// long-file: 336 lines; one Atmosphere phase timeline editor: the 24h gap and insertion rules serve only its add, move and remove handlers and its phase collection.
+// long-file: 340 lines; one Atmosphere phase timeline editor: the 24h gap and insertion rules and the open-phase report serve only its add, move, remove and select handlers and its phase collection.
 import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { match } from "ts-pattern";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
@@ -74,6 +74,10 @@ export const AtmosphereTimelineFields = ({
 	const { phases } = value;
 	const initialIndex = phases.findIndex(({ uid }) => uid === initialPhaseUid);
 	const [selectedIndex, setSelectedIndexFn] = useState(Math.max(0, initialIndex));
+	// The phase a route opens records itself once, as each later selection does.
+	useEffect(() => {
+		onPhaseSelectFn?.(initialIndex < 0 ? undefined : initialPhaseUid);
+	}, []);
 	const index = Math.max(0, Math.min(selectedIndex, phases.length - 1));
 	const addTime =
 		onChangeFn === undefined

@@ -1,5 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi, useSearch } from "@tanstack/react-router";
 import { StudioAtmosphereDetail } from "~studio/atmosphere-authoring/ui/StudioAtmosphereDetail";
 import { StudioAtmosphereForm } from "~studio/atmosphere-authoring/ui/StudioAtmosphereForm";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -15,7 +15,12 @@ export const StudioAtmosphereRoute = createClientOnlyFn(
 				: "/_app/studio/$projectId/atmospheres/$atmosphereUid/detail",
 		);
 		const { atmosphereUid } = route.useParams();
-		const { section = "general", phaseUid } = route.useSearch();
+		const { section = "general" } = route.useSearch();
+		const phaseUid = useSearch({
+			from: "/_app/studio/$projectId/atmospheres/$atmosphereUid/form",
+			shouldThrow: false,
+			select: (search) => search.phaseUid,
+		});
 		const project = useStudioProject();
 		const atmosphere = project.config.atmospheres.find(({ uid }) => uid === atmosphereUid);
 		const identity = JSON.stringify([
@@ -52,7 +57,6 @@ export const StudioAtmosphereRoute = createClientOnlyFn(
 				key={identity}
 				atmosphere={source}
 				section={section}
-				phaseUid={phaseUid}
 			/>
 		);
 	},

@@ -4,7 +4,7 @@ import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { OutcomeDetail } from "~studio/item-authoring/ui/OutcomeDetail";
 import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
-import { useRevealEntry } from "~studio/item-authoring/ui/useRevealEntry";
+import { useRevealEntry } from "~studio/authoring-shell/ui/useRevealEntry";
 
 /** Every entry owns one period and action; authored order is execution order. */
 export const TimerDetail = ({ item }: { readonly item: ItemSchema.Type }) => {

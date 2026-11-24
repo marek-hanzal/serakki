@@ -2,7 +2,7 @@ import { Combine } from "lucide-react";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
 import { InteractionDetail } from "~studio/item-authoring/ui/InteractionDetail";
-import { useRevealEntry } from "~studio/item-authoring/ui/useRevealEntry";
+import { useRevealEntry } from "~studio/authoring-shell/ui/useRevealEntry";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 /** Lists only the requested direction, keeping canonical indexes for edit links. */

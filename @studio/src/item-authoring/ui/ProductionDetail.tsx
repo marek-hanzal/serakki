@@ -3,7 +3,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
 import { ProductionLineDetail } from "~studio/item-authoring/ui/ProductionLineDetail";
-import { useRevealEntry } from "~studio/item-authoring/ui/useRevealEntry";
+import { useRevealEntry } from "~studio/authoring-shell/ui/useRevealEntry";
 
 /** Lists every Production-owned recipe in authored order; each card links to its Edit route. */
 export const ProductionDetail = ({ item }: { readonly item: ItemSchema.Type }) => {

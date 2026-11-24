@@ -20,6 +20,7 @@ import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectio
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
+import { useRevealEntry } from "~studio/authoring-shell/ui/useRevealEntry";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
@@ -28,15 +29,13 @@ import { Fact } from "~studio/studio-control/ui/Fact";
 import { FactList } from "~studio/studio-control/ui/FactList";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 
-/** Inspects the saved Atmosphere and opens its draft from the current section. */
+/** Inspects the saved Atmosphere and opens its draft from the current section and open phase. */
 export const StudioAtmosphereDetail = ({
 	atmosphere,
 	section,
-	phaseUid,
 }: {
 	readonly atmosphere: z.infer<typeof AtmosphereSchema>;
 	readonly section: (typeof AtmosphereSectionOptions)[number]["value"];
-	readonly phaseUid?: number;
 }) => {
 	const { projectId } = useStudioProject();
 	const navigation = useStudioShellNavigation();
@@ -50,12 +49,8 @@ export const StudioAtmosphereDetail = ({
 	});
 	const editActionRef = useStudioEditShortcut();
 	const [previewTime, setPreviewTimeFn] = useState(12 * GameClock.HourMs);
-	const [selected, setSelectedFn] = useState<{
-		readonly seed?: number;
-		readonly uid?: number;
-	}>();
-	const selectedUid =
-		selected !== undefined && selected.seed === phaseUid ? selected.uid : phaseUid;
+	const { revealedUid } = useRevealEntry();
+	const [openPhaseUid, setOpenPhaseUidFn] = useState<number>();
 	const params = {
 		projectId,
 		atmosphereUid: atmosphere.uid,
@@ -66,13 +61,12 @@ export const StudioAtmosphereDetail = ({
 		phaseUid?: number,
 	) => {
 		if (!canActFn()) return;
-		setSelectedFn(undefined);
 		void navigate({
 			to: "/studio/$projectId/atmospheres/$atmosphereUid/detail",
 			params,
 			search: {
 				section,
-				phaseUid,
+				entryUid: phaseUid,
 			},
 			replace: true,
 		});
@@ -106,7 +100,7 @@ export const StudioAtmosphereDetail = ({
 								params={params}
 								search={{
 									section,
-									phaseUid: section === "timeline" ? selectedUid : undefined,
+									phaseUid: section === "timeline" ? openPhaseUid : undefined,
 								}}
 								ref={editActionRef}
 								onClick={(event) => {
@@ -169,15 +163,10 @@ export const StudioAtmosphereDetail = ({
 				.with("timeline", () => (
 					<StudioFormPanels title="Timeline">
 						<AtmosphereTimelineFields
-							key={phaseUid}
+							key={revealedUid}
 							value={lighting}
-							initialPhaseUid={phaseUid}
-							onPhaseSelectFn={(uid) =>
-								setSelectedFn({
-									seed: phaseUid,
-									uid,
-								})
-							}
+							initialPhaseUid={revealedUid}
+							onPhaseSelectFn={setOpenPhaseUidFn}
 						/>
 					</StudioFormPanels>
 				))
