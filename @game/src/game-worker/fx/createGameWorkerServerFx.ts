@@ -1,4 +1,4 @@
-// long-file: 1001 lines; one process-session server: request admission, queue, cancellation, open/close, freeze and host-write settlement share the single mutable session state, request map and owner scope.
+// long-file: 980 lines; one process-session server: request admission, queue, cancellation, open/close, freeze and host-write settlement share the single mutable session state, request map and owner scope.
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope, Semaphore } from "effect";
@@ -128,7 +128,6 @@ const readLifecycleAdmissionFn = (
 					"session.fail",
 					"request.cancel",
 					"interaction.cancel",
-					"save.flush",
 					() => true,
 				)
 				.otherwise(() => false)
@@ -514,7 +513,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			openReady = true;
 			statusFn();
 			return {
-				limits: GameWorkerLimits,
 				session: readSessionFn(created.readSnapshotFn().session),
 			};
 		});
@@ -734,25 +732,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 									message: "The session is not open.",
 								} satisfies GameWorkerErrorSchema.Type)
 							: execution.executeFx(operation, contextFn(), protectFn),
-				)
-				.with(
-					{
-						op: "save.flush",
-					},
-					({ op }) =>
-						Effect.gen(function* () {
-							if (execution === null || opened?.persistence.kind !== "host")
-								return yield* Effect.fail({
-									code: "unsupported-operation",
-									message: "This session has no save capability.",
-								} satisfies GameWorkerErrorSchema.Type);
-							protectFn();
-							yield* execution.flushSaveFx;
-							return {
-								op,
-								value: {},
-							};
-						}),
 				)
 				.with(
 					{

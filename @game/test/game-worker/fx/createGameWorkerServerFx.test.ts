@@ -1,4 +1,4 @@
-// long-file: 752 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
+// long-file: 763 lines; createGameWorkerServerFx protocol scenarios: open, activation, queue bounds, protected writes, save freeze and close ordering share one server fixture and the hoisted post-commit write gate.
 import { Deferred, Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
@@ -290,7 +290,7 @@ describe("createGameWorkerServerFx", () => {
 		}
 	});
 
-	it("freezes a failed save while retaining readonly diagnostics and explicit retry", async () => {
+	it("freezes a failed save while retaining readonly diagnostics and a flushing close retry", async () => {
 		const fixture = await Effect.runPromise(
 			createGameWorkerServerFixtureFx({
 				autoSave: false,
@@ -308,7 +308,7 @@ describe("createGameWorkerServerFx", () => {
 				payload: {},
 			});
 			const saveId = fixture.sendFn({
-				op: "save.flush",
+				op: "save.manual",
 				payload: {},
 			});
 			const write = await fixture.waitFn(
@@ -366,26 +366,34 @@ describe("createGameWorkerServerFx", () => {
 				op: "save.validate",
 				value: {},
 			});
-			const retryId = fixture.sendFn({
-				op: "save.flush",
-				payload: {},
+			await expect(
+				fixture.requestFn({
+					op: "save.manual",
+					payload: {},
+				}),
+			).rejects.toMatchObject({
+				code: "frozen",
+			});
+			const closeId = fixture.sendFn({
+				op: "session.close",
+				payload: {
+					save: "flush",
+				},
 			});
 			const retry = await fixture.waitFn(
 				(message): message is HostSave =>
 					message.kind === "host-request" && message.hostRequestId > write.hostRequestId,
 			);
 			fixture.acknowledgeSaveFn(retry);
+			// The frozen session retries the checkpoint it failed to write.
+			expect(retry.payload.slot).toBe("current");
 			expect(retry.payload.capturedAtSequence).toBe(write.payload.capturedAtSequence);
-			expect((await fixture.replyFn(retryId)).outcome).toMatchObject({
+			expect((await fixture.replyFn(closeId)).outcome).toMatchObject({
 				kind: "ok",
-			});
-			await fixture.requestFn({
-				op: "session.close",
-				payload: {
-					save: "flush",
+				result: {
+					op: "session.close",
 				},
 			});
-			// The retried checkpoint is already current, so the final flush writes nothing.
 			expect(
 				fixture.messages.filter((message) => message.kind === "host-request"),
 			).toHaveLength(2);
@@ -418,7 +426,7 @@ describe("createGameWorkerServerFx", () => {
 					payload: {},
 				});
 				const saveId = fixture.sendFn({
-					op: "save.flush",
+					op: "save.manual",
 					payload: {},
 				});
 				write = await fixture.waitFn(
@@ -529,7 +537,7 @@ describe("createGameWorkerServerFx", () => {
 			});
 			await expect(
 				fixture.requestFn({
-					op: "save.flush",
+					op: "save.manual",
 					payload: {},
 				}),
 			).rejects.toMatchObject({
@@ -576,7 +584,7 @@ describe("createGameWorkerServerFx", () => {
 			});
 			await fixture.waitFn((message): message is View => message.kind === "view");
 			const saveId = fixture.sendFn({
-				op: "save.flush",
+				op: "save.manual",
 				payload: {},
 			});
 			const write = await fixture.waitFn(
@@ -663,9 +671,17 @@ describe("createGameWorkerServerFx", () => {
 			expect((await fixture.replyFn(saveId)).outcome).toMatchObject({
 				kind: "ok",
 				result: {
-					op: "save.flush",
+					op: "save.manual",
 				},
 			});
+			// A manual snapshot leaves the current slot dirty, so close writes it after the joined save.
+			fixture.acknowledgeSaveFn(
+				await fixture.waitFn(
+					(message): message is HostSave =>
+						message.kind === "host-request" &&
+						message.hostRequestId > write.hostRequestId,
+				),
+			);
 			expect((await fixture.replyFn(closeId)).outcome).toMatchObject({
 				kind: "ok",
 				result: {
@@ -674,7 +690,7 @@ describe("createGameWorkerServerFx", () => {
 			});
 			expect(
 				fixture.messages.filter((message) => message.kind === "host-request"),
-			).toHaveLength(1);
+			).toHaveLength(2);
 			expect(fixture.messages.filter((message) => message.kind === "view")).toHaveLength(1);
 		} finally {
 			await fixture.disposeFn();
@@ -713,7 +729,7 @@ describe("createGameWorkerServerFx", () => {
 				},
 			});
 			const saveId = fixture.sendFn({
-				op: "save.flush",
+				op: "save.manual",
 				payload: {},
 			});
 			const write = await fixture.waitFn(
@@ -730,7 +746,7 @@ describe("createGameWorkerServerFx", () => {
 			expect(reply.outcome).toMatchObject({
 				kind: "ok",
 				result: {
-					op: "save.flush",
+					op: "save.manual",
 				},
 			});
 			expect(reply.settledThroughSequence).toBeGreaterThan(write.payload.capturedAtSequence);

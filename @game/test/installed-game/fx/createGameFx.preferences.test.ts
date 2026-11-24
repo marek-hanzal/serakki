@@ -147,16 +147,12 @@ describe("createGameFx preferences", () => {
 					speedMultiplier: GameplaySpeedUpMultiplier,
 				},
 			});
-			await first.requestFn({
-				op: "save.flush",
-				payload: {},
-			});
+			await Effect.runPromise(first.disposeFx);
+			game = undefined;
 			const bytes = storages.readSaved();
 			if (bytes === null) throw new Error("Expected saved world.");
 			const saved = await Effect.runPromise(decodeSerakkiSaveFx(bytes));
 			expect(saved.checkpoint.state).not.toHaveProperty("simpleMode");
-			await Effect.runPromise(first.disposeFx);
-			game = undefined;
 			await selectFn(false, false);
 			game = await loadFn();
 			const restored = game;

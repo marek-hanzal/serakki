@@ -15,7 +15,6 @@ export interface GameWorkerExecution {
 	readonly setPlaybackFx: (paused: boolean) => Effect.Effect<void, unknown>;
 	/** Sets the wall-clock multiplier of automatic simulation; temporary playback state, never saved. */
 	readonly setSpeedFx: (speedMultiplier: number) => Effect.Effect<void, unknown>;
-	readonly flushSaveFx: Effect.Effect<void, unknown>;
 	readonly saveManualFx: Effect.Effect<void, unknown>;
 	/** Retires interaction ownership before final flush/discard and backend release. */
 	readonly closeFx: (save: "flush" | "discard") => Effect.Effect<void, unknown>;
@@ -47,7 +46,6 @@ export namespace GameWorkerExecution {
 				| "playback.set"
 				| "playback.setSpeed"
 				| "view.set"
-				| "save.flush"
 				| "save.manual";
 		}
 	>;

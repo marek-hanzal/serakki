@@ -1,4 +1,4 @@
-// long-file: 873 lines; one session client: request settlement, view/playback pumps, pause reasons, host writes, observers and close share one transport, pending-request map and lifecycle flags.
+// long-file: 871 lines; one session client: request settlement, view/playback pumps, pause reasons, host writes, observers and close share one transport, pending-request map and lifecycle flags.
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
@@ -40,7 +40,6 @@ const needsObservationFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 	!isGameWorkerControlFn(op) &&
 	!match(op)
 		.with(
-			"save.flush",
 			"save.manual",
 			"board.read",
 			"item.instances",
@@ -96,7 +95,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			]),
 		],
 	]);
-	let limits: GameWorkerProtocolSchema.Limits = GameWorkerLimits;
 	let view: GameWorkerClient.View | undefined;
 	let status: GameWorkerProtocolSchema.Session | undefined;
 	let control: GameWorkerProtocolSchema.Control | undefined;
@@ -149,7 +147,8 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		)
 			return;
 		pendingInteractionTarget = payload;
-		const remainingMs = 1000 / limits.maxViewHz - (performance.now() - interactionTargetSentAt);
+		const remainingMs =
+			1000 / GameWorkerLimits.maxViewHz - (performance.now() - interactionTargetSentAt);
 		if (remainingMs <= 0) flushInteractionTargetFn();
 		else interactionTargetTimer ??= setTimeout(flushInteractionTargetFn, remainingMs);
 	};
@@ -337,7 +336,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 				pendingInteractionTarget?.interactionId === completedInteractionId
 			)
 				clearInteractionTargetFn();
-			if (ordinary && ordinaryWaiters >= limits.maxPendingRequests)
+			if (ordinary && ordinaryWaiters >= GameWorkerLimits.maxPendingRequests)
 				throw {
 					code: "too-many-requests",
 					message: "The engine request limit is reached.",
@@ -749,7 +748,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			),
 		catch: (cause) => normalizeGameWorkerErrorFn(cause),
 	});
-	limits = opened.limits;
 	status ??= opened.session;
 	control ??= opened.session;
 	view ??= {

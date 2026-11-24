@@ -36,7 +36,7 @@ describe("C++ execution final save lifecycle", () => {
 			yield* execution.closeFx("discard");
 		}),
 	);
-	it.effect("joins an admitted host save before an interrupted flush returns", () =>
+	it.effect("joins an admitted host save before an interrupted save returns", () =>
 		Effect.gen(function* () {
 			const entered = yield* Deferred.make<void>(),
 				release = yield* Deferred.make<void>();
@@ -53,28 +53,27 @@ describe("C++ execution final save lifecycle", () => {
 						),
 					),
 			});
-			const flushing = yield* execution.flushSaveFx.pipe(
+			const saving = yield* execution.saveManualFx.pipe(
 				Effect.forkChild({
 					startImmediately: true,
 				}),
 			);
 			yield* Deferred.await(entered);
-			const cancelling = yield* Fiber.interrupt(flushing).pipe(
+			const cancelling = yield* Fiber.interrupt(saving).pipe(
 				Effect.forkChild({
 					startImmediately: true,
 				}),
 			);
 			try {
-				expect(flushing.pollUnsafe()).toBeUndefined();
+				expect(saving.pollUnsafe()).toBeUndefined();
 				expect(cancelling.pollUnsafe()).toBeUndefined();
 				expect(writes).toBe(0);
 				yield* Deferred.succeed(release, undefined);
 				yield* Fiber.join(cancelling);
-				const exit = yield* Fiber.await(flushing);
+				expect(writes).toBe(1);
+				const exit = yield* Fiber.await(saving);
 				expect(Exit.isFailure(exit)).toBe(true);
 				if (Exit.isFailure(exit)) expect(Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-				yield* execution.flushSaveFx;
-				expect(writes).toBe(1);
 			} finally {
 				yield* Deferred.succeed(release, undefined);
 			}

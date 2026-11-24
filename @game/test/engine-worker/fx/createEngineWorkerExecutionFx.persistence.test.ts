@@ -1,4 +1,3 @@
-// long-file: 253 lines; one C++ persistence settlement suite: autosave failure, disabled saving, checkpoint coalescing, manual snapshots and joined close share the fake-timer setup and write receipt helper.
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "@effect/vitest";
 import { createSessionFixtureFx } from "~test/engine-worker/support/createSessionFixtureFx";
@@ -75,24 +74,27 @@ describe("C++ persistence settlement", () => {
 		"does not acknowledge or deduplicate a checkpoint skipped while saving is disabled",
 		() =>
 			Effect.gen(function* () {
-				let enabled = false;
+				let enabled = true;
 				const { execution, commandFx, writes } = yield* createSessionFixtureFx({
 					persist: true,
 					isSavingEnabledFn: () => enabled,
 				});
+				// The committed spawn arms autosave; saving is disabled before the timer fires.
 				yield* commandFx({
 					op: "item.spawn",
 					payload: {
 						itemUid: 2,
 					},
 				});
-				yield* execution.flushSaveFx;
+				enabled = false;
+				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
 				expect(writes).toHaveLength(0);
 				enabled = true;
-				yield* execution.flushSaveFx;
+				yield* execution.setPlaybackFx(true);
+				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
 				expect(writes).toHaveLength(1);
 				expect(writes[0]?.checkpoint.state.items).toHaveLength(2);
-				yield* execution.flushSaveFx;
+				yield* execution.closeFx("flush");
 				expect(writes).toHaveLength(1);
 			}),
 	);
@@ -133,12 +135,12 @@ describe("C++ persistence settlement", () => {
 				);
 				expect(Exit.isFailure(rejected)).toBe(true);
 				expect(yield* inspectFx).toEqual(before);
-				yield* execution.flushSaveFx;
+				yield* execution.closeFx("flush");
 				expect(writes).toHaveLength(1);
 			}),
 	);
 	it.live(
-		"serializes manual snapshots with the current slot and writes unchanged manual snapshots",
+		"writes unchanged manual snapshots and serializes the closing current slot after them",
 		() =>
 			Effect.gen(function* () {
 				const entered = yield* Deferred.make<void>(),
@@ -149,20 +151,21 @@ describe("C++ persistence settlement", () => {
 					writeSaveFx: (save) =>
 						Effect.gen(function* () {
 							writes.push(save.slot + ":start");
-							if (writes.length === 1) {
+							if (writes.length === 3) {
 								yield* Deferred.succeed(entered, undefined);
 								yield* Deferred.await(release);
 							}
 							writes.push(save.slot + ":end");
 						}),
 				});
+				yield* execution.saveManualFx;
 				const manual = yield* execution.saveManualFx.pipe(
 					Effect.forkChild({
 						startImmediately: true,
 					}),
 				);
 				yield* Deferred.await(entered);
-				const auto = yield* execution.flushSaveFx.pipe(
+				const closing = yield* execution.closeFx("flush").pipe(
 					Effect.forkChild({
 						startImmediately: true,
 					}),
@@ -170,18 +173,19 @@ describe("C++ persistence settlement", () => {
 				try {
 					expect(writes).toEqual([
 						"manual:start",
+						"manual:end",
+						"manual:start",
 					]);
 					yield* Deferred.succeed(release, undefined);
 					yield* Fiber.join(manual);
-					yield* Fiber.join(auto);
-					yield* execution.saveManualFx;
+					yield* Fiber.join(closing);
 					expect(writes).toEqual([
+						"manual:start",
+						"manual:end",
 						"manual:start",
 						"manual:end",
 						"current:start",
 						"current:end",
-						"manual:start",
-						"manual:end",
 					]);
 				} finally {
 					yield* Deferred.succeed(release, undefined);

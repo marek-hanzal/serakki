@@ -192,16 +192,10 @@ describe("createGameFx bootstrap interruption", () => {
 							],
 						},
 					});
-					yield* requestGameWorkerFx({
-						game: reopened,
-						request: {
-							op: "save.flush",
-							payload: {},
-						},
-					});
+					yield* reopened.manualSaveFx;
 					const bytes = storages.readSaved();
 					expect(bytes).not.toBeNull();
-					if (bytes === null) throw new Error("Expected initialized autosave bytes.");
+					if (bytes === null) throw new Error("Expected initialized save bytes.");
 					expect((yield* decodeSerakkiSaveFx(bytes)).checkpoint.state.items).toHaveLength(
 						1,
 					);

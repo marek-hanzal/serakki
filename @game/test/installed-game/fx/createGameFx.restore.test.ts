@@ -27,10 +27,7 @@ describe("createGameFx restore", () => {
 			}),
 		);
 		try {
-			await game.requestFn({
-				op: "save.flush",
-				payload: {},
-			});
+			await Effect.runPromise(game.manualSaveFx);
 			const bytes = storages.readSaved();
 			if (bytes === null) throw new Error("Expected saved bytes");
 			const saved = await Effect.runPromise(decodeSerakkiSaveFx(bytes));

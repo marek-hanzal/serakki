@@ -323,7 +323,7 @@ it("cancels a queued mutation behind a protected host save without cancelling th
 		},
 	});
 	const save = client.requestFn({
-		op: "save.flush",
+		op: "save.manual",
 		payload: {},
 	});
 	await admitted.promise;
@@ -359,7 +359,7 @@ it("drains an accepted host write after the Worker transport dies before allowin
 		},
 	});
 	const save = client.requestFn({
-		op: "save.flush",
+		op: "save.manual",
 		payload: {},
 	});
 	const failed = expect(save).rejects.toMatchObject({
@@ -401,7 +401,7 @@ it("drains accepted storage when transport dies during an already pending close"
 		},
 	});
 	const save = client.requestFn({
-		op: "save.flush",
+		op: "save.manual",
 		payload: {},
 	});
 	const failedSave = expect(save).rejects.toMatchObject({

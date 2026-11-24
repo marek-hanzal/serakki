@@ -131,7 +131,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 			),
 		);
 		const savingReceipt = client.requestFn({
-			op: "save.flush",
+			op: "save.manual",
 			payload: {},
 		});
 		await Effect.runPromise(Deferred.await(saving));

@@ -117,7 +117,7 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 			},
 		});
 		const savingReceipt = client.requestFn({
-			op: "save.flush",
+			op: "save.manual",
 			payload: {},
 		});
 		await Effect.runPromise(Deferred.await(saving));

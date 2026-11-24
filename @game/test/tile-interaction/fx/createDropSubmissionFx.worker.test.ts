@@ -112,7 +112,7 @@ it.each([
 			const originalHold = (await readSourceFn()).itemHoldId;
 			expect(originalHold).toEqual(expect.any(Number));
 			const saving = client.requestFn({
-				op: "save.flush",
+				op: "save.manual",
 				payload: {},
 			});
 			await Effect.runPromise(Deferred.await(entered));

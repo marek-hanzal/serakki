@@ -1,4 +1,4 @@
-// long-file: 1017 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
+// long-file: 997 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
@@ -168,12 +168,6 @@ const sessionSchema = controlSchema.extend({
 	currentSpaceUid: IdSchema,
 	currentPlaylistUid: IdSchema.nullable(),
 });
-const limitsSchema = z
-	.object({
-		maxViewHz: z.number().finite().positive(),
-		maxPendingRequests: z.number().int().positive(),
-	})
-	.strict();
 const openSchema = z
 	.object({
 		config: GameConfigSchema,
@@ -526,12 +520,6 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("save.flush"),
-			payload: emptySchema,
-		})
-		.strict(),
-	z
-		.object({
 			op: z.literal("save.manual"),
 			payload: emptySchema,
 		})
@@ -579,7 +567,6 @@ const resultSchema = z.discriminatedUnion("op", [
 			op: z.literal("session.open"),
 			value: z
 				.object({
-					limits: limitsSchema,
 					session: sessionSchema,
 				})
 				.strict(),
@@ -814,12 +801,6 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("save.flush"),
-			value: emptySchema,
-		})
-		.strict(),
-	z
-		.object({
 			op: z.literal("save.manual"),
 			value: emptySchema,
 		})
@@ -1003,7 +984,6 @@ export namespace GameWorkerProtocolSchema {
 	export type Open = z.infer<typeof openSchema>;
 	export type Session = z.infer<typeof sessionSchema>;
 	export type Control = z.infer<typeof controlSchema>;
-	export type Limits = z.infer<typeof limitsSchema>;
 	export type ViewSelection = z.infer<typeof viewSelectionSchema>;
 	export type DetailSelection = z.infer<typeof detailSelectionSchema>;
 	export type Origin = z.infer<typeof originSchema>;
