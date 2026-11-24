@@ -17,7 +17,7 @@ namespace serakki::condition {
         /* Authored Condition identity returned with a rule witness. */
         uid::Uid uid = 0;
 
-        /* Item definition that owns this Condition and can reference it as a gate. */
+        /* Authored Item definition used to bind gates and identify the owner in failures. */
         definition::Index owner_item = definition::kNoIndex;
 
         /* The flattened tree, with each group followed by its authored children. */

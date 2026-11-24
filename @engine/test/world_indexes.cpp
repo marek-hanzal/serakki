@@ -1,4 +1,4 @@
-// long-file: 510 lines; verifies Session indexes across rewind, rollback and slot reuse.
+// long-file: 509 lines; verifies Session indexes across rewind, rollback and slot reuse.
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere/fn/find.hpp"
 #include "atmosphere/fn/override.hpp"
@@ -333,7 +333,6 @@ static void test_population_at_pinned_mark(const Config &cfg) {
         .context_mark = after_spawn,
         .self_mark = after_spawn,
         .origin = serakki::board::location::Location{{0, 1}, origin_space},
-        .author = item,
     };
     /* The origin exists in context. Its pinned population is zero before Space creation. */
     ENGINE_CHECK(serakki::condition::evaluate(condition_idx, context, condition_scratch).active);
@@ -434,7 +433,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         );
         ENGINE_CHECK(
             serakki::job::find(world.jobs, job_id) == job &&
-            serakki::job::remaining(world.jobs, world.header.job_timeline_ms, job) == kStepMs
+            serakki::job::remaining(world.jobs.rows[job], world.header.job_timeline_ms) == kStepMs
         );
         ENGINE_CHECK(serakki::counter::value(world.items, owner, counter) == Value{20});
         serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
@@ -450,7 +449,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     ENGINE_CHECK(serakki::job::find(world.jobs, job_id) == job && world.items.job_slots[owner] == job);
     ENGINE_CHECK(world.jobs.rows[job].recipe_idx == recipe);
     ENGINE_CHECK(
-        serakki::job::remaining(world.jobs, world.header.job_timeline_ms, job) == runtime_ms &&
+        serakki::job::remaining(world.jobs.rows[job], world.header.job_timeline_ms) == runtime_ms &&
         serakki::interval::remaining(world.items, world.header, owner, 0) == start_timer
     );
 
@@ -476,7 +475,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     }
     ENGINE_CHECK(world.jobs.head == new_job && serakki::job::find(world.jobs, new_job_id) == new_job);
     ENGINE_CHECK(world.items.job_slots[replacement] == new_job);
-    ENGINE_CHECK(serakki::job::remaining(world.jobs, world.header.job_timeline_ms, new_job) == runtime_ms);
+    ENGINE_CHECK(serakki::job::remaining(world.jobs.rows[new_job], world.header.job_timeline_ms) == runtime_ms);
 
     serakki::record::Records records;
     serakki::random::State random{.words = {1, 2, 3, 4}};
@@ -489,7 +488,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         outcome_scratch,
         input_scratch
     );
-    ENGINE_CHECK(serakki::job::remaining(world.jobs, world.header.job_timeline_ms, new_job) == kStepMs);
+    ENGINE_CHECK(serakki::job::remaining(world.jobs.rows[new_job], world.header.job_timeline_ms) == kStepMs);
     serakki::record::clear(records);
     serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
     ENGINE_CHECK(records.entries.size() > 0);

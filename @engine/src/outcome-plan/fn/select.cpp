@@ -1,4 +1,4 @@
-// long-file: 297 lines; plans one Outcome in draw order against the same pinned context.
+// long-file: 294 lines; plans one Outcome in draw order against the same pinned context.
 #include "outcome-plan/fn/select.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -30,12 +30,10 @@
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "outcome-plan/schema/placement.hpp"
 #include "outcome-plan/schema/plan.hpp"
-#include "outcome-plan/schema/playlist.hpp"
 #include "outcome-plan/schema/remove.hpp"
 #include "outcome-plan/schema/replace.hpp"
 #include "outcome-plan/schema/reset.hpp"
 #include "outcome-plan/schema/scratch.hpp"
-#include "outcome-plan/schema/time.hpp"
 #include "outcome-plan/schema/transfer.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "outcome/schema/choice.hpp"
@@ -189,15 +187,14 @@ namespace serakki::outcome::plan {
                     } else if constexpr (std::is_same_v<Operation, outcome::Transfer>) {
                         require_self(self_id);
                         plan.effects.emplace_back(Transfer{self_id, operation.counter});
-                    } else if constexpr (std::is_same_v<Operation, outcome::Time>) {
-                        plan.effects.emplace_back(Time{operation.time});
+                    } else if constexpr (std::is_same_v<Operation, outcome::Time> ||
+                                         std::is_same_v<Operation, outcome::Playlist>) {
+                        plan.effects.emplace_back(operation);
                     } else if constexpr (std::is_same_v<Operation, outcome::Atmosphere>) {
                         const auto &origin = require_origin(condition.origin);
                         plan.effects.emplace_back(
                             Atmosphere{origin.space, operation.atmosphere_idx, operation.duration_ms}
                         );
-                    } else if constexpr (std::is_same_v<Operation, outcome::Playlist>) {
-                        plan.effects.emplace_back(Playlist{operation.playlist_uid});
                     } else if constexpr (std::is_same_v<Operation, outcome::Remove>) {
                         require_self(self_id);
                         plan.effects.emplace_back(Remove{self_id});

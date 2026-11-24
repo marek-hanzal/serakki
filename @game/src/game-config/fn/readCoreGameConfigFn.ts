@@ -81,6 +81,7 @@ export const readCoreGameConfigFn = (config: GameConfig): CoreGameConfig => ({
 										title: _title,
 										description: _description,
 										artwork: _artwork,
+										ui: _ui,
 										...line
 									}) => line,
 								),

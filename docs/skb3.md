@@ -199,7 +199,7 @@ Every record below is a `configValue` array with exactly the listed positions. `
 | `artwork` | `[materialUid, alternatives?]`, each alternative `[conditionUid, materialUid]` |
 | Item `groups*`, `counters*` | Group UIDs and `[uid, initial, min?, max?]` Counter records |
 | `conditions*` | `[uid, Rule]` |
-| `production` | `[recipes?]`, each Recipe `[uid, runtimeMs, available?, runWhile?, visible?, ui?, inputs, plan]` |
+| `production` | `[recipes?]`, each Recipe `[uid, runtimeMs, available?, runWhile?, visible?, inputs, plan]` |
 | `inputs*` | `[type, quantity, Query]` with type `materials` |
 | `intervals*` | `[uid, intervalMs]` followed by the six positions of `Plan` in that same record |
 | `interactions*` | `[uid, on, Selector, draggedPlan?, receiverPlan?]` |

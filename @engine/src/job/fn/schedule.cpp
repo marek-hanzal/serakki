@@ -26,15 +26,13 @@ namespace serakki::job {
     using serakki::slot::Slot;
 
     serakki::time::Milliseconds remaining(
-        const serakki::job::Jobs &jobs,
-        serakki::time::Milliseconds timeline,
-        Slot job_slot
+        const serakki::job::runtime::JobRuntime &job,
+        serakki::time::Milliseconds timeline
     ) noexcept {
-        const auto &run = jobs.rows[job_slot];
-        if (run.conditional || run.remaining_ms == 0) {
-            return run.remaining_ms;
+        if (job.conditional || job.remaining_ms == 0) {
+            return job.remaining_ms;
         }
-        return run.deadline_ms > timeline ? (run.deadline_ms - timeline) : 0;
+        return job.deadline_ms > timeline ? (job.deadline_ms - timeline) : 0;
     }
 
     bool credit(serakki::session::Session &session, Slot job_slot) {

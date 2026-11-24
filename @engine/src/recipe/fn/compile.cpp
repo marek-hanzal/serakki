@@ -23,7 +23,6 @@
 #include "uid/schema/uid.hpp"
 
 #include <array>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -39,7 +38,7 @@ namespace serakki::recipe {
     using serakki::uid::Uid;
 
     Recipe compile(Value line, definition::Index owner_item, Builder &builder) {
-        const auto [uid_value, duration, available, run_while, visible, ui_value, inputs, plan] = value::tuple<8>(line);
+        const auto [uid_value, duration, available, run_while, visible, inputs, plan] = value::tuple<7>(line);
         Recipe recipe;
         recipe.uid = uid::read(uid_value);
         config::claim(builder, recipe.uid);
@@ -63,9 +62,6 @@ namespace serakki::recipe {
         recipe.available_idx = read_gate(available);
         recipe.run_while_idx = read_gate(run_while);
         recipe.visible_idx = read_gate(visible);
-        if (const auto ui = value::optional(ui_value)) {
-            recipe.simple_ui = (value::text(*ui) == "simple");
-        }
 
         if (!value::is_array(inputs)) {
             throw error::make(WireErrorCode::invalid_message, "line.input must be array.");

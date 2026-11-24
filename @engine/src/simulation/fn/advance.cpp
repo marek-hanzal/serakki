@@ -5,13 +5,10 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/schema/config.hpp"
-#include "definition/schema/reference.hpp"
 #include "interval/fn/pulse.hpp"
 #include "interval/fn/schedule.hpp"
 #include "item-handle/fn/live.hpp"
 #include "item-handle/schema/item_handle.hpp"
-#include "item/schema/catalog.hpp"
-#include "item/schema/definition.hpp"
 #include "item/schema/items.hpp"
 #include "job-handle/schema/job_handle.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -47,8 +44,7 @@ namespace serakki::simulation {
         serakki::outcome::Scratch &outcomes,
         serakki::production::input::Scratch &inputs
     ) {
-        const auto &config = *session.config;
-        const auto &recipes = config.recipes.entries;
+        const auto &recipes = session.config->recipes.entries;
         const auto &jobs = session.jobs;
         const auto &items = session.items;
         for (std::uint64_t step = 0; step < steps; ++step) {
@@ -66,7 +62,6 @@ namespace serakki::simulation {
                     continue;
                 }
                 const auto owner_slot = job.owner_slot;
-                const auto definition_index = items.definitions[owner_slot];
                 const serakki::condition::Context context{
                     session,
                     barrier_mark,
@@ -75,7 +70,6 @@ namespace serakki::simulation {
                     owner_slot,
                     items.ids[owner_slot],
                     items.locations[owner_slot],
-                    {config.items.entries[definition_index].uid, definition_index},
                 };
                 const auto run_while = recipes[job.recipe_idx].run_while_idx;
                 if (serakki::condition::evaluate(run_while, context, outcomes.condition).active) {

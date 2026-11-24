@@ -65,7 +65,7 @@ namespace serakki::job {
             .owner = session.items.ids[owner_slot],
             .recipe = config.recipes.entries[job.recipe_idx].uid,
             .duration_ms = job.duration_ms,
-            .remaining_ms = serakki::job::remaining(session.jobs, session.header.job_timeline_ms, *started),
+            .remaining_ms = serakki::job::remaining(job, session.header.job_timeline_ms),
         };
     }
 

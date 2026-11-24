@@ -5,8 +5,8 @@
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
 
-namespace serakki::job {
-    struct Jobs;
+namespace serakki::job::runtime {
+    struct JobRuntime;
 }
 
 namespace serakki::session {
@@ -17,9 +17,8 @@ namespace serakki::job {
 
     /* Reads remaining work at the supplied Job horizon. */
     [[nodiscard]] serakki::time::Milliseconds remaining(
-        const serakki::job::Jobs &jobs,
-        serakki::time::Milliseconds timeline,
-        serakki::slot::Slot job_slot
+        const serakki::job::runtime::JobRuntime &job,
+        serakki::time::Milliseconds timeline
     ) noexcept;
 
     /* Credits an eligible Run while Job and reports readiness, including retry at zero. */

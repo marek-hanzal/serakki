@@ -4,7 +4,6 @@
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
 #include "definition/schema/index.hpp"
-#include "definition/schema/reference.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/catalog.hpp"
@@ -66,11 +65,9 @@ namespace serakki::interval {
             owner_slot,
             items.ids[owner_slot],
             origin,
-            {definition.uid, definition_index},
         };
         const serakki::outcome::plan::Context plan_context{context, origin, 0};
         (void)serakki::outcome::attempt(
-            session,
             records,
             definition.intervals.authored[interval_index].outcome,
             plan_context,

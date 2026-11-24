@@ -4,6 +4,10 @@
 #include "board-view/fn/write.hpp"
 #include "board-view/schema/view.hpp"
 #include "detail-view/fn/write.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/failure_ref.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "interaction-view/fn/write.hpp"
 #include "presentation-fact/schema/fact.hpp"
 #include "presentation-hint/fn/select.hpp"
@@ -17,10 +21,13 @@
 #include "skb3-publication/schema/reply.hpp"
 #include "skb3-query/schema/operation.hpp"
 #include "skb3-writer/fn/write.hpp"
+#include "slot/schema/slot.hpp"
+#include "space/fn/find.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace serakki::skb3::publication {
@@ -43,13 +50,19 @@ namespace serakki::skb3::publication {
             writer::boolean(writer, navigation->initialized);
         }
 
-        const auto board = presentation.observation ? std::optional{serakki::board::view::build(
-                                                          runtime,
-                                                          runtime.header.current_space,
-                                                          reply.conditions,
-                                                          reply.inputs
-                                                      )}
-                                                    : std::nullopt;
+        std::optional<serakki::board::view::View> board;
+        if (presentation.observation) {
+            const auto space_id = runtime.header.current_space;
+            const auto space_slot = serakki::space::find(runtime.spaces, space_id);
+            if (space_slot == slot::kNoSlot) {
+                throw error::make(
+                    serakki::error::WireErrorCode::space_not_found,
+                    {{serakki::error::FailureField::space, space_id}},
+                    "Board Space is missing."
+                );
+            }
+            board.emplace(serakki::board::view::build(runtime, space_slot, reply.conditions, reply.inputs));
+        }
         writer::boolean(writer, board.has_value());
         if (board) {
             serakki::board::view::skb3::write(writer, *board, presentation.epoch, presentation.notice);

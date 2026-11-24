@@ -1,7 +1,6 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
-#include "definition/schema/reference.hpp"
 #include "identity/schema/identity.hpp"
 #include "slot/schema/slot.hpp"
 #include "undo/schema/mark.hpp"
@@ -39,9 +38,6 @@ namespace serakki::condition {
 
         /* Board coordinate for spatial rules, when the caller has an origin. */
         std::optional<serakki::board::location::Location> origin;
-
-        /* Definition that authored the Condition. In a contact, Self can be a different Item. */
-        definition::Reference author{};
     };
 
 } // namespace serakki::condition

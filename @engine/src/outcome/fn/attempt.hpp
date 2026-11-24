@@ -15,10 +15,6 @@ namespace serakki::record {
     struct Records;
 }
 
-namespace serakki::session {
-    struct Session;
-}
-
 namespace serakki::outcome::plan {
     struct Context;
 }
@@ -33,7 +29,6 @@ namespace serakki::outcome {
      * Counter sequence can write to its verified Self without that savepoint.
      */
     [[nodiscard]] Status attempt(
-        serakki::session::Session &session,
         serakki::record::Records &records,
         ProgramIndex program_index,
         const serakki::outcome::plan::Context &context,

@@ -73,13 +73,12 @@ namespace serakki::production {
             );
         }
 
-        const auto owner_uid = config.items.entries[definition_index].uid;
-        auto gates = gate_context;
-        gates.author = {owner_uid, definition_index};
-        const bool available = recipe.available_idx == definition::kNoIndex ||
-                               serakki::condition::evaluate(recipe.available_idx, gates, condition_scratch).active;
-        const bool run_while = recipe.run_while_idx == definition::kNoIndex ||
-                               serakki::condition::evaluate(recipe.run_while_idx, gates, condition_scratch).active;
+        const bool available =
+            recipe.available_idx == definition::kNoIndex ||
+            serakki::condition::evaluate(recipe.available_idx, gate_context, condition_scratch).active;
+        const bool run_while =
+            recipe.run_while_idx == definition::kNoIndex ||
+            serakki::condition::evaluate(recipe.run_while_idx, gate_context, condition_scratch).active;
 
         if (items.holds[owner_slot] != 0) {
             return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});
@@ -100,6 +99,7 @@ namespace serakki::production {
             return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, payment.error()});
         }
 
+        const auto owner_uid = config.items.entries[definition_index].uid;
         const auto origin = items.locations[owner_slot];
         const auto start_record = serakki::record::reserve(records);
         const auto job_slot = serakki::job::create(session, owner_slot, recipe_index);

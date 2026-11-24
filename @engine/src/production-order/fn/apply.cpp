@@ -2,11 +2,8 @@
 
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
-#include "config/schema/config.hpp"
 #include "definition/schema/reference.hpp"
 #include "item/fn/find.hpp"
-#include "item/schema/catalog.hpp"
-#include "item/schema/definition.hpp"
 #include "item/schema/items.hpp"
 #include "outcome-plan/schema/order.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
@@ -19,7 +16,6 @@
 
 #include <cstdint>
 #include <expected>
-#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -35,7 +31,6 @@ namespace serakki::production::order {
         serakki::production::input::Scratch &inputs
     ) {
         const auto &items = session.items;
-        const auto &config = *session.config;
 
         if (order.is_self) {
             const auto owner_slot = serakki::item::find(items, order.self_id);
@@ -51,7 +46,6 @@ namespace serakki::production::order {
                 owner_slot,
                 order.self_id,
                 plan.origin,
-                {config.items.entries[definition_index].uid, definition_index},
             };
             if (!serakki::production::start(
                     session,
@@ -87,7 +81,6 @@ namespace serakki::production::order {
                 slot::kNoSlot,
                 candidate.id,
                 candidate.location,
-                {config.items.entries[candidate.definition_index].uid, candidate.definition_index},
             };
             if (serakki::production::start(
                     session,

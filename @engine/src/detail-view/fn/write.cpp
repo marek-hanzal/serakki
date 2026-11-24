@@ -15,12 +15,8 @@
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "item/schema/items.hpp"
-#include "job-runtime/schema/job_runtime.hpp"
-#include "job/fn/schedule.hpp"
 #include "job/fn/status.hpp"
-#include "job/schema/jobs.hpp"
 #include "production-input/schema/availability.hpp"
-#include "session/schema/header.hpp"
 #include "session/schema/session.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "slot/schema/slot.hpp"
@@ -38,7 +34,11 @@ namespace serakki::detail::view::skb3 {
 
     namespace {
 
-        void write_line(serakki::skb3::Writer &writer, const serakki::detail::view::Line &line) {
+        void write_line(
+            serakki::skb3::Writer &writer,
+            const serakki::detail::view::Line &line,
+            const std::optional<serakki::detail::view::Work> &active_job
+        ) {
             wire::writer::varint(writer, line.recipe_uid);
             const std::uint8_t fl = static_cast<std::uint8_t>(
                 (line.controllable ? 1U : 0U) | (line.material_ready ? 2U : 0U) | (line.play_ready ? 4U : 0U) |
@@ -46,11 +46,11 @@ namespace serakki::detail::view::skb3 {
             );
             wire::writer::u8(writer, fl);
             wire::writer::varint(writer, line.runtime_ms);
-            if (line.work) {
-                serakki::job::skb3::status(writer, line.work->remaining_ms, line.enabled);
-                wire::writer::varint(writer, line.work->id);
-                wire::writer::varint(writer, line.work->remaining_ms);
-                wire::writer::varint(writer, line.work->duration_ms);
+            if (line.visible && line.paid) {
+                serakki::job::skb3::status(writer, active_job->remaining_ms, line.enabled);
+                wire::writer::varint(writer, active_job->id);
+                wire::writer::varint(writer, active_job->remaining_ms);
+                wire::writer::varint(writer, active_job->duration_ms);
             } else {
                 wire::writer::u8(writer, 0);
             }
@@ -92,7 +92,7 @@ namespace serakki::detail::view::skb3 {
         const auto live = view->live_slot;
         const auto id = view->item;
         const auto def_uid = view->definition;
-        const auto active_job = view->active_job;
+        const auto &active_job = view->active_job;
         const auto &states = view->lines;
         const auto *ret = subject.removed ? &*subject.removed : nullptr;
         const bool is_action = view->is_action;
@@ -132,7 +132,7 @@ namespace serakki::detail::view::skb3 {
         const bool has_action = is_action && !states.empty();
         wire::writer::boolean(writer, has_action);
         if (has_action) {
-            write_line(writer, states.front());
+            write_line(writer, states.front(), active_job);
         }
         wire::writer::boolean(writer, live != kNoSlot && !active_job && view->can_make);
         if (is_action && !view->has_visible_line) {
@@ -140,18 +140,14 @@ namespace serakki::detail::view::skb3 {
         } else {
             wire::writer::varint(writer, states.size());
             for (const auto &s : states) {
-                write_line(writer, s);
+                write_line(writer, s, active_job);
             }
         }
         wire::writer::boolean(writer, active_job.has_value());
         if (active_job) {
-            const auto &jb = session.jobs.rows[*active_job];
-            wire::writer::varint(writer, jb.id);
-            wire::writer::varint(
-                writer,
-                serakki::job::remaining(session.jobs, session.header.job_timeline_ms, *active_job)
-            );
-            wire::writer::varint(writer, jb.duration_ms);
+            wire::writer::varint(writer, active_job->id);
+            wire::writer::varint(writer, active_job->remaining_ms);
+            wire::writer::varint(writer, active_job->duration_ms);
         }
     }
 

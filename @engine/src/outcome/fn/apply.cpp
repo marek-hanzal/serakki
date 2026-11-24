@@ -37,17 +37,20 @@ namespace serakki::move {
     struct Selection;
 }
 
+namespace serakki::outcome {
+    struct Playlist;
+    struct Time;
+} // namespace serakki::outcome
+
 namespace serakki::outcome::plan {
     struct Atmosphere;
     struct Counter;
     struct Navigation;
     struct Order;
     struct Placement;
-    struct Playlist;
     struct Remove;
     struct Replace;
     struct Reset;
-    struct Time;
     struct Transfer;
 } // namespace serakki::outcome::plan
 
@@ -99,7 +102,7 @@ namespace serakki::outcome {
                         return {};
                     } else if constexpr (std::is_same_v<Effect, plan::Transfer>) {
                         return serakki::counter::transfer::apply(session, selected, last_replacement);
-                    } else if constexpr (std::is_same_v<Effect, plan::Time>) {
+                    } else if constexpr (std::is_same_v<Effect, Time>) {
                         serakki::clock::set(session, selected.time);
                         return {};
                     } else if constexpr (std::is_same_v<Effect, plan::Atmosphere>) {
@@ -109,7 +112,7 @@ namespace serakki::outcome {
                         }
                         serakki::atmosphere::select(session, space_slot, selected.atmosphere_idx, selected.duration_ms);
                         return {};
-                    } else if constexpr (std::is_same_v<Effect, plan::Playlist>) {
+                    } else if constexpr (std::is_same_v<Effect, Playlist>) {
                         serakki::playlist::select(session, selected.playlist_uid);
                         return {};
                     } else if constexpr (std::is_same_v<Effect, plan::Remove>) {

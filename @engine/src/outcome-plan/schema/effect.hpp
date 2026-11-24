@@ -6,12 +6,12 @@
 #include "outcome-plan/schema/navigation.hpp"
 #include "outcome-plan/schema/order.hpp"
 #include "outcome-plan/schema/placement.hpp"
-#include "outcome-plan/schema/playlist.hpp"
 #include "outcome-plan/schema/remove.hpp"
 #include "outcome-plan/schema/replace.hpp"
 #include "outcome-plan/schema/reset.hpp"
-#include "outcome-plan/schema/time.hpp"
 #include "outcome-plan/schema/transfer.hpp"
+#include "outcome/schema/playlist.hpp"
+#include "outcome/schema/time.hpp"
 
 #include <variant>
 
@@ -24,9 +24,9 @@ namespace serakki::outcome::plan {
     using Effect = std::variant<
         Counter,
         Transfer,
-        Time,
+        outcome::Time,
         Atmosphere,
-        Playlist,
+        outcome::Playlist,
         Remove,
         Replace,
         Navigation,

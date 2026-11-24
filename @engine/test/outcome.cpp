@@ -14,9 +14,9 @@
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome-plan/schema/reset.hpp"
 #include "outcome-plan/schema/scratch.hpp"
-#include "outcome-plan/schema/time.hpp"
 #include "outcome/fn/apply.hpp"
 #include "outcome/schema/scratch.hpp"
+#include "outcome/schema/time.hpp"
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
 #include "random/schema/state.hpp"
@@ -70,7 +70,7 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     serakki::outcome::plan::Plan plan;
     plan.origin = world.items.locations[trigger];
     plan.effects.emplace_back(serakki::outcome::plan::Reset{home_def, 0, home_def});
-    plan.effects.emplace_back(serakki::outcome::plan::Time{*serakki::clock::admit(21'600'000)});
+    plan.effects.emplace_back(serakki::outcome::Time{*serakki::clock::admit(21'600'000)});
 
     serakki::record::Records records;
     serakki::random::State random{.words = {1, 2, 3, 4}};

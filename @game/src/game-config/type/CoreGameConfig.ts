@@ -60,7 +60,7 @@ export namespace CoreGameConfig {
 		readonly production?: {
 			readonly lines: readonly Omit<
 				ProductionLineSchema.Type,
-				"title" | "description" | "artwork"
+				"title" | "description" | "artwork" | "ui"
 			>[];
 		};
 		readonly interval?: readonly IntervalSchema.Type[];

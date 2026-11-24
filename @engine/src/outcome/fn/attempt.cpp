@@ -44,7 +44,6 @@
 namespace serakki::outcome {
 
     Status attempt(
-        serakki::session::Session &session,
         serakki::record::Records &records,
         ProgramIndex program_index,
         const plan::Context &context,
@@ -52,10 +51,11 @@ namespace serakki::outcome {
         Scratch &scratch,
         serakki::production::input::Scratch &inputs
     ) {
+        const auto &condition = context.condition;
+        auto &session = condition.session;
         const auto &config = *session.config;
         const auto &catalog = config.outcomes;
         const auto &program = catalog.programs[program_index];
-        const auto &condition = context.condition;
         if (program.fast_direct_counters && condition.self_slot != slot::kNoSlot &&
             condition.self_mark == serakki::undo::mark(session.journal) && condition.subject_id != 0 &&
             session.items.ids[condition.self_slot] == condition.subject_id) {

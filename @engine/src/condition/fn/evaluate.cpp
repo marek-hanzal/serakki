@@ -1,4 +1,4 @@
-// long-file: 490 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 484 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "condition/fn/evaluate.hpp"
 #include "atmosphere/fn/effective.hpp"
 #include "atmosphere/fn/phase.hpp"
@@ -30,7 +30,6 @@
 #include "counter/fn/has.hpp"
 #include "counter/fn/value.hpp"
 #include "counter/schema/value.hpp"
-#include "definition/fn/found.hpp"
 #include "definition/schema/index.hpp"
 #include "definition/schema/reference.hpp"
 #include "error/fn/make.hpp"
@@ -39,6 +38,8 @@
 #include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "item/fn/find.hpp"
+#include "item/schema/catalog.hpp"
+#include "item/schema/definition.hpp"
 #include "item/schema/items.hpp"
 #include "location/schema/location.hpp"
 #include "population/fn/board.hpp"
@@ -91,15 +92,15 @@ namespace serakki::condition {
     namespace {
 
         [[noreturn]] void reject(
-            Uid condition_uid,
-            Uid author_uid,
+            const serakki::item::Catalog &items,
+            const Program &program,
             const char *reason,
             Witness witness = {},
             Uid counter_uid = 0
         ) {
             std::vector<FailureRef> references{
-                {FailureField::definitions_uid, author_uid},
-                {FailureField::condition_uid, condition_uid},
+                {FailureField::definitions_uid, items.entries[program.owner_item].uid},
+                {FailureField::condition_uid, program.uid},
             };
             if (witness.group_uid) {
                 references.emplace_back(FailureField::ruleset_uid, witness.group_uid);
@@ -150,15 +151,8 @@ namespace serakki::condition {
                     return items.ids[self_slot];
                 });
                 if (id == 0 || id != context.subject_id) {
-                    reject(condition_uid, context.author.uid, "invalid-subject");
+                    reject(config.items, program, "invalid-subject");
                 }
-            }
-            if (!definition::found(context.author)) {
-                throw error::make(
-                    WireErrorCode::item_not_found,
-                    {{FailureField::item_uid, context.author.uid}},
-                    "Condition Item definition is missing."
-                );
             }
 
             const auto &catalog = config.conditions;
@@ -197,7 +191,7 @@ namespace serakki::condition {
                         continue;
                     }
                     if (!context.origin) {
-                        reject(condition_uid, context.author.uid, "missing-origin", witness);
+                        reject(config.items, program, "missing-origin", witness);
                     }
                     const auto check_origin = [&] {
                         const Slot space_slot = same_snapshot ? resolve_origin_space()
@@ -215,7 +209,7 @@ namespace serakki::condition {
                         }
                         const auto &definition = config.spaces.entries[spaces.rows[space_slot].active_def];
                         if (!serakki::space::contains(definition, context.origin->x, context.origin->y)) {
-                            reject(condition_uid, context.author.uid, "invalid-origin", witness);
+                            reject(config.items, program, "invalid-origin", witness);
                         }
                     };
                     if (same_snapshot) {
@@ -243,7 +237,7 @@ namespace serakki::condition {
                         }
                     }
                     if (self_slot == kNoSlot) {
-                        reject(condition_uid, context.author.uid, "missing-subject", witness, probe.counter_uid);
+                        reject(config.items, program, "missing-subject", witness, probe.counter_uid);
                     }
                 }
             }
@@ -476,7 +470,7 @@ namespace serakki::condition {
                             !active && explain && selected.has_hint};
                 }
             }
-            reject(condition_uid, context.author.uid, "empty-condition");
+            reject(config.items, program, "empty-condition");
         }
 
     } // namespace

@@ -72,7 +72,7 @@ namespace serakki::production::skb3 {
             const auto &jb = session.jobs.rows[active];
             const auto &recipe = session.config->recipes.entries[jb.recipe_idx];
             const auto run = serakki::production::gate(session, owner, recipe.run_while_idx, condition_scratch, true);
-            const std::uint64_t rem = serakki::job::remaining(session.jobs, session.header.job_timeline_ms, active);
+            const std::uint64_t rem = serakki::job::remaining(jb, session.header.job_timeline_ms);
             wire::writer::varint(writer, jb.id);
             wire::writer::varint(writer, recipe.uid);
             wire::writer::varint(writer, jb.duration_ms);

@@ -39,9 +39,6 @@ namespace serakki::recipe {
 
         /* Compiled Outcome program to attempt when the Job is due. */
         serakki::outcome::ProgramIndex outcome = serakki::outcome::kNoProgram;
-
-        /* Authored choice of the simple Production line presentation. */
-        bool simple_ui = false;
     };
 
 } // namespace serakki::recipe

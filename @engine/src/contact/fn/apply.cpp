@@ -8,12 +8,9 @@
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
 #include "definition/schema/index.hpp"
-#include "definition/schema/reference.hpp"
 #include "identity/schema/identity.hpp"
 #include "item/fn/find.hpp"
 #include "item/fn/revise.hpp"
-#include "item/schema/catalog.hpp"
-#include "item/schema/definition.hpp"
 #include "item/schema/items.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
@@ -76,7 +73,6 @@ namespace serakki::contact {
         const auto &config = *session.config;
         const Mark context_mark = serakki::undo::mark(session.journal);
         const Slot rule_owner = rule.on == Direction::apply ? source_slot : target_slot;
-        const definition::Index owner_def = items.definitions[rule_owner];
         const Identity owner_id = items.ids[rule_owner];
         const definition::Index source_def = items.definitions[source_slot];
         const definition::Index target_def = items.definitions[target_slot];
@@ -108,7 +104,6 @@ namespace serakki::contact {
                 subject_slot,
                 subject_id,
                 origin,
-                {config.items.entries[owner_def].uid, owner_def},
             };
             const auto &program = config.outcomes.programs[*program_index];
             if (program.available_idx != definition::kNoIndex) {

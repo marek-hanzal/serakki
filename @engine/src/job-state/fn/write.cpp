@@ -41,7 +41,7 @@ namespace serakki::job::state::skb3 {
             session.items.ids[job.owner_slot],
             production_uid,
             job.duration_ms,
-            serakki::job::remaining(session.jobs, session.header.job_timeline_ms, job_slot)
+            serakki::job::remaining(job, session.header.job_timeline_ms)
         );
     }
 

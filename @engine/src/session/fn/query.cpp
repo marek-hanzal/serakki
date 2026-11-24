@@ -116,11 +116,11 @@ namespace serakki::session {
                 wire::reader::boolean(request) ? wire::reader::safe_int(request, true) : session.header.current_space;
             wire::reader::require_complete(request);
             wire::reply::begin(output, wire::message::Kind::query, raw_operation, sequence, session.identity_cursor);
-            const bool found = serakki::space::find(session.spaces, space) != slot::kNoSlot;
-            wire::writer::boolean(output, found);
-            if (found) {
+            const auto space_slot = serakki::space::find(session.spaces, space);
+            wire::writer::boolean(output, space_slot != slot::kNoSlot);
+            if (space_slot != slot::kNoSlot) {
                 const auto view =
-                    serakki::board::view::build(session, space, session.condition_scratch, session.input_scratch);
+                    serakki::board::view::build(session, space_slot, session.condition_scratch, session.input_scratch);
                 serakki::board::view::skb3::write(output, view, session.presentation.epoch, {});
             }
             return;

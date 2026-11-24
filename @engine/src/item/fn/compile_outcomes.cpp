@@ -35,8 +35,8 @@ namespace serakki::item {
         if (!definition.recipes.empty()) {
             const auto lines = value::tuple<1>(authored.production).front();
             for (std::uint32_t line_index = 0; line_index < definition.recipes.size(); ++line_index) {
-                const auto [uid, duration, available, run_while, visible, ui, inputs, plan] =
-                    value::tuple<8>(value::element(lines, line_index));
+                const auto [uid, duration, available, run_while, visible, inputs, plan] =
+                    value::tuple<7>(value::element(lines, line_index));
                 auto &recipe = recipes.entries[definition.recipes[line_index]];
                 recipe.outcome =
                     outcome::compile(plan, outcome::Source::production, definition.index, outcomes, builder.config);

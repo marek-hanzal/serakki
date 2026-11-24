@@ -1,7 +1,6 @@
 #pragma once
 
 #include "condition/schema/result.hpp"
-#include "detail-view/schema/work.hpp"
 #include "production-input/schema/availability.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -13,7 +12,7 @@
 namespace serakki::detail::view {
 
     /*
-     * Carries one Recipe's controls, active work, material readiness and blocking
+     * Carries one Recipe's controls, payment, material readiness and blocking
      * Condition for a single Detail read. Visibility and enabled state also
      * determine which lines the host receives and their order.
      */
@@ -24,11 +23,11 @@ namespace serakki::detail::view {
         bool visible = false;
         bool enabled = false;
         bool controllable = false;
+        /* The Detail view's active Job belongs to this Recipe. */
         bool paid = false;
         bool material_ready = false;
         bool play_ready = false;
         bool can_cancel = false;
-        std::optional<Work> work;
         std::optional<std::vector<serakki::production::input::Availability>> readiness;
         std::optional<serakki::condition::Result> blocking_hint;
     };

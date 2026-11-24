@@ -108,10 +108,10 @@ static serakki::skb3::Writer make_test_config(
     /* The Recipe reduces the Counter and the Interval increments it. */
     wire::fixture::array(w, 1);
     wire::fixture::array(w, 1);
-    wire::fixture::array(w, 8);
+    wire::fixture::array(w, 7);
     wire::fixture::integer(w, 301);
     wire::fixture::integer(w, 52'200);
-    wire::fixture::absent(w, 4); // Recipe gates and UI override
+    wire::fixture::absent(w, 3); // Recipe gates
     wire::fixture::array(w, 0);
     wire::fixture::array(w, 6);
     wire::fixture::string(w, "sequence");

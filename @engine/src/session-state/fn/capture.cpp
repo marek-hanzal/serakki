@@ -68,7 +68,7 @@ namespace serakki::session::state {
                  items.ids[job.owner_slot],
                  recipe_uid,
                  job.duration_ms,
-                 serakki::job::remaining(session.jobs, session.header.job_timeline_ms, job_slot)}
+                 serakki::job::remaining(job, session.header.job_timeline_ms)}
             );
         }
         if (session.header.has_atmosphere_map) {

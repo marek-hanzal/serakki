@@ -1,4 +1,4 @@
-// long-file: 329 lines; one Construct layout describes all nested record positions for both directions.
+// long-file: 328 lines; one Construct layout describes all nested record positions for both directions.
 import type { Layout } from "~/skb3-config/type/Layout";
 
 const recordFn = (...fields: Layout.Field[]): Layout => ({
@@ -186,7 +186,6 @@ const recipe = recordFn(
 	"available",
 	"runWhile",
 	"visible",
-	"ui",
 	[
 		"input",
 		listFn(

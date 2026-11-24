@@ -121,7 +121,6 @@ namespace serakki::job {
             owner_slot,
             owner_id,
             origin,
-            {owner_uid, definition_index},
         };
         const serakki::outcome::plan::Context plan_context{context, origin, 0};
         const auto record_mark = serakki::record::mark(records);
