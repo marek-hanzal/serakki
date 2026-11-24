@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { match } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { MaterialSectionOptions } from "~studio/material-authoring/constant/MaterialSectionOptions";
+import type { MaterialEditSection } from "~studio/material-authoring/type/MaterialEditSection";
 import { MaterialMapField } from "~studio/material-authoring/ui/MaterialMapField";
 import type { useStudioMaterialFormController } from "~studio/material-authoring/ui/useStudioMaterialFormController";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
@@ -10,10 +11,7 @@ import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberContr
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 
-type MaterialChannel = Exclude<
-	(typeof MaterialSectionOptions)[number]["value"],
-	"artwork" | "delete"
->;
+type MaterialChannel = Exclude<MaterialEditSection, "artwork">;
 
 const scalarDescription = {
 	roughness: "Black is smooth; white is rough. Roughness spreads reflected highlights.",
