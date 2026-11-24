@@ -1,4 +1,4 @@
-// long-file: 886 lines; one session client: request settlement, view/playback pumps, pause reasons, host writes, observers and close share one transport, pending-request map and lifecycle flags.
+// long-file: 873 lines; one session client: request settlement, view/playback pumps, pause reasons, host writes, observers and close share one transport, pending-request map and lifecycle flags.
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
@@ -12,6 +12,7 @@ import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
 import { adoptGameViewFrameFn } from "~/game-worker/fn/adoptGameViewFrameFn";
+import { isGameWorkerControlFn } from "~/game-worker/fn/isGameWorkerControlFn";
 
 export namespace createGameWorkerClientFx {
 	export interface Props {
@@ -35,22 +36,8 @@ interface PendingRequest {
 	readonly detachFn: () => void;
 }
 
-const isControlFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
-	match(op)
-		.with(
-			"session.open",
-			"session.activate",
-			"session.close",
-			"session.fail",
-			"request.cancel",
-			"playback.set",
-			"view.set",
-			"interaction.cancel",
-			() => true,
-		)
-		.otherwise(() => false);
 const needsObservationFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
-	!isControlFn(op) &&
+	!isGameWorkerControlFn(op) &&
 	!match(op)
 		.with(
 			"save.flush",
@@ -261,7 +248,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 				code: "cancelled",
 				message: "Request was cancelled before dispatch.",
 			} satisfies GameWorkerErrorSchema.Type);
-		if (closing && !isControlFn(operation.op))
+		if (closing && !isGameWorkerControlFn(operation.op))
 			return Promise.reject({
 				code: "closing",
 				message: "The engine session is closing.",
@@ -320,7 +307,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		operation: Operation,
 		signal?: AbortSignal,
 	): Promise<GameWorkerProtocolSchema.Value<Operation["op"]>> => {
-		const ordinary = !isControlFn(operation.op);
+		const ordinary = !isGameWorkerControlFn(operation.op);
 		const completedInteractionId = match<GameWorkerProtocolSchema.Operation>(operation)
 			.with(
 				{
