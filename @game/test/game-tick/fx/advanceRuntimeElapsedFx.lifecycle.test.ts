@@ -1,8 +1,7 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { JobTestUids as U, outputJobConfigFn } from "~test/production-job/support/jobTestConfig";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 
 const T = {
 	output: 14,
@@ -10,7 +9,7 @@ const T = {
 } as const;
 
 it.effect(
-	"exposes a temporary item only across split boundaries and settles grouped advances identically",
+	"publishes a temporary item only across split boundaries and settles grouped advances identically",
 	() =>
 		Effect.gen(function* () {
 			const config = outputJobConfigFn({
@@ -80,14 +79,13 @@ it.effect(
 			];
 			const run = (steps: readonly number[]) =>
 				Effect.gen(function* () {
-					const engine = yield* createStartedEngineFixtureFx({
-						config: prepareGameConfigFn(config),
-					});
+					const engine = yield* createDropFixtureFx(config);
 					const owner = engine.readCheckpointFn().state.items[0];
 					if (owner === undefined)
 						throw new Error("Transient lifetime fixture lost its owner.");
 					engine.resultFn(engine.startLineFn(owner.id, U.line));
 					expect(engine.readCheckpointFn().state.jobs[0]?.remainingMs).toBe(100);
+					const previousBoard = engine.observeBoardFn();
 					let sequence = engine.readCheckpointFn().sequence;
 					const commits = [];
 					for (const elapsedMs of steps) {
@@ -98,6 +96,8 @@ it.effect(
 						commits.push({
 							sequence,
 							items: engine.readCheckpointFn().state.items,
+							// Unconsumed hints accumulate from the observation through this commit.
+							hints: engine.viewFn(previousBoard).hints,
 						});
 					}
 					return {
@@ -138,5 +138,20 @@ it.effect(
 			});
 			expect(split.commits[1]?.items.some(({ itemUid }) => itemUid === T.output)).toBe(false);
 			expect(grouped.commits[0]?.items).toEqual(split.commits[1]?.items);
+			const outputId = split.commits[0]?.items.find(({ itemUid }) => itemUid === T.output)?.id;
+			const audioFn = (hints: NonNullable<(typeof split.commits)[number]>["hints"] = []) =>
+				hints.flatMap((hint) => (hint.kind === "audio" ? [hint.event] : []));
+			const placedFn = (hints: NonNullable<(typeof split.commits)[number]>["hints"] = []) =>
+				hints.flatMap((hint) => (hint.kind === "placement-origin" ? [hint.item.itemId] : []));
+			expect(placedFn(split.commits[0]?.hints)).toEqual([
+				outputId,
+			]);
+			expect(audioFn(split.commits[0]?.hints)).toContain("item:spawned");
+			expect(audioFn(split.commits[1]?.hints)).toContain("item:disappeared");
+			// Born and retired inside one grouped commit, the Item publishes neither birth nor departure.
+			expect(placedFn(grouped.commits[0]?.hints)).toEqual([]);
+			expect(audioFn(grouped.commits[0]?.hints)).toEqual([
+				"job:completed",
+			]);
 		}),
 );

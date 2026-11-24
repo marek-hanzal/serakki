@@ -12,22 +12,13 @@ const consumed = z.strictObject({
 	pending: z.boolean(),
 });
 
-/** One observed Board on a started World; publication receipts cross the raw native controls. */
-export const observeEngineBoardFx = Effect.fn("observeEngineBoardFx")(function* (
-	config: GameConfigSchema.Type,
-) {
-	const fixture = yield* createEngineFixtureFx({
-		config: prepareGameConfigFn(config),
-		preferences: {
-			simpleMode: true,
-		},
-	});
-	expect(
-		fixture.commandFn({
-			op: "game.start",
-			payload: {},
-		}).outcome.kind,
-	).toBe("ok");
+/** Observes the Board of an existing World; publication receipts cross the raw native controls. */
+export const observeFixtureBoardFn = (
+	fixture: Pick<
+		Effect.Effect.Success<ReturnType<typeof createEngineFixtureFx>>,
+		"binding" | "engine"
+	>,
+) => {
 	const controlFn = (op: keyof typeof Skb3.Control, payload: unknown = {}) =>
 		EngineReadReplySchema.parse(
 			fixture.binding.decodeFn(
@@ -67,9 +58,30 @@ export const observeEngineBoardFx = Effect.fn("observeEngineBoardFx")(function* 
 			}),
 		);
 	return {
-		...fixture,
 		controlFn,
 		readFn,
 		consumeFn,
+	};
+};
+
+/** One observed Board on a started World. */
+export const observeEngineBoardFx = Effect.fn("observeEngineBoardFx")(function* (
+	config: GameConfigSchema.Type,
+) {
+	const fixture = yield* createEngineFixtureFx({
+		config: prepareGameConfigFn(config),
+		preferences: {
+			simpleMode: true,
+		},
+	});
+	expect(
+		fixture.commandFn({
+			op: "game.start",
+			payload: {},
+		}).outcome.kind,
+	).toBe("ok");
+	return {
+		...fixture,
+		...observeFixtureBoardFn(fixture),
 	};
 });

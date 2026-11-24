@@ -1,8 +1,9 @@
-// long-file: 313 lines; one Outcome-settlement navigation owner: mixed rolls, rollback retries, the Default start and round-trip suppression share the owner fixture.
+// long-file: 317 lines; one Outcome-settlement navigation owner: mixed rolls, rollback retries, the Default start and round-trip suppression share the owner fixture.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { z } from "zod";
 import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
+import { observeFixtureBoardFn } from "~test/engine-worker/support/observeEngineBoardFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import {
@@ -263,7 +264,7 @@ it.effect(
 			});
 		}),
 );
-it.effect("suppresses round-trip navigation and leaves a gated destination unopened", () =>
+it.effect("publishes no transition for a round-trip and leaves a gated destination unopened", () =>
 	Effect.gen(function* () {
 		const config = configFn(
 			tableFn([
@@ -300,6 +301,8 @@ it.effect("suppresses round-trip navigation and leaves a gated destination unope
 			]),
 		});
 		const f = yield* setupFx(config);
+		const board = observeFixtureBoardFn(f.engine);
+		board.consumeFn(board.readFn());
 		f.startFn(901);
 		f.stepFn();
 		expect(f.engine.readCheckpointFn().state.currentSpace).toBe(f.initial.state.currentSpace);
@@ -307,6 +310,7 @@ it.effect("suppresses round-trip navigation and leaves a gated destination unope
 		f.stepFn();
 		const after = f.engine.readCheckpointFn();
 		expect(after.state.currentSpace).toBe(f.initial.state.currentSpace);
+		expect(board.readFn().liveCurrentSpaceChanged).toBeNull();
 		expect(after.state.previousSpace).toBeUndefined();
 		expect(after.state.spaces.some(({ creatingDef }) => creatingDef === U.room7)).toBe(false);
 	}),

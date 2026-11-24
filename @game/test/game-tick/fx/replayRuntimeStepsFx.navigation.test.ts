@@ -4,9 +4,8 @@ import { Effect } from "effect";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~test/space/fn/readSpaceInstanceIdFn";
-import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { observeEngineBoardFx } from "~test/engine-worker/support/observeEngineBoardFx";
 import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 const U = {
 	outward: 11,
@@ -90,9 +89,7 @@ const createConfigFn = (destination: Destination) =>
 const runFx = (steps: number[], destination: Destination = "previous") =>
 	Effect.scoped(
 		Effect.gen(function* () {
-			const engine = yield* createStartedEngineFixtureFx({
-				config: prepareGameConfigFn(createConfigFn(destination)),
-			});
+			const engine = yield* observeEngineBoardFx(createConfigFn(destination));
 			const initial = engine.readCheckpointFn();
 			for (const [itemUid, productionUid] of [
 				[
@@ -108,10 +105,13 @@ const runFx = (steps: number[], destination: Destination = "previous") =>
 				if (owner === undefined) throw new Error("Navigation fixture lost its owner.");
 				engine.resultFn(engine.startLineFn(owner.id, productionUid ?? 0));
 			}
+			engine.consumeFn(engine.readFn());
 			for (const elapsedMs of steps)
 				expect(engine.advanceFn(elapsedMs / SimulationStepMs).outcome.kind).toBe("ok");
 			const { state } = engine.readCheckpointFn();
 			return {
+				// The latest unconsumed Space transition the observed Board would present.
+				liveCurrentSpaceChanged: engine.readFn().liveCurrentSpaceChanged,
 				spaces: state.spaces,
 				timeOfDayMs: state.timeOfDayMs,
 				currentSpace: state.currentSpace,
@@ -121,7 +121,7 @@ const runFx = (steps: number[], destination: Destination = "previous") =>
 		}),
 	);
 
-it.effect("settles Previous Space between navigation steps sharing one publication", () =>
+it.effect("settles Previous Space between navigation steps and publishes no net-zero transition", () =>
 	Effect.gen(function* () {
 		const split = yield* runFx([
 			100,
@@ -144,6 +144,9 @@ it.effect("settles Previous Space between navigation steps sharing one publicati
 		});
 		expect(grouped.currentSpace).toBe(split.currentSpace);
 		expect(grouped.previousSpace).toBe(split.previousSpace);
+		expect(split.liveCurrentSpaceChanged).not.toBeNull();
+		// Navigating out and back inside one grouped commit leaves no outer transition to present.
+		expect(grouped.liveCurrentSpaceChanged).toBeNull();
 	}),
 );
 
@@ -181,5 +184,6 @@ it.effect(
 				jobs: 0,
 			});
 			expect(grouped.previousSpace).toBe(split.previousSpace);
+			expect(grouped.liveCurrentSpaceChanged).not.toBeNull();
 		}),
 );
