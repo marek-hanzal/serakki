@@ -281,7 +281,7 @@
 			"type": "object",
 			"properties": {
 				"id": {
-					"description": "The stable ID of this game configuration.",
+					"description": "The stable ID of this game configuration; saved games belong to it, so changing it makes existing saves see a different game.",
 					"$ref": "urn:serakki:schema:project#/$defs/OpaqueIdSchema"
 				},
 				"title": {
@@ -444,7 +444,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
 				"artworkUid": {
-					"description": "The base-color Artwork. Its alpha owns the visible silhouette.",
+					"description": "The base-color Artwork; its alpha owns the visible silhouette, and every surface map matches its canvas and placement.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"normal": {
@@ -457,12 +457,14 @@
 						"strength": {
 							"type": "number",
 							"minimum": 0,
-							"maximum": 2
+							"maximum": 2,
+							"description": "Surface relief: 0 flat, 1 original, 2 exaggerated."
 						},
 						"influence": {
 							"type": "number",
 							"minimum": 0,
-							"maximum": 1
+							"maximum": 1,
+							"description": "Blend from flat lighting at 0 to the full normal response at 1."
 						}
 					},
 					"required": [
@@ -473,7 +475,7 @@
 					"additionalProperties": false
 				},
 				"roughness": {
-					"description": "Surface roughness: 0 smooth, 1 rough. Omission disables this channel (fully rough).",
+					"description": "Surface roughness, from 0 or black (smooth) to 1 or white (rough); omission disables the channel (fully rough).",
 					"type": "object",
 					"properties": {
 						"factor": {
@@ -493,7 +495,7 @@
 					"additionalProperties": false
 				},
 				"metallic": {
-					"description": "Metal coverage: 0 dielectric, 1 metal. Omission disables metal response.",
+					"description": "Metal coverage, from 0 or black (dielectric) to 1 or white (metal reflecting the base Artwork color); omission disables metal response.",
 					"type": "object",
 					"properties": {
 						"factor": {
@@ -513,7 +515,7 @@
 					"additionalProperties": false
 				},
 				"specular": {
-					"description": "Dielectric reflection weight: 0 off, 1 standard. Omission disables dielectric reflection. Metals use base color.",
+					"description": "Dielectric reflection weight, from 0 or black (none) to 1 or white (standard); omission disables it, and metals use the base Artwork color.",
 					"type": "object",
 					"properties": {
 						"factor": {
@@ -537,11 +539,11 @@
 					"type": "object",
 					"properties": {
 						"artworkUid": {
-							"description": "Grayscale transmission mask. White passes light.",
+							"description": "Grayscale transmission mask: white passes light, black keeps the surface opaque.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"thicknessArtworkUid": {
-							"description": "Grayscale thickness. White is thickest.",
+							"description": "Grayscale thickness: dark areas are thin, white gives the strongest attenuation.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"strength": {
@@ -558,7 +560,7 @@
 							"type": "number",
 							"minimum": 0,
 							"maximum": 0.1,
-							"description": "Scatter radius as a fraction of the original Artwork width."
+							"description": "Scatter radius relative to the original Artwork width."
 						}
 					},
 					"required": [
@@ -577,17 +579,20 @@
 						"x": {
 							"type": "number",
 							"minimum": 0,
-							"maximum": 1
+							"maximum": 1,
+							"description": "Horizontal position of the Item's own light on the original Artwork, from the left edge."
 						},
 						"y": {
 							"type": "number",
 							"minimum": 0,
-							"maximum": 1
+							"maximum": 1,
+							"description": "Vertical position of the Item's own light on the original Artwork, from the top edge."
 						},
 						"strength": {
 							"type": "number",
 							"minimum": 0,
-							"maximum": 4
+							"maximum": 4,
+							"description": "Weight of reflected light and transmission from the Item's own source; light cast onto other Items is unchanged."
 						}
 					},
 					"required": [
@@ -602,19 +607,19 @@
 					"type": "object",
 					"properties": {
 						"artworkUid": {
-							"description": "Optional sRGB emission Artwork; RGB sets emitted color and alpha masks its intensity. Its canvas aligns with base Artwork.",
+							"description": "Optional sRGB emission Artwork aligned with the base Artwork: RGB sets the emitted color, and black or transparent areas do not glow.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"color": {
 							"type": "string",
 							"pattern": "^#[\\da-fA-F]{6}$",
-							"description": "Emission tint. Without a map, this color covers the base Artwork silhouette."
+							"description": "Emission tint; white preserves the map's colors, and without a map it covers the base Artwork silhouette."
 						},
 						"intensity": {
 							"type": "number",
 							"minimum": 0,
 							"maximum": 64,
-							"description": "Visual emission strength, including in complete darkness. Does not emit Engine light."
+							"description": "Emission brightness, independent of lighting: 0 off, 1 standard; it emits no Engine light."
 						},
 						"bloom": {
 							"type": "object",
@@ -623,13 +628,13 @@
 									"type": "number",
 									"minimum": 0,
 									"maximum": 4,
-									"description": "Halo strength derived from this Material's emission; 0 disables bloom."
+									"description": "Halo strength derived from this emission; 0 disables bloom."
 								},
 								"radius": {
 									"type": "number",
 									"minimum": 0,
 									"maximum": 1,
-									"description": "Bloom spread in full original Artwork widths, independent of image trimming."
+									"description": "Halo spread in full original Artwork widths, independent of image trimming; it follows the Item picture's scale."
 								}
 							},
 							"required": [
@@ -654,20 +659,22 @@
 							"type": "number",
 							"minimum": 0.25,
 							"maximum": 8,
-							"description": "Glow canvas size relative to the base Artwork canvas, centered before the tile-based offset. Does not resize the Item or change incident light."
+							"description": "Glow canvas size relative to the base Artwork canvas, centered before the offset: 1 keeps it, 2 doubles it; the Item keeps its size."
 						},
 						"artworkUid": {
-							"description": "Independent sRGB emission Artwork. RGB and alpha own its light mask; base Artwork alpha does not clip it.",
+							"description": "Independent sRGB light Artwork that may extend beyond the base silhouette; black and transparent areas do not glow.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"color": {
 							"type": "string",
-							"pattern": "^#[\\da-fA-F]{6}$"
+							"pattern": "^#[\\da-fA-F]{6}$",
+							"description": "Glow tint; white preserves the map's colors."
 						},
 						"intensity": {
 							"type": "number",
 							"minimum": 0,
-							"maximum": 64
+							"maximum": 64,
+							"description": "Glow brightness, independent of lighting: 0 off, 1 standard; it emits no Engine light."
 						},
 						"offset": {
 							"type": "object",
@@ -675,12 +682,14 @@
 								"x": {
 									"type": "number",
 									"minimum": -100,
-									"maximum": 100
+									"maximum": 100,
+									"description": "Horizontal offset in percent of one Board tile; positive moves right."
 								},
 								"y": {
 									"type": "number",
 									"minimum": -100,
-									"maximum": 100
+									"maximum": 100,
+									"description": "Vertical offset in percent of one Board tile; positive moves down."
 								}
 							},
 							"required": [
@@ -696,12 +705,14 @@
 								"intensity": {
 									"type": "number",
 									"minimum": 0,
-									"maximum": 4
+									"maximum": 4,
+									"description": "Halo strength derived from this emission; 0 disables bloom."
 								},
 								"radius": {
 									"type": "number",
 									"minimum": 0,
-									"maximum": 1
+									"maximum": 1,
+									"description": "Halo spread in full original Artwork widths, independent of image trimming; it follows the Item picture's scale."
 								}
 							},
 							"required": [
@@ -762,7 +773,7 @@
 					"description": "Light needed to fill shadows. Higher values retain shadows under stronger illumination."
 				},
 				"backgroundPeriodMs": {
-					"description": "Horizontal Background drift period in whole game milliseconds per Material repeat. Omission or 0 stops drift. 86,400,000 moves one tile per game day.",
+					"description": "Horizontal Background drift period per Material repeat; omission or 0 stops the drift, Pause and Speed up follow game time, and camera parallax stays active.",
 					"type": "integer",
 					"minimum": 0,
 					"maximum": 864000000
@@ -805,7 +816,7 @@
 							"type": "integer",
 							"minimum": 0,
 							"exclusiveMaximum": 86400000,
-							"description": "Whole game milliseconds leading up to this phase. Zero applies the appearance at phase start."
+							"description": "Whole-scene blend from the previous appearance that finishes at this phase's start; zero changes instantly."
 						}
 					},
 					"required": [
@@ -867,9 +878,11 @@
 					"$ref": "urn:serakki:schema:project#/$defs/BodyShadowSchema"
 				},
 				"board": {
+					"description": "Ambient light on the Board ground beneath Items, without brightening Item artwork; nearby Item lights still add to it.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
 				},
 				"items": {
+					"description": "Baseline ambient light on Item artwork; keep it low for a darker room where lamps stand out.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereAmbientSchema"
 				}
 			},
@@ -893,7 +906,7 @@
 					"type": "number",
 					"minimum": 0,
 					"maximum": 2,
-					"description": "Extinction per Board cell at ground level. 0 disables fog and its GPU passes."
+					"description": "Fog density per Board cell at ground level; 0 makes the fog invisible and skips its GPU passes."
 				},
 				"height": {
 					"type": "number",
@@ -935,7 +948,7 @@
 					"type": "number",
 					"minimum": 0.5,
 					"maximum": 16,
-					"description": "Material image width in Board cells at camera zoom 1. The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom."
+					"description": "Material image width in Board cells at camera zoom 1; its aspect ratio and camera parallax are preserved."
 				},
 				"bloom": {
 					"type": "number",
@@ -957,7 +970,7 @@
 					"type": "number",
 					"minimum": 0,
 					"maximum": 2,
-					"description": "Background Material reflected-color saturation; emission retains Material ownership."
+					"description": "Background Material color saturation: 0 grayscale, 1 original, 2 vivid; Material emission keeps its own colors."
 				}
 			},
 			"required": [
@@ -977,18 +990,20 @@
 				"normal",
 				"repeat"
 			],
-			"description": "One centered Material image or a repeating pattern; both retain camera parallax."
+			"description": "Normal centers one Material image; Repeat tiles it and applies the background drift. Both keep camera parallax."
 		},
 		"AtmosphereAmbientSchema": {
 			"type": "object",
 			"properties": {
 				"color": {
+					"description": "Ambient light color on this surface; white preserves the surface's own colors.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
 				},
 				"intensity": {
 					"type": "number",
 					"minimum": 0,
-					"maximum": 1
+					"maximum": 1,
+					"description": "Ambient strength on this surface: 0 adds no light, 1 is full strength."
 				}
 			},
 			"required": [
@@ -1016,7 +1031,7 @@
 			"type": "object",
 			"properties": {
 				"defaultPlaylistUid": {
-					"description": "Playlist selected for a new game and initial package playback. Omit it to start in silence.",
+					"description": "Playlist used for new games and launcher playback; omit it to start in silence, and Playlist outcomes can select music later.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"playlists": {
@@ -1477,7 +1492,7 @@
 						"action",
 						"production"
 					],
-					"description": "Required authored presentation: detail shows Item information; action shows the sole owned Production recipe; production shows all visible recipes for explicit selection. Action requires exactly one recipe. Presentation and primary activation are independent."
+					"description": "Presentation opened by this Item and every reference to it: detail shows Item information, action the sole owned recipe (exactly one required), production every visible recipe; it does not enable or disable gameplay."
 				},
 				"trigger": {
 					"type": "string",
@@ -1485,10 +1500,10 @@
 						"open",
 						"action"
 					],
-					"description": "Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. Neither choice changes timers or other gameplay."
+					"description": "Primary Board activation: open shows the Item interface; action starts the sole owned recipe (exactly one required) when the owner is idle and inputs are complete, and otherwise opens that interface without keeping a pending request."
 				},
 				"artwork": {
-					"description": "The visual artwork definition used to render this item.",
+					"description": "The Item's usual look, used when no Variant's Condition is met and in catalogue and reference previews.",
 					"$ref": "urn:serakki:schema:project#/$defs/ArtworkSchema"
 				},
 				"lighting": {
@@ -1562,14 +1577,14 @@
 					"type": "number",
 					"minimum": 0.25,
 					"maximum": 1,
-					"description": "The artwork canvas scale within its full tile, from 0.25 through 1."
+					"description": "Image size inside one Board tile: 1 uses the full canvas, 0.5 half; occupied cells never change."
 				},
 				"materialUid": {
 					"description": "The Item's fallback Material UID; also used without a live subject.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"alternatives": {
-					"description": "Ordered visual alternatives. First active Condition wins; otherwise use the fallback. Shares scale and changes no gameplay state.",
+					"description": "Ordered visual Variants: the first whose Condition is met supplies the Material, otherwise the fallback does; all share Scale and change no gameplay state.",
 					"type": "array",
 					"items": {
 						"type": "object",
@@ -1603,14 +1618,14 @@
 			"properties": {
 				"shadow": {
 					"type": "boolean",
-					"description": "Whether this Item casts shadows from surrounding lights."
+					"description": "Whether nearby lights cast this Item's shadow; it receives and emits light either way."
 				},
 				"shadowOffset": {
 					"description": "Aligns this Item's shadows in percent of one tile. Zero follows the picture; positive X moves right and positive Y down.",
 					"$ref": "urn:serakki:schema:project#/$defs/ShadowOffsetSchema"
 				},
 				"occlusionColor": {
-					"description": "Color that darkens the lit Board just below this Item. The soft contact outline disappears on black ground; white turns it off.",
+					"description": "Color that darkens the lit Board just below this Item as a soft contact outline; white turns it off, and it works without shadow casting.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
 				},
 				"source": {
@@ -1647,6 +1662,7 @@
 			"type": "object",
 			"properties": {
 				"color": {
+					"description": "Color of the light reaching nearby surfaces, separate from Material emission.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
 				},
 				"falloff": {
@@ -1656,7 +1672,8 @@
 				"intensity": {
 					"type": "number",
 					"minimum": 0,
-					"maximum": 64
+					"maximum": 64,
+					"description": "Light power before distance falloff: a candle is about 0.18, a campfire 2.4, a torch 4; nearby lights add together."
 				},
 				"saturation": {
 					"type": "number",
@@ -1671,7 +1688,8 @@
 				"radius": {
 					"type": "number",
 					"exclusiveMinimum": 0,
-					"maximum": 128
+					"maximum": 128,
+					"description": "Distance in Board cells where the light fades to zero along its falloff profile."
 				}
 			},
 			"required": [
@@ -1698,6 +1716,7 @@
 			"type": "object",
 			"properties": {
 				"color": {
+					"description": "Color this light adds to nearby Item artwork, fading with distance.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
 				},
 				"strength": {
@@ -1717,18 +1736,22 @@
 			"type": "object",
 			"properties": {
 				"min": {
-					"description": "Optional minimum; omission permits negative values down to the technical guard.",
+					"description": "Optional minimum; omission permits negative values down to the technical limit, and at least one bound is required.",
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				},
 				"max": {
-					"description": "Optional maximum; omission permits values up to the technical guard.",
+					"description": "Optional maximum; omission permits values up to the technical limit.",
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				},
 				"uid": {
-					"description": "Stable project-wide Counter identity.",
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 4294967295,
+					"description": "Catalogue Counter that every new instance of this Item starts with.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"initial": {
+					"description": "Whole value of a newly created instance, within its bounds; saved instances keep their current values.",
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				}
 			},
@@ -1790,11 +1813,12 @@
 							"const": "has-counter"
 						},
 						"counterUid": {
+							"description": "Counter whose presence on Self is checked; NOT checks its absence, and no value is read.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"not": {
 							"default": false,
-							"description": "Whether to negate this primitive's result.",
+							"description": "Whether this Rule requires the opposite of its fact (NOT).",
 							"type": "boolean"
 						},
 						"hint": {
@@ -1842,12 +1866,12 @@
 					"const": "in-space"
 				},
 				"spaceUid": {
-					"description": "Selected named Space definition, never a runtime instance ID.",
+					"description": "Named Space definition matched where the action runs, independent of the viewed room, including rooms bound to Items; never a runtime instance ID.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"not": {
 					"default": false,
-					"description": "Whether to negate this primitive's result.",
+					"description": "Whether this Rule requires the opposite of its fact (NOT).",
 					"type": "boolean"
 				},
 				"hint": {
@@ -1882,7 +1906,7 @@
 				},
 				"not": {
 					"default": false,
-					"description": "Whether to negate this primitive's result.",
+					"description": "Whether this Rule requires the opposite of its fact (NOT).",
 					"type": "boolean"
 				},
 				"hint": {
@@ -1999,11 +2023,11 @@
 			"type": "object",
 			"properties": {
 				"min": {
-					"description": "Optional minimum; omission permits negative values down to the technical guard.",
+					"description": "Lower comparison value; omit it to compare only a maximum, but give at least one bound.",
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				},
 				"max": {
-					"description": "Optional maximum; omission permits values up to the technical guard.",
+					"description": "Upper comparison value; omit it to compare only a minimum. Equal included bounds require that exact value.",
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				},
 				"type": {
@@ -2011,6 +2035,7 @@
 					"const": "counter"
 				},
 				"counterUid": {
+					"description": "Counter read on the exact Self Item; when it is absent the whole Condition is false, including under NOT.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"minInclusive": {
@@ -2023,7 +2048,7 @@
 				},
 				"not": {
 					"default": false,
-					"description": "Whether to negate this primitive's result.",
+					"description": "Whether this Rule requires the opposite of its fact (NOT).",
 					"type": "boolean"
 				},
 				"hint": {
@@ -2075,7 +2100,7 @@
 				},
 				"not": {
 					"default": false,
-					"description": "Whether to negate this primitive's result.",
+					"description": "Whether this Rule requires the opposite of its fact (NOT).",
 					"type": "boolean"
 				},
 				"hint": {
@@ -2172,18 +2197,18 @@
 							"additionalProperties": false
 						}
 					],
-					"description": "The caller's exact origin instance or a named global Space."
+					"description": "The physical origin where this action runs, including Inventories, or a named Space's global instance."
 				},
 				"atmosphereUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"phaseUid": {
-					"description": "Optional exact phase UID in the selected Atmosphere. Omit to match the Atmosphere only, without sampling its daily timeline.",
+					"description": "Optional exact phase in the selected Atmosphere, lasting from its start until the next phase starts, daily blends included; omit it to match the Atmosphere only without sampling its timeline.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"not": {
 					"default": false,
-					"description": "Whether to negate this primitive's result.",
+					"description": "Whether this Rule requires the opposite of its fact (NOT).",
 					"type": "boolean"
 				},
 				"hint": {
@@ -2216,7 +2241,7 @@
 				},
 				"not": {
 					"default": false,
-					"description": "Whether to negate this primitive's result.",
+					"description": "Whether this Rule requires the opposite of its fact (NOT).",
 					"type": "boolean"
 				},
 				"hint": {
@@ -2395,9 +2420,11 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"counterUid": {
+					"description": "Counter changed on this action's Self; in Apply/Receive, Self is the participant running the branch.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"delta": {
+					"description": "Whole amount added to the Counter, negative to subtract; a present Counter clips to its own bounds and a missing one does nothing.",
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				}
 			},
@@ -2417,6 +2444,7 @@
 					"const": "counter-transfer"
 				},
 				"counterUid": {
+					"description": "Counter whose value and bounds pass from Self to its exact successor after Replace in this plan; a missing source Counter does nothing.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"available": {
@@ -2441,6 +2469,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"target": {
+					"description": "Self is the exact runtime subject, including the Dragged or Target Item of an Apply/Receive branch; a selected Item is searched from the action's physical origin.",
 					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
 				},
 				"productionUid": {
@@ -2454,6 +2483,18 @@
 			],
 			"additionalProperties": false,
 			"description": "Immediately start one exact Production Line on an idle Item with complete inputs, Available and Run while. Acceptance creates paid work; completion, including zero duration, waits for an eligible Tick. Self uses the captured execution subject while it exists. Query tries Board Items of the selected definition within reach, nearest first. A successful start pays inputs atomically and creates paid work; refusal retains no intent. If no candidate can start, the owning attempt is blocked."
+		},
+		"DistanceSchema": {
+			"type": "string",
+			"enum": [
+				"any",
+				"self",
+				"close",
+				"near-close",
+				"near",
+				"far"
+			],
+			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
 		},
 		"ExactItemTargetSchema": {
 			"oneOf": [
@@ -2493,18 +2534,6 @@
 				}
 			],
 			"description": "Self identifies the exact caller-supplied subject. Query selects instances of one exact Item definition within the specified reach on the origin Board. The consumer defines the candidate population and the meaning of an empty result."
-		},
-		"DistanceSchema": {
-			"type": "string",
-			"enum": [
-				"any",
-				"self",
-				"close",
-				"near-close",
-				"near",
-				"far"
-			],
-			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -2888,7 +2917,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"targetSpaceUid": {
-					"description": "Optional explicit Board space replaced by this definition; omission uses the outcome origin space.",
+					"description": "Named Space whose global instance is replaced; omission replaces the Board where the action happens.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -2936,7 +2965,7 @@
 					]
 				},
 				"atmosphereUid": {
-					"description": "Existing Atmosphere selected for the captured physical-origin Space instance.",
+					"description": "Atmosphere selected for the action's captured origin room; other rooms stay independent, reapplying the current target keeps its progress, a new target first completes the previous one, and Reset clears the selection.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"durationMs": {
@@ -3006,6 +3035,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"itemUid": {
+					"description": "Item created in Self's exact cell after Self is removed; Work and Inventory rooms use ordinary removal cleanup, and later Self operations keep the retired original ID and do nothing.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -3051,7 +3081,7 @@
 			"properties": {
 				"chance": {
 					"default": 100,
-					"description": "Whole percentage shared by all outcomes, from 0 to 100. Zero always skips and 100 always passes without drawing randomness.",
+					"description": "Whole percentage chance shared by all outcomes of this roll: 0 always skips and 100 always passes without drawing randomness; each outcome can still be skipped by its own Condition.",
 					"type": "integer",
 					"minimum": 0,
 					"maximum": 100
@@ -3120,12 +3150,12 @@
 							}
 						},
 						"available": {
-							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+							"description": "Optional owner-local Condition required for this set to take part in weighted selection; omission keeps it always available.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"weight": {
 							"default": 1,
-							"description": "The positive integer weight used to select this set relative to the other eligible sets.",
+							"description": "Relative chance of choosing this set among the eligible sets: weight 3 is three times as likely as weight 1, and only one set is chosen.",
 							"maximum": 128,
 							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 						}
@@ -3156,12 +3186,12 @@
 							"minItems": 1
 						},
 						"available": {
-							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+							"description": "Optional owner-local Condition required for this set to take part in weighted selection; omission keeps it always available.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"weight": {
 							"default": 1,
-							"description": "The positive integer weight used to select this set relative to the other eligible sets.",
+							"description": "Relative chance of choosing this set among the eligible sets: weight 3 is three times as likely as weight 1, and only one set is chosen.",
 							"maximum": 128,
 							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 						}
@@ -3206,11 +3236,14 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"intervalMs": {
+					"type": "integer",
 					"minimum": 100,
+					"maximum": 9007199254740991,
+					"description": "Active time between pulses; a blocked attempt waits for the next pulse, and replacing the Item changes its phase.",
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
 				"available": {
-					"description": "Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
+					"description": "Optional owner-local Condition required at this pulse; rejection waits for the next period without pausing the clock.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -3274,7 +3307,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"target": {
-					"description": "The target selector for this Move invocation. Omission means Wander. Each targeted Move searches Self's exact Space anew for the nearest reachable matching Board Item.",
+					"description": "Nearest reachable matching Item in Self's exact Space, searched anew by each Move; contact uses ordinary Apply/Receive, Self waits beside a target without a matching interaction, and omission means Wander.",
 					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				}
 			},
@@ -3314,11 +3347,14 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"intervalMs": {
+					"type": "integer",
 					"minimum": 100,
+					"maximum": 9007199254740991,
+					"description": "Active time between pulses; a blocked attempt waits for the next pulse, and replacing the Item changes its phase.",
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
 				"available": {
-					"description": "Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
+					"description": "Optional owner-local Condition required at this pulse; rejection waits for the next period without pausing the clock.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -3335,7 +3371,7 @@
 			"properties": {
 				"chance": {
 					"default": 100,
-					"description": "Whole percentage shared by all outcomes, from 0 to 100. Zero always skips and 100 always passes without drawing randomness.",
+					"description": "Whole percentage chance shared by all outcomes of this roll: 0 always skips and 100 always passes without drawing randomness; each outcome can still be skipped by its own Condition.",
 					"type": "integer",
 					"minimum": 0,
 					"maximum": 100
@@ -3383,11 +3419,14 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"intervalMs": {
+					"type": "integer",
 					"minimum": 100,
+					"maximum": 9007199254740991,
+					"description": "Active time between pulses; a blocked attempt waits for the next pulse, and replacing the Item changes its phase.",
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
 				"available": {
-					"description": "Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
+					"description": "Optional owner-local Condition required at this pulse; rejection waits for the next period without pausing the clock.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -3425,12 +3464,12 @@
 					"description": "Outcomes applied in authored order; an empty sequence intentionally does nothing."
 				},
 				"available": {
-					"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+					"description": "Optional owner-local Condition required for this set to take part in weighted selection; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"weight": {
 					"default": 1,
-					"description": "The positive integer weight used to select this set relative to the other eligible sets.",
+					"description": "Relative chance of choosing this set among the eligible sets: weight 3 is three times as likely as weight 1, and only one set is chosen.",
 					"maximum": 128,
 					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 				}
@@ -3462,12 +3501,12 @@
 					"description": "One or more ordered groups, each sharing one probability check."
 				},
 				"available": {
-					"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+					"description": "Optional owner-local Condition required for this set to take part in weighted selection; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"weight": {
 					"default": 1,
-					"description": "The positive integer weight used to select this set relative to the other eligible sets.",
+					"description": "Relative chance of choosing this set among the eligible sets: weight 3 is three times as likely as weight 1, and only one set is chosen.",
 					"maximum": 128,
 					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 				}
@@ -3532,12 +3571,12 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"runtimeMs": {
-					"description": "Fixed work time in whole milliseconds, captured when a Job starts. Every Job completes in an eligible Tick; zero needs no work time but still waits for that Tick.",
+					"description": "Fixed work time captured when a Job starts; every Job completes in an eligible Tick, and zero needs no work time but still waits for that Tick.",
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
 				"ui": {
 					"default": "default",
-					"description": "The Default interface shows the input panel. The Simple interface hides it and retains the same execution requirements.",
+					"description": "Default (Detailed in Studio) shows the Line's inputs; simple keeps the work controls and hides the inputs, and the requirements still apply.",
 					"type": "string",
 					"enum": [
 						"default",
@@ -3545,7 +3584,7 @@
 					]
 				},
 				"visible": {
-					"description": "Optional Item-local Condition required to show this Production Line. Omission makes the Line visible.",
+					"description": "Optional Item-local Condition required to show this Production Line; omission makes it always visible, and visibility never pauses work.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
