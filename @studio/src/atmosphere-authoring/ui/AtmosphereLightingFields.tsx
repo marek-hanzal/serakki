@@ -1,7 +1,6 @@
 import { Sun } from "lucide-react";
 import { AtmosphereBackgroundFields } from "~studio/atmosphere-authoring/ui/AtmosphereBackgroundFields";
 import { AtmosphereFogFields } from "~studio/atmosphere-authoring/ui/AtmosphereFogFields";
-import { AtmosphereSunMoonFields } from "~studio/atmosphere-authoring/ui/AtmosphereSunMoonFields";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
@@ -78,20 +77,46 @@ export const AtmosphereLightingFields = ({
 		className="grid gap-6"
 		data-ui="AtmosphereLightingFrame"
 	>
-		<StudioNumberControl
-			label="Brightness limit"
-			description="The upper brightness of lit surfaces during this phase, even when strong lamps overlap. 1 allows full brightness. The limit follows the same traveling front as the light; Bloom adds its glow afterward."
-			value={value.maxBrightness}
-			min={0}
-			max={1}
-			step={0.05}
-			onChangeFn={(maxBrightness) =>
-				onChangeFn({
-					...value,
-					maxBrightness,
-				})
-			}
-		/>
+		<div className="grid grid-cols-2 gap-4">
+			<StudioNumberControl
+				label="Brightness limit"
+				description="The upper brightness of lit surfaces during this phase, even when strong lamps overlap. 1 allows full brightness. The limit follows the same traveling front as the light; Bloom adds its glow afterward."
+				value={value.maxBrightness}
+				min={0}
+				max={1}
+				step={0.05}
+				onChangeFn={(maxBrightness) =>
+					onChangeFn({
+						...value,
+						maxBrightness,
+					})
+				}
+			/>
+			<StudioNumberControl
+				label="Sun / Moon strength"
+				description="Controls celestial shadow opacity and Material lighting. The game clock moves the Sun and Moon continuously. Clear it to turn them off during this phase."
+				required={false}
+				value={value.body?.strength ?? Number.NaN}
+				min={0}
+				max={1}
+				step={0.05}
+				clearLabel="Turn off the Sun and Moon"
+				onClearFn={() =>
+					onChangeFn({
+						...value,
+						body: undefined,
+					})
+				}
+				onChangeFn={(strength) =>
+					onChangeFn({
+						...value,
+						body: {
+							strength,
+						},
+					})
+				}
+			/>
+		</div>
 		<div className="grid grid-cols-2 gap-4">
 			<StudioNumberControl
 				label="Bloom"
@@ -220,15 +245,6 @@ export const AtmosphereLightingFields = ({
 				onChangeFn({
 					...value,
 					fog,
-				})
-			}
-		/>
-		<AtmosphereSunMoonFields
-			value={value.body}
-			onChangeFn={(body) =>
-				onChangeFn({
-					...value,
-					body,
 				})
 			}
 		/>
