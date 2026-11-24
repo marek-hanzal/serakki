@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "outcome/schema/program_index.hpp"
 #include "time/schema/milliseconds.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -20,7 +20,7 @@ struct Definition {
     time::Milliseconds period_ms = 0;
 
     /* Index of the compiled Outcome program, including its optional Condition. */
-    std::uint32_t outcome = neon::kNoDef;
+    serakki::outcome::ProgramIndex outcome = serakki::outcome::kNoProgram;
 
     /*
      * Position in the owning Item's UID-ordered deadline list. Undo stores

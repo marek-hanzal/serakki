@@ -20,7 +20,7 @@
 #include "error/schema/wire_error_code.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/types.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "location/schema/location.hpp"
 #include "session/fn/create.hpp"
 #include "session/schema/session.hpp"
@@ -31,7 +31,7 @@
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
 #include "skb3_value.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "start/schema/definition.hpp"
@@ -49,7 +49,7 @@
 
 namespace wire = serakki::skb3;
 
-using namespace neon;
+using serakki::simulation::kStepMs;
 using serakki::error::Failure;
 using serakki::error::WireErrorCode;
 
@@ -113,7 +113,7 @@ void test_world_interval_credit_rollback() {
     auto &world = *world_owner;
     const auto start_time = config.start.time;
     serakki::clock::set(world, start_time);
-    const auto home = serakki::space::ensure_global(world, config.start.current_space.idx, nullptr);
+    const auto home = serakki::space::ensure_global(world, config.start.current_space.index, nullptr);
     const auto definition = serakki::item::find(config.items, 1);
     const auto &intervals = config.items.entries[definition].intervals.authored;
     const auto &first = intervals[0];
@@ -143,26 +143,26 @@ void test_world_interval_credit_rollback() {
         const auto cutoff = serakki::simulation::begin_step(world);
         serakki::simulation::begin_intervals(world);
         serakki::interval::collect(world, cutoff, owners);
-        NEON_CHECK(owners == std::vector{serakki::item::handle::capture(world.items, owner)});
+        ENGINE_CHECK(owners == std::vector{serakki::item::handle::capture(world.items, owner)});
         try {
             serakki::interval::credit(world, owner, due_indices);
         } catch (const Failure &) {
-            NEON_CHECK(serakki::interval::remaining(
+            ENGINE_CHECK(serakki::interval::remaining(
                 world.items, world.header, owner, first.receipt_slot
             ) == first_due + first.period_ms);
             throw;
         }
-        NEON_CHECK(false);
+        ENGINE_CHECK(false);
     } catch (const Failure &failure) {
-        NEON_CHECK(failure.code == WireErrorCode::invalid_runtime);
+        ENGINE_CHECK(failure.code == WireErrorCode::invalid_runtime);
     }
-    NEON_CHECK(world.header.time == start_time && !world.dirty);
-    NEON_CHECK(serakki::interval::remaining(world.items, world.header, owner, first.receipt_slot) == first_due);
-    NEON_CHECK(serakki::interval::remaining(world.items, world.header, owner, second.receipt_slot) == invalid_second_due);
+    ENGINE_CHECK(world.header.time == start_time && !world.dirty);
+    ENGINE_CHECK(serakki::interval::remaining(world.items, world.header, owner, first.receipt_slot) == first_due);
+    ENGINE_CHECK(serakki::interval::remaining(world.items, world.header, owner, second.receipt_slot) == invalid_second_due);
 
     Savepoint retry(world);
     const auto cutoff = serakki::simulation::begin_step(world);
     serakki::simulation::begin_intervals(world);
     serakki::interval::collect(world, cutoff, owners);
-    NEON_CHECK(owners == std::vector{serakki::item::handle::capture(world.items, owner)});
+    ENGINE_CHECK(owners == std::vector{serakki::item::handle::capture(world.items, owner)});
 }

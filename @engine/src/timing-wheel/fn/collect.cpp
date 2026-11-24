@@ -1,6 +1,6 @@
 #include "timing-wheel/fn/collect.hpp"
 
-#include "kernel/types.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
 #include "time/schema/milliseconds.hpp"
@@ -65,7 +65,7 @@ void promote_far(Wheel &wheel, std::uint64_t target_step) {
 
 void collect(Wheel &wheel, time::Milliseconds now_ms, slot::SlotVector &due_slots) {
     due_slots.clear();
-    const std::uint64_t target_step = now_ms / neon::kStepMs;
+    const std::uint64_t target_step = now_ms / simulation::kStepMs;
     if (wheel.active_count == 0) {
         wheel.horizon_step = target_step;
         return;

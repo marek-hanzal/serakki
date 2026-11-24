@@ -3,7 +3,6 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "selector/fn/matches.hpp"
-#include "kernel/types.hpp"
 #include "production-input/fn/reach.hpp"
 #include "recipe/schema/input.hpp"
 #include "item/schema/items.hpp"
@@ -16,7 +15,6 @@
 #include "item/schema/definition.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <span>
@@ -31,7 +29,7 @@
 
 namespace serakki::production::input {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::query::Reach;
 using serakki::session::Session;
 using serakki::slot::Slot;

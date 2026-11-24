@@ -10,9 +10,10 @@
 #include "outcome/schema/counter.hpp"
 #include "outcome/schema/effect.hpp"
 #include "outcome/schema/program.hpp"
+#include "outcome/schema/program_index.hpp"
 #include "counter/fn/apply.hpp"
 #include "counter/schema/value.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "outcome-plan/fn/require.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
@@ -30,12 +31,11 @@
 #include "space/fn/find.hpp"
 #include "undo/schema/savepoint.hpp"
 #include "session/schema/session.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "item/schema/definition.hpp"
 #include "config/schema/slice.hpp"
 #include "item/schema/catalog.hpp"
 
-#include <cstdint>
 #include <expected>
 #include <span>
 #include <vector>
@@ -46,7 +46,7 @@ namespace serakki::outcome {
 Status attempt(
     serakki::session::Session &session,
     serakki::record::Records &records,
-    std::uint32_t program_idx,
+    ProgramIndex program_index,
     const plan::Context &context,
     serakki::random::State &random,
     Scratch &scratch,
@@ -54,9 +54,9 @@ Status attempt(
 ) {
     const auto &config = *session.config;
     const auto &catalog = config.outcomes;
-    const auto &program = catalog.programs[program_idx];
+    const auto &program = catalog.programs[program_index];
     const auto &condition = context.condition;
-    if (program.fast_direct_counters && condition.self_slot != neon::kNoSlot &&
+    if (program.fast_direct_counters && condition.self_slot != slot::kNoSlot &&
         condition.self_mark == serakki::undo::mark(session.journal) && condition.subject_id != 0 &&
         session.items.ids[condition.self_slot] == condition.subject_id) {
         const auto owner_slot = condition.self_slot;
@@ -85,9 +85,9 @@ Status attempt(
 
     /* A direct sequence can only change the Counters of one verified Self. */
     if (program.fast_direct_counters) {
-        if (serakki::space::find(session.spaces, selected.origin.space) == neon::kNoSlot) return {};
+        if (serakki::space::find(session.spaces, selected.origin.space) == slot::kNoSlot) return {};
         const auto owner_slot = serakki::item::find(session.items, selected.origin_item);
-        if (owner_slot == neon::kNoSlot || session.items.definitions[owner_slot] != selected.owner_def.idx)
+        if (owner_slot == slot::kNoSlot || session.items.definitions[owner_slot] != selected.owner_def.index)
             return {};
         if (session.items.holds[owner_slot] != 0) return std::unexpected(held(selected.origin_item));
         for (const auto &effect : selected.effects) {

@@ -12,7 +12,6 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/types.hpp"
 #include "session-state/schema/state.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
@@ -34,7 +33,7 @@
 
 namespace serakki::session::state {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::atmosphere::state::AtmosphereTransitionState;
 using serakki::slot::Slot;
 using serakki::uid::Uid;

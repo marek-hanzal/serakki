@@ -1,6 +1,5 @@
 #pragma once
 
-#include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::space {
@@ -10,8 +9,8 @@ namespace serakki::space {
  * corresponding links live on the Space rows.
  */
 struct InventoryList {
-    slot::Slot head = neon::kNoSlot;
-    slot::Slot tail = neon::kNoSlot;
+    slot::Slot head = slot::kNoSlot;
+    slot::Slot tail = slot::kNoSlot;
 };
 
 }

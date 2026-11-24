@@ -1,10 +1,11 @@
 #pragma once
 
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "group/fn/contains.hpp"
 #include "group/schema/membership.hpp"
 #include "item/schema/definition.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
 
@@ -19,9 +20,9 @@ namespace serakki::selector {
  */
 [[nodiscard]] inline bool matches(
     std::span<const serakki::item::Definition> definitions,
-    neon::DefIdx item_index,
+    definition::Index item_index,
     Kind kind,
-    neon::DefIdx target_index
+    definition::Index target_index
 ) noexcept {
     switch (kind) {
     case Kind::any:
@@ -39,10 +40,10 @@ namespace serakki::selector {
  * matches nothing. Any needs no target reference.
  */
 [[nodiscard]] inline bool matches(
-    std::span<const serakki::item::Definition> definitions, neon::DefIdx item_index, const Selector &selector
+    std::span<const serakki::item::Definition> definitions, definition::Index item_index, const Selector &selector
 ) noexcept {
     if (selector.kind == Kind::any) return true;
-    return selector.target.found() && matches(definitions, item_index, selector.kind, selector.target.idx);
+    return definition::found(selector.target) && matches(definitions, item_index, selector.kind, selector.target.index);
 }
 
 }

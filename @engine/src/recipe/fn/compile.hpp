@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 
 namespace serakki::config {
 struct Builder;
@@ -25,7 +25,7 @@ struct Recipe;
  */
 [[nodiscard]] Recipe compile(
     skb3::value::Value line,
-    neon::DefIdx owner_item,
+    definition::Index owner_item,
     outcome::Catalog &outcomes,
     serakki::config::Builder &builder
 );

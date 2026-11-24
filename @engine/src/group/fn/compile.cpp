@@ -7,7 +7,7 @@
 #include "group/fn/find.hpp"
 #include "group/schema/catalog.hpp"
 #include "group/schema/membership.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
@@ -45,7 +45,8 @@ Membership compile(skb3::value::Value authored, const Catalog &catalog) {
     bool has_duplicate = false;
     for (const auto entry : authored) {
         const auto index = find(catalog, uid::read(entry));
-        if (index == neon::kNoDef) throw error::make(WireErrorCode::invalid_message, "Item references a missing Group.");
+        if (index == definition::kNoIndex)
+            throw error::make(WireErrorCode::invalid_message, "Item references a missing Group.");
         const auto bit = Membership::Mask{1} << index;
         has_duplicate |= (membership.mask & bit) != 0;
         membership.mask |= bit;

@@ -28,7 +28,7 @@
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "session-state/schema/state.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
@@ -48,9 +48,8 @@
 
 namespace serakki::session {
 
-using neon::DefIdx;
-using neon::kNoDef;
-using neon::kNoSlot;
+using serakki::definition::kNoIndex;
+using serakki::slot::kNoSlot;
 using serakki::slot::Slot;
 
 void restore(Session &session, const state::State &state) {
@@ -62,12 +61,12 @@ void restore(Session &session, const state::State &state) {
     serakki::atmosphere::set_map(session, state.atmospheres.has_value());
 
     for (const auto &space_state : state.spaces) {
-        const DefIdx active_definition_index = serakki::space::find(config.spaces, space_state.active_def);
+        const definition::Index active_definition_index = serakki::space::find(config.spaces, space_state.active_def);
         serakki::space::insert(session, space_state.id, space_state.owner, space_state.creating_def, active_definition_index);
     }
 
     for (const auto &item_state : state.items) {
-        const DefIdx item_definition_index = serakki::item::find(config.items, item_state.def_uid);
+        const definition::Index item_definition_index = serakki::item::find(config.items, item_state.def_uid);
         const Slot space_slot = serakki::space::find(session.spaces, item_state.location.space);
         serakki::item::runtime::Counters counters;
         if (item_state.counters) {
@@ -84,7 +83,7 @@ void restore(Session &session, const state::State &state) {
             const auto receipts = vector::view(interval_deadlines);
             for (const auto &interval_state : *item_state.schedule) {
                 for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
-                    const DefIdx interval_index = intervals.by_uid[receipt_slot];
+                    const definition::Index interval_index = intervals.by_uid[receipt_slot];
                     if (intervals.authored[interval_index].uid == interval_state.uid) {
                         receipts[receipt_slot] = interval_state.remaining_ms;
                         break;
@@ -109,7 +108,7 @@ void restore(Session &session, const state::State &state) {
 
     for (const auto &job_state : state.jobs) {
         const Slot owner_slot = serakki::item::find(session.items, job_state.owner);
-        const DefIdx recipe_index = serakki::recipe::find(
+        const definition::Index recipe_index = serakki::recipe::find(
             config.recipes, session.items.definitions[owner_slot], job_state.recipe
         );
         serakki::job::insert(session, job_state.id, owner_slot, recipe_index, job_state.duration_ms, job_state.remaining_ms);
@@ -118,8 +117,8 @@ void restore(Session &session, const state::State &state) {
     if (state.atmospheres) {
         for (const auto &atmosphere_state : *state.atmospheres) {
             const Slot space_slot = serakki::space::find(session.spaces, atmosphere_state.space_id);
-            const DefIdx target_index = serakki::atmosphere::find(config.atmospheres, atmosphere_state.target_uid);
-            if (space_slot != kNoSlot && target_index != kNoDef) {
+            const definition::Index target_index = serakki::atmosphere::find(config.atmospheres, atmosphere_state.target_uid);
+            if (space_slot != kNoSlot && target_index != kNoIndex) {
                 serakki::atmosphere::install(session, space_slot, target_index, atmosphere_state.transition);
             }
         }

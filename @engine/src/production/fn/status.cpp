@@ -1,6 +1,7 @@
 #include "job/fn/schedule.hpp"
 #include "production/fn/status.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "identity/schema/identity.hpp"
 #include "session/schema/session.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
@@ -38,11 +39,10 @@ namespace serakki::production::skb3 {
 
 namespace wire = serakki::skb3;
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
-using neon::DefIdx;
 using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
 
@@ -80,7 +80,7 @@ void status(
     }
 
     wire::writer::varint(writer, item.recipes.size());
-    for (DefIdx ridx : item.recipes) {
+    for (definition::Index ridx : item.recipes) {
         const auto &line = session.config->recipes.entries[ridx];
         const auto avail = serakki::production::gate(session, owner, line.available_idx, condition_scratch, true);
         const auto run = serakki::production::gate(session, owner, line.run_while_idx, condition_scratch, true);

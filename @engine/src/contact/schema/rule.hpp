@@ -1,10 +1,10 @@
 #pragma once
 
 #include "contact/schema/direction.hpp"
+#include "outcome/schema/program_index.hpp"
 #include "selector/schema/selector.hpp"
 #include "uid/schema/uid.hpp"
 
-#include <cstdint>
 #include <optional>
 
 namespace serakki::contact {
@@ -24,10 +24,10 @@ struct Rule {
     selector::Selector selector{};
 
     /* Index of the optional Outcome in Config that uses the source as Self. */
-    std::optional<std::uint32_t> dragged;
+    std::optional<outcome::ProgramIndex> dragged;
 
     /* Index of the optional Outcome in Config that uses the target as Self. */
-    std::optional<std::uint32_t> receiver;
+    std::optional<outcome::ProgramIndex> receiver;
 };
 
 }

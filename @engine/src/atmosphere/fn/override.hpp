@@ -2,7 +2,7 @@
 
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include <optional>
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
@@ -21,7 +21,7 @@ void set_map(serakki::session::Session &session, bool present);
 void install(
     serakki::session::Session &session,
     serakki::slot::Slot space_slot,
-    neon::DefIdx target_idx,
+    definition::Index target_idx,
     std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition
 );
 

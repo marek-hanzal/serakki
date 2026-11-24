@@ -15,7 +15,7 @@
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome/fn/apply.hpp"
@@ -31,7 +31,7 @@
 #include "undo/schema/savepoint.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
 
@@ -45,8 +45,7 @@
 
 namespace serakki::contact {
 
-using neon::DefIdx;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::outcome::Status;
 using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
@@ -77,10 +76,10 @@ Status apply(
     const auto &config = *session.config;
     const Mark context_mark = serakki::undo::mark(session.journal);
     const Slot rule_owner = rule.on == Direction::apply ? source_slot : target_slot;
-    const DefIdx owner_def = items.definitions[rule_owner];
+    const definition::Index owner_def = items.definitions[rule_owner];
     const Identity owner_id = items.ids[rule_owner];
-    const DefIdx source_def = items.definitions[source_slot];
-    const DefIdx target_def = items.definitions[target_slot];
+    const definition::Index source_def = items.definitions[source_slot];
+    const definition::Index target_def = items.definitions[target_slot];
     const BoardLocation source_location = items.locations[source_slot];
     const BoardLocation target_location = items.locations[target_slot];
 
@@ -96,7 +95,7 @@ Status apply(
         if (!program_index) return {};
         const Slot subject_slot = receiver ? target_slot : source_slot;
         const Identity subject_id = receiver ? target_id : source_id;
-        const DefIdx subject_def = receiver ? target_def : source_def;
+        const definition::Index subject_def = receiver ? target_def : source_def;
         const BoardLocation origin = receiver ? target_location : source_location;
 
         serakki::condition::Context context{

@@ -9,7 +9,7 @@
 #include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "kernel/types.hpp"
+#include "integer/constant/max_safe.hpp"
 #include "presentation-fact/schema/fact.hpp"
 #include "presentation/fn/collect.hpp"
 #include "presentation/schema/command.hpp"
@@ -29,7 +29,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/current.hpp"
 #include "space/schema/current.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "start/schema/definition.hpp"
 
 #include <cstdint>
@@ -61,7 +61,7 @@ Delta prepare(const State &state, const serakki::session::Session &session, cons
     const auto &subject = state.subject;
     const auto &records = command.records;
 
-    if (state.watch && !subject.removed && serakki::item::find(items, subject.item_id) == neon::kNoSlot) {
+    if (state.watch && !subject.removed && serakki::item::find(items, subject.item_id) == slot::kNoSlot) {
         const serakki::item::state::ItemState *removed = nullptr;
         for (std::uint32_t index : command.published) {
             if (const auto *removal = std::get_if<RemoveRecord>(&records.entries[index])) {
@@ -72,10 +72,10 @@ Delta prepare(const State &state, const serakki::session::Session &session, cons
         if (removed) {
             const auto &location = removed->location;
             const Slot space_slot = serakki::space::find(spaces, location.space);
-            const Slot successor = space_slot != neon::kNoSlot
+            const Slot successor = space_slot != slot::kNoSlot
                 ? serakki::board::occupant(spaces.rows[space_slot], location.x, location.y)
-                : neon::kNoSlot;
-            delta.subject = successor != neon::kNoSlot
+                : slot::kNoSlot;
+            delta.subject = successor != slot::kNoSlot
                 ? serakki::detail::subject::Subject{items.ids[successor], {}, 0}
                 : serakki::detail::subject::Subject{removed->id, *removed, command.sequence};
         }
@@ -132,7 +132,7 @@ Delta prepare(const State &state, const serakki::session::Session &session, cons
                     command.sequence,
                     current_space.definition_uid,
                     navigation->destroyed_def,
-                    home != neon::kNoSlot && spaces.rows[home].id == space,
+                    home != slot::kNoSlot && spaces.rows[home].id == space,
                 };
             }
         }
@@ -140,14 +140,14 @@ Delta prepare(const State &state, const serakki::session::Session &session, cons
             delta.notice = serakki::board::view::Notice{command.sequence, current_space.definition_uid, 0, false};
     }
 
-    if ((delta.reset && (state.epoch == neon::kMaxSafeInt || state.reset_revision == neon::kMaxSafeInt)) ||
-        command.steps > neon::kMaxSafeInt - state.steps) {
+    if ((delta.reset && (state.epoch == integer::kMaxSafe || state.reset_revision == integer::kMaxSafe)) ||
+        command.steps > integer::kMaxSafe - state.steps) {
         throw error::make(serakki::error::WireErrorCode::invalid_runtime, "Presentation counter exhausted.");
     }
     if (!want_hints || delta.reset) return delta;
 
     collect(state, items, space, command, scratch, delta);
-    if (delta.reset && state.reset_revision == neon::kMaxSafeInt)
+    if (delta.reset && state.reset_revision == integer::kMaxSafe)
         throw error::make(serakki::error::WireErrorCode::invalid_runtime, "Presentation reset counter exhausted.");
     return delta;
 }

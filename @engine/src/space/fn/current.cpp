@@ -1,7 +1,7 @@
 #include "space/fn/current.hpp"
 
 #include "config/schema/config.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
 #include "session/schema/session.hpp"
@@ -21,7 +21,7 @@ Current current(const serakki::session::Session &session) noexcept {
     const auto slot = serakki::space::find(spaces, id);
     return {
         .id = id,
-        .definition_uid = slot != neon::kNoSlot ? session.config->spaces.entries[spaces.rows[slot].active_def].uid : 0,
+        .definition_uid = slot != slot::kNoSlot ? session.config->spaces.entries[spaces.rows[slot].active_def].uid : 0,
     };
 }
 

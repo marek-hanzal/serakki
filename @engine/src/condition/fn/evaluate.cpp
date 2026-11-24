@@ -16,11 +16,13 @@
 #include "condition/schema/has_counter.hpp"
 #include "condition/schema/in_space.hpp"
 #include "condition/schema/instruction.hpp"
+#include "condition/schema/instruction_index.hpp"
 #include "condition/schema/operation.hpp"
 #include "condition/schema/population_range.hpp"
 #include "condition/schema/prerequisite.hpp"
 #include "condition/schema/probe.hpp"
 #include "condition/schema/program.hpp"
+#include "condition/schema/rule_index.hpp"
 #include "condition/schema/scratch.hpp"
 #include "condition/schema/witness.hpp"
 #include "config/schema/config.hpp"
@@ -34,7 +36,8 @@
 #include "identity/schema/identity.hpp"
 #include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "location/schema/location.hpp"
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
@@ -51,7 +54,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/contains.hpp"
 #include "uid/schema/uid.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
 #include "space/schema/catalog.hpp"
@@ -72,12 +75,9 @@ namespace serakki::condition {
 struct Pattern;
 
 using serakki::clock::Clock;
-using neon::DefIdx;
-using neon::DefRef;
 using serakki::error::FailureField;
 using serakki::error::FailureRef;
-using neon::kNoDef;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::query::Reach;
 using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
@@ -102,7 +102,7 @@ namespace {
         {FailureField::condition_uid, condition_uid},
     };
     if (witness.group_uid) references.emplace_back(FailureField::ruleset_uid, witness.group_uid);
-    if (witness.rule_index != kNoDef) references.emplace_back(FailureField::rule_index, witness.rule_index);
+    if (witness.rule_index != kNoRule) references.emplace_back(FailureField::rule_index, witness.rule_index);
     references.emplace_back(FailureField::reason, reason);
     if (counter_uid) references.emplace_back(FailureField::counter_uid, counter_uid);
     throw error::make(WireErrorCode::condition_evaluation, std::move(references), "Condition evaluation failed.");
@@ -136,7 +136,7 @@ Result execute(
                                          : with_mark(self_mark, [&] { return items.ids[self_slot]; });
         if (id == 0 || id != context.subject_id) reject(condition_uid, context.author.uid, "invalid-subject");
     }
-    if (!context.author.found()) {
+    if (!definition::found(context.author)) {
         throw error::make(
             WireErrorCode::item_not_found,
             {{FailureField::item_uid, context.author.uid}},
@@ -147,7 +147,7 @@ Result execute(
 
     const auto &catalog = config.conditions;
     const auto code = std::span<const Instruction>(catalog.code).subspan(program->code.begin, program->code.count);
-    const auto instruction_at = [&](std::uint32_t address) -> const Instruction & {
+    const auto instruction_at = [&](InstructionIndex address) -> const Instruction & {
         return code[address - program->code.begin];
     };
 
@@ -225,18 +225,18 @@ Result execute(
      * mask handles the common case with no explanation to produce.
      */
     if (program->prerequisites.count > 0) {
-        const auto check_prerequisites = [&]() -> std::uint32_t {
+        const auto check_prerequisites = [&]() -> InstructionIndex {
             if (!explain && program->prerequisites_fit_mask) {
                 if ((items.counter_masks[self_slot] & program->prerequisite_mask) == program->prerequisite_mask)
-                    return kNoDef;
+                    return kNoInstruction;
             }
-            std::uint32_t missing_instruction = kNoDef;
+            InstructionIndex missing_instruction = kNoInstruction;
             const auto prerequisites = std::span<const Prerequisite>(catalog.prerequisites).subspan(
                 program->prerequisites.begin, program->prerequisites.count
             );
             for (const auto &prerequisite : prerequisites) {
-                if (serakki::counter::has(items, self_slot, prerequisite.counter.idx)) continue;
-                if (missing_instruction == kNoDef) missing_instruction = prerequisite.instruction;
+                if (serakki::counter::has(items, self_slot, prerequisite.counter.index)) continue;
+                if (missing_instruction == kNoInstruction) missing_instruction = prerequisite.instruction;
                 if (!explain || instruction_at(prerequisite.instruction).has_hint) {
                     missing_instruction = prerequisite.instruction;
                     break;
@@ -244,9 +244,9 @@ Result execute(
             }
             return missing_instruction;
         };
-        const std::uint32_t missing =
+        const InstructionIndex missing =
             same_snapshot ? check_prerequisites() : with_mark(self_mark, check_prerequisites);
-        if (missing != kNoDef) {
+        if (missing != kNoInstruction) {
             const auto &instruction = instruction_at(missing);
             return {false, condition_uid, {instruction.group_uid, instruction.rule_index}, explain && instruction.has_hint};
         }
@@ -255,16 +255,16 @@ Result execute(
     const Clock population_clock = same_snapshot ? session.header.time
                                                 : with_mark(context.population_mark, [&] { return session.header.time; });
     const auto evaluate_rule = [&](const Instruction &instruction) -> bool {
-        const auto &operand = catalog.operands[instruction.operand];
+        const auto &operand = catalog.operands[instruction.operand_index];
         switch (instruction.operation) {
         case Operation::has_counter: {
             const auto &rule = std::get<HasCounter>(operand);
-            const auto has_counter = [&] { return serakki::counter::has(items, self_slot, rule.counter.idx); };
+            const auto has_counter = [&] { return serakki::counter::has(items, self_slot, rule.counter.index); };
             return same_snapshot ? has_counter() : with_mark(self_mark, has_counter);
         }
         case Operation::counter_range: {
             const auto &range = std::get<CounterRange>(operand);
-            const auto read_counter = [&] { return serakki::counter::value(items, self_slot, range.counter.idx); };
+            const auto read_counter = [&] { return serakki::counter::value(items, self_slot, range.counter.index); };
             const auto value = same_snapshot ? read_counter() : with_mark(self_mark, read_counter);
             const std::int32_t units = value->units;
             if (range.minimum && (range.minimum_inclusive ? units < range.minimum->units : units <= range.minimum->units))
@@ -319,7 +319,7 @@ Result execute(
                 const Slot space_slot = same_snapshot
                     ? resolve_origin_space()
                     : serakki::space::find(spaces, context.origin->space);
-                return space_slot != kNoSlot && spaces.rows[space_slot].active_def == rule.space.idx;
+                return space_slot != kNoSlot && spaces.rows[space_slot].active_def == rule.space.index;
             };
             return same_snapshot ? matches_space() : with_mark(context.context_mark, matches_space);
         }
@@ -337,8 +337,8 @@ Result execute(
                 if (serakki::atmosphere::effective(spaces.rows[space_slot], config).uid != rule.atmosphere.uid)
                     return false;
                 return rule.phase.uid == 0 ||
-                       serakki::atmosphere::phase(config.atmospheres.entries[rule.atmosphere.idx], population_clock) ==
-                           rule.phase.idx;
+                       serakki::atmosphere::phase(config.atmospheres.entries[rule.atmosphere.index], population_clock) ==
+                           rule.phase.index;
             };
             return same_snapshot ? matches_phase() : with_mark(context.context_mark, matches_phase);
         }
@@ -362,35 +362,35 @@ Result execute(
      */
     auto &groups = scratch.groups;
     groups.clear();
-    const std::uint32_t end = program->code.begin + program->code.count;
-    std::uint32_t cursor = program->code.begin;
+    const InstructionIndex end = program->code.begin + program->code.count;
+    InstructionIndex cursor = program->code.begin;
     while (cursor != end) {
-        const std::uint32_t address = cursor++;
+        const InstructionIndex address = cursor++;
         const auto &instruction = instruction_at(address);
         if (instruction.operation == Operation::group_and || instruction.operation == Operation::group_or) {
-            groups.push_back({address, kNoDef, kNoDef});
+            groups.push_back({address, kNoInstruction, kNoInstruction});
             continue;
         }
         bool active = evaluate_rule(instruction) != instruction.inverted;
-        std::uint32_t witness = address;
+        InstructionIndex witness = address;
         while (!groups.empty()) {
             auto &group = groups.back();
             const auto &head = instruction_at(group.head);
-            if (group.first_witness == kNoDef) group.first_witness = witness;
-            if (!active && (group.rejected_witness == kNoDef ||
+            if (group.first_witness == kNoInstruction) group.first_witness = witness;
+            if (!active && (group.rejected_witness == kNoInstruction ||
                             (!instruction_at(group.rejected_witness).has_hint && instruction_at(witness).has_hint)))
                 group.rejected_witness = witness;
             const bool is_and = head.operation == Operation::group_and;
             const bool decided =
-                is_and ? (group.rejected_witness != kNoDef &&
+                is_and ? (group.rejected_witness != kNoInstruction &&
                           (!explain || instruction_at(group.rejected_witness).has_hint ||
-                           head.last_hint == kNoDef || cursor > head.last_hint))
+                           head.last_hint == kNoInstruction || cursor > head.last_hint))
                        : active;
             if (!decided && cursor < head.end) break;
             cursor = head.end;
-            if (is_and) active = group.rejected_witness == kNoDef;
+            if (is_and) active = group.rejected_witness == kNoInstruction;
             if (is_and || !active) {
-                witness = group.rejected_witness == kNoDef ? group.first_witness : group.rejected_witness;
+                witness = group.rejected_witness == kNoInstruction ? group.first_witness : group.rejected_witness;
             }
             groups.pop_back();
         }
@@ -404,14 +404,14 @@ Result execute(
 
 }
 
-Result evaluate(DefRef reference, const Context &context, Scratch &scratch, bool explain) {
+Result evaluate(definition::Reference reference, const Context &context, Scratch &scratch, bool explain) {
     const auto &config = *context.session.config;
-    const Program *program = reference.found() ? &config.conditions.programs[reference.idx] : nullptr;
-    if (program && (program->owner_item != context.author.idx || program->uid != reference.uid)) program = nullptr;
+    const Program *program = definition::found(reference) ? &config.conditions.programs[reference.index] : nullptr;
+    if (program && (program->owner_item != context.author.index || program->uid != reference.uid)) program = nullptr;
     return execute(config, program, reference.uid, context, scratch, explain);
 }
 
-Result evaluate(DefIdx index, const Context &context, Scratch &scratch, bool explain) {
+Result evaluate(definition::Index index, const Context &context, Scratch &scratch, bool explain) {
     const auto &config = *context.session.config;
     const auto &program = config.conditions.programs[index];
     return execute(config, &program, program.uid, context, scratch, explain);

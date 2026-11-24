@@ -2,7 +2,7 @@
 
 #include "item-handle/schema/item_handle.hpp"
 #include "job-handle/schema/job_handle_vector.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "slot/schema/slot_vector.hpp"
 
@@ -25,7 +25,7 @@ struct Scratch {
     std::vector<serakki::item::handle::ItemHandle> due_owners;
 
     /* Due definition indices for the current owner, in pulse order. */
-    std::vector<neon::DefIdx> due_intervals;
+    std::vector<definition::Index> due_intervals;
 
     /* Plan for one Job completion. Contact and Interval own their plans. */
     serakki::outcome::plan::Plan job_plan;

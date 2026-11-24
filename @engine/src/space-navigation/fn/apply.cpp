@@ -1,7 +1,6 @@
 #include "space-navigation/fn/history.hpp"
 #include "space-navigation/fn/apply.hpp"
 #include "space-destination/schema/kind.hpp"
-#include "kernel/types.hpp"
 #include "outcome-plan/schema/destination.hpp"
 #include "outcome-plan/schema/navigation.hpp"
 #include "outcome/schema/refusal.hpp"
@@ -13,7 +12,7 @@
 #include "slot/schema/slot.hpp"
 #include "space-destination/fn/ensure.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "session/schema/header.hpp"
 
 #include <expected>
@@ -29,7 +28,7 @@ serakki::outcome::Status apply(
 ) {
     const auto &destination = effect.dest;
     const auto &spaces = session.spaces;
-    serakki::slot::Slot target_slot = neon::kNoSlot;
+    serakki::slot::Slot target_slot = slot::kNoSlot;
     switch (destination.kind) {
     case serakki::space::destination::Kind::previous:
         if (destination.captured_space == 0) return {};
@@ -47,7 +46,7 @@ serakki::outcome::Status apply(
         return {};
     }
 
-    if (target_slot == neon::kNoSlot) return {};
+    if (target_slot == slot::kNoSlot) return {};
     const auto current_space = session.header.current_space;
     const auto target_space = spaces.rows[target_slot].id;
     if (current_space == target_space) return {};

@@ -2,7 +2,6 @@
 
 #include "identity/schema/identity.hpp"
 #include "flat-map/schema/map.hpp"
-#include "kernel/types.hpp"
 #include "slot/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
@@ -27,21 +26,21 @@ struct Spaces {
     slot::SlotVector deferred_free;
 
     /* Traversal endpoints and count of the live Spaces written to checkpoints. */
-    slot::Slot head = neon::kNoSlot;
-    slot::Slot tail = neon::kNoSlot;
+    slot::Slot head = slot::kNoSlot;
+    slot::Slot tail = slot::kNoSlot;
     serakki::slot::LiveCount live_count = 0;
 
     /*
      * Override order follows Game's map keys. IDs below UINT32_MAX are
      * ascending, then the other IDs follow insertion order.
      */
-    slot::Slot atmosphere_head = neon::kNoSlot;
-    slot::Slot atmosphere_tail = neon::kNoSlot;
-    slot::Slot numeric_atmosphere_tail = neon::kNoSlot;
+    slot::Slot atmosphere_head = slot::kNoSlot;
+    slot::Slot atmosphere_tail = slot::kNoSlot;
+    slot::Slot numeric_atmosphere_tail = slot::kNoSlot;
 
     /* Endpoints of the list of overrides still blending on the next Tick. */
-    slot::Slot transition_head = neon::kNoSlot;
-    slot::Slot transition_tail = neon::kNoSlot;
+    slot::Slot transition_head = slot::kNoSlot;
+    slot::Slot transition_tail = slot::kNoSlot;
 
     /* Looks up an initialized Space by its issued identity. */
     serakki::flat_map::Map<identity::Identity, slot::Slot> by_id;

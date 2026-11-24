@@ -1,7 +1,7 @@
 #include "item/fn/definition_uid.hpp"
 #include "record/fn/select.hpp"
 #include "board-location/schema/location.hpp"
-#include "kernel/types.hpp"
+#include "identity/schema/identity.hpp"
 #include "record/schema/scratch.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
@@ -20,6 +20,7 @@
 #include <type_traits>
 #include <variant>
 #include <memory>
+#include <cstdint>
 
 namespace serakki::record {
 
@@ -34,7 +35,7 @@ using serakki::session::Session;
 using serakki::slot::Slot;
 using serakki::space::record::NavigationRecord;
 using serakki::uid::Uid;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 
 void select(
     const Session &session,

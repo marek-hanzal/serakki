@@ -1,6 +1,6 @@
 #include "timing-wheel/fn/reset_horizon.hpp"
 
-#include "kernel/types.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
 #include "timing-wheel/constant/buckets.hpp"
@@ -27,7 +27,7 @@ void set_deadline_deferred(Wheel &wheel, slot::Slot slot, time::Milliseconds dea
 }
 
 void reset_horizon(Wheel &wheel, time::Milliseconds now_ms) {
-    const std::uint64_t new_horizon = now_ms / neon::kStepMs;
+    const std::uint64_t new_horizon = now_ms / simulation::kStepMs;
     if (new_horizon == wheel.horizon_step) return;
     if (wheel.active_count == 0) {
         wheel.horizon_step = new_horizon;

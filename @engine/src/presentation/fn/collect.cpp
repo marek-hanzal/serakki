@@ -7,7 +7,6 @@
 #include "flat-map/fn/edit.hpp"
 #include "flat-map/fn/find.hpp"
 #include "flat-map/schema/map.hpp"
-#include "kernel/types.hpp"
 #include "presentation-fact/constant/limit.hpp"
 #include "presentation-fact/schema/audio.hpp"
 #include "presentation-fact/schema/cue.hpp"
@@ -103,7 +102,7 @@ void resolve_origins(const Items &items, const serakki::record::Records &records
     if (old_locations.entry_count < origins.size()) {
         for (Identity id : origins) {
             if (flat_map::find(old_locations, id)) continue;
-            if (const Slot slot = serakki::item::find(items, id); slot != neon::kNoSlot) {
+            if (const Slot slot = serakki::item::find(items, id); slot != slot::kNoSlot) {
                 flat_map::insert_or_assign(old_locations, id, items.locations[slot]);
             }
         }

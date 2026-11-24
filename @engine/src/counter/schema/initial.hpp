@@ -1,7 +1,7 @@
 #pragma once
 
 #include "counter-state/schema/counter_state.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 namespace serakki::counter {
 
@@ -11,7 +11,7 @@ namespace serakki::counter {
  */
 struct Initial {
     /* Authored UID and resolved catalog index used to identify the live Counter. */
-    neon::DefRef counter{};
+    definition::Reference counter{};
 
     /* State copied into the Item at spawn. */
     serakki::counter::state::CounterState state{};

@@ -1,12 +1,12 @@
 #pragma once
 
-#include "definition/schema/def_ref.hpp"
+#include "board/schema/rows.hpp"
+#include "definition/schema/reference.hpp"
 #include "grid-position/schema/position.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "space/schema/placement.hpp"
 #include "uid/schema/uid.hpp"
 
-#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -21,7 +21,7 @@ struct Definition {
     serakki::uid::Uid uid = 0;
 
     /* Dense index assigned by Space declaration before references are bound. */
-    neon::DefIdx index = neon::kNoDef;
+    definition::Index index = definition::kNoIndex;
 
     /* Number of columns in the Board's grid, including masked cells. */
     std::uint8_t width = 0;
@@ -30,7 +30,7 @@ struct Definition {
     std::uint8_t height = 0;
 
     /* One bit per enabled column. Routing and placement intersect these rows with occupancy. */
-    std::array<std::uint64_t, neon::kMaxBoardDim> enabled_rows{};
+    serakki::board::Rows enabled_rows{};
 
     /* Enabled cells in row-major order so a random anchor index selects a stable cell. */
     std::vector<serakki::grid::Position> enabled_cells;
@@ -42,7 +42,7 @@ struct Definition {
     std::vector<Placement> initial_board;
 
     /* Resolved Atmosphere used when there is no live override. Zero UID means no default. */
-    neon::DefRef atmosphere{};
+    definition::Reference atmosphere{};
 };
 
 }

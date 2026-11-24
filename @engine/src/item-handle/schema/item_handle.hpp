@@ -1,7 +1,6 @@
 #pragma once
 
 #include "item-handle/schema/generation.hpp"
-#include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::item::handle {
@@ -17,7 +16,7 @@ struct ItemHandle {
      * Position in the Item columns. kNoSlot means no occupant was captured.
      * handle::live checks whether a captured occupant still owns its slot.
      */
-    serakki::slot::Slot slot = neon::kNoSlot;
+    serakki::slot::Slot slot = slot::kNoSlot;
 
     /*
      * Generation captured when the Item occupied this slot. Session

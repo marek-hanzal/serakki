@@ -6,7 +6,7 @@
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
 

@@ -5,13 +5,13 @@
 #include "identity/schema/identity.hpp"
 #include "clock/fn/step.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/types.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "simulation/schema/phase.hpp"
 #include "session/schema/header.hpp"
 
 namespace serakki::simulation {
 
-using neon::kStepMs;
+using serakki::simulation::kStepMs;
 using serakki::identity::Identity;
 
 Identity begin_step(serakki::session::Session &session) {

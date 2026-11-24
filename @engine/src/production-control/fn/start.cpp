@@ -12,7 +12,7 @@
 #include "item-reference/schema/reference.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "job/fn/start.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "production-control/fn/enabled.hpp"
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
@@ -39,7 +39,7 @@ serakki::job::state::JobState start(
     const auto recipe_index = serakki::recipe::find(
         session.config->recipes, session.items.definitions[owner_slot], recipe_uid
     );
-    if (recipe_index == neon::kNoDef || !enabled(session, owner_slot, recipe_index, std::nullopt, conditions)) {
+    if (recipe_index == definition::kNoIndex || !enabled(session, owner_slot, recipe_index, std::nullopt, conditions)) {
         throw error::make(
             serakki::error::WireErrorCode::control_unavailable,
             {{serakki::error::FailureField::item_id, owner.id}, {serakki::error::FailureField::production_uid, recipe_uid}},

@@ -18,7 +18,7 @@
 #include "vector/fn/edit.hpp"
 #include "vector/fn/view.hpp"
 #include "timing-wheel/fn/edit.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "location/schema/coordinate.hpp"
 #include "interval/schema/schedule.hpp"
 #include "item/schema/items.hpp"
@@ -52,9 +52,8 @@
 
 namespace serakki::undo {
 
-using neon::DefIdx;
-using neon::kNoDef;
-using neon::kNoSlot;
+using serakki::definition::kNoIndex;
+using serakki::slot::kNoSlot;
 using serakki::slot::Slot;
 
 namespace {
@@ -235,7 +234,7 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
     }
     case undo::Operation::space_active_def: {
         auto &space = session.spaces.rows[entry.slot];
-        const DefIdx current_definition = space.active_def;
+        const definition::Index current_definition = space.active_def;
         space.active_def = payload.space_definition;
         if constexpr (!kRollback) payload.space_definition = current_definition;
         serakki::board::index::rebuild(session.spaces, session.items, session.config->spaces, entry.slot);
@@ -375,7 +374,7 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
         if (!snapshot.present) {
             const auto counter = vector::view(counters)[entry.index];
             vector::erase(counters, entry.index);
-            if (counter.definition_index != kNoDef && counter.definition_index < 64)
+            if (counter.definition_index != kNoIndex && counter.definition_index < 64)
                 session.items.counter_masks[entry.slot] &= ~(std::uint64_t{1} << counter.definition_index);
             const bool cur_has = session.items.has_counters[entry.slot] != 0;
             session.items.has_counters[entry.slot] = snapshot.old_has_counters ? 1 : 0;
@@ -391,7 +390,7 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
                 counters, entry.index,
                 serakki::counter::runtime::CounterRuntime{snapshot.uid, snapshot.definition_index, snapshot.state}
             );
-            if (snapshot.definition_index != kNoDef && snapshot.definition_index < 64)
+            if (snapshot.definition_index != kNoIndex && snapshot.definition_index < 64)
                 session.items.counter_masks[entry.slot] |= (std::uint64_t{1} << snapshot.definition_index);
             const bool cur_has = session.items.has_counters[entry.slot] != 0;
             session.items.has_counters[entry.slot] = snapshot.old_has_counters ? 1 : 0;

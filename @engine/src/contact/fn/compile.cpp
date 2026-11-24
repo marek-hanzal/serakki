@@ -6,10 +6,10 @@
 #include "outcome/fn/compile.hpp"
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
-#include "definition/schema/def_ref.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "selector/fn/read.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
@@ -28,7 +28,7 @@ using serakki::config::Builder;
 using serakki::error::WireErrorCode;
 
 Rule compile(
-    skb3::value::Value authored, neon::DefIdx owner_item, outcome::Catalog &outcomes, Builder &builder
+    skb3::value::Value authored, definition::Index owner_item, outcome::Catalog &outcomes, Builder &builder
 ) {
     Rule rule;
     rule.uid = uid::read(value::at(authored, "uid"));
@@ -42,7 +42,7 @@ Rule compile(
         throw error::make(WireErrorCode::invalid_message, "Invalid interaction.on.");
 
     rule.selector = selector::read(value::at(authored, "selector"), builder.config);
-    if (rule.selector.kind != selector::Kind::any && !rule.selector.target.found())
+    if (rule.selector.kind != selector::Kind::any && !definition::found(rule.selector.target))
         throw error::make(WireErrorCode::invalid_message, "Interaction selector definition is missing.");
 
     if (const auto dragged = value::find(authored, "dragged"); dragged && !value::is_null(*dragged))

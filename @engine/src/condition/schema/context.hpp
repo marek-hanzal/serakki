@@ -2,10 +2,9 @@
 
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
 #include "undo/schema/mark.hpp"
 #include "slot/schema/slot.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 #include <optional>
 
@@ -33,7 +32,7 @@ struct Context {
     serakki::undo::Mark self_mark = 0;
 
     /* Captured Self slot or kNoSlot if only the subject identity is known. */
-    serakki::slot::Slot self_slot = neon::kNoSlot;
+    serakki::slot::Slot self_slot = slot::kNoSlot;
 
     /* Exact Item identity that must match a captured slot, or zero for no subject. */
     serakki::identity::Identity subject_id = 0;
@@ -42,7 +41,7 @@ struct Context {
     std::optional<serakki::board::location::Location> origin;
 
     /* Definition that authored the Condition. In a contact, Self can be a different Item. */
-    neon::DefRef author{};
+    definition::Reference author{};
 };
 
 }

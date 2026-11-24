@@ -2,7 +2,7 @@
 
 #include "uid/fn/read.hpp"
 #include "config/schema/config.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "group/fn/find.hpp"

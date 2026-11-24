@@ -6,7 +6,7 @@
 #include "error/schema/failure_field.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "error/schema/failure_ref.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
 #include "item/schema/items.hpp"
 #include "space-address/fn/find.hpp"
 #include "space-address/schema/key.hpp"
@@ -15,7 +15,7 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "start/schema/definition.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "session/schema/header.hpp"
 
 #include <cstdint>
@@ -27,7 +27,7 @@ namespace serakki::start {
 
 using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::slot::Slot;
 
 void execute(serakki::session::Session &session, serakki::record::Records &records) {
@@ -43,14 +43,14 @@ void execute(serakki::session::Session &session, serakki::record::Records &recor
 
     const auto &definition = session.config->start;
     for (const auto &space_reference : definition.initial_spaces) {
-        if (!space_reference.found()) {
+        if (!definition::found(space_reference)) {
             throw error::make(
                 WireErrorCode::space_not_found,
                 {{FailureField::space_uid, space_reference.uid}},
                 "Initial Space definition is missing."
             );
         }
-        (void)serakki::space::ensure_global(session, space_reference.idx, &records);
+        (void)serakki::space::ensure_global(session, space_reference.index, &records);
     }
 
     const auto home_uid = definition.current_space.uid;

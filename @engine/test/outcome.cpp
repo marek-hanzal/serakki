@@ -9,9 +9,8 @@
 #include "clock/schema/clock.hpp"
 #include "condition/fn/prepare.hpp"
 #include "config/schema/config.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome-plan/schema/reset.hpp"
 #include "outcome-plan/schema/scratch.hpp"
@@ -39,8 +38,7 @@
 #include <optional>
 #include <vector>
 
-using neon::DefRef;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::board::occupant;
 using serakki::config::Config;
 using serakki::session::Session;
@@ -52,10 +50,10 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     auto &world = *world_owner;
     serakki::clock::set(world, cfg.start.time);
 
-    const DefRef home_def = cfg.start.current_space;
-    const Slot home = serakki::space::ensure_global(world, home_def.idx, nullptr);
+    const serakki::definition::Reference home_def = cfg.start.current_space;
+    const Slot home = serakki::space::ensure_global(world, home_def.index, nullptr);
     const Slot owner = occupant(world.spaces.rows[home], 0, 0);
-    NEON_CHECK(owner != kNoSlot);
+    ENGINE_CHECK(owner != kNoSlot);
     const serakki::identity::Identity owner_id = world.items.ids[owner];
     const Slot inventory = serakki::space::ensure_inventory(world, owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
     const serakki::identity::Identity inventory_id = world.spaces.rows[inventory].id;
@@ -76,12 +74,12 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     serakki::record::Records records;
     serakki::random::State random{.words = {1, 2, 3, 4}};
     Savepoint transaction(world);
-    NEON_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, input_scratch));
+    ENGINE_CHECK(serakki::outcome::apply(world, records, plan, random, outcome_scratch, input_scratch));
     serakki::undo::commit(transaction);
 
-    NEON_CHECK(serakki::space::find(world.spaces, inventory_id) == kNoSlot);
-    NEON_CHECK(serakki::item::find(world.items, owner_id) == kNoSlot);
-    NEON_CHECK(occupant(world.spaces.rows[home], 0, 0) != kNoSlot);
-    NEON_CHECK(world.header.current_space == world.spaces.rows[home].id);
-    NEON_CHECK(world.header.time == cfg.start.time);
+    ENGINE_CHECK(serakki::space::find(world.spaces, inventory_id) == kNoSlot);
+    ENGINE_CHECK(serakki::item::find(world.items, owner_id) == kNoSlot);
+    ENGINE_CHECK(occupant(world.spaces.rows[home], 0, 0) != kNoSlot);
+    ENGINE_CHECK(world.header.current_space == world.spaces.rows[home].id);
+    ENGINE_CHECK(world.header.time == cfg.start.time);
 }

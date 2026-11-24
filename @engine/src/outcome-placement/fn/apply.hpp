@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "outcome/schema/refusal.hpp"
 
 namespace serakki::outcome::plan {
@@ -35,7 +35,7 @@ namespace serakki::outcome::placement {
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect,
-    neon::DefIdx expected_definition,
+    definition::Index expected_definition,
     serakki::random::State &random,
     serakki::placement::Scratch &scratch
 );

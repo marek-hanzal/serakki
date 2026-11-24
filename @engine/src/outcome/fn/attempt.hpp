@@ -1,8 +1,7 @@
 #pragma once
 
+#include "outcome/schema/program_index.hpp"
 #include "outcome/schema/refusal.hpp"
-
-#include <cstdint>
 
 namespace serakki::production::input {
 struct Scratch;
@@ -36,7 +35,7 @@ struct Scratch;
 [[nodiscard]] Status attempt(
     serakki::session::Session &session,
     serakki::record::Records &records,
-    std::uint32_t program_idx,
+    ProgramIndex program_index,
     const serakki::outcome::plan::Context &context,
     serakki::random::State &random,
     Scratch &scratch,

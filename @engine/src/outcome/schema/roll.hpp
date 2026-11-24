@@ -16,7 +16,7 @@ struct Roll {
     Compiled<std::uint32_t> chance = kPercentScale;
 
     /* Effects resolved in authored order when the draw passes. */
-    Compiled<neon::Slice> effects = neon::Slice{};
+    Compiled<config::Slice> effects = config::Slice{};
 };
 
 }

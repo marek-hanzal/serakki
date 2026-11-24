@@ -8,7 +8,7 @@
 #include "item-runtime/schema/deadlines.hpp"
 #include "item/schema/order_key.hpp"
 #include "flat-map/schema/map.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
@@ -32,7 +32,7 @@ struct Items {
     std::vector<identity::Identity> revisions;
 
     /* Indices into the Item catalog, exact Board locations and cached Space slots. */
-    std::vector<neon::DefIdx> definitions;
+    std::vector<definition::Index> definitions;
     std::vector<board::location::Location> locations;
     slot::SlotVector space_slots;
 
@@ -65,8 +65,8 @@ struct Items {
     slot::SlotVector deferred_free;
 
     /* Live Item traversal endpoints, count and identity lookup. */
-    slot::Slot head = neon::kNoSlot;
-    slot::Slot tail = neon::kNoSlot;
+    slot::Slot head = slot::kNoSlot;
+    slot::Slot tail = slot::kNoSlot;
     serakki::slot::LiveCount live_count = 0;
     serakki::flat_map::Map<identity::Identity, slot::Slot> by_id;
 };

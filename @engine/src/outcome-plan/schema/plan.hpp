@@ -5,7 +5,7 @@
 #include "outcome-plan/schema/effect.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "undo/schema/mark.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 #include <vector>
 
@@ -33,7 +33,7 @@ struct Plan {
     serakki::identity::Identity origin_item = 0;
 
     /* Definition used to recheck Self before a live write. */
-    neon::DefRef owner_def{};
+    definition::Reference owner_def{};
 
     /* Resolved operation values in their application order. */
     std::vector<Effect> effects;

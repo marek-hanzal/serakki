@@ -11,12 +11,13 @@
 #include "counter/schema/catalog.hpp"
 #include "counter/schema/initial.hpp"
 #include "counter/schema/value.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "flat-map/fn/edit.hpp"
 #include "flat-map/schema/map.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
@@ -49,7 +50,7 @@ Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) 
     for (const auto entry : authored) {
         const uid::Uid counter_uid = uid::read(value::at(entry, "uid"));
         config::claim(builder, counter_uid);
-        const auto index = static_cast<neon::DefIdx>(catalog.by_uid.entry_count);
+        const auto index = static_cast<definition::Index>(catalog.by_uid.entry_count);
         flat_map::insert_or_assign(catalog.by_uid, counter_uid, index);
     }
     return catalog;
@@ -61,8 +62,8 @@ std::vector<Initial> compile(skb3::value::Value authored, const Catalog &catalog
     std::vector<Initial> counters;
     for (const auto entry : authored) {
         const uid::Uid counter_uid = uid::read(value::at(entry, "uid"));
-        const neon::DefRef counter{counter_uid, find(catalog, counter_uid)};
-        if (!counter.found()) invalid("Initial Counter definition is missing.");
+        const definition::Reference counter{counter_uid, find(catalog, counter_uid)};
+        if (!definition::found(counter)) invalid("Initial Counter definition is missing.");
         const auto initial = admit(value::integer(value::at(entry, "initial")));
         if (!initial) invalid("Invalid initial counter.");
 

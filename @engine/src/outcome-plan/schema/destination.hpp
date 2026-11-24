@@ -2,7 +2,7 @@
 
 #include "space-destination/schema/kind.hpp"
 #include "identity/schema/identity.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 namespace serakki::outcome::plan {
 
@@ -24,7 +24,7 @@ struct Destination {
     serakki::identity::Identity captured_space = 0;
 
     /* Config reference for a Global or Inventory destination. */
-    neon::DefRef space{};
+    definition::Reference space{};
 };
 
 }

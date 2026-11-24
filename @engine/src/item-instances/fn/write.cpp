@@ -1,7 +1,6 @@
 #include "interval/fn/schedule.hpp"
 #include "item/fn/definition_uid.hpp"
 #include "item-instances/fn/write.hpp"
-#include "kernel/types.hpp"
 #include "session/schema/session.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
@@ -34,7 +33,7 @@ namespace serakki::item::instances::skb3 {
 
 namespace wire = serakki::skb3;
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 

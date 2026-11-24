@@ -1,7 +1,7 @@
 #pragma once
 
 #include "config/schema/slice.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "outcome/schema/compiled.hpp"
 #include "outcome/schema/form.hpp"
 
@@ -15,7 +15,7 @@ struct Choice {
     static constexpr std::uint8_t kMaxWeight = 128;
 
     /* Optional Condition governing eligibility for weighted selection. */
-    Compiled<neon::DefRef> available = neon::DefRef{};
+    Compiled<definition::Reference> available = definition::Reference{};
 
     /* Relative share among eligible branches. */
     Compiled<std::uint8_t> weight = std::uint8_t{1};
@@ -24,7 +24,7 @@ struct Choice {
     Compiled<Form> form = Form::sequence;
 
     /* Range in the matching Catalog table, in authored order. */
-    Compiled<neon::Slice> entries = neon::Slice{};
+    Compiled<config::Slice> entries = config::Slice{};
 };
 
 }

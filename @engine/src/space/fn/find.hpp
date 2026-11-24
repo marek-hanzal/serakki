@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "flat-map/fn/find.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 #include "space/schema/catalog.hpp"
 #include "uid/schema/uid.hpp"
@@ -13,11 +13,11 @@ struct Spaces;
 
 /*
  * Resolves an authored or saved Space UID to its compiled definition index.
- * Returns kNoDef when the UID has no definition in this project.
+ * Returns kNoIndex when the UID has no definition in this project.
  */
-[[nodiscard]] inline neon::DefIdx find(const Catalog &catalog, uid::Uid space_uid) noexcept {
+[[nodiscard]] inline definition::Index find(const Catalog &catalog, uid::Uid space_uid) noexcept {
     const auto *index = flat_map::find(catalog.by_uid, space_uid);
-    return index ? *index : neon::kNoDef;
+    return index ? *index : definition::kNoIndex;
 }
 
 /*

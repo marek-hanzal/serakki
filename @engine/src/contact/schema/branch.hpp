@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "outcome-plan/schema/plan.hpp"
 
 namespace serakki::contact {
@@ -25,7 +25,7 @@ struct Branch {
     /*
      * Captured Item definition index, checked again before applying the plan.
      */
-    neon::DefIdx subject_def = neon::kNoDef;
+    definition::Index subject_def = definition::kNoIndex;
 
     /*
      * Marks the target's branch so a refusal identifies the affected side.

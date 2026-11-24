@@ -1,9 +1,7 @@
 #pragma once
 
-#include "definition/schema/def_ref.hpp"
-#include "kernel/types.hpp"
-
-#include <cstdint>
+#include "condition/schema/instruction_index.hpp"
+#include "definition/schema/reference.hpp"
 
 namespace serakki::condition {
 
@@ -13,10 +11,10 @@ namespace serakki::condition {
  */
 struct Prerequisite {
     /* Counter definition whose value must exist on the subject. */
-    neon::DefRef counter{};
+    definition::Reference counter{};
 
     /* Absolute address of the numeric rule that can explain the block. */
-    std::uint32_t instruction = neon::kNoDef;
+    InstructionIndex instruction = kNoInstruction;
 };
 
 }

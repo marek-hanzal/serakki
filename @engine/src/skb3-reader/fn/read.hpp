@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "integer/constant/max_safe.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3/schema/reader.hpp"
 #include "uid/schema/uid.hpp"
@@ -40,7 +40,7 @@ namespace serakki::skb3::reader {
 
 [[nodiscard]] inline std::uint64_t safe_int(Reader &input, bool positive = false) noexcept {
     const std::uint64_t value = varint(input);
-    if (value > neon::kMaxSafeInt || (positive && value == 0)) [[unlikely]] {
+    if (value > integer::kMaxSafe || (positive && value == 0)) [[unlikely]] {
         fail(input);
         return 0;
     }

@@ -3,7 +3,7 @@
 #include "identity/schema/identity.hpp"
 #include "counter/schema/value.hpp"
 #include "uid/schema/uid.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 namespace serakki::outcome::plan {
 
@@ -16,7 +16,7 @@ struct Counter {
     serakki::uid::Uid owner_uid = 0;
 
     /* Counter definition that names the value to adjust. */
-    neon::DefRef counter{};
+    definition::Reference counter{};
 
     /* Amount to add under the Counter's live bounds. */
     serakki::counter::Value delta{};

@@ -11,7 +11,7 @@
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-spawn/schema/result.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "placement/fn/plan.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
@@ -35,12 +35,11 @@
 
 namespace serakki::item::spawn {
 
-using neon::DefIdx;
 using serakki::error::FailureField;
 using serakki::error::FailureRef;
 using serakki::error::WireErrorCode;
-using neon::kNoDef;
-using neon::kNoSlot;
+using serakki::definition::kNoIndex;
+using serakki::slot::kNoSlot;
 using serakki::grid::Position;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
@@ -55,8 +54,8 @@ Result execute(
     serakki::placement::Scratch &scratch
 ) {
     const auto &config = *session.config;
-    const DefIdx item_definition = serakki::item::find(config.items, item_uid);
-    if (item_definition == kNoDef) {
+    const definition::Index item_definition = serakki::item::find(config.items, item_uid);
+    if (item_definition == kNoIndex) {
         throw error::make(
             WireErrorCode::item_not_found,
             {{FailureField::item_uid, item_uid}},

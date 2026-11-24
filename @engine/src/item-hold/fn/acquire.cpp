@@ -4,7 +4,6 @@
 #include "board-location/schema/location.hpp"
 #include "item-hold/schema/hold.hpp"
 #include "item-reference/schema/board.hpp"
-#include "kernel/types.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
@@ -23,7 +22,7 @@ std::optional<Hold> acquire(
 ) {
     const auto &items = session.items;
     const serakki::slot::Slot item_slot = serakki::item::find(items, item_reference.id);
-    if (item_slot == neon::kNoSlot || serakki::item::definition_uid(
+    if (item_slot == slot::kNoSlot || serakki::item::definition_uid(
         session.items, session.config->items, item_slot
     ) != item_reference.def_uid ||
         items.locations[item_slot] != item_reference.location || items.holds[item_slot] != 0)

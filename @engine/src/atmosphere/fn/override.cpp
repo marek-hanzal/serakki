@@ -14,7 +14,7 @@
 #include "identity/schema/identity.hpp"
 #include "clock/constant/day_ms.hpp"
 #include "clock/constant/game_ms_per_step.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "space/fn/find.hpp"
 #include "atmosphere/fn/link.hpp"
 #include "space/schema/spaces.hpp"
@@ -27,7 +27,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "time/schema/milliseconds.hpp"
 #include "uid/schema/uid.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "session/schema/header.hpp"
 
 #include <cstdint>
@@ -38,12 +38,10 @@
 
 namespace serakki::atmosphere {
 
-using neon::DefIdx;
-using neon::DefRef;
 using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
-using neon::kNoDef;
-using neon::kNoSlot;
+using serakki::definition::kNoIndex;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::uid::Uid;
@@ -57,7 +55,7 @@ void set_map(serakki::session::Session &session, bool present) {
 void install(
     serakki::session::Session &session,
     Slot space_slot,
-    DefIdx target_index,
+    definition::Index target_index,
     std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition
 ) {
     auto &space = session.spaces.rows[space_slot];
@@ -105,11 +103,12 @@ void select(
             "Atmosphere transition cannot resolve its context."
         );
     };
-    const DefIdx target_index = serakki::atmosphere::find(session.config->atmospheres, target_uid);
-    if (target_index == kNoDef) throw transition_failure("missing-atmosphere");
+    const definition::Index target_index = serakki::atmosphere::find(session.config->atmospheres, target_uid);
+    if (target_index == kNoIndex) throw transition_failure("missing-atmosphere");
     const Slot space_slot = serakki::space::find(session.spaces, space_id);
     if (space_slot == kNoSlot) throw transition_failure("missing-space");
-    const DefRef current_atmosphere = serakki::atmosphere::effective(session.spaces.rows[space_slot], *session.config);
+    const definition::Reference current_atmosphere =
+        serakki::atmosphere::effective(session.spaces.rows[space_slot], *session.config);
     if (current_atmosphere.uid == 0) throw transition_failure("missing-atmosphere");
     if (current_atmosphere.uid == target_uid) return;
     if (duration_ms > serakki::clock::kDayMs)

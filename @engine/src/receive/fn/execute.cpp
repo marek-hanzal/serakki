@@ -13,7 +13,6 @@
 #include "error/schema/failure.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
 #include "outcome/fn/failure.hpp"
 #include "outcome/fn/held.hpp"
 #include "receive/schema/command.hpp"
@@ -38,7 +37,7 @@
 namespace serakki::receive {
 
 using serakki::error::FailureField;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;

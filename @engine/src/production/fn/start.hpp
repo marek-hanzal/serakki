@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "production/schema/start_refusal.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -35,7 +35,7 @@ namespace serakki::production {
     serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::slot::Slot owner_slot,
-    neon::DefIdx recipe_index,
+    definition::Index recipe_index,
     const serakki::condition::Context &gate_context,
     serakki::condition::Scratch &condition_scratch,
     serakki::production::input::Scratch &inputs

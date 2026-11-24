@@ -1,8 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
-
-#include <cstdint>
+#include "condition/schema/instruction_index.hpp"
 
 namespace serakki::condition {
 
@@ -13,13 +11,13 @@ namespace serakki::condition {
  */
 struct Group {
     /* Instruction that opens the group and gives its end address. */
-    std::uint32_t head = 0;
+    InstructionIndex head = 0;
 
     /* First child witness, used when the group's decision needs no rejection. */
-    std::uint32_t first_witness = neon::kNoDef;
+    InstructionIndex first_witness = kNoInstruction;
 
     /* Preferred rejected witness. A rule with a hint can replace one without it. */
-    std::uint32_t rejected_witness = neon::kNoDef;
+    InstructionIndex rejected_witness = kNoInstruction;
 };
 
 }

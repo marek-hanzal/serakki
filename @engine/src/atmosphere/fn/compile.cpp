@@ -10,7 +10,7 @@
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "flat-map/fn/edit.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
@@ -68,7 +68,7 @@ Catalog compile(skb3::value::Value authored, Builder &builder) {
     catalog.entries.reserve(value::size(authored));
     flat_map::reserve(catalog.by_uid, value::size(authored));
     for (const auto entry : authored) {
-        const auto index = static_cast<neon::DefIdx>(catalog.entries.size());
+        const auto index = static_cast<definition::Index>(catalog.entries.size());
         auto definition = read(entry, builder);
         flat_map::insert_or_assign(catalog.by_uid, definition.uid, index);
         catalog.entries.push_back(std::move(definition));

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "query/schema/reach.hpp"
 #include "selector/schema/kind.hpp"
 
@@ -16,8 +16,8 @@ struct Input {
     /* Number of distinct Items that this input consumes. */
     std::uint64_t quantity = 0;
 
-    /* Index of the bound Item or Group definition. Any uses kNoDef. */
-    neon::DefIdx selector_idx = neon::kNoDef;
+    /* Index of the bound Item or Group definition. Any uses kNoIndex. */
+    definition::Index selector_idx = definition::kNoIndex;
 
     /* Determines which definition set selector_idx addresses, or matches any Item. */
     serakki::selector::Kind selector_kind = serakki::selector::Kind::any;

@@ -12,7 +12,8 @@
 #include "error/schema/failure_ref.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "outcome-placement/fn/resolve.hpp"
 #include "outcome-placement/schema/target.hpp"
 #include "outcome-plan/schema/destination.hpp"
@@ -28,7 +29,7 @@
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "space/schema/catalog.hpp"
 #include "space/schema/definition.hpp"
 
@@ -45,7 +46,7 @@
 namespace serakki::outcome::placement {
 
 using DestinationKind = serakki::space::destination::Kind;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using BoardLocation = serakki::board::location::Location;
 using serakki::grid::Position;
 using serakki::identity::Identity;
@@ -79,7 +80,7 @@ Status apply(
     Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Placement &effect,
-    neon::DefIdx expected_definition,
+    definition::Index expected_definition,
     serakki::random::State &random,
     serakki::placement::Scratch &scratch
 ) {
@@ -100,7 +101,7 @@ Status apply(
     if (!*resolved) return {};
     const auto &target = **resolved;
 
-    if (!effect.is_self && !effect.item.found()) {
+    if (!effect.is_self && !definition::found(effect.item)) {
         throw error::make(
             serakki::error::WireErrorCode::item_not_found,
             {{serakki::error::FailureField::item_uid, effect.item.uid}},
@@ -142,7 +143,7 @@ Status apply(
         );
     } else {
         for (const Position cell : *cells) {
-            const Slot spawned = serakki::item::create(session, effect.item.idx, target.space_slot, cell.x, cell.y);
+            const Slot spawned = serakki::item::create(session, effect.item.index, target.space_slot, cell.x, cell.y);
             serakki::record::append(records, serakki::item::record::SpawnRecord{
                 items.ids[spawned], effect.item.uid, effect.origin_item, {cell, space_id}
             });

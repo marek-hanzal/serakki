@@ -8,7 +8,7 @@
 #include "interval/schema/definitions.hpp"
 #include "item/schema/trigger.hpp"
 #include "item/schema/ui.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <vector>
@@ -24,7 +24,7 @@ struct Definition {
     uid::Uid uid = 0;
 
     /* Position in the compiled Item catalog, used by bound selectors and Session instances. */
-    neon::DefIdx idx = neon::kNoDef;
+    definition::Index index = definition::kNoIndex;
 
     /* Detail presentation and the Production controls it offers. */
     Ui ui = Ui::detail;
@@ -42,7 +42,7 @@ struct Definition {
     std::vector<counter::Initial> initial_counters;
 
     /* Indices of owned Recipes in authored order. Either Action setting requires exactly one. */
-    std::vector<neon::DefIdx> recipes;
+    std::vector<definition::Index> recipes;
 
     /* Interval definitions used to start schedules and restore saved phases. */
     interval::Definitions intervals;

@@ -18,7 +18,7 @@
 #include "item-instances/fn/write.hpp"
 #include "item-instances/schema/filter.hpp"
 #include "item-state/fn/inspect.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "presentation/fn/context.hpp"
 #include "presentation/schema/state.hpp"
 #include "production/fn/status.hpp"
@@ -111,7 +111,7 @@ void query(Session &session, std::string_view bytes, skb3::Writer &output) try {
         const Identity space = wire::reader::boolean(request) ? wire::reader::safe_int(request, true) : session.header.current_space;
         wire::reader::require_complete(request);
         wire::reply::begin(output, wire::message::Kind::query, raw_operation, sequence, session.identity_cursor);
-        const bool found = serakki::space::find(session.spaces, space) != neon::kNoSlot;
+        const bool found = serakki::space::find(session.spaces, space) != slot::kNoSlot;
         wire::writer::boolean(output, found);
         if (found) {
             const auto view = serakki::board::view::build(session, space, session.condition_scratch, session.input_scratch);

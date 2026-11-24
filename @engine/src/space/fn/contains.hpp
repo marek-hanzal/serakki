@@ -3,7 +3,6 @@
 #include "location/schema/coordinate.hpp"
 #include "space/schema/definition.hpp"
 
-#include <array>
 #include <cstdint>
 
 namespace serakki::space {

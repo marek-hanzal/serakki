@@ -1,6 +1,6 @@
 #pragma once
 
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "selector/schema/kind.hpp"
 
 namespace serakki::selector {
@@ -14,7 +14,7 @@ struct Selector {
     Kind kind = Kind::any;
 
     /* Bound Item or Group definition, with the authored UID kept on a miss. */
-    neon::DefRef target{};
+    definition::Reference target{};
 };
 
 }

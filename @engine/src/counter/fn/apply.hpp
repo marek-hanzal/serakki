@@ -7,7 +7,7 @@
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "slot/schema/slot.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 #include <optional>
 #include <utility>
@@ -34,7 +34,7 @@ inline void apply(
     serakki::slot::Slot owner_slot,
     const serakki::outcome::plan::Counter &effect
 ) {
-    const auto change = serakki::counter::change(session, owner_slot, effect.counter.idx, effect.delta);
+    const auto change = serakki::counter::change(session, owner_slot, effect.counter.index, effect.delta);
     if (!change || change->first == change->second) return;
 
     const auto &[previous, current] = *change;

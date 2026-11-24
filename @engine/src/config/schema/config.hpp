@@ -11,7 +11,7 @@
 #include "recipe/schema/catalog.hpp"
 #include "space/schema/catalog.hpp"
 #include "start/schema/definition.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 namespace serakki::config {
 

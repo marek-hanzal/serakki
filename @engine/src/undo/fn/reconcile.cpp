@@ -3,7 +3,7 @@
 
 #include "job-runtime/schema/job_runtime.hpp"
 #include "vector/fn/view.hpp"
-#include "kernel/types.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "interval/schema/schedule.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
@@ -24,7 +24,7 @@
 
 namespace serakki::undo {
 
-using neon::kStepMs;
+using serakki::simulation::kStepMs;
 using serakki::slot::Slot;
 
 serakki::slot::SlotCount deferred(const serakki::session::Session &session) noexcept {

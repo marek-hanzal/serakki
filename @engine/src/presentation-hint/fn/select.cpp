@@ -9,7 +9,6 @@
 #include "identity/schema/identity.hpp"
 #include "item-reference/schema/board.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "kernel/types.hpp"
 #include "location/schema/location.hpp"
 #include "presentation-fact/schema/fact.hpp"
 #include "presentation-fact/schema/job_started.hpp"
@@ -92,7 +91,7 @@ std::vector<Hint> select(
     const Identity space = board.space;
     const auto on_board = [&](Identity id) noexcept {
         const Slot slot = serakki::item::find(items, id);
-        return slot != neon::kNoSlot && items.locations[slot].space == space;
+        return slot != slot::kNoSlot && items.locations[slot].space == space;
     };
     selected.reserve(facts.size());
     for (const auto &fact : facts) {

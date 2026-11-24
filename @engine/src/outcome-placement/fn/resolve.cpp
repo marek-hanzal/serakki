@@ -4,7 +4,6 @@
 #include "config/schema/config.hpp"
 #include "outcome/schema/spawn_target.hpp"
 #include "space-destination/schema/kind.hpp"
-#include "kernel/types.hpp"
 #include "outcome-placement/schema/target.hpp"
 #include "outcome-plan/schema/destination.hpp"
 #include "outcome-plan/schema/placement.hpp"
@@ -17,7 +16,7 @@
 #include "slot/schema/slot.hpp"
 #include "space-destination/fn/ensure.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "space/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
 
@@ -31,7 +30,7 @@
 namespace serakki::outcome::placement {
 
 using DestinationKind = serakki::space::destination::Kind;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::slot::Slot;
 
 std::expected<std::optional<Target>, Refusal> resolve(

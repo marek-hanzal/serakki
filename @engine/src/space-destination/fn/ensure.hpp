@@ -6,8 +6,8 @@
 
 #include <expected>
 
-namespace neon {
-struct DefRef;
+namespace serakki::definition {
+struct Reference;
 }
 
 namespace serakki::record {
@@ -30,7 +30,7 @@ namespace serakki::space::destination {
 [[nodiscard]] std::expected<serakki::slot::Slot, serakki::outcome::Refusal> ensure(
     serakki::session::Session &session,
     serakki::record::Records &records,
-    neon::DefRef definition,
+    definition::Reference definition,
     serakki::identity::Identity owner_id
 );
 

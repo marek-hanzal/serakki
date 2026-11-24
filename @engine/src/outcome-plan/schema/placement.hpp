@@ -5,7 +5,7 @@
 #include "placement/schema/kind.hpp"
 #include "identity/schema/identity.hpp"
 #include "outcome-plan/schema/destination.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -24,7 +24,7 @@ struct Placement {
     serakki::identity::Identity self_id = 0;
 
     /* Definition to spawn when the effect creates Items. */
-    neon::DefRef item{};
+    definition::Reference item{};
 
     /* Exact count selected before application, including any quantity draw. */
     std::uint64_t quantity = 1;

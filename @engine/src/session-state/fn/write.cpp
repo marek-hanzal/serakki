@@ -6,7 +6,7 @@
 #include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/types.hpp"
+#include "integer/constant/max_safe.hpp"
 #include "board-location/fn/write.hpp"
 #include "identity/schema/identity.hpp"
 #include "atmosphere-state/fn/write.hpp"
@@ -37,7 +37,7 @@ namespace serakki::session::state::skb3 {
 
 namespace wire = serakki::skb3;
 
-using neon::kMaxSafeInt;
+using serakki::integer::kMaxSafe;
 using serakki::slot::Slot;
 
 namespace {
@@ -66,7 +66,7 @@ void write(serakki::skb3::Writer &writer, const serakki::session::Session &sessi
 
     const auto &spaces = session.spaces;
     wire::writer::varint(writer, spaces.live_count);
-    for (Slot space_slot = spaces.head; space_slot != neon::kNoSlot; space_slot = spaces.rows[space_slot].next_space) {
+    for (Slot space_slot = spaces.head; space_slot != slot::kNoSlot; space_slot = spaces.rows[space_slot].next_space) {
         const auto &space = spaces.rows[space_slot];
         wire::writer::varint(writer, space.id);
         wire::writer::varint(writer, space.owner_id);
@@ -76,24 +76,24 @@ void write(serakki::skb3::Writer &writer, const serakki::session::Session &sessi
 
     const auto &items = session.items;
     wire::writer::varint(writer, items.live_count);
-    for (Slot item_slot = items.head; item_slot != neon::kNoSlot; item_slot = items.next_in_order[item_slot]) {
+    for (Slot item_slot = items.head; item_slot != slot::kNoSlot; item_slot = items.next_in_order[item_slot]) {
         serakki::item::state::skb3::write(writer, session, item_slot, include_hold);
     }
 
     const auto &jobs = session.jobs;
     wire::writer::varint(writer, jobs.live_count);
-    for (Slot job_slot = jobs.head; job_slot != neon::kNoSlot; job_slot = jobs.rows[job_slot].next) {
+    for (Slot job_slot = jobs.head; job_slot != slot::kNoSlot; job_slot = jobs.rows[job_slot].next) {
         serakki::job::state::skb3::write(writer, session, job_slot);
     }
 
     if (session.header.has_atmosphere_map) {
         std::size_t override_count = 0;
-        for (Slot space_slot = spaces.atmosphere_head; space_slot != neon::kNoSlot;
+        for (Slot space_slot = spaces.atmosphere_head; space_slot != slot::kNoSlot;
              space_slot = spaces.rows[space_slot].atmosphere_next) {
             ++override_count;
         }
         wire::writer::varint(writer, override_count);
-        for (Slot space_slot = spaces.atmosphere_head; space_slot != neon::kNoSlot;
+        for (Slot space_slot = spaces.atmosphere_head; space_slot != slot::kNoSlot;
              space_slot = spaces.rows[space_slot].atmosphere_next) {
             const auto &space = spaces.rows[space_slot];
             const auto &atmosphere = space.atmosphere;
@@ -145,7 +145,7 @@ void write(serakki::skb3::Writer &writer, const Issue &issue) {
                 wire::writer::varint(writer, entry.job);
                 wire::writer::varint(writer, entry.duration_ms);
                 wire::writer::varint(writer, entry.remaining_ms);
-                wire::writer::u8(writer, entry.duration_ms > kMaxSafeInt ? 0U : 1U);
+                wire::writer::u8(writer, entry.duration_ms > kMaxSafe ? 0U : 1U);
             } else if constexpr (std::is_same_v<IssueType, LocationIssue>) {
                 wire::writer::u8(writer, 7);
                 wire::writer::varint(writer, entry.item);

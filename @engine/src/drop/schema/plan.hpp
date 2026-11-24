@@ -2,7 +2,6 @@
 
 #include "drop/schema/kind.hpp"
 #include "drop/schema/reason.hpp"
-#include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::contact {
@@ -29,12 +28,12 @@ struct Plan {
     /*
      * Resolved source when the action needs a live Item.
      */
-    serakki::slot::Slot source_slot = neon::kNoSlot;
+    serakki::slot::Slot source_slot = slot::kNoSlot;
 
     /*
      * Resolved occupant for a swap or contact.
      */
-    serakki::slot::Slot target_slot = neon::kNoSlot;
+    serakki::slot::Slot target_slot = slot::kNoSlot;
 
     /*
      * Matched rule borrowed from the Session's Config for a contact.

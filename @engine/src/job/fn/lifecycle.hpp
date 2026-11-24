@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
 #include "undo/schema/job_snapshot.hpp"
@@ -21,7 +21,7 @@ serakki::slot::Slot insert(
     serakki::session::Session &session,
     serakki::identity::Identity id,
     serakki::slot::Slot owner_slot,
-    neon::DefIdx recipe_idx,
+    definition::Index recipe_idx,
     serakki::time::Milliseconds duration_ms,
     serakki::time::Milliseconds remaining_ms
 );
@@ -29,7 +29,7 @@ serakki::slot::Slot insert(
 /* Issues and journals a fresh run of a compiled Recipe. */
 serakki::slot::Slot create(
     serakki::session::Session &session,
-    serakki::slot::Slot owner_slot, neon::DefIdx recipe_idx
+    serakki::slot::Slot owner_slot, definition::Index recipe_idx
 );
 
 /* Captures a Job and its checkpoint neighbors for undo. */

@@ -4,7 +4,6 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
@@ -27,7 +26,7 @@
 
 namespace serakki::session::index {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::slot::SlotVector;

@@ -6,7 +6,8 @@
 #include "config/schema/config.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "item-replace/schema/replacement.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "slot/schema/slot.hpp"
 #include "outcome-plan/schema/replace.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/schema/refusal.hpp"
@@ -16,7 +17,7 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "start/schema/definition.hpp"
 #include "vector/fn/view.hpp"
 
@@ -33,11 +34,11 @@ std::expected<std::optional<Replacement>, serakki::outcome::Refusal> apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Replace &effect,
-    neon::DefIdx expected_definition
+    definition::Index expected_definition
 ) {
     const auto &items = session.items;
     const auto source_slot = serakki::item::find(items, effect.owner_id);
-    if (source_slot == neon::kNoSlot || items.definitions[source_slot] != expected_definition)
+    if (source_slot == slot::kNoSlot || items.definitions[source_slot] != expected_definition)
         return std::nullopt;
     if (items.holds[source_slot] != 0)
         return std::unexpected(serakki::outcome::held(effect.owner_id));
@@ -50,7 +51,7 @@ std::expected<std::optional<Replacement>, serakki::outcome::Refusal> apply(
 
     const auto home_uid = session.config->start.current_space.uid;
     auto retirement = serakki::retirement::retire(session, source_slot, home_uid);
-    const auto successor_slot = serakki::item::create(session, effect.next_item.idx, space_slot, location.x, location.y);
+    const auto successor_slot = serakki::item::create(session, effect.next_item.index, space_slot, location.x, location.y);
     const auto successor_id = items.ids[successor_slot];
 
     serakki::record::append_retirement(records, std::move(retirement));

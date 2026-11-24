@@ -1,9 +1,8 @@
 #pragma once
 
+#include "board/schema/rows.hpp"
 #include "grid-position/schema/position.hpp"
 
-#include <array>
-#include <cstdint>
 #include <vector>
 
 namespace serakki::placement {
@@ -17,7 +16,7 @@ struct Scratch {
      * Enabled, unoccupied cells on the destination Board. Choosing a cell
      * clears its bit for this plan.
      */
-    std::array<std::uint64_t, 64> available_rows{};
+    board::Rows available_rows{};
 
     /*
      * Chosen cells in application order. The next plan clears the vector

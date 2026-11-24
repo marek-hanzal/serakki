@@ -4,14 +4,14 @@
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "item-replace/schema/replacement.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "outcome-plan/schema/transfer.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/schema/refusal.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 #include <expected>
 #include <optional>
@@ -28,13 +28,13 @@ serakki::outcome::Status apply(
 
     const auto &items = session.items;
     const auto successor_slot = serakki::item::find(items, replacement->successor_id);
-    if (successor_slot == neon::kNoSlot) return {};
+    if (successor_slot == slot::kNoSlot) return {};
     if (items.holds[successor_slot] != 0)
         return std::unexpected(serakki::outcome::held(replacement->successor_id));
 
     for (const auto &counter : replacement->source_counters) {
-        if (counter.definition_index != effect.counter.idx) continue;
-        serakki::counter::set(session, successor_slot, effect.counter.uid, effect.counter.idx, counter.state);
+        if (counter.definition_index != effect.counter.index) continue;
+        serakki::counter::set(session, successor_slot, effect.counter.uid, effect.counter.index, counter.state);
         break;
     }
     return {};

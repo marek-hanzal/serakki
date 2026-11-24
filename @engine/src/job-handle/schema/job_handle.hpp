@@ -1,7 +1,6 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::job::handle {
@@ -24,7 +23,7 @@ struct JobHandle {
      * Position in the Session's Job rows at capture. kNoSlot means no run
      * was captured.
      */
-    serakki::slot::Slot slot = neon::kNoSlot;
+    serakki::slot::Slot slot = slot::kNoSlot;
 
     friend constexpr bool operator==(JobHandle, JobHandle) noexcept = default;
 };

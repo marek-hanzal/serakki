@@ -2,7 +2,7 @@
 
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
-#include "kernel/types.hpp"
+#include "integer/constant/max_safe.hpp"
 #include "presentation-fact/schema/fact.hpp"
 #include "presentation/schema/state.hpp"
 
@@ -12,7 +12,7 @@
 namespace serakki::presentation {
 
 void reset(State &state) {
-    if (state.reset_revision == neon::kMaxSafeInt)
+    if (state.reset_revision == integer::kMaxSafe)
         throw error::make(serakki::error::WireErrorCode::invalid_runtime, "Presentation reset counter exhausted.");
     ++state.reset_revision;
     state.reset_pending = true;

@@ -12,7 +12,6 @@
 #include "error/fn/make.hpp"
 #include "error/schema/failure_field.hpp"
 #include "error/schema/wire_error_code.hpp"
-#include "kernel/types.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
@@ -31,7 +30,7 @@
 namespace serakki::drop {
 
 using serakki::error::FailureField;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::error::WireErrorCode;
 using serakki::session::Session;
 using serakki::slot::Slot;

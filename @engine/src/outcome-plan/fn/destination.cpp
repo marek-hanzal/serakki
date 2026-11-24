@@ -14,7 +14,7 @@
 #include "outcome-plan/schema/destination.hpp"
 #include "undo/schema/pin.hpp"
 #include "session/schema/session.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "session/schema/header.hpp"
 
 #include <string>

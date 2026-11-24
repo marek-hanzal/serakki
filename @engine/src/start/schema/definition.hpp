@@ -1,7 +1,7 @@
 #pragma once
 
 #include "clock/schema/clock.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 #include <vector>
 
@@ -16,10 +16,10 @@ struct Definition {
     clock::Clock time{};
 
     /* Home is selected at start and used for forced return from a removed Inventory. */
-    neon::DefRef current_space{};
+    definition::Reference current_space{};
 
     /* Global Spaces in creation order, which determines the IDs of Spaces and their starting Items. */
-    std::vector<neon::DefRef> initial_spaces;
+    std::vector<definition::Reference> initial_spaces;
 };
 
 }

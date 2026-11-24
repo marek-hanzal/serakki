@@ -1,13 +1,16 @@
-// long-file: 309 lines; one step search shares Board geometry and tie order across Wander, adjacent targets and BFS.
+// long-file: 312 lines; one step search shares Board geometry and tie order across Wander, adjacent targets and BFS.
 #include "routing/fn/next.hpp"
 
 #include "board-location/schema/location.hpp"
+#include "board/constant/max_dimension.hpp"
+#include "board/schema/rows.hpp"
 #include "config/schema/config.hpp"
 #include "selector/fn/matches.hpp"
 #include "contact/fn/lookup.hpp"
 #include "contact/schema/match.hpp"
 #include "grid-position/schema/position.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "random/fn/integer.hpp"
 #include "routing/schema/queue_entry.hpp"
 #include "routing/schema/scratch.hpp"
@@ -19,7 +22,7 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/contains.hpp"
 #include "space/schema/definition.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
 #include "item/schema/catalog.hpp"
@@ -36,9 +39,8 @@
 
 namespace serakki::routing {
 
-using neon::DefIdx;
-using neon::kNoDef;
-using neon::kNoSlot;
+using serakki::definition::kNoIndex;
+using serakki::slot::kNoSlot;
 using serakki::selector::Selector;
 using serakki::session::Session;
 using serakki::slot::Slot;
@@ -50,14 +52,14 @@ namespace {
  * in scan order, independent of the active Board width.
  */
 inline std::uint16_t pack_cell(std::uint64_t x, std::uint64_t y) noexcept {
-    return static_cast<std::uint16_t>((y << 6U) | x);
+    return static_cast<std::uint16_t>(y * board::kMaxDimension + x);
 }
 
 /*
  * Expands the saved first hop into the Board coordinates the executor needs.
  */
 inline serakki::grid::Position unpack_cell(std::uint16_t cell) noexcept {
-    return {static_cast<std::uint64_t>(cell & 63U), static_cast<std::uint64_t>(cell >> 6U)};
+    return {cell % board::kMaxDimension, cell / board::kMaxDimension};
 }
 
 }
@@ -79,7 +81,7 @@ std::optional<Step> next(
     const serakki::board::location::Location origin = items.locations[source_slot];
     if (!serakki::space::contains(definition, origin.x, origin.y)) return {};
 
-    const DefIdx source_def = items.definitions[source_slot];
+    const definition::Index source_def = items.definitions[source_slot];
     const int origin_x = static_cast<int>(origin.x);
     const int origin_y = static_cast<int>(origin.y);
     const int width = static_cast<int>(definition.width);
@@ -95,10 +97,10 @@ std::optional<Step> next(
             total = space.item_count;
             break;
         case serakki::selector::Kind::item:
-            total = target->target.found() ? space.count_by_item[target->target.idx] : 0;
+            total = definition::found(target->target) ? space.count_by_item[target->target.index] : 0;
             break;
         case serakki::selector::Kind::group:
-            total = target->target.found() ? space.count_by_group[target->target.idx] : 0;
+            total = definition::found(target->target) ? space.count_by_group[target->target.index] : 0;
             break;
         }
         const std::uint32_t source_match = serakki::selector::matches(definitions, source_def, *target) ? 1U : 0U;
@@ -170,8 +172,8 @@ std::optional<Step> next(
             if ((definition.enabled_rows[y] & bit) == 0) return {};
             if ((space.occupied_rows[y] & bit) == 0) return {};
             const std::size_t cell_index = static_cast<std::size_t>(y) * width + x;
-            const DefIdx occupant_def = space.cell_defs[cell_index];
-            if (occupant_def == kNoDef || !serakki::selector::matches(definitions, occupant_def, selector))
+            const definition::Index occupant_def = space.cell_defs[cell_index];
+            if (occupant_def == kNoIndex || !serakki::selector::matches(definitions, occupant_def, selector))
                 return {};
             const Slot occupant = space.cells[cell_index];
             if (occupant == kNoSlot || items.holds[occupant] != 0) return {};
@@ -191,9 +193,9 @@ std::optional<Step> next(
      * The source cell is walkable for diagonal clearance during the search.
      * Other occupied cells can end a route if they match the target selector.
      */
-    std::array<std::uint64_t, 64> free_rows;
-    std::array<std::uint64_t, 64> visited_rows;
-    std::array<std::uint64_t, 64> target_rows;
+    board::Rows free_rows;
+    board::Rows visited_rows;
+    board::Rows target_rows;
     for (int y = 0; y < height; ++y) {
         free_rows[y] = definition.enabled_rows[y] & ~space.occupied_rows[y];
         visited_rows[y] = 0;
@@ -203,7 +205,7 @@ std::optional<Step> next(
 
     bool has_target = false;
     if (selector.kind == serakki::selector::Kind::item) {
-        const DefIdx target_def = selector.target.idx;
+        const definition::Index target_def = selector.target.index;
         for (Slot item_slot = space.item_head; item_slot != kNoSlot; item_slot = session.items.next_in_space[item_slot]) {
             if (item_slot == source_slot || items.definitions[item_slot] != target_def || items.holds[item_slot] != 0)
                 continue;
@@ -261,8 +263,9 @@ std::optional<Step> next(
 
         while (head < layer_end) {
             const QueueEntry current = queue[head++];
-            const int current_x = static_cast<int>(current.cell & 63U);
-            const int current_y = static_cast<int>(current.cell >> 6U);
+            const auto position = unpack_cell(current.cell);
+            const int current_x = static_cast<int>(position.x);
+            const int current_y = static_cast<int>(position.y);
             const std::uint64_t row = free_rows[current_y];
             const bool left_open = (current_x > 0) && ((row & (std::uint64_t{1} << (current_x - 1))) != 0);
             const bool right_open = (current_x + 1 < width) && ((row & (std::uint64_t{1} << (current_x + 1))) != 0);

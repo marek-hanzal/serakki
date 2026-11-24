@@ -10,7 +10,6 @@
 #include "space-runtime/schema/space_runtime.hpp"
 #include "selector/schema/selector.hpp"
 
-#include <array>
 #include <cstdint>
 #include <span>
 

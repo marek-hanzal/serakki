@@ -3,7 +3,6 @@
 #include "identity/schema/identity.hpp"
 #include "flat-map/fn/edit.hpp"
 #include "flat-map/fn/find.hpp"
-#include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/schema/inventory_list.hpp"
@@ -13,7 +12,7 @@
 
 namespace serakki::space {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 

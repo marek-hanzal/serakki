@@ -9,7 +9,7 @@
 #include "recipe/schema/catalog.hpp"
 #include "item-activate/schema/result.hpp"
 #include "item-reference/schema/reference.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "production/fn/failure.hpp"
 #include "production/fn/start.hpp"
 #include "production/schema/start_block.hpp"
@@ -38,7 +38,7 @@ Result ui(
 ) {
     const auto &items = session.items;
     const serakki::slot::Slot owner_slot = serakki::item::find(items, item_reference.item);
-    if (owner_slot == neon::kNoSlot || serakki::item::definition_uid(
+    if (owner_slot == slot::kNoSlot || serakki::item::definition_uid(
         session.items, session.config->items, owner_slot
     ) != item_reference.definition ||
         items.locations[owner_slot] != item_reference.location) {
@@ -49,10 +49,10 @@ Result ui(
     const auto &definition = config.items.entries[items.definitions[owner_slot]];
     if (definition.trigger == Trigger::open) return Result::open_detail;
 
-    const neon::DefIdx recipe_index = definition.recipes.front();
+    const definition::Index recipe_index = definition.recipes.front();
     const auto context = serakki::condition::live(session, owner_slot);
-    const neon::DefIdx visible_index = config.recipes.entries[recipe_index].visible_idx;
-    if (visible_index != neon::kNoDef && !serakki::condition::evaluate(visible_index, context, conditions).active)
+    const definition::Index visible_index = config.recipes.entries[recipe_index].visible_idx;
+    if (visible_index != definition::kNoIndex && !serakki::condition::evaluate(visible_index, context, conditions).active)
         return Result::open_detail;
 
     const auto started = serakki::production::start(session, records, owner_slot, recipe_index, context, conditions, inputs);

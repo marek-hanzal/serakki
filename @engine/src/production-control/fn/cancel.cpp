@@ -13,7 +13,6 @@
 #include "item-reference/schema/reference.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job/fn/cancel.hpp"
-#include "kernel/types.hpp"
 #include "production-control/fn/enabled.hpp"
 #include "item/schema/items.hpp"
 #include "job/fn/find.hpp"
@@ -38,7 +37,7 @@ bool cancel(
 ) {
     const auto &jobs = session.jobs;
     const auto job_slot = serakki::job::find(jobs, job_id);
-    if (job_slot == neon::kNoSlot || session.items.ids[jobs.rows[job_slot].owner_slot] != owner.id) return false;
+    if (job_slot == slot::kNoSlot || session.items.ids[jobs.rows[job_slot].owner_slot] != owner.id) return false;
 
     const serakki::slot::Slot owner_slot =
         serakki::item::reference::resolve(session, {owner.id, 0, owner.def_uid, owner.location, false});

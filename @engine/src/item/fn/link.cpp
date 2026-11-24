@@ -1,11 +1,11 @@
 #include "item/fn/link.hpp"
 
 #include "item/schema/items.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 
 namespace serakki::item {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using slot::Slot;
 
 void link(Items &items, Slot item_slot, Slot previous_slot, Slot next_slot) {

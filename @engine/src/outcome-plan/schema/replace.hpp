@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 namespace serakki::outcome::plan {
 
@@ -14,7 +14,7 @@ struct Replace {
     serakki::identity::Identity owner_id = 0;
 
     /* Definition of the successor created in that cell. */
-    neon::DefRef next_item{};
+    definition::Reference next_item{};
 };
 
 }

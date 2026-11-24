@@ -1,10 +1,11 @@
 #include "population/fn/board.hpp"
 
 #include "config/schema/config.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "population/schema/population_count.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
 #include "selector/fn/matches.hpp"
@@ -14,7 +15,6 @@
 #include "item/schema/definition.hpp"
 
 #include <algorithm>
-#include <array>
 #include <bit>
 #include <cstdint>
 #include <cstdlib>
@@ -23,9 +23,8 @@
 
 namespace serakki::population {
 
-using neon::DefIdx;
 using serakki::query::Reach;
-using neon::kNoDef;
+using serakki::definition::kNoIndex;
 using serakki::population::PopulationCount;
 
 PopulationCount board(
@@ -43,9 +42,9 @@ PopulationCount board(
         case serakki::selector::Kind::any:
             return space.item_count;
         case serakki::selector::Kind::item:
-            return selector.target.found() ? space.count_by_item[selector.target.idx] : 0;
+            return definition::found(selector.target) ? space.count_by_item[selector.target.index] : 0;
         case serakki::selector::Kind::group:
-            return selector.target.found() ? space.count_by_group[selector.target.idx] : 0;
+            return definition::found(selector.target) ? space.count_by_group[selector.target.index] : 0;
         }
         return 0;
     };
@@ -56,13 +55,13 @@ PopulationCount board(
     const std::span definitions{config.items.entries};
     if (reach == Reach::self) {
         if (position.x >= space.width || position.y >= space.height) return 0;
-        const DefIdx definition = space.cell_defs[static_cast<std::size_t>(position.y) * space.width + position.x];
-        return (definition != kNoDef && serakki::selector::matches(definitions, definition, selector)) ? 1 : 0;
+        const definition::Index definition = space.cell_defs[static_cast<std::size_t>(position.y) * space.width + position.x];
+        return (definition != kNoIndex && serakki::selector::matches(definitions, definition, selector)) ? 1 : 0;
     }
     if (reach == Reach::away) {
         if (position.x >= space.width || position.y >= space.height) return total;
-        const DefIdx definition = space.cell_defs[static_cast<std::size_t>(position.y) * space.width + position.x];
-        return total - ((definition != kNoDef && serakki::selector::matches(definitions, definition, selector)) ? 1 : 0);
+        const definition::Index definition = space.cell_defs[static_cast<std::size_t>(position.y) * space.width + position.x];
+        return total - ((definition != kNoIndex && serakki::selector::matches(definitions, definition, selector)) ? 1 : 0);
     }
 
     /* Bitboard Chebyshev neighborhood: close (1), near-close (1..2), near (2). */
@@ -102,9 +101,9 @@ PopulationCount board(
             continue;
         }
 
-        const DefIdx *row_definitions = space.cell_defs.data() + static_cast<std::size_t>(row) * space.width;
+        const definition::Index *row_definitions = space.cell_defs.data() + static_cast<std::size_t>(row) * space.width;
         if (selector.kind == serakki::selector::Kind::item) {
-            const DefIdx target_definition = selector.target.idx;
+            const definition::Index target_definition = selector.target.index;
             while (occupied) {
                 const int column = std::countr_zero(occupied);
                 occupied &= occupied - 1;

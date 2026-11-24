@@ -1,4 +1,4 @@
-// long-file: 286 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 287 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "clock/fn/set.hpp"
 #include "error/schema/failure.hpp"
 #include "counter/fn/edit.hpp"
@@ -26,7 +26,7 @@
 #include "counter/schema/value.hpp"
 #include "random/fn/word.hpp"
 #include "random/schema/state.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "session/fn/create.hpp"
 #include "session/schema/session.hpp"
 #include "identity/schema/identity.hpp"
@@ -38,7 +38,7 @@
 #include "item-handle/fn/capture.hpp"
 #include "item-handle/fn/live.hpp"
 #include "item/schema/items.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "start/schema/definition.hpp"
 
 #include <memory>
@@ -51,7 +51,8 @@
 #include <vector>
 #include <string>
 
-using namespace neon;
+using serakki::slot::kNoSlot;
+using serakki::definition::kNoIndex;
 
 using serakki::config::Config;
 
@@ -87,7 +88,7 @@ void test_world_savepoint_model(const Config &cfg) {
         if (!ok)
             std::fprintf(stderr, "World savepoint model seed=%#x round=%u step=%u (%s): %s\n",
                          seed, round, step, phase, detail);
-        NEON_CHECK(ok);
+        ENGINE_CHECK(ok);
     };
 
     try {
@@ -96,14 +97,14 @@ void test_world_savepoint_model(const Config &cfg) {
         const auto &items = world.items;
         serakki::clock::set(world, cfg.start.time);
         const auto home_def = cfg.start.current_space;
-        const Slot home = serakki::space::ensure_global(world, home_def.idx, nullptr);
+        const Slot home = serakki::space::ensure_global(world, home_def.index, nullptr);
         const Identity home_id = world.spaces.rows[home].id;
         serakki::space::navigation::set_current(world, home_id);
-        const DefIdx item_def = serakki::item::find(cfg.items, 2);
+        const serakki::definition::Index item_def = serakki::item::find(cfg.items, 2);
         constexpr serakki::uid::Uid counter_uid = 101;
-        const DefIdx counter = serakki::counter::find(cfg.counters, counter_uid);
+        const serakki::definition::Index counter = serakki::counter::find(cfg.counters, counter_uid);
         constexpr Bounds bounds{0, 2000, serakki::counter::kHasMin | serakki::counter::kHasMax};
-        check(item_def != kNoDef && counter != kNoDef, "missing fixture definition");
+        check(item_def != kNoIndex && counter != kNoIndex, "missing fixture definition");
 
         Board live{};
         for (std::size_t x = 0; x < 2; ++x) {

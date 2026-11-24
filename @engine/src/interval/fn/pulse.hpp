@@ -4,13 +4,13 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome/fn/attempt.hpp"
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
@@ -49,7 +49,7 @@ inline void pulse(
     serakki::record::Records &records,
     serakki::random::State &random,
     serakki::slot::Slot owner_slot,
-    neon::DefIdx interval_index,
+    definition::Index interval_index,
     serakki::outcome::Scratch &outcomes,
     serakki::production::input::Scratch &inputs
 ) {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "query/schema/reach.hpp"
 
 namespace serakki::outcome {
@@ -11,7 +11,7 @@ struct OrderTarget {
     bool is_self = false;
 
     /* Definition of a producer when the Order uses a query. */
-    neon::DefRef item{};
+    definition::Reference item{};
 
     /* Area considered when searching around the origin for a producer. */
     query::Reach reach = query::Reach::board;

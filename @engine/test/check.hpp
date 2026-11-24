@@ -3,10 +3,10 @@
 #include <cstdio>
 #include <cstdlib>
 
-#define NEON_CHECK(cond)                                                                                     \
-    do {                                                                                                     \
-        if (!(cond)) {                                                                                       \
-            std::fprintf(stderr, "NEON_CHECK failed at %s:%d: %s\n", __FILE__, __LINE__, #cond);             \
-            std::abort();                                                                                    \
-        }                                                                                                    \
+#define ENGINE_CHECK(condition)                                                                                \
+    do {                                                                                                       \
+        if (!(condition)) {                                                                                    \
+            std::fprintf(stderr, "ENGINE_CHECK failed at %s:%d: %s\n", __FILE__, __LINE__, #condition);          \
+            std::abort();                                                                                      \
+        }                                                                                                      \
     } while (false)

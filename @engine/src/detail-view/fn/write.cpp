@@ -9,7 +9,7 @@
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "session/schema/session.hpp"
@@ -85,7 +85,7 @@ void write(
         wire::writer::u8(writer, 0);
         return;
     }
-    using neon::kNoSlot;
+    using serakki::slot::kNoSlot;
     const auto live = view->live_slot;
     const auto id = view->item;
     const auto def_uid = view->definition;

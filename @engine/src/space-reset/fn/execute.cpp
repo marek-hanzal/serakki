@@ -6,10 +6,11 @@
 #include "error/schema/failure_field.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "error/schema/failure_ref.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "identity/schema/identity.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "start/schema/definition.hpp"
 
 #include <string>
@@ -27,12 +28,12 @@ void execute(
     serakki::uid::Uid definition_uid
 ) {
     const auto &config = *session.config;
-    const neon::DefIdx definition = serakki::space::find(config.spaces, definition_uid);
-    if (definition == neon::kNoDef)
+    const definition::Index definition = serakki::space::find(config.spaces, definition_uid);
+    if (definition == definition::kNoIndex)
         throw error::make(WireErrorCode::space_not_found, {{FailureField::space_uid, definition_uid}}, "Space def missing.");
 
     const serakki::slot::Slot space_slot = serakki::space::find(session.spaces, space);
-    if (space_slot == neon::kNoSlot)
+    if (space_slot == slot::kNoSlot)
         throw error::make(WireErrorCode::space_not_found, {{FailureField::space, space}}, "Space missing.");
 
     serakki::space::reset::replace(session, space_slot, definition, records, config.start.current_space.uid);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::item {
@@ -14,7 +14,7 @@ namespace serakki::counter {
  * The per-Item mask answers the first 64 definitions without reading entries.
  */
 [[nodiscard]] bool has(
-    const serakki::item::Items &items, serakki::slot::Slot item_slot, neon::DefIdx counter_index
+    const serakki::item::Items &items, serakki::slot::Slot item_slot, definition::Index counter_index
 ) noexcept;
 
 }

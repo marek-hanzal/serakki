@@ -1,4 +1,4 @@
-/* long-file: 278 lines; one validator checks identities, references and gameplay invariants across the same Session snapshot. */
+/* long-file: 280 lines; one validator checks identities, references and gameplay invariants across the same Session snapshot. */
 #include "session-state/fn/validate.hpp"
 
 #include "space/fn/find.hpp"
@@ -25,7 +25,8 @@
 #include "flat-map/fn/edit.hpp"
 #include "flat-map/fn/find.hpp"
 #include "flat-map/schema/map.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "integer/constant/max_safe.hpp"
 #include "playlist/schema/catalog.hpp"
 #include "recipe/fn/find.hpp"
 #include "session-state/schema/issue.hpp"
@@ -38,7 +39,7 @@
 #include "space-state/schema/space_state.hpp"
 #include "space/fn/contains.hpp"
 #include "uid/schema/uid.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "start/schema/definition.hpp"
@@ -65,11 +66,10 @@ using serakki::config::Config;
 
 namespace {
 
-using neon::DefIdx;
 using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
-using neon::kMaxSafeInt;
-using neon::kNoDef;
+using serakki::integer::kMaxSafe;
+using serakki::definition::kNoIndex;
 using serakki::identity::Identity;
 using serakki::uid::Uid;
 
@@ -81,7 +81,7 @@ enum class Role : std::uint8_t { item, rev, hold, space, job };
 
 struct RoleEntry {
     Role role;
-    std::uint32_t idx;
+    std::uint32_t row_index;
 };
 
 struct LocHash {
@@ -98,19 +98,20 @@ void validate(const State &state, const Config &config) {
     flat_map::Map<Identity, RoleEntry> roles;
     flat_map::reserve(roles, state.items.size() * 2 + state.spaces.size() + state.jobs.size() + 8);
 
-    auto own = [&](Identity id, Role r, std::size_t idx) {
-        if (id == 0 || id > kMaxSafeInt || !flat_map::try_emplace(roles, id, RoleEntry{r, static_cast<std::uint32_t>(idx)}))
+    auto own = [&](Identity id, Role role, std::size_t row_index) {
+        if (id == 0 || id > kMaxSafe ||
+            !flat_map::try_emplace(roles, id, RoleEntry{role, static_cast<std::uint32_t>(row_index)}))
             malformed("Live runtime identities must be unique positive safe integers.");
     };
     auto find_role = [&](Identity id, Role expected) -> std::optional<std::uint32_t> {
-        const auto *p = flat_map::find(roles, id);
-        if (!p || p->role != expected) return {};
-        return p->idx;
+        const auto *entry = flat_map::find(roles, id);
+        if (!entry || entry->role != expected) return {};
+        return entry->row_index;
     };
 
     for (std::size_t i = 0; i < state.items.size(); ++i) {
         const auto &it = state.items[i];
-        if (serakki::item::find(config.items, it.def_uid) == kNoDef) {
+        if (serakki::item::find(config.items, it.def_uid) == kNoIndex) {
             throw error::make(
                 WireErrorCode::item_not_found,
                 {{FailureField::item_uid, it.def_uid}},
@@ -129,7 +130,8 @@ void validate(const State &state, const Config &config) {
         const auto &sp = state.spaces[i];
         if (sp.owner == 0 && sp.creating_def == config.start.current_space.uid) has_home = true;
         own(sp.id, Role::space, i);
-        if (serakki::space::find(config.spaces, sp.creating_def) == kNoDef || serakki::space::find(config.spaces, sp.active_def) == kNoDef)
+        if (serakki::space::find(config.spaces, sp.creating_def) == kNoIndex ||
+            serakki::space::find(config.spaces, sp.active_def) == kNoIndex)
             malformed("Runtime Space definition is missing.");
         const bool unique_address = serakki::space::address::insert_or_assign(
             space_addresses, {sp.owner, sp.creating_def}, static_cast<serakki::slot::Slot>(i)
@@ -177,7 +179,7 @@ void validate(const State &state, const Config &config) {
         if (it.counters) {
             std::unordered_set<Uid> seen_c;
             for (const auto &c : *it.counters) {
-                const bool known = serakki::counter::find(config.counters, c.uid) != kNoDef;
+                const bool known = serakki::counter::find(config.counters, c.uid) != kNoIndex;
                 if (!known || !serakki::counter::contains(c.state.bounds, c.state.value))
                     issues.emplace_back(CounterIssue{it.id, c.uid, known});
                 if (!seen_c.insert(c.uid).second) malformed("Counter receipt UID is duplicated.");
@@ -210,10 +212,10 @@ void validate(const State &state, const Config &config) {
         std::unordered_set<Identity> seen_at;
         for (const auto &at : *state.atmospheres) {
             bool ok = find_role(at.space_id, Role::space).has_value() &&
-                      serakki::atmosphere::find(catalog, at.target_uid) != kNoDef;
+                      serakki::atmosphere::find(catalog, at.target_uid) != kNoIndex;
             if (at.transition) {
                 const auto &tr = *at.transition;
-                ok = ok && serakki::atmosphere::find(catalog, tr.from_uid) != kNoDef &&
+                ok = ok && serakki::atmosphere::find(catalog, tr.from_uid) != kNoIndex &&
                      tr.duration_ms <= serakki::clock::kDayMs &&
                      tr.elapsed_ms < tr.duration_ms;
             }
@@ -232,12 +234,12 @@ void validate(const State &state, const Config &config) {
             if (!oi) {
                 issues.emplace_back(JobReferenceIssue{jb.id, jb.owner, {}});
             } else {
-                const DefIdx item_idx = serakki::item::find(config.items, state.items[*oi].def_uid);
-                if (serakki::recipe::find(config.recipes, item_idx, jb.recipe) == kNoDef)
+                const definition::Index item_idx = serakki::item::find(config.items, state.items[*oi].def_uid);
+                if (serakki::recipe::find(config.recipes, item_idx, jb.recipe) == kNoIndex)
                     issues.emplace_back(JobReferenceIssue{jb.id, jb.owner, jb.recipe});
             }
             if (!job_owners.insert(jb.owner).second) malformed("Job owner has multiple active Jobs.");
-            if (jb.duration_ms > kMaxSafeInt || jb.remaining_ms > jb.duration_ms)
+            if (jb.duration_ms > kMaxSafe || jb.remaining_ms > jb.duration_ms)
                 issues.emplace_back(JobTimeIssue{jb.id, jb.duration_ms, jb.remaining_ms});
         }
     }
@@ -265,8 +267,8 @@ void validate(const State &state, const Config &config) {
         }
         const auto sp_idx = find_role(it.location.space, Role::space);
         if (!sp_idx) malformed("Item Space is not initialized.");
-        const DefIdx sdef = serakki::space::find(config.spaces, state.spaces[*sp_idx].active_def);
-        if (sdef == kNoDef || !serakki::space::contains(config.spaces.entries[sdef], it.location.x, it.location.y))
+        const definition::Index sdef = serakki::space::find(config.spaces, state.spaces[*sp_idx].active_def);
+        if (sdef == kNoIndex || !serakki::space::contains(config.spaces.entries[sdef], it.location.x, it.location.y))
             issues.emplace_back(LocationIssue{it.id, it.location});
     }
     std::ranges::sort(conflicts, {}, &Conflict::first);

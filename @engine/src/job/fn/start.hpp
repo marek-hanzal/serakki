@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -36,7 +36,7 @@ namespace serakki::job {
     serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::slot::Slot owner_slot,
-    neon::DefIdx recipe_index,
+    definition::Index recipe_index,
     bool require_visible,
     serakki::condition::Scratch &conditions,
     serakki::production::input::Scratch &inputs

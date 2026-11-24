@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 
 #include <cstdint>
@@ -16,7 +16,7 @@ struct Source {
     /*
      * Session slot for the eventual payment claim.
      */
-    serakki::slot::Slot slot = neon::kNoSlot;
+    serakki::slot::Slot slot = slot::kNoSlot;
 
     /*
      * Session identity used to break ties and identify the payment.
@@ -26,7 +26,7 @@ struct Source {
     /*
      * Compiled Item definition used by the input selectors.
      */
-    neon::DefIdx definition = neon::kNoDef;
+    definition::Index definition = definition::kNoIndex;
 
     /*
      * Column on the active Board, at most 63.

@@ -2,11 +2,12 @@
 
 #include <cstdint>
 
-namespace neon {
+namespace serakki::config {
 
 /*
- * The contiguous entries owned by one compiled rule or program in a shared
- * table. Offsets stay valid as the table grows during compilation.
+ * A program's contiguous range in a shared Config table. Condition and
+ * Outcome compilation append entries to these tables. Offsets remain
+ * valid even when the underlying vectors move during compilation.
  */
 struct Slice {
     /* Index of the first entry in the table. */

@@ -10,7 +10,6 @@
 #include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/types.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "item/schema/items.hpp"
@@ -59,7 +58,7 @@ bool cancel(
 ) {
     const auto &jobs = session.jobs;
     const auto job_slot = serakki::job::find(jobs, job_id);
-    if (job_slot == neon::kNoSlot || session.items.ids[jobs.rows[job_slot].owner_slot] != owner_id) return false;
+    if (job_slot == slot::kNoSlot || session.items.ids[jobs.rows[job_slot].owner_slot] != owner_id) return false;
 
     cancel(session, records, job_slot);
     return true;

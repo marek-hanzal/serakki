@@ -9,7 +9,8 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "flat-map/fn/edit.hpp"
 #include "timing-wheel/fn/edit.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "item/schema/items.hpp"
 #include "job/fn/link.hpp"
 #include "job/schema/jobs.hpp"
@@ -28,10 +29,9 @@
 
 namespace serakki::job {
 
-using neon::DefIdx;
-using neon::kNoDef;
-using neon::kNoSlot;
-using neon::kStepMs;
+using serakki::definition::kNoIndex;
+using serakki::slot::kNoSlot;
+using serakki::simulation::kStepMs;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
@@ -39,7 +39,7 @@ Slot insert(
     serakki::session::Session &session,
     Identity id,
     Slot owner_slot,
-    DefIdx recipe_idx,
+    definition::Index recipe_idx,
     serakki::time::Milliseconds duration_ms,
     serakki::time::Milliseconds remaining_ms
 ) {
@@ -52,7 +52,7 @@ Slot insert(
         session.jobs.rows.emplace_back();
     }
 
-    const bool conditional = session.config->recipes.entries[recipe_idx].run_while_idx != kNoDef;
+    const bool conditional = session.config->recipes.entries[recipe_idx].run_while_idx != kNoIndex;
     auto &run = session.jobs.rows[job_slot];
     run = serakki::job::runtime::JobRuntime{};
     run.id = id;
@@ -75,7 +75,7 @@ Slot insert(
     return job_slot;
 }
 
-Slot create(serakki::session::Session &session, Slot owner_slot, DefIdx recipe_idx) {
+Slot create(serakki::session::Session &session, Slot owner_slot, definition::Index recipe_idx) {
     const auto &r = session.config->recipes.entries[recipe_idx];
     const Identity id = serakki::identity::issue(session.identity_cursor);
     const Slot job_slot = serakki::job::insert(session, id, owner_slot, recipe_idx, r.runtime_ms, r.runtime_ms);

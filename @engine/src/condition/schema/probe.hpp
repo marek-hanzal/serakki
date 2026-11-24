@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "condition/schema/rule_index.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
@@ -24,7 +24,7 @@ struct Probe {
     uid::Uid group_uid = 0;
 
     /* Position of that rule within its group. */
-    std::uint32_t rule_index = neon::kNoDef;
+    RuleIndex rule_index = kNoRule;
 };
 
 }

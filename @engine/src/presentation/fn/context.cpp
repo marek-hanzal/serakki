@@ -2,7 +2,7 @@
 
 #include "config/schema/config.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "session/schema/session.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
@@ -35,7 +35,7 @@ void context(
 ) {
     serakki::uid::Uid definition = 0;
     const auto space = serakki::space::find(session.spaces, session.header.current_space);
-    if (space != neon::kNoSlot) {
+    if (space != slot::kNoSlot) {
         definition = session.config->spaces.entries[session.spaces.rows[space].active_def].uid;
     }
     wire::writer::varint(writer, sequence);

@@ -3,7 +3,6 @@
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "flat-map/schema/map.hpp"
-#include "kernel/types.hpp"
 #include "slot/schema/live_count.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
@@ -26,12 +25,12 @@ struct Jobs {
     slot::SlotVector deferred_free;
 
     /* Traversal endpoints for checkpoint and inspection order. */
-    slot::Slot head = neon::kNoSlot;
-    slot::Slot tail = neon::kNoSlot;
+    slot::Slot head = slot::kNoSlot;
+    slot::Slot tail = slot::kNoSlot;
 
     /* Run while Jobs form a separate list for sampling gates at the Tick barrier. */
-    slot::Slot conditional_head = neon::kNoSlot;
-    slot::Slot conditional_tail = neon::kNoSlot;
+    slot::Slot conditional_head = slot::kNoSlot;
+    slot::Slot conditional_tail = slot::kNoSlot;
 
     /* Occupied slots and the lookup from active Job identity to slot. */
     serakki::slot::LiveCount live_count = 0;

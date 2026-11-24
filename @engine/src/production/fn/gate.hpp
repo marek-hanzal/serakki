@@ -1,7 +1,7 @@
 #pragma once
 
 #include "condition/schema/result.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::condition {
@@ -21,7 +21,7 @@ namespace serakki::production {
 [[nodiscard]] serakki::condition::Result gate(
     serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
-    neon::DefIdx condition_index,
+    definition::Index condition_index,
     serakki::condition::Scratch &scratch,
     bool explain = false
 );

@@ -2,13 +2,13 @@
 
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job/schema/jobs.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <vector>
 
 namespace serakki::job {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using slot::Slot;
 
 void link(Jobs &jobs, Slot job_slot, Slot previous_slot, Slot next_slot) {

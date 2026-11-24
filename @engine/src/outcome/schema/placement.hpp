@@ -1,6 +1,6 @@
 #pragma once
 
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "outcome/schema/compiled.hpp"
 #include "outcome/schema/destination.hpp"
 #include "outcome/schema/quantity.hpp"
@@ -17,7 +17,7 @@ struct Placement {
     bool is_self = false;
 
     /* Definition to use for a spawn. Self takes its definition from context. */
-    Compiled<neon::DefRef> item = neon::DefRef{};
+    Compiled<definition::Reference> item = definition::Reference{};
 
     /* Bounds for the spawn count chosen during planning. */
     Compiled<Quantity> quantity = Quantity{};

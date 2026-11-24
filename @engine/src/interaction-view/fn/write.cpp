@@ -8,7 +8,7 @@
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "item-reference/schema/board.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "session/schema/session.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
@@ -31,11 +31,10 @@ namespace serakki::interaction::view::skb3 {
 
 namespace wire = serakki::skb3;
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
-using neon::DefIdx;
 using serakki::interaction::view::Invalidation;
 
 void write(
@@ -73,7 +72,7 @@ void write(
     std::vector<Identity> candidates;
     if (simple_mode) {
         const auto &config = *session.config;
-        const DefIdx src_def = session.items.definitions[src];
+        const definition::Index src_def = session.items.definitions[src];
         if (const Slot sp_slot = serakki::space::find(session.spaces, inter.source.location.space);
             sp_slot != kNoSlot) {
             for (Slot s = session.spaces.rows[sp_slot].item_head; s != kNoSlot; s = session.items.next_in_space[s]) {

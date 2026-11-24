@@ -21,7 +21,9 @@
 #include "error/schema/wire_error_code.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
+#include "slot/schema/slot.hpp"
 #include "move/schema/selection.hpp"
 #include "outcome-plan/fn/candidates.hpp"
 #include "outcome-plan/fn/destination.hpp"
@@ -48,7 +50,7 @@
 #include "undo/schema/pin.hpp"
 #include "session/schema/session.hpp"
 #include "uid/schema/uid.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "item/schema/definition.hpp"
 #include "config/schema/slice.hpp"
 #include "item/schema/catalog.hpp"
@@ -80,8 +82,6 @@ struct Transfer;
 
 namespace serakki::outcome::plan {
 
-using neon::DefIdx;
-using neon::DefRef;
 using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
@@ -111,21 +111,21 @@ void select(
 
     /* Capture Self from its own snapshot before evaluating any branch. */
     Identity self_id = 0;
-    DefRef self_def{};
-    if (condition.self_slot != neon::kNoSlot) {
+    definition::Reference self_def{};
+    if (condition.self_slot != slot::kNoSlot) {
         Pin self_pin(session, condition.self_mark);
         const auto &items = session.items;
         self_id = items.ids[condition.self_slot];
         if (self_id != 0) {
-            const DefIdx index = items.definitions[condition.self_slot];
+            const definition::Index index = items.definitions[condition.self_slot];
             self_def = {config.items.entries[index].uid, index};
         }
     }
     plan.origin_item = self_id;
     plan.owner_def = self_def;
 
-    const auto available = [&](const outcome::Compiled<DefRef> &gate) -> bool {
-        const DefRef reference = require(gate);
+    const auto available = [&](const outcome::Compiled<definition::Reference> &gate) -> bool {
+        const definition::Reference reference = require(gate);
         return reference.uid == 0 || serakki::condition::evaluate(reference, condition, condition_scratch).active;
     };
 
@@ -176,8 +176,8 @@ void select(
                     throw error::make(WireErrorCode::invalid_runtime, operation.fault.message);
                 } else if constexpr (std::is_same_v<Operation, outcome::Counter>) {
                     require_self(self_id);
-                    const DefRef counter = require(operation.counter);
-                    if (!counter.found()) {
+                    const definition::Reference counter = require(operation.counter);
+                    if (!definition::found(counter)) {
                         throw error::make(
                             WireErrorCode::counter_evaluation,
                             {{FailureField::item_id, self_id},
@@ -189,8 +189,8 @@ void select(
                     plan.effects.emplace_back(Counter{self_id, self_def.uid, counter, require(operation.delta)});
                 } else if constexpr (std::is_same_v<Operation, outcome::Transfer>) {
                     require_self(self_id);
-                    const DefRef counter = require(operation.counter);
-                    if (!counter.found()) {
+                    const definition::Reference counter = require(operation.counter);
+                    if (!definition::found(counter)) {
                         throw error::make(
                             WireErrorCode::counter_evaluation,
                             {{FailureField::counter_uid, counter.uid},
@@ -203,7 +203,7 @@ void select(
                     plan.effects.emplace_back(Time{require(operation.time)});
                 } else if constexpr (std::is_same_v<Operation, outcome::Atmosphere>) {
                     const auto &origin = require_origin(condition.origin);
-                    const DefRef atmosphere = require(operation.atmosphere);
+                    const definition::Reference atmosphere = require(operation.atmosphere);
                     const auto duration_ms = require(operation.duration_ms);
                     plan.effects.emplace_back(Atmosphere{origin.space, atmosphere.uid, duration_ms});
                 } else if constexpr (std::is_same_v<Operation, outcome::Playlist>) {
@@ -213,8 +213,8 @@ void select(
                     plan.effects.emplace_back(Remove{self_id});
                 } else if constexpr (std::is_same_v<Operation, outcome::Replace>) {
                     require_self(self_id);
-                    const DefRef item = require(operation.item);
-                    if (!item.found()) {
+                    const definition::Reference item = require(operation.item);
+                    if (!definition::found(item)) {
                         throw error::make(
                             WireErrorCode::item_not_found,
                             {{FailureField::item_uid, item.uid}},
@@ -225,8 +225,8 @@ void select(
                 } else if constexpr (std::is_same_v<Operation, outcome::Navigation>) {
                     plan.effects.emplace_back(Navigation{destination(require(operation.destination), context, self_id)});
                 } else if constexpr (std::is_same_v<Operation, outcome::Reset>) {
-                    const DefRef layout = require(operation.space);
-                    const DefRef target = require(operation.target_space);
+                    const definition::Reference layout = require(operation.space);
+                    const definition::Reference target = require(operation.target_space);
                     if (target.uid != 0) {
                         plan.effects.emplace_back(Reset{layout, 0, target});
                     } else {
@@ -246,7 +246,7 @@ void select(
                     if (target.is_self) {
                         require_self(self_id);
                         order.self_id = self_id;
-                        if (serakki::recipe::find(config.recipes, self_def.idx, recipe_uid) == neon::kNoDef) {
+                        if (serakki::recipe::find(config.recipes, self_def.index, recipe_uid) == definition::kNoIndex) {
                             throw error::make(
                                 WireErrorCode::order_reference,
                                 {{FailureField::item_uid, self_def.uid},
@@ -254,11 +254,11 @@ void select(
                                 "Order recipe is missing on Self."
                             );
                         }
-                        plan.order_candidates.push_back({self_id, self_def.idx, plan.origin});
+                        plan.order_candidates.push_back({self_id, self_def.index, plan.origin});
                     } else {
                         const auto &origin = require_origin(condition.origin);
-                        if (!target.item.found() ||
-                            serakki::recipe::find(config.recipes, target.item.idx, recipe_uid) == neon::kNoDef) {
+                        if (!definition::found(target.item) ||
+                            serakki::recipe::find(config.recipes, target.item.index, recipe_uid) == definition::kNoIndex) {
                             throw error::make(
                                 WireErrorCode::order_reference,
                                 {{FailureField::item_uid, target.item.uid},

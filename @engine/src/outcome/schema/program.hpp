@@ -1,7 +1,7 @@
 #pragma once
 
 #include "config/schema/slice.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "outcome/schema/compiled.hpp"
 #include "outcome/schema/form.hpp"
 
@@ -13,13 +13,13 @@ namespace serakki::outcome {
  */
 struct Program {
     /* Optional outer Condition checked before selecting branches. */
-    Compiled<neon::DefRef> available = neon::DefRef{};
+    Compiled<definition::Reference> available = definition::Reference{};
 
     /* Tells the planner whether one branch or a weighted choice runs. */
     Compiled<Form> form = Form::sequence;
 
     /* Range of branches in authored order in the Catalog. */
-    Compiled<neon::Slice> choices = neon::Slice{};
+    Compiled<config::Slice> choices = config::Slice{};
 
     /* An unguarded sequence of bound Counter adjustments can apply to live Self directly. */
     bool fast_direct_counters = false;

@@ -9,7 +9,8 @@
 #include "vector/fn/view.hpp"
 #include "timing-wheel/fn/collect.hpp"
 #include "timing-wheel/fn/edit.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "interval/schema/receipt_index.hpp"
 #include "interval/schema/schedule.hpp"
 #include "item-handle/fn/capture.hpp"
@@ -38,10 +39,9 @@
 
 namespace serakki::interval {
 
-using neon::DefIdx;
 using serakki::error::WireErrorCode;
-using neon::kStepMs;
-using neon::kNoSlot;
+using serakki::simulation::kStepMs;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::item::handle::ItemHandle;
 using serakki::slot::Slot;
@@ -88,7 +88,7 @@ void collect(serakki::session::Session &session, Identity cutoff, std::vector<It
     std::ranges::sort(owners, {}, [&session](ItemHandle handle) { return session.items.ids[handle.slot]; });
 }
 
-void credit(serakki::session::Session &session, Slot item_slot, std::vector<DefIdx> &due_definitions) {
+void credit(serakki::session::Session &session, Slot item_slot, std::vector<definition::Index> &due_definitions) {
     due_definitions.clear();
     const auto &intervals = session.config->items.entries[session.items.definitions[item_slot]].intervals.authored;
     const std::uint64_t timeline = session.header.timer_timeline_ms;

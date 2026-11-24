@@ -1,7 +1,7 @@
 #pragma once
 
 #include "counter/schema/value.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 #include <optional>
 
@@ -10,7 +10,7 @@ namespace serakki::condition {
 /* Bounds on a Counter value whose presence was checked before evaluation. */
 struct CounterRange {
     /* Definition of the Counter read on the subject. */
-    neon::DefRef counter{};
+    definition::Reference counter{};
 
     /* Lower bound, when supplied. */
     std::optional<counter::Value> minimum;

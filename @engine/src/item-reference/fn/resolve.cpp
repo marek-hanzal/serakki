@@ -6,7 +6,6 @@
 #include "error/schema/wire_error_code.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "item-reference/schema/reference.hpp"
-#include "kernel/types.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
@@ -21,7 +20,7 @@ namespace serakki::item::reference {
 
 using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::slot::Slot;
 
 Slot resolve(const serakki::session::Session &session, const Reference &item_reference) {

@@ -2,7 +2,7 @@
 
 #include "atmosphere/schema/definition.hpp"
 #include "flat-map/schema/map.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <vector>
@@ -18,7 +18,7 @@ struct Catalog {
     std::vector<Definition> entries;
 
     /* Authored Atmosphere UID to its index in entries. */
-    serakki::flat_map::Map<uid::Uid, neon::DefIdx> by_uid;
+    serakki::flat_map::Map<uid::Uid, definition::Index> by_uid;
 };
 
 }

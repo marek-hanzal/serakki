@@ -32,7 +32,7 @@
 #include "undo/schema/savepoint.hpp"
 #include "session/schema/session.hpp"
 #include "recipe/schema/recipe.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "item/schema/definition.hpp"
 #include "config/schema/slice.hpp"
 #include "item/schema/catalog.hpp"

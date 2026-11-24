@@ -9,7 +9,8 @@
 #include "outcome/fn/compile.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "query/fn/read.hpp"
 #include "recipe/schema/recipe.hpp"
 #include "skb3-value/fn/read.hpp"
@@ -17,7 +18,7 @@
 #include "skb3-value/schema/value.hpp"
 #include "uid/schema/uid.hpp"
 #include "recipe/schema/input.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "query/schema/query.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
@@ -32,14 +33,13 @@ namespace serakki::recipe {
 namespace value = skb3::value;
 
 using serakki::config::Builder;
-using neon::DefIdx;
-using neon::kNoDef;
+using serakki::definition::kNoIndex;
 using serakki::error::WireErrorCode;
 using serakki::skb3::value::Value;
 using serakki::uid::Uid;
 
 Recipe compile(
-    Value line, DefIdx owner_item, outcome::Catalog &outcomes, Builder &builder
+    Value line, definition::Index owner_item, outcome::Catalog &outcomes, Builder &builder
 ) {
     Recipe recipe;
     recipe.uid = uid::read(value::at(line, "uid"));
@@ -49,9 +49,9 @@ Recipe compile(
 
     const auto read_gate = [&](std::string_view field) {
         const Uid uid = uid::read(line, field);
-        if (uid == 0) return kNoDef;
-        const DefIdx index = condition::find(builder.config.conditions, owner_item, uid);
-        if (index == kNoDef)
+        if (uid == 0) return kNoIndex;
+        const definition::Index index = condition::find(builder.config.conditions, owner_item, uid);
+        if (index == kNoIndex)
             throw error::make(WireErrorCode::invalid_message, "Recipe gate must reference a Condition of its Item.");
         return index;
     };
@@ -71,11 +71,11 @@ Recipe compile(
         const auto quantity = value::unsigned_integer(value::at(input, "quantity"));
         if (quantity == 0) throw error::make(WireErrorCode::invalid_message, "Material quantity must be positive.");
         const auto query = serakki::query::read(value::at(input, "query"), builder.config, false);
-        if (query.selector.kind != serakki::selector::Kind::any && !query.selector.target.found())
+        if (query.selector.kind != serakki::selector::Kind::any && !definition::found(query.selector.target))
             throw error::make(WireErrorCode::invalid_message, "Material selector definition is missing.");
         recipe.materials.push_back({
             .quantity = quantity,
-            .selector_idx = query.selector.target.idx,
+            .selector_idx = query.selector.target.index,
             .selector_kind = query.selector.kind,
             .reach = query.reach,
         });

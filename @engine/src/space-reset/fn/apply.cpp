@@ -1,7 +1,7 @@
 #include "space-reset/fn/replace.hpp"
 #include "space-reset/fn/apply.hpp"
 #include "config/schema/config.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
 #include "outcome-plan/schema/reset.hpp"
 #include "outcome/schema/refusal.hpp"
 #include "space/fn/find.hpp"
@@ -10,7 +10,7 @@
 #include "space/schema/spaces.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "start/schema/definition.hpp"
 
 #include <expected>
@@ -24,7 +24,7 @@ serakki::outcome::Status apply(
     serakki::record::Records &records,
     const serakki::outcome::plan::Reset &effect
 ) {
-    if (!effect.new_def.found()) {
+    if (!definition::found(effect.new_def)) {
         return std::unexpected(serakki::outcome::Refusal{
             serakki::outcome::SpaceRefusal{0, effect.new_def.uid}, "Reset Space definition is missing."
         });
@@ -32,25 +32,27 @@ serakki::outcome::Status apply(
 
     const auto &spaces = session.spaces;
     const auto &target = effect.target_global_def;
-    serakki::slot::Slot target_slot = neon::kNoSlot;
+    serakki::slot::Slot target_slot = slot::kNoSlot;
     if (target.uid != 0) {
-        if (!target.found()) {
+        if (!definition::found(target)) {
             return std::unexpected(serakki::outcome::Refusal{
                 serakki::outcome::SpaceRefusal{0, target.uid}, "Reset target Space definition is missing."
             });
         }
         target_slot = serakki::space::address::find(spaces.by_address, {0, target.uid});
-        if (target_slot == neon::kNoSlot) {
+        if (target_slot == slot::kNoSlot) {
             return std::unexpected(serakki::outcome::Refusal{
                 serakki::outcome::SpaceRefusal{0, target.uid}, "Reset target Space is not initialized."
             });
         }
     } else {
         target_slot = serakki::space::find(spaces, effect.target_space_id);
-        if (target_slot == neon::kNoSlot) return {};
+        if (target_slot == slot::kNoSlot) return {};
     }
 
-    serakki::space::reset::replace(session, target_slot, effect.new_def.idx, records, session.config->start.current_space.uid);
+    serakki::space::reset::replace(
+        session, target_slot, effect.new_def.index, records, session.config->start.current_space.uid
+    );
     return {};
 }
 

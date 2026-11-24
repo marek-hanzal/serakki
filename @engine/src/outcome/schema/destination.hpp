@@ -1,6 +1,6 @@
 #pragma once
 
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "outcome/schema/compiled.hpp"
 #include "space-destination/schema/kind.hpp"
 
@@ -22,7 +22,7 @@ struct Destination {
     Owner owner = Owner::self;
 
     /* Space definition for Global or Inventory. Previous and Parent leave it empty. */
-    Compiled<neon::DefRef> space = neon::DefRef{};
+    Compiled<definition::Reference> space = definition::Reference{};
 };
 
 }

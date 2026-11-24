@@ -19,7 +19,7 @@
 #include "item/fn/declare.hpp"
 #include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "playlist/fn/compile.hpp"
 #include "playlist/schema/catalog.hpp"
 #include "skb3-value/fn/read.hpp"
@@ -60,11 +60,11 @@ Config compile(skb3::value::Value authored) {
 
     config.start = start::compile(value::at(authored, "start"), config.spaces);
 
-    for (neon::DefIdx index = 0; index < config.spaces.entries.size(); ++index) {
+    for (definition::Index index = 0; index < config.spaces.entries.size(); ++index) {
         space::compile(space_values[index], config.spaces.entries[index], config.items, config.atmospheres);
     }
 
-    for (neon::DefIdx index = 0; index < config.items.entries.size(); ++index) {
+    for (definition::Index index = 0; index < config.items.entries.size(); ++index) {
         if (const auto conditions = value::find(item_values[index], "conditions"))
             condition::compile(*conditions, index, config.conditions, builder);
     }
@@ -72,12 +72,12 @@ Config compile(skb3::value::Value authored) {
     /* Rule groups share the project UID pool with the remaining definitions. */
     builder.owned_uids.insert(builder.rule_group_uids.begin(), builder.rule_group_uids.end());
 
-    for (neon::DefIdx index = 0; index < config.items.entries.size(); ++index) {
+    for (definition::Index index = 0; index < config.items.entries.size(); ++index) {
         item::compile(item_values[index], config.items.entries[index], config.recipes, config.outcomes, builder);
     }
 
     /* Interval Order targets need the complete Recipe catalog. */
-    for (neon::DefIdx index = 0; index < config.items.entries.size(); ++index) {
+    for (definition::Index index = 0; index < config.items.entries.size(); ++index) {
         const auto intervals = value::find(item_values[index], "interval");
         if (!intervals) continue;
         config.items.entries[index].intervals = interval::compile(*intervals, index, config.outcomes, builder);

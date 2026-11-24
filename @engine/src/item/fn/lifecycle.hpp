@@ -3,7 +3,7 @@
 #include "identity/schema/identity.hpp"
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "location/schema/coordinate.hpp"
 #include "slot/schema/slot.hpp"
 #include "undo/schema/item_snapshot.hpp"
@@ -28,7 +28,7 @@ serakki::slot::Slot insert(
     serakki::identity::Identity id,
     serakki::identity::Identity rev,
     serakki::identity::Identity hold,
-    neon::DefIdx def_idx,
+    definition::Index def_idx,
     serakki::board::location::Location loc,
     serakki::slot::Slot space_slot,
     bool has_counters,
@@ -40,7 +40,7 @@ serakki::slot::Slot insert(
 /* Issues Item identity and revision and creates the authored initial state. */
 serakki::slot::Slot create(
     serakki::session::Session &session,
-    neon::DefIdx def_idx,
+    definition::Index def_idx,
     serakki::slot::Slot space_slot,
     serakki::location::Coordinate x,
     serakki::location::Coordinate y

@@ -10,7 +10,8 @@ namespace serakki::routing {
  */
 struct QueueEntry {
     /*
-     * Cell queued for expansion, packed as y * 64 + x for Boards up to 64×64.
+     * Cell queued for expansion. Packing uses the maximum Board width as
+     * its row stride so numeric order matches the tie-breaking scan order.
      */
     std::uint16_t cell = 0;
 

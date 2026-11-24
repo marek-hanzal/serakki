@@ -1,8 +1,8 @@
 #include "condition/fn/write.hpp"
 
 #include "condition/schema/result.hpp"
+#include "condition/schema/rule_index.hpp"
 #include "condition/schema/witness.hpp"
-#include "kernel/types.hpp"
 #include "skb3-writer/fn/write.hpp"
 
 #include <cstdint>
@@ -13,7 +13,7 @@ namespace serakki::condition::skb3 {
 namespace wire = serakki::skb3;
 
 void write(serakki::skb3::Writer &writer, const serakki::condition::Result &gate) {
-    if (!gate.condition_uid || gate.witness.rule_index == neon::kNoDef)
+    if (!gate.condition_uid || gate.witness.rule_index == kNoRule)
         throw std::logic_error("Failed Condition lost its witness.");
     wire::writer::varint(writer, gate.condition_uid);
     wire::writer::varint(writer, gate.witness.rule_index);

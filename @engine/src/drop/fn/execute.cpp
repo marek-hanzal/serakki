@@ -25,7 +25,6 @@
 #include "identity/schema/identity.hpp"
 #include "item-hold/fn/release.hpp"
 #include "item-hold/schema/hold.hpp"
-#include "kernel/types.hpp"
 #include "record/fn/append.hpp"
 #include "record/fn/fill.hpp"
 #include "record/fn/mark.hpp"
@@ -51,7 +50,7 @@
 namespace serakki::drop {
 
 using serakki::error::Failure;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::contact::Direction;

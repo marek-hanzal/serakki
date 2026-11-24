@@ -18,7 +18,7 @@
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "production-input/fn/inspect.hpp"
 #include "production-input/schema/availability.hpp"
 #include "production/fn/gate.hpp"
@@ -57,7 +57,7 @@ namespace {
 Line build_line(
     Session &session,
     const serakki::item::Definition &item,
-    neon::DefIdx recipe_index,
+    definition::Index recipe_index,
     Slot owner_slot,
     std::optional<Slot> active_job,
     serakki::condition::Scratch &conditions,
@@ -70,7 +70,7 @@ Line build_line(
     serakki::condition::Result run_while{false, 0, {}, false};
     std::optional<std::vector<serakki::production::input::Availability>> readiness;
 
-    if (owner_slot != neon::kNoSlot) {
+    if (owner_slot != slot::kNoSlot) {
         visible = serakki::production::gate(session, owner_slot, recipe.visible_idx, conditions);
         available = serakki::production::gate(session, owner_slot, recipe.available_idx, conditions, true);
         run_while = serakki::production::gate(session, owner_slot, recipe.run_while_idx, conditions, true);
@@ -80,11 +80,11 @@ Line build_line(
     }
 
     const auto &items = session.items;
-    const bool enabled = owner_slot != neon::kNoSlot && (paid || available.active) && run_while.active;
-    const bool controllable = owner_slot != neon::kNoSlot && items.holds[owner_slot] == 0 && visible.active && enabled;
+    const bool enabled = owner_slot != slot::kNoSlot && (paid || available.active) && run_while.active;
+    const bool controllable = owner_slot != slot::kNoSlot && items.holds[owner_slot] == 0 && visible.active && enabled;
     const bool materials_ready =
         readiness && std::ranges::all_of(*readiness, &serakki::production::input::Availability::ready);
-    const bool play_ready = owner_slot != neon::kNoSlot && items.holds[owner_slot] == 0 &&
+    const bool play_ready = owner_slot != slot::kNoSlot && items.holds[owner_slot] == 0 &&
                             visible.active && available.active && run_while.active && materials_ready && !active_job;
     const bool can_cancel = controllable && item.ui == serakki::item::Ui::production && paid;
     const auto &blocking = !paid && !available.active ? available : run_while;
@@ -121,17 +121,17 @@ std::optional<View> build(
     serakki::production::input::Scratch &inputs
 ) {
     const auto &items = session.items;
-    const Slot live_slot = subject.removed ? neon::kNoSlot : serakki::item::find(items, subject.item_id);
-    if (live_slot == neon::kNoSlot && !subject.removed) return std::nullopt;
+    const Slot live_slot = subject.removed ? slot::kNoSlot : serakki::item::find(items, subject.item_id);
+    if (live_slot == slot::kNoSlot && !subject.removed) return std::nullopt;
 
     const auto &config = *session.config;
     const auto *retired = subject.removed ? &*subject.removed : nullptr;
-    const Identity id = live_slot != neon::kNoSlot ? items.ids[live_slot] : retired->id;
-    const serakki::uid::Uid definition_uid = live_slot != neon::kNoSlot ? serakki::item::definition_uid(
+    const Identity id = live_slot != slot::kNoSlot ? items.ids[live_slot] : retired->id;
+    const serakki::uid::Uid definition_uid = live_slot != slot::kNoSlot ? serakki::item::definition_uid(
         session.items, session.config->items, live_slot
     ) : retired->def_uid;
     const auto definition_index = serakki::item::find(config.items, definition_uid);
-    if (definition_index == neon::kNoDef) {
+    if (definition_index == definition::kNoIndex) {
         throw error::make(
             serakki::error::WireErrorCode::item_not_found, {{serakki::error::FailureField::item_uid, definition_uid}}, "Detail Item is missing."
         );
@@ -140,8 +140,8 @@ std::optional<View> build(
     const bool is_action = item.ui == serakki::item::Ui::action;
 
     std::optional<Slot> active_job;
-    if (live_slot != neon::kNoSlot) {
-        if (const Slot job_slot = items.job_slots[live_slot]; job_slot != neon::kNoSlot) active_job = job_slot;
+    if (live_slot != slot::kNoSlot) {
+        if (const Slot job_slot = items.job_slots[live_slot]; job_slot != slot::kNoSlot) active_job = job_slot;
     }
 
     std::vector<Line> lines;

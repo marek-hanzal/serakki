@@ -1,6 +1,6 @@
 #include "item-state/fn/inspect.hpp"
 
-#include "kernel/types.hpp"
+#include "identity/schema/identity.hpp"
 #include "session/schema/session.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
@@ -25,7 +25,7 @@ namespace serakki::item::state::skb3 {
 
 namespace wire = serakki::skb3;
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 

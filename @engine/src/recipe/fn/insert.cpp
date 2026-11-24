@@ -1,7 +1,7 @@
 #include "recipe/fn/insert.hpp"
 
 #include "flat-map/fn/edit.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "recipe/schema/recipe.hpp"
 
@@ -10,8 +10,8 @@
 
 namespace serakki::recipe {
 
-neon::DefIdx insert(Catalog &catalog, Recipe &&recipe) {
-    const auto index = static_cast<neon::DefIdx>(catalog.entries.size());
+definition::Index insert(Catalog &catalog, Recipe &&recipe) {
+    const auto index = static_cast<definition::Index>(catalog.entries.size());
     catalog.entries.push_back(std::move(recipe));
     try {
         flat_map::insert_or_assign(catalog.by_uid, catalog.entries.back().uid, index);

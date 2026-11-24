@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 
 namespace serakki::condition {
 struct Catalog;
@@ -20,7 +20,7 @@ struct Definition;
  * is preserved for Material selection.
  */
 [[nodiscard]] Definition compile(
-    skb3::value::Value authored, neon::DefIdx owner_item, const condition::Catalog &conditions
+    skb3::value::Value authored, definition::Index owner_item, const condition::Catalog &conditions
 );
 
 }

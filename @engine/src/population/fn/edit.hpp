@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::item {
@@ -22,7 +22,7 @@ void increment(
     serakki::population::Population &population,
     serakki::space::Spaces &spaces,
     const serakki::item::Catalog &catalog,
-    serakki::slot::Slot space_slot, neon::DefIdx def_idx
+    serakki::slot::Slot space_slot, definition::Index def_idx
 ) noexcept;
 
 /* Subtracts one Item from the same totals before its slot or location changes. */
@@ -30,7 +30,7 @@ void decrement(
     serakki::population::Population &population,
     serakki::space::Spaces &spaces,
     const serakki::item::Catalog &catalog,
-    serakki::slot::Slot space_slot, neon::DefIdx def_idx
+    serakki::slot::Slot space_slot, definition::Index def_idx
 ) noexcept;
 
 }

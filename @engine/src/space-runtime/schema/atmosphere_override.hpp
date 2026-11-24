@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "uid/schema/uid.hpp"
 #include <cstdint>
 
@@ -13,7 +13,7 @@ namespace serakki::space::runtime {
  */
 struct AtmosphereOverride {
     bool present = false;
-    neon::DefIdx target_idx = neon::kNoDef;
+    definition::Index target_idx = definition::kNoIndex;
     serakki::uid::Uid from_uid = 0;
     std::uint32_t duration_ms = 0;
     std::uint32_t elapsed_ms = 0;

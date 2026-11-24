@@ -7,7 +7,6 @@
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
 #include "move/schema/selection.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/schema/refusal.hpp"
@@ -27,7 +26,7 @@
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "config/schema/config.hpp"
 
 #include <cstdint>
@@ -39,7 +38,7 @@
 
 namespace serakki::move {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::outcome::MoveRefusal;
 using serakki::outcome::Refusal;
 using serakki::outcome::Status;
@@ -66,7 +65,7 @@ Status execute(
 ) {
     const auto &items = session.items;
     const Slot source = serakki::item::find(items, selection.owner_id);
-    if (source == kNoSlot || items.definitions[source] != selection.owner_def.idx) return {};
+    if (source == kNoSlot || items.definitions[source] != selection.owner_def.index) return {};
     if (items.holds[source] != 0) return std::unexpected(serakki::outcome::held(selection.owner_id));
     if (remaining_moves == 0) return {};
     --remaining_moves;

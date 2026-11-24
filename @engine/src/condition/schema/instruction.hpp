@@ -1,10 +1,12 @@
 #pragma once
 
+#include "condition/schema/instruction_index.hpp"
 #include "condition/schema/operation.hpp"
-#include "kernel/types.hpp"
+#include "condition/schema/rule_index.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
+#include <limits>
 
 namespace serakki::condition {
 
@@ -13,6 +15,9 @@ namespace serakki::condition {
  * boundaries let evaluation skip branches once the result and hint are known.
  */
 struct Instruction {
+    /* Group instructions have no entry in the catalog's operand table. */
+    static constexpr std::uint32_t kNoOperand = std::numeric_limits<std::uint32_t>::max();
+
     /* Groups combine children. Leaves read a typed operand. */
     Operation operation = Operation::group_and;
 
@@ -23,19 +28,19 @@ struct Instruction {
     bool has_hint = false;
 
     /* Catalog operand index for a leaf. Groups carry no operand. */
-    std::uint32_t operand = neon::kNoDef;
+    std::uint32_t operand_index = kNoOperand;
 
     /* Absolute instruction address immediately after the subtree. */
-    std::uint32_t end = 0;
+    InstructionIndex end = 0;
 
-    /* Last hint-bearing leaf in this group, or kNoDef if none can explain it. */
-    std::uint32_t last_hint = neon::kNoDef;
+    /* Address of the last hint-bearing leaf that can explain this group. */
+    InstructionIndex last_hint = kNoInstruction;
 
     /* Authored parent group used to identify this leaf in an explanation. */
     uid::Uid group_uid = 0;
 
     /* The leaf's position in its parent group. A root leaf has index zero. */
-    std::uint32_t rule_index = neon::kNoDef;
+    RuleIndex rule_index = kNoRule;
 };
 
 }

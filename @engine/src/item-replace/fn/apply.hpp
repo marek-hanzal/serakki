@@ -1,7 +1,7 @@
 #pragma once
 
 #include "item-replace/schema/replacement.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "outcome/schema/refusal.hpp"
 
 #include <expected>
@@ -32,7 +32,7 @@ namespace serakki::item::replace {
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Replace &effect,
-    neon::DefIdx expected_definition
+    definition::Index expected_definition
 );
 
 }

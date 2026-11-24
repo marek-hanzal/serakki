@@ -3,9 +3,10 @@
 #include "population/schema/population.hpp"
 #include "population/schema/population_count.hpp"
 #include "slot/schema/live_count.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "selector/schema/kind.hpp"
 #include "selector/schema/selector.hpp"
+#include "definition/fn/found.hpp"
 
 #include <vector>
 
@@ -20,9 +21,9 @@ serakki::population::PopulationCount world(
     case serakki::selector::Kind::any:
         return item_count;
     case serakki::selector::Kind::item:
-        return selector.target.found() ? population.by_item[selector.target.idx] : 0;
+        return definition::found(selector.target) ? population.by_item[selector.target.index] : 0;
     case serakki::selector::Kind::group:
-        return selector.target.found() ? population.by_group[selector.target.idx] : 0;
+        return definition::found(selector.target) ? population.by_group[selector.target.index] : 0;
     }
     return 0;
 }

@@ -4,7 +4,6 @@
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "item-reference/schema/board.hpp"
-#include "kernel/types.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
@@ -23,7 +22,7 @@ view::Invalidation invalidation(
     if (gesture.invalidated != Invalidation::none) return Invalidation::none;
     const auto &items = session.items;
     const serakki::slot::Slot source_slot = serakki::item::find(items, gesture.source.id);
-    if (source_slot == neon::kNoSlot || serakki::item::definition_uid(
+    if (source_slot == slot::kNoSlot || serakki::item::definition_uid(
         session.items, session.config->items, source_slot
     ) != gesture.source.def_uid)
         return Invalidation::unavailable;

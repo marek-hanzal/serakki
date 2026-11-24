@@ -7,7 +7,7 @@
 #include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
 #include "flat-map/fn/edit.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
@@ -40,8 +40,8 @@ std::vector<skb3::value::Value> declare(
 
         Definition definition;
         definition.uid = item_uid;
-        definition.idx = static_cast<neon::DefIdx>(catalog.entries.size());
-        flat_map::insert_or_assign(catalog.by_uid, item_uid, definition.idx);
+        definition.index = static_cast<definition::Index>(catalog.entries.size());
+        flat_map::insert_or_assign(catalog.by_uid, item_uid, definition.index);
         catalog.entries.push_back(std::move(definition));
         values.push_back(entry);
     }

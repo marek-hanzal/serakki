@@ -1,7 +1,7 @@
 #pragma once
 
 #include "config/schema/slice.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "uid/schema/uid.hpp"
 
 #include <cstdint>
@@ -18,16 +18,16 @@ struct Program {
     uid::Uid uid = 0;
 
     /* Item definition that owns this Condition and can reference it as a gate. */
-    neon::DefIdx owner_item = neon::kNoDef;
+    definition::Index owner_item = definition::kNoIndex;
 
     /* The flattened tree, with each group followed by its authored children. */
-    neon::Slice code{};
+    config::Slice code{};
 
     /* Origin and subject checks that run before evaluating the tree. */
-    neon::Slice probes{};
+    config::Slice probes{};
 
     /* Numeric Counters that must exist even when a branch is short-circuited. */
-    neon::Slice prerequisites{};
+    config::Slice prerequisites{};
 
     /* Deepest nested group count, used to size the Session's evaluation stack. */
     std::uint32_t stack_depth = 0;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "selector/schema/selector.hpp"
 
 #include <optional>
@@ -21,7 +21,7 @@ struct Selection {
     /*
      * Expected Self definition, used to match the live Item and record its UID.
      */
-    neon::DefRef owner_def{};
+    definition::Reference owner_def{};
 
     /*
      * Selector for a target on the same Board. Omission selects Wander.

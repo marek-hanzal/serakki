@@ -1,6 +1,5 @@
 #include "item/fn/link_space.hpp"
 
-#include "kernel/types.hpp"
 #include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
 #include "slot/schema/slot.hpp"
@@ -10,7 +9,7 @@
 
 namespace serakki::item {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::slot::Slot;
 
 void link_space(

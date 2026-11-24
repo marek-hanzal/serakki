@@ -11,7 +11,7 @@
 #include "identity/schema/identity.hpp"
 #include "flat-map/fn/edit.hpp"
 #include "flat-map/fn/find.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "space/schema/inventory_list.hpp"
@@ -43,8 +43,7 @@
 
 namespace serakki::space {
 
-using neon::DefIdx;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::space::record::ResetRecord;
@@ -55,7 +54,7 @@ Slot insert(
     Identity id,
     Identity owner_id,
     Uid creating_def,
-    DefIdx active_def
+    definition::Index active_def
 ) {
     Slot slot = kNoSlot;
     if (!session.spaces.free_slots.empty()) {
@@ -102,7 +101,7 @@ Slot insert(
 namespace {
 
 /* Installation and identity issuance are separate so restore can use the saved identity. */
-Slot create(serakki::session::Session &session, Identity owner_id, Uid creating_def, DefIdx active_def) {
+Slot create(serakki::session::Session &session, Identity owner_id, Uid creating_def, definition::Index active_def) {
     const Identity id = serakki::identity::issue(session.identity_cursor);
     const Slot slot = serakki::space::insert(session, id, owner_id, creating_def, active_def);
     serakki::undo::log(session.journal, undo::Entry{
@@ -123,7 +122,7 @@ void populate(serakki::session::Session &session, Slot space_slot) {
     }
 }
 
-Slot ensure_global(serakki::session::Session &session, DefIdx def_idx, serakki::record::Records *records) {
+Slot ensure_global(serakki::session::Session &session, definition::Index def_idx, serakki::record::Records *records) {
     const Uid uid = session.config->spaces.entries[def_idx].uid;
     const Slot existing = serakki::space::address::find(session.spaces.by_address, {0, uid});
     if (existing != kNoSlot) return existing;
@@ -136,7 +135,7 @@ Slot ensure_global(serakki::session::Session &session, DefIdx def_idx, serakki::
 Slot ensure_inventory(
     serakki::session::Session &session,
     Identity owner_id,
-    DefIdx def_idx,
+    definition::Index def_idx,
     serakki::record::Records *records
 ) {
     const Uid uid = session.config->spaces.entries[def_idx].uid;

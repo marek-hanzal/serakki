@@ -15,7 +15,7 @@
 #include "job/fn/complete.hpp"
 #include "job-handle/schema/job_handle.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "item-handle/fn/live.hpp"
@@ -24,7 +24,7 @@
 #include "session/schema/session.hpp"
 #include "simulation/schema/scratch.hpp"
 #include "recipe/schema/recipe.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
 #include "session/schema/header.hpp"
@@ -59,7 +59,7 @@ void advance(
         scratch.runnable_conditional.clear();
         scratch.ready_jobs.clear();
         const auto barrier_mark = serakki::undo::mark(session.journal);
-        for (auto job_slot = jobs.conditional_head; job_slot != neon::kNoSlot;
+        for (auto job_slot = jobs.conditional_head; job_slot != slot::kNoSlot;
              job_slot = jobs.rows[job_slot].cond_next) {
             const auto &job = jobs.rows[job_slot];
             if (job.id > cutoff) continue;

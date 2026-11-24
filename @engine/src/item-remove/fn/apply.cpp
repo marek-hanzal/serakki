@@ -2,7 +2,8 @@
 #include "retirement/fn/retire.hpp"
 #include "item-remove/fn/apply.hpp"
 #include "config/schema/config.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "slot/schema/slot.hpp"
 #include "outcome-plan/schema/remove.hpp"
 #include "outcome/fn/held.hpp"
 #include "outcome/schema/refusal.hpp"
@@ -12,7 +13,7 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "start/schema/definition.hpp"
 #include "board-location/schema/location.hpp"
 
@@ -26,11 +27,11 @@ serakki::outcome::Status apply(
     serakki::session::Session &session,
     serakki::record::Records &records,
     const serakki::outcome::plan::Remove &effect,
-    neon::DefIdx expected_definition
+    definition::Index expected_definition
 ) {
     const auto &items = session.items;
     const auto owner_slot = serakki::item::find(items, effect.owner_id);
-    if (owner_slot == neon::kNoSlot || items.definitions[owner_slot] != expected_definition)
+    if (owner_slot == slot::kNoSlot || items.definitions[owner_slot] != expected_definition)
         return {};
     if (items.holds[owner_slot] != 0)
         return std::unexpected(serakki::outcome::held(effect.owner_id));

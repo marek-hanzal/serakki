@@ -2,7 +2,7 @@
 
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
-#include "kernel/types.hpp"
+#include "integer/constant/max_safe.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3-tree/schema/member.hpp"
 #include "skb3-tree/schema/node.hpp"
@@ -60,7 +60,7 @@ void read(Reader &input, Tree &tree) {
             node.tag = Tag::true_v;
             break;
         case Tag::integer_v: {
-            constexpr auto max_integer = static_cast<std::int64_t>(neon::kMaxSafeInt);
+            constexpr auto max_integer = static_cast<std::int64_t>(integer::kMaxSafe);
             node.tag = Tag::integer_v;
             node.integer = reader::zigzag(input);
             if (input.failed || node.integer < -max_integer || node.integer > max_integer)

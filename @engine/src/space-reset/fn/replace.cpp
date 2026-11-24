@@ -8,7 +8,7 @@
 #include "board-index/fn/edit.hpp"
 #include "config/schema/config.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "record/fn/append.hpp"
 #include "record/fn/store_capture.hpp"
 #include "record/schema/records.hpp"
@@ -34,8 +34,7 @@
 
 namespace serakki::space::reset {
 
-using neon::DefIdx;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::item::record::RemoveRecord;
 using serakki::slot::Slot;
 using serakki::space::record::NavigationRecord;
@@ -45,7 +44,7 @@ using serakki::uid::Uid;
 void replace(
     serakki::session::Session &session,
     Slot space_slot,
-    DefIdx new_def_idx,
+    definition::Index new_def_idx,
     serakki::record::Records &records,
     Uid home_uid
 ) {

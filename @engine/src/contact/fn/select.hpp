@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 
 namespace serakki::config {
 struct Config;
@@ -17,8 +17,8 @@ struct Rule;
  */
 [[nodiscard]] const Rule *select(
     const serakki::config::Config &config,
-    neon::DefIdx source_def,
-    neon::DefIdx target_def
+    definition::Index source_def,
+    definition::Index target_def
 ) noexcept;
 
 }

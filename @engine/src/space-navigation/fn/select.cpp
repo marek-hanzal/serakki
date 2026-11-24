@@ -5,7 +5,8 @@
 #include "error/schema/failure_field.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "error/schema/failure_ref.hpp"
-#include "kernel/types.hpp"
+#include "identity/schema/identity.hpp"
+#include "slot/schema/slot.hpp"
 #include "space/fn/find.hpp"
 #include "session/schema/session.hpp"
 
@@ -14,7 +15,7 @@
 namespace serakki::space::navigation {
 
 void select(serakki::session::Session &session, serakki::identity::Identity space) {
-    if (serakki::space::find(session.spaces, space) == neon::kNoSlot) {
+    if (serakki::space::find(session.spaces, space) == slot::kNoSlot) {
         throw error::make(
             serakki::error::WireErrorCode::space_not_found, {{serakki::error::FailureField::space, space}}, "Space not initialized."
         );

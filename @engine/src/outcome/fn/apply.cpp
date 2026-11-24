@@ -8,7 +8,7 @@
 #include "item-remove/fn/apply.hpp"
 #include "item-replace/fn/apply.hpp"
 #include "item-replace/schema/replacement.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "move/fn/execute.hpp"
 #include "outcome-placement/fn/apply.hpp"
 #include "outcome-plan/schema/plan.hpp"
@@ -24,7 +24,7 @@
 #include "space-navigation/fn/apply.hpp"
 #include "space-reset/fn/apply.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -64,8 +64,13 @@ Status apply(
     if (plan.effects.empty()) return {};
     const auto &spaces = session.spaces;
     const auto origin_slot = serakki::space::find(spaces, plan.origin.space);
-    if (origin_slot == neon::kNoSlot) return {};
-    std::uint16_t remaining_moves = neon::kMoveAllowance;
+    if (origin_slot == slot::kNoSlot) return {};
+    /*
+     * One application can attempt this many Move effects. Each nested
+     * Outcome application counts its own attempts.
+     */
+    constexpr std::uint16_t kMoveAllowance = 128;
+    std::uint16_t remaining_moves = kMoveAllowance;
     std::optional<serakki::item::replace::Replacement> last_replacement;
 
     for (const auto &effect : plan.effects) {
@@ -77,7 +82,7 @@ Status apply(
 
                 if constexpr (std::is_same_v<Effect, plan::Counter>) {
                     const auto owner_slot = serakki::item::find(session.items, selected.owner_id);
-                    if (owner_slot == neon::kNoSlot || session.items.definitions[owner_slot] != plan.owner_def.idx)
+                    if (owner_slot == slot::kNoSlot || session.items.definitions[owner_slot] != plan.owner_def.index)
                         return {};
                     if (session.items.holds[owner_slot] != 0) return std::unexpected(held(selected.owner_id));
                     serakki::counter::apply(session, records, owner_slot, selected);
@@ -88,16 +93,16 @@ Status apply(
                     serakki::clock::set(session, selected.time);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Atmosphere>) {
-                    if (serakki::space::find(spaces, selected.space) == neon::kNoSlot) return {};
+                    if (serakki::space::find(spaces, selected.space) == slot::kNoSlot) return {};
                     serakki::atmosphere::select(session, selected.space, selected.atmosphere_uid, selected.duration_ms);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Playlist>) {
                     serakki::playlist::select(session, selected.playlist_uid);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Remove>) {
-                    return serakki::item::remove::apply(session, records, selected, plan.owner_def.idx);
+                    return serakki::item::remove::apply(session, records, selected, plan.owner_def.index);
                 } else if constexpr (std::is_same_v<Effect, plan::Replace>) {
-                    auto replacement = serakki::item::replace::apply(session, records, selected, plan.owner_def.idx);
+                    auto replacement = serakki::item::replace::apply(session, records, selected, plan.owner_def.index);
                     if (!replacement) return std::unexpected(std::move(replacement.error()));
                     if (*replacement) last_replacement = std::move(*replacement);
                     return {};
@@ -115,7 +120,7 @@ Status apply(
                     );
                 } else if constexpr (std::is_same_v<Effect, plan::Placement>) {
                     return serakki::outcome::placement::apply(
-                        session, records, selected, plan.owner_def.idx, random, scratch.placement
+                        session, records, selected, plan.owner_def.index, random, scratch.placement
                     );
                 }
             },

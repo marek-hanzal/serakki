@@ -3,7 +3,7 @@
 #include "undo/fn/journal.hpp"
 #include "session/schema/session.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "session/schema/header.hpp"
 #include "space/fn/find.hpp"
 
@@ -15,7 +15,7 @@ struct Clock;
 
 namespace serakki::space::navigation {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::clock::Clock;
 using serakki::identity::Identity;
 

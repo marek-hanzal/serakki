@@ -20,7 +20,7 @@
 #include "error/fn/make.hpp"
 #include "error/schema/failure.hpp"
 #include "error/schema/wire_error_code.hpp"
-#include "kernel/types.hpp"
+#include "integer/constant/max_safe.hpp"
 #include "presentation/fn/apply.hpp"
 #include "presentation/fn/prepare.hpp"
 #include "presentation/schema/command.hpp"
@@ -59,7 +59,7 @@ namespace wire = skb3;
 
 using serakki::error::Failure;
 using serakki::error::WireErrorCode;
-using neon::kMaxSafeInt;
+using serakki::integer::kMaxSafe;
 using serakki::identity::Identity;
 using serakki::interaction::view::Invalidation;
 using serakki::undo::Savepoint;
@@ -78,7 +78,7 @@ void cleanup_interaction(Session &session, Identity id) {
         const auto before_space = serakki::space::current(session);
         if (serakki::item::hold::release(session, {gesture->source.id, gesture->hold})) {
             serakki::space::navigation::settle(session, before_space.id);
-            if (session.sequence == kMaxSafeInt)
+            if (session.sequence == kMaxSafe)
                 throw error::make(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
             serakki::record::Records empty;
             auto delta = serakki::presentation::prepare(
@@ -162,7 +162,7 @@ void command(Session &session, std::string_view bytes, Writer &writer) {
 
         const bool changed = session.dirty || !session.published_records.empty() ||
                              draft.random.words != session.random.words;
-        if (changed && session.sequence == kMaxSafeInt)
+        if (changed && session.sequence == kMaxSafe)
             throw error::make(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
 
         /* The published reason uses the settled source and hold. */

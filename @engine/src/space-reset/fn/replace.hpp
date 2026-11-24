@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -18,7 +18,7 @@ namespace serakki::space::reset {
 void replace(
     serakki::session::Session &session,
     serakki::slot::Slot space_slot,
-    neon::DefIdx new_def_idx,
+    definition::Index new_def_idx,
     serakki::record::Records &records,
     serakki::uid::Uid home_uid
 );

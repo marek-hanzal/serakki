@@ -7,7 +7,7 @@
 #include "job-runtime/schema/job_runtime.hpp"
 #include "timing-wheel/fn/collect.hpp"
 #include "timing-wheel/fn/edit.hpp"
-#include "kernel/types.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "job/schema/jobs.hpp"
 #include "undo/schema/entry.hpp"
 #include "undo/schema/journal.hpp"
@@ -20,7 +20,7 @@
 
 namespace serakki::job {
 
-using neon::kStepMs;
+using serakki::simulation::kStepMs;
 using serakki::identity::Identity;
 using serakki::job::handle::JobHandleVector;
 using serakki::slot::Slot;

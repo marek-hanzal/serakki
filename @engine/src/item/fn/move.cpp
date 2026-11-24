@@ -10,7 +10,6 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
 #include "item/schema/items.hpp"
 #include "space/schema/spaces.hpp"
@@ -29,7 +28,7 @@
 
 namespace serakki::item {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 

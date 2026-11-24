@@ -66,7 +66,7 @@ void compile(
         invalid_item("Invalid item.trigger.");
 
     definition.artwork = serakki::artwork::compile(
-        value::at(authored, "artwork"), definition.idx, builder.config.conditions
+        value::at(authored, "artwork"), definition.index, builder.config.conditions
     );
 
     if (const auto groups = value::find(authored, "groups")) {
@@ -81,7 +81,7 @@ void compile(
         if (const auto lines = value::find(*production, "lines")) {
             if (!value::is_array(*lines)) invalid_item("production.lines must be array.");
             for (const auto line : *lines) {
-                auto recipe = serakki::recipe::compile(line, definition.idx, outcomes, builder);
+                auto recipe = serakki::recipe::compile(line, definition.index, outcomes, builder);
                 const auto recipe_index = serakki::recipe::insert(recipes, std::move(recipe));
                 definition.recipes.push_back(recipe_index);
             }
@@ -96,7 +96,7 @@ void compile(
         if (!value::is_array(*interactions)) invalid_item("item.interactions must be array.");
         definition.interactions.reserve(value::size(*interactions));
         for (const auto interaction : *interactions) {
-            definition.interactions.push_back(contact::compile(interaction, definition.idx, outcomes, builder));
+            definition.interactions.push_back(contact::compile(interaction, definition.index, outcomes, builder));
         }
     }
 }

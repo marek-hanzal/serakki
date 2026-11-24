@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "interval/schema/receipt_index.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
 #include <vector>
@@ -54,7 +54,7 @@ void collect(
 /* Credits one owner's Intervals and returns due definitions in authored order. */
 void credit(
     serakki::session::Session &session,
-    serakki::slot::Slot item_slot, std::vector<neon::DefIdx> &due_definitions
+    serakki::slot::Slot item_slot, std::vector<definition::Index> &due_definitions
 );
 
 /* Arms all Item Intervals after checkpoint rows are installed. */

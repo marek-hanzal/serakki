@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
 #include "timing-wheel/constant/buckets.hpp"
@@ -15,7 +15,7 @@ namespace serakki::timing::wheel::bucket {
 
 /* A deadline matures at the first simulation step at or after its exact time. */
 [[nodiscard]] inline std::uint64_t due_step(time::Milliseconds deadline_ms) noexcept {
-    return deadline_ms == 0 ? 0 : (deadline_ms + (neon::kStepMs - 1)) / neon::kStepMs;
+    return deadline_ms == 0 ? 0 : (deadline_ms + (simulation::kStepMs - 1)) / simulation::kStepMs;
 }
 
 /* Chooses the ring or overflow bucket for the wheel's current horizon. */

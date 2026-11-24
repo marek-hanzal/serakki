@@ -9,7 +9,8 @@
 #include "error/schema/wire_error_code.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
@@ -30,7 +31,7 @@ using serakki::config::Builder;
 using serakki::error::WireErrorCode;
 
 Definitions compile(
-    skb3::value::Value authored, neon::DefIdx owner_item, outcome::Catalog &outcomes, Builder &builder
+    skb3::value::Value authored, definition::Index owner_item, outcome::Catalog &outcomes, Builder &builder
 ) {
     if (!value::is_array(authored) || value::size(authored) == 0)
         throw error::make(WireErrorCode::invalid_message, "item.interval must be a nonempty array.");
@@ -48,7 +49,7 @@ Definitions compile(
         const auto uid = uid::read(value::at(interval, "uid"));
         config::claim(builder, uid);
         const auto period = value::unsigned_integer(value::at(interval, "intervalMs"));
-        if (period < neon::kStepMs)
+        if (period < simulation::kStepMs)
             throw error::make(WireErrorCode::invalid_message, "Interval period is shorter than one simulation step.");
         const auto outcome = outcome::compile(interval, outcome::Source::interval, owner_item, outcomes, builder.config);
         definitions.by_uid.push_back(static_cast<std::uint32_t>(definitions.authored.size()));

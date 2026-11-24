@@ -2,13 +2,13 @@
 
 #include "board-location/schema/location.hpp"
 #include "item/schema/items.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/schema/catalog.hpp"
 #include "space/schema/definition.hpp"
 #include "space/schema/spaces.hpp"
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <utility>
@@ -16,8 +16,8 @@
 
 namespace serakki::board::index {
 
-using neon::kNoDef;
-using neon::kNoSlot;
+using serakki::definition::kNoIndex;
+using serakki::slot::kNoSlot;
 using slot::Slot;
 
 void insert(space::Spaces &spaces, const item::Items &items, const space::Catalog &catalog, Slot item_slot) {
@@ -46,7 +46,7 @@ void erase(space::Spaces &spaces, const item::Items &items, const space::Catalog
         const std::size_t cell = static_cast<std::size_t>(location.y) * board.width + location.x;
         if (board.cells[cell] == item_slot) {
             board.cells[cell] = kNoSlot;
-            board.cell_defs[cell] = kNoDef;
+            board.cell_defs[cell] = kNoIndex;
             const std::uint64_t bit = std::uint64_t{1} << location.x;
             board.occupied_rows[location.y] &= ~bit;
             if (catalog.entries[board.active_def].enabled_rows[location.y] & bit) ++board.empty_count;
@@ -62,7 +62,7 @@ void rebuild(space::Spaces &spaces, const item::Items &items, const space::Catal
     board.occupied_rows.fill(0);
     const std::size_t cell_count = static_cast<std::size_t>(definition.width) * definition.height;
     board.cells.assign(cell_count, kNoSlot);
-    board.cell_defs.assign(cell_count, kNoDef);
+    board.cell_defs.assign(cell_count, kNoIndex);
     board.empty_count = static_cast<std::uint32_t>(definition.enabled_cells.size());
     for (Slot item_slot = board.item_head; item_slot != kNoSlot; item_slot = items.next_in_space[item_slot]) {
         insert(spaces, items, catalog, item_slot);

@@ -2,7 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 
 namespace serakki::outcome::plan {
 
@@ -15,7 +15,7 @@ struct OrderCandidate {
     serakki::identity::Identity id = 0;
 
     /* Definition index checked against the live candidate before starting. */
-    neon::DefIdx definition_index = neon::kNoDef;
+    definition::Index definition_index = definition::kNoIndex;
 
     /* Pinned origin used by the candidate's Recipe Conditions. */
     serakki::board::location::Location location{};

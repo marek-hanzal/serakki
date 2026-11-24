@@ -12,7 +12,7 @@ namespace serakki::condition {
  */
 struct Pattern {
     /* Entries to check individually when a rule names an Item or Group. */
-    neon::Slice cells{};
+    config::Slice cells{};
 
     /* Bits in the 3 by 3 window that require any occupant. */
     std::uint16_t required_mask = 0;

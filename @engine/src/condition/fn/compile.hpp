@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 
 namespace serakki::config {
 struct Builder;
@@ -21,7 +21,7 @@ struct Catalog;
  * aborts Construct, which owns the in-progress Catalog.
  */
 void compile(
-    skb3::value::Value conditions, neon::DefIdx owner_item, Catalog &catalog, serakki::config::Builder &builder
+    skb3::value::Value conditions, definition::Index owner_item, Catalog &catalog, serakki::config::Builder &builder
 );
 
 }

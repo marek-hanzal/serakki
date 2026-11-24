@@ -1,5 +1,6 @@
 #include "placement/fn/plan.hpp"
 
+#include "board/schema/rows.hpp"
 #include "placement/schema/kind.hpp"
 #include "grid-position/schema/position.hpp"
 #include "location/schema/location.hpp"
@@ -10,7 +11,6 @@
 #include "space/schema/definition.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <optional>
@@ -28,7 +28,7 @@ namespace {
  * anchor. Clearing each chosen bit keeps later searches from choosing it again.
  */
 void collect_nearest(
-    std::array<std::uint64_t, 64> &available_rows,
+    board::Rows &available_rows,
     std::uint8_t width,
     std::uint8_t height,
     int anchor_x,

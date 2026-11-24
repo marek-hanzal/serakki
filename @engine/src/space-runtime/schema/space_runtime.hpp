@@ -1,12 +1,12 @@
 #pragma once
 
+#include "board/schema/rows.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 #include "slot/schema/slot_vector.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "uid/schema/uid.hpp"
-#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -21,18 +21,18 @@ struct SpaceRuntime {
     serakki::identity::Identity id = 0;
     serakki::identity::Identity owner_id = 0;
     serakki::uid::Uid creating_def = 0;
-    neon::DefIdx active_def = neon::kNoDef;
+    definition::Index active_def = definition::kNoIndex;
     bool alive = false;
 
     /* World traversal order and this owner's Inventory order. */
-    serakki::slot::Slot prev_space = neon::kNoSlot;
-    serakki::slot::Slot next_space = neon::kNoSlot;
-    serakki::slot::Slot owner_prev = neon::kNoSlot;
-    serakki::slot::Slot owner_next = neon::kNoSlot;
+    serakki::slot::Slot prev_space = slot::kNoSlot;
+    serakki::slot::Slot next_space = slot::kNoSlot;
+    serakki::slot::Slot owner_prev = slot::kNoSlot;
+    serakki::slot::Slot owner_next = slot::kNoSlot;
 
     /* Items on this Board in their Space traversal order. */
-    serakki::slot::Slot item_head = neon::kNoSlot;
-    serakki::slot::Slot item_tail = neon::kNoSlot;
+    serakki::slot::Slot item_head = slot::kNoSlot;
+    serakki::slot::Slot item_tail = slot::kNoSlot;
     std::uint32_t item_count = 0;
 
     /*
@@ -42,9 +42,9 @@ struct SpaceRuntime {
      */
     std::uint8_t width = 0;
     std::uint8_t height = 0;
-    std::array<std::uint64_t, 64> occupied_rows{};
+    serakki::board::Rows occupied_rows{};
     serakki::slot::SlotVector cells;
-    std::vector<neon::DefIdx> cell_defs;
+    std::vector<definition::Index> cell_defs;
     std::uint32_t empty_count = 0;
 
     /* Local totals indexed by compiled Item and Group definitions. */
@@ -53,10 +53,10 @@ struct SpaceRuntime {
 
     /* Checkpoint traversal and the active transition worklist. */
     AtmosphereOverride atmosphere{};
-    serakki::slot::Slot atmosphere_prev = neon::kNoSlot;
-    serakki::slot::Slot atmosphere_next = neon::kNoSlot;
-    serakki::slot::Slot transition_prev = neon::kNoSlot;
-    serakki::slot::Slot transition_next = neon::kNoSlot;
+    serakki::slot::Slot atmosphere_prev = slot::kNoSlot;
+    serakki::slot::Slot atmosphere_next = slot::kNoSlot;
+    serakki::slot::Slot transition_prev = slot::kNoSlot;
+    serakki::slot::Slot transition_next = slot::kNoSlot;
 };
 
 }

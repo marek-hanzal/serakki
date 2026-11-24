@@ -1,7 +1,6 @@
 #pragma once
 
 #include "grid-position/schema/position.hpp"
-#include "kernel/types.hpp"
 #include "location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -20,7 +19,7 @@ struct Step {
     /*
      * Slot of the occupant to contact. kNoSlot means the cell is free.
      */
-    serakki::slot::Slot contact_slot = neon::kNoSlot;
+    serakki::slot::Slot contact_slot = slot::kNoSlot;
 };
 
 }

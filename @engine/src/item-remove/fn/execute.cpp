@@ -17,7 +17,7 @@
 #include "item/schema/items.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "start/schema/definition.hpp"
 #include "session/schema/header.hpp"
 

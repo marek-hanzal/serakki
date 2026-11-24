@@ -20,7 +20,6 @@
 #include "vector/fn/edit.hpp"
 #include "vector/fn/view.hpp"
 #include "vector/schema/vector.hpp"
-#include "kernel/types.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
 #include "retirement/schema/aborted_job.hpp"
@@ -58,7 +57,7 @@ namespace serakki::retirement {
 
 using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::uid::Uid;

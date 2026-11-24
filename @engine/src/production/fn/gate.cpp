@@ -4,7 +4,7 @@
 #include "condition/fn/live.hpp"
 #include "condition/schema/result.hpp"
 #include "condition/schema/witness.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::production {
@@ -12,11 +12,11 @@ namespace serakki::production {
 serakki::condition::Result gate(
     serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
-    neon::DefIdx condition_index,
+    definition::Index condition_index,
     serakki::condition::Scratch &scratch,
     bool explain
 ) {
-    if (condition_index == neon::kNoDef) return {true, 0, {}, false};
+    if (condition_index == definition::kNoIndex) return {true, 0, {}, false};
     return serakki::condition::evaluate(condition_index, serakki::condition::live(session, owner_slot), scratch, explain);
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "outcome/schema/program_index.hpp"
 
 #include <cstdint>
 
@@ -24,10 +25,10 @@ enum class Source : std::uint8_t { production, interval, interaction };
  * index. Interval references must resolve during Construct. Recipe and
  * Contact execution can defer faults until a selected operand is read.
  */
-[[nodiscard]] std::uint32_t compile(
+[[nodiscard]] ProgramIndex compile(
     skb3::value::Value authored,
     Source source,
-    neon::DefIdx owner_item,
+    definition::Index owner_item,
     Catalog &catalog,
     const config::Config &config
 );

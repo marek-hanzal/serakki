@@ -13,7 +13,7 @@
 #include "error/schema/wire_error_code.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "production-input/fn/allocate.hpp"
 #include "production-input/schema/claim.hpp"
 #include "production/schema/start_block.hpp"
@@ -29,7 +29,7 @@
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
 #include "recipe/schema/recipe.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "start/schema/definition.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
@@ -47,13 +47,13 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     serakki::session::Session &session,
     serakki::record::Records &records,
     serakki::slot::Slot owner_slot,
-    neon::DefIdx recipe_index,
+    definition::Index recipe_index,
     const serakki::condition::Context &gate_context,
     serakki::condition::Scratch &condition_scratch,
     serakki::production::input::Scratch &inputs
 ) {
     const auto &items = session.items;
-    const auto owner_id = owner_slot != neon::kNoSlot ? items.ids[owner_slot] : 0;
+    const auto owner_id = owner_slot != slot::kNoSlot ? items.ids[owner_slot] : 0;
     if (owner_id == 0) {
         throw error::make(
             serakki::error::WireErrorCode::item_not_found,
@@ -76,15 +76,15 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     auto gates = gate_context;
     gates.author = {owner_uid, definition_index};
     const bool available =
-        recipe.available_idx == neon::kNoDef ||
+        recipe.available_idx == definition::kNoIndex ||
         serakki::condition::evaluate(recipe.available_idx, gates, condition_scratch).active;
     const bool run_while =
-        recipe.run_while_idx == neon::kNoDef ||
+        recipe.run_while_idx == definition::kNoIndex ||
         serakki::condition::evaluate(recipe.run_while_idx, gates, condition_scratch).active;
 
     if (items.holds[owner_slot] != 0)
         return std::unexpected(StartRefusal{StartBlock::held, owner_id, recipe.uid});
-    if (const auto blocking_slot = items.job_slots[owner_slot]; blocking_slot != neon::kNoSlot) {
+    if (const auto blocking_slot = items.job_slots[owner_slot]; blocking_slot != slot::kNoSlot) {
         return std::unexpected(StartRefusal{StartBlock::busy, owner_id, recipe.uid, session.jobs.rows[blocking_slot].id});
     }
     if (!available)
@@ -110,7 +110,7 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
             records, serakki::item::record::ConsumeRecord{location.space, claim.item_id, owner_id, item_uid, location}
         );
     }
-    if (serakki::job::find(session.jobs, job_id) == neon::kNoSlot)
+    if (serakki::job::find(session.jobs, job_id) == slot::kNoSlot)
         throw std::logic_error("Material cleanup destroyed its consumer.");
     using serakki::job::record::JobRecord;
     serakki::record::fill(

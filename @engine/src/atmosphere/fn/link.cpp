@@ -1,7 +1,7 @@
 #include "atmosphere/fn/link.hpp"
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/schema/spaces.hpp"
 
@@ -10,7 +10,7 @@
 
 namespace serakki::atmosphere {
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using identity::Identity;
 using slot::Slot;
 

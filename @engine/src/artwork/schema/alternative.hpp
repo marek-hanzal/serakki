@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "uid/schema/uid.hpp"
 
 namespace serakki::artwork {
@@ -11,7 +11,7 @@ namespace serakki::artwork {
  */
 struct Alternative {
     /* Index of the Condition evaluated against the live Item. */
-    neon::DefIdx condition_index = neon::kNoDef;
+    definition::Index condition_index = definition::kNoIndex;
 
     /* Material projected when this alternative wins. */
     serakki::uid::Uid material_uid = 0;

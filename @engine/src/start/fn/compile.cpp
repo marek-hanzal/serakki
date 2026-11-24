@@ -3,7 +3,7 @@
 #include "uid/fn/read.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "skb3-value/fn/read.hpp"
@@ -12,6 +12,7 @@
 #include "space/fn/find.hpp"
 #include "start/schema/definition.hpp"
 #include "uid/schema/uid.hpp"
+#include "definition/fn/found.hpp"
 
 #include <optional>
 #include <string>
@@ -44,8 +45,8 @@ Definition compile(skb3::value::Value authored, const space::Catalog &spaces) {
     std::unordered_set<uid::Uid> seen_spaces;
     for (const auto entry : initial_spaces) {
         const auto space_uid = uid::read(entry);
-        const neon::DefRef space{space_uid, serakki::space::find(spaces, space_uid)};
-        if (!space.found() || !seen_spaces.insert(space.uid).second) {
+        const definition::Reference space{space_uid, serakki::space::find(spaces, space_uid)};
+        if (!definition::found(space) || !seen_spaces.insert(space.uid).second) {
             throw error::make(WireErrorCode::invalid_runtime, "Initial Space UIDs are invalid or repeated.");
         }
         definition.initial_spaces.push_back(space);

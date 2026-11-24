@@ -1,7 +1,7 @@
 #pragma once
 
 #include "counter-state/schema/counter_state.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "uid/schema/uid.hpp"
 
 namespace serakki::undo {
@@ -13,7 +13,7 @@ namespace serakki::undo {
  */
 struct CounterSnapshot {
     serakki::uid::Uid uid = 0;
-    neon::DefIdx definition_index = neon::kNoDef;
+    definition::Index definition_index = definition::kNoIndex;
     serakki::counter::state::CounterState state{};
     bool present = false;
     bool old_has_counters = false;

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "grid-position/schema/position.hpp"
-#include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
 
 namespace serakki::outcome::placement {
@@ -13,7 +12,7 @@ namespace serakki::outcome::placement {
  */
 struct Target {
     /* Space slot used for placement and the subsequent writes. */
-    serakki::slot::Slot space_slot = neon::kNoSlot;
+    serakki::slot::Slot space_slot = slot::kNoSlot;
 
     /* Drop search origin, clamped by the planner to the active Board. */
     serakki::grid::Position anchor{};

@@ -10,7 +10,7 @@
 #include "error/schema/wire_error_code.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "item-relocate/schema/result.hpp"
-#include "kernel/types.hpp"
+#include "identity/schema/identity.hpp"
 #include "record/fn/append.hpp"
 #include "record/schema/records.hpp"
 #include "item/fn/find.hpp"
@@ -33,7 +33,7 @@ namespace serakki::item::relocate {
 
 using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 using serakki::uid::Uid;

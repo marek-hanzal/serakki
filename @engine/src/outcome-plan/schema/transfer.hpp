@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 namespace serakki::outcome::plan {
 
@@ -11,7 +11,7 @@ struct Transfer {
     serakki::identity::Identity owner_id = 0;
 
     /* Counter to copy, including its captured limits. */
-    neon::DefRef counter{};
+    definition::Reference counter{};
 };
 
 }

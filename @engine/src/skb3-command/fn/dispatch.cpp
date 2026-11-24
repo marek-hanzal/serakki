@@ -29,7 +29,7 @@
 #include "job/fn/start.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
-#include "kernel/types.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "production-control/fn/cancel.hpp"
 #include "production-control/fn/start.hpp"
 #include "receive/fn/execute.hpp"
@@ -68,7 +68,7 @@ namespace serakki::skb3::command {
 namespace wire = serakki::skb3;
 
 using serakki::error::WireErrorCode;
-using neon::kStepMs;
+using serakki::simulation::kStepMs;
 using serakki::command::result::CommandResult;
 using serakki::identity::Identity;
 using serakki::item::reference::Reference;

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "location/schema/coordinate.hpp"
 
 namespace serakki::space {
@@ -11,7 +11,7 @@ namespace serakki::space {
  */
 struct Placement {
     /* Index in the compiled Item catalog used to spawn the Item. */
-    neon::DefIdx item_index = neon::kNoDef;
+    definition::Index item_index = definition::kNoIndex;
 
     /* Column on the new Board. */
     serakki::location::Coordinate x = 0;

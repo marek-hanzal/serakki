@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 
 #include <cstdint>
@@ -31,7 +31,7 @@ struct JobRuntime {
      * Job before releasing the Item's slot and restores the Item before
      * binding its Job again during rollback.
      */
-    serakki::slot::Slot owner_slot = neon::kNoSlot;
+    serakki::slot::Slot owner_slot = slot::kNoSlot;
 
     /**
      * Config index of the owner's Recipe, bound at creation and restore.
@@ -39,7 +39,7 @@ struct JobRuntime {
      * and checkpoints read the authored UID from the same Recipe definition.
      * The undo journal preserves the index through rewind and rollback.
      */
-    neon::DefIdx recipe_idx = neon::kNoDef;
+    definition::Index recipe_idx = definition::kNoIndex;
 
     /**
      * Total work assigned at start in milliseconds. Progress and the
@@ -83,15 +83,15 @@ struct JobRuntime {
      * Previous and next slot in World Job order. The World preserves this
      * order for traversal, checkpoint emission and rollback.
      */
-    serakki::slot::Slot prev = neon::kNoSlot;
-    serakki::slot::Slot next = neon::kNoSlot;
+    serakki::slot::Slot prev = slot::kNoSlot;
+    serakki::slot::Slot next = slot::kNoSlot;
 
     /**
      * Previous and next slot among conditional Jobs. The separate links
      * let Simulation visit the Run while cohort before any completion.
      */
-    serakki::slot::Slot cond_prev = neon::kNoSlot;
-    serakki::slot::Slot cond_next = neon::kNoSlot;
+    serakki::slot::Slot cond_prev = slot::kNoSlot;
+    serakki::slot::Slot cond_next = slot::kNoSlot;
 };
 
 }

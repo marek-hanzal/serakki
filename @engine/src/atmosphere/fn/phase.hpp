@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 
 namespace serakki::clock {
 struct Clock;
@@ -19,6 +19,6 @@ struct Definition;
  *
  * Supply an Atmosphere with at least one compiled phase.
  */
-[[nodiscard]] neon::DefIdx phase(const Definition &definition, serakki::clock::Clock clock) noexcept;
+[[nodiscard]] definition::Index phase(const Definition &definition, serakki::clock::Clock clock) noexcept;
 
 }

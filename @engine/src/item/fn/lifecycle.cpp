@@ -21,7 +21,8 @@
 #include "vector/fn/edit.hpp"
 #include "vector/fn/view.hpp"
 #include "vector/schema/vector.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
+#include "simulation/constant/step_ms.hpp"
 #include "location/schema/coordinate.hpp"
 #include "location/schema/location.hpp"
 #include "item/fn/link.hpp"
@@ -36,7 +37,7 @@
 #include "session/schema/header.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
@@ -50,10 +51,9 @@
 
 namespace serakki::item {
 
-using neon::DefIdx;
-using neon::kNoDef;
-using neon::kNoSlot;
-using neon::kStepMs;
+using serakki::definition::kNoIndex;
+using serakki::slot::kNoSlot;
+using serakki::simulation::kStepMs;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 using BoardLocation = serakki::board::location::Location;
@@ -63,7 +63,7 @@ Slot insert(
     Identity id,
     Identity rev,
     Identity hold,
-    DefIdx def_idx,
+    definition::Index def_idx,
     BoardLocation loc,
     Slot space_slot,
     bool has_counters,
@@ -81,7 +81,7 @@ Slot insert(
         session.items.ids.push_back(0);
         session.items.generations.push_back(1);
         session.items.revisions.push_back(0);
-        session.items.definitions.push_back(kNoDef);
+        session.items.definitions.push_back(kNoIndex);
         session.items.locations.push_back({});
         session.items.space_slots.push_back(kNoSlot);
         session.items.holds.push_back(0);
@@ -110,7 +110,7 @@ Slot insert(
 
     std::uint64_t mask = 0;
     for (const auto &counter : vector::view(counters)) {
-        if (counter.definition_index != kNoDef && counter.definition_index < 64)
+        if (counter.definition_index != kNoIndex && counter.definition_index < 64)
             mask |= (std::uint64_t{1} << counter.definition_index);
     }
     session.items.counter_masks[item_slot] = mask;
@@ -133,7 +133,7 @@ Slot insert(
 
 Slot create(
     serakki::session::Session &session,
-    DefIdx def_idx,
+    definition::Index def_idx,
     Slot space_slot,
     serakki::location::Coordinate x,
     serakki::location::Coordinate y
@@ -147,7 +147,7 @@ Slot create(
     if (has_counters) {
         vector::reserve(counters, static_cast<std::uint32_t>(def.initial_counters.size()));
         for (const auto &initial : def.initial_counters) {
-            vector::push_back(counters, {initial.counter.uid, initial.counter.idx, initial.state});
+            vector::push_back(counters, {initial.counter.uid, initial.counter.index, initial.state});
         }
     }
 
@@ -245,7 +245,7 @@ void restore(serakki::session::Session &session, const undo::ItemSnapshot &snaps
     session.items.counter_entries[item_slot] = snapshot.counters;
     std::uint64_t mask = 0;
     for (const auto &counter : vector::view(snapshot.counters)) {
-        if (counter.definition_index != kNoDef && counter.definition_index < 64)
+        if (counter.definition_index != kNoIndex && counter.definition_index < 64)
             mask |= (std::uint64_t{1} << counter.definition_index);
     }
     session.items.counter_masks[item_slot] = mask;

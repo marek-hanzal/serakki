@@ -2,7 +2,7 @@
 
 #include "counter-state/schema/counter_state.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
 #include "undo/schema/operation.hpp"
@@ -37,7 +37,7 @@ struct Entry {
     /*
      * Storage slot of the Item, Space or Job selected by the operation.
      */
-    serakki::slot::Slot slot = neon::kNoSlot;
+    serakki::slot::Slot slot = slot::kNoSlot;
 
     /*
      * Inline rollback data. Producers initialize the member selected by
@@ -45,7 +45,7 @@ struct Entry {
      */
     union {
         SnapshotIndex snapshot_index;
-        neon::DefIdx space_definition;
+        definition::Index space_definition;
         serakki::identity::Identity item_revision;
         serakki::identity::Identity item_hold;
         serakki::time::Milliseconds interval_deadline_ms;

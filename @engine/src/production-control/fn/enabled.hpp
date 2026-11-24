@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 
 #include <optional>
@@ -24,7 +24,7 @@ namespace serakki::production::control {
 [[nodiscard]] bool enabled(
     serakki::session::Session &session,
     serakki::slot::Slot owner_slot,
-    neon::DefIdx recipe_index,
+    definition::Index recipe_index,
     std::optional<serakki::identity::Identity> job_id,
     serakki::condition::Scratch &scratch
 );

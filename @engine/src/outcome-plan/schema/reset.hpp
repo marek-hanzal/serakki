@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 
 namespace serakki::outcome::plan {
 
@@ -12,13 +12,13 @@ namespace serakki::outcome::plan {
  */
 struct Reset {
     /* Layout and initial content to install on reset. */
-    neon::DefRef new_def{};
+    definition::Reference new_def{};
 
     /* Captured origin Space identity for an implicit target. */
     serakki::identity::Identity target_space_id = 0;
 
     /* Definition reference when the authored target is a named global Space. */
-    neon::DefRef target_global_def{};
+    definition::Reference target_global_def{};
 };
 
 }

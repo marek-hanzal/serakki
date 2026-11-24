@@ -5,7 +5,7 @@
 #include "config/schema/config.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "space/schema/definition.hpp"
 #include "space/schema/catalog.hpp"
 
@@ -13,7 +13,9 @@
 
 namespace serakki::atmosphere {
 
-neon::DefRef effective(const serakki::space::runtime::SpaceRuntime &space, const serakki::config::Config &config) noexcept {
+definition::Reference effective(
+    const serakki::space::runtime::SpaceRuntime &space, const serakki::config::Config &config
+) noexcept {
     if (space.atmosphere.present) {
         return {config.atmospheres.entries[space.atmosphere.target_idx].uid, space.atmosphere.target_idx};
     }

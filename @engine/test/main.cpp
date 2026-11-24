@@ -18,7 +18,13 @@ namespace wire = serakki::skb3;
 
 using serakki::config::Config;
 
-void test_kernel();
+void test_flat_map();
+void test_vector();
+void test_timing_wheel();
+void test_skb3_roundtrip();
+void test_skb3_tagged_admission();
+void test_clock();
+void test_counter();
 void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg);
 void test_world_transactions(const Config &cfg);
 void test_world_savepoint_model(const Config &cfg);
@@ -193,7 +199,13 @@ static Config compile_test_config(const serakki::skb3::Writer &writer) {
 }
 
 int main() {
-    test_kernel();
+    test_flat_map();
+    test_vector();
+    test_timing_wheel();
+    test_skb3_roundtrip();
+    test_skb3_tagged_admission();
+    test_clock();
+    test_counter();
     const std::array duplicate_cell{AuthoredBoardCell{1, 0, 0}, AuthoredBoardCell{2, 0, 0}};
     const std::array disabled_cell{AuthoredBoardCell{1, 1, 1}};
     const std::array outside_board{AuthoredBoardCell{1, 64, 0}};

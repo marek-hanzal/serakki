@@ -22,7 +22,8 @@
 #include "counter/fn/admit.hpp"
 #include "counter/fn/find.hpp"
 #include "counter/schema/value.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "item/fn/find.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "outcome/schema/choice.hpp"
@@ -34,13 +35,14 @@
 #include "outcome/schema/operation.hpp"
 #include "outcome/schema/order_target.hpp"
 #include "outcome/schema/program.hpp"
+#include "outcome/schema/program_index.hpp"
 #include "outcome/schema/quantity.hpp"
 #include "outcome/schema/roll.hpp"
 #include "outcome/schema/spawn_target.hpp"
 #include "placement/schema/kind.hpp"
 #include "playlist/schema/catalog.hpp"
 #include "uid/schema/uid.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "definition/schema/reference.hpp"
 #include "selector/schema/selector.hpp"
 #include "space-destination/schema/kind.hpp"
 #include "space/fn/find.hpp"
@@ -61,12 +63,9 @@ namespace serakki::outcome {
 
 namespace value = skb3::value;
 
-using neon::DefIdx;
-using neon::DefRef;
 using serakki::error::Failure;
-using neon::Slice;
 using serakki::error::WireErrorCode;
-using neon::kNoDef;
+using serakki::definition::kNoIndex;
 using skb3::value::Value;
 using uid::Uid;
 using DestinationKind = space::destination::Kind;
@@ -83,8 +82,8 @@ struct InvalidPlaylistUid {};
 
 } // namespace
 
-std::uint32_t compile(
-    Value authored, Source source, DefIdx owner_item, Catalog &catalog, const config::Config &config
+ProgramIndex compile(
+    Value authored, Source source, definition::Index owner_item, Catalog &catalog, const config::Config &config
 ) try {
     const bool strict = source == Source::interval;
     auto compile_operand = [strict](const auto &read) -> Compiled<decltype(read())> {
@@ -98,8 +97,8 @@ std::uint32_t compile(
         if (strict) throw error::make(WireErrorCode::invalid_message, "Invalid Interval Outcome value.");
         return std::unexpected{Fault{"Invalid functional Outcome value."}};
     };
-    auto checked_reference = [strict](DefRef ref) {
-        if (strict && ref.uid != 0 && !ref.found()) invalid_operand();
+    auto checked_reference = [strict](definition::Reference ref) {
+        if (strict && ref.uid != 0 && !definition::found(ref)) invalid_operand();
         return ref;
     };
     auto bind_item = [&](Uid uid) {
@@ -114,9 +113,9 @@ std::uint32_t compile(
             return checked_reference({counter_uid, serakki::counter::find(config.counters, counter_uid)});
         });
     };
-    auto read_gate = [&](Value owner_value, bool present) -> Compiled<DefRef> {
+    auto read_gate = [&](Value owner_value, bool present) -> Compiled<definition::Reference> {
         return compile_operand([&] {
-            if (!present) return DefRef{};
+            if (!present) return definition::Reference{};
             const Uid uid = uid::read(owner_value, "available");
             const auto index = strict
                 ? condition::find(config.conditions, owner_item, uid)
@@ -127,14 +126,15 @@ std::uint32_t compile(
 
     auto read_destination = [&](Value destination, bool for_placement) -> Destination {
         if (value::is_string(destination) && value::text(destination) == "previous")
-            return {DestinationKind::previous, Destination::Owner::self, DefRef{}};
-        const DefRef navigation_space = !for_placement
+            return {DestinationKind::previous, Destination::Owner::self, definition::Reference{}};
+        const definition::Reference navigation_space = !for_placement
             ? bind_space(uid::read(value::at(destination, "spaceUid")))
-            : DefRef{};
+            : definition::Reference{};
         const auto kind = value::text(value::at(destination, "type"));
-        if (for_placement && kind == "parent") return {DestinationKind::parent, Destination::Owner::self, DefRef{}};
+        if (for_placement && kind == "parent")
+            return {DestinationKind::parent, Destination::Owner::self, definition::Reference{}};
         if (kind == "space") {
-            const DefRef space = for_placement
+            const definition::Reference space = for_placement
                 ? bind_space(uid::read(value::at(destination, "spaceUid")))
                 : navigation_space;
             return {DestinationKind::global, Destination::Owner::self, space};
@@ -249,7 +249,7 @@ std::uint32_t compile(
             auto recipe = compile_operand([&] {
                 const Uid uid = uid::read(value::at(authored_effect, "productionUid"));
                 if (strict &&
-                    serakki::recipe::find(config.recipes, target->is_self ? owner_item : target->item.idx, uid) == kNoDef)
+                    serakki::recipe::find(config.recipes, target->is_self ? owner_item : target->item.index, uid) == kNoIndex)
                     invalid_operand();
                 return uid;
             });
@@ -319,17 +319,17 @@ std::uint32_t compile(
         return effect;
     };
 
-    auto compile_effects = [&](Value effects) -> Compiled<Slice> {
+    auto compile_effects = [&](Value effects) -> Compiled<config::Slice> {
         return compile_operand([&] {
             if (!value::is_array(effects)) invalid_operand();
             const auto begin = static_cast<std::uint32_t>(catalog.effects.size());
             catalog.effects.reserve(catalog.effects.size() + value::size(effects));
             for (const auto effect : effects) catalog.effects.push_back(compile_effect(effect));
-            return Slice{begin, static_cast<std::uint32_t>(catalog.effects.size()) - begin};
+            return config::Slice{begin, static_cast<std::uint32_t>(catalog.effects.size()) - begin};
         });
     };
 
-    auto compile_rolls = [&](Value rolls) -> Compiled<Slice> {
+    auto compile_rolls = [&](Value rolls) -> Compiled<config::Slice> {
         return compile_operand([&] {
             if (!value::is_array(rolls) || value::size(rolls) == 0) invalid_operand();
             const auto begin = static_cast<std::uint32_t>(catalog.rolls.size());
@@ -350,7 +350,7 @@ std::uint32_t compile(
                 compiled_rolls.push_back(std::move(roll));
             }
             for (auto &roll : compiled_rolls) catalog.rolls.push_back(std::move(roll));
-            return Slice{begin, static_cast<std::uint32_t>(catalog.rolls.size()) - begin};
+            return config::Slice{begin, static_cast<std::uint32_t>(catalog.rolls.size()) - begin};
         });
     };
 
@@ -408,12 +408,12 @@ std::uint32_t compile(
                 compiled_choices.reserve(value::size(sets));
                 for (const auto authored_choice : sets) compiled_choices.push_back(compile_choice(authored_choice, true));
                 for (auto &choice : compiled_choices) catalog.choices.push_back(std::move(choice));
-                return Slice{begin, static_cast<std::uint32_t>(catalog.choices.size()) - begin};
+                return config::Slice{begin, static_cast<std::uint32_t>(catalog.choices.size()) - begin};
             });
         } else {
             const auto begin = static_cast<std::uint32_t>(catalog.choices.size());
             catalog.choices.push_back(compile_choice(authored, false));
-            program.choices = Slice{begin, 1};
+            program.choices = config::Slice{begin, 1};
         }
     } else {
         program.choices = std::unexpected{program.form.error()};
@@ -431,7 +431,7 @@ std::uint32_t compile(
                     break;
                 }
                 const auto *counter = std::get_if<Counter>(&effect.operation);
-                if (!counter || !counter->counter || !counter->counter->found() || !counter->delta) {
+                if (!counter || !counter->counter || !definition::found(*counter->counter) || !counter->delta) {
                     all_direct = false;
                     break;
                 }
@@ -440,7 +440,7 @@ std::uint32_t compile(
         }
     }
 
-    const auto index = static_cast<std::uint32_t>(catalog.programs.size());
+    const auto index = static_cast<ProgramIndex>(catalog.programs.size());
     catalog.programs.push_back(std::move(program));
     return index;
 } catch (const InvalidPlaylistUid &) {

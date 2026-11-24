@@ -1,6 +1,6 @@
 #include "item/fn/definition_uid.hpp"
 #include "board/fn/layout.hpp"
-#include "kernel/types.hpp"
+#include "identity/schema/identity.hpp"
 #include "session/schema/session.hpp"
 #include "item/schema/items.hpp"
 #include "space/fn/find.hpp"
@@ -22,7 +22,7 @@ namespace serakki::board::skb3 {
 
 namespace wire = serakki::skb3;
 
-using neon::kNoSlot;
+using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 

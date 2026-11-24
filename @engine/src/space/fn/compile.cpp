@@ -3,11 +3,14 @@
 #include "skb3-value/fn/unsigned_integer.hpp"
 #include "uid/fn/read.hpp"
 #include "atmosphere/fn/find.hpp"
-#include "definition/schema/def_ref.hpp"
+#include "board/constant/max_dimension.hpp"
+#include "board/schema/rows.hpp"
+#include "definition/schema/reference.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "item/fn/find.hpp"
-#include "kernel/types.hpp"
+#include "definition/fn/found.hpp"
+#include "definition/schema/index.hpp"
 #include "location/schema/location.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
@@ -17,8 +20,8 @@
 #include "space/schema/placement.hpp"
 #include "uid/schema/uid.hpp"
 
-#include <array>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -44,11 +47,17 @@ void compile(
 ) {
     const auto width = value::unsigned_integer(value::at(authored, "width"));
     const auto height = value::unsigned_integer(value::at(authored, "height"));
-    if (width < 1 || width > neon::kMaxBoardDim || height < 1 || height > neon::kMaxBoardDim)
+    if (width < 1 || width > serakki::board::kMaxDimension || height < 1 || height > serakki::board::kMaxDimension)
         invalid_layout("Space dimensions out of bounds.");
     definition.width = static_cast<std::uint8_t>(width);
     definition.height = static_cast<std::uint8_t>(height);
-    const std::uint64_t row_mask = width == 64 ? ~std::uint64_t{0} : ((std::uint64_t{1} << width) - 1);
+    /*
+     * A full-width row sets every bit. Shifting by the mask's own width
+     * cannot express that case.
+     */
+    const std::uint64_t row_mask = width == std::numeric_limits<std::uint64_t>::digits
+        ? ~std::uint64_t{0}
+        : (std::uint64_t{1} << width) - 1;
     for (std::uint8_t y = 0; y < definition.height; ++y) definition.enabled_rows[y] = row_mask;
 
     if (const auto mask = value::find(authored, "mask")) {
@@ -74,18 +83,18 @@ void compile(
     const serakki::uid::Uid atmosphere_uid = uid::read(authored, "atmosphereUid", true);
     if (atmosphere_uid != 0) {
         definition.atmosphere = {atmosphere_uid, atmosphere::find(atmospheres, atmosphere_uid)};
-        if (!definition.atmosphere.found()) invalid_layout("Space Atmosphere definition is missing.");
+        if (!definition::found(definition.atmosphere)) invalid_layout("Space Atmosphere definition is missing.");
     }
 
     if (const auto board = value::find(authored, "board")) {
         if (!value::is_array(*board)) invalid_layout("space.board must be array.");
-        std::array<std::uint64_t, neon::kMaxBoardDim> occupied_rows{};
+        serakki::board::Rows occupied_rows{};
         definition.initial_board.reserve(value::size(*board));
         for (const auto placement : *board) {
             const auto x = value::unsigned_integer(value::at(placement, "x"));
             const auto y = value::unsigned_integer(value::at(placement, "y"));
             const auto item_index = item::find(items, uid::read(value::at(placement, "itemUid")));
-            if (item_index == neon::kNoDef) invalid_layout("Initial Board Item definition is missing.");
+            if (item_index == definition::kNoIndex) invalid_layout("Initial Board Item definition is missing.");
             if (!contains(definition, x, y)) invalid_layout("Initial Board cell is outside the enabled layout.");
             const std::uint64_t bit = std::uint64_t{1} << x;
             if (occupied_rows[y] & bit) invalid_layout("Initial Board cell is occupied more than once.");
