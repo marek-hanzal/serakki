@@ -1,15 +1,7 @@
 // long-file: 642 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
 import { match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import {
-	Cause,
-	Effect,
-	Exit,
-	FileSystem,
-	Path,
-	PlatformError,
-	type Semaphore,
-} from "effect";
+import { Cause, Effect, Exit, FileSystem, Path, PlatformError, type Semaphore } from "effect";
 
 import type { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
 import type { createProjectAutosaveFx } from "~studio/project-authoring/fx/createProjectAutosaveFx";

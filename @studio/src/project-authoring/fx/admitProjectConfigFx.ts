@@ -102,7 +102,9 @@ const readStablePathFn = (root: unknown, path: DiagnosticPathSchema.Type) => {
 	for (const segment of path) {
 		const parent = value;
 		value =
-			typeof parent === "object" && parent !== null ? Reflect.get(parent, segment) : undefined;
+			typeof parent === "object" && parent !== null
+				? Reflect.get(parent, segment)
+				: undefined;
 		if (typeof segment === "string") stable.push(segment);
 		else
 			stable.push(

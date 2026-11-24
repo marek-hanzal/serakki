@@ -21,6 +21,15 @@ it("redraws zero and occupied project UIDs until it finds a free positive identi
 		array[0] = word;
 		return array;
 	});
-	expect(Effect.runSync(allocateProjectUidFx(new Set([101, 202])))).toBe(4242);
+	expect(
+		Effect.runSync(
+			allocateProjectUidFx(
+				new Set([
+					101,
+					202,
+				]),
+			),
+		),
+	).toBe(4242);
 	expect(draws).toEqual([]);
 });

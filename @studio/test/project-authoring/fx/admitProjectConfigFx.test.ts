@@ -54,33 +54,33 @@ it.each([
 			},
 		}),
 	},
-])("rejects a $name when opening a project and when the accepted project already has it", async ({
-	code,
-	config,
-}) => {
-	for (const props of [
-		{
-			config,
-			operation: "read-project" as const,
-		},
-		{
-			config,
-			previous: {
+])(
+	"rejects a $name when opening a project and when the accepted project already has it",
+	async ({ code, config }) => {
+		for (const props of [
+			{
 				config,
-				resources: studioTestResources,
+				operation: "read-project" as const,
 			},
-			operation: "replace-config" as const,
-		},
-	]) {
-		const failure = await Effect.runPromise(admitProjectConfigFx(props).pipe(Effect.flip));
-		expect(failure).toBeInstanceOf(ProjectRepositoryError);
-		expect(failure.diagnostics).toEqual([
-			expect.objectContaining({
-				code,
-			}),
-		]);
-	}
-});
+			{
+				config,
+				previous: {
+					config,
+					resources: studioTestResources,
+				},
+				operation: "replace-config" as const,
+			},
+		]) {
+			const failure = await Effect.runPromise(admitProjectConfigFx(props).pipe(Effect.flip));
+			expect(failure).toBeInstanceOf(ProjectRepositoryError);
+			expect(failure.diagnostics).toEqual([
+				expect.objectContaining({
+					code,
+				}),
+			]);
+		}
+	},
+);
 
 it.each([
 	{
