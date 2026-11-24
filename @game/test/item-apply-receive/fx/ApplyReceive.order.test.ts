@@ -2,12 +2,14 @@ import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import type { z } from "zod";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 import {
 	BranchOrderUids as L,
 	receiveConfig,
+	selfOrderConfig,
 	subjectConfig,
 } from "./ApplyReceive.order.test/fixture";
 
@@ -99,5 +101,40 @@ describe("Apply/Receive branch order", () => {
 				// The drawn Remove ran in the rejected candidate; its draw does not survive.
 				expect(after.random).toEqual(before.random);
 			}),
+	);
+	it.effect("binds a later Recipe and checks the actual Self of the contact", () =>
+		Effect.gen(function* () {
+			const fixture = yield* createDropFixtureFx(selfOrderConfig);
+			const source = fixture.spawnFn(U.source, 0);
+			const receiver = fixture.spawnFn(U.target, 1);
+			const other = fixture.spawnFn(U.result, 2);
+			fixture.resultFn(applyReceiveFn(fixture, source, receiver));
+			const before = fixture.readCheckpointFn();
+			expect(before.state.jobs).toMatchObject([
+				{
+					ownerItemId: receiver.id,
+					productionUid: L.stock,
+				},
+			]);
+			const liveSource = before.state.items.find(({ id }) => id === source.id);
+			if (liveSource === undefined) throw new Error("Order fixture lost its contact owner.");
+			const refusal = applyReceiveFn(fixture, liveSource, other);
+			expect(refusal.outcome).toMatchObject({
+				kind: "error",
+				error: expect.arrayContaining([
+					EngineErrorCode.OrderReferenceError,
+					[
+						Skb3.FailureField.itemUid,
+						U.result,
+					],
+					[
+						Skb3.FailureField.productionUid,
+						L.stock,
+					],
+				]),
+			});
+			expect(refusal.events).toEqual([]);
+			expect(fixture.readCheckpointFn()).toEqual(before);
+		}),
 	);
 });

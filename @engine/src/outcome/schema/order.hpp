@@ -1,18 +1,23 @@
 #pragma once
 
-#include "outcome/schema/compiled.hpp"
-#include "outcome/schema/order_target.hpp"
-#include "uid/schema/uid.hpp"
+#include "definition/schema/index.hpp"
+
+#include <cstdint>
+#include <optional>
+
+namespace serakki::query {
+enum class Reach : std::uint8_t;
+}
 
 namespace serakki::outcome {
 
 /* Requests production on Self or another eligible producer. */
 struct Order {
-    /* Selects which live producer can take the request. */
-    Compiled<OrderTarget> target = OrderTarget{};
+    /* Recipe index bound after all Item Recipes are registered. */
+    definition::Index recipe_idx = definition::kNoIndex;
 
-    /* Authored Recipe to resolve on that producer. */
-    Compiled<uid::Uid> recipe_uid = 0;
+    /* Query reach for the Recipe's Item definition. Omission uses captured Self. */
+    std::optional<query::Reach> reach;
 };
 
 }

@@ -93,8 +93,9 @@ Status apply(
                     serakki::clock::set(session, selected.time);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Atmosphere>) {
-                    if (serakki::space::find(spaces, selected.space) == slot::kNoSlot) return {};
-                    serakki::atmosphere::select(session, selected.space, selected.atmosphere_uid, selected.duration_ms);
+                    const auto space_slot = serakki::space::find(spaces, selected.space);
+                    if (space_slot == slot::kNoSlot) return {};
+                    serakki::atmosphere::select(session, space_slot, selected.atmosphere_idx, selected.duration_ms);
                     return {};
                 } else if constexpr (std::is_same_v<Effect, plan::Playlist>) {
                     serakki::playlist::select(session, selected.playlist_uid);

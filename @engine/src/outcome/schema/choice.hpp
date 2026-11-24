@@ -1,8 +1,7 @@
 #pragma once
 
 #include "config/schema/slice.hpp"
-#include "definition/schema/reference.hpp"
-#include "outcome/schema/compiled.hpp"
+#include "definition/schema/index.hpp"
 #include "outcome/schema/form.hpp"
 
 #include <cstdint>
@@ -14,17 +13,17 @@ struct Choice {
     /* Maximum authored relative weight for one weighted branch. */
     static constexpr std::uint8_t kMaxWeight = 128;
 
-    /* Optional Condition governing eligibility for weighted selection. */
-    Compiled<definition::Reference> available = definition::Reference{};
+    /* Index of the author's optional Condition for weighted selection. */
+    definition::Index available_idx = definition::kNoIndex;
 
     /* Construct admits the relative weight so selection can sum it directly. */
     std::uint8_t weight = 1;
 
-    /* Tells the planner whether the entries refer to effects or rolls. */
-    Compiled<Form> form = Form::sequence;
+    /* Selects the effects or rolls table for this branch. */
+    Form form = Form::sequence;
 
     /* Range in the matching Catalog table, in authored order. */
-    Compiled<config::Slice> entries = config::Slice{};
+    config::Slice entries{};
 };
 
 }

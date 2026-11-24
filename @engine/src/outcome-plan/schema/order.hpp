@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "uid/schema/uid.hpp"
+#include "definition/schema/index.hpp"
 
 #include <cstdint>
 
@@ -18,8 +18,8 @@ struct Order {
     /* Self identity used for the direct start path. */
     serakki::identity::Identity self_id = 0;
 
-    /* Recipe UID to start on the selected Item definition. */
-    serakki::uid::Uid recipe_uid = 0;
+    /* Index of the Recipe bound during Construct. */
+    definition::Index recipe_idx = definition::kNoIndex;
 
     /* Start of this Order's slice in Plan.order_candidates. */
     std::uint32_t candidate_begin = 0;

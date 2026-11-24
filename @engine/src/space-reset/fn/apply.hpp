@@ -17,7 +17,7 @@ struct Session;
 namespace serakki::space::reset {
 
 /*
- * Rebuilds the selected Space inside the caller's transaction. A named
+ * Installs the compiled layout inside the caller's transaction. A named
  * Global target must exist when this effect runs, including when navigation
  * initialized it earlier in the same Outcome. An implicit target uses its
  * captured Space identity and skips a retired Space.

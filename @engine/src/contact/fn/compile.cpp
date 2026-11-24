@@ -15,6 +15,7 @@
 #include "selector/schema/selector.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/value.hpp"
+#include "outcome/schema/source.hpp"
 
 #include <optional>
 #include <string>
@@ -46,9 +47,9 @@ Rule compile(
         throw error::make(WireErrorCode::invalid_message, "Interaction selector definition is missing.");
 
     if (const auto dragged = value::find(authored, "dragged"); dragged && !value::is_null(*dragged))
-        rule.dragged = outcome::compile(*dragged, outcome::Source::interaction, owner_item, outcomes, builder.config);
+        rule.dragged = outcome::compile(*dragged, outcome::Source::dragged, owner_item, outcomes, builder.config);
     if (const auto receiver = value::find(authored, "receiver"); receiver && !value::is_null(*receiver))
-        rule.receiver = outcome::compile(*receiver, outcome::Source::interaction, owner_item, outcomes, builder.config);
+        rule.receiver = outcome::compile(*receiver, outcome::Source::receiver, owner_item, outcomes, builder.config);
     return rule;
 }
 

@@ -150,3 +150,43 @@ export const subjectConfig = configFn([
 		counters,
 	},
 ]);
+
+/* A contact on Source orders whichever receiver actually meets it. */
+export const selfOrderConfig = configFn([
+	{
+		uid: U.source,
+		interactions: [
+			{
+				uid: L.apply,
+				on: "apply",
+				selector: {
+					type: "any",
+				},
+				receiver: sequenceFn({
+					type: "order",
+					target: {
+						type: "self",
+					},
+					productionUid: L.stock,
+				}),
+			},
+		],
+	},
+	{
+		uid: U.target,
+		production: {
+			lines: [
+				{
+					uid: L.stock,
+					title: "Stock",
+					runtimeMs: 500,
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [],
+					},
+				},
+			],
+		},
+	},
+]);

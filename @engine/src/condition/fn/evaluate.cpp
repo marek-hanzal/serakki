@@ -1,4 +1,4 @@
-// long-file: 421 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 413 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "undo/fn/journal.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "atmosphere/fn/effective.hpp"
@@ -109,9 +109,10 @@ namespace {
 }
 
 Result execute(
-    const serakki::config::Config &config, const Program *program, Uid condition_uid,
+    const serakki::config::Config &config, const Program &program,
     const Context &context, Scratch &scratch, bool explain
 ) {
+    const Uid condition_uid = program.uid;
     Session &session = context.session;
     const auto &items = session.items;
     const auto &spaces = session.spaces;
@@ -143,12 +144,11 @@ Result execute(
             "Condition Item definition is missing."
         );
     }
-    if (!program) reject(condition_uid, context.author.uid, "missing-condition");
 
     const auto &catalog = config.conditions;
-    const auto code = std::span<const Instruction>(catalog.code).subspan(program->code.begin, program->code.count);
+    const auto code = std::span<const Instruction>(catalog.code).subspan(program.code.begin, program.code.count);
     const auto instruction_at = [&](InstructionIndex address) -> const Instruction & {
-        return code[address - program->code.begin];
+        return code[address - program.code.begin];
     };
 
     /*
@@ -171,7 +171,7 @@ Result execute(
         }
         return cached_origin_space;
     };
-    const auto probes = std::span<const Probe>(catalog.probes).subspan(program->probes.begin, program->probes.count);
+    const auto probes = std::span<const Probe>(catalog.probes).subspan(program.probes.begin, program.probes.count);
     for (const auto &probe : probes) {
         const Witness witness{probe.group_uid, probe.rule_index};
         if (probe.kind == Probe::Kind::origin) {
@@ -224,15 +224,15 @@ Result execute(
      * Resolve missing numeric Counters before reading rule operands. The
      * mask handles the common case with no explanation to produce.
      */
-    if (program->prerequisites.count > 0) {
+    if (program.prerequisites.count > 0) {
         const auto check_prerequisites = [&]() -> InstructionIndex {
-            if (!explain && program->prerequisites_fit_mask) {
-                if ((items.counter_masks[self_slot] & program->prerequisite_mask) == program->prerequisite_mask)
+            if (!explain && program.prerequisites_fit_mask) {
+                if ((items.counter_masks[self_slot] & program.prerequisite_mask) == program.prerequisite_mask)
                     return kNoInstruction;
             }
             InstructionIndex missing_instruction = kNoInstruction;
             const auto prerequisites = std::span<const Prerequisite>(catalog.prerequisites).subspan(
-                program->prerequisites.begin, program->prerequisites.count
+                program.prerequisites.begin, program.prerequisites.count
             );
             for (const auto &prerequisite : prerequisites) {
                 if (serakki::counter::has(items, self_slot, prerequisite.counter.index)) continue;
@@ -349,7 +349,7 @@ Result execute(
         std::unreachable();
     };
 
-    if (program->code.count == 1) {
+    if (program.code.count == 1) {
         const auto &instruction = code[0];
         const bool active = evaluate_rule(instruction) != instruction.inverted;
         return {active, condition_uid, {instruction.group_uid, instruction.rule_index},
@@ -362,8 +362,8 @@ Result execute(
      */
     auto &groups = scratch.groups;
     groups.clear();
-    const InstructionIndex end = program->code.begin + program->code.count;
-    InstructionIndex cursor = program->code.begin;
+    const InstructionIndex end = program.code.begin + program.code.count;
+    InstructionIndex cursor = program.code.begin;
     while (cursor != end) {
         const InstructionIndex address = cursor++;
         const auto &instruction = instruction_at(address);
@@ -404,17 +404,10 @@ Result execute(
 
 }
 
-Result evaluate(definition::Reference reference, const Context &context, Scratch &scratch, bool explain) {
-    const auto &config = *context.session.config;
-    const Program *program = definition::found(reference) ? &config.conditions.programs[reference.index] : nullptr;
-    if (program && (program->owner_item != context.author.index || program->uid != reference.uid)) program = nullptr;
-    return execute(config, program, reference.uid, context, scratch, explain);
-}
-
 Result evaluate(definition::Index index, const Context &context, Scratch &scratch, bool explain) {
     const auto &config = *context.session.config;
     const auto &program = config.conditions.programs[index];
-    return execute(config, &program, program.uid, context, scratch, explain);
+    return execute(config, program, context, scratch, explain);
 }
 
 }

@@ -7,10 +7,7 @@ import {
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { createDropFixtureFx, exactReferenceFn } from "../support/dropItemFixture";
 
-const P = {
-	portal: 18,
-	unauthoredRoom: 199,
-} as const;
+const portalUid = 18;
 const removeOnApplyFn = (uid: number, itemUid: number) => ({
 	uid,
 	on: "apply" as const,
@@ -27,10 +24,10 @@ const portalConfig = createInteractionTestConfig({
 		width: 3,
 		height: 2,
 	},
-	rule: removeOnApplyFn(301, P.portal),
+	rule: removeOnApplyFn(301, portalUid),
 	items: [
 		{
-			uid: P.portal,
+			uid: portalUid,
 			interactions: [
 				removeOnApplyFn(302, U.target),
 			],
@@ -44,7 +41,7 @@ const portalConfig = createInteractionTestConfig({
 							type: "space",
 							space: {
 								type: "space",
-								spaceUid: P.unauthoredRoom,
+								spaceUid: U.remote,
 							},
 						}),
 						runtimeMs: 0,
@@ -70,7 +67,7 @@ it.effect.each([
 	Effect.gen(function* () {
 		const fixture = yield* createDropFixtureFx(portalConfig),
 			source = fixture.spawnFn(itemUid, 0),
-			target = fixture.spawnFn(P.portal, 1);
+			target = fixture.spawnFn(portalUid, 1);
 		const { result } = fixture.dropFn({
 			kind: "exact",
 			source: exactReferenceFn(source),

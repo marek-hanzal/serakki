@@ -16,6 +16,7 @@
 #include "interval/fn/compile.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/fn/compile.hpp"
+#include "item/fn/compile_outcomes.hpp"
 #include "item/fn/declare.hpp"
 #include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
@@ -73,10 +74,14 @@ Config compile(skb3::value::Value authored) {
     builder.owned_uids.insert(builder.rule_group_uids.begin(), builder.rule_group_uids.end());
 
     for (definition::Index index = 0; index < config.items.entries.size(); ++index) {
-        item::compile(item_values[index], config.items.entries[index], config.recipes, config.outcomes, builder);
+        item::compile(item_values[index], config.items.entries[index], config.recipes, builder);
     }
 
-    /* Interval Order targets need the complete Recipe catalog. */
+    /* Orders can bind once every Recipe has its index. */
+    for (definition::Index index = 0; index < config.items.entries.size(); ++index) {
+        item::compile_outcomes(item_values[index], config.items.entries[index], config.recipes, config.outcomes, builder);
+    }
+
     for (definition::Index index = 0; index < config.items.entries.size(); ++index) {
         const auto intervals = value::find(item_values[index], "interval");
         if (!intervals) continue;

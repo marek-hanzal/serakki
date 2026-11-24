@@ -22,8 +22,6 @@ export const SettlementTestUids = {
 	room4: 37,
 	room9: 38,
 	empty: 39,
-	/** Never authored: navigation to it is rejected. */
-	missingRoom3: 40,
 	quiet: 61,
 	ambient: 62,
 	night: 63,
@@ -46,7 +44,9 @@ export const itemOutcome = {
 	},
 	placement: "drop",
 } as const;
-export const tableFn = <Outcome extends z.infer<typeof OutcomeSchema>>(outcome: readonly Outcome[]) => ({
+export const tableFn = <Outcome extends z.infer<typeof OutcomeSchema>>(
+	outcome: readonly Outcome[],
+) => ({
 	type: "sequence" as const,
 	outcome: [
 		...outcome,

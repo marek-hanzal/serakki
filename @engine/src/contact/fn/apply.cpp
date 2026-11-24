@@ -7,13 +7,10 @@
 #include "condition/schema/result.hpp"
 #include "config/schema/config.hpp"
 #include "outcome/schema/catalog.hpp"
-#include "outcome/schema/fault.hpp"
 #include "outcome/schema/program.hpp"
 #include "contact/schema/branch.hpp"
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
-#include "error/fn/make.hpp"
-#include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "definition/schema/index.hpp"
 #include "outcome-plan/fn/select.hpp"
@@ -47,7 +44,6 @@ namespace serakki::contact {
 
 using serakki::slot::kNoSlot;
 using serakki::outcome::Status;
-using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
 using serakki::record::Records;
@@ -109,9 +105,8 @@ Status apply(
             {config.items.entries[owner_def].uid, owner_def},
         };
         const auto &program = config.outcomes.programs[*program_index];
-        if (!program.available) throw error::make(WireErrorCode::invalid_runtime, program.available.error().message);
-        if (program.available->uid != 0) {
-            const auto gate = serakki::condition::evaluate(*program.available, context, scratch.condition, true);
+        if (program.available_idx != definition::kNoIndex) {
+            const auto gate = serakki::condition::evaluate(program.available_idx, context, scratch.condition, true);
             if (!gate.active) {
                 return std::unexpected(outcome::Refusal{
                     Refusal{rule.uid, receiver, 0, gate},

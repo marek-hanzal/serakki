@@ -1,9 +1,12 @@
 #pragma once
 
+#include "definition/schema/index.hpp"
+
+#include <cstdint>
 #include <vector>
 
-namespace serakki::outcome {
-struct OrderTarget;
+namespace serakki::query {
+enum class Reach : std::uint8_t;
 }
 
 namespace serakki::board::location {
@@ -26,7 +29,8 @@ struct OrderCandidate;
 void candidates(
     const serakki::session::Session &session,
     const serakki::board::location::Location &origin,
-    const outcome::OrderTarget &target,
+    definition::Index item_idx,
+    query::Reach reach,
     std::vector<OrderCandidate> &output
 );
 

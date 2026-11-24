@@ -5,8 +5,8 @@
 #include "definition/schema/index.hpp"
 #include <optional>
 #include "slot/schema/slot.hpp"
-#include "time/schema/milliseconds.hpp"
-#include "uid/schema/uid.hpp"
+
+#include <cstdint>
 
 namespace serakki::session {
 struct Session;
@@ -25,12 +25,15 @@ void install(
     std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition
 );
 
-/* Selects an override and captures the logical source when a timed blend begins. */
+/*
+ * Selects the compiled target for a live Space and captures the logical
+ * source when the admitted duration starts a timed blend.
+ */
 void select(
     serakki::session::Session &session,
-    serakki::identity::Identity space_id,
-    serakki::uid::Uid target_uid,
-    serakki::time::Milliseconds duration_ms
+    serakki::slot::Slot space_slot,
+    definition::Index target_idx,
+    std::uint32_t duration_ms
 );
 
 /* Removes the override before reset or retirement. */

@@ -14,7 +14,6 @@
 #include "counter/fn/apply.hpp"
 #include "counter/schema/value.hpp"
 #include "slot/schema/slot.hpp"
-#include "outcome-plan/fn/require.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome-plan/schema/counter.hpp"
@@ -35,6 +34,7 @@
 #include "item/schema/definition.hpp"
 #include "config/schema/slice.hpp"
 #include "item/schema/catalog.hpp"
+#include "definition/schema/index.hpp"
 
 #include <expected>
 #include <span>
@@ -62,21 +62,20 @@ Status attempt(
         const auto owner_slot = condition.self_slot;
         if (session.items.holds[owner_slot] != 0) return std::unexpected(held(condition.subject_id));
         const auto owner_uid = config.items.entries[session.items.definitions[owner_slot]].uid;
-        const auto &choice = catalog.choices[program.choices->begin];
-        const auto entries = *choice.entries;
+        const auto entries = catalog.choices[program.choices.begin].entries;
         for (const auto &effect : std::span<const Effect>(catalog.effects).subspan(
                  entries.begin, entries.count
              )) {
             const auto &adjustment = std::get<Counter>(effect.operation);
             serakki::counter::apply(
-                session, records, owner_slot, {condition.subject_id, owner_uid, *adjustment.counter, *adjustment.delta}
+                session, records, owner_slot, {condition.subject_id, owner_uid, adjustment.counter, adjustment.delta}
             );
         }
         return {};
     }
 
-    const auto availability = plan::require(program.available);
-    if (availability.uid != 0 && !serakki::condition::evaluate(availability, condition, scratch.condition).active)
+    if (program.available_idx != definition::kNoIndex &&
+        !serakki::condition::evaluate(program.available_idx, condition, scratch.condition).active)
         return {};
 
     auto &selected = scratch.attempt_plan;

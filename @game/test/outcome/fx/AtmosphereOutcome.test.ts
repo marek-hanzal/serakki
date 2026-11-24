@@ -1,7 +1,9 @@
+// long-file: 257 lines; one Atmosphere fixture ties selection, transitions, checkpoint restore and rollback to exact Space instances.
 import { expect, it } from "@effect/vitest";
 import { Effect, Result } from "effect";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { readEngineAdmissionFx } from "~test/engine-worker/support/readEngineAdmissionFx";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import {
 	AtmosphereTestUids as A,
 	environmentFn,
@@ -177,13 +179,28 @@ it.effect(
 					},
 				}),
 			);
-			f.engine.resultFn(f.engine.startLineFn(actor.id, P.invalid));
-			const invalidBefore = f.engine.readCheckpointFn();
-			// The first step finishes the front and the second rejects the invalid Outcome.
-			expect(f.engine.advanceFn(2).outcome.kind).toBe("error");
-			expect(f.engine.readCheckpointFn().state).toEqual(invalidBefore.state);
-			f.engine.resultFn(f.engine.advanceFn());
-			expect(f.engine.readCheckpointFn().state.atmosphereBySpace?.[f.lab]).toEqual({
+			f.engine.resultFn(f.engine.startLineFn(actor.id, P.spawn));
+			const exhaustedBefore = {
+				...f.engine.readCheckpointFn(),
+				identityCursor: Number.MAX_SAFE_INTEGER,
+			};
+			const exhausted = yield* createEngineFixtureFx({
+				config: f.prepared,
+				initial: {
+					kind: "restore",
+					checkpoint: exhaustedBefore,
+				},
+			});
+			/* The first step finishes the front. The second fails when the spawn issues an identity. */
+			expect(exhausted.advanceFn(2).outcome).toMatchObject({
+				kind: "error",
+				error: {
+					code: EngineErrorCode.InvalidRuntime,
+				},
+			});
+			expect(exhausted.readCheckpointFn()).toEqual(exhaustedBefore);
+			exhausted.resultFn(exhausted.advanceFn());
+			expect(exhausted.readCheckpointFn().state.atmosphereBySpace?.[f.lab]).toEqual({
 				atmosphereUid: A.warm,
 			});
 			expect(midway.state.atmosphereBySpace?.[f.lab]?.transition?.elapsedMs).toBe(22_500);

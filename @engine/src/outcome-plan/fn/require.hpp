@@ -1,7 +1,6 @@
 #pragma once
 
 #include "board-location/schema/location.hpp"
-#include "outcome/schema/compiled.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/failure_field.hpp"
 #include "error/schema/wire_error_code.hpp"
@@ -12,16 +11,6 @@
 #include <string>
 
 namespace serakki::outcome::plan {
-
-/*
- * A deferred operand becomes a command failure only if selection reaches
- * it. Earlier gates and draws can leave the operand unread.
- */
-template <typename T>
-[[nodiscard]] const T &require(const Compiled<T> &operand) {
-    if (!operand) throw error::make(serakki::error::WireErrorCode::invalid_runtime, operand.error().message);
-    return *operand;
-}
 
 /* Requires the captured subject before selecting a Self effect. */
 inline void require_self(serakki::identity::Identity self_id) {

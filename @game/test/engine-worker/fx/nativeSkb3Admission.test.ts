@@ -212,7 +212,7 @@ it("rejects invalid authored defaults in Construct, including unused Items and S
 	}
 });
 
-it("rejects invalid Outcome probabilities, weights and playlists in Construct even for dormant Items", async () => {
+it("rejects malformed Outcome plans and unbound operands in Construct even for dormant Items", async () => {
 	const binding = await Effect.runPromise(loadTestEngineBindingFx());
 	const { valid, invalid } = createOutcomeConstructInputsFn();
 	binding.createFn(binding.encodeFn(valid)).free();

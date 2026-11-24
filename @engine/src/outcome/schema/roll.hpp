@@ -1,7 +1,6 @@
 #pragma once
 
 #include "config/schema/slice.hpp"
-#include "outcome/schema/compiled.hpp"
 
 #include <cstdint>
 
@@ -16,7 +15,7 @@ struct Roll {
     std::uint32_t chance = kPercentScale;
 
     /* Effects resolved in authored order when the draw passes. */
-    Compiled<config::Slice> effects = config::Slice{};
+    config::Slice effects{};
 };
 
 }

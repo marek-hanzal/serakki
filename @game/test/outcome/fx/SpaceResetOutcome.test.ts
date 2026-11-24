@@ -139,17 +139,14 @@ it.effect(
 		}),
 );
 it.effect(
-	"a missing global destination rolls back earlier placements without publishing navigation",
+	"rolls back earlier placements without navigation when a named reset reaches an unopened Space",
 	() =>
 		Effect.gen(function* () {
 			const f = yield* setupFx([
 				item,
 				{
-					type: "space",
-					space: {
-						type: "space",
-						spaceUid: 999001,
-					},
+					...reset,
+					targetSpaceUid: U.room2,
 				},
 			]);
 			const after = f.runFn(901);

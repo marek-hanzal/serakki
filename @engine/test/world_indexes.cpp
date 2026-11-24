@@ -1,4 +1,4 @@
-// long-file: 480 lines; verifies Session indexes across rewind, rollback and slot reuse.
+// long-file: 481 lines; verifies Session indexes across rewind, rollback and slot reuse.
 #include "atmosphere/fn/override.hpp"
 #include "clock/fn/set.hpp"
 #include "interval/fn/schedule.hpp"
@@ -314,7 +314,8 @@ static void test_population_at_pinned_mark(const Config &cfg) {
     ENGINE_CHECK(serakki::population::board(runtime.spaces.rows[remote], cfg, adjacent_items, {0, 1}, 2) == 2);
 
     auto condition_scratch = serakki::condition::prepare(cfg);
-    const serakki::definition::Reference condition{401, serakki::condition::find(cfg.conditions, item_definition, 401)};
+    const auto condition_idx = serakki::condition::find(cfg.conditions, item_definition, 401);
+    ENGINE_CHECK(condition_idx != serakki::definition::kNoIndex);
     serakki::condition::Context context{
         .session = runtime,
         .population_mark = before_space,
@@ -324,10 +325,10 @@ static void test_population_at_pinned_mark(const Config &cfg) {
         .author = item,
     };
     /* The origin exists in context. Its pinned population is zero before Space creation. */
-    ENGINE_CHECK(serakki::condition::evaluate(condition, context, condition_scratch).active);
+    ENGINE_CHECK(serakki::condition::evaluate(condition_idx, context, condition_scratch).active);
     ENGINE_CHECK(serakki::undo::mark(runtime.journal) == after_spawn && serakki::space::find(runtime.spaces, origin_space) == remote);
     context.population_mark = after_spawn;
-    ENGINE_CHECK(!serakki::condition::evaluate(condition, context, condition_scratch).active);
+    ENGINE_CHECK(!serakki::condition::evaluate(condition_idx, context, condition_scratch).active);
 }
 
 static void test_override_checkpoint_order(const Config &cfg) {

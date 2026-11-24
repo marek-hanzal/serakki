@@ -93,14 +93,13 @@ inline void complete(
         serakki::record::append(
             records, JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid}
         );
-        const auto &choice = catalog.choices[program.choices->begin];
-        const auto entries = *choice.entries;
+        const auto entries = catalog.choices[program.choices.begin].entries;
         for (const auto &effect : std::span<const serakki::outcome::Effect>(catalog.effects).subspan(
                  entries.begin, entries.count
              )) {
             const auto &adjustment = std::get<serakki::outcome::Counter>(effect.operation);
             serakki::counter::apply(
-                session, records, owner_slot, {owner_id, owner_uid, *adjustment.counter, *adjustment.delta}
+                session, records, owner_slot, {owner_id, owner_uid, adjustment.counter, adjustment.delta}
             );
         }
         return;

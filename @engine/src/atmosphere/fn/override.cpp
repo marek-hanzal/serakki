@@ -4,18 +4,16 @@
 #include "session/schema/session.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "atmosphere/fn/effective.hpp"
-#include "atmosphere/fn/find.hpp"
+#include "atmosphere/schema/catalog.hpp"
+#include "atmosphere/schema/definition.hpp"
 #include "config/schema/config.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/failure_field.hpp"
 #include "error/schema/wire_error_code.hpp"
-#include "error/schema/failure.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
-#include "clock/constant/day_ms.hpp"
 #include "clock/constant/game_ms_per_step.hpp"
 #include "definition/schema/index.hpp"
-#include "space/fn/find.hpp"
 #include "atmosphere/fn/link.hpp"
 #include "space/schema/spaces.hpp"
 #include "undo/schema/entry.hpp"
@@ -25,8 +23,6 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/atmosphere_override.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "time/schema/milliseconds.hpp"
-#include "uid/schema/uid.hpp"
 #include "definition/schema/reference.hpp"
 #include "session/schema/header.hpp"
 
@@ -40,11 +36,9 @@ namespace serakki::atmosphere {
 
 using serakki::error::FailureField;
 using serakki::error::WireErrorCode;
-using serakki::definition::kNoIndex;
 using serakki::slot::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
-using serakki::uid::Uid;
 
 void set_map(serakki::session::Session &session, bool present) {
     if (session.header.has_atmosphere_map == present) return;
@@ -90,36 +84,29 @@ void install(
 
 void select(
     serakki::session::Session &session,
-    Identity space_id,
-    Uid target_uid,
-    serakki::time::Milliseconds duration_ms
+    Slot space_slot,
+    definition::Index target_idx,
+    std::uint32_t duration_ms
 ) {
-    auto transition_failure = [&](const char *reason) {
-        return error::make(
+    const auto &space = session.spaces.rows[space_slot];
+    const definition::Reference current_atmosphere = serakki::atmosphere::effective(space, *session.config);
+    if (current_atmosphere.uid == 0) {
+        throw error::make(
             WireErrorCode::atmosphere_transition,
-            {{FailureField::space, space_id},
-             {FailureField::atmosphere_uid, target_uid},
-             {FailureField::reason, reason}},
+            {{FailureField::space, space.id},
+             {FailureField::atmosphere_uid, session.config->atmospheres.entries[target_idx].uid},
+             {FailureField::reason, "missing-atmosphere"}},
             "Atmosphere transition cannot resolve its context."
         );
-    };
-    const definition::Index target_index = serakki::atmosphere::find(session.config->atmospheres, target_uid);
-    if (target_index == kNoIndex) throw transition_failure("missing-atmosphere");
-    const Slot space_slot = serakki::space::find(session.spaces, space_id);
-    if (space_slot == kNoSlot) throw transition_failure("missing-space");
-    const definition::Reference current_atmosphere =
-        serakki::atmosphere::effective(session.spaces.rows[space_slot], *session.config);
-    if (current_atmosphere.uid == 0) throw transition_failure("missing-atmosphere");
-    if (current_atmosphere.uid == target_uid) return;
-    if (duration_ms > serakki::clock::kDayMs)
-        throw error::make(WireErrorCode::invalid_runtime, "Atmosphere duration is invalid.");
+    }
+    if (current_atmosphere.index == target_idx) return;
     std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition;
     if (duration_ms != 0) {
         transition = serakki::atmosphere::state::AtmosphereTransitionState{
-            current_atmosphere.uid, static_cast<std::uint32_t>(duration_ms), 0,
+            current_atmosphere.uid, duration_ms, 0,
         };
     }
-    serakki::atmosphere::install(session, space_slot, target_index, transition);
+    serakki::atmosphere::install(session, space_slot, target_idx, transition);
     session.dirty = true;
 }
 

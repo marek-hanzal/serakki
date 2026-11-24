@@ -4,10 +4,6 @@ namespace serakki::config {
 struct Builder;
 }
 
-namespace serakki::outcome {
-struct Catalog;
-}
-
 namespace serakki::recipe {
 struct Catalog;
 }
@@ -21,14 +17,13 @@ namespace serakki::item {
 struct Definition;
 
 /*
- * Completes a registered Item after Conditions can be resolved. Registers its
- * Recipes in authored order so the later Interval pass can resolve Order targets.
+ * Compiles the Item's presentation and static data once Conditions are ready.
+ * Registers every Recipe in authored order before the Outcome pass binds Orders.
  */
 void compile(
     skb3::value::Value authored,
     Definition &definition,
     recipe::Catalog &recipes,
-    outcome::Catalog &outcomes,
     serakki::config::Builder &builder
 );
 

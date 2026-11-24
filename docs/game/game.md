@@ -227,14 +227,14 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 ### Order
 
 - Order immediately starts one exact recipe on one real instance: Self, or the first candidate of a query from the captured physical origin, sorted like material selection over the pinned population. Removed or changed-definition identities are skipped without substitution.
-- Each candidate uses the canonical immediate start; the first that starts ends the search. Busy owners, unavailable Conditions and missing material continue to the next; invalid references and engine defects keep their error channel. Retired Self makes Self Order a no-op.
+- Each candidate uses the canonical immediate start. Busy owners, unavailable Conditions and missing material continue to the next candidate. For a contact, Self must have the Item definition that owns the compiled Recipe or the Order fails. Retired Self makes Self Order a no-op.
 - If nobody can start, Order blocks the whole owning attempt. Target existence, idleness and payment read the unpublished draft; Condition facts stay pinned to the outer attempt.
 - Output waits for a later eligible Tick, so earlier Orders cannot provide outputs to later siblings. A later sibling block rolls back the start and payment without backtracking. Order consumes no Move allowance.
 - Invariant: no request or deferred dispatch pass exists.
 
 ### Ordered application and Move
 
-- Planning resolves Item quantities, Move's Self and target selector, Space destination selectors, Inventory owner and definition identities, and [Space reset](#space-reset) definition references before application. Inventory allocation waits until application, when the owner must still exist.
+- Planning chooses Item quantities and captures Self, the physical origin, Previous and the exact Inventory owner from the pinned context. Inventory allocation waits until application, when the owner must still exist.
 - One application boundary applies placement, Move, Remove, navigation, Space reset, Order, Time, Atmosphere and Playlist in authored order inside the owning attempt. The last applied navigation, Time, Atmosphere or Playlist selection wins; later rejection rolls back the attempt. Conditions are never re-evaluated against the intermediate draft.
 - If an Inventory created earlier in the same transaction is destroyed, later Outcomes anchored there are skipped.
 - Move advances actual Self toward its optional target selector. It is available only in Production and Intervals, so a contact cannot synchronously start another Move. Routing reads the evolving draft only when that Move is reached. [Routing](../../@engine/src/routing/fn/next.hpp)

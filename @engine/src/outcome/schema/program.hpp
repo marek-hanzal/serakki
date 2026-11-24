@@ -1,8 +1,7 @@
 #pragma once
 
 #include "config/schema/slice.hpp"
-#include "definition/schema/reference.hpp"
-#include "outcome/schema/compiled.hpp"
+#include "definition/schema/index.hpp"
 #include "outcome/schema/form.hpp"
 
 namespace serakki::outcome {
@@ -12,14 +11,14 @@ namespace serakki::outcome {
  * stores its Catalog index and the program describes which branches to read.
  */
 struct Program {
-    /* Optional outer Condition checked before selecting branches. */
-    Compiled<definition::Reference> available = definition::Reference{};
+    /* Index of the author's optional outer Condition, checked before selecting branches. */
+    definition::Index available_idx = definition::kNoIndex;
 
     /* Tells the planner whether one branch or a weighted choice runs. */
-    Compiled<Form> form = Form::sequence;
+    Form form = Form::sequence;
 
     /* Range of branches in authored order in the Catalog. */
-    Compiled<config::Slice> choices = config::Slice{};
+    config::Slice choices{};
 
     /* An unguarded sequence of bound Counter adjustments can apply to live Self directly. */
     bool fast_direct_counters = false;

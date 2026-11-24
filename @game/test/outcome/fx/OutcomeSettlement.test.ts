@@ -326,7 +326,7 @@ it.effect(
 			]);
 		}),
 );
-it.effect("does not publish a round-trip Space event or apply rejected Space outcomes", () =>
+it.effect("suppresses round-trip navigation and leaves a gated destination unopened", () =>
 	Effect.gen(function* () {
 		const config = configFn(
 			tableFn([
@@ -341,7 +341,7 @@ it.effect("does not publish a round-trip Space event or apply rejected Space out
 				{
 					...spaceFn({
 						type: "space",
-						spaceUid: U.missingRoom3,
+						spaceUid: U.room7,
 					}),
 					available: U.ownerReward,
 				},
@@ -356,7 +356,7 @@ it.effect("does not publish a round-trip Space event or apply rejected Space out
 				{
 					...spaceFn({
 						type: "space",
-						spaceUid: U.missingRoom3,
+						spaceUid: U.room7,
 					}),
 					available: U.ownerNighttime,
 				},
@@ -371,8 +371,6 @@ it.effect("does not publish a round-trip Space event or apply rejected Space out
 		expect(after.state.currentSpace).toBe(f.initial.state.currentSpace);
 		expect(after.state.previousSpace).toBeUndefined();
 		expect(events.some(({ type }) => type === "current-space:changed")).toBe(false);
-		expect(after.state.spaces.some(({ creatingDef }) => creatingDef === U.missingRoom3)).toBe(
-			false,
-		);
+		expect(after.state.spaces.some(({ creatingDef }) => creatingDef === U.room7)).toBe(false);
 	}),
 );

@@ -6,13 +6,8 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "space-destination/schema/kind.hpp"
-#include "error/fn/make.hpp"
-#include "error/schema/failure_field.hpp"
-#include "error/schema/wire_error_code.hpp"
-#include "error/schema/failure_ref.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
-#include "definition/fn/found.hpp"
 #include "definition/schema/index.hpp"
 #include "outcome-placement/fn/resolve.hpp"
 #include "outcome-placement/schema/target.hpp"
@@ -101,13 +96,6 @@ Status apply(
     if (!*resolved) return {};
     const auto &target = **resolved;
 
-    if (!effect.is_self && !definition::found(effect.item)) {
-        throw error::make(
-            serakki::error::WireErrorCode::item_not_found,
-            {{serakki::error::FailureField::item_uid, effect.item.uid}},
-            "Drop Item definition is missing."
-        );
-    }
     if (effect.is_self && contains_owner_in_ancestry(session, effect.self_id, target.space_slot))
         return std::unexpected(Refusal{
             DestinationRefusal{DestinationRefusal::Reason::self_inventory}, "self-inventory"

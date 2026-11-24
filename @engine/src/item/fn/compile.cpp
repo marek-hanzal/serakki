@@ -4,8 +4,6 @@
 #include "artwork/schema/definition.hpp"
 #include "config/schema/config.hpp"
 #include "config/schema/builder.hpp"
-#include "contact/fn/compile.hpp"
-#include "contact/schema/rule.hpp"
 #include "counter/fn/compile.hpp"
 #include "counter/schema/initial.hpp"
 #include "error/fn/make.hpp"
@@ -44,7 +42,6 @@ void compile(
     skb3::value::Value authored,
     Definition &definition,
     recipe::Catalog &recipes,
-    outcome::Catalog &outcomes,
     serakki::config::Builder &builder
 ) {
     const auto ui = value::text(value::at(authored, "ui"));
@@ -81,7 +78,7 @@ void compile(
         if (const auto lines = value::find(*production, "lines")) {
             if (!value::is_array(*lines)) invalid_item("production.lines must be array.");
             for (const auto line : *lines) {
-                auto recipe = serakki::recipe::compile(line, definition.index, outcomes, builder);
+                auto recipe = serakki::recipe::compile(line, definition.index, builder);
                 const auto recipe_index = serakki::recipe::insert(recipes, std::move(recipe));
                 definition.recipes.push_back(recipe_index);
             }
@@ -90,15 +87,6 @@ void compile(
 
     if ((definition.ui == Ui::action || definition.trigger == Trigger::action) && definition.recipes.size() != 1)
         invalid_item("Item action UI or trigger requires exactly one Recipe.");
-
-    if (const auto interactions = value::find(authored, "interactions");
-        interactions && !value::is_null(*interactions)) {
-        if (!value::is_array(*interactions)) invalid_item("item.interactions must be array.");
-        definition.interactions.reserve(value::size(*interactions));
-        for (const auto interaction : *interactions) {
-            definition.interactions.push_back(contact::compile(interaction, definition.index, outcomes, builder));
-        }
-    }
 }
 
 }

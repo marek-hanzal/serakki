@@ -3,8 +3,6 @@ import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import type { z } from "zod";
-import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -194,7 +192,7 @@ it.effect(
 );
 
 it.effect(
-	"uses Chebyshev ties and reach, skips absent Counter candidates and rejects invalid recipes",
+	"ranks candidates by Chebyshev distance and row order, respects reach, and skips an absent live Counter",
 	() =>
 		Effect.gen(function* () {
 			for (const variant of [
@@ -250,25 +248,6 @@ it.effect(
 							},
 				]);
 			}
-			const invalid = yield* setupFx(configFn(), [
-				{
-					...order,
-					productionUid: U.line,
-				},
-			]);
-			invalid.startFn(invalid.source.id, U.waterLine);
-			const before = invalid.engine.readCheckpointFn();
-			expect(invalid.engine.advanceFn().outcome).toMatchObject({
-				kind: "error",
-				error: expect.arrayContaining([
-					EngineErrorCode.OrderReferenceError,
-					[
-						Skb3.FailureField.productionUid,
-						U.line,
-					],
-				]),
-			});
-			expect(invalid.engine.readCheckpointFn().state).toEqual(before.state);
 		}),
 );
 it.effect("does not substitute new or replaced targets after resolution", () =>

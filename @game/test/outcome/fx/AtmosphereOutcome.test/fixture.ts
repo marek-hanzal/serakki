@@ -1,4 +1,4 @@
-// long-file: 313 lines; one Atmosphere scenario world: its authored Lines and the setup that drives them are read together; the formatter expands the literals.
+// long-file: 322 lines; one Atmosphere scenario world: its authored Lines and the setup that drives them are read together; the formatter expands the literals.
 import { Effect } from "effect";
 import { z } from "zod";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
@@ -30,7 +30,7 @@ export const AtmosphereLineUids = {
 	same: 905,
 	retarget: 906,
 	blocked: 907,
-	invalid: 908,
+	spawn: 908,
 	reset: 909,
 	resetAgain: 910,
 	cold: 911,
@@ -171,8 +171,17 @@ const configFn = () =>
 							},
 						]),
 						{
-							...lineFn(P.invalid, [
-								selectionFn(999002),
+							...lineFn(P.spawn, [
+								{
+									type: "item",
+									subject: "item",
+									itemUid: A.tool,
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
+								},
 							]),
 							runtimeMs: 200,
 						},

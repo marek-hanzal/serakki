@@ -4,7 +4,6 @@
 // IWYU pragma: begin_exports
 #include "outcome/schema/atmosphere.hpp"
 #include "outcome/schema/counter.hpp"
-#include "outcome/schema/invalid.hpp"
 #include "outcome/schema/move.hpp"
 #include "outcome/schema/navigation.hpp"
 #include "outcome/schema/order.hpp"
@@ -23,7 +22,6 @@ namespace serakki::outcome {
 
 /* Compiled arguments for one effect that planning resolves against a snapshot. */
 using Operation = std::variant<
-    Invalid,
     Counter,
     Transfer,
     Time,

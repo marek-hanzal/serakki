@@ -35,7 +35,7 @@ Destination destination(const outcome::Destination &spec, const Context &context
         resolved.captured_space = require_origin(context.condition.origin).space;
         break;
     case serakki::space::destination::Kind::global:
-        resolved.space = require(spec.space);
+        resolved.space = spec.space;
         break;
     case serakki::space::destination::Kind::inventory:
         resolved.owner_is_self = spec.owner == outcome::Destination::Owner::self;
@@ -52,7 +52,7 @@ Destination destination(const outcome::Destination &spec, const Context &context
             }
             resolved.owner_id = context.interaction_target;
         }
-        resolved.space = require(spec.space);
+        resolved.space = spec.space;
         break;
     }
     return resolved;

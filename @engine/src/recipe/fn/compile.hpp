@@ -6,10 +6,6 @@ namespace serakki::config {
 struct Builder;
 }
 
-namespace serakki::outcome {
-struct Catalog;
-}
-
 namespace serakki::skb3::value {
 struct Value;
 }
@@ -20,13 +16,12 @@ struct Recipe;
 
 /*
  * Compiles one authored Production line after its Item's Conditions are
- * available. Claims the line's UID in the shared builder and binds
- * the gates, material selectors and completion Outcome.
+ * available. Claims the UID and binds gates and material selectors.
+ * The completed Recipe catalog then supplies references for Outcomes.
  */
 [[nodiscard]] Recipe compile(
     skb3::value::Value line,
     definition::Index owner_item,
-    outcome::Catalog &outcomes,
     serakki::config::Builder &builder
 );
 

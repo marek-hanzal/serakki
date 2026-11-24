@@ -14,6 +14,7 @@
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
+#include "outcome/schema/source.hpp"
 
 #include <algorithm>
 #include <cstdint>

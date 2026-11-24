@@ -3,10 +3,6 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
-#include "recipe/fn/find.hpp"
-#include "error/fn/make.hpp"
-#include "error/schema/wire_error_code.hpp"
-#include "definition/schema/index.hpp"
 #include "slot/schema/slot.hpp"
 #include "outcome-plan/schema/order.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
@@ -45,15 +41,11 @@ serakki::outcome::Status apply(
         const auto owner_slot = serakki::item::find(items, order.self_id);
         const auto definition_index = plan.owner_def.index;
         if (owner_slot == slot::kNoSlot || items.definitions[owner_slot] != definition_index) return {};
-        const auto recipe_index = serakki::recipe::find(config.recipes, definition_index, order.recipe_uid);
-        if (recipe_index == definition::kNoIndex) {
-            throw error::make(serakki::error::WireErrorCode::order_reference, "Order recipe missing.");
-        }
         const serakki::condition::Context context{
             session, plan.population_mark, plan.self_mark, plan.context_mark, owner_slot, order.self_id, plan.origin,
             {config.items.entries[definition_index].uid, definition_index},
         };
-        if (!serakki::production::start(session, records, owner_slot, recipe_index, context, condition_scratch, inputs)) {
+        if (!serakki::production::start(session, records, owner_slot, order.recipe_idx, context, condition_scratch, inputs)) {
             return std::unexpected(serakki::outcome::Refusal{serakki::outcome::OrderRefusal{}, "order-unavailable"});
         }
         return {};
@@ -63,9 +55,6 @@ serakki::outcome::Status apply(
         const auto &candidate = plan.order_candidates[order.candidate_begin + index];
         const auto owner_slot = serakki::item::find(items, candidate.id);
         if (owner_slot == slot::kNoSlot || items.definitions[owner_slot] != candidate.definition_index) continue;
-        const auto recipe_index = serakki::recipe::find(config.recipes, candidate.definition_index, order.recipe_uid);
-        if (recipe_index == definition::kNoIndex) continue;
-
         /*
          * The query captured the producer's cell and population for gates.
          * Its live slot supplies the Job owner and the origin for payment.
@@ -75,7 +64,7 @@ serakki::outcome::Status apply(
             slot::kNoSlot, candidate.id, candidate.location,
             {config.items.entries[candidate.definition_index].uid, candidate.definition_index},
         };
-        if (serakki::production::start(session, records, owner_slot, recipe_index, context, condition_scratch, inputs))
+        if (serakki::production::start(session, records, owner_slot, order.recipe_idx, context, condition_scratch, inputs))
             return {};
     }
 

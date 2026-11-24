@@ -22,8 +22,8 @@ namespace serakki::space::destination {
 
 /*
  * Finds or initializes a Global Space or an Item's Inventory for an
- * Outcome. It checks the definition reference first. Owner zero selects
- * a Global Space. A missing Inventory owner yields kNoSlot. An existing
+ * Outcome with an admitted definition. Owner zero selects a Global
+ * Space. A missing Inventory owner yields kNoSlot. An existing
  * Inventory is usable when its owner is held. Initializing a Space appends
  * its Record inside the caller's transaction.
  */

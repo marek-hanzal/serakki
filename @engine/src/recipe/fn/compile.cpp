@@ -6,7 +6,6 @@
 #include "condition/fn/find.hpp"
 #include "config/schema/config.hpp"
 #include "config/schema/builder.hpp"
-#include "outcome/fn/compile.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "definition/fn/found.hpp"
@@ -38,9 +37,7 @@ using serakki::error::WireErrorCode;
 using serakki::skb3::value::Value;
 using serakki::uid::Uid;
 
-Recipe compile(
-    Value line, definition::Index owner_item, outcome::Catalog &outcomes, Builder &builder
-) {
+Recipe compile(Value line, definition::Index owner_item, Builder &builder) {
     Recipe recipe;
     recipe.uid = uid::read(value::at(line, "uid"));
     config::claim(builder, recipe.uid);
@@ -81,9 +78,6 @@ Recipe compile(
         });
     }
 
-    recipe.outcome = outcome::compile(
-        value::at(line, "outcome"), outcome::Source::production, owner_item, outcomes, builder.config
-    );
     return recipe;
 }
 

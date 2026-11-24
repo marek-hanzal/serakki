@@ -1,7 +1,6 @@
 #include "outcome-plan/fn/candidates.hpp"
 
 #include "board-location/schema/location.hpp"
-#include "outcome/schema/order_target.hpp"
 #include "location/schema/coordinate.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "outcome-plan/schema/rank.hpp"
@@ -9,7 +8,7 @@
 #include "space/fn/find.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
-#include "definition/schema/reference.hpp"
+#include "definition/schema/index.hpp"
 #include "query/schema/reach.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/schema/spaces.hpp"
@@ -51,7 +50,8 @@ bool matches(serakki::query::Reach reach, serakki::location::Coordinate distance
 void candidates(
     const serakki::session::Session &session,
     const BoardLocation &origin,
-    const outcome::OrderTarget &target,
+    definition::Index item_idx,
+    query::Reach reach,
     std::vector<OrderCandidate> &output
 ) {
     const Slot space_slot = serakki::space::find(session.spaces, origin.space);
@@ -61,12 +61,12 @@ void candidates(
     std::vector<Rank> ranked;
     for (Slot slot = session.spaces.rows[space_slot].item_head; slot != slot::kNoSlot;
          slot = session.items.next_in_space[slot]) {
-        if (items.definitions[slot] != target.item.index) continue;
+        if (items.definitions[slot] != item_idx) continue;
         const BoardLocation location = items.locations[slot];
-        if (target.reach != serakki::query::Reach::world && origin.space != location.space) continue;
+        if (reach != serakki::query::Reach::world && origin.space != location.space) continue;
         const auto distance_from_origin = distance(origin, location);
-        if (!matches(target.reach, distance_from_origin)) continue;
-        ranked.push_back({distance_from_origin, {items.ids[slot], target.item.index, location}});
+        if (!matches(reach, distance_from_origin)) continue;
+        ranked.push_back({distance_from_origin, {items.ids[slot], item_idx, location}});
     }
 
     std::ranges::sort(ranked, [](const Rank &left, const Rank &right) {

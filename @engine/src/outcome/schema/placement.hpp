@@ -1,7 +1,6 @@
 #pragma once
 
 #include "definition/schema/reference.hpp"
-#include "outcome/schema/compiled.hpp"
 #include "outcome/schema/destination.hpp"
 #include "outcome/schema/quantity.hpp"
 #include "outcome/schema/spawn_target.hpp"
@@ -17,19 +16,19 @@ struct Placement {
     bool is_self = false;
 
     /* Definition to use for a spawn. Self takes its definition from context. */
-    Compiled<definition::Reference> item = definition::Reference{};
+    definition::Reference item{};
 
     /* Bounds for the spawn count chosen during planning. */
-    Compiled<Quantity> quantity = Quantity{};
+    Quantity quantity{};
 
     /* Cell search strategy when an explicit target is absent. */
-    Compiled<serakki::placement::Kind> placement = serakki::placement::Kind::drop;
+    serakki::placement::Kind placement = serakki::placement::Kind::drop;
 
     /* Optional Space to place in, resolved from the planning context. */
-    Compiled<std::optional<Destination>> destination = std::optional<Destination>{};
+    std::optional<Destination> destination;
 
     /* Optional explicit Global Space cell for a spawn. */
-    Compiled<std::optional<SpawnTarget>> target = std::optional<SpawnTarget>{};
+    std::optional<SpawnTarget> target;
 };
 
 }
