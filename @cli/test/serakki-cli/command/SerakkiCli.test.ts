@@ -52,7 +52,7 @@ describe("serakki CLI", () => {
 				data,
 			]);
 			expect(output.stdout).toBe(
-				`=== Projects\nProject: ${project.title}\nProject ID: ${project.projectId}\n`,
+				`=== Projects\nProject: ${project.config.meta.title}\nProject ID: ${project.projectId}\n`,
 			);
 		} finally {
 			await Effect.runPromise(repository.closeFx);
