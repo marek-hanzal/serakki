@@ -1,7 +1,10 @@
-import { type ParsedLocation, useRouter } from "@tanstack/react-router";
+import { type CommitLocationOptions, type ParsedLocation, useRouter } from "@tanstack/react-router";
 import { useCallback, useLayoutEffect, useMemo } from "react";
 
 export namespace useStudioReturnNavigation {
+	/** A built destination; `resetScroll: false` keeps the scroll a search-only replacement must not reset. */
+	export type Target = ParsedLocation & Pick<CommitLocationOptions, "resetScroll">;
+
 	export interface Props {
 		/** Identifies the routed owner; replacing it releases its waiting native blocker. */
 		readonly owner: object;
@@ -9,7 +12,7 @@ export namespace useStudioReturnNavigation {
 		readonly ownsSourceFn: () => boolean;
 	}
 	export interface Output {
-		readonly returnFn: (target: ParsedLocation, replace?: boolean) => Promise<void>;
+		readonly returnFn: (target: Target, replace?: boolean) => Promise<void>;
 	}
 }
 
@@ -36,7 +39,7 @@ export const useStudioReturnNavigation = ({
 		],
 	);
 	const returnFn = useCallback(
-		async (target: ParsedLocation, replace = false) => {
+		async (target: useStudioReturnNavigation.Target, replace = false) => {
 			if (!ownsSourceFn()) return;
 			// Router commits chain, so a waiting predecessor blocker would otherwise veto a later return to its target.
 			lease.releaseFn();

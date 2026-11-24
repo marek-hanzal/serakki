@@ -1,6 +1,6 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
-import { type ParsedLocation, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { use, useCallback, useMemo } from "react";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
@@ -15,7 +15,7 @@ export namespace useStudioCatalogNavigation {
 	export interface Output {
 		readonly enabled: boolean;
 		readonly canActFn: () => boolean;
-		readonly replaceFn: (buildTargetFn: () => ParsedLocation) => void;
+		readonly replaceFn: (buildTargetFn: () => useStudioReturnNavigation.Target) => void;
 	}
 }
 
@@ -74,7 +74,7 @@ export const useStudioCatalogNavigation = ({
 		ownsSourceFn: canActFn,
 	});
 	const replaceFn = useCallback(
-		(buildTargetFn: () => ParsedLocation) => {
+		(buildTargetFn: () => useStudioReturnNavigation.Target) => {
 			// Build only after admission: an old callback may no longer have a matching source route.
 			if (canActFn()) void returnFn(buildTargetFn(), true);
 		},

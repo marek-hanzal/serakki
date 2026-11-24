@@ -1,5 +1,5 @@
 import { type ParsedLocation, useRouter } from "@tanstack/react-router";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
@@ -15,8 +15,6 @@ export namespace useItemFormNavigation {
 		readonly sectionId: SectionId;
 		readonly seed: ItemFormSeed;
 		readonly selection: FormSelection;
-		/** The collection entry open in this section, which the View reveals on return. */
-		readonly entryUid?: number;
 	}
 
 	export interface Output {
@@ -31,6 +29,8 @@ export namespace useItemFormNavigation {
 			conditionUid?: number,
 		) => Promise<void>;
 		readonly discardFn: () => Promise<void>;
+		/** Records the collection entry the author has open in the current section. */
+		readonly selectEntryFn: (entryUid: number) => void;
 	}
 }
 
@@ -42,7 +42,6 @@ export const useItemFormNavigation = ({
 	sectionId,
 	seed,
 	selection,
-	entryUid,
 }: useItemFormNavigation.Props): useItemFormNavigation.Output => {
 	const itemUid = item.uid;
 	const router = useRouter();
@@ -51,6 +50,23 @@ export const useItemFormNavigation = ({
 		// Canonical acknowledgement changes isNew without replacing this routed form visit.
 		identity: `item:${itemUid}:${sectionId}`,
 	});
+	// The entry last opened, scoped to its section: a return from another section names no entry.
+	const [entry, setEntryFn] = useState<{
+		readonly sectionId: SectionId;
+		readonly uid: number;
+	}>();
+	// Open entries record themselves from an effect, so the callback is stable per section.
+	const selectEntryFn = useCallback(
+		(uid: number) =>
+			setEntryFn({
+				sectionId,
+				uid,
+			}),
+		[
+			sectionId,
+		],
+	);
+	const entryUid = entry?.sectionId === sectionId ? entry.uid : undefined;
 	const { ruleSetUid, conditionUid, counterUid } = selection;
 	// Interval, Production and Interaction deep-link keys stay with the form; the View reveals the open entry instead.
 	const detailSearch = useMemo(
@@ -140,5 +156,6 @@ export const useItemFormNavigation = ({
 		detailLocation: locations.detail,
 		openInvalidSectionFn,
 		discardFn,
+		selectEntryFn,
 	};
 };

@@ -31,8 +31,10 @@ export const ProductionLineDetail = ({
 	return (
 		<StudioRootCard
 			dataUi="StudioProductionLineDetail"
-			data-ui-entry-uid={line.uid}
-			data-ui-revealed={revealed}
+			state={{
+				entryUid: line.uid,
+				revealed,
+			}}
 		>
 			<div className="min-w-0">
 				<h3 className="flex min-w-0 items-center gap-2 text-lg font-semibold leading-tight text-foreground">

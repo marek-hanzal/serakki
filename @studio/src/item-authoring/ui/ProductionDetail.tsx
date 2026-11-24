@@ -6,15 +6,8 @@ import { ProductionLineDetail } from "~studio/item-authoring/ui/ProductionLineDe
 import { useRevealEntry } from "~studio/item-authoring/ui/useRevealEntry";
 
 /** Lists every Production-owned recipe in authored order; each card links to its Edit route. */
-export const ProductionDetail = ({
-	item,
-	entryUid,
-}: {
-	readonly item: ItemSchema.Type;
-	/** The Line an Edit return reveals. */
-	readonly entryUid?: number;
-}) => {
-	const { containerRef, revealedUid } = useRevealEntry(entryUid);
+export const ProductionDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
+	const { containerRef, revealedUid } = useRevealEntry();
 	const production = item.production;
 	if (production === undefined)
 		return (

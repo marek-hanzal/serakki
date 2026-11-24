@@ -9,14 +9,11 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 export const InteractionsCollectionDetail = ({
 	direction,
 	item,
-	entryUid,
 }: {
 	readonly direction: InteractionSchema.Type["on"];
 	readonly item: ItemSchema.Type;
-	/** The interaction an Edit return reveals. */
-	readonly entryUid?: number;
 }) => {
-	const { containerRef, revealedUid } = useRevealEntry(entryUid);
+	const { containerRef, revealedUid } = useRevealEntry();
 	const entries = (item.interactions ?? []).flatMap((interaction, index) =>
 		interaction.on === direction
 			? [

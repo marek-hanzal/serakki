@@ -73,26 +73,6 @@ export const useFormController = ({
 	const uid = initialItem.uid;
 	// A foreign publication of this UID cannot turn the original create intent into an update.
 	const [isNew] = useState(routedNew);
-	// The entry last opened, scoped to its section: a return from another section names no entry.
-	const [entry, setEntryFn] = useState<{
-		readonly sectionId: SectionId;
-		readonly uid: number;
-	}>();
-	// Stable per section: open entries record themselves from an effect.
-	const selectEntryFn = useCallback(
-		(entryUid: number) =>
-			setEntryFn((current) =>
-				current?.sectionId === sectionId && current.uid === entryUid
-					? current
-					: {
-							sectionId,
-							uid: entryUid,
-						},
-			),
-		[
-			sectionId,
-		],
-	);
 	const navigation = useItemFormNavigation({
 		projectId: project.projectId,
 		item: initialItem,
@@ -100,7 +80,6 @@ export const useFormController = ({
 		sectionId,
 		seed,
 		selection,
-		entryUid: entry?.sectionId === sectionId ? entry.uid : undefined,
 	});
 	const fallback = useMemo(
 		() => readFormValuesFn(initialItem),
@@ -239,7 +218,7 @@ export const useFormController = ({
 		enableIntervalFn,
 		enableProductionFn,
 		detailSearch: navigation.detailSearch,
-		selectEntryFn,
+		selectEntryFn: navigation.selectEntryFn,
 		error: creation.error ?? draft.error,
 		discardFn: () => {
 			void navigation.discardFn();

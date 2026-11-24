@@ -44,8 +44,10 @@ export const InteractionDetail = ({
 	return (
 		<StudioRootCard
 			dataUi="StudioItemInteractionDetailCard"
-			data-ui-entry-uid={interaction.uid}
-			data-ui-revealed={revealed}
+			state={{
+				entryUid: interaction.uid,
+				revealed,
+			}}
 		>
 			<ButtonLink
 				data-action={`edit ${direction} rule`}

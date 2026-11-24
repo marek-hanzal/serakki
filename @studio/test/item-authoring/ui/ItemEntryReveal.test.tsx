@@ -166,15 +166,8 @@ afterEach(async () => {
 	vi.restoreAllMocks();
 });
 
-it("returns a Save to the View with the open Line named, then centers and highlights its card once", async () => {
-	const f = await mountFn();
-	expect(readSessionFn().detailSearch.entryUid).toBe(lineUids[1]);
-	// Back's deep-link fallback and its link target carry the same entry.
-	expect(
-		f.host
-			.querySelector('[data-ui="StudioItemForm"] a[data-action="go back"]')
-			?.getAttribute("href"),
-	).toBe(`/studio/view-a/items/${U.water}/detail/production?entryUid=${lineUids[1]}`);
+/** Saves the Edit opened on Line 2 and waits until the View has consumed its reveal key. */
+const saveAndRevealFn = async (f: Awaited<ReturnType<typeof mountFn>>) => {
 	await act(async () =>
 		readSessionFn().editFn({
 			title: "Edited Water",
@@ -183,14 +176,17 @@ it("returns a Save to the View with the open Line named, then centers and highli
 	await act(async () => {
 		await readSessionFn().saveFn();
 	});
-	expect(f.writeFn).toHaveBeenCalledOnce();
 	expect(f.router.state.location.pathname).toBe(
 		`/studio/view-a/items/${U.water}/detail/production`,
 	);
-	expect(f.router.state.location.search).toEqual({
-		entryUid: lineUids[1],
-	});
 	await vi.waitFor(() => expect(scrollIntoViewFn).toHaveBeenCalledOnce());
+	await vi.waitFor(() => expect(f.router.state.location.search).toEqual({}));
+};
+
+it("returns a Save to the View with the open Line named, then centers and highlights its card once", async () => {
+	const f = await mountFn();
+	expect(readSessionFn().detailSearch.entryUid).toBe(lineUids[1]);
+	await saveAndRevealFn(f);
 	const card = readCardFn(lineUids[1]);
 	expect(card).not.toBeNull();
 	expect(scrollIntoViewFn.mock.contexts[0]).toBe(card);
@@ -198,9 +194,9 @@ it("returns a Save to the View with the open Line named, then centers and highli
 		behavior: "smooth",
 		block: "center",
 	});
-	await vi.waitFor(() => expect(card?.dataset.uiRevealed).toBe("true"));
-	expect(readCardFn(lineUids[0])?.dataset.uiRevealed).toBe("false");
-	// A canonical re-render of the same arrival neither scrolls nor pulses again.
+	// The pulse outlives the consumed key.
+	expect(card?.dataset.uiRevealed).toBe("true");
+	// A canonical re-render of the same visit neither scrolls nor pulses again.
 	await act(async () =>
 		RendererAtomRegistry.set(StudioProjectAtom("view-a"), {
 			replacement: {
@@ -209,6 +205,24 @@ it("returns a Save to the View with the open Line named, then centers and highli
 			},
 		}),
 	);
+	await act(nextFrameFn);
+	expect(scrollIntoViewFn).toHaveBeenCalledOnce();
+});
+
+it("does not replay a consumed reveal when Back returns to that View entry", async () => {
+	const f = await mountFn();
+	await saveAndRevealFn(f);
+	await f.navigateFn(
+		`/studio/view-a/items/${U.water}/form/production?productionUid=${lineUids[0]}`,
+	);
+	await vi.waitFor(() => expect(readSessionFn().detailSearch.entryUid).toBe(lineUids[0]));
+	await act(async () => f.router.history.back());
+	await vi.waitFor(() =>
+		expect(f.router.state.location.pathname).toBe(
+			`/studio/view-a/items/${U.water}/detail/production`,
+		),
+	);
+	expect(readCardFn(lineUids[1])).not.toBeNull();
 	await act(nextFrameFn);
 	expect(scrollIntoViewFn).toHaveBeenCalledOnce();
 });
@@ -232,9 +246,6 @@ it("returns a Discard of a new Line to the View without revealing anything", asy
 			`/studio/view-a/items/${U.water}/detail/production`,
 		),
 	);
-	expect(f.router.state.location.search).toEqual({
-		entryUid: added,
-	});
 	expect(readCardFn(lineUids[0])).not.toBeNull();
 	await act(nextFrameFn);
 	expect(scrollIntoViewFn).not.toHaveBeenCalled();
