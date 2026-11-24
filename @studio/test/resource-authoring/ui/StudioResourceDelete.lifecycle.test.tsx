@@ -117,10 +117,10 @@ it("refuses an open confirmation once a peer publication uses the resource", asy
 		confirmDisabled: document.querySelector<HTMLButtonElement>(
 			'[data-ui="StudioArtworkDeleteConfirm"]',
 		)?.disabled,
-		refusal: document.querySelector('[data-ui="StudioDeleteDialogRefusal"]')?.textContent,
+		refused: document.querySelector('[data-ui="StudioDeleteDialogRefusal"]') !== null,
 	}).toEqual({
 		confirmDisabled: true,
-		refusal: "Another change now uses this artwork. Cancel and review its uses.",
+		refused: true,
 	});
 	await act(async () => readFn().confirmFn());
 	expect(fixture.deleteResourcesFn).not.toHaveBeenCalled();

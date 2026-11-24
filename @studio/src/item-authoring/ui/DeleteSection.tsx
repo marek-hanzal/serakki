@@ -114,7 +114,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 							data-action="force delete item"
 							data-ui="StudioItemForceDeleteOpen"
 							disabled={controller.forceImpact === undefined}
-							onClick={() => controller.openFn(true)}
+							onClick={() => controller.openFn("force")}
 						>
 							Force delete…
 						</DangerButton>
@@ -122,7 +122,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 						<DangerButton
 							data-action="delete item"
 							data-ui="StudioItemDeleteOpen"
-							onClick={() => controller.openFn(false)}
+							onClick={() => controller.openFn("safe")}
 						>
 							Delete
 						</DangerButton>

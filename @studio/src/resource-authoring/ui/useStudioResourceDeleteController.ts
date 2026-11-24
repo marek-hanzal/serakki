@@ -1,9 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Cause, Effect, Exit, Option } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -13,25 +9,19 @@ import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { readStudioResourceListTargetFn } from "~studio/resource-authoring/fn/readStudioResourceListTargetFn";
 import { deleteStudioResourceFx } from "~studio/resource-authoring/fx/deleteStudioResourceFx";
-import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
+import { useStudioDeleteConfirmation } from "~studio/authoring-shell/ui/useStudioDeleteConfirmation";
 
 export namespace useStudioResourceDeleteController {
 	export interface Props {
 		readonly resourceUid: IdSchema.Type;
 		readonly type: Exclude<ResourceTypeSchema.Type, "material">;
 	}
-	export interface Output {
+	/** `force` is an Audio deletion that also removes its assignments. */
+	export interface Output
+		extends Omit<useStudioDeleteConfirmation.Output<"safe" | "force">, "openFn"> {
 		/** Saved project uses of the resource UID, including wrongly typed references. */
 		readonly usages: ReadonlyArray<readGameResourceUsagesFn.Usage>;
-		/** The open confirmation; `force` is an Audio deletion that also removes its assignments. */
-		readonly confirming: "safe" | "force" | null;
-		readonly deleting: boolean;
-		readonly error: unknown;
-		/** Why the open confirmation can no longer be confirmed after a newer publication. */
-		readonly refusal: string | undefined;
 		readonly openFn: () => void;
-		readonly cancelFn: () => void;
-		readonly confirmFn: () => Promise<void>;
 	}
 }
 
@@ -89,19 +79,6 @@ export const useStudioResourceDeleteController = ({
 			resourceUid,
 		],
 	);
-	const canDelete = type === "music" || type === "sfx" || usages.length === 0;
-	const [state, setStateFn] = useState<{
-		readonly confirming: "safe" | "force" | null;
-		readonly result: AsyncResult.AsyncResult<void, unknown>;
-	}>({
-		confirming: null,
-		result: AsyncResult.initial(),
-	});
-	// A safe confirmation admitted no use; any use published since then refuses it.
-	const refusal =
-		state.confirming === "safe" && usages.length > 0
-			? `Another change now uses this ${type === "music" || type === "sfx" ? "audio" : type}. Cancel and review its uses.`
-			: undefined;
 	const ownsVisitFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
@@ -119,29 +96,16 @@ export const useStudioResourceDeleteController = ({
 		owner,
 		ownsSourceFn: ownsVisitFn,
 	});
-	const openFn = () => {
-		if (!ownsVisitFn() || !canDelete || state.confirming !== null) return;
-		setStateFn({
-			confirming: usages.length === 0 ? "safe" : "force",
-			result: AsyncResult.initial(),
-		});
-	};
-	const cancelFn = () => {
-		if (!ownsVisitFn() || state.result.waiting) return;
-		setStateFn({
-			confirming: null,
-			result: AsyncResult.initial(),
-		});
-	};
-	const confirmFn = async () => {
-		const { confirming } = state;
-		if (!ownsVisitFn() || state.result.waiting) return;
-		if (confirming === null || refusal !== undefined) return;
-		setStateFn({
-			confirming,
-			result: AsyncResult.initial(true),
-		});
-		const exit = await RendererRuntime.runPromiseExit(
+	const audio = type === "music" || type === "sfx";
+	// A safe confirmation admitted no use; any use published since then refuses it.
+	const confirmation = useStudioDeleteConfirmation<"safe" | "force">({
+		ownsVisitFn,
+		label: "resource",
+		refusalFn: (confirming) =>
+			confirming === "safe" && usages.length > 0
+				? `Another change now uses this ${audio ? "audio" : type}. Cancel and review its uses.`
+				: undefined,
+		deleteFx: () =>
 			deleteStudioResourceFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
@@ -153,35 +117,17 @@ export const useStudioResourceDeleteController = ({
 						),
 						true,
 					),
-			}).pipe(Effect.asVoid),
-		);
-		if (ownsVisitFn()) {
-			setStateFn({
-				confirming,
-				result: AsyncResult.fromExit(exit),
-			});
-			return;
-		}
-		// A retired visit, such as one a Refresh drained, closes its dialog instead of keeping it waiting.
-		setStateFn({
-			confirming: null,
-			result: AsyncResult.initial(),
-		});
-		if (
-			Exit.isFailure(exit) &&
-			!Cause.hasInterruptsOnly(exit.cause) &&
-			Option.isNone(readExactCauseFailureFn(exit.cause))
-		)
-			console.error("Retired resource deletion failed.", exit.cause);
-	};
+			}),
+	});
 	return {
 		usages,
-		confirming: state.confirming,
-		deleting: state.result.waiting,
-		error: RendererRuntime.runSync(readSettledAsyncResultErrorFx(state.result)),
-		refusal,
-		openFn,
-		cancelFn,
-		confirmFn,
+		confirming: confirmation.confirming,
+		deleting: confirmation.deleting,
+		error: confirmation.error,
+		refusal: confirmation.refusal,
+		// Any use refuses an Artwork or Image; an assigned Audio opens its force deletion.
+		openFn: () => confirmation.openFn(audio && usages.length > 0 ? "force" : "safe"),
+		cancelFn: confirmation.cancelFn,
+		confirmFn: confirmation.confirmFn,
 	};
 };

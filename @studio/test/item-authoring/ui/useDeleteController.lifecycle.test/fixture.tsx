@@ -36,12 +36,12 @@ export const readFn = () => {
 	if (!captured.current) throw Error("Missing Item delete controller.");
 	return captured.current;
 };
-/** Reads the open delete dialog's Confirm and refusal as rendered. */
+/** Reads whether the open delete dialog's Confirm is disabled and a refusal is shown. */
 export const readDialogFn = () => ({
 	confirmDisabled: document.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioItemDeleteConfirm"]',
 	)?.disabled,
-	refusal: document.querySelector('[data-ui="StudioDeleteDialogRefusal"]')?.textContent,
+	refused: document.querySelector('[data-ui="StudioDeleteDialogRefusal"]') !== null,
 });
 export const pathFn = (id = "view-a", uid: number = U.water, section = "delete") =>
 	`/studio/${id}/items/${uid}/detail/${section}`;

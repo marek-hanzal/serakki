@@ -16,7 +16,7 @@ it("deletes the exact Item of the visited project and returns to its list", asyn
 	});
 	const f = fixture;
 	await f.navigateFn(pathFn("view-b"));
-	await act(async () => readFn().openFn(true));
+	await act(async () => readFn().openFn("force"));
 	await act(async () => readFn().confirmFn());
 	expect(f.deleteItemFn).toHaveBeenCalledExactlyOnceWith({
 		projectId: "view-b",
@@ -34,9 +34,9 @@ it("requires force for a referenced Item", async () => {
 		blocked: true,
 	});
 	const f = fixture;
-	await act(async () => readFn().openFn(false));
+	await act(async () => readFn().openFn("safe"));
 	expect(readFn().confirming).toBeNull();
-	await act(async () => readFn().openFn(true));
+	await act(async () => readFn().openFn("force"));
 	expect(readFn().forceImpact).toContainEqual(expect.stringContaining("· Space"));
 	await act(async () => readFn().confirmFn());
 	expect(f.deleteItemFn.mock.calls[0]?.[0].force).toBe(true);
@@ -54,7 +54,7 @@ it("settles an accepted deletion into its original project without adopting pend
 	});
 	let pending: Promise<void> | undefined;
 	try {
-		await act(async () => readFn().openFn(false));
+		await act(async () => readFn().openFn("safe"));
 		await act(async () => {
 			pending = readFn().confirmFn();
 		});
@@ -62,7 +62,7 @@ it("settles an accepted deletion into its original project without adopting pend
 		await f.navigateFn(pathFn("view-b"));
 		expect(readFn().deleting).toBe(false);
 		expect(readFn().confirming).toBeNull();
-		await act(async () => readFn().openFn(false));
+		await act(async () => readFn().openFn("safe"));
 	} finally {
 		await act(async () => {
 			gate.resolve();
@@ -91,7 +91,7 @@ it("settles publication without replaying a held return replace after newer navi
 	});
 	let pending: Promise<void> | undefined;
 	try {
-		await act(async () => readFn().openFn(false));
+		await act(async () => readFn().openFn("safe"));
 		await act(async () => {
 			pending = readFn().confirmFn();
 		});

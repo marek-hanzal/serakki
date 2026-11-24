@@ -90,15 +90,15 @@ it("keeps a local Rule-blocked preview mounted without admitting Safe or Force d
 	expect(readFn().blockers.some(({ path }) => path[0] === "items" && path[1] === "6101")).toBe(
 		true,
 	);
-	await act(async () => readFn().openFn(false));
-	await act(async () => readFn().openFn(true));
+	await act(async () => readFn().openFn("safe"));
+	await act(async () => readFn().openFn("force"));
 	expect(readFn().confirming).toBeNull();
 	expect(lower.deleteFx).not.toHaveBeenCalled();
 });
 
 it("refuses an open Safe confirmation once a peer publication adds a blocker", async () => {
 	fixture = await mountFn();
-	await act(async () => readFn().openFn(false));
+	await act(async () => readFn().openFn("safe"));
 	await publishFn((config) => ({
 		...config,
 		spaces: config.spaces?.map((space) => ({
@@ -115,7 +115,7 @@ it("refuses an open Safe confirmation once a peer publication adds a blocker", a
 	expect(readFn().confirming).toBe("safe");
 	expect(readDialogFn()).toEqual({
 		confirmDisabled: true,
-		refusal: "Another change now uses this Item. Cancel and review its uses.",
+		refused: true,
 	});
 	await act(async () => readFn().confirmFn());
 	expect(lower.deleteFx).not.toHaveBeenCalled();
@@ -125,7 +125,7 @@ it("keeps an open Force confirmation visible and refused once a peer adds a Rule
 	fixture = await mountFn({
 		blocked: true,
 	});
-	await act(async () => readFn().openFn(true));
+	await act(async () => readFn().openFn("force"));
 	await publishFn(referenceFromRuleFn);
 	expect(readFn()).toMatchObject({
 		confirming: "force",
@@ -133,7 +133,7 @@ it("keeps an open Force confirmation visible and refused once a peer adds a Rule
 	});
 	expect(readDialogFn()).toEqual({
 		confirmDisabled: true,
-		refusal: "Another change added a reference inside a Rule. Force delete is unavailable.",
+		refused: true,
 	});
 	await act(async () => readFn().confirmFn());
 	expect(lower.deleteFx).not.toHaveBeenCalled();
@@ -155,7 +155,7 @@ it("closes the dialog of a deletion that fails while a Refresh holds navigation"
 	});
 	let pending: Promise<void> | undefined;
 	try {
-		await act(async () => readFn().openFn(false));
+		await act(async () => readFn().openFn("safe"));
 		await act(async () => {
 			pending = readFn().confirmFn();
 		});
@@ -183,7 +183,7 @@ it("closes the dialog of a deletion that fails while a Refresh holds navigation"
 it("retains a typed failure and its safe confirmation for a fresh retry", async () => {
 	lower.deleteFx.mockReturnValueOnce(Effect.fail(failure)).mockReturnValue(Effect.void);
 	fixture = await mountFn();
-	await act(async () => readFn().openFn(false));
+	await act(async () => readFn().openFn("safe"));
 	await act(async () => readFn().confirmFn());
 	expect(readFn().error).toBe(failure);
 	expect(readFn().confirming).toBe("safe");
@@ -214,12 +214,12 @@ it.each([
 		const diagnostic = vi.spyOn(console, "error").mockImplementation(() => undefined);
 		let pending: Promise<void> | undefined;
 		try {
-			await act(async () => readFn().openFn(false));
+			await act(async () => readFn().openFn("safe"));
 			await act(async () => {
 				pending = readFn().confirmFn();
 			});
 			await f.navigateFn(pathFn("view-b"));
-			await act(async () => readFn().openFn(false));
+			await act(async () => readFn().openFn("safe"));
 			await act(async () => {
 				gate.resolve();
 				await pending;

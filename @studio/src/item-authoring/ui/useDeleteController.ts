@@ -1,9 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Effect } from "effect";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
@@ -12,27 +11,18 @@ import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { deleteStudioItemFx } from "~studio/item-authoring/fx/deleteStudioItemFx";
 import { forceDeleteFx } from "~studio/item-authoring/fx/forceDeleteFx";
 import { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
-import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useStudioDeleteConfirmation } from "~studio/authoring-shell/ui/useStudioDeleteConfirmation";
 
 export namespace useDeleteController {
 	export interface Props {
 		readonly item: ItemSchema.Type;
 	}
 
-	export interface Output {
+	export interface Output extends useStudioDeleteConfirmation.Output<"safe" | "force"> {
 		readonly blockers: ReadonlyArray<readDeleteBlockersFn.Blocker>;
-		readonly cancelFn: () => void;
-		readonly confirmFn: () => Promise<void>;
-		readonly confirming: "safe" | "force" | null;
-		readonly deleting: boolean;
-		readonly error: unknown;
 		/** What force delete also removes; absent while a protected reference forbids it. */
 		readonly forceImpact: readonly string[] | undefined;
-		readonly openFn: (force: boolean) => void;
 		readonly project: ProjectPayloadSchema.Type;
-		/** Why the open confirmation can no longer be confirmed after a newer publication. */
-		readonly refusal: string | undefined;
 	}
 }
 
@@ -43,13 +33,6 @@ export const useDeleteController = ({
 	const project = useStudioProject();
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
-	const [state, setStateFn] = useState<{
-		readonly confirming: "safe" | "force" | null;
-		readonly result: AsyncResult.AsyncResult<void, unknown>;
-	}>({
-		confirming: null,
-		result: AsyncResult.initial(),
-	});
 	const ownsVisitFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
@@ -102,48 +85,24 @@ export const useDeleteController = ({
 			project.config,
 		],
 	);
-	const refusalFn = (confirming: "safe" | "force" | null) => {
-		switch (confirming) {
-			case null:
-				return undefined;
-			case "safe":
-				return blockers.length === 0
-					? undefined
-					: "Another change now uses this Item. Cancel and review its uses.";
-			case "force":
-				return forceImpact === undefined
-					? "Another change added a reference inside a Rule. Force delete is unavailable."
-					: undefined;
-			default:
-				return confirming satisfies never;
-		}
-	};
-	const refusal = refusalFn(state.confirming);
-	const openFn = (force: boolean) => {
-		const confirming = force ? "force" : "safe";
-		if (!ownsVisitFn() || state.confirming !== null || state.result.waiting) return;
-		if (refusalFn(confirming) !== undefined) return;
-		setStateFn({
-			confirming,
-			result: AsyncResult.initial(),
-		});
-	};
-	const cancelFn = () => {
-		if (!ownsVisitFn() || state.result.waiting) return;
-		setStateFn({
-			confirming: null,
-			result: AsyncResult.initial(),
-		});
-	};
-	const confirmFn = async () => {
-		const { confirming } = state;
-		if (!ownsVisitFn() || state.result.waiting) return;
-		if (confirming === null || refusal !== undefined) return;
-		setStateFn({
-			confirming,
-			result: AsyncResult.initial(true),
-		});
-		const exit = await RendererRuntime.runPromiseExit(
+	const confirmation = useStudioDeleteConfirmation<"safe" | "force">({
+		ownsVisitFn,
+		label: "Item",
+		refusalFn: (confirming) => {
+			switch (confirming) {
+				case "safe":
+					return blockers.length === 0
+						? undefined
+						: "Another change now uses this Item. Cancel and review its uses.";
+				case "force":
+					return forceImpact === undefined
+						? "Another change added a reference inside a Rule. Force delete is unavailable."
+						: undefined;
+				default:
+					return confirming satisfies never;
+			}
+		},
+		deleteFx: (confirming) =>
 			deleteStudioItemFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
@@ -159,37 +118,18 @@ export const useDeleteController = ({
 						}),
 						true,
 					),
-			}).pipe(Effect.asVoid),
-		);
-		if (ownsVisitFn()) {
-			setStateFn({
-				confirming,
-				result: AsyncResult.fromExit(exit),
-			});
-			return;
-		}
-		// A retired visit, such as one a Refresh drained, closes its dialog instead of keeping it waiting.
-		setStateFn({
-			confirming: null,
-			result: AsyncResult.initial(),
-		});
-		if (
-			Exit.isFailure(exit) &&
-			!Cause.hasInterruptsOnly(exit.cause) &&
-			Option.isNone(readExactCauseFailureFn(exit.cause))
-		)
-			console.error("Retired Item deletion failed.", exit.cause);
-	};
+			}),
+	});
 	return {
+		confirming: confirmation.confirming,
+		deleting: confirmation.deleting,
+		error: confirmation.error,
+		refusal: confirmation.refusal,
+		openFn: confirmation.openFn,
+		cancelFn: confirmation.cancelFn,
+		confirmFn: confirmation.confirmFn,
 		blockers,
 		forceImpact,
 		project,
-		refusal,
-		confirming: state.confirming,
-		deleting: state.result.waiting,
-		error: RendererRuntime.runSync(readSettledAsyncResultErrorFx(state.result)),
-		openFn,
-		cancelFn,
-		confirmFn,
 	};
 };

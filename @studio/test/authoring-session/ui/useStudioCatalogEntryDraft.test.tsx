@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// long-file: 334 lines; one catalogue-draft harness (mocked project, form navigation and writes) shared by its save-rebase and own-deletion scenarios.
+// long-file: 335 lines; one catalogue-draft harness (mocked project, form navigation and writes) shared by its save-rebase and own-deletion scenarios.
 import { createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { act } from "react";
