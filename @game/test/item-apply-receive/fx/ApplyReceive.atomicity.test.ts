@@ -11,14 +11,19 @@ import {
 	InteractionRefs as R,
 	attemptInteractionFx,
 	boardItemFn,
+	exactDropCommandFn,
+	interactionCheckpointFn,
 	interactionStateFn,
 } from "~test/item-apply-receive/support/attemptInteractionFx";
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 
 const L = {
 	lateBlock: 602,
 	life: 701,
 	lifeAvailable: 702,
 	paid: 801,
+	resetFirst: 901,
+	touched: 902,
 } as const;
 
 describe("Apply/Receive atomicity", () => {
@@ -135,6 +140,89 @@ describe("Apply/Receive atomicity", () => {
 					reason: "blocked",
 				});
 				expect(after).toEqual(before);
+			}),
+	);
+	it.effect(
+		"rejects the whole interaction when the first branch resets away the second branch's subject",
+		() =>
+			Effect.gen(function* () {
+				// Apply runs Dragged first; its origin reset discards the Target before the receiver runs.
+				const config = createInteractionTestConfig({
+					board: {
+						width: 3,
+						height: 1,
+					},
+					counters: [
+						{
+							uid: L.touched,
+							title: "Touched",
+						},
+					],
+					rule: {
+						uid: L.resetFirst,
+						on: "apply",
+						selector: {
+							type: "item",
+							itemUid: U.target,
+						},
+						dragged: sequenceFn({
+							type: "space-reset",
+							spaceUid: U.home,
+						}),
+						receiver: sequenceFn({
+							type: "counter",
+							counterUid: L.touched,
+							delta: 1,
+						}),
+					},
+					items: [
+						{
+							uid: U.target,
+							counters: [
+								{
+									uid: L.touched,
+									initial: 0,
+									min: 0,
+								},
+							],
+						},
+					],
+				});
+				const fixture = yield* createDropFixtureFx(
+					config,
+					interactionCheckpointFn(
+						interactionStateFn([
+							boardItemFn(R.source, U.source, 0),
+							{
+								...boardItemFn(R.target, U.target, 1),
+								counters: {
+									[L.touched]: {
+										min: 0,
+										value: 0,
+									},
+								},
+							},
+						]),
+					),
+				);
+				const previousBoard = fixture.observeBoardFn();
+				const before = fixture.readCheckpointFn();
+				const source = before.state.items.find(({ id }) => id === R.source.id);
+				const target = before.state.items.find(({ id }) => id === R.target.id);
+				if (!source || !target)
+					throw new Error("Expected exact authored interaction participants.");
+				const { result } = fixture.dropFn(exactDropCommandFn(source, target));
+				const after = fixture.readCheckpointFn();
+				expect(result).toEqual({
+					kind: "reject",
+					reason: "blocked",
+					itemId: R.source.id,
+					targetItemId: R.target.id,
+				});
+				expect(after.state).toEqual(before.state);
+				expect(after.random).toEqual(before.random);
+				expect(after.sequence).toBe(before.sequence);
+				expect(fixture.viewFn(previousBoard).hints).toEqual([]);
 			}),
 	);
 });
