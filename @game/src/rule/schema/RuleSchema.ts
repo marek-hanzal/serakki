@@ -9,7 +9,10 @@ import { HasCounterRuleSchema } from "~/counter/schema/HasCounterRuleSchema";
 import { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
 
 const fields = {
-	not: z.boolean().default(false).describe("Whether to negate this primitive's result."),
+	not: z
+		.boolean()
+		.default(false)
+		.describe("Whether this Rule requires the opposite of its fact (NOT)."),
 	hint: NonEmptyStringSchema.optional().describe(
 		"Explains why this Rule blocks availability when its enclosing Condition fails.",
 	),
@@ -23,7 +26,7 @@ export const RuleSchema = z
 			.object({
 				type: z.literal("in-space"),
 				spaceUid: IdSchema.describe(
-					"Selected named Space definition, never a runtime instance ID.",
+					"Named Space definition matched where the action runs, independent of the viewed room, including rooms bound to Items; never a runtime instance ID.",
 				),
 				...fields,
 			})
@@ -62,10 +65,12 @@ export const RuleSchema = z
 							})
 							.strict(),
 					])
-					.describe("The caller's exact origin instance or a named global Space."),
+					.describe(
+						"The physical origin where this action runs, including Inventories, or a named Space's global instance.",
+					),
 				atmosphereUid: IdSchema,
 				phaseUid: IdSchema.optional().describe(
-					"Optional exact phase UID in the selected Atmosphere. Omit to match the Atmosphere only, without sampling its daily timeline.",
+					"Optional exact phase in the selected Atmosphere, lasting from its start until the next phase starts, daily blends included; omit it to match the Atmosphere only without sampling its timeline.",
 				),
 				...fields,
 			})

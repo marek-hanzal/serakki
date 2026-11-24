@@ -139,7 +139,7 @@ export const IntervalCollectionControl = ({
 								label="Available"
 								optional
 								value={timer.available}
-								description="Attempt the Outcomes when this Condition passes; otherwise wait for the next period."
+								field={IntervalSchema.options[0].shape.available}
 								onChangeFn={(available) =>
 									updateFn({
 										...timer,

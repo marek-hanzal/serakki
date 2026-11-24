@@ -1,4 +1,4 @@
-import { Markdown } from "~/primitive/ui/Markdown";
+import { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
@@ -32,17 +32,10 @@ export const OutcomeSetControl = ({
 		>
 			{showWeight ? (
 				<StudioNumberControl
-					description={
-						<Markdown>
-							How likely this set of results is to be chosen compared with other
-							available sets. A Weight of 3 makes it three times as likely as a set
-							with Weight 1. Only one set is chosen.
-						</Markdown>
-					}
+					field={WeightedOutcomeSchema.options[0].shape.weight}
 					error={readStudioFormValidationErrorFn(validationIssues, "weight")}
 					label="Set weight"
 					value={value.weight}
-					min={1}
 					onChangeFn={(weight) =>
 						onChangeFn({
 							...value,
@@ -56,7 +49,7 @@ export const OutcomeSetControl = ({
 				optional
 				value={value.available}
 				error={readStudioFormValidationErrorFn(validationIssues, "available")}
-				description="Include this set in weighted selection only when the selected Condition passes. Without a Condition it is always available."
+				field={WeightedOutcomeSchema.options[0].shape.available}
 				onChangeFn={(available) =>
 					onChangeFn({
 						...value,

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { ReplaceOutcomeSchema } from "~/outcome/schema/ReplaceOutcomeSchema";
+import { ReplaceOutcomeSchema } from "~/outcome/schema/ReplaceOutcomeSchema";
 import { StudioItemReferenceControl } from "~studio/authoring-form/ui/StudioItemReferenceControl";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
@@ -17,7 +17,7 @@ export const ReplaceOutcomeFields = ({
 	return (
 		<StudioItemReferenceControl
 			label="Item"
-			description="Remove Self and create a fresh Item in this exact cell. Work and Inventory rooms use ordinary removal cleanup. Later Self operations keep the retired original ID and do nothing."
+			field={ReplaceOutcomeSchema.shape.itemUid}
 			error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
 			value={value.itemUid}
 			onChangeFn={(itemUid) =>

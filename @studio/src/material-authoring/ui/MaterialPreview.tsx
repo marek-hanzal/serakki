@@ -1,10 +1,11 @@
-// long-file: 252 lines; one Material preview: local preview lighting state, its controls and the result render share one lifecycle; the caller supplies any map strip.
+// long-file: 251 lines; one Material preview: local preview lighting state, its controls and the result render share one lifecycle; the caller supplies any map strip.
 import type { MaterialEditSection } from "~studio/material-authoring/type/MaterialEditSection";
 import { ImageOff, Lightbulb, Moon } from "lucide-react";
 import { useMemo, useState, type PropsWithChildren, type ReactNode } from "react";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { PointLight } from "~/lighting/type/PointLight";
+import { PointLightSchema } from "~/lighting/schema/PointLightSchema";
 import { usePreviewMaterial } from "~studio/material-authoring/ui/usePreviewMaterial";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { Select } from "~/primitive/ui/Select";
@@ -101,9 +102,7 @@ export const MaterialPreview = ({
 		Number.isFinite(direction) &&
 		direction >= 0 &&
 		direction <= 360 &&
-		Number.isFinite(intensity) &&
-		intensity >= 0 &&
-		intensity <= 64;
+		PointLightSchema.shape.intensity.safeParse(intensity).success;
 	const lights = useMemo<readonly PointLight[]>(
 		() =>
 			mode !== "light" || !validLighting
@@ -233,10 +232,10 @@ export const MaterialPreview = ({
 							<StudioNumberControl
 								name="material-preview-intensity"
 								label="Intensity"
+								field={PointLightSchema.shape.intensity}
+								// The test light is not authored, so its help differs from the Item light power.
 								description="Test light intensity. Does not change the Material or Item Lighting."
 								required={false}
-								min={0}
-								max={64}
 								step={0.25}
 								value={intensity}
 								disabled={mode === "dark"}

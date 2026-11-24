@@ -1,4 +1,4 @@
-import { Markdown } from "~/primitive/ui/Markdown";
+import { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
@@ -26,17 +26,9 @@ export const RollControl = ({
 		>
 			<StudioNumberControl
 				error={readStudioFormValidationErrorFn(validationIssues, "chance")}
-				description={
-					<Markdown>
-						{
-							"How likely this group of results is to happen, in whole percentages. **0%** always skips it; **100%** always passes the chance check. The whole group shares one check, but each result can still be skipped by its own Enable or Disable Condition."
-						}
-					</Markdown>
-				}
+				field={OutcomeRollSchema.shape.chance}
 				label="Chance (%)"
 				value={roll.chance}
-				min={0}
-				max={100}
 				onChangeFn={(chance) =>
 					onChangeFn({
 						...roll,

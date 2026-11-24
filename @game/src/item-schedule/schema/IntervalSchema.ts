@@ -10,7 +10,7 @@ const header = {
 		"Active time between pulses; a blocked attempt waits for the next pulse, and replacing the Item changes its phase.",
 	),
 	available: IdSchema.optional().describe(
-		"Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
+		"Optional owner-local Condition required at this pulse; rejection waits for the next period without pausing the clock.",
 	),
 };
 const [sequence, rolls, sets] = OutcomePlanSchema.options;

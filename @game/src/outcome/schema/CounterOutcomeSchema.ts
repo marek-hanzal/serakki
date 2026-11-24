@@ -6,8 +6,12 @@ export const CounterOutcomeSchema = z
 	.object({
 		type: z.literal("counter"),
 		available: IdSchema.optional(),
-		counterUid: IdSchema,
-		delta: CounterNumberSchema,
+		counterUid: IdSchema.describe(
+			"Counter changed on this action's Self; in Apply/Receive, Self is the participant running the branch.",
+		),
+		delta: CounterNumberSchema.describe(
+			"Whole amount added to the Counter, negative to subtract; a present Counter clips to its own bounds and a missing one does nothing.",
+		),
 	})
 	.strict()
 	.meta({

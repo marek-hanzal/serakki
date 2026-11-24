@@ -5,6 +5,7 @@ import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberContr
 import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceReferenceControl";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
+import { MetaSchema } from "~/game-config/schema/MetaSchema";
 import type { ProjectFormSchema } from "~studio/project-authoring/schema/ProjectFormSchema";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { useProjectFormSession } from "~studio/project-authoring/ui/useProjectFormSession";
@@ -43,7 +44,7 @@ export const ProjectGeneralSection = () => {
 					autoComplete="off"
 					label="Project ID"
 					name="id"
-					description="Saved games belong to this ID. Changing it makes existing saves see a different game."
+					field={MetaSchema.shape.id}
 					value={value.id}
 					error={errorFn("id")}
 					onChangeFn={(id) =>
@@ -57,8 +58,7 @@ export const ProjectGeneralSection = () => {
 				<StudioNumberControl
 					label="Default Space width"
 					name="defaultSpaceSize.width"
-					min={1}
-					max={SizeSchema.shape.width.maxValue ?? undefined}
+					field={SizeSchema.shape.width}
 					value={value.defaultSpaceSize.width}
 					error={errorFn("defaultSpaceSize", "width")}
 					onChangeFn={(width) =>
@@ -70,8 +70,7 @@ export const ProjectGeneralSection = () => {
 				<StudioNumberControl
 					label="Default Space height"
 					name="defaultSpaceSize.height"
-					min={1}
-					max={SizeSchema.shape.height.maxValue ?? undefined}
+					field={SizeSchema.shape.height}
 					value={value.defaultSpaceSize.height}
 					error={errorFn("defaultSpaceSize", "height")}
 					onChangeFn={(height) =>

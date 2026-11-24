@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { Target } from "lucide-react";
 import { useContext } from "react";
-import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
+import { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { SpaceSelector } from "~studio/space-authoring/ui/SpaceSelector";
@@ -50,7 +50,7 @@ export const DropTargetFields = ({
 					<StudioNumberControl
 						key={axis}
 						label={`Drop origin ${axis.toUpperCase()}`}
-						min={0}
+						field={DropTargetSchema.shape[axis]}
 						value={target[axis]}
 						clearLabel="Clear"
 						error={readStudioFormValidationErrorFn(issues, axis)}

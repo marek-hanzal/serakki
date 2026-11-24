@@ -8,7 +8,7 @@ export const MoveOutcomeSchema = z
 		type: z.literal("move"),
 		available: IdSchema.optional(),
 		target: SelectorSchema.optional().describe(
-			"The target selector for this Move invocation. Omission means Wander. Each targeted Move searches Self's exact Space anew for the nearest reachable matching Board Item.",
+			"Nearest reachable matching Item in Self's exact Space, searched anew by each Move; contact uses ordinary Apply/Receive, Self waits beside a target without a matching interaction, and omission means Wander.",
 		),
 	})
 	.strict()

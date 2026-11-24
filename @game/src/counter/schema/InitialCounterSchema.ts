@@ -5,8 +5,12 @@ import { CounterSchema } from "./CounterSchema";
 
 /** Creation defaults, never a restriction on an instance's inherited Counter set. */
 export const InitialCounterSchema = CounterBoundsSchema.safeExtend({
-	uid: CounterSchema.shape.uid,
-	initial: CounterNumberSchema,
+	uid: CounterSchema.shape.uid.describe(
+		"Catalogue Counter that every new instance of this Item starts with.",
+	),
+	initial: CounterNumberSchema.describe(
+		"Whole value of a newly created instance, within its bounds; saved instances keep their current values.",
+	),
 })
 	.refine(
 		(counter) =>

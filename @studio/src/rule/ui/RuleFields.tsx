@@ -1,6 +1,6 @@
 import { CircleCheck, CircleX } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { RuleSchema } from "~/rule/schema/RuleSchema";
+import { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { readRuleQueryModeFn } from "~studio/rule/fn/readRuleQueryModeFn";
 import { readRulePresentationFn } from "~studio/rule/fn/readRulePresentationFn";
 import { RulePredicateFields } from "~studio/rule/ui/RulePredicateFields";
@@ -41,7 +41,7 @@ export const RuleFields = ({
 			<StudioChoiceControl
 				label="This requirement…"
 				error={readStudioFormValidationErrorFn(validationIssues, "not")}
-				description="Choose whether this requirement must hold or whether you need the opposite. The description marks the opposite as NOT."
+				field={RuleSchema.options[0].shape.not}
 				value={value.not ? "not" : "direct"}
 				options={[
 					{
@@ -67,7 +67,7 @@ export const RuleFields = ({
 			<StudioTextControl
 				label="Hint"
 				error={readStudioFormValidationErrorFn(validationIssues, "hint")}
-				description="Explain what blocks this requirement when it is not met."
+				field={RuleSchema.options[0].shape.hint}
 				name="rule-hint"
 				clearLabel="Clear"
 				required={false}

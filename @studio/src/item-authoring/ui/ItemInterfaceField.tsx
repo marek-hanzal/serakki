@@ -1,3 +1,4 @@
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { Factory, Info, MousePointer2, Play } from "lucide-react";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
@@ -17,7 +18,7 @@ export const ItemInterfaceField = () => {
 						ui,
 					})
 				}
-				description="Choose the presentation opened by this Item and every reference to it. This choice does not enable or disable gameplay."
+				field={ItemSchema.shape.ui}
 				options={[
 					{
 						label: "Detail",
@@ -49,7 +50,7 @@ export const ItemInterfaceField = () => {
 						trigger,
 					})
 				}
-				description="Open shows the selected interface. Action starts the Item’s single recipe when the owner is idle and every requirement is ready; otherwise it opens the interface."
+				field={ItemSchema.shape.trigger}
 				options={[
 					{
 						label: "Open",

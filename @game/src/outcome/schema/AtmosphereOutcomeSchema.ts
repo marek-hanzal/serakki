@@ -10,7 +10,7 @@ export const AtmosphereOutcomeSchema = z
 			"Atmosphere",
 		]),
 		atmosphereUid: IdSchema.describe(
-			"Existing Atmosphere selected for the captured physical-origin Space instance.",
+			"Atmosphere selected for the action's captured origin room; other rooms stay independent, reapplying the current target keeps its progress, a new target first completes the previous one, and Reset clears the selection.",
 		),
 		durationMs: AtmosphereTransitionCommandSchema.shape.durationMs,
 	})

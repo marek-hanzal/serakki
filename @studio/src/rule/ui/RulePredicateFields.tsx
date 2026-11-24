@@ -1,7 +1,10 @@
-// long-file: 268 lines; one exhaustive decision over Rule primitives: each branch edits exactly one variant of the same Rule draft.
+// long-file: 272 lines; one exhaustive decision over Rule primitives: each branch edits exactly one variant of the same Rule draft.
 import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { RuleSchema } from "~/rule/schema/RuleSchema";
+import { HasCounterRuleSchema } from "~/counter/schema/HasCounterRuleSchema";
+import { RangeSchema } from "~/production-condition/schema/RangeSchema";
+import { RuleSchema } from "~/rule/schema/RuleSchema";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { CounterPicker } from "~studio/counter/ui/CounterPicker";
 import { CounterRuleFields } from "~studio/counter/ui/CounterRuleFields";
@@ -42,7 +45,8 @@ export const RulePredicateFields = ({
 				<SpaceSelector
 					spaces={config.spaces}
 					value={rule.spaceUid}
-					description="Checks where the action runs, independently of the room you are viewing. Matches any instance of the selected Space, including rooms bound to Items."
+					// SpaceSelector falls back to the selected Space's size, so the field text is passed explicitly.
+					description={readFieldMetaFn(RuleSchema.options[1].shape.spaceUid).description}
 					error={readStudioFormValidationErrorFn(validationIssues, "spaceUid")}
 					onChangeFn={(spaceUid) =>
 						onChangeFn({
@@ -72,7 +76,7 @@ export const RulePredicateFields = ({
 			(rule) => (
 				<CounterPicker
 					value={rule.counterUid}
-					description="True when Self has this Counter. NOT checks its absence; no numeric value is read."
+					field={HasCounterRuleSchema.shape.counterUid}
 					error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
 					onChangeFn={(counterUid) =>
 						onChangeFn({
@@ -229,7 +233,7 @@ export const RulePredicateFields = ({
 									readStudioFormValidationErrorFn(validationIssues, "max")
 								}
 								clearLabel="Clear"
-								min={0}
+								field={RangeSchema.shape.min}
 								value={rule.min ?? Number.NaN}
 								onChangeFn={(count) =>
 									onChangeFn({

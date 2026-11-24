@@ -6,7 +6,9 @@ import { TitleSchema } from "~/game-value/schema/TitleSchema";
 
 export const MetaSchema = z
 	.object({
-		id: OpaqueIdSchema.describe("The stable ID of this game configuration."),
+		id: OpaqueIdSchema.describe(
+			"The stable ID of this game configuration; saved games belong to it, so changing it makes existing saves see a different game.",
+		),
 		title: TitleSchema.describe("The human-readable title of this game."),
 		introduction: z
 			.string()

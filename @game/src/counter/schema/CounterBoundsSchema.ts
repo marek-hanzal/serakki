@@ -4,10 +4,10 @@ import { CounterNumberSchema } from "./CounterNumberSchema";
 export const CounterBoundsSchema = z
 	.object({
 		min: CounterNumberSchema.optional().describe(
-			"Optional minimum; omission permits negative values down to the technical guard.",
+			"Optional minimum; omission permits negative values down to the technical limit, and at least one bound is required.",
 		),
 		max: CounterNumberSchema.optional().describe(
-			"Optional maximum; omission permits values up to the technical guard.",
+			"Optional maximum; omission permits values up to the technical limit.",
 		),
 	})
 	.strict()

@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { Shuffle, Target } from "lucide-react";
 import { match } from "ts-pattern";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
-import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
+import { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import { SelectorControl } from "~studio/item-definition/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
@@ -62,7 +62,7 @@ export const MoveOutcomeFields = ({
 				<SelectorControl
 					label="Target"
 					value={value.target}
-					description="Approach the nearest reachable matching Item in this exact Space. Each Move searches again; contact uses ordinary Apply/Receive. Without a matching interaction, Self waits beside the target."
+					field={MoveOutcomeSchema.shape.target}
 					error={readStudioFormValidationErrorFn(issues, "target")}
 					onChangeFn={(target) =>
 						onChangeFn({

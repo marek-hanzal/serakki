@@ -7,7 +7,7 @@ import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
-import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
+import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { Status } from "~/primitive/ui/Status";
 
@@ -106,16 +106,14 @@ export const StudioBuildStatus = ({
 									>
 										<StudioNumberControl
 											label="Major"
-											min={0}
-											max={Number.MAX_SAFE_INTEGER}
+											field={VersionPartsSchema.shape.major}
 											value={version.major}
 											onChangeFn={onMajorChangeFn}
 										/>
 										<span className="pb-2">.</span>
 										<StudioNumberControl
 											label="Minor"
-											min={0}
-											max={Number.MAX_SAFE_INTEGER}
+											field={VersionPartsSchema.shape.minor}
 											value={version.minor}
 											onChangeFn={onMinorChangeFn}
 										/>

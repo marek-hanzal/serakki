@@ -1,4 +1,4 @@
-// long-file: 277 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
+// long-file: 273 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
@@ -88,8 +88,7 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 								<StudioNumberControl
 									label="Width"
 									value={value.width}
-									min={1}
-									max={SizeSchema.shape.width.maxValue ?? undefined}
+									field={SizeSchema.shape.width}
 									error={fieldErrorFn("width")}
 									onChangeFn={(width) => {
 										setValueFn({
@@ -101,8 +100,7 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 								<StudioNumberControl
 									label="Height"
 									value={value.height}
-									min={1}
-									max={SizeSchema.shape.height.maxValue ?? undefined}
+									field={SizeSchema.shape.height}
 									error={fieldErrorFn("height")}
 									onChangeFn={(height) => {
 										setValueFn({

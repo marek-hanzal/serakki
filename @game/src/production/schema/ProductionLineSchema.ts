@@ -37,10 +37,10 @@ export const ProductionLineSchema = z
 			])
 			.default("default")
 			.describe(
-				"The Default interface shows the input panel. The Simple interface hides it and retains the same execution requirements.",
+				"Default (Detailed in Studio) shows the Line's inputs; simple keeps the work controls and hides the inputs, and the requirements still apply.",
 			),
 		visible: IdSchema.optional().describe(
-			"Optional Item-local Condition required to show this Production Line. Omission makes the Line visible.",
+			"Optional Item-local Condition required to show this Production Line; omission makes it always visible, and visibility never pauses work.",
 		),
 	})
 	.strict()

@@ -1,6 +1,8 @@
 import { MaterialSelector } from "~studio/material-authoring/ui/MaterialSelector";
 import { Image, Layers3 } from "lucide-react";
-import { Markdown } from "~/primitive/ui/Markdown";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
@@ -40,7 +42,7 @@ export const ArtworkSection = () => {
 				<FormSectionDivider
 					icon={Image}
 					title="Artwork"
-					description="The Item's usual look. Used when no Variant's Condition is met, and in catalogue and reference previews."
+					description={readFieldMetaFn(ItemSchema.shape.artwork).description}
 				/>
 				<div className="grid grid-cols-[minmax(0,1fr)_12rem] items-start gap-4">
 					<MaterialSelector
@@ -59,20 +61,12 @@ export const ArtworkSection = () => {
 					/>
 					<StudioNumberControl
 						label="Scale"
-						description={
-							<Markdown>
-								{
-									"Sizes the image inside one Board tile.\n\n**1** uses the full image canvas; **0.5** uses half. It never changes occupied cells.\n"
-								}
-							</Markdown>
-						}
+						field={ArtworkSchema.shape.scale}
 						error={readStudioFormValidationErrorFn(
 							validationIssues,
 							"artwork",
 							"scale",
 						)}
-						min={0.25}
-						max={1}
 						step={0.01}
 						name="artwork.scale"
 						value={artwork.scale}
@@ -127,7 +121,7 @@ export const ArtworkSection = () => {
 				<FormSectionDivider
 					icon={Layers3}
 					title="Variants"
-					description="The first Variant whose Condition is met supplies the Material. Move variants up or down to change their priority. All use the same Scale."
+					description={readFieldMetaFn(ArtworkSchema.shape.alternatives).description}
 				/>
 				<ArtworkAlternatives />
 			</StudioRootCard>

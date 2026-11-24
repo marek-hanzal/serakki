@@ -11,7 +11,9 @@ import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
-import type { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
+import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
+import { PointLightSchema } from "~/lighting/schema/PointLightSchema";
+import { LightTintSchema } from "~/lighting/schema/LightTintSchema";
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
 
 interface LightSourceCardProps {
@@ -78,7 +80,7 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 			<FormSectionDivider title="Light source" />
 			<StudioChoiceControl
 				label="Emit light"
-				description="Material emission and bloom are configured separately; they never provide this light."
+				field={ItemLightingSchema.shape.source}
 				value={sourceEnabled ? "enabled" : "disabled"}
 				onChangeFn={changeSourceFn}
 				options={[
@@ -103,7 +105,7 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 						<div className="grid grid-cols-2 gap-4">
 							<StudioValueField
 								label="Color"
-								description="The color of the light reaching nearby surfaces. This is separate from the material’s emissive color."
+								field={PointLightSchema.shape.color}
 							>
 								<input
 									type="color"
@@ -119,9 +121,7 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 							<StudioNumberControl
 								name="lighting.source.intensity"
 								label="Power"
-								description="Intrinsic light power from 0 to 64, before distance falloff. A candle starts at 0.18, a campfire at 2.4, a torch at 4, a large fire at 5. Nearby lights add together; the Atmosphere limits display brightness."
-								min={0}
-								max={64}
+								field={PointLightSchema.shape.intensity}
 								step={0.05}
 								value={source.intensity}
 								error={readErrorFn("intensity")}
@@ -134,9 +134,7 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 							<StudioNumberControl
 								name="lighting.source.saturation"
 								label="Light saturation"
-								description="Surface saturation where this source dominates: 0 removes color, 1 restores original color, 2 makes it vivid. Blends with ambient and other lights by their energy, fading with distance."
-								min={0}
-								max={2}
+								field={PointLightSchema.shape.saturation}
 								step={0.05}
 								value={source.saturation}
 								error={readErrorFn("saturation")}
@@ -148,7 +146,7 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 							/>
 							<StudioChoiceControl
 								label="Falloff profile"
-								description="How the light spreads between its center and outer radius."
+								field={PointLightSchema.shape.falloff}
 								value={source.falloff}
 								onChangeFn={(falloff) =>
 									editSourceFn({
@@ -164,9 +162,9 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 							<StudioNumberControl
 								name="lighting.source.radius"
 								label="Radius (cells)"
-								description="Distance from the center where the light fades to zero. A radius of 5 reaches five cells in a circle, using the selected falloff profile."
+								field={PointLightSchema.shape.radius}
+								// The schema excludes 0 itself; native stepping stops at the smallest useful radius.
 								min={0.1}
-								max={128}
 								step={0.5}
 								value={source.radius}
 								error={readErrorFn("radius")}
@@ -182,7 +180,7 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 							<div className="grid grid-cols-2 gap-4">
 								<StudioValueField
 									label="Tint"
-									description="How this light colors nearby pictures. The contribution fades with distance and adds to other lights and Item ambient."
+									field={LightTintSchema.shape.color}
 								>
 									<input
 										type="color"
@@ -200,9 +198,7 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 								</StudioValueField>
 								<StudioNumberControl
 									label="Artwork response"
-									description="0 adds no light to nearby artwork; 1 follows source power. This multiplier affects pictures only. Use Power to brighten the surroundings."
-									min={0}
-									max={4}
+									field={LightTintSchema.shape.strength}
 									step={0.05}
 									value={source.itemTint.strength}
 									onChangeFn={(strength) =>

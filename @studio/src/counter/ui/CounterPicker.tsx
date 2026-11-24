@@ -1,17 +1,18 @@
 import { Gauge } from "lucide-react";
-import type { ReactNode } from "react";
+import type { z } from "zod";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 
 /** Catalogue identity selection is independent of a participant's initial equipment. */
 export const CounterPicker = ({
 	value,
-	description,
+	field,
 	error,
 	onChangeFn,
 }: {
 	readonly value: number;
-	readonly description: ReactNode;
+	/** The owning schema field; its description is the ⓘ text. */
+	readonly field: z.core.$ZodType;
 	readonly error?: string;
 	readonly onChangeFn: (uid: number) => void;
 }) => {
@@ -20,7 +21,7 @@ export const CounterPicker = ({
 		<StudioSearchCombobox
 			onClearFn={() => onChangeFn(0)}
 			label="Counter"
-			description={description}
+			field={field}
 			placeholder="Choose a Counter"
 			emptyLabel="No matching Counters. Create one under Counters."
 			value={value}

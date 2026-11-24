@@ -1,5 +1,5 @@
 import { Markdown } from "~/primitive/ui/Markdown";
-import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
+import { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import { QueryDistanceControl } from "~studio/item-query/ui/QueryDistanceControl";
 import { SelectorControl } from "~studio/item-definition/ui/SelectorControl";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
@@ -44,9 +44,8 @@ export const InputControl = ({
 				<div className="grid grid-cols-2 items-start gap-3">
 					<StudioNumberControl
 						error={readStudioFormValidationErrorFn(issues, "quantity")}
-						description="The exact number of matching items required for one run. Use a positive whole number."
+						field={MaterialSchema.shape.quantity}
 						label="Quantity"
-						min={1}
 						value={input.quantity}
 						onChangeFn={(quantity) =>
 							onChangeFn({

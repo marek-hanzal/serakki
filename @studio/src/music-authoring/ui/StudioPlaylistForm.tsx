@@ -1,3 +1,4 @@
+import { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Star, StarOff } from "lucide-react";
@@ -190,7 +191,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 								<StudioChoiceControl
 									label="Default on start"
 									disabled={disabled}
-									description="Used for new games and launcher playback. Clear it to start in silence; Playlist outcomes can select music later."
+									field={MusicSchema.shape.defaultPlaylistUid}
 									value={controller.value.isDefault ? "yes" : "no"}
 									options={[
 										{

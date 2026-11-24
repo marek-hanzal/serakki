@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
+import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 
 /** Edits the required inclusive positive quantity bounds; each bound drags the other along. */
@@ -18,8 +18,8 @@ export const QuantityControl = ({
 		<StudioNumberControl
 			error={minimumError}
 			label="Minimum"
+			field={QuantitySchema.shape.min}
 			value={value.min}
-			min={1}
 			onChangeFn={(min) =>
 				onChangeFn({
 					...value,
@@ -31,8 +31,8 @@ export const QuantityControl = ({
 		<StudioNumberControl
 			error={maximumError}
 			label="Maximum"
+			field={QuantitySchema.shape.max}
 			value={value.max}
-			min={1}
 			onChangeFn={(max) =>
 				onChangeFn({
 					...value,

@@ -8,7 +8,7 @@ import { MusicPlaylistSchema } from "~/game-config/schema/MusicPlaylistSchema";
 export const MusicSchema = z
 	.object({
 		defaultPlaylistUid: IdSchema.optional().describe(
-			"Playlist selected for a new game and initial package playback. Omit it to start in silence.",
+			"Playlist used for new games and launcher playback; omit it to start in silence, and Playlist outcomes can select music later.",
 		),
 		playlists: z
 			.record(IdKeySchema, MusicPlaylistSchema)

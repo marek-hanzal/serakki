@@ -13,7 +13,9 @@ export const ArtworkSchema = z
 			.number()
 			.min(0.25)
 			.max(1)
-			.describe("The artwork canvas scale within its full tile, from 0.25 through 1."),
+			.describe(
+				"Image size inside one Board tile: 1 uses the full canvas, 0.5 half; occupied cells never change.",
+			),
 		materialUid: IdSchema.describe(
 			"The Item's fallback Material UID; also used without a live subject.",
 		),
@@ -32,7 +34,7 @@ export const ArtworkSchema = z
 			)
 			.optional()
 			.describe(
-				"Ordered visual alternatives. First active Condition wins; otherwise use the fallback. Shares scale and changes no gameplay state.",
+				"Ordered visual Variants: the first whose Condition is met supplies the Material, otherwise the fallback does; all share Scale and change no gameplay state.",
 			),
 	})
 	.strict()

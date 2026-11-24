@@ -4,7 +4,9 @@ import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema
 /** Artwork response is independent of physical light energy and shadow capacity. */
 export const LightTintSchema = z
 	.object({
-		color: AtmosphereColorSchema,
+		color: AtmosphereColorSchema.describe(
+			"Color this light adds to nearby Item artwork, fading with distance.",
+		),
 		strength: z
 			.number()
 			.min(0)

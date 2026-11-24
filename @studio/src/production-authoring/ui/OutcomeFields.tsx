@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { match } from "ts-pattern";
+import { CounterTransferOutcomeSchema } from "~/outcome/schema/CounterTransferOutcomeSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { CounterPicker } from "~studio/counter/ui/CounterPicker";
@@ -127,7 +128,7 @@ export const OutcomeFields = ({
 					(outcome) => (
 						<CounterPicker
 							value={outcome.counterUid}
-							description="After Replace in this same plan, copy the old Self Counter's value and bounds to its exact successor. A missing source Counter does nothing."
+							field={CounterTransferOutcomeSchema.shape.counterUid}
 							error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
 							onChangeFn={(counterUid) =>
 								changeOperationFn({

@@ -1,4 +1,4 @@
-import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
+import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
@@ -22,7 +22,7 @@ export const CounterFields = ({
 		<StudioRootCard dataUi="StudioFormCard">
 			<CounterPicker
 				value={value.uid}
-				description="Choose a catalogue Counter for this Item's initial equipment."
+				field={InitialCounterSchema.shape.uid}
 				error={readStudioFormValidationErrorFn(validationIssues, "uid")}
 				onChangeFn={(uid) =>
 					onChangeFn({
@@ -35,10 +35,8 @@ export const CounterFields = ({
 				label="Initial value"
 				name={`counter-${value.uid}-initial`}
 				value={value.initial}
-				min={-1_000_000}
-				max={1_000_000}
 				clearLabel="Clear"
-				description="The whole value for a newly created instance. Enter it explicitly within the bounds. Saved instances keep their current values."
+				field={InitialCounterSchema.shape.initial}
 				error={readStudioFormValidationErrorFn(validationIssues, "initial")}
 				onChangeFn={(initial) =>
 					onChangeFn({
@@ -64,15 +62,9 @@ export const CounterFields = ({
 								label={bound === "min" ? "Minimum" : "Maximum"}
 								name={`counter-${value.uid}-${bound}`}
 								value={limit ?? Number.NaN}
-								min={-1_000_000}
-								max={1_000_000}
 								required={false}
 								clearLabel="Clear"
-								description={
-									bound === "min"
-										? "Leave empty to allow negative values down to the technical limit. At least one bound is required."
-										: "Leave empty to allow values up to the technical limit."
-								}
+								field={InitialCounterSchema.shape[bound]}
 								error={readStudioFormValidationErrorFn(validationIssues, bound)}
 								onClearFn={
 									limit === undefined

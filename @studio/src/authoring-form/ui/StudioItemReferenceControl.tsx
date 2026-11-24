@@ -3,6 +3,7 @@ import { StudioItemSearchThumbnail } from "~studio/authoring-form/ui/StudioItemS
 import { useStudioItemSearchOptions } from "~studio/authoring-form/ui/useStudioItemSearchOptions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useMemo, type ReactNode } from "react";
+import type { StudioValueControlProps } from "~studio/studio-control/type/StudioValueControlProps";
 
 interface StudioItemReferenceControlProps {
 	readonly clearLabel?: string;
@@ -10,6 +11,7 @@ interface StudioItemReferenceControlProps {
 	readonly emptyLabel?: string;
 	readonly emptyDescription?: ReactNode;
 	readonly error?: string;
+	readonly field?: StudioValueControlProps["field"];
 	readonly includeItemFn?: (item: ItemSchema.Type) => boolean;
 	readonly currentItem?: Pick<ItemSchema.Type, "uid" | "title">;
 	readonly label: string;
@@ -26,6 +28,7 @@ export const StudioItemReferenceControl = ({
 	emptyLabel,
 	emptyDescription = "Create or configure an Item in Game → Items, then return here to choose it.",
 	error,
+	field,
 	includeItemFn,
 	currentItem,
 	label,
@@ -70,6 +73,7 @@ export const StudioItemReferenceControl = ({
 			placeholder="Choose an Item…"
 			clearLabel={clearLabel}
 			description={description}
+			field={field}
 			label={label}
 			labelVisible={labelVisible}
 			emptyLabel={emptyLabel ?? "No items match this search."}

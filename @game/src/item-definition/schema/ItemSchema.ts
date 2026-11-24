@@ -48,7 +48,7 @@ export const ItemSchema = z
 				"production",
 			])
 			.describe(
-				"Required authored presentation: detail shows Item information; action shows the sole owned Production recipe; production shows all visible recipes for explicit selection. Action requires exactly one recipe. Presentation and primary activation are independent.",
+				"Presentation opened by this Item and every reference to it: detail shows Item information, action the sole owned recipe (exactly one required), production every visible recipe; it does not enable or disable gameplay.",
 			),
 		trigger: z
 			.enum([
@@ -56,9 +56,11 @@ export const ItemSchema = z
 				"action",
 			])
 			.describe(
-				"Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. Neither choice changes timers or other gameplay.",
+				"Primary Board activation: open shows the Item interface; action starts the sole owned recipe (exactly one required) when the owner is idle and inputs are complete, and otherwise opens that interface without keeping a pending request.",
 			),
-		artwork: ArtworkSchema.describe("The visual artwork definition used to render this item."),
+		artwork: ArtworkSchema.describe(
+			"The Item's usual look, used when no Variant's Condition is met and in catalogue and reference previews.",
+		),
 		lighting: ItemLightingSchema.optional(),
 		counters: z
 			.array(InitialCounterSchema)

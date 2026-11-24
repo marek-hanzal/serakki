@@ -4,7 +4,9 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const CounterTransferOutcomeSchema = z
 	.strictObject({
 		type: z.literal("counter-transfer"),
-		counterUid: IdSchema,
+		counterUid: IdSchema.describe(
+			"Counter whose value and bounds pass from Self to its exact successor after Replace in this plan; a missing source Counter does nothing.",
+		),
 		available: IdSchema.optional(),
 	})
 	.meta({

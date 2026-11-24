@@ -166,13 +166,7 @@ export const ProductionFields = ({
 									"Hide inputs while keeping work controls and requirements.",
 							},
 						]}
-						description={
-							<Markdown>
-								{
-									"**Detailed** shows the Line's inputs. **Simple** keeps the work controls visible and hides the inputs. The requirements still apply."
-								}
-							</Markdown>
-						}
+						field={ProductionLineSchema.shape.ui}
 					/>
 				</div>
 			</StudioRootCard>
@@ -187,7 +181,7 @@ export const ProductionFields = ({
 							available,
 						})
 					}
-					description="Required to start this recipe."
+					field={ProductionLineSchema.shape.available}
 				/>
 				<ConditionControl
 					label="Run while"
@@ -199,7 +193,7 @@ export const ProductionFields = ({
 							runWhile,
 						})
 					}
-					description="Required to start and continue work. Work pauses while this condition is false."
+					field={ProductionLineSchema.shape.runWhile}
 				/>
 				<ConditionControl
 					label="Visible"
@@ -211,7 +205,7 @@ export const ProductionFields = ({
 							visible,
 						})
 					}
-					description="Show this Line when the selected Condition passes. Without a Condition it is always visible. Visibility never pauses work."
+					field={ProductionLineSchema.shape.visible}
 				/>
 			</StudioRootCard>
 		</div>

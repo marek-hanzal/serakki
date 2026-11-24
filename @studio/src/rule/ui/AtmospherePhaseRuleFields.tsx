@@ -3,12 +3,14 @@ import { match } from "ts-pattern";
 import { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
-import type { RuleSchema } from "~/rule/schema/RuleSchema";
+import { RuleSchema } from "~/rule/schema/RuleSchema";
 import { SpaceSelector } from "~studio/space-authoring/ui/SpaceSelector";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
+
+const phaseRuleShape = RuleSchema.options[5].shape;
 
 /** Phase UIDs are local to their Atmosphere, so choosing another Atmosphere clears the phase. */
 export const AtmospherePhaseRuleFields = ({
@@ -42,7 +44,7 @@ export const AtmospherePhaseRuleFields = ({
 		>
 			<StudioChoiceControl
 				label="Check in"
-				description="The physical origin is where this action runs, including Inventories. A named Space selects its global instance."
+				field={phaseRuleShape.space}
 				error={readStudioFormValidationErrorFn(validationIssues, "space", "type")}
 				value={rule.space.type}
 				options={[
@@ -130,7 +132,7 @@ export const AtmospherePhaseRuleFields = ({
 							phaseUid: undefined,
 						})
 					}
-					description="Leave empty for Atmosphere only. A selected phase lasts from its start time until the next phase starts, including daily blends. Atmosphere changes are observed immediately, including during visual transitions."
+					field={phaseRuleShape.phaseUid}
 					clearLabel="Use Atmosphere only"
 					disabled={atmosphere === undefined}
 					placeholder={

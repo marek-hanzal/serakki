@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { RangeSchema } from "~/production-condition/schema/RangeSchema";
+import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 
 /** Clears either count bound independently; canonical form admission rejects an empty range. */
@@ -19,7 +19,7 @@ export const ConditionRangeControl = ({
 			<StudioNumberControl
 				label="Minimum count"
 				required={false}
-				min={0}
+				field={RangeSchema.shape.min}
 				value={value.min ?? Number.NaN}
 				clearLabel="Clear"
 				error={minimumError}
@@ -39,7 +39,7 @@ export const ConditionRangeControl = ({
 			<StudioNumberControl
 				label="Maximum count"
 				required={false}
-				min={0}
+				field={RangeSchema.shape.max}
 				value={value.max ?? Number.NaN}
 				clearLabel="Clear"
 				error={maximumError}

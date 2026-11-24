@@ -6,7 +6,9 @@ export const OrderOutcomeSchema = z
 	.object({
 		type: z.literal("order"),
 		available: IdSchema.optional(),
-		target: ExactItemTargetSchema,
+		target: ExactItemTargetSchema.describe(
+			"Self is the exact runtime subject, including the Dragged or Target Item of an Apply/Receive branch; a selected Item is searched from the action's physical origin.",
+		),
 		productionUid: IdSchema,
 	})
 	.strict()

@@ -6,11 +6,13 @@ import { ConditionFields } from "~studio/condition/ui/ConditionFields";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
+import type { StudioValueControlProps } from "~studio/studio-control/type/StudioValueControlProps";
 
 interface ConditionControlBaseProps {
 	readonly label: string;
 	readonly description?: ReactNode;
 	readonly error?: string;
+	readonly field?: StudioValueControlProps["field"];
 	readonly initialOpen?: boolean;
 	readonly triggerHidden?: boolean;
 }
@@ -40,6 +42,7 @@ export const ConditionControl = (props: ConditionControlProps) => {
 		description,
 		value,
 		error,
+		field,
 		onChangeFn,
 		initialOpen,
 		triggerHidden = false,
@@ -68,6 +71,7 @@ export const ConditionControl = (props: ConditionControlProps) => {
 				label={label}
 				description={description}
 				error={error}
+				field={field}
 				required={!optional}
 			>
 				<div className="flex min-w-0 items-center gap-3">

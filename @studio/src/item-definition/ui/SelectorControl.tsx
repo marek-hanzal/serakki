@@ -1,6 +1,7 @@
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { StudioItemReferenceControl } from "~studio/authoring-form/ui/StudioItemReferenceControl";
 import type { ReactNode } from "react";
+import type { StudioValueControlProps } from "~studio/studio-control/type/StudioValueControlProps";
 import { useMemo } from "react";
 import { Asterisk, Box, Tags } from "lucide-react";
 import { match } from "ts-pattern";
@@ -14,6 +15,7 @@ interface SelectorControlProps {
 	readonly clearLabel?: string;
 	readonly description?: ReactNode;
 	readonly error?: string;
+	readonly field?: StudioValueControlProps["field"];
 	readonly label?: string;
 	readonly onChangeFn: (selector: SelectorSchema.Type) => void;
 	readonly referenceLabel?: string;
@@ -27,6 +29,7 @@ export const SelectorControl = ({
 	clearLabel,
 	description,
 	error,
+	field,
 	label,
 	onChangeFn,
 	referenceLabel,
@@ -55,6 +58,7 @@ export const SelectorControl = ({
 			<StudioChoiceControl
 				label={label ?? "Select"}
 				description={description}
+				field={field}
 				value={value.type}
 				options={(
 					[

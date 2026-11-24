@@ -1,3 +1,4 @@
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
@@ -70,7 +71,7 @@ const BranchAction = ({
 						optional
 						value={value.available}
 						error={readStudioFormValidationErrorFn(issues, "available")}
-						description="Require this Condition with this participant as Self. A failed Condition rejects the whole interaction."
+						field={InteractionBranchSchema.options[0].shape.available}
 						onChangeFn={(available) =>
 							onChangeFn({
 								...value,

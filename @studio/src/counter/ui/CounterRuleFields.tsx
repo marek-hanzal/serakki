@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
+import { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { CounterPicker } from "~studio/counter/ui/CounterPicker";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
@@ -23,7 +23,7 @@ export const CounterRuleFields = ({
 	>
 		<CounterPicker
 			value={value.counterUid}
-			description="Check the actual Counter on Self. If it is absent, the whole Condition is unavailable, including under NOT."
+			field={CounterRuleSchema.shape.counterUid}
 			error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
 			onChangeFn={(counterUid) =>
 				onChangeFn({
@@ -63,11 +63,9 @@ export const CounterRuleFields = ({
 				<StudioNumberControl
 					label="Minimum value"
 					value={value.min ?? Number.NaN}
-					min={-1_000_000}
-					max={1_000_000}
 					required={false}
 					clearLabel="Clear"
-					description="The lower comparison value. Leave empty to use only a maximum. At least one comparison bound is required."
+					field={CounterRuleSchema.shape.min}
 					error={readStudioFormValidationErrorFn(validationIssues, "min")}
 					onChangeFn={(min) =>
 						onChangeFn({
@@ -107,11 +105,9 @@ export const CounterRuleFields = ({
 				<StudioNumberControl
 					label="Maximum value"
 					value={value.max ?? Number.NaN}
-					min={-1_000_000}
-					max={1_000_000}
 					required={false}
 					clearLabel="Clear"
-					description="The upper comparison value. Leave empty to use only a minimum. Equal included bounds require that exact value."
+					field={CounterRuleSchema.shape.max}
 					error={readStudioFormValidationErrorFn(validationIssues, "max")}
 					onChangeFn={(max) =>
 						onChangeFn({

@@ -10,7 +10,7 @@ export const SpaceResetOutcomeSchema = z
 		]),
 		spaceUid: IdSchema.describe("The board definition applied by this outcome."),
 		targetSpaceUid: IdSchema.optional().describe(
-			"Optional explicit Board space replaced by this definition; omission uses the outcome origin space.",
+			"Named Space whose global instance is replaced; omission replaces the Board where the action happens.",
 		),
 	})
 	.strict()

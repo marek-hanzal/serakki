@@ -13,7 +13,7 @@ export const OutcomeRollSchema = z
 			.max(100)
 			.default(100)
 			.describe(
-				"Whole percentage shared by all outcomes, from 0 to 100. Zero always skips and 100 always passes without drawing randomness.",
+				"Whole percentage chance shared by all outcomes of this roll: 0 always skips and 100 always passes without drawing randomness; each outcome can still be skipped by its own Condition.",
 			),
 		outcome: z
 			.tuple(

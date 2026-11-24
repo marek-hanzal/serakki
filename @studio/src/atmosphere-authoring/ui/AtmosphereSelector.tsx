@@ -3,6 +3,7 @@ import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 import { CloudSun } from "lucide-react";
 import type { ReactNode } from "react";
+import type { StudioValueControlProps } from "~studio/studio-control/type/StudioValueControlProps";
 import { match, P } from "ts-pattern";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 
@@ -10,12 +11,14 @@ import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 export const AtmosphereSelector = ({
 	atmospheres,
 	description,
+	field,
 	value,
 	onChangeFn,
 	error,
 }: {
 	readonly atmospheres: readonly z.infer<typeof AtmosphereSchema>[];
 	readonly description?: ReactNode;
+	readonly field?: StudioValueControlProps["field"];
 	readonly value: number;
 	readonly onChangeFn: (uid: number) => void;
 	readonly error?: string;
@@ -24,6 +27,7 @@ export const AtmosphereSelector = ({
 		onClearFn={() => onChangeFn(0)}
 		label="Atmosphere"
 		description={description}
+		field={field}
 		required
 		placeholder="Search atmospheres..."
 		emptyLabel="No matching atmospheres"

@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { Box, ListOrdered, Search } from "lucide-react";
 import { match } from "ts-pattern";
-import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
+import { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import { StudioItemReferenceControl } from "~studio/authoring-form/ui/StudioItemReferenceControl";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
 import { QueryDistanceControl } from "~studio/item-query/ui/QueryDistanceControl";
@@ -54,7 +54,7 @@ export const OrderOutcomeFields = ({
 				label="Target"
 				value={value.target.type}
 				error={readStudioFormValidationErrorFn(issues, "target")}
-				description="Self is the exact runtime subject, including the Dragged or Target Item of an Apply/Receive branch. Selected Item searches from the action's physical origin."
+				field={OrderOutcomeSchema.shape.target}
 				options={[
 					{
 						value: "self",
