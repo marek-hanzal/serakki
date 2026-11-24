@@ -82,7 +82,7 @@ flowchart LR
 - The [playlist catalog](../../@engine/src/playlist/schema/catalog.hpp) admits the default, all Playlist Outcome choices and saved selections. Compiled Outcomes carry the admitted UID into application.
 - Config admits every Item's [authored Intervals](../../@engine/src/interval/fn/compile.hpp) after the Recipe catalog is available, including Items absent from the start layout. Checkpoints store the remaining phase per Item. Each pulse evaluates its available Condition against the live World.
 - One world RNG is copied into the outer command; accepted nested blocked attempts keep their draws and a failed command discards the candidate. Identity issuance never rolls back; restoring equal final values does not erase an accepted write.
-- Publication follows domain settlement and event projection. Read fences never escape a rejected savepoint; the byte API returns independently owned data.
+- Publication follows domain settlement and presentation projection. Read fences never escape a rejected savepoint; the byte API returns independently owned data.
 
 ## WASM reactor
 

@@ -25,7 +25,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 - An explicit Space reset replaces exactly one instance atomically. Its Items, Jobs and schedules are discarded without refunds, completion Outcomes or timer outputs; fresh identities are created from the selected definition through the same concrete Board operations. Rooms owned by discarded identities are destroyed recursively.
 - Reset preserves the instance's identity and Inventory binding; its active definition may change and its Atmosphere override clears. A viewed instance that survives stays viewed; other instances keep their exact state.
 - A `space-reset` Outcome rebuilds from `spaceUid`. With no `targetSpaceUid`, it targets the captured Outcome origin instance. With `targetSpaceUid`, it looks up that global instance when the reset is applied. An earlier Outcome in the same attempt can initialize the target by navigating to it. If the target is still uninitialized when reset runs, the attempt is rejected.
-- A completion that initializes a Space by entering it and then resets it emits `space:init` followed by `space:reset` for the same instance.
+- A completion that initializes a Space by entering it and then resets it records the initialization followed by the reset of the same instance.
 - Outcomes keep authored order: a later reset discards earlier outputs in that instance. Cleanup obligations of destroyed identities are dropped, never resurrected.
 
 ### Queries and reach
@@ -303,12 +303,12 @@ One Board placement policy serves ordinary drops, Line Outcomes and existing-ide
 
 ## Committed facts
 
-- [`src/game-event`](../../@game/src/game-event) names the committed facts presentation cues; the engine projects them from already-applied command records. Event-only commits do not mutate Runtime; rejected drafts publish no facts. Transition subscribers observe current-plus-tail; event subscribers discard that replay.
-- Slow or failing callbacks cannot delay or roll back Runtime, Tick, save or another subscriber; afterward the fatal session fail-stop applies.
-- Each fact keeps its physical Space at emission: owner-based facts capture it explicitly, Board-location facts carry it.
-- A Swap emits one `item:swapped` with both identities and original locations, instead of separate placement events. A Move records `item:moved`; an empty-cell Move also records `item:placed`, kept only if the Item still occupies that cell at batch end; an occupied-cell Move records `item:interacted`, which makes no claim that any mutation occurred.
-- Replace emits the actual removal and birth; presentation never treats them as one surviving identity. Explicit Remove reports `removed`, independently of a later Drop; material consumption reports no disappearance. Publication suppresses birth and removal of an identity created and retired entirely within one transaction. Timer pulses have no public event.
-- Invariant: gameplay truth is never reconstructed from UI or events.
+- A settled command keeps its committed records inside the engine, which projects them into presentation: Board hints, the watched Detail and audio cues ([`presentation::prepare`](../../@engine/src/presentation/fn/prepare.cpp)). No event wire exists: the command reply carries only its outcome. [`src/game-event`](../../@game/src/game-event) names the facts presentation cues by name. A rejected command presents nothing.
+- Presentation never delays or rolls back Runtime, Tick or save; cosmetic hints may be dropped or rebased ([game-worker.md](../domains/game-worker.md)).
+- Each fact keeps its physical Space when recorded: owner-based facts capture it explicitly, Board-location facts carry it.
+- A Swap records one `item:swapped` with both identities and original locations, instead of separate placements. A Move records `item:moved`; an empty-cell Move also records `item:placed`, kept only if the Item still occupies that cell at batch end; an occupied-cell Move records `item:interacted`, which makes no claim that any mutation occurred.
+- Replace records the actual removal and birth; presentation never treats them as one surviving identity, and a living successor suppresses the `item:disappeared` cue. Explicit Remove records `item:disappeared`; material consumption records `item:consumed` instead. Settlement drops the birth and removal of an identity created and retired entirely within one transaction. Timer pulses record no fact of their own.
+- Invariant: gameplay truth is never reconstructed from UI, records or presentation facts.
 
 ## Cheats and Speed up
 

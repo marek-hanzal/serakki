@@ -4,8 +4,8 @@ Player-facing presentation and application behavior of the installed Game and St
 
 ## Principles
 
-- Presentation observes committed Runtime and facts. It never determines readiness, validity, placement, Job state, Tick progress, save or event publication, and never delays simulation settlement or engine commits.
-- Feedback may trail canonical Runtime and may redirect, shorten, collapse or skip choreography. A new subscriber never receives old events because another surface is still animating them.
+- Presentation observes committed Runtime and facts. It never determines readiness, validity, placement, Job state, Tick progress, save or fact selection, and never delays simulation settlement or engine commits.
+- Feedback may trail canonical Runtime and may redirect, shorten, collapse or skip choreography. A new subscriber never receives old hints because another surface is still animating them.
 - Explicit Game Menu playback pause is separate from feedback choreography.
 - Player commands go through the same engine admission regardless of presentation mode ([game.md](game.md#player-commands-and-item-triggers)).
 - Website frame scaling belongs only to the website and never changes the native Game or Studio layout.
