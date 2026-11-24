@@ -1,9 +1,10 @@
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 export const ReplaceOutcomeSchema = z
 	.object({
 		type: z.literal("replace"),
-		available: IdSchema.optional(),
+		available: OutcomeAvailableSchema,
 		itemUid: IdSchema.describe(
 			"Item created in Self's exact cell after Self is removed; Work and Inventory rooms use ordinary removal cleanup, and later Self operations keep the retired original ID and do nothing.",
 		),

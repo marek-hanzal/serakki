@@ -1,16 +1,16 @@
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 
 export const TimeOutcomeSchema = z
 	.object({
-		available: IdSchema.optional(),
+		available: OutcomeAvailableSchema,
 		type: OutcomeEnumSchema.extract([
 			"Time",
 		]),
 		timeOfDayMs: GameTimeSchema.describe(
-			"Absolute time of day in game milliseconds. Assigning the clock advances no simulation.",
+			"Absolute time of day set on the clock of every Space and Inventory; assigning it advances no work, timers or other simulation.",
 		),
 	})
 	.strict()

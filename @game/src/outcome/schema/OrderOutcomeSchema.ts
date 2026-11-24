@@ -1,3 +1,4 @@
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
@@ -5,7 +6,7 @@ import { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema
 export const OrderOutcomeSchema = z
 	.object({
 		type: z.literal("order"),
-		available: IdSchema.optional(),
+		available: OutcomeAvailableSchema,
 		target: ExactItemTargetSchema.describe(
 			"Self is the exact runtime subject, including the Dragged or Target Item of an Apply/Receive branch; a selected Item is searched from the action's physical origin.",
 		),

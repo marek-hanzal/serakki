@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 import { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
 import { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -38,7 +39,13 @@ export const AtmosphereOutcomeFields = ({
 			/>
 			<StudioValueField
 				label="Transition duration"
-				description="Game time in HH:mm, from 00:00 to 24:00. The front always travels from left to right. Use 00:00 for an instant change."
+				// The schema owns the meaning; the duration input adds its format hint.
+				description={
+					<>
+						{readFieldMetaFn(AtmosphereOutcomeSchema.shape.durationMs).description}{" "}
+						Enter it as HH:mm, from 00:00 to 24:00.
+					</>
+				}
 				error={durationError}
 			>
 				<StudioTimeInput

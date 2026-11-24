@@ -163,7 +163,7 @@ export const LightSourceCard = ({ lighting }: LightSourceCardProps) => {
 								name="lighting.source.radius"
 								label="Radius (cells)"
 								field={PointLightSchema.shape.radius}
-								// The schema excludes 0 itself; native stepping stops at the smallest useful radius.
+								// Stepping reaches 0.1, below the field's first step above its excluded 0.
 								min={0.1}
 								step={0.5}
 								value={source.radius}

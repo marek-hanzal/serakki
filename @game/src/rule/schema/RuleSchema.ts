@@ -84,7 +84,9 @@ export const RuleSchema = z
 			.object({
 				type: z.literal("time"),
 				min: GameTimeSchema.describe("Inclusive start of the world's time-of-day range."),
-				max: GameTimeSchema.describe("Exclusive end of the world's time-of-day range."),
+				max: GameTimeSchema.describe(
+					"Exclusive end of the world's time-of-day range; an end before the start continues through midnight.",
+				),
 				...fields,
 			})
 			.strict()

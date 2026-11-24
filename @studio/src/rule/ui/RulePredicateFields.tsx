@@ -21,6 +21,8 @@ import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 
+const timeRuleShape = RuleSchema.options[6].shape;
+
 /** One editor per Rule primitive; Range Rules present their count through the creation alias. */
 export const RulePredicateFields = ({
 	value,
@@ -137,7 +139,13 @@ export const RulePredicateFields = ({
 							error={
 								fromError === undefined ? undefined : "Enter a valid time of day."
 							}
-							description="The first included time of day. Enter 6 for 06:00, or 06:30."
+							// The schema owns the meaning; the clock input adds its format hint.
+							description={
+								<>
+									{readFieldMetaFn(timeRuleShape.min).description} Enter 6 for
+									06:00, or 06:30.
+								</>
+							}
 							required
 						>
 							<StudioTimeInput
@@ -157,7 +165,7 @@ export const RulePredicateFields = ({
 						<StudioValueField
 							label="Until"
 							error={toError === undefined ? undefined : "Enter a valid time of day."}
-							description="The first excluded time of day. From 22:00 until 06:00 continues through midnight."
+							field={timeRuleShape.max}
 							required
 						>
 							<StudioTimeInput

@@ -12,7 +12,7 @@ export const AtmosphereTransitionCommandSchema = z
 			.nonnegative()
 			.max(GameClock.DayMs)
 			.describe(
-				"Whole game milliseconds for the transition. Zero changes immediately and may replace a running transition.",
+				"Transition length in whole game milliseconds, at most one game day, with its front travelling left to right; zero changes immediately and may replace a running transition.",
 			),
 	})
 	.strict()

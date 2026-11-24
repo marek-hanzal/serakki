@@ -1,6 +1,5 @@
 import { MaterialSelector } from "~studio/material-authoring/ui/MaterialSelector";
 import { Image, Layers3 } from "lucide-react";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
 import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 
@@ -42,11 +41,12 @@ export const ArtworkSection = () => {
 				<FormSectionDivider
 					icon={Image}
 					title="Artwork"
-					description={readFieldMetaFn(ItemSchema.shape.artwork).description}
+					description="The Item's usual look and the Scale every Variant shares."
 				/>
 				<div className="grid grid-cols-[minmax(0,1fr)_12rem] items-start gap-4">
 					<MaterialSelector
 						label="Material"
+						field={ArtworkSchema.shape.materialUid}
 						value={artwork.materialUid}
 						error={readStudioFormValidationErrorFn(
 							validationIssues,

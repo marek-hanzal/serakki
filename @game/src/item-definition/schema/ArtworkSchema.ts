@@ -17,7 +17,7 @@ export const ArtworkSchema = z
 				"Image size inside one Board tile: 1 uses the full canvas, 0.5 half; occupied cells never change.",
 			),
 		materialUid: IdSchema.describe(
-			"The Item's fallback Material UID; also used without a live subject.",
+			"The Item's usual Material, used when no Variant's Condition is met and without a live subject, as in catalogue and reference previews.",
 		),
 		alternatives: z
 			.array(

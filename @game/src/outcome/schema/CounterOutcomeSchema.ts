@@ -1,3 +1,4 @@
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -5,7 +6,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const CounterOutcomeSchema = z
 	.object({
 		type: z.literal("counter"),
-		available: IdSchema.optional(),
+		available: OutcomeAvailableSchema,
 		counterUid: IdSchema.describe(
 			"Counter changed on this action's Self; in Apply/Receive, Self is the participant running the branch.",
 		),

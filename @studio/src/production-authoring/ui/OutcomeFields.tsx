@@ -1,5 +1,8 @@
 import type { z } from "zod";
 import { match } from "ts-pattern";
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
+import { TimeOutcomeSchema } from "~/outcome/schema/TimeOutcomeSchema";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 import { CounterTransferOutcomeSchema } from "~/outcome/schema/CounterTransferOutcomeSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
@@ -44,7 +47,7 @@ export const OutcomeFields = ({
 				optional
 				value={value.available}
 				error={readStudioFormValidationErrorFn(validationIssues, "available")}
-				description="Run this outcome only when the selected Condition passes. Without a Condition it is always available."
+				field={OutcomeAvailableSchema}
 				onChangeFn={(available) =>
 					onChangeFn({
 						...value,
@@ -90,7 +93,16 @@ export const OutcomeFields = ({
 								error={
 									error === undefined ? undefined : "Enter a valid time of day."
 								}
-								description="Set the clock in every Space and Inventory without advancing work or timers. Enter 6 for 06:00, or 06:30."
+								// The schema owns the meaning; the clock input adds its format hint.
+								description={
+									<>
+										{
+											readFieldMetaFn(TimeOutcomeSchema.shape.timeOfDayMs)
+												.description
+										}{" "}
+										Enter 6 for 06:00, or 06:30.
+									</>
+								}
 							>
 								<StudioTimeInput
 									time={outcome.timeOfDayMs}

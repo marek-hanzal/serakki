@@ -4,14 +4,15 @@ export namespace readFieldMetaFn {
 	export interface Output {
 		/** The outermost `.describe()` or `.meta()` description down the wrapper chain. */
 		readonly description?: string;
-		/** Lowest admitted number. An integer field's exclusive bound is already the next integer. */
+		/** Lower bound; admitted unless `minExclusive`. An integer field's exclusive bound is already the next integer. */
 		readonly min?: number;
-		/** Highest admitted number. An integer field's exclusive bound is already the next integer. */
+		/** Upper bound; admitted unless `maxExclusive`. An integer field's exclusive bound is already the next integer. */
 		readonly max?: number;
 		/** A decimal field rejects `min` itself (`gt`, `positive`). */
 		readonly minExclusive: boolean;
 		/** A decimal field rejects `max` itself (`lt`, `negative`). */
 		readonly maxExclusive: boolean;
+		/** The field admits whole numbers only (`int`). */
 		readonly integer: boolean;
 		/** The schema's own `multipleOf`; UI stepping granularity stays with the control. */
 		readonly step?: number;

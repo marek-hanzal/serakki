@@ -6,6 +6,8 @@ import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceRefe
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { MetaSchema } from "~/game-config/schema/MetaSchema";
+import { StartSchema } from "~/game-start/schema/StartSchema";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 import type { ProjectFormSchema } from "~studio/project-authoring/schema/ProjectFormSchema";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { useProjectFormSession } from "~studio/project-authoring/ui/useProjectFormSession";
@@ -83,7 +85,13 @@ export const ProjectGeneralSection = () => {
 			<div className="grid grid-cols-2 gap-4">
 				<StudioValueField
 					label="Initial time"
-					description="New games start at this game time. Enter 13 for 13:00, or 13:30. Loading a save keeps its saved time."
+					// The schema owns the meaning; the clock input adds its format hint.
+					description={
+						<>
+							{readFieldMetaFn(StartSchema.shape.timeOfDayMs).description} Enter 13
+							for 13:00, or 13:30.
+						</>
+					}
 					error={errorFn("start", "timeOfDayMs")}
 				>
 					<StudioTimeInput

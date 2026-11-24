@@ -1,10 +1,11 @@
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 
 export const PlaylistOutcomeSchema = z
 	.object({
-		available: IdSchema.optional(),
+		available: OutcomeAvailableSchema,
 		type: OutcomeEnumSchema.extract([
 			"Playlist",
 		]),

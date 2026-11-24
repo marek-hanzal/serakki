@@ -39,6 +39,12 @@ export const StudioNumberControl = ({
 	value,
 }: StudioNumberControlProps) => {
 	const meta = field === undefined ? undefined : readFieldMetaFn(field);
+	const inputStep = step ?? meta?.step ?? 1;
+	// Native bounds are inclusive, so an excluded decimal bound starts one step inside.
+	const fieldMin =
+		meta?.minExclusive === true && meta.min !== undefined ? meta.min + inputStep : meta?.min;
+	const fieldMax =
+		meta?.maxExclusive === true && meta.max !== undefined ? meta.max - inputStep : meta?.max;
 	return (
 		<StudioValueField
 			description={description ?? meta?.description}
@@ -54,9 +60,9 @@ export const StudioNumberControl = ({
 						name={name}
 						value={Number.isNaN(value) ? "" : value}
 						className={`${StudioInputClassName} min-w-0 flex-1`}
-						max={max ?? meta?.max}
-						min={min ?? meta?.min}
-						step={step ?? meta?.step ?? 1}
+						max={max ?? fieldMax}
+						min={min ?? fieldMin}
+						step={inputStep}
 						onBlur={(event) => {
 							const input = event.currentTarget;
 							if (input.value === "" && !input.validity.badInput) onClearFn?.();

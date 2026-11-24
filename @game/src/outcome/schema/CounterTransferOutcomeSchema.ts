@@ -1,3 +1,4 @@
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
@@ -7,7 +8,7 @@ export const CounterTransferOutcomeSchema = z
 		counterUid: IdSchema.describe(
 			"Counter whose value and bounds pass from Self to its exact successor after Replace in this plan; a missing source Counter does nothing.",
 		),
-		available: IdSchema.optional(),
+		available: OutcomeAvailableSchema,
 	})
 	.meta({
 		id: "CounterTransferOutcomeSchema",

@@ -1,4 +1,4 @@
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
@@ -6,7 +6,7 @@ import { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 export const MoveOutcomeSchema = z
 	.object({
 		type: z.literal("move"),
-		available: IdSchema.optional(),
+		available: OutcomeAvailableSchema,
 		target: SelectorSchema.optional().describe(
 			"Nearest reachable matching Item in Self's exact Space, searched anew by each Move; contact uses ordinary Apply/Receive, Self waits beside a target without a matching interaction, and omission means Wander.",
 		),

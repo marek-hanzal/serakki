@@ -1,3 +1,4 @@
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -5,7 +6,7 @@ import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { DropDestinationSchema } from "./DropDestinationSchema";
 import { DropTargetSchema } from "./DropTargetSchema";
 const BaseSchema = z.object({
-	available: IdSchema.optional(),
+	available: OutcomeAvailableSchema,
 	type: z.literal("item"),
 	placement: PlacementSchema.default("drop"),
 	destination: DropDestinationSchema.optional(),

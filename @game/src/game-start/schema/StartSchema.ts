@@ -5,7 +5,9 @@ import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 /** Startup sets the clock, opens one Space and initializes the listed global Spaces. */
 export const StartSchema = z
 	.object({
-		timeOfDayMs: GameTimeSchema,
+		timeOfDayMs: GameTimeSchema.describe(
+			"Time of day a new game starts at; loading a save keeps its saved time.",
+		),
 		currentSpaceUid: IdSchema,
 		initialSpaceUids: z
 			.array(IdSchema)

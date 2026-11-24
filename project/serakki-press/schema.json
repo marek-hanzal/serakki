@@ -1434,6 +1434,7 @@
 			"type": "object",
 			"properties": {
 				"timeOfDayMs": {
+					"description": "Time of day a new game starts at; loading a save keeps its saved time.",
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				},
 				"currentSpaceUid": {
@@ -1503,7 +1504,7 @@
 					"description": "Primary Board activation: open shows the Item interface; action starts the sole owned recipe (exactly one required) when the owner is idle and inputs are complete, and otherwise opens that interface without keeping a pending request."
 				},
 				"artwork": {
-					"description": "The Item's usual look, used when no Variant's Condition is met and in catalogue and reference previews.",
+					"description": "The visual artwork definition used to render this item.",
 					"$ref": "urn:serakki:schema:project#/$defs/ArtworkSchema"
 				},
 				"lighting": {
@@ -1580,7 +1581,7 @@
 					"description": "Image size inside one Board tile: 1 uses the full canvas, 0.5 half; occupied cells never change."
 				},
 				"materialUid": {
-					"description": "The Item's fallback Material UID; also used without a live subject.",
+					"description": "The Item's usual Material, used when no Variant's Condition is met and without a live subject, as in catalogue and reference previews.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"alternatives": {
@@ -2236,7 +2237,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				},
 				"max": {
-					"description": "Exclusive end of the world's time-of-day range.",
+					"description": "Exclusive end of the world's time-of-day range; an end before the start continues through midnight.",
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				},
 				"not": {
@@ -2417,6 +2418,7 @@
 					"const": "counter"
 				},
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"counterUid": {
@@ -2448,6 +2450,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -2466,6 +2469,7 @@
 					"const": "order"
 				},
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"target": {
@@ -2541,6 +2545,7 @@
 					"type": "object",
 					"properties": {
 						"available": {
+							"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"type": {
@@ -2580,6 +2585,7 @@
 					"type": "object",
 					"properties": {
 						"available": {
+							"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"type": {
@@ -2621,6 +2627,7 @@
 					"type": "object",
 					"properties": {
 						"available": {
+							"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
 						"type": {
@@ -2837,6 +2844,7 @@
 			"type": "object",
 			"properties": {
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"type": {
@@ -2904,6 +2912,7 @@
 			"type": "object",
 			"properties": {
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"type": {
@@ -2932,6 +2941,7 @@
 			"type": "object",
 			"properties": {
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"type": {
@@ -2956,6 +2966,7 @@
 			"type": "object",
 			"properties": {
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"type": {
@@ -2972,7 +2983,7 @@
 					"type": "integer",
 					"minimum": 0,
 					"maximum": 86400000,
-					"description": "Whole game milliseconds for the transition. Zero changes immediately and may replace a running transition."
+					"description": "Transition length in whole game milliseconds, at most one game day, with its front travelling left to right; zero changes immediately and may replace a running transition."
 				}
 			},
 			"required": [
@@ -2987,6 +2998,7 @@
 			"type": "object",
 			"properties": {
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"type": {
@@ -2996,7 +3008,7 @@
 					]
 				},
 				"timeOfDayMs": {
-					"description": "Absolute time of day in game milliseconds. Assigning the clock advances no simulation.",
+					"description": "Absolute time of day set on the clock of every Space and Inventory; assigning it advances no work, timers or other simulation.",
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				}
 			},
@@ -3015,6 +3027,7 @@
 					"const": "remove"
 				},
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
@@ -3032,6 +3045,7 @@
 					"const": "replace"
 				},
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"itemUid": {
@@ -3304,6 +3318,7 @@
 					"const": "move"
 				},
 				"available": {
+					"description": "Optional Condition required to run this outcome; omission keeps it always available.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"target": {

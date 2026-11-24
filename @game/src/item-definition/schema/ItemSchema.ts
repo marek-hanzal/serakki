@@ -58,9 +58,7 @@ export const ItemSchema = z
 			.describe(
 				"Primary Board activation: open shows the Item interface; action starts the sole owned recipe (exactly one required) when the owner is idle and inputs are complete, and otherwise opens that interface without keeping a pending request.",
 			),
-		artwork: ArtworkSchema.describe(
-			"The Item's usual look, used when no Variant's Condition is met and in catalogue and reference previews.",
-		),
+		artwork: ArtworkSchema.describe("The visual artwork definition used to render this item."),
 		lighting: ItemLightingSchema.optional(),
 		counters: z
 			.array(InitialCounterSchema)

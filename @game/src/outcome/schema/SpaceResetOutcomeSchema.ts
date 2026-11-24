@@ -1,10 +1,11 @@
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const SpaceResetOutcomeSchema = z
 	.object({
-		available: IdSchema.optional(),
+		available: OutcomeAvailableSchema,
 		type: OutcomeEnumSchema.extract([
 			"SpaceReset",
 		]),

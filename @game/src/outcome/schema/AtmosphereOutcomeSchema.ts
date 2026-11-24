@@ -1,3 +1,4 @@
+import { OutcomeAvailableSchema } from "~/outcome/schema/OutcomeAvailableSchema";
 import { z } from "zod";
 import { AtmosphereTransitionCommandSchema } from "~/atmosphere/schema/AtmosphereTransitionCommandSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -5,7 +6,7 @@ import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 
 export const AtmosphereOutcomeSchema = z
 	.object({
-		available: IdSchema.optional(),
+		available: OutcomeAvailableSchema,
 		type: OutcomeEnumSchema.extract([
 			"Atmosphere",
 		]),
