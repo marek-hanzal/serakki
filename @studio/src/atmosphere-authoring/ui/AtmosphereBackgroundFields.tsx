@@ -4,7 +4,8 @@ import { AtmosphereCapabilityPanel } from "~studio/atmosphere-authoring/ui/Atmos
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
+import { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
+import { AtmosphereAmbientSchema } from "~/atmosphere/schema/AtmosphereAmbientSchema";
 import { Image } from "lucide-react";
 import { MaterialSelector } from "~studio/material-authoring/ui/MaterialSelector";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
@@ -78,7 +79,7 @@ export const AtmosphereBackgroundFields = ({
 					>
 						<StudioValueField
 							label="Background color"
-							description="Material transparency reveals this color. An omitted color uses black."
+							field={AtmosphereBackgroundSchema.shape.color}
 						>
 							<input
 								type="color"
@@ -103,14 +104,14 @@ export const AtmosphereBackgroundFields = ({
 											materialUid: materialUid || undefined,
 										})
 									}
-									description="Displays the actual Material with its surface maps, emission and Glow. Clear to keep only the color."
+									field={AtmosphereBackgroundSchema.shape.materialUid}
 								/>
 							</div>
 							{material === undefined ? null : (
 								<StudioValueField
 									as="div"
 									label="Mode"
-									description="Normal centers one image with camera parallax. Repeat tiles the image and applies the Atmosphere's background drift."
+									field={AtmosphereBackgroundSchema.shape.mode}
 								>
 									<div className="flex gap-2">
 										{AtmosphereBackgroundModeEnumSchema.options.map((mode) => (
@@ -139,10 +140,8 @@ export const AtmosphereBackgroundFields = ({
 							{material === undefined ? null : (
 								<StudioNumberControl
 									label="Scale"
-									description="The Material image width in Board cells. Both modes preserve its proportions and camera parallax."
+									field={AtmosphereBackgroundSchema.shape.scale}
 									value={background.scale}
-									min={0.5}
-									max={16}
 									step={0.05}
 									onChangeFn={(scale) =>
 										editFn({
@@ -157,7 +156,7 @@ export const AtmosphereBackgroundFields = ({
 								<div className="col-span-2 min-w-0">
 									<StudioValueField
 										label="Material light color"
-										description="Tints the light on the background Material."
+										field={AtmosphereAmbientSchema.shape.color}
 									>
 										<input
 											type="color"
@@ -177,10 +176,8 @@ export const AtmosphereBackgroundFields = ({
 								</div>
 								<StudioNumberControl
 									label="Material light intensity"
-									description="Controls how brightly the background Material is lit. The light combines an even fill with a soft, repeating pattern that brings out surface detail."
+									field={AtmosphereAmbientSchema.shape.intensity}
 									value={background.illumination.intensity}
-									min={0}
-									max={1}
 									step={0.05}
 									onChangeFn={(intensity) =>
 										editFn({
@@ -193,9 +190,8 @@ export const AtmosphereBackgroundFields = ({
 								/>
 								<StudioNumberControl
 									label="Material brightness limit"
+									field={AtmosphereBackgroundSchema.shape.maxBrightness}
 									value={background.maxBrightness}
-									min={0}
-									max={1}
 									step={0.05}
 									onChangeFn={(maxBrightness) =>
 										editFn({
@@ -205,9 +201,8 @@ export const AtmosphereBackgroundFields = ({
 								/>
 								<StudioNumberControl
 									label="Material saturation"
+									field={AtmosphereBackgroundSchema.shape.saturation}
 									value={background.saturation}
-									min={0}
-									max={2}
 									step={0.05}
 									onChangeFn={(saturation) =>
 										editFn({
@@ -218,10 +213,8 @@ export const AtmosphereBackgroundFields = ({
 								{hasBloom ? (
 									<StudioNumberControl
 										label="Bloom"
-										description="Multiplies this phase's existing Material halos. Use 0 to turn them off, 1 to preserve their intensity, or up to 4 to increase it. Material owns the maps, tint and halo radius."
+										field={AtmosphereBackgroundSchema.shape.bloom}
 										value={background.bloom}
-										min={0}
-										max={4}
 										step={0.05}
 										onChangeFn={(bloom) =>
 											editFn({

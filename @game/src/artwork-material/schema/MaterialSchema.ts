@@ -16,6 +16,23 @@ const scalarMap = z
 	})
 	.strict();
 
+const bloom = z
+	.object({
+		intensity: z
+			.number()
+			.min(0)
+			.max(4)
+			.describe("Halo strength derived from this emission; 0 disables bloom."),
+		radius: z
+			.number()
+			.min(0)
+			.max(1)
+			.describe(
+				"Halo spread in full original Artwork widths, independent of image trimming; it follows the Item picture's scale.",
+			),
+	})
+	.strict();
+
 /** One authored surface; every image reference has the Artwork semantic type. */
 export const MaterialSchema = z
 	.object({
@@ -25,13 +42,21 @@ export const MaterialSchema = z
 		),
 		title: TitleSchema,
 		artworkUid: IdSchema.describe(
-			"The base-color Artwork. Its alpha owns the visible silhouette.",
+			"The base-color Artwork; its alpha owns the visible silhouette, and every surface map matches its canvas and placement.",
 		),
 		normal: z
 			.object({
 				artworkUid: IdSchema,
-				strength: z.number().min(0).max(2),
-				influence: z.number().min(0).max(1),
+				strength: z
+					.number()
+					.min(0)
+					.max(2)
+					.describe("Surface relief: 0 flat, 1 original, 2 exaggerated."),
+				influence: z
+					.number()
+					.min(0)
+					.max(1)
+					.describe("Blend from flat lighting at 0 to the full normal response at 1."),
 			})
 			.strict()
 			.optional()
@@ -39,27 +64,33 @@ export const MaterialSchema = z
 		roughness: scalarMap
 			.optional()
 			.describe(
-				"Surface roughness: 0 smooth, 1 rough. Omission disables this channel (fully rough).",
+				"Surface roughness, from 0 or black (smooth) to 1 or white (rough); omission disables the channel (fully rough).",
 			),
 		metallic: scalarMap
 			.optional()
-			.describe("Metal coverage: 0 dielectric, 1 metal. Omission disables metal response."),
+			.describe(
+				"Metal coverage, from 0 or black (dielectric) to 1 or white (metal reflecting the base Artwork color); omission disables metal response.",
+			),
 		specular: scalarMap
 			.optional()
 			.describe(
-				"Dielectric reflection weight: 0 off, 1 standard. Omission disables dielectric reflection. Metals use base color.",
+				"Dielectric reflection weight, from 0 or black (none) to 1 or white (standard); omission disables it, and metals use the base Artwork color.",
 			),
 		translucency: z
 			.strictObject({
-				artworkUid: IdSchema.describe("Grayscale transmission mask. White passes light."),
-				thicknessArtworkUid: IdSchema.describe("Grayscale thickness. White is thickest."),
+				artworkUid: IdSchema.describe(
+					"Grayscale transmission mask: white passes light, black keeps the surface opaque.",
+				),
+				thicknessArtworkUid: IdSchema.describe(
+					"Grayscale thickness: dark areas are thin, white gives the strongest attenuation.",
+				),
 				strength: z.number().min(0).max(4),
 				density: z.number().min(0).max(12),
 				radius: z
 					.number()
 					.min(0)
 					.max(0.1)
-					.describe("Scatter radius as a fraction of the original Artwork width."),
+					.describe("Scatter radius relative to the original Artwork width."),
 			})
 			.optional()
 			.describe(
@@ -67,9 +98,27 @@ export const MaterialSchema = z
 			),
 		selfLight: z
 			.strictObject({
-				x: z.number().min(0).max(1),
-				y: z.number().min(0).max(1),
-				strength: z.number().min(0).max(4),
+				x: z
+					.number()
+					.min(0)
+					.max(1)
+					.describe(
+						"Horizontal position of the Item's own light on the original Artwork, from the left edge.",
+					),
+				y: z
+					.number()
+					.min(0)
+					.max(1)
+					.describe(
+						"Vertical position of the Item's own light on the original Artwork, from the top edge.",
+					),
+				strength: z
+					.number()
+					.min(0)
+					.max(4)
+					.describe(
+						"Weight of reflected light and transmission from the Item's own source; light cast onto other Items is unchanged.",
+					),
 			})
 			.optional()
 			.describe(
@@ -78,7 +127,7 @@ export const MaterialSchema = z
 		emissive: z
 			.object({
 				artworkUid: IdSchema.optional().describe(
-					"Optional sRGB emission Artwork; RGB sets emitted color and alpha masks its intensity. Its canvas aligns with base Artwork.",
+					"Optional sRGB emission Artwork aligned with the base Artwork: RGB sets the emitted color, and black or transparent areas do not glow.",
 				),
 				color: z
 					.string()
@@ -87,33 +136,16 @@ export const MaterialSchema = z
 						"Use a six-digit hexadecimal color such as #FFD080.",
 					)
 					.describe(
-						"Emission tint. Without a map, this color covers the base Artwork silhouette.",
+						"Emission tint; white preserves the map's colors, and without a map it covers the base Artwork silhouette.",
 					),
 				intensity: z
 					.number()
 					.min(0)
 					.max(64)
 					.describe(
-						"Visual emission strength, including in complete darkness. Does not emit Engine light.",
+						"Emission brightness, independent of lighting: 0 off, 1 standard; it emits no Engine light.",
 					),
-				bloom: z
-					.object({
-						intensity: z
-							.number()
-							.min(0)
-							.max(4)
-							.describe(
-								"Halo strength derived from this Material's emission; 0 disables bloom.",
-							),
-						radius: z
-							.number()
-							.min(0)
-							.max(1)
-							.describe(
-								"Bloom spread in full original Artwork widths, independent of image trimming.",
-							),
-					})
-					.strict(),
+				bloom,
 			})
 			.strict()
 			.optional()
@@ -127,28 +159,44 @@ export const MaterialSchema = z
 					.min(0.25)
 					.max(8)
 					.describe(
-						"Glow canvas size relative to the base Artwork canvas, centered before the tile-based offset. Does not resize the Item or change incident light.",
+						"Glow canvas size relative to the base Artwork canvas, centered before the offset: 1 keeps it, 2 doubles it; the Item keeps its size.",
 					),
 				artworkUid: IdSchema.describe(
-					"Independent sRGB emission Artwork. RGB and alpha own its light mask; base Artwork alpha does not clip it.",
+					"Independent sRGB light Artwork that may extend beyond the base silhouette; black and transparent areas do not glow.",
 				),
-				color: z.string().regex(/^#[\da-fA-F]{6}$/u),
-				intensity: z.number().min(0).max(64),
+				color: z
+					.string()
+					.regex(/^#[\da-fA-F]{6}$/u)
+					.describe("Glow tint; white preserves the map's colors."),
+				intensity: z
+					.number()
+					.min(0)
+					.max(64)
+					.describe(
+						"Glow brightness, independent of lighting: 0 off, 1 standard; it emits no Engine light.",
+					),
 				offset: z
 					.object({
-						x: z.number().min(-100).max(100),
-						y: z.number().min(-100).max(100),
+						x: z
+							.number()
+							.min(-100)
+							.max(100)
+							.describe(
+								"Horizontal offset in percent of one Board tile; positive moves right.",
+							),
+						y: z
+							.number()
+							.min(-100)
+							.max(100)
+							.describe(
+								"Vertical offset in percent of one Board tile; positive moves down.",
+							),
 					})
 					.strict()
 					.describe(
 						"Board-axis offset in percent of one full tile, independent of Artwork scale. Positive X moves right, positive Y down.",
 					),
-				bloom: z
-					.object({
-						intensity: z.number().min(0).max(4),
-						radius: z.number().min(0).max(1),
-					})
-					.strict(),
+				bloom,
 			})
 			.strict()
 			.optional()

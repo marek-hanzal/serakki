@@ -8,5 +8,5 @@ export const AtmosphereBackgroundModeEnumSchema = z
 	.meta({
 		id: "AtmosphereBackgroundModeEnumSchema",
 		description:
-			"One centered Material image or a repeating pattern; both retain camera parallax.",
+			"Normal centers one Material image; Repeat tiles it and applies the background drift. Both keep camera parallax.",
 	});

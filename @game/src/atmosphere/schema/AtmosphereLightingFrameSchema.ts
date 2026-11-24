@@ -39,8 +39,12 @@ export const AtmosphereLightingFrameSchema = z
 		body: BodyShadowSchema.optional().describe(
 			"Optional clock-driven Sun/Moon shadows and Material lighting. Celestial shadows remove only atmospheric ground light.",
 		),
-		board: AtmosphereAmbientSchema,
-		items: AtmosphereAmbientSchema,
+		board: AtmosphereAmbientSchema.describe(
+			"Ambient light on the Board ground beneath Items, without brightening Item artwork; nearby Item lights still add to it.",
+		),
+		items: AtmosphereAmbientSchema.describe(
+			"Baseline ambient light on Item artwork; keep it low for a darker room where lamps stand out.",
+		),
 	})
 	.strict()
 	.meta({

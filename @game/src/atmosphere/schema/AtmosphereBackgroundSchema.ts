@@ -24,7 +24,7 @@ export const AtmosphereBackgroundSchema = z
 			.min(0.5)
 			.max(16)
 			.describe(
-				"Material image width in Board cells at camera zoom 1. The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom.",
+				"Material image width in Board cells at camera zoom 1; its aspect ratio and camera parallax are preserved.",
 			),
 		bloom: z
 			.number()
@@ -48,7 +48,7 @@ export const AtmosphereBackgroundSchema = z
 			.min(0)
 			.max(2)
 			.describe(
-				"Background Material reflected-color saturation; emission retains Material ownership.",
+				"Background Material color saturation: 0 grayscale, 1 original, 2 vivid; Material emission keeps its own colors.",
 			),
 	})
 	.strict()

@@ -3,7 +3,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { readAtmosphereDeleteBlockersFn } from "~studio/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn";
-import { MaxBackgroundPeriodMs } from "~/atmosphere/constant/MaxBackgroundPeriodMs";
+import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereBackgroundMsPerSecond } from "~studio/atmosphere-authoring/constant/AtmosphereBackgroundMsPerSecond";
 import { AtmosphereSectionOptions } from "~studio/atmosphere-authoring/constant/AtmosphereSectionOptions";
 import { AtmosphereHelp } from "~studio/atmosphere-authoring/ui/AtmosphereHelp";
@@ -22,8 +22,14 @@ import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 
 const editSections = AtmosphereSectionOptions.filter((option) => option.value !== "delete");
+
+/** Studio edits the drift period in seconds at normal playback speed; its schema bounds convert once here. */
+const backgroundPeriod = readFieldMetaFn(AtmosphereLightingSchema.shape.backgroundPeriodMs);
+const readBackgroundSecondsFn = (milliseconds: number | undefined) =>
+	milliseconds === undefined ? undefined : milliseconds / AtmosphereBackgroundMsPerSecond;
 
 /** Edits one retained Atmosphere draft across its General and Timeline routes. */
 export const StudioAtmosphereForm = createClientOnlyFn(
@@ -130,15 +136,13 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									/>
 									<StudioNumberControl
 										label="Background period (seconds)"
-										description="Seconds per horizontal Material repeat at normal playback speed. Smaller values move faster and 0 stops automatic drift. Pause stops drift and Speed up accelerates it. Camera parallax remains active."
+										description={backgroundPeriod.description}
 										value={
 											(lighting.backgroundPeriodMs ?? 0) /
 											AtmosphereBackgroundMsPerSecond
 										}
-										min={0}
-										max={
-											MaxBackgroundPeriodMs / AtmosphereBackgroundMsPerSecond
-										}
+										min={readBackgroundSecondsFn(backgroundPeriod.min)}
+										max={readBackgroundSecondsFn(backgroundPeriod.max)}
 										step={1}
 										onChangeFn={(seconds) =>
 											controller.setLightingFn({
@@ -151,10 +155,8 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 									/>
 									<StudioNumberControl
 										label="Shadow capacity"
-										description="How much competing light is needed to fill local shadows. Raise this to keep shadows visible under more ambient or overlapping lamps. Lower it to let nearby lamps fill shadows sooner. Directional shadows affect ambient light."
+										field={AtmosphereLightingSchema.shape.shadowCapacity}
 										value={lighting.shadowCapacity}
-										min={0.05}
-										max={64}
 										step={0.05}
 										onChangeFn={(shadowCapacity) =>
 											controller.setLightingFn({

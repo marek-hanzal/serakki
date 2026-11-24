@@ -1,4 +1,4 @@
-// long-file: 307 lines; one picker: the input, selected preview and floating result menu render one controller session, and the option rows close over its cursor and choice.
+// long-file: 311 lines; one picker: the input, selected preview and floating result menu render one controller session, and the option rows close over its cursor and choice.
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
@@ -8,6 +8,7 @@ import { match, P } from "ts-pattern";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
+import type { StudioValueControlProps } from "~studio/studio-control/type/StudioValueControlProps";
 import { useStudioSearchComboboxController } from "~studio/studio-control/ui/useStudioSearchComboboxController";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { SearchInput } from "~/primitive/ui/SearchInput";
@@ -25,6 +26,7 @@ interface StudioSearchComboboxProps<Value extends string | number>
 	readonly emptyDescription?: ReactNode;
 	readonly emptyIcon?: LucideIcon;
 	readonly error?: string;
+	readonly field?: StudioValueControlProps["field"];
 	readonly placeholder?: string;
 	readonly required?: boolean;
 	readonly optionContentLayout?: "inline" | "stacked";
@@ -43,6 +45,7 @@ export const StudioSearchCombobox = <Value extends string | number>({
 	emptyDescription,
 	emptyIcon = SearchX,
 	error,
+	field,
 	label,
 	labelVisible = true,
 	missingLabel,
@@ -200,6 +203,7 @@ export const StudioSearchCombobox = <Value extends string | number>({
 	return (
 		<StudioValueField
 			description={description}
+			field={field}
 			label={label}
 			labelVisible={labelVisible}
 			required={required}

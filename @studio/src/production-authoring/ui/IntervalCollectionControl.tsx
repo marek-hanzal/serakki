@@ -1,3 +1,4 @@
+import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { useRef } from "react";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";
@@ -117,10 +118,9 @@ export const IntervalCollectionControl = ({
 						<OpenFormEntry uid={timer.uid} />
 						<StudioDurationControl
 							label="Period (mm:ss)"
-							min={100}
 							step={100}
 							value={timer.intervalMs}
-							description="Attempt the action every period. A blocked attempt waits for the next pulse. Replace the Item to change its phase."
+							field={IntervalSchema.options[0].shape.intervalMs}
 							error={readStudioFormValidationErrorFn(issues, index, "intervalMs")}
 							onChangeFn={(intervalMs) =>
 								updateFn({

@@ -3,6 +3,7 @@ import { act, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationControl";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
@@ -25,7 +26,7 @@ const DurationEditor = () => {
 			<StudioDurationControl
 				label="Runtime"
 				name="runtimeMs"
-				min={0}
+				field={z.int().nonnegative()}
 				value={runtimeMs}
 				onChangeFn={setRuntimeMsFn}
 			/>

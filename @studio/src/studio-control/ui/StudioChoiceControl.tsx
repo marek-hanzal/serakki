@@ -8,6 +8,7 @@ export const StudioChoiceControl = <Value extends string | number>({
 	description,
 	disabled = false,
 	error,
+	field,
 	label,
 	labelVisible = true,
 	onChangeFn,
@@ -26,6 +27,7 @@ export const StudioChoiceControl = <Value extends string | number>({
 		dataUi="StudioChoiceControl"
 		description={description}
 		error={error}
+		field={field}
 		label={label}
 		labelVisible={labelVisible}
 		required={required}

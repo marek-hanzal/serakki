@@ -11,7 +11,7 @@ export const AtmosphereFogSchema = z
 			.min(0)
 			.max(2)
 			.describe(
-				"Extinction per Board cell at ground level. 0 disables fog and its GPU passes.",
+				"Fog density per Board cell at ground level; 0 makes the fog invisible and skips its GPU passes.",
 			),
 		height: z
 			.number()

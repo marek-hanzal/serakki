@@ -9,6 +9,7 @@ export const StudioTextControl = ({
 	clearLabel,
 	description,
 	error,
+	field,
 	label,
 	name,
 	onChangeFn,
@@ -27,6 +28,7 @@ export const StudioTextControl = ({
 	<StudioValueField
 		description={description}
 		error={error}
+		field={field}
 		label={label}
 		required={required}
 	>

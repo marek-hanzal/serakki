@@ -19,7 +19,7 @@ export const AtmosphereLightingSchema = z
 			.max(MaxBackgroundPeriodMs)
 			.optional()
 			.describe(
-				"Horizontal Background drift period in whole game milliseconds per Material repeat. Omission or 0 stops drift. 86,400,000 moves one tile per game day.",
+				"Horizontal Background drift period per Material repeat; omission or 0 stops the drift, Pause and Speed up follow game time, and camera parallax stays active.",
 			),
 		phases: z
 			.array(AtmospherePhaseSchema)

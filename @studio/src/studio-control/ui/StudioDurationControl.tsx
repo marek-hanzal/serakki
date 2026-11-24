@@ -4,6 +4,7 @@ import type { StudioValueControlProps } from "~studio/studio-control/type/Studio
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { useStudioTimeWheel } from "~studio/studio-control/ui/useStudioTimeWheel";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 
 /** Bare numbers are seconds; colon notation has unbounded minutes and a seconds part below 60. */
 const readDurationInputFn = (text: string) => {
@@ -28,22 +29,33 @@ const formatDurationInputFn = (value: number) => {
 	return `${value < 0 ? "-" : ""}${minutes}:${seconds}${fraction === "" ? "" : `.${fraction}`}`;
 };
 
-/** Only draft text is local; authored values remain whole milliseconds, including invalid NaN drafts. */
+const readRangeErrorFn = (value: number, min?: number, max?: number) => {
+	if (min !== undefined && value < min) return `Enter at least ${formatDurationInputFn(min)}.`;
+	if (max !== undefined && value > max) return `Enter at most ${formatDurationInputFn(max)}.`;
+	return undefined;
+};
+
+/**
+ * Only draft text is local; authored values remain whole milliseconds, including invalid NaN drafts.
+ * Arrow and wheel steps stay within the field's schema bounds.
+ */
 export const StudioDurationControl = ({
 	description,
 	error,
+	field,
 	label,
-	min,
 	name,
 	onChangeFn,
 	step = 1000,
 	value,
 }: Omit<StudioValueControlProps.Named, "required"> & {
-	readonly min?: number;
 	readonly step?: number;
 	readonly value: number;
 	readonly onChangeFn: (milliseconds: number) => void;
 }) => {
+	const meta = field === undefined ? undefined : readFieldMetaFn(field);
+	const min = meta?.min;
+	const max = meta?.max;
 	const [draft, setDraftFn] = useState<{
 		readonly text: string;
 		readonly value: number;
@@ -55,15 +67,15 @@ export const StudioDurationControl = ({
 		retained !== undefined && Number.isNaN(value)
 			? "Enter a duration as mm:ss or seconds."
 			: undefined;
-	const rangeError =
-		min !== undefined && value < min
-			? `Enter at least ${formatDurationInputFn(min)}.`
-			: undefined;
+	const rangeError = readRangeErrorFn(value, min, max);
 	const inputError = syntaxError ?? rangeError ?? error;
 	const stepFn = (text: string, milliseconds: number) => {
 		const current = readDurationInputFn(text);
 		if (Number.isNaN(current)) return false;
-		const next = Math.max(min ?? Number.NEGATIVE_INFINITY, current + milliseconds);
+		const next = Math.min(
+			max ?? Number.POSITIVE_INFINITY,
+			Math.max(min ?? Number.NEGATIVE_INFINITY, current + milliseconds),
+		);
 		if (!Number.isSafeInteger(next)) return false;
 		setDraftFn({
 			text: formatDurationInputFn(next),
@@ -76,7 +88,7 @@ export const StudioDurationControl = ({
 	return (
 		<StudioValueField
 			dataUi="StudioDurationControl"
-			description={description}
+			description={description ?? meta?.description}
 			error={inputError}
 			label={label}
 			required

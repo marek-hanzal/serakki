@@ -1,5 +1,7 @@
 import { Sun } from "lucide-react";
-import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
+import { AtmosphereAmbientSchema } from "~/atmosphere/schema/AtmosphereAmbientSchema";
+import { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
@@ -17,14 +19,10 @@ const ambientSections = [
 	{
 		key: "board",
 		title: "Board ambient",
-		description:
-			"Lights the ground beneath Items. Raise this to make the Board easier to see without brightening Item artwork. Nearby Item lights still add to the ground illumination.",
 	},
 	{
 		key: "items",
 		title: "Item ambient",
-		description:
-			"The baseline light on Item artwork. Keep this low for a darker room where lamps stand out, even when the Board ground has stronger ambient light. Material emission and bloom keep their own settings.",
 	},
 ] as const;
 
@@ -52,7 +50,7 @@ export const AtmosphereAmbientFields = ({
 	>
 		{() => (
 			<div className="grid gap-6">
-				{ambientSections.map(({ key, title, description }) => {
+				{ambientSections.map(({ key, title }) => {
 					const ambient = value[key];
 					return (
 						<section
@@ -62,13 +60,16 @@ export const AtmosphereAmbientFields = ({
 						>
 							<FormSectionDivider
 								title={title}
-								description={description}
+								description={
+									readFieldMetaFn(AtmosphereLightingFrameSchema.shape[key])
+										.description
+								}
 								variant="secondary"
 							/>
 							<div className="grid grid-cols-2 gap-4">
 								<StudioValueField
 									label="Color"
-									description="White preserves the surface's colors. Warm pink can suggest daylight; blue or purple can suggest night. This color applies only to the surface named above."
+									field={AtmosphereAmbientSchema.shape.color}
 								>
 									<input
 										type="color"
@@ -88,10 +89,8 @@ export const AtmosphereAmbientFields = ({
 								</StudioValueField>
 								<StudioNumberControl
 									label="Intensity"
-									description="0 adds no ambient light to this surface; 1 supplies full-strength light. Leave room below the brightness limit if nearby lamps should make a visible difference."
+									field={AtmosphereAmbientSchema.shape.intensity}
 									value={ambient.intensity}
-									min={0}
-									max={1}
 									step={0.05}
 									onChangeFn={(intensity) =>
 										onChangeFn({

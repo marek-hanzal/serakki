@@ -3,11 +3,13 @@ import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchComb
 import { StudioResourceThumbnail } from "~studio/authoring-form/ui/StudioResourceThumbnail";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { match } from "ts-pattern";
+import type { StudioValueControlProps } from "~studio/studio-control/type/StudioValueControlProps";
 
 interface ResourceReferenceControlProps extends useResourceReferenceController.Props {
 	readonly clearLabel?: string;
 	readonly description?: string;
 	readonly emptyLabel: string;
+	readonly field?: StudioValueControlProps["field"];
 	readonly label: string;
 	readonly optional?: boolean;
 	readonly resourceType?: ResourceTypeSchema.Type;
@@ -23,6 +25,7 @@ export const ResourceReferenceControl = ({
 	clearLabel,
 	description,
 	emptyLabel,
+	field,
 	optional = true,
 	value,
 	error,
@@ -41,6 +44,7 @@ export const ResourceReferenceControl = ({
 			clearLabel={clearLabel}
 			label={label}
 			description={description}
+			field={field}
 			emptyLabel={emptyLabel}
 			emptyDescription={match(resourceType)
 				.with(

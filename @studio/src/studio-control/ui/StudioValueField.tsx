@@ -1,8 +1,10 @@
 import { match } from "ts-pattern";
 import type { ReactNode } from "react";
+import type { z } from "zod";
 
 import { InfoTooltip } from "~studio/studio-control/ui/InfoTooltip";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 
 interface StudioValueLabelProps {
 	readonly description?: ReactNode;
@@ -25,13 +27,17 @@ const StudioValueLabel = ({
 	</span>
 );
 
-/** All field kinds place their control directly below the same label row; feedback owns its gap. */
+/**
+ * All field kinds place their control directly below the same label row; feedback owns its gap.
+ * The ⓘ text is the owning schema field's description unless `description` overrides it.
+ */
 export const StudioValueField = ({
 	as: Root = "label",
 	children,
 	dataUi = "StudioValueField",
 	description,
 	error,
+	field,
 	label,
 	labelSuffix,
 	labelVisible = true,
@@ -41,11 +47,15 @@ export const StudioValueField = ({
 	readonly children: ReactNode;
 	readonly dataUi?: string;
 	readonly error?: string;
+	readonly field?: z.core.$ZodType;
 	readonly labelVisible?: boolean;
 }) => {
 	const heading = (
 		<StudioValueLabel
-			description={description}
+			description={
+				description ??
+				(field === undefined ? undefined : readFieldMetaFn(field).description)
+			}
 			label={label}
 			labelSuffix={labelSuffix}
 			required={required}

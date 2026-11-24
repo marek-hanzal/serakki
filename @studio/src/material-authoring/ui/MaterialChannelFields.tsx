@@ -1,7 +1,7 @@
-// long-file: 560 lines; one enabled-channel editor: every channel's controls patch the same Material draft through the shared map reference, scalar and emission settings controls.
+// long-file: 545 lines; one enabled-channel editor: every channel's controls patch the same Material draft through the shared map reference, scalar and emission settings controls.
 import type { ReactElement } from "react";
 import { match } from "ts-pattern";
-import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
+import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { MaterialSectionOptions } from "~studio/material-authoring/constant/MaterialSectionOptions";
 import type { MaterialEditSection } from "~studio/material-authoring/type/MaterialEditSection";
 import { MaterialMapField } from "~studio/material-authoring/ui/MaterialMapField";
@@ -10,16 +10,26 @@ import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
+import { readFieldMetaFn } from "~studio/studio-control/fn/readFieldMetaFn";
 
 type MaterialChannel = Exclude<MaterialEditSection, "artwork">;
 
-const scalarDescription = {
-	roughness: "Black is smooth; white is rough. Roughness spreads reflected highlights.",
-	metallic:
-		"Black is dielectric; white is metal. Metal reflections take their color from the base Artwork.",
-	specular:
-		"Dielectric reflection strength: black removes reflection; white gives the standard reflection. Metals use the base Artwork color.",
-} as const;
+const scalarMapShape = MaterialSchema.shape.roughness.unwrap().shape;
+const normalShape = MaterialSchema.shape.normal.unwrap().shape;
+const translucencyShape = MaterialSchema.shape.translucency.unwrap().shape;
+const selfLightShape = MaterialSchema.shape.selfLight.unwrap().shape;
+const emissiveShape = MaterialSchema.shape.emissive.unwrap().shape;
+const glowShape = MaterialSchema.shape.glow.unwrap().shape;
+
+/** Studio shows some schema fractions in ‰ or %; their schema bounds convert with the value. */
+const scaleBoundFn = (bound: number | undefined, scale: number) =>
+	bound === undefined ? undefined : bound * scale;
+
+const radiusMeta = readFieldMetaFn(translucencyShape.radius);
+const selfLightMeta = {
+	x: readFieldMetaFn(selfLightShape.x),
+	y: readFieldMetaFn(selfLightShape.y),
+};
 
 const ScalarMapFields = ({
 	channel,
@@ -33,7 +43,7 @@ const ScalarMapFields = ({
 	<StudioRootCard dataUi="StudioFormCard">
 		<MaterialMapField
 			label={`${MaterialSectionOptions.find(({ value }) => value === channel)?.label} map`}
-			description={scalarDescription[channel]}
+			field={MaterialSchema.shape[channel]}
 			artworkUid={value.artworkUid}
 			onChangeFn={(artworkUid) =>
 				onChangeFn(
@@ -52,13 +62,7 @@ const ScalarMapFields = ({
 		<StudioNumberControl
 			name={`material-${channel}-factor`}
 			label="Factor"
-			description={
-				value.artworkUid === undefined
-					? "Constant surface value (0–1)."
-					: "Multiplies the map’s grayscale value (0–1)."
-			}
-			min={0}
-			max={1}
+			field={scalarMapShape.factor}
 			step={0.05}
 			value={value.factor}
 			onChangeFn={(factor) =>
@@ -81,7 +85,7 @@ const NormalFields = ({
 	<StudioRootCard dataUi="StudioFormCard">
 		<MaterialMapField
 			label="Normal map"
-			description="+X right, +Y up, +Z toward the camera. Choose a normal map before saving."
+			field={MaterialSchema.shape.normal}
 			optional={false}
 			artworkUid={value.artworkUid}
 			onChangeFn={(artworkUid) =>
@@ -95,9 +99,7 @@ const NormalFields = ({
 			<StudioNumberControl
 				name="material-normal-strength"
 				label="Strength"
-				description="Surface relief: 0 flat, 1 original, 2 exaggerated."
-				min={0}
-				max={2}
+				field={normalShape.strength}
 				step={0.05}
 				value={value.strength}
 				onChangeFn={(strength) =>
@@ -110,9 +112,7 @@ const NormalFields = ({
 			<StudioNumberControl
 				name="material-normal-influence"
 				label="Influence"
-				description="Blend from flat lighting (0) to full normal response (1)."
-				min={0}
-				max={1}
+				field={normalShape.influence}
 				step={0.05}
 				value={value.influence}
 				onChangeFn={(influence) =>
@@ -139,75 +139,72 @@ const EmissionFields = ({
 	readonly channel: "emissive" | "glow";
 	readonly value: EmissionSettings;
 	readonly onChangeFn: (change: Partial<EmissionSettings>) => void;
-}) => (
-	<div className="grid grid-cols-2 gap-5">
-		<StudioValueField
-			label="Color"
-			description="Tints the emission map. White preserves its colors."
-		>
-			<input
-				type="color"
-				name={`material-${channel}-color`}
-				title="Choose emission color"
-				className={`${StudioInputClassName} cursor-pointer p-1`}
-				value={value.color}
-				onChange={(event) =>
+}) => {
+	const fields = channel === "emissive" ? emissiveShape : glowShape;
+	return (
+		<div className="grid grid-cols-2 gap-5">
+			<StudioValueField
+				label="Color"
+				field={fields.color}
+			>
+				<input
+					type="color"
+					name={`material-${channel}-color`}
+					title="Choose emission color"
+					className={`${StudioInputClassName} cursor-pointer p-1`}
+					value={value.color}
+					onChange={(event) =>
+						onChangeFn({
+							color: event.currentTarget.value.toUpperCase(),
+						})
+					}
+				/>
+			</StudioValueField>
+			<StudioNumberControl
+				name={`material-${channel}-intensity`}
+				label={channel === "emissive" ? "Emission intensity" : "Glow intensity"}
+				field={fields.intensity}
+				step={0.1}
+				value={value.intensity}
+				onChangeFn={(intensity) =>
 					onChangeFn({
-						color: event.currentTarget.value.toUpperCase(),
+						intensity,
 					})
 				}
 			/>
-		</StudioValueField>
-		<StudioNumberControl
-			name={`material-${channel}-intensity`}
-			label={channel === "emissive" ? "Emission intensity" : "Glow intensity"}
-			description="Brightness, independent of lighting: 0 off, 1 standard, higher values brighten the emission."
-			min={0}
-			max={64}
-			step={0.1}
-			value={value.intensity}
-			onChangeFn={(intensity) =>
-				onChangeFn({
-					intensity,
-				})
-			}
-		/>
-		<StudioNumberControl
-			name={`material-${channel}-bloom-intensity`}
-			label="Bloom intensity"
-			description="Strength of the soft halo derived from this material’s emission. 0 disables the halo."
-			min={0}
-			max={4}
-			step={0.05}
-			value={value.bloom.intensity}
-			onChangeFn={(intensity) =>
-				onChangeFn({
-					bloom: {
-						...value.bloom,
-						intensity,
-					},
-				})
-			}
-		/>
-		<StudioNumberControl
-			name={`material-${channel}-bloom-radius`}
-			label="Bloom radius"
-			description="Halo spread relative to the full original Artwork width. Follows the Item picture’s scale."
-			min={0}
-			max={1}
-			step={0.01}
-			value={value.bloom.radius}
-			onChangeFn={(radius) =>
-				onChangeFn({
-					bloom: {
-						...value.bloom,
-						radius,
-					},
-				})
-			}
-		/>
-	</div>
-);
+			<StudioNumberControl
+				name={`material-${channel}-bloom-intensity`}
+				label="Bloom intensity"
+				field={fields.bloom.shape.intensity}
+				step={0.05}
+				value={value.bloom.intensity}
+				onChangeFn={(intensity) =>
+					onChangeFn({
+						bloom: {
+							...value.bloom,
+							intensity,
+						},
+					})
+				}
+			/>
+			<StudioNumberControl
+				name={`material-${channel}-bloom-radius`}
+				label="Bloom radius"
+				field={fields.bloom.shape.radius}
+				step={0.01}
+				value={value.bloom.radius}
+				onChangeFn={(radius) =>
+					onChangeFn({
+						bloom: {
+							...value.bloom,
+							radius,
+						},
+					})
+				}
+			/>
+		</div>
+	);
+};
 
 type Translucency = NonNullable<MaterialSchema.Type["translucency"]>;
 
@@ -222,7 +219,7 @@ const TranslucencyFields = ({
 		<StudioRootCard dataUi="StudioFormCard">
 			<MaterialMapField
 				label="Transmission mask"
-				description="White passes light. Black keeps the surface opaque."
+				field={translucencyShape.artworkUid}
 				artworkUid={value.artworkUid}
 				optional={false}
 				onChangeFn={(artworkUid) =>
@@ -234,7 +231,7 @@ const TranslucencyFields = ({
 			/>
 			<MaterialMapField
 				label="Thickness map"
-				description="Dark areas are thin. White gives the strongest attenuation."
+				field={translucencyShape.thicknessArtworkUid}
 				artworkUid={value.thicknessArtworkUid}
 				optional={false}
 				onChangeFn={(artworkUid) =>
@@ -249,23 +246,20 @@ const TranslucencyFields = ({
 					[
 						"strength",
 						"Transmission strength",
-						4,
 						0.05,
 					],
 					[
 						"density",
 						"Thickness attenuation",
-						12,
 						0.1,
 					],
 				] as const
-			).map(([key, label, max, step]) => (
+			).map(([key, label, step]) => (
 				<StudioNumberControl
 					key={key}
 					name={`material-translucency-${key}`}
 					label={label}
-					min={0}
-					max={max}
+					field={translucencyShape[key]}
 					step={step}
 					value={value[key]}
 					onChangeFn={(number) =>
@@ -279,9 +273,9 @@ const TranslucencyFields = ({
 			<StudioNumberControl
 				name="material-translucency-radius"
 				label="Scatter radius (‰)"
-				description="In thousandths of the Artwork width. For example, 13 is 1.3%."
-				min={0}
-				max={100}
+				description={radiusMeta.description}
+				min={scaleBoundFn(radiusMeta.min, 1000)}
+				max={scaleBoundFn(radiusMeta.max, 1000)}
 				step={1}
 				value={Math.round(value.radius * 1000)}
 				onChangeFn={(radius) =>
@@ -309,31 +303,32 @@ const SelfLightFields = ({
 					"x",
 					"y",
 				] as const
-			).map((axis) => (
-				<StudioNumberControl
-					key={axis}
-					name={`material-self-light-${axis}`}
-					label={`Item light ${axis.toUpperCase()} (%)`}
-					description="Position on the original Artwork, measured from the top-left corner."
-					min={0}
-					max={100}
-					step={0.1}
-					value={Math.round(value[axis] * 1000) / 10}
-					onChangeFn={(position) =>
-						onChangeFn({
-							...value,
-							[axis]: Math.round(position * 10) / 1000,
-						})
-					}
-				/>
-			))}
+			).map((axis) => {
+				const meta = selfLightMeta[axis];
+				return (
+					<StudioNumberControl
+						key={axis}
+						name={`material-self-light-${axis}`}
+						label={`Item light ${axis.toUpperCase()} (%)`}
+						description={meta.description}
+						min={scaleBoundFn(meta.min, 100)}
+						max={scaleBoundFn(meta.max, 100)}
+						step={0.1}
+						value={Math.round(value[axis] * 1000) / 10}
+						onChangeFn={(position) =>
+							onChangeFn({
+								...value,
+								[axis]: Math.round(position * 10) / 1000,
+							})
+						}
+					/>
+				);
+			})}
 		</div>
 		<StudioNumberControl
 			name="material-self-light-strength"
 			label="Self light strength"
-			description="Weights reflected light and transmission from this Item’s own source. Does not change light cast onto other Items."
-			min={0}
-			max={4}
+			field={selfLightShape.strength}
 			step={0.05}
 			value={value.strength}
 			onChangeFn={(strength) =>
@@ -356,7 +351,7 @@ const EmissiveFields = ({
 	<StudioRootCard dataUi="StudioFormCard">
 		<MaterialMapField
 			label="Emissive map"
-			description="The map supplies emission color; black and transparent areas do not glow. Without a map, Color covers the base Artwork silhouette. Emission and bloom remain visible without ambient light or an Item light source."
+			field={emissiveShape.artworkUid}
 			artworkUid={emissive.artworkUid}
 			onChangeFn={(artworkUid) =>
 				onChangeFn({
@@ -390,7 +385,7 @@ const GlowFields = ({
 			label="Glow map"
 			optional={false}
 			artworkUid={glow.artworkUid}
-			description="Independent light image, including beyond the base Artwork silhouette. Black and transparent areas do not glow. It overlays world Items without casting shadows or lighting the Board and nearby Items."
+			field={glowShape.artworkUid}
 			onChangeFn={(artworkUid) =>
 				onChangeFn({
 					...glow,
@@ -401,9 +396,7 @@ const GlowFields = ({
 		<StudioNumberControl
 			name="material-glow-scale"
 			label="Glow scale"
-			description="Size of the Glow canvas relative to the base Artwork. 1 keeps its size; 2 doubles it. Enlarges the rays and their bloom around the canvas center; use Offset to align their origin."
-			min={0.25}
-			max={8}
+			field={glowShape.scale}
 			step={0.05}
 			value={glow.scale}
 			onChangeFn={(scale) =>
@@ -417,10 +410,7 @@ const GlowFields = ({
 			<StudioNumberControl
 				name="material-glow-offset-x"
 				label="Offset X (%)"
-				description="Horizontal offset in full Board tiles: 100% is one tile right, −100% one tile left. Independent of Artwork scale."
-				min={-100}
-				max={100}
-				step={1}
+				field={glowShape.offset.shape.x}
 				value={glow.offset.x}
 				onChangeFn={(x) =>
 					onChangeFn({
@@ -435,10 +425,7 @@ const GlowFields = ({
 			<StudioNumberControl
 				name="material-glow-offset-y"
 				label="Offset Y (%)"
-				description="Vertical offset in full Board tiles: 100% is one tile down, −100% one tile up. Independent of Artwork scale."
-				min={-100}
-				max={100}
-				step={1}
+				field={glowShape.offset.shape.y}
 				value={glow.offset.y}
 				onChangeFn={(y) =>
 					onChangeFn({

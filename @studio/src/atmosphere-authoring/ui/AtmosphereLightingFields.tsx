@@ -1,7 +1,8 @@
 import { AtmosphereAmbientFields } from "~studio/atmosphere-authoring/ui/AtmosphereAmbientFields";
 import { AtmosphereBackgroundFields } from "~studio/atmosphere-authoring/ui/AtmosphereBackgroundFields";
 import { AtmosphereFogFields } from "~studio/atmosphere-authoring/ui/AtmosphereFogFields";
-import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
+import { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
+import { BodyShadowSchema } from "~/lighting/schema/BodyShadowSchema";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
@@ -18,7 +19,7 @@ const BoardOcclusionField = ({
 }) => (
 	<StudioValueField
 		label="Board AO"
-		description="The same soft multiply contact shadow as Item AO, beneath the Board's real outline and mask holes. White turns it off. Independent of ambient light, Item lamps and Bloom; uses this transition."
+		field={AtmosphereLightingFrameSchema.shape.boardOcclusionColor}
 	>
 		<div className="flex min-w-0 items-center gap-2">
 			<input
@@ -55,10 +56,8 @@ export const AtmosphereLightingFields = ({
 		<div className="grid grid-cols-2 gap-4">
 			<StudioNumberControl
 				label="Brightness limit"
-				description="The upper brightness of lit surfaces during this phase, even when strong lamps overlap. 1 allows full brightness. The limit follows the same traveling front as the light; Bloom adds its glow afterward."
+				field={AtmosphereLightingFrameSchema.shape.maxBrightness}
 				value={value.maxBrightness}
-				min={0}
-				max={1}
 				step={0.05}
 				onChangeFn={(maxBrightness) =>
 					onChangeFn({
@@ -69,11 +68,9 @@ export const AtmosphereLightingFields = ({
 			/>
 			<StudioNumberControl
 				label="Sun / Moon strength"
-				description="Controls celestial shadow opacity and Material lighting. The game clock moves the Sun and Moon continuously. Clear it to turn them off during this phase."
+				field={BodyShadowSchema.shape.strength}
 				required={false}
 				value={value.body?.strength ?? Number.NaN}
-				min={0}
-				max={1}
 				step={0.05}
 				clearLabel="Turn off the Sun and Moon"
 				onClearFn={() =>
@@ -95,10 +92,8 @@ export const AtmosphereLightingFields = ({
 		<div className="grid grid-cols-2 gap-4">
 			<StudioNumberControl
 				label="Bloom"
-				description="Soft glow from the lit Board and artwork. 0 turns the glow off; higher values make this phase shine more strongly."
+				field={AtmosphereLightingFrameSchema.shape.bloom}
 				value={value.bloom}
-				min={0}
-				max={4}
 				step={0.05}
 				onChangeFn={(bloom) =>
 					onChangeFn({
@@ -109,10 +104,8 @@ export const AtmosphereLightingFields = ({
 			/>
 			<StudioNumberControl
 				label="Saturation"
-				description="Color richness where ambient light dominates: 0 is grayscale, 1 preserves saturation, 2 is vivid. Follows the transition and blends with nearby lamps by their light energy, without changing power or shadows."
+				field={AtmosphereLightingFrameSchema.shape.saturation}
 				value={value.saturation}
-				min={0}
-				max={2}
 				step={0.05}
 				onChangeFn={(saturation) =>
 					onChangeFn({

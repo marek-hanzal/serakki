@@ -1,4 +1,4 @@
-// long-file: 306 lines; one Material Edit page: routed section navigation, channel enable and disable with their starting values and the active section's fields share one selected section and one draft.
+// long-file: 307 lines; one Material Edit page: routed section navigation, channel enable and disable with their starting values and the active section's fields share one selected section and one draft.
 import type { MaterialEditSection } from "~studio/material-authoring/type/MaterialEditSection";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
@@ -6,6 +6,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { PowerOff } from "lucide-react";
 import { match } from "ts-pattern";
+import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
@@ -268,7 +269,7 @@ export const StudioMaterialForm = createClientOnlyFn((props: StudioMaterialFormP
 									/>
 									<MaterialMapField
 										label="Base Artwork"
-										description="Every surface map must match this Artwork’s canvas and surface placement."
+										field={MaterialSchema.shape.artworkUid}
 										optional={false}
 										artworkUid={material.artworkUid}
 										onChangeFn={(artworkUid) =>

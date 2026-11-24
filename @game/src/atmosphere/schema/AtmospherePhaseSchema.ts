@@ -18,7 +18,7 @@ export const AtmospherePhaseSchema = z
 					.nonnegative()
 					.lt(GameClock.DayMs)
 					.describe(
-						"Whole game milliseconds leading up to this phase. Zero applies the appearance at phase start.",
+						"Whole-scene blend from the previous appearance that finishes at this phase's start; zero changes instantly.",
 					),
 			})
 			.strict(),

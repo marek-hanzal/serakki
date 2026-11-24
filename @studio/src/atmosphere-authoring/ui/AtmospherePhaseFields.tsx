@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { Clock } from "lucide-react";
 import { match } from "ts-pattern";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
-import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
+import { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 import { AtmosphereLightingFields } from "~studio/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmospherePreview } from "~studio/atmosphere-authoring/ui/AtmospherePreview";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
@@ -105,7 +105,7 @@ export const AtmospherePhaseFields = ({
 					{() => (
 						<StudioValueField
 							label="Transition duration"
-							description="The previous and new appearances blend across the whole scene at once. The blend finishes at Phase start. Use 00:00 for an instant change."
+							field={AtmospherePhaseSchema.shape.blend.shape.durationMs}
 							error={blendError}
 						>
 							<StudioTimeInput

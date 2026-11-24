@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { CloudFog } from "lucide-react";
 import { match } from "ts-pattern";
-import type { AtmosphereFogSchema } from "~/atmosphere/schema/AtmosphereFogSchema";
+import { AtmosphereFogSchema } from "~/atmosphere/schema/AtmosphereFogSchema";
 import { AtmosphereCapabilityPanel } from "~studio/atmosphere-authoring/ui/AtmosphereCapabilityPanel";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
@@ -44,7 +44,7 @@ export const AtmosphereFogFields = ({
 			>
 				<StudioValueField
 					label="Ambient color"
-					description="Independent fog ambient color, at the Board ambient intensity. Lamps add their own colors directly."
+					field={AtmosphereFogSchema.shape.ambientColor}
 				>
 					<input
 						type="color"
@@ -61,10 +61,8 @@ export const AtmosphereFogFields = ({
 				</StudioValueField>
 				<StudioNumberControl
 					label="Density"
-					description="Density at ground level. At 0, the fog is invisible."
+					field={AtmosphereFogSchema.shape.density}
 					value={fog.density}
-					min={0}
-					max={2}
 					step={0.05}
 					onChangeFn={(density) =>
 						onChangeFn({
@@ -75,10 +73,8 @@ export const AtmosphereFogFields = ({
 				/>
 				<StudioNumberControl
 					label="Height (cells)"
-					description="Density smoothly falls to zero at this height above the floor."
+					field={AtmosphereFogSchema.shape.height}
 					value={fog.height}
-					min={0.05}
-					max={4}
 					step={0.05}
 					onChangeFn={(height) =>
 						onChangeFn({

@@ -6,7 +6,9 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 
 const header = {
 	uid: IdSchema,
-	intervalMs: TimeSchema.min(100),
+	intervalMs: TimeSchema.min(100).describe(
+		"Active time between pulses; a blocked attempt waits for the next pulse, and replacing the Item changes its phase.",
+	),
 	available: IdSchema.optional().describe(
 		"Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
 	),

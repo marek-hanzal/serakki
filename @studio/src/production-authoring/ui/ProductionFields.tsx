@@ -1,3 +1,4 @@
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceReferenceControl";
 import { EyeOff, List } from "lucide-react";
 import { Markdown } from "~/primitive/ui/Markdown";
@@ -130,9 +131,8 @@ export const ProductionFields = ({
 						<StudioDurationControl
 							label="Duration (mm:ss)"
 							name="production.runtimeMs"
-							min={0}
 							step={100}
-							description="Fixed work time captured at start. All Jobs finish on an eligible simulation step, including 00:00. Run while controls pause and resume."
+							field={ProductionLineSchema.shape.runtimeMs}
 							value={line.runtimeMs}
 							error={readStudioFormValidationErrorFn(issues, "runtimeMs")}
 							onChangeFn={(runtimeMs) =>
