@@ -1,10 +1,10 @@
-// long-file: 305 lines; one preview-material hook: per-channel resource URLs, the draft bake effect and ArtworkMaterial assembly share the saved-bake reuse decision and prepared state.
 import { Cause, Effect, Exit, Option } from "effect";
 import { useEffect, useMemo, useState } from "react";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
@@ -14,8 +14,9 @@ import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMaterialBakeRecipeFn } from "~studio/artwork-material/fn/readMaterialBakeRecipeFn";
 import { bakeArtworkMaterialFx } from "~studio/artwork-material/fx/bakeArtworkMaterialFx";
-import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
+import { useResourceUrls } from "~studio/authoring-session/ui/useResourceUrls";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { useMaterialResourceUrls } from "~studio/material-authoring/ui/useMaterialResourceUrls";
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
 
 export namespace usePreviewMaterial {
@@ -32,80 +33,58 @@ export const usePreviewMaterial = (
 ): usePreviewMaterial.Output => {
 	const project = useStudioProject();
 	const saved = project.config.materials.find((material) => material.uid === definition?.uid);
+	const recipe = definition === undefined ? undefined : readMaterialBakeRecipeFn(definition);
 	const reuseSaved =
 		saved?.baked !== undefined &&
-		definition !== undefined &&
-		equalProjectValueFn(readMaterialBakeRecipeFn(saved), readMaterialBakeRecipeFn(definition));
+		recipe !== undefined &&
+		equalProjectValueFn(readMaterialBakeRecipeFn(saved), recipe);
 	const prepareDraft = draft && !reuseSaved;
-	const savedBake = reuseSaved ? saved.baked : definition?.baked;
-	const albedo = useResourceUrl(definition?.artworkUid, "pack");
-	const normal = useResourceUrl(definition?.normal?.artworkUid, "pack");
-	const roughness = useResourceUrl(
-		prepareDraft ? definition?.roughness?.artworkUid : undefined,
-		"pack",
-	);
-	const metallic = useResourceUrl(
-		prepareDraft ? definition?.metallic?.artworkUid : undefined,
-		"pack",
-	);
-	const specular = useResourceUrl(
-		prepareDraft ? definition?.specular?.artworkUid : undefined,
-		"pack",
-	);
-	const translucency = useResourceUrl(
-		prepareDraft ? definition?.translucency?.artworkUid : undefined,
-		"pack",
-	);
-	const thickness = useResourceUrl(
-		prepareDraft ? definition?.translucency?.thicknessArtworkUid : undefined,
-		"pack",
-	);
-	const emissive = useResourceUrl(definition?.emissive?.artworkUid, "pack");
-	const glow = useResourceUrl(definition?.glow?.artworkUid, "pack");
-	const savedUidFn = (channel: MaterialBake.Channel) =>
-		definition === undefined || savedBake === undefined || prepareDraft
-			? undefined
-			: savedBake.resources[channel];
-	const transmission = useResourceUrl(savedUidFn("transmission"));
-	const transmissionNormal =
-		prepareDraft && definition?.translucency !== undefined ? normal : undefined;
-	const surface = useResourceUrl(savedUidFn("surface"));
-	const mask = useResourceUrl(savedUidFn("mask"));
-	const bloom = useResourceUrl(savedUidFn("bloom"));
-	const glowBloom = useResourceUrl(savedUidFn("glowBloom"));
-	const sources = useMemo(
-		() => ({
-			albedo,
-			roughness,
-			metallic,
-			specular,
-			transmissionNormal,
-			translucency,
-			thickness,
-			emissive,
-			glow,
-		}),
+	// A draft's own bake replaces any stale saved bake; an unchanged recipe reads the saved one.
+	const committed = useMemo(() => {
+		if (definition === undefined) return [];
+		if (prepareDraft)
+			return [
+				{
+					...definition,
+					baked: undefined,
+				},
+			];
+		return [
+			reuseSaved
+				? {
+						...definition,
+						baked: saved?.baked,
+					}
+				: definition,
+		];
+	}, [
+		definition,
+		prepareDraft,
+		reuseSaved,
+		saved?.baked,
+	]);
+	const resources = useMaterialResourceUrls(committed);
+	const inputUids = prepareDraft
+		? Object.values(recipe?.inputs ?? {}).filter((uid) => uid !== undefined)
+		: [];
+	const inputKey = inputUids.join(",");
+	const requestedInputs = useMemo(
+		() => inputUids,
 		[
-			albedo,
-			roughness,
-			metallic,
-			specular,
-			transmissionNormal,
-			translucency,
-			thickness,
-			emissive,
-			glow,
+			inputKey,
 		],
 	);
+	const inputs = useResourceUrls(requestedInputs, "pack");
 	const key =
 		definition === undefined
 			? undefined
 			: JSON.stringify([
 					definition.uid,
-					readMaterialBakeRecipeFn(definition),
-					...Object.values(sources).map((source) =>
-						source === undefined ? null : readMediaUrlKeyFn(source),
-					),
+					recipe,
+					...requestedInputs.map((uid) => {
+						const url = inputs.get(uid);
+						return url === undefined ? null : readMediaUrlKeyFn(url);
+					}),
 				]);
 	// Uniform edits update the renderer directly and do not schedule another pixel bake.
 	const request = useMemo(
@@ -120,25 +99,7 @@ export const usePreviewMaterial = (
 	}>();
 	useEffect(() => {
 		if (!prepareDraft || request === undefined || key === undefined) return;
-		const recipe = readMaterialBakeRecipeFn(request);
-		const urls = new Map<number, MediaUrl>();
-		for (const channel of [
-			"albedo",
-			"roughness",
-			"metallic",
-			"specular",
-			"transmissionNormal",
-			"translucency",
-			"thickness",
-			"emissive",
-			"glow",
-		] as const) {
-			const uid = recipe.inputs[channel];
-			if (uid === undefined) continue;
-			const url = sources[channel];
-			if (url === undefined) return;
-			urls.set(uid, url);
-		}
+		if (requestedInputs.some((uid) => !inputs.has(uid))) return;
 		const controller = new AbortController();
 		void RendererRuntime.runPromiseExit(
 			withBrowserImageProcessingFx(
@@ -147,7 +108,7 @@ export const usePreviewMaterial = (
 					return yield* bakeArtworkMaterialFx({
 						material: request,
 						readSourceFx: (uid) => {
-							const url = urls.get(uid);
+							const url = inputs.get(uid);
 							return url === undefined
 								? Effect.fail(new Error(`Preview Artwork ${uid} is unavailable.`))
 								: readMediaBytesFx(url);
@@ -171,7 +132,7 @@ export const usePreviewMaterial = (
 								value: {
 									projectId: project.projectId,
 									materialUid: request.uid,
-									recipe,
+									recipe: readMaterialBakeRecipeFn(request),
 									cause: Cause.pretty(exit.cause),
 								},
 							}),
@@ -196,37 +157,32 @@ export const usePreviewMaterial = (
 		prepareDraft,
 		request,
 		key,
-		sources,
+		requestedInputs,
+		inputs,
 		project.projectId,
 	]);
 	const material = useMemo<ArtworkMaterial | undefined>(() => {
-		if (
-			// biome-ignore lint/plugin/review-long-condition: The material is ready only when its definition and every authored texture have resolved. Unauthored optional maps need no wait.
-			definition === undefined ||
-			albedo === undefined ||
-			(definition.normal !== undefined && normal === undefined) ||
-			(definition.emissive?.artworkUid !== undefined && emissive === undefined) ||
-			(definition.glow !== undefined && glow === undefined)
-		)
-			return undefined;
-		if (!prepareDraft)
-			return {
-				definition: reuseSaved
-					? {
-							...definition,
-							baked: savedBake,
-						}
-					: definition,
-				albedo,
-				normal,
-				emissive,
-				glow,
-				transmission,
-				surface,
-				mask,
-				bloom,
-				glowBloom,
-			};
+		const [source] = committed;
+		// Unauthored optional maps need no wait; every authored Artwork map must resolve.
+		if (source === undefined || !resources.ready) return undefined;
+		const resolveFn = (definition: MaterialSchema.Type) =>
+			Effect.runSync(
+				resolveArtworkMaterialFx({
+					materialUid: definition.uid,
+					config: {
+						materials: [
+							definition,
+						],
+					},
+					getResourceUrlFn: (uid) => {
+						const url = resources.urls.get(uid);
+						if (url === undefined)
+							throw new Error(`Preview resource ${uid} is not ready.`);
+						return url;
+					},
+				}),
+			);
+		if (!prepareDraft) return resolveFn(source);
 		if (prepared === undefined || prepared.key !== key || Exit.isFailure(prepared.exit))
 			return undefined;
 		const textures = Object.fromEntries(
@@ -250,35 +206,21 @@ export const usePreviewMaterial = (
 			]),
 		);
 		return {
-			definition: {
-				...definition,
+			...resolveFn({
+				...source,
 				baked: {
 					...prepared.exit.value.data,
 					resources: {},
 				},
-			},
-			albedo,
-			normal,
-			emissive,
-			glow,
+			}),
 			...textures,
 		};
 	}, [
-		definition,
+		committed,
+		resources,
 		prepareDraft,
-		reuseSaved,
-		savedBake,
 		prepared,
 		key,
-		albedo,
-		normal,
-		emissive,
-		glow,
-		transmission,
-		surface,
-		mask,
-		bloom,
-		glowBloom,
 	]);
 	if (
 		!prepareDraft ||

@@ -1,4 +1,4 @@
-// long-file: 289 lines; two usePreviewMaterial scenarios, texture reuse and bake failure, sharing one set of project, resource-URL, runtime and baker mocks with their recorded bakes and logs.
+// long-file: 305 lines; two usePreviewMaterial scenarios, texture reuse and bake failure, sharing one set of project, resource-URL, runtime and baker mocks with their recorded bakes and logs.
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { act } from "react";
@@ -56,19 +56,34 @@ vi.mock("~studio/authoring-session/ui/useStudioProject", () => ({
 		projectId: "preview-project",
 	}),
 }));
-vi.mock("~studio/authoring-session/ui/useResourceUrl", () => ({
-	useResourceUrl: (uid: number | undefined, body = "original") => {
-		if (uid === undefined) return undefined;
-		const key = `${revision}:${uid}:${body}`;
-		let url = urls.get(key);
-		if (url === undefined) {
-			url = {
-				key,
-				useFx: (consumeFx) => consumeFx(`https://example.invalid/${key}`),
-			};
-			urls.set(key, url);
+const readUrlFn = (uid: number, body: string) => {
+	const key = `${revision}:${uid}:${body}`;
+	let url = urls.get(key);
+	if (url === undefined) {
+		url = {
+			key,
+			useFx: (consumeFx) => consumeFx(`https://example.invalid/${key}`),
+		};
+		urls.set(key, url);
+	}
+	return url;
+};
+// Like the store-backed hook, an unchanged selection keeps its Map identity.
+const selections = new Map<string, ReadonlyMap<number, MediaUrl>>();
+vi.mock("~studio/authoring-session/ui/useResourceUrls", () => ({
+	useResourceUrls: (uids: readonly number[], body = "original") => {
+		const key = `${revision}:${body}:${uids.join(",")}`;
+		let selection = selections.get(key);
+		if (selection === undefined) {
+			selection = new Map(
+				uids.map((uid) => [
+					uid,
+					readUrlFn(uid, body),
+				]),
+			);
+			selections.set(key, selection);
 		}
-		return url;
+		return selection;
 	},
 }));
 vi.mock("~/renderer/service/RendererRuntime", () => ({
@@ -109,6 +124,7 @@ beforeEach(() => {
 	bakes.length = 0;
 	logs.length = 0;
 	urls.clear();
+	selections.clear();
 	revision = 1;
 });
 
