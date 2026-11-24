@@ -41,7 +41,7 @@ namespace serakki::interval {
             throw error::make(WireErrorCode::invalid_message, "item.interval must be a nonempty array.");
         }
 
-        /* All zero-based receipt slots must fit in the undo payload. */
+        /* All zero-based deadline slots must fit in the undo payload. */
         constexpr std::uint32_t max_intervals = std::uint32_t{std::numeric_limits<std::uint16_t>::max()} + 1;
         const auto count = value::size(authored);
         if (count > max_intervals) {
@@ -74,7 +74,7 @@ namespace serakki::interval {
             return definitions.authored[index].uid;
         });
         for (std::uint32_t slot = 0; slot < definitions.by_uid.size(); ++slot) {
-            definitions.authored[definitions.by_uid[slot]].receipt_slot = static_cast<std::uint16_t>(slot);
+            definitions.authored[definitions.by_uid[slot]].deadline_slot = static_cast<std::uint16_t>(slot);
         }
         return definitions;
     }

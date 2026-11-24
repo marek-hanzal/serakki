@@ -113,7 +113,7 @@ namespace serakki::outcome::plan {
                 self_def = {config.items.entries[index].uid, index};
             }
         }
-        plan.owner_def = self_def;
+        plan.owner_definition = self_def.index;
 
         const auto available = [&](definition::Index gate) -> bool {
             return gate == definition::kNoIndex ||

@@ -21,7 +21,7 @@ namespace serakki::interval {
     /*
      * Compiles one Item's authored Interval list after the catalog's Recipes
      * are available to Order. Claims UIDs globally, validates periods and
-     * Outcomes, then assigns each compiled definition its receipt slot.
+     * Outcomes, then assigns each compiled definition its deadline slot.
      */
     [[nodiscard]] Definitions compile(
         skb3::value::Value authored,

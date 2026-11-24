@@ -126,9 +126,9 @@ void test_world_interval_credit_rollback() {
     const auto invalid_second_due = second.period_ms + kStepMs;
     serakki::item::runtime::Deadlines deadlines;
     serakki::vector::resize(deadlines, 2);
-    const auto receipts = serakki::vector::view(deadlines);
-    receipts[first.receipt_slot] = first_due;
-    receipts[second.receipt_slot] = invalid_second_due;
+    const auto deadline_values = serakki::vector::view(deadlines);
+    deadline_values[first.deadline_slot] = first_due;
+    deadline_values[second.deadline_slot] = invalid_second_due;
     const auto owner_id = serakki::identity::issue(world.identity_cursor);
     const auto owner = serakki::item::insert(
         world,
@@ -157,7 +157,7 @@ void test_world_interval_credit_rollback() {
             serakki::interval::credit(world, owner, due_indices);
         } catch (const Failure &) {
             ENGINE_CHECK(
-                serakki::interval::remaining(world.items, world.header, owner, first.receipt_slot) ==
+                serakki::interval::remaining(world.items, world.header, owner, first.deadline_slot) ==
                 first_due + first.period_ms
             );
             throw;
@@ -167,9 +167,9 @@ void test_world_interval_credit_rollback() {
         ENGINE_CHECK(failure.code == WireErrorCode::invalid_runtime);
     }
     ENGINE_CHECK(world.header.time == start_time && !world.dirty);
-    ENGINE_CHECK(serakki::interval::remaining(world.items, world.header, owner, first.receipt_slot) == first_due);
+    ENGINE_CHECK(serakki::interval::remaining(world.items, world.header, owner, first.deadline_slot) == first_due);
     ENGINE_CHECK(
-        serakki::interval::remaining(world.items, world.header, owner, second.receipt_slot) == invalid_second_due
+        serakki::interval::remaining(world.items, world.header, owner, second.deadline_slot) == invalid_second_due
     );
 
     Savepoint retry(world);

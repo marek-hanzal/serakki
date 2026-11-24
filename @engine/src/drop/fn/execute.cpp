@@ -208,12 +208,6 @@ namespace serakki::drop {
                 }
             } catch (const Failure &error) {
                 serakki::record::truncate(records, record_mark);
-                if (error.code == WireErrorCode::interaction_same_item) {
-                    return Rejected{Reason::blocked, command.source.id, target_id};
-                }
-                if (error.code == WireErrorCode::interaction_rule_not_found) {
-                    return Rejected{Reason::invalid_target, command.source.id, target_id};
-                }
                 if (error.code == WireErrorCode::item_not_found) {
                     const Identity missing = serakki::error::item_id(error).value_or(0);
                     return Rejected{

@@ -45,8 +45,6 @@
 
 namespace serakki::session {
 
-    using serakki::definition::kNoIndex;
-    using serakki::slot::kNoSlot;
     using serakki::slot::Slot;
 
     void restore(Session &session, const state::State &state) {
@@ -124,9 +122,7 @@ namespace serakki::session {
                 const Slot space_slot = serakki::space::find(session.spaces, atmosphere_state.space_id);
                 const definition::Index target_index =
                     serakki::atmosphere::find(config.atmospheres, atmosphere_state.target_uid);
-                if (space_slot != kNoSlot && target_index != kNoIndex) {
-                    serakki::atmosphere::install(session, space_slot, target_index, atmosphere_state.transition);
-                }
+                serakki::atmosphere::install(session, space_slot, target_index, atmosphere_state.transition);
             }
         }
 

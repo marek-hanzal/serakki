@@ -26,7 +26,7 @@ namespace serakki::interval {
          * Position in the owning Item's UID-ordered deadline list. Undo stores
          * this same position when it journals a deadline change.
          */
-        std::uint16_t receipt_slot = 0;
+        std::uint16_t deadline_slot = 0;
     };
 
 } // namespace serakki::interval

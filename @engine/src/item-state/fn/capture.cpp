@@ -50,10 +50,10 @@ namespace serakki::item::state {
             const auto &intervals = catalog.entries[items.definitions[item_slot]].intervals;
             state.schedule.emplace();
             state.schedule->reserve(intervals.by_uid.size());
-            for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
-                const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
+            for (std::uint32_t deadline_slot = 0; deadline_slot < intervals.by_uid.size(); ++deadline_slot) {
+                const auto &interval = intervals.authored[intervals.by_uid[deadline_slot]];
                 state.schedule->push_back(
-                    {interval.uid, serakki::interval::remaining(items, header, item_slot, receipt_slot)}
+                    {interval.uid, serakki::interval::remaining(items, header, item_slot, deadline_slot)}
                 );
             }
         }

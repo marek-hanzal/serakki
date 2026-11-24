@@ -17,7 +17,7 @@ namespace serakki::interval {
 
         /*
          * Indices into authored in ascending UID order. Position in this list
-         * is the receipt slot used by a live Item's deadlines and undo.
+         * is the deadline slot used by a live Item's schedule and undo.
          */
         std::vector<std::uint32_t> by_uid;
     };

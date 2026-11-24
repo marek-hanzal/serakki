@@ -5,9 +5,9 @@
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
+#include "interval/schema/deadline_index.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
-#include "interval/schema/receipt_index.hpp"
 #include "interval/schema/schedule.hpp"
 #include "item-handle/fn/capture.hpp"
 #include "item-handle/schema/item_handle.hpp"
@@ -50,9 +50,9 @@ namespace serakki::interval {
         const serakki::item::Items &items,
         const serakki::session::Header &header,
         Slot item_slot,
-        interval::ReceiptIndex receipt_slot
+        DeadlineIndex deadline_slot
     ) noexcept {
-        const std::uint64_t deadline = vector::view(items.deadlines[item_slot])[receipt_slot];
+        const std::uint64_t deadline = vector::view(items.deadlines[item_slot])[deadline_slot];
         std::uint64_t reference_time = header.timer_timeline_ms;
         if (header.step_phase == simulation::Phase::jobs && items.ids[item_slot] > header.step_cutoff) {
             reference_time = header.timer_timeline_ms + kStepMs;
@@ -105,7 +105,7 @@ namespace serakki::interval {
         serakki::time::Milliseconds earliest = std::numeric_limits<std::uint64_t>::max();
         for (std::uint32_t index = 0; index < intervals.size(); ++index) {
             const auto &interval = intervals[index];
-            auto &deadline = deadlines[interval.receipt_slot];
+            auto &deadline = deadlines[interval.deadline_slot];
             const std::uint64_t previous_remaining = deadline > previous_timeline ? deadline - previous_timeline : 0;
             if (previous_remaining == 0 || previous_remaining > interval.period_ms) {
                 throw error::make(WireErrorCode::invalid_runtime, "Interval phase is invalid.");
@@ -116,7 +116,7 @@ namespace serakki::interval {
                     session.journal.entries.push_back(
                         {
                             .operation = undo::Operation::item_timer_set,
-                            .index = interval.receipt_slot,
+                            .index = interval.deadline_slot,
                             .slot = item_slot,
                             .payload = {.interval_deadline_ms = deadline},
                         }

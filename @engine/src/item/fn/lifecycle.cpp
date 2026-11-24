@@ -168,10 +168,10 @@ namespace serakki::item {
                                                     ? (session.header.timer_timeline_ms + kStepMs)
                                                     : session.header.timer_timeline_ms;
             vector::resize(deadlines, static_cast<std::uint32_t>(intervals.by_uid.size()));
-            const auto receipts = vector::view(deadlines);
-            for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
-                const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
-                receipts[receipt_slot] = base_timeline + interval.period_ms;
+            const auto deadline_values = vector::view(deadlines);
+            for (std::uint32_t deadline_slot = 0; deadline_slot < intervals.by_uid.size(); ++deadline_slot) {
+                const auto &interval = intervals.authored[intervals.by_uid[deadline_slot]];
+                deadline_values[deadline_slot] = base_timeline + interval.period_ms;
             }
         }
 

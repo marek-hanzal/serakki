@@ -105,12 +105,12 @@ namespace serakki::item::instances::skb3 {
             if (has_schedule) {
                 const auto &intervals = session.config->items.entries[items.definitions[s]].intervals;
                 wire::writer::varint(writer, intervals.by_uid.size());
-                for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
-                    const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
+                for (std::uint32_t deadline_slot = 0; deadline_slot < intervals.by_uid.size(); ++deadline_slot) {
+                    const auto &interval = intervals.authored[intervals.by_uid[deadline_slot]];
                     wire::writer::varint(writer, interval.uid);
                     wire::writer::varint(
                         writer,
-                        serakki::interval::remaining(session.items, session.header, s, receipt_slot)
+                        serakki::interval::remaining(session.items, session.header, s, deadline_slot)
                     );
                 }
             }

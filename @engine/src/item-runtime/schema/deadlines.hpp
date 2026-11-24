@@ -5,7 +5,7 @@
 
 namespace serakki::item::runtime {
 
-    /* Next Interval deadlines in the Item definition's receipt order. */
+    /* Next deadline for each Interval on one Item, ordered by Interval UID. */
     using Deadlines = serakki::vector::Vector<serakki::time::Milliseconds, 2>;
 
 } // namespace serakki::item::runtime

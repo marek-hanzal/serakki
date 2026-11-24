@@ -2,7 +2,7 @@
 
 #include "definition/schema/index.hpp"
 #include "identity/schema/identity.hpp"
-#include "interval/schema/receipt_index.hpp"
+#include "interval/schema/deadline_index.hpp"
 #include "slot/schema/slot.hpp"
 #include "time/schema/milliseconds.hpp"
 #include <vector>
@@ -31,7 +31,7 @@ namespace serakki::interval {
         const serakki::item::Items &items,
         const serakki::session::Header &header,
         serakki::slot::Slot item_slot,
-        interval::ReceiptIndex receipt_slot
+        DeadlineIndex deadline_slot
     ) noexcept;
 
     /* Indexes the earliest admitted Interval deadline for an Item. */

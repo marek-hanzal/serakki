@@ -2,7 +2,6 @@
 
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
-#include "definition/schema/reference.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "outcome-plan/schema/order.hpp"
@@ -34,8 +33,7 @@ namespace serakki::production::order {
 
         if (order.is_self) {
             const auto owner_slot = serakki::item::find(items, order.self_id);
-            const auto definition_index = plan.owner_def.index;
-            if (owner_slot == slot::kNoSlot || items.definitions[owner_slot] != definition_index) {
+            if (owner_slot == slot::kNoSlot || items.definitions[owner_slot] != plan.owner_definition) {
                 return {};
             }
             const serakki::condition::Context context{

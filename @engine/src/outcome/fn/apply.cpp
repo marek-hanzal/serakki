@@ -4,7 +4,6 @@
 #include "clock/fn/set.hpp"
 #include "counter-transfer/fn/apply.hpp"
 #include "counter/fn/apply.hpp"
-#include "definition/schema/reference.hpp"
 #include "item-remove/fn/apply.hpp"
 #include "item-replace/fn/apply.hpp"
 #include "item-replace/schema/replacement.hpp"
@@ -92,7 +91,7 @@ namespace serakki::outcome {
                     if constexpr (std::is_same_v<Effect, plan::Counter>) {
                         const auto owner_slot = serakki::item::find(session.items, selected.owner_id);
                         if (owner_slot == slot::kNoSlot ||
-                            session.items.definitions[owner_slot] != plan.owner_def.index) {
+                            session.items.definitions[owner_slot] != plan.owner_definition) {
                             return {};
                         }
                         if (session.items.holds[owner_slot] != 0) {
@@ -116,10 +115,10 @@ namespace serakki::outcome {
                         serakki::playlist::select(session, selected.playlist_uid);
                         return {};
                     } else if constexpr (std::is_same_v<Effect, plan::Remove>) {
-                        return serakki::item::remove::apply(session, records, selected, plan.owner_def.index);
+                        return serakki::item::remove::apply(session, records, selected, plan.owner_definition);
                     } else if constexpr (std::is_same_v<Effect, plan::Replace>) {
                         auto replacement =
-                            serakki::item::replace::apply(session, records, selected, plan.owner_def.index);
+                            serakki::item::replace::apply(session, records, selected, plan.owner_definition);
                         if (!replacement) {
                             return std::unexpected(std::move(replacement.error()));
                         }
@@ -156,7 +155,7 @@ namespace serakki::outcome {
                             session,
                             records,
                             selected,
-                            plan.owner_def.index,
+                            plan.owner_definition,
                             random,
                             scratch.placement
                         );
