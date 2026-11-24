@@ -1,12 +1,11 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readMaterialUsagesFn } from "~studio/artwork-material/fn/readMaterialUsagesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { BadgeCheck, ImageOff, Layers3, LoaderCircle } from "lucide-react";
+import { BadgeCheck, ImageOff, Layers3 } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { MaterialHelp } from "~studio/material-authoring/ui/MaterialHelp";
-import { useMaterialCatalogPreviewController } from "~studio/material-authoring/ui/useMaterialCatalogPreviewController";
-import { useMaterialThumbnailController } from "~studio/material-authoring/ui/useMaterialThumbnailController";
+import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
@@ -14,7 +13,6 @@ import { StudioCatalogPage } from "~studio/authoring-shell/ui/StudioCatalogPage"
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { StudioVirtualCollection } from "~studio/studio-control/ui/StudioVirtualCollection";
-import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
 import { useStudioCatalogSearch } from "~studio/authoring-shell/ui/useStudioCatalogSearch";
 
@@ -33,16 +31,14 @@ const materialFilters = [
 	},
 ] as const;
 
-interface MaterialCardProps extends useMaterialThumbnailController.Props {
+const MaterialCard = ({
+	material,
+	itemCount,
+}: {
+	readonly material: MaterialSchema.Type;
 	readonly itemCount: number;
-}
-
-const MaterialCard = ({ material, rendererState, itemCount }: MaterialCardProps) => {
+}) => {
 	const { projectId } = useStudioProject();
-	const { canvasRef, phase } = useMaterialThumbnailController({
-		material,
-		rendererState,
-	});
 	return (
 		<ArtworkCardLink
 			data-ui="StudioMaterialCard"
@@ -55,29 +51,10 @@ const MaterialCard = ({ material, rendererState, itemCount }: MaterialCardProps)
 			label={material.title}
 			description={`${material.normal === undefined ? "Flat" : "Normal mapped"} · ${itemCount} ${itemCount === 1 ? "assignment" : "assignments"}`}
 			artwork={
-				<span
-					className="relative grid aspect-square w-66 max-w-full place-items-center overflow-hidden rounded-xl"
-					{...readDataUiFn({
-						dataUi: "StudioMaterialPreview",
-						state: {
-							phase,
-						},
-					})}
-				>
-					<canvas
-						ref={canvasRef}
-						className="absolute inset-0 size-full"
-						hidden={phase !== "ready"}
-					/>
-					{phase === "loading" ? (
-						<LoaderCircle className="size-8 animate-spin text-subtle" />
-					) : null}
-					{phase === "failed" ? (
-						<span title="Preview unavailable">
-							<ImageOff className="size-8 text-subtle" />
-						</span>
-					) : null}
-				</span>
+				<StudioItemThumbnail
+					className="aspect-square h-auto w-66 max-w-full rounded-none border-0 bg-transparent"
+					materialUid={material.uid}
+				/>
 			}
 		/>
 	);
@@ -88,24 +65,20 @@ const readMaterialKeyFn = (material: MaterialSchema.Type) => material.uid;
 const MaterialGrid = memo(
 	({
 		materials,
-		rendererState,
 		itemCounts,
 	}: {
 		readonly materials: readonly MaterialSchema.Type[];
-		readonly rendererState: useMaterialCatalogPreviewController.State;
 		readonly itemCounts: ReadonlyMap<IdSchema.Type, number>;
 	}) => {
 		const renderMaterialFn = useCallback(
 			(material: MaterialSchema.Type) => (
 				<MaterialCard
 					material={material}
-					rendererState={rendererState}
 					itemCount={itemCounts.get(material.uid) ?? 0}
 				/>
 			),
 			[
 				itemCounts,
-				rendererState,
 			],
 		);
 		return (
@@ -124,7 +97,6 @@ const MaterialGrid = memo(
 /** Projects the canonical Material catalog; search remains a local presentation choice. */
 export const StudioMaterials = createClientOnlyFn(() => {
 	const project = useStudioProject();
-	const preview = useMaterialCatalogPreviewController();
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
 	const itemCounts = useMemo(() => {
 		const counts = new Map<IdSchema.Type, number>();
@@ -191,14 +163,8 @@ export const StudioMaterials = createClientOnlyFn(() => {
 				</StudioSectionBar>
 			}
 		>
-			<div
-				ref={preview.hostRef}
-				className="pointer-events-none invisible fixed left-0 top-0 size-66"
-				data-ui="StudioMaterialRenderer"
-			/>
 			<MaterialGrid
 				materials={materials}
-				rendererState={preview.state}
 				itemCounts={itemCounts}
 			/>
 		</StudioCatalogPage>

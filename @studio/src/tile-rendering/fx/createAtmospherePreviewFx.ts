@@ -1,4 +1,4 @@
-// long-file: 565 lines; one static Atmosphere preview runtime: application, textures, actors, lighting, background and item framing share one Scope, publication semaphore and cursor time.
+// long-file: 524 lines; one static Atmosphere preview runtime: application, textures, actors, lighting, background and item framing share one Scope, publication semaphore and cursor time.
 import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
@@ -49,10 +49,6 @@ export namespace createAtmospherePreviewFx {
 	}
 	export interface Runtime {
 		readonly updateFx: (frame: Frame) => Effect.Effect<void, unknown>;
-		readonly renderToCanvasFx: (
-			frame: Frame,
-			target: HTMLCanvasElement,
-		) => Effect.Effect<void, unknown>;
 		readonly closeFx: Effect.Effect<void>;
 		readonly setCursorTimeFx: (time: number) => Effect.Effect<void>;
 	}
@@ -400,7 +396,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				return actor;
 			});
 
-		const updateFx = (frame: createAtmospherePreviewFx.Frame, settled = false) =>
+		const updateFx = (frame: createAtmospherePreviewFx.Frame) =>
 			Effect.gen(function* () {
 				if (closed) return;
 				const ownGeneration = ++generation;
@@ -459,8 +455,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							yield* fitFx;
 							yield* publishPaletteFx;
 							const time = frame.time === "cursor" ? cursorTime : frame.time;
-							yield* settled ||
-							changedLighting ||
+							yield* changedLighting ||
 							frame.space !== undefined ||
 							frame.time === "cursor"
 								? lighting.setStaticTimeFx(time)
@@ -510,7 +505,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				const fiber = yield* Effect.forkIn(operation, scope);
 				yield* Fiber.join(fiber).pipe(Effect.onInterrupt(() => Fiber.interrupt(fiber)));
 			});
-		const captures = yield* Semaphore.make(1);
 		return {
 			setCursorTimeFx: (time) =>
 				publications.withPermits(1)(
@@ -521,41 +515,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					}),
 				),
 			updateFx: (frame) => runScopedFx(updateFx(frame)),
-			renderToCanvasFx: (frame, target) =>
-				runScopedFx(
-					captures.withPermits(1)(
-						Effect.gen(function* () {
-							const expectedGeneration = generation + 1;
-							yield* updateFx(frame, true);
-							// Native pass textures are frame-cached. A hidden document may pause here;
-							// interruption retires the request without waiting for visibility or a frame.
-							yield* Effect.callback<void>((resumeFn) => {
-								const request = window.requestAnimationFrame(() =>
-									resumeFn(Effect.void),
-								);
-								return Effect.sync(() => window.cancelAnimationFrame(request));
-							});
-							yield* Effect.try({
-								try: () => {
-									if (closed || generation !== expectedGeneration)
-										throw new Error(
-											"The preview frame was retired before capture.",
-										);
-									const context = target.getContext("2d");
-									if (context === null)
-										throw new Error("The preview canvas is unavailable.");
-									// Flush and copy in the same turn before another frame can replace it.
-									runSyncFn(application.frames.flushFx);
-									const source = application.canvas;
-									target.width = source.width;
-									target.height = source.height;
-									context.drawImage(source, 0, 0);
-								},
-								catch: (cause) => cause,
-							});
-						}),
-					),
-				),
 			closeFx,
 		} satisfies createAtmospherePreviewFx.Runtime;
 	}).pipe(
