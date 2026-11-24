@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
+import { EngineWorkerContextSchema } from "~/engine-worker/schema/EngineWorkerContextSchema";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import type { CoreGameConfig } from "~/game-config/type/CoreGameConfig";
@@ -95,6 +96,8 @@ export const openEngineBenchmarkWorldFx = (
 					}),
 				),
 			);
+		const contextFn = () =>
+			EngineWorkerContextSchema.parse(queryFn(Skb3.Query["publication.context"]));
 		const checkpointFn = () => {
 			const raw = queryFn(Skb3.Query["checkpoint.save"]);
 			const parsed = CheckpointSchema.parse(raw);
@@ -121,6 +124,7 @@ export const openEngineBenchmarkWorldFx = (
 		return {
 			startGameFn,
 			startJobFn,
+			contextFn,
 			checkpointFn,
 			advanceTickFn,
 			measureTickFn,

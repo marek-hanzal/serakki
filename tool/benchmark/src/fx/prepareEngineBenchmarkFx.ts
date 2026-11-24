@@ -11,7 +11,7 @@ import type { EngineBenchmarkInputSchema } from "~benchmark/schema/EngineBenchma
 
 /** Settles the authored scenario's starting World through normal gameplay commands. */
 export const prepareEngineBenchmarkFx = (
-	input: EngineBenchmarkInputSchema.Type,
+	input: EngineBenchmarkInputSchema.Tick,
 	binding: EngineBinding,
 ) =>
 	Effect.scoped(

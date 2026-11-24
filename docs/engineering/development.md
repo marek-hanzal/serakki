@@ -104,14 +104,17 @@ Author through Studio or Local MCP, then drive the Board with MCP `board_command
 
 ## Engine benchmark
 
-The [benchmark task](../../tool/benchmark/mise.toml) measures tick wall time through the native binding on macOS arm64. Pass scenario names to select a subset. Scenario versions identify the authored workload and timing method.
+The [benchmark task](../../tool/benchmark/mise.toml) measures tick wall time through the native binding on macOS arm64. Run the default matrix or pass scenario names. Scenario versions identify the authored workload and timing method.
 
 ```sh
 mise -C tool/benchmark run bench
 mise -C tool/benchmark run bench -- gameplay-30 scale-008
+mise -C tool/benchmark run bench -- nested-inventories
 ```
 
 Tick scenarios validate gameplay activity in each measured half by replaying its starting checkpoint after timing. Consecutive Tick observations capture activity from short-lived Items.
+
+The opt-in `nested-inventories` scenario records three series. `create` measures one Tick per depth as Open recipes settle. `steady` measures Ticks in the fully populated World with active Intervals and Jobs. `destroy` measures one Tick per global Board as Discard recipes remove its roots and cascade through their descendants. The run verifies the complete cascade immediately after each destruction Tick and the return home when the viewed Inventory is destroyed. Recipe starts, checkpoint checks and restore validation run outside the timing windows. The [scenario definition](../../tool/benchmark/src/constant/NestedInventoryBenchmarkScenario.ts) owns the workload bounds.
 
 Each successful invocation appends its rows to [`benchmark/results.tsv`](../../benchmark/results.tsv). Console deltas use the last row with the same versioned scenario, host and tick count. The first measurement of a series is its baseline.
 

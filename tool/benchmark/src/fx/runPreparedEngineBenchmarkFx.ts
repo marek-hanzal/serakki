@@ -15,7 +15,7 @@ const populationCheckpointSteps = 50;
 
 /** Time one gameplay tick through the host binding. Validate activity and World admission outside timing. */
 export const runPreparedEngineBenchmarkFx = (
-	input: EngineBenchmarkInputSchema.Type,
+	input: EngineBenchmarkInputSchema.Tick,
 	checkpoint: CheckpointSchema.Type,
 	binding: EngineBinding,
 ) =>

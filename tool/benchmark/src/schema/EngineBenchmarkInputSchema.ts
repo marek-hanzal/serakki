@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { NestedInventoryBenchmarkScenario } from "~benchmark/constant/NestedInventoryBenchmarkScenario";
 import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
 const gameplay = z.strictObject({
@@ -10,12 +11,21 @@ const gameplay = z.strictObject({
 	productionOwners: z.number().int().positive(),
 }) satisfies z.ZodType<NonNullable<EngineBenchmarkScenario["gameplay"]>>;
 
-export const EngineBenchmarkInputSchema = z.strictObject({
+const tickInput = z.strictObject({
+	kind: z.literal("tick"),
 	config: GameConfigSchema,
 	ultra: z.literal(true).optional(),
 	gameplay: gameplay.optional(),
 });
-export type EngineBenchmarkInputSchema = typeof EngineBenchmarkInputSchema;
+
+export const EngineBenchmarkInputSchema = z.discriminatedUnion("kind", [
+	tickInput,
+	z.strictObject({
+		kind: z.literal(NestedInventoryBenchmarkScenario.name),
+		config: GameConfigSchema,
+	}),
+]);
+
 export namespace EngineBenchmarkInputSchema {
-	export type Type = z.infer<EngineBenchmarkInputSchema>;
+	export type Tick = z.infer<typeof tickInput>;
 }
