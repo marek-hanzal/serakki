@@ -1,12 +1,11 @@
-/* long-file: 280 lines; one validator checks identities, references and gameplay invariants across the same Session snapshot. */
 #include "session-state/fn/validate.hpp"
 
+#include "board-location/schema/location.hpp"
 #include "space/fn/find.hpp"
 #include "item/fn/find.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "atmosphere/fn/find.hpp"
-#include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/fn/make.hpp"
@@ -23,13 +22,14 @@
 #include "counter/fn/find.hpp"
 #include "counter/schema/value.hpp"
 #include "flat-map/fn/edit.hpp"
-#include "flat-map/fn/find.hpp"
-#include "flat-map/schema/map.hpp"
 #include "definition/schema/index.hpp"
 #include "integer/constant/max_safe.hpp"
 #include "playlist/schema/catalog.hpp"
 #include "recipe/fn/find.hpp"
+#include "session-state/fn/find.hpp"
+#include "session-state/fn/locations.hpp"
 #include "session-state/schema/issue.hpp"
+#include "session-state/schema/role.hpp"
 #include "session-state/schema/state.hpp"
 #include "slot/schema/slot.hpp"
 #include "space-address/fn/insert_or_assign.hpp"
@@ -37,7 +37,6 @@
 #include "space-address/schema/index.hpp"
 #include "space-address/schema/key.hpp"
 #include "space-state/schema/space_state.hpp"
-#include "space/fn/contains.hpp"
 #include "uid/schema/uid.hpp"
 #include "definition/schema/reference.hpp"
 #include "interval/schema/definition.hpp"
@@ -45,14 +44,9 @@
 #include "start/schema/definition.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
-#include "space/schema/catalog.hpp"
-#include "space/schema/definition.hpp"
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <functional>
-#include <limits>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -77,36 +71,16 @@ using serakki::uid::Uid;
     throw error::make(WireErrorCode::invalid_runtime, msg);
 }
 
-enum class Role : std::uint8_t { item, rev, hold, space, job };
-
-struct RoleEntry {
-    Role role;
-    std::uint32_t row_index;
-};
-
-struct LocHash {
-    std::size_t operator()(serakki::board::location::Location l) const noexcept {
-        return std::hash<std::uint64_t>{}(
-            l.space ^ (l.x * 0x9e3779b97f4a7c15ULL) ^ (l.y * 0xbf58476d1ce4e5b9ULL)
-        );
-    }
-};
-
 } // namespace
 
 void validate(const State &state, const Config &config) {
-    flat_map::Map<Identity, RoleEntry> roles;
+    Roles roles;
     flat_map::reserve(roles, state.items.size() * 2 + state.spaces.size() + state.jobs.size() + 8);
 
-    auto own = [&](Identity id, Role role, std::size_t row_index) {
+    auto own = [&](Identity id, Role::Kind kind, std::size_t row_index) {
         if (id == 0 || id > kMaxSafe ||
-            !flat_map::try_emplace(roles, id, RoleEntry{role, static_cast<std::uint32_t>(row_index)}))
+            !flat_map::try_emplace(roles, id, Role{kind, static_cast<std::uint32_t>(row_index)}))
             malformed("Live runtime identities must be unique positive safe integers.");
-    };
-    auto find_role = [&](Identity id, Role expected) -> std::optional<std::uint32_t> {
-        const auto *entry = flat_map::find(roles, id);
-        if (!entry || entry->role != expected) return {};
-        return entry->row_index;
     };
 
     for (std::size_t i = 0; i < state.items.size(); ++i) {
@@ -118,9 +92,9 @@ void validate(const State &state, const Config &config) {
                 "Runtime Item definition is missing."
             );
         }
-        own(it.id, Role::item, i);
-        own(it.revision, Role::rev, i);
-        if (it.hold) own(it.hold, Role::hold, i);
+        own(it.id, Role::Kind::item, i);
+        own(it.revision, Role::Kind::revision, i);
+        if (it.hold) own(it.hold, Role::Kind::hold, i);
     }
 
     bool has_home = false;
@@ -129,7 +103,7 @@ void validate(const State &state, const Config &config) {
     for (std::size_t i = 0; i < state.spaces.size(); ++i) {
         const auto &sp = state.spaces[i];
         if (sp.owner == 0 && sp.creating_def == config.start.current_space.uid) has_home = true;
-        own(sp.id, Role::space, i);
+        own(sp.id, Role::Kind::space, i);
         if (serakki::space::find(config.spaces, sp.creating_def) == kNoIndex ||
             serakki::space::find(config.spaces, sp.active_def) == kNoIndex)
             malformed("Runtime Space definition is missing.");
@@ -139,17 +113,17 @@ void validate(const State &state, const Config &config) {
         if (!unique_address) malformed("Runtime Space addresses must be unique.");
     }
 
-    for (std::size_t i = 0; i < state.jobs.size(); ++i) own(state.jobs[i].id, Role::job, i);
+    for (std::size_t i = 0; i < state.jobs.size(); ++i) own(state.jobs[i].id, Role::Kind::job, i);
 
     if (state.current_space != 0 && !has_home)
         malformed("Started world requires its canonical global home Space.");
     if (state.current_space == 0) {
         if (!state.spaces.empty() || !state.items.empty() || !state.jobs.empty() || state.previous_space != 0)
             malformed("Only an empty unstarted world can omit current Space.");
-    } else if (!find_role(state.current_space, Role::space)) {
+    } else if (!find(roles, state.current_space, Role::Kind::space)) {
         malformed("Current Space is not initialized.");
     }
-    if (state.previous_space != 0 && !find_role(state.previous_space, Role::space))
+    if (state.previous_space != 0 && !find(roles, state.previous_space, Role::Kind::space))
         malformed("Previous Space is not initialized.");
 
     // Cycle check in inventory ownership graph.
@@ -165,9 +139,9 @@ void validate(const State &state, const Config &config) {
             path.push_back(cur);
             const Identity owner = state.spaces[cur].owner;
             if (owner == 0) break;
-            const auto item_idx = find_role(owner, Role::item);
+            const auto item_idx = find(roles, owner, Role::Kind::item);
             if (!item_idx) malformed("Inventory Space owner is missing.");
-            const auto parent_sp = find_role(state.items[*item_idx].location.space, Role::space);
+            const auto parent_sp = find(roles, state.items[*item_idx].location.space, Role::Kind::space);
             if (!parent_sp) malformed("Item Space is not initialized.");
             cur = *parent_sp;
         }
@@ -211,7 +185,7 @@ void validate(const State &state, const Config &config) {
         const auto &catalog = config.atmospheres;
         std::unordered_set<Identity> seen_at;
         for (const auto &at : *state.atmospheres) {
-            bool ok = find_role(at.space_id, Role::space).has_value() &&
+            bool ok = find(roles, at.space_id, Role::Kind::space).has_value() &&
                       serakki::atmosphere::find(catalog, at.target_uid) != kNoIndex;
             if (at.transition) {
                 const auto &tr = *at.transition;
@@ -230,7 +204,7 @@ void validate(const State &state, const Config &config) {
     {
         std::unordered_set<Identity> job_owners;
         for (const auto &jb : state.jobs) {
-            const auto oi = find_role(jb.owner, Role::item);
+            const auto oi = find(roles, jb.owner, Role::Kind::item);
             if (!oi) {
                 issues.emplace_back(JobReferenceIssue{jb.id, jb.owner, {}});
             } else {
@@ -244,36 +218,7 @@ void validate(const State &state, const Config &config) {
         }
     }
 
-    struct CellEntry {
-        std::size_t first;
-        std::size_t conflict = std::numeric_limits<std::size_t>::max();
-    };
-    struct Conflict {
-        std::size_t first;
-        std::vector<Identity> items;
-    };
-    std::unordered_map<serakki::board::location::Location, CellEntry, LocHash> cells;
-    std::vector<Conflict> conflicts;
-    for (std::size_t i = 0; i < state.items.size(); ++i) {
-        const auto &it = state.items[i];
-        const auto [cell, inserted] = cells.emplace(it.location, CellEntry{i});
-        if (!inserted) {
-            if (cell->second.conflict == std::numeric_limits<std::size_t>::max()) {
-                cell->second.conflict = conflicts.size();
-                conflicts.push_back({cell->second.first, {state.items[cell->second.first].id, it.id}});
-            } else {
-                conflicts[cell->second.conflict].items.push_back(it.id);
-            }
-        }
-        const auto sp_idx = find_role(it.location.space, Role::space);
-        if (!sp_idx) malformed("Item Space is not initialized.");
-        const definition::Index sdef = serakki::space::find(config.spaces, state.spaces[*sp_idx].active_def);
-        if (sdef == kNoIndex || !serakki::space::contains(config.spaces.entries[sdef], it.location.x, it.location.y))
-            issues.emplace_back(LocationIssue{it.id, it.location});
-    }
-    std::ranges::sort(conflicts, {}, &Conflict::first);
-    for (auto &c : conflicts)
-        issues.emplace_back(OccupiedLocationIssue{std::move(c.items), state.items[c.first].location});
+    locations(state, config.spaces, roles, issues);
     if (!issues.empty()) throw error::make(std::move(issues));
 }
 

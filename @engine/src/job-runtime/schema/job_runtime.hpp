@@ -8,87 +8,87 @@
 
 namespace serakki::job::runtime {
 
-/**
+/*
  * Live record of one paid run of a Production line on a specific Item.
- * World stores it in a reusable Job slot. Simulation uses the work budget
- * and schedule to credit progress, attempt completion and retry blocked
- * outcomes.
+ * Session keeps it in a reusable slot in Jobs. Simulation uses the work
+ * budget and schedule to credit progress, attempt completion and retry
+ * blocked Outcomes.
  *
- * A conditional Job is credited when Run while passes. An unconditional Job
- * uses a deadline on the shared Job timeline. On checkpoint restore, World
- * resolves the saved owner and recipe and rebuilds the slot links and schedule.
+ * Run while gates each step of a conditional Job. An unconditional Job
+ * uses a deadline on the shared Job timeline. Checkpoint restore resolves
+ * the saved owner and Recipe and rebuilds the slot links and schedule.
  */
 struct JobRuntime {
-    /**
-     * Identity of the exact paid run. Completion and cancellation use it
-     * to find the intended Job when the World reuses slots.
+    /*
+     * Identity of the exact paid run. Cancellation looks it up, and
+     * completion compares it with the captured handle to guard slot reuse.
      */
     identity::Identity id = 0;
 
-    /**
+    /*
      * Slot of the Item doing the work, bound at Job start and checkpoint
-     * restore. Read the owner's identity from that Item. World retires the
-     * Job before releasing the Item's slot and restores the Item before
-     * binding its Job again during rollback.
+     * restore. The Item supplies the owner identity. Item removal retires
+     * its Job before releasing the slot. Rollback restores the Item before
+     * relinking the Job.
      */
     serakki::slot::Slot owner_slot = slot::kNoSlot;
 
-    /**
-     * Config index of the owner's Recipe, bound at creation and restore.
-     * The engine uses it for work and line comparisons. Receipts, projections
-     * and checkpoints read the authored UID from the same Recipe definition.
-     * The undo journal preserves the index through rewind and rollback.
+    /*
+     * Index of the owner's Recipe in the compiled Config. Simulation can
+     * access the Recipe directly. Records, projections and checkpoints
+     * get the authored UID from that definition.
      */
     definition::Index recipe_idx = definition::kNoIndex;
 
-    /**
+    /*
      * Total work assigned at start in milliseconds. Progress and the
      * checkpoint retain the original budget for this run.
      */
     std::uint64_t duration_ms = 0;
 
-    /**
-     * Work left in milliseconds for a conditional Job, updated on each
-     * credited step. Zero marks completed work for either kind of Job,
-     * including retries of a blocked Outcome. An unconditional Job's
-     * progress before completion is derived from its deadline.
+    /*
+     * Work left in milliseconds, decremented on credited conditional steps.
+     * An unconditional Job derives progress from its deadline until it is
+     * collected as due. From that point this field stays zero, including
+     * while a blocked Outcome waits for retry.
      */
     std::uint64_t remaining_ms = 0;
 
-    /**
-     * Due time on the World Job timeline for an unconditional Job. The
-     * timing wheel uses it to schedule a completion attempt or a later retry.
+    /*
+     * Absolute time on the Job timeline. The timing wheel uses it for the
+     * next completion attempt of an unconditional Job. Conditional Jobs
+     * keep it at zero and are credited through the Run while list.
      */
     std::uint64_t deadline_ms = 0;
 
-    /**
-     * Whether the line has Run while. The World tracks these Jobs in a
-     * separate list so Simulation can evaluate their gate before crediting.
+    /*
+     * Whether the Recipe has Run while. That selects conditional list
+     * membership and lets Simulation evaluate the gate before crediting.
      */
     bool conditional = false;
 
-    /**
-     * Whether the Job slot currently holds a live run. World clears this
-     * on retirement and skips retired slots when collecting due work.
+    /*
+     * Whether the slot currently holds a live run. Retirement clears it
+     * immediately, even while the journal still holds the slot for rollback.
      */
     bool alive = false;
 
-    /**
+    /*
      * Whether a journal pass has queued this Job's deadline for timing-wheel
-     * repair. The flag deduplicates the slot until World updates the wheel.
+     * repair. The flag deduplicates the slot until the wheel is reconciled.
      */
     bool wheel_dirty = false;
 
-    /**
-     * Previous and next slot in World Job order. The World preserves this
-     * order for traversal, checkpoint emission and rollback.
+    /*
+     * Previous and next slot in the live Job list. These links preserve
+     * iteration and checkpoint order when rollback reinstates a run.
      */
     serakki::slot::Slot prev = slot::kNoSlot;
     serakki::slot::Slot next = slot::kNoSlot;
 
-    /**
-     * Previous and next slot among conditional Jobs. The separate links
-     * let Simulation visit the Run while cohort before any completion.
+    /*
+     * Previous and next slot among Jobs with Run while. Simulation uses
+     * this list to find the work that needs a Condition evaluation.
      */
     serakki::slot::Slot cond_prev = slot::kNoSlot;
     serakki::slot::Slot cond_next = slot::kNoSlot;

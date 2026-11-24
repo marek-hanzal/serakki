@@ -1,11 +1,20 @@
-// long-file: 380 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
+// long-file: 311 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-query/schema/operation.hpp"
+#include "checkpoint/fn/read.hpp"
+#include "checkpoint/schema/checkpoint.hpp"
 #include "check.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "counter/schema/value.hpp"
 #include "error/schema/failure.hpp"
 #include "error/schema/wire_error_code.hpp"
+#include "item-state/schema/item_counter_state.hpp"
+#include "item-state/schema/item_interval_state.hpp"
+#include "item-state/schema/item_state.hpp"
+#include "job-state/schema/job_state.hpp"
 #include "simulation/constant/step_ms.hpp"
+#include "session-state/schema/state.hpp"
 #include "session/fn/command.hpp"
 #include "session/fn/create.hpp"
 #include "session/fn/inspect.hpp"
@@ -13,7 +22,6 @@
 #include "session/schema/session.hpp"
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
-#include "uid/schema/uid.hpp"
 #include "location/schema/location.hpp"
 #include "board-location/fn/read.hpp"
 #include "skb3-reader/fn/cursor.hpp"
@@ -27,6 +35,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string_view>
 #include <vector>
@@ -40,7 +49,6 @@ using serakki::error::Failure;
 using serakki::error::WireErrorCode;
 using serakki::identity::Identity;
 using serakki::session::Session;
-using serakki::uid::Uid;
 
 static std::string_view as_wire_string(const serakki::skb3::Writer &w) {
     return {reinterpret_cast<const char *>(wire::writer::bytes(w).data()), wire::writer::bytes(w).size()};
@@ -98,104 +106,24 @@ static serakki::skb3::Writer checkpoint(Session &session) {
     return reply;
 }
 
-/** Positions a reader at the Checkpoint body of a `checkpoint.save` query reply. */
+/* Leaves the query envelope behind so restore can consume the Checkpoint body. */
 static serakki::skb3::Reader read_checkpoint(const serakki::skb3::Writer &reply) {
-    auto r = wire::reader::open(wire::writer::bytes(reply));
-    wire::reader::header(r, serakki::skb3::message::Kind::query);
-    ENGINE_CHECK(wire::reader::varint(r) == static_cast<std::uint64_t>(serakki::skb3::query::Operation::checkpoint_save));
-    return r;
+    auto reader = wire::reader::open(wire::writer::bytes(reply));
+    wire::reader::header(reader, serakki::skb3::message::Kind::query);
+    ENGINE_CHECK(
+        wire::reader::varint(reader) == static_cast<std::uint64_t>(serakki::skb3::query::Operation::checkpoint_save)
+    );
+    return reader;
 }
 
 static std::span<const std::uint8_t> checkpoint_body(const serakki::skb3::Writer &reply) {
     return wire::writer::bytes(reply).last(wire::reader::remaining(read_checkpoint(reply)));
 }
 
-struct DecodedCheckpoint {
-    struct Item {
-        Identity id = 0;
-        std::vector<std::pair<Uid, std::int64_t>> counters;
-        std::vector<std::pair<Uid, std::uint64_t>> schedule;
-    };
-    struct Job {
-        Identity id = 0;
-        Uid recipe = 0;
-        std::uint64_t remaining_ms = 0;
-    };
-    std::vector<Item> items;
-    std::vector<Job> jobs;
-};
-
-static DecodedCheckpoint decode_checkpoint(const serakki::skb3::Writer &reply) {
-    serakki::skb3::Reader r = read_checkpoint(reply);
-    (void)wire::reader::safe_int(r, false); // seq
-    (void)wire::reader::safe_int(r, false); // cursor
-    for (int i = 0; i < 4; ++i) (void)wire::reader::safe_int(r, false); // random
-    const std::uint8_t flags = wire::reader::flags(r, 0x07U);
-    (void)wire::reader::safe_int(r, false); // timeOfDayMs
-    (void)wire::reader::safe_int(r, false); // currentSpace
-    if (flags & 1U) (void)wire::reader::safe_int(r, true);
-    if (flags & 2U) (void)wire::reader::uid(r);
-    const std::size_t sp_n = wire::reader::count(r, 4);
-    for (std::size_t i = 0; i < sp_n; ++i) {
-        (void)wire::reader::safe_int(r, true);
-        (void)wire::reader::safe_int(r, false);
-        (void)wire::reader::uid(r);
-        (void)wire::reader::uid(r);
-    }
-    DecodedCheckpoint out;
-    const std::size_t it_n = wire::reader::count(r, 7);
-    for (std::size_t i = 0; i < it_n; ++i) {
-        DecodedCheckpoint::Item it{};
-        it.id = wire::reader::safe_int(r, true);
-        (void)wire::reader::safe_int(r, true); // rev
-        const std::uint8_t ifl = wire::reader::flags(r, 7U);
-        if (ifl & 1U) (void)wire::reader::safe_int(r, true);
-        (void)wire::reader::uid(r);
-        (void)serakki::board::location::skb3::read(r);
-        if (ifl & 2U) {
-            const std::size_t cn = wire::reader::count(r, 3);
-            for (std::size_t j = 0; j < cn; ++j) {
-                const Uid cuid = wire::reader::uid(r);
-                const std::uint8_t cfl = wire::reader::flags(r, 3U);
-                const auto val = wire::reader::zigzag(r);
-                if (cfl & 1U) (void)wire::reader::zigzag(r);
-                if (cfl & 2U) (void)wire::reader::zigzag(r);
-                it.counters.emplace_back(cuid, val);
-            }
-        }
-        if (ifl & 4U) {
-            const std::size_t sn = wire::reader::count(r, 2);
-            for (std::size_t j = 0; j < sn; ++j) {
-                const Uid suid = wire::reader::uid(r);
-                const std::uint64_t rem = wire::reader::safe_int(r, false);
-                it.schedule.emplace_back(suid, rem);
-            }
-        }
-        out.items.push_back(std::move(it));
-    }
-    const std::size_t jb_n = wire::reader::count(r, 5);
-    for (std::size_t i = 0; i < jb_n; ++i) {
-        const Identity jid = wire::reader::safe_int(r, true);
-        (void)wire::reader::safe_int(r, true);
-        const Uid recipe = wire::reader::uid(r);
-        (void)wire::reader::safe_int(r, false);
-        const std::uint64_t rem = wire::reader::safe_int(r, false);
-        out.jobs.push_back({jid, recipe, rem});
-    }
-    if (flags & 4U) {
-        const std::size_t an = wire::reader::count(r, 3);
-        for (std::size_t i = 0; i < an; ++i) {
-            (void)wire::reader::safe_int(r, true);
-            (void)wire::reader::uid(r);
-            if (wire::reader::boolean(r)) {
-                (void)wire::reader::uid(r);
-                (void)wire::reader::safe_int(r, false);
-                (void)wire::reader::safe_int(r, false);
-            }
-        }
-    }
-    wire::reader::require_complete(r);
-    return out;
+/* Reads the saved values through the same format and validation as Session restore. */
+static serakki::session::state::State decode_state(const Session &session, const serakki::skb3::Writer &reply) {
+    auto reader = read_checkpoint(reply);
+    return serakki::checkpoint::skb3::read(reader, *session.config).state;
 }
 
 static void advance_both(Session &left, Session &right, std::uint64_t steps) {
@@ -215,7 +143,7 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     ENGINE_CHECK(std::ranges::equal(wire::writer::bytes(started), wire::writer::bytes(other_start)));
 
     const auto initial_bytes = checkpoint(*uninterrupted);
-    const auto initial = decode_checkpoint(initial_bytes);
+    const auto initial = decode_state(*uninterrupted, initial_bytes);
     ENGINE_CHECK(initial.items.size() == 2);
     const Identity owner = initial.items[0].id;
     const auto start_job = [owner](serakki::skb3::Writer &w) {
@@ -229,27 +157,30 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     advance_both(*uninterrupted, *sibling, 7);
 
     const auto saved = checkpoint(*uninterrupted);
-    const auto saved_checkpoint = decode_checkpoint(saved);
-    ENGINE_CHECK(saved_checkpoint.jobs.size() == 1 && saved_checkpoint.jobs[0].recipe == 301U);
-    const std::uint64_t remaining_ms = saved_checkpoint.jobs[0].remaining_ms;
+    const auto saved_state = decode_state(*uninterrupted, saved);
+    ENGINE_CHECK(saved_state.jobs.size() == 1 && saved_state.jobs[0].recipe == 301U);
+    const std::uint64_t remaining_ms = saved_state.jobs[0].remaining_ms;
     ENGINE_CHECK(remaining_ms > 2 * kStepMs && remaining_ms % kStepMs == 0);
-    ENGINE_CHECK(saved_checkpoint.items[0].schedule.size() == 1 && saved_checkpoint.items[0].schedule[0].first == 201 &&
-               saved_checkpoint.items[0].schedule[0].second == 200);
+    const auto &schedule = saved_state.items[0].schedule;
+    ENGINE_CHECK(schedule && schedule->size() == 1);
+    ENGINE_CHECK(schedule->front().uid == 201 && schedule->front().remaining_ms == 200);
 
     auto restored = make_session(config, checkpoint_body(saved));
     ENGINE_CHECK(std::ranges::equal(wire::writer::bytes(saved), wire::writer::bytes(checkpoint(*restored))));
     advance_both(*uninterrupted, *restored, 1);
     advance_both(*uninterrupted, *restored, remaining_ms / kStepMs - 2);
-    const auto before_due = decode_checkpoint(checkpoint(*restored));
+    const auto before_due = decode_state(*restored, checkpoint(*restored));
     ENGINE_CHECK(before_due.jobs.size() == 1 && before_due.jobs[0].remaining_ms == kStepMs);
 
     advance_both(*uninterrupted, *restored, 1);
-    const auto settled = decode_checkpoint(checkpoint(*restored));
+    const auto settled = decode_state(*restored, checkpoint(*restored));
     ENGINE_CHECK(settled.jobs.empty());
-    ENGINE_CHECK(settled.items[0].counters.size() == 1 && settled.items[0].counters[0].second == 17);
+    const auto &settled_counters = settled.items[0].counters;
+    ENGINE_CHECK(settled_counters && settled_counters->size() == 1 && settled_counters->front().state.value.units == 17);
     advance_both(*uninterrupted, *restored, 3);
-    const auto continued = decode_checkpoint(checkpoint(*restored));
-    ENGINE_CHECK(continued.items[0].counters.size() == 1 && continued.items[0].counters[0].second == 18);
+    const auto continued = decode_state(*restored, checkpoint(*restored));
+    const auto &continued_counters = continued.items[0].counters;
+    ENGINE_CHECK(continued_counters && continued_counters->size() == 1 && continued_counters->front().state.value.units == 18);
 
     serakki::skb3::Writer inspection;
     serakki::session::inspect(*restored, inspection);
@@ -371,10 +302,10 @@ void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config) {
         command_failure(command(*session, remove, remove_semantic(1, home_item, home)), remove) ==
         WireErrorCode::invalid_message
     );
-    ENGINE_CHECK(decode_checkpoint(checkpoint(*session)).items.size() == 3);
+    ENGINE_CHECK(decode_state(*session, checkpoint(*session)).items.size() == 3);
 
     (void)command(*session, remove, remove_semantic(2, home_item, home));
     (void)command(*session, remove, remove_exact(spawned_id, spawned_revision));
-    const auto remaining = decode_checkpoint(checkpoint(*session));
+    const auto remaining = decode_state(*session, checkpoint(*session));
     ENGINE_CHECK(remaining.items.size() == 1 && remaining.items[0].id == other_item);
 }
