@@ -19,7 +19,6 @@ export const StudioVisualSection = ({
 		(entry) => entry.uid === resourceUid && entry.type === type,
 	);
 	const url = useResourceUrl(resourceUid);
-	const packUrl = useResourceUrl(resourceUid, "pack");
 	const label = type === "artwork" ? "Artwork" : "Image";
 	switch (section) {
 		case "overview":
@@ -30,7 +29,6 @@ export const StudioVisualSection = ({
 					previewDataUi={`Studio${label}PreviewArea`}
 					resource={resource}
 					url={url}
-					packUrl={packUrl}
 				/>
 			);
 		case "usage":

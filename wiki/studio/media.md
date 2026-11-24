@@ -30,9 +30,9 @@ Use this as a starting prompt for a generator:
 
 Overlay each map on the base before import. Check that small details such as rivets, leaf edges and seams land in the same place. Import the base and maps as separate **Artwork** entries, then compare the [Material](../glossary.md#material) under more than one **Test light** direction.
 
-## Check the version players receive
+## Optimize the version players receive
 
-An entry’s overview shows **Original** and **Game image**. The original is your source; the game image is included in the built game. **Optimize** prepares the distribution version while preserving the original. Compare the result before building, especially for sharp outlines and small details.
+An entry’s overview shows your original image with its size and the size of its game image, the version included in the built game. **Optimize** prepares the game image while preserving the original.
 
 Keep related surface maps aligned to the same canvas. Studio combines imported maps; it does not paint a normal map for you.
 
