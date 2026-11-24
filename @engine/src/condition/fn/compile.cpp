@@ -1,4 +1,4 @@
-// long-file: 394 lines; compiles and registers one Item's Condition programs and their shared tables.
+// long-file: 392 lines; compiles and registers one Item's Condition programs and their shared tables.
 #include "condition/fn/compile.hpp"
 
 #include "atmosphere/fn/find.hpp"
@@ -98,7 +98,6 @@ namespace serakki::condition {
                 Value node;
                 Uid group_uid = 0;
                 RuleIndex rule_index = kNoRule;
-                std::uint32_t depth = 0;
                 bool inverted = false;
                 std::optional<InstructionIndex> head{};
                 RuleIndex next_child = 0;
@@ -121,7 +120,6 @@ namespace serakki::condition {
                                 .node = child,
                                 .group_uid = frame.child_group_uid,
                                 .rule_index = child_index,
-                                .depth = frame.depth + 1,
                                 .inverted = frame.inverted,
                             }
                         );
@@ -168,7 +166,7 @@ namespace serakki::condition {
                     frame.children = children;
                     frame.next_child = 0;
                     frame.inverted = inverted;
-                    program.stack_depth = std::max(program.stack_depth, frame.depth + 1);
+                    catalog.max_stack_depth = std::max(catalog.max_stack_depth, stack.size());
                     continue;
                 }
 

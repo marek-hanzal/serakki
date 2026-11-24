@@ -11,9 +11,9 @@
 #include "clock/schema/clock.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/fn/find.hpp"
-#include "condition/fn/prepare.hpp"
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
+#include "condition/schema/scratch.hpp"
 #include "config/schema/config.hpp"
 #include "counter/fn/find.hpp"
 #include "counter/fn/value.hpp"
@@ -324,7 +324,7 @@ static void test_population_at_pinned_mark(const Config &cfg) {
     ENGINE_CHECK(serakki::population::board(runtime.spaces.rows[remote], cfg, adjacent_items, {0, 1}, 1) == 1);
     ENGINE_CHECK(serakki::population::board(runtime.spaces.rows[remote], cfg, adjacent_items, {0, 1}, 2) == 2);
 
-    auto condition_scratch = serakki::condition::prepare(cfg);
+    serakki::condition::Scratch condition_scratch;
     const auto condition_idx = serakki::condition::find(cfg.conditions, item_definition, 401);
     ENGINE_CHECK(condition_idx != serakki::definition::kNoIndex);
     serakki::condition::Context context{
@@ -410,7 +410,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const auto start_time = world.header.time;
     const auto start_timer = serakki::interval::remaining(world.items, world.header, owner, 0);
 
-    auto condition_scratch = serakki::condition::prepare(cfg);
+    serakki::condition::Scratch condition_scratch;
     serakki::production::input::Scratch input_scratch;
     serakki::outcome::plan::Scratch plan_scratch;
     serakki::placement::Scratch placement;

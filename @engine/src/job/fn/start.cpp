@@ -13,8 +13,8 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "job-state/fn/capture.hpp"
 #include "job-state/schema/job_state.hpp"
-#include "job/fn/schedule.hpp"
 #include "job/schema/jobs.hpp"
 #include "production/fn/failure.hpp"
 #include "production/fn/start.hpp"
@@ -59,14 +59,12 @@ namespace serakki::job {
             throw serakki::production::failure(started.error());
         }
 
-        const auto &job = session.jobs.rows[*started];
-        return {
-            .id = job.id,
-            .owner = session.items.ids[owner_slot],
-            .recipe = config.recipes.entries[job.recipe_idx].uid,
-            .duration_ms = job.duration_ms,
-            .remaining_ms = serakki::job::remaining(job, session.header.job_timeline_ms),
-        };
+        return state::capture(
+            session.jobs.rows[*started],
+            session.items,
+            config.recipes,
+            session.header.job_timeline_ms
+        );
     }
 
     state::JobState start(

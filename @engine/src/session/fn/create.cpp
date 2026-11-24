@@ -6,7 +6,9 @@
 #include "board-location/schema/location.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "clock/schema/clock.hpp"
-#include "condition/fn/prepare.hpp"
+#include "condition/schema/catalog.hpp"
+#include "condition/schema/group.hpp"
+#include "condition/schema/scratch.hpp"
 #include "config/schema/config.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/wire_error_code.hpp"
@@ -59,9 +61,9 @@ namespace serakki::session {
                     std::vector<slot::LiveCount>(compiled.items.entries.size(), 0),
                     std::vector<slot::LiveCount>(compiled.groups.uids.size(), 0),
                 },
-            .condition_scratch = condition::prepare(compiled),
             .random = random,
         });
+        session->condition_scratch.groups.reserve(compiled.conditions.max_stack_depth);
         session->journal.entries.reserve(256);
         session->scratch_wheel.reserve(128);
         session->presentation.facts.reserve(presentation::fact::kLimit);

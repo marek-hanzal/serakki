@@ -4,7 +4,7 @@
 #include "clock/fn/admit.hpp"
 #include "clock/fn/set.hpp"
 #include "clock/schema/clock.hpp"
-#include "condition/fn/prepare.hpp"
+#include "condition/schema/scratch.hpp"
 #include "config/schema/config.hpp"
 #include "definition/schema/reference.hpp"
 #include "identity/schema/identity.hpp"
@@ -61,7 +61,7 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     serakki::space::navigation::set_current(world, world.spaces.rows[home].id);
     const Slot trigger = serakki::item::create(world, world.items.definitions[owner], inventory, 0, 0);
 
-    auto condition_scratch = serakki::condition::prepare(cfg);
+    serakki::condition::Scratch condition_scratch;
     serakki::production::input::Scratch input_scratch;
     serakki::outcome::plan::Scratch plan_scratch;
     serakki::placement::Scratch placement;

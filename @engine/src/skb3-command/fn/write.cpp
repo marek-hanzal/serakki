@@ -90,14 +90,7 @@ namespace serakki::skb3::command {
                     } else if constexpr (std::is_same_v<T, serakki::item::remove::Result>) {
                         serakki::item::state::skb3::write(writer, reply.records.captures[e.capture]);
                     } else if constexpr (std::is_same_v<T, serakki::job::state::JobState>) {
-                        serakki::job::state::skb3::write(
-                            writer,
-                            e.id,
-                            e.owner,
-                            e.recipe,
-                            e.duration_ms,
-                            e.remaining_ms
-                        );
+                        serakki::job::state::skb3::write(writer, e);
                     } else if constexpr (std::is_same_v<T, std::optional<serakki::item::hold::Hold>>) {
                         writer::boolean(writer, e.has_value());
                         if (e) {

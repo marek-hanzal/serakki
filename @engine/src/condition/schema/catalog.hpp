@@ -10,6 +10,7 @@
 #include "flat-map/schema/map.hpp"
 #include "uid/schema/uid.hpp"
 
+#include <cstddef>
 #include <vector>
 
 namespace serakki::condition {
@@ -22,6 +23,9 @@ namespace serakki::condition {
     struct Catalog {
         /* Programs in admission order. Compiled gates store these indices. */
         std::vector<Program> programs;
+
+        /* Group frames reserved once when a Session starts. */
+        std::size_t max_stack_depth = 0;
 
         /* Maps an authored Condition UID to its program index. */
         serakki::flat_map::Map<uid::Uid, definition::Index> by_uid;

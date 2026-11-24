@@ -9,11 +9,9 @@
 #include "item-state/schema/item_state.hpp"
 #include "item/schema/items.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
+#include "job-state/fn/capture.hpp"
 #include "job-state/schema/job_state.hpp"
-#include "job/fn/schedule.hpp"
 #include "job/schema/jobs.hpp"
-#include "recipe/schema/catalog.hpp"
-#include "recipe/schema/recipe.hpp"
 #include "session-state/fn/capture.hpp"
 #include "session-state/schema/state.hpp"
 #include "session/schema/header.hpp"
@@ -25,7 +23,6 @@
 #include "space/schema/catalog.hpp"
 #include "space/schema/definition.hpp"
 #include "space/schema/spaces.hpp"
-#include "uid/schema/uid.hpp"
 
 #include <memory>
 #include <optional>
@@ -36,7 +33,6 @@ namespace serakki::session::state {
     using serakki::atmosphere::state::AtmosphereTransitionState;
     using serakki::slot::kNoSlot;
     using serakki::slot::Slot;
-    using serakki::uid::Uid;
 
     State capture(const serakki::session::Session &session) {
         State state{};
@@ -62,13 +58,8 @@ namespace serakki::session::state {
         const auto &jobs = session.jobs;
         for (Slot job_slot = jobs.head; job_slot != kNoSlot; job_slot = jobs.rows[job_slot].next) {
             const auto &job = jobs.rows[job_slot];
-            const Uid recipe_uid = config.recipes.entries[job.recipe_idx].uid;
             state.jobs.push_back(
-                {job.id,
-                 items.ids[job.owner_slot],
-                 recipe_uid,
-                 job.duration_ms,
-                 serakki::job::remaining(job, session.header.job_timeline_ms)}
+                serakki::job::state::capture(job, items, config.recipes, session.header.job_timeline_ms)
             );
         }
         if (session.header.has_atmosphere_map) {

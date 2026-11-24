@@ -29,9 +29,6 @@ namespace serakki::condition {
         /* Numeric Counters that must exist even when a branch is short-circuited. */
         config::Slice prerequisites{};
 
-        /* Deepest nested group count, used to size the Session's evaluation stack. */
-        std::uint32_t stack_depth = 0;
-
         /* Required Counter indices below 64, for one membership check on the subject. */
         std::uint64_t prerequisite_mask = 0;
 

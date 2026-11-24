@@ -4,7 +4,7 @@
 #include "check.hpp"
 #include "clock/fn/set.hpp"
 #include "clock/schema/clock.hpp"
-#include "condition/fn/prepare.hpp"
+#include "condition/schema/scratch.hpp"
 #include "config/schema/config.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "counter/fn/edit.hpp"
@@ -373,7 +373,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     const auto start_c0 = serakki::counter::value(world.items, it0, 0);
     const std::uint64_t start_rem0 = serakki::interval::remaining(world.items, world.header, it0, 0);
 
-    auto condition_scratch = serakki::condition::prepare(cfg);
+    serakki::condition::Scratch condition_scratch;
     serakki::production::input::Scratch input_scratch;
     serakki::outcome::plan::Scratch plan_scratch;
     serakki::placement::Scratch placement;

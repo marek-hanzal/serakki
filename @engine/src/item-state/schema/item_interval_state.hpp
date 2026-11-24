@@ -12,8 +12,8 @@ namespace serakki::item::state {
      */
     struct ItemIntervalState {
         /**
-         * UID of the Interval in the Item's definition. Restore uses it to find
-         * the corresponding timer on the live Item.
+         * UID of the Interval in the Item's definition. The checkpoint reader
+         * sorts phases by UID and admission verifies the full set.
          */
         serakki::uid::Uid uid = 0;
 

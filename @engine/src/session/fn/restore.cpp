@@ -12,8 +12,6 @@
 #include "counter/fn/find.hpp"
 #include "definition/schema/index.hpp"
 #include "interval/fn/schedule.hpp"
-#include "interval/schema/definition.hpp"
-#include "interval/schema/definitions.hpp"
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
 #include "item-state/schema/item_counter_state.hpp"
@@ -21,8 +19,6 @@
 #include "item-state/schema/item_state.hpp"
 #include "item/fn/find.hpp"
 #include "item/fn/lifecycle.hpp"
-#include "item/schema/catalog.hpp"
-#include "item/schema/definition.hpp"
 #include "item/schema/items.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "job/fn/lifecycle.hpp"
@@ -39,6 +35,7 @@
 #include "vector/fn/edit.hpp"
 #include "vector/fn/view.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -85,18 +82,14 @@ namespace serakki::session {
             }
             serakki::item::runtime::Deadlines interval_deadlines;
             if (item_state.schedule) {
-                const auto &intervals = config.items.entries[item_definition_index].intervals;
-                vector::resize(interval_deadlines, static_cast<std::uint32_t>(intervals.by_uid.size()));
-                const auto receipts = vector::view(interval_deadlines);
-                for (const auto &interval_state : *item_state.schedule) {
-                    for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
-                        const definition::Index interval_index = intervals.by_uid[receipt_slot];
-                        if (intervals.authored[interval_index].uid == interval_state.uid) {
-                            receipts[receipt_slot] = interval_state.remaining_ms;
-                            break;
-                        }
-                    }
-                }
+                const auto &schedule = *item_state.schedule;
+                vector::resize(interval_deadlines, static_cast<std::uint32_t>(schedule.size()));
+                /* Admitted phases and deadline slots use the same UID order. */
+                std::ranges::transform(
+                    schedule,
+                    vector::view(interval_deadlines).begin(),
+                    &serakki::item::state::ItemIntervalState::remaining_ms
+                );
             }
             serakki::item::insert(
                 session,
