@@ -1,6 +1,6 @@
-// long-file: 421 lines; one catalog-entry draft: local edits, the failed-Save record with its live validation, the exclusive save/delete commit and leave-guard registration share one draft session.
+// long-file: 451 lines; one catalog-entry draft: local edits, the failed-Save record with its live validation, the exclusive save/delete commit through a config replacement or the entry's own write, and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
-import { Cause } from "effect";
+import { Cause, type Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching, match, P } from "ts-pattern";
 import type { z } from "zod";
@@ -48,18 +48,33 @@ const readSaveIssuesFn = (
 	}));
 
 export namespace useStudioCatalogEntryDraft {
+	/** How Save, and Delete as an `undefined` replacement, commit against the confirmed source. */
+	export type Write<Value> =
+		| {
+				/** Replaces only this entry in the confirmed config. */
+				readonly replaceConfigFn: (
+					project: ProjectPayloadSchema.Type,
+					replacement: Value | undefined,
+				) => GameConfigSchema.Type;
+				readonly writeFx?: never;
+		  }
+		| {
+				/** Saves through the entry's own command; such an entry has no draft Delete. */
+				readonly writeFx: (request: {
+					readonly source: ProjectPayloadSchema.Type;
+					readonly expectedRevision: number;
+					readonly value: Value;
+				}) => Effect.Effect<unknown, unknown, unknown>;
+				readonly replaceConfigFn?: never;
+		  };
 	/** `Value` is what Save parses the local draft into; a draft may hold incomplete field values. */
-	export interface Props<Draft extends CatalogEntryIdentity, Value = Draft> {
+	export type Props<Draft extends CatalogEntryIdentity, Value = Draft> = Write<Value> & {
 		readonly commandName: string;
 		readonly uid: Draft["uid"];
 		readonly isNew: boolean;
 		readonly fallback: Draft;
 		readonly schema: z.ZodType<Value>;
 		readonly readDefinitionFn: (project: ProjectPayloadSchema.Type) => Draft | undefined;
-		readonly replaceConfigFn: (
-			project: ProjectPayloadSchema.Type,
-			replacement: Value | undefined,
-		) => GameConfigSchema.Type;
 		readonly listLocation: ParsedLocation;
 		readonly detailLocation: ParsedLocation;
 		readonly route: useStudioUnsavedChangesRegistration.Route;
@@ -67,7 +82,7 @@ export namespace useStudioCatalogEntryDraft {
 		readonly returnToDetail?: boolean;
 		/** Runs when the save schema rejects a Save, with its record and draft; that Save settles after it. */
 		readonly onInvalidSaveFn?: (submission: Submission, value: Draft) => Promise<void>;
-	}
+	};
 	/** The latest failed Save and its issues; an edit retires the issues, so typing never moves focus. */
 	export interface Submission {
 		readonly attempt: number;
@@ -98,20 +113,24 @@ export namespace useStudioCatalogEntryDraft {
 }
 
 /** Incomplete drafts stay local; parsed values replace only their entry in the confirmed Project. */
-export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, Value = Draft>({
-	commandName,
-	uid,
-	isNew,
-	fallback,
-	schema,
-	readDefinitionFn,
-	replaceConfigFn,
-	listLocation,
-	detailLocation,
-	route,
-	returnToDetail = false,
-	onInvalidSaveFn,
-}: useStudioCatalogEntryDraft.Props<Draft, Value>): useStudioCatalogEntryDraft.Output<Draft> => {
+export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, Value = Draft>(
+	props: useStudioCatalogEntryDraft.Props<Draft, Value>,
+): useStudioCatalogEntryDraft.Output<Draft> => {
+	const {
+		commandName,
+		uid,
+		isNew,
+		fallback,
+		schema,
+		readDefinitionFn,
+		replaceConfigFn,
+		writeFx,
+		listLocation,
+		detailLocation,
+		route,
+		returnToDetail = false,
+		onInvalidSaveFn,
+	} = props;
 	const project = useStudioProject();
 	const identity = `${commandName}:${project.projectId}:${uid}`;
 	const navigation = useStudioFormNavigation({
@@ -297,11 +316,21 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 									? `A ${commandName} with this identity already exists.`
 									: `This ${commandName} no longer exists.`,
 							});
+						if (replaceConfigFn !== undefined)
+							return writeFn(
+								saveProjectConfigFx({
+									projectId: project.projectId,
+									expectedRevision: token,
+									config: replaceConfigFn(current, replacement),
+								}),
+							);
+						if (writeFx === undefined || replacement === undefined)
+							throw new Error(`A ${commandName} has no draft Delete.`);
 						return writeFn(
-							saveProjectConfigFx({
-								projectId: project.projectId,
+							writeFx({
+								source: current,
 								expectedRevision: token,
-								config: replaceConfigFn(current, replacement),
+								value: replacement,
 							}),
 						);
 					},
@@ -344,6 +373,7 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 			isNew,
 			readDefinitionFn,
 			replaceConfigFn,
+			writeFx,
 			commandName,
 			openListFn,
 		],

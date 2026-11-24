@@ -12,7 +12,6 @@ import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSecti
 import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { Status } from "~/primitive/ui/Status";
-import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
 
 export const StudioAudioResourceEdit = ({
 	resource,
@@ -58,12 +57,7 @@ export const StudioAudioResourceEdit = ({
 		);
 	return (
 		<StudioFormSectionPage
-			confirmation={controller.confirmation}
-			discardFn={controller.discardFn}
-			error={controller.error}
-			saveEnabled={controller.dirty && controller.canSave}
-			saveFn={controller.saveFn}
-			saving={controller.saving}
+			draft={controller}
 			title={
 				<StudioSectionTitle
 					section={type === "music" ? "Track" : "SFX"}
@@ -88,7 +82,6 @@ export const StudioAudioResourceEdit = ({
 				ref={controller.formRef}
 			>
 				<FormSectionDivider title={type === "music" ? "Edit track" : "Edit SFX"} />
-				{controller.missing ? <StudioDraftUnavailableNotice /> : null}
 				<StudioTextControl
 					name="title"
 					label="Name"

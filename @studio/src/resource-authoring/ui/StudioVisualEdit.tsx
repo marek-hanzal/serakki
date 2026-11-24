@@ -19,14 +19,14 @@ import { useStudioResourceEditController } from "~studio/resource-authoring/ui/u
 import { Status } from "~/primitive/ui/Status";
 import { StudioVisualTitle } from "~studio/resource-authoring/ui/StudioVisualTitle";
 import { StudioVisualDropZone } from "~studio/resource-authoring/ui/StudioVisualDropZone";
-import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 
 export namespace StudioVisualEdit {
-	export interface Props extends useStudioResourceEditController.Props<"artwork" | "image"> {
+	export interface Props extends useStudioResourceEditController.Props {
+		readonly type: "artwork" | "image";
 		/** Catalogue filter the back links keep. */
 		readonly filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
 	}
@@ -88,13 +88,8 @@ export const StudioVisualEdit = ({ filter, resourceUid, type }: StudioVisualEdit
 		);
 	return (
 		<StudioFormSectionPage
-			confirmation={controller.confirmation}
-			discardFn={controller.discardFn}
-			error={controller.error}
+			draft={controller}
 			help={artwork ? StudioArtworkSectionHelp.edit : StudioImageSectionHelp.edit}
-			saveEnabled={controller.dirty && controller.canSave}
-			saveFn={controller.saveFn}
-			saving={controller.saving}
 			title={
 				<StudioVisualTitle
 					resourceUid={resourceUid}
@@ -125,7 +120,6 @@ export const StudioVisualEdit = ({ filter, resourceUid, type }: StudioVisualEdit
 				ref={controller.formRef}
 			>
 				<FormSectionDivider title={artwork ? "Edit artwork" : "Edit image"} />
-				{controller.missing ? <StudioDraftUnavailableNotice /> : null}
 				<StudioTextControl
 					name="title"
 					error={controller.titleError}
@@ -156,8 +150,8 @@ export const StudioVisualEdit = ({ filter, resourceUid, type }: StudioVisualEdit
 						<StudioVisualDropZone
 							dataUi={artwork ? "StudioArtworkImageDropZone" : "StudioImageDropZone"}
 							currentUrl={currentUrl}
-							file={controller.replacement.file}
-							onFileFn={controller.replacement.setFileFn}
+							file={controller.file}
+							onFileFn={controller.setFileFn}
 						/>
 					)}
 				</StudioValueField>
