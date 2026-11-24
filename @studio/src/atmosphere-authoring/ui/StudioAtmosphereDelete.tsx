@@ -19,7 +19,7 @@ export const StudioAtmosphereDelete = ({
 	const controller = useStudioAtmosphereFormController({
 		atmosphereUid: atmosphere.uid,
 		atmosphere,
-		section: "delete",
+		deleting: true,
 	});
 	const blockers =
 		readAtmosphereDeleteBlockersFn(

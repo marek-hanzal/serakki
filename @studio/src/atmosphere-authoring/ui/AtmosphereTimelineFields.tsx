@@ -1,25 +1,20 @@
-// long-file: 340 lines; one Atmosphere phase timeline editor: the 24h gap and insertion rules and the open-phase report serve only its add, move, remove and select handlers and its phase collection.
+// long-file: 264 lines; one Atmosphere phase timeline: the 24h gap and insertion rules, the failed-Save phase focus and the open-phase report serve only its selection, its add, move and remove handlers and its phase collection; each phase's fields live in AtmospherePhaseFields.
 import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
+import type { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { match } from "ts-pattern";
-import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
-import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
-import { AtmosphereLightingFields } from "~studio/atmosphere-authoring/ui/AtmosphereLightingFields";
-import { AtmospherePreview } from "~studio/atmosphere-authoring/ui/AtmospherePreview";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { match, P } from "ts-pattern";
 import { AtmospherePhaseDetail } from "~studio/atmosphere-authoring/ui/AtmospherePhaseDetail";
+import { AtmospherePhaseFields } from "~studio/atmosphere-authoring/ui/AtmospherePhaseFields";
 import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
-import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
+import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollectionOption";
-import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
-import { StudioTimeInput } from "~studio/studio-control/ui/StudioTimeInput";
-import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 
 const readIncomingGapFn = (time: number, previousTime: number) =>
@@ -52,7 +47,10 @@ const readAddTimeFn = (phases: readonly z.infer<typeof AtmospherePhaseSchema>[],
 	return undefined;
 };
 
-/** The shared Studio collection owns list and detail navigation. */
+/**
+ * The shared Studio collection owns list and detail navigation. A failed Save opens the phase
+ * holding its first issue once, and that phase's Transition pane when the issue lies in its blend.
+ */
 export const AtmosphereTimelineFields = ({
 	value,
 	initialPhaseUid,
@@ -60,6 +58,7 @@ export const AtmosphereTimelineFields = ({
 	onPhaseSelectFn,
 	referencedPhaseUids,
 	validationIssues = [],
+	submission,
 }: {
 	readonly value: AtmosphereLightingSchema.Type;
 	readonly initialPhaseUid?: number;
@@ -67,6 +66,7 @@ export const AtmosphereTimelineFields = ({
 	readonly onPhaseSelectFn?: (uid: number | undefined) => void;
 	readonly referencedPhaseUids?: ReadonlySet<number>;
 	readonly validationIssues?: readonly StudioFormValidationIssue[];
+	readonly submission?: useStudioCatalogEntryDraft.Submission;
 }) => {
 	const creation = useStudioUidCreation();
 	const currentValue = useRef(value);
@@ -78,6 +78,38 @@ export const AtmosphereTimelineFields = ({
 	useEffect(() => {
 		onPhaseSelectFn?.(initialIndex < 0 ? undefined : initialPhaseUid);
 	}, []);
+	const focus = match(submission?.issues[0]?.path)
+		.with(
+			[
+				"lighting",
+				"phases",
+				P.number,
+				...P.array(),
+			],
+			(path) => ({
+				index: path[2],
+				transition: path[3] === "blend",
+			}),
+		)
+		.otherwise(() => undefined);
+	const focusRequest =
+		focus === undefined || submission === undefined
+			? undefined
+			: {
+					index: focus.index,
+					attempt: submission.attempt,
+				};
+	// The selection is this owner's, so the focused phase becomes the selected one here.
+	const lastFocusAttempt = useRef<number>(undefined);
+	useLayoutEffect(() => {
+		if (focusRequest === undefined || lastFocusAttempt.current === focusRequest.attempt) return;
+		lastFocusAttempt.current = focusRequest.attempt;
+		setSelectedIndexFn(focusRequest.index);
+		onPhaseSelectFn?.(phases[focusRequest.index]?.uid);
+	}, [
+		focusRequest?.index,
+		focusRequest?.attempt,
+	]);
 	const index = Math.max(0, Math.min(selectedIndex, phases.length - 1));
 	const addTime =
 		onChangeFn === undefined
@@ -164,6 +196,7 @@ export const AtmosphereTimelineFields = ({
 					: `Create phase at ${formatGameTimeFn(addTime)}`
 			}
 			selectedIndex={index}
+			focusRequest={focusRequest}
 			itemKeyFn={(entry) => phases[entry].uid}
 			itemLabelFn={phaseLabelFn}
 			renderItemContentFn={(entry, label) => {
@@ -197,142 +230,33 @@ export const AtmosphereTimelineFields = ({
 							lighting={value}
 						/>
 					);
-				const timeError = readStudioFormValidationErrorFn(
-					validationIssues,
-					"lighting",
-					"phases",
-					entry,
-					"timeOfDayMs",
-				);
-				const blendError = readStudioFormValidationErrorFn(
-					validationIssues,
-					"lighting",
-					"phases",
-					entry,
-					"blend",
-				);
 				return (
-					<div className="grid gap-6">
-						<div className={phases.length > 1 ? "grid grid-cols-2 gap-4" : undefined}>
-							<StudioTextControl
-								label="Name"
-								value={phase.title}
-								description={
-									referencedPhaseUids?.has(phase.uid)
-										? "Remove the Rules that reference this phase before deleting it."
-										: undefined
-								}
-								error={readStudioFormValidationErrorFn(
-									validationIssues,
-									"lighting",
-									"phases",
-									entry,
-									"title",
-								)}
-								onChangeFn={(title) =>
-									changePhaseFn({
-										...phase,
-										title,
-									})
-								}
-							/>
-							{phases.length > 1 ? (
-								<StudioValueField
-									label="Phase start"
-									error={creation.error ?? timeError}
-								>
-									<StudioTimeInput
-										dataUi="AtmospherePhaseTime"
-										title="Phase start"
-										time={phase.timeOfDayMs}
-										invalid={timeError !== undefined}
-										onCommitFn={(time) => {
-											if (time === phase.timeOfDayMs) return;
-											placePhaseFn(
-												{
-													...phase,
-													timeOfDayMs: time,
-												},
-												entry,
-											);
-										}}
-									/>
-								</StudioValueField>
-							) : null}
-						</div>
-						{phases.length > 1 ? (
-							<StudioFormDetailPanel
-								title="Transition"
-								icon={Clock}
-								selectionKey={phase.uid}
-								triggerFn={(openFn) => (
-									<StudioPanelOpenButton
-										data-action="open atmosphere transition"
-										label="Transition"
-										summary={match(phase.blend)
-											.with(
-												{
-													durationMs: 0,
-												},
-												() => "Instant change",
-											)
-											.otherwise(
-												({ durationMs }) =>
-													`${formatGameTimeFn(durationMs)} · Whole scene blend`,
-											)}
-										icon={Clock}
-										onOpenFn={openFn}
-									/>
-								)}
-							>
-								{() => (
-									<StudioValueField
-										label="Transition duration"
-										description="The previous and new appearances blend across the whole scene at once. The blend finishes at Phase start. Use 00:00 for an instant change."
-										error={blendError}
-									>
-										<StudioTimeInput
-											dataUi="AtmosphereBlendDuration"
-											kind="duration"
-											title="Transition duration"
-											time={phase.blend.durationMs}
-											invalid={blendError !== undefined}
-											onCommitFn={(durationMs) =>
-												changePhaseFn({
-													...phase,
-													blend: {
-														...phase.blend,
-														durationMs,
-													},
-												})
-											}
-										/>
-									</StudioValueField>
-								)}
-							</StudioFormDetailPanel>
-						) : null}
-						<AtmosphereLightingFields
-							value={phase.frame}
-							onChangeFn={(frame) =>
-								changePhaseFn({
+					<AtmospherePhaseFields
+						phase={phase}
+						lighting={value}
+						referenced={referencedPhaseUids?.has(phase.uid) === true}
+						issues={readStudioFormValidationIssuesFn(validationIssues, [
+							"lighting",
+							"phases",
+							entry,
+						])}
+						createError={creation.error}
+						transitionFocusAttempt={
+							focus?.transition === true && focus.index === entry
+								? submission?.attempt
+								: undefined
+						}
+						onChangeFn={changePhaseFn}
+						onTimeChangeFn={(timeOfDayMs) =>
+							placePhaseFn(
+								{
 									...phase,
-									frame,
-								})
-							}
-						/>
-						<AtmospherePreview
-							time={phase.timeOfDayMs}
-							lighting={{
-								...value,
-								phases: [
-									{
-										...phase,
-										title: "Preview",
-									},
-								],
-							}}
-						/>
-					</div>
+									timeOfDayMs,
+								},
+								entry,
+							)
+						}
+					/>
 				);
 			}}
 		</StudioCollectionPanel>

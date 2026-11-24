@@ -11,6 +11,8 @@ export namespace useRevealEntry {
 		readonly containerRef: RefObject<HTMLDivElement | null>;
 		/** The entry the latest Edit return named; its card projects `data-ui-revealed`. */
 		readonly revealedUid: number | undefined;
+		/** Counts consumed reveals, so a one-shot consumer tells a repeated reveal of one entry apart. */
+		readonly revealCount: number;
 	}
 }
 
@@ -50,7 +52,12 @@ export const useRevealEntry = (): useRevealEntry.Output => {
 		routeParams,
 	});
 	const containerRef = useRef<HTMLDivElement>(null);
-	const [revealedUid, setRevealedUidFn] = useState<number>();
+	const [revealed, setRevealedFn] = useState<{
+		readonly uid?: number;
+		readonly count: number;
+	}>({
+		count: 0,
+	});
 	// The key stays in the location until its replacement lands; re-renders before then must not replay it.
 	const consumedRef = useRef(false);
 	useEffect(() => {
@@ -61,7 +68,10 @@ export const useRevealEntry = (): useRevealEntry.Output => {
 		if (consumedRef.current) return;
 		const frame = requestAnimationFrame(() => {
 			consumedRef.current = true;
-			setRevealedUidFn(entryUid);
+			setRevealedFn(({ count }) => ({
+				uid: entryUid,
+				count: count + 1,
+			}));
 			containerRef.current
 				?.querySelector(`[data-ui-entry-uid="${entryUid}"]`)
 				?.scrollIntoView({
@@ -87,6 +97,7 @@ export const useRevealEntry = (): useRevealEntry.Output => {
 	]);
 	return {
 		containerRef,
-		revealedUid,
+		revealedUid: revealed.uid,
+		revealCount: revealed.count,
 	};
 };

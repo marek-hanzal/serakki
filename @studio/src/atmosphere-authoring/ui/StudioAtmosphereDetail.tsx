@@ -49,7 +49,10 @@ export const StudioAtmosphereDetail = ({
 	});
 	const editActionRef = useStudioEditShortcut();
 	const [previewTime, setPreviewTimeFn] = useState(12 * GameClock.HourMs);
-	const { revealedUid } = useRevealEntry();
+	const { revealedUid, revealCount } = useRevealEntry();
+	// A reveal opens only the timeline mount it arrives for; a section change without a phase retires it.
+	const [retiredRevealCount, setRetiredRevealCountFn] = useState(0);
+	const revealedPhaseUid = revealCount === retiredRevealCount ? undefined : revealedUid;
 	const [openPhaseUid, setOpenPhaseUidFn] = useState<number>();
 	const params = {
 		projectId,
@@ -61,6 +64,7 @@ export const StudioAtmosphereDetail = ({
 		phaseUid?: number,
 	) => {
 		if (!canActFn()) return;
+		if (phaseUid === undefined) setRetiredRevealCountFn(revealCount);
 		void navigate({
 			to: "/studio/$projectId/atmospheres/$atmosphereUid/detail",
 			params,
@@ -163,9 +167,9 @@ export const StudioAtmosphereDetail = ({
 				.with("timeline", () => (
 					<StudioFormPanels title="Timeline">
 						<AtmosphereTimelineFields
-							key={revealedUid}
+							key={revealCount}
 							value={lighting}
-							initialPhaseUid={revealedUid}
+							initialPhaseUid={revealedPhaseUid}
 							onPhaseSelectFn={setOpenPhaseUidFn}
 						/>
 					</StudioFormPanels>

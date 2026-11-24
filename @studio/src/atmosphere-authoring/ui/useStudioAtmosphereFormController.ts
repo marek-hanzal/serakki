@@ -1,12 +1,15 @@
+// long-file: 277 lines; one Atmosphere draft visit: its sections and open phase feed the draft's return location, and the draft's failed Save opens the section holding its first issue.
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { match, P } from "ts-pattern";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { createCatalogEntryAccessFn } from "~studio/authoring-session/fn/createCatalogEntryAccessFn";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 
@@ -19,6 +22,7 @@ const atmospheresEntries: createCatalogEntryAccessFn.Entries<z.infer<typeof Atmo
 };
 
 export namespace useStudioAtmosphereFormController {
+	export type Section = "general" | "timeline";
 	export type Props = (
 		| {
 				/** The saved entry an Edit or Delete visit binds. */
@@ -35,31 +39,64 @@ export namespace useStudioAtmosphereFormController {
 				readonly atmosphere?: never;
 		  }
 	) & {
-		readonly section?: "general" | "timeline" | "delete";
-		/** The timeline phase open in Edit; Save and Discard name it for the View to reveal. */
-		readonly openPhaseUid?: number;
+		/** The routed form section; a `/new` draft keeps its section locally. */
+		readonly section?: Section;
+		/** The timeline phase the Edit route deep-links. */
+		readonly phaseUid?: number;
+		/** Binds the View's Delete section instead of the form. */
+		readonly deleting?: boolean;
 	};
 	export interface Output extends useStudioCatalogEntryDraft.State {
 		readonly atmosphereUid: number;
+		readonly section: Section;
+		/** The phase the timeline opens when it mounts. */
+		readonly phaseUid?: number;
+		/** The timeline phase open in Edit; Save and Discard name it for the View to reveal. */
+		readonly openPhaseUid?: number;
+		readonly selectPhaseFn: (phaseUid: number | undefined) => void;
+		readonly openSectionFn: (section: Section, phaseUid?: number) => void;
 		readonly title: string;
 		readonly titleError?: string;
 		readonly setTitleFn: (title: string) => void;
 		readonly lighting: AtmosphereLightingSchema.Type;
 		readonly lightingError?: string;
 		readonly validationIssues: readonly StudioFormValidationIssue[];
+		/** The latest failed Save; the timeline opens the phase holding its first issue. */
+		readonly submission: useStudioCatalogEntryDraft.Submission;
 		readonly setLightingFn: (lighting: AtmosphereLightingSchema.Type) => void;
 	}
 }
 
-/** Atmosphere fields and exact catalogue/route binding compose the shared routed draft lifetime. */
+/**
+ * Atmosphere fields, sections and exact catalogue/route binding compose the shared routed draft
+ * lifetime. A failed Save opens the section holding its first issue.
+ */
 export const useStudioAtmosphereFormController = (
 	props: useStudioAtmosphereFormController.Props,
 ): useStudioAtmosphereFormController.Output => {
-	const { atmosphere, section = "general", openPhaseUid } = props;
+	const { atmosphere, atmosphereUid, deleting = false } = props;
 	const project = useStudioProject();
+	const { projectId } = project;
 	const router = useRouter();
+	const { canActFn } = useStudioFormNavigation({
+		projectId,
+		identity: JSON.stringify([
+			"atmosphere-form",
+			atmosphereUid,
+		]),
+	});
+	// A `/new` draft has no saved entry to route its sections by.
+	const [creation, setCreationFn] = useState<{
+		readonly section: useStudioAtmosphereFormController.Section;
+		readonly phaseUid?: number;
+	}>({
+		section: "general",
+	});
+	const section = props.section ?? creation.section;
+	const phaseUid = atmosphereUid === undefined ? creation.phaseUid : props.phaseUid;
+	const [openPhaseUid, setOpenPhaseUidFn] = useState<number>();
 	const identity = useStudioCatalogEntryIdentity({
-		uid: props.atmosphereUid,
+		uid: atmosphereUid,
 		newUid: props.newUid,
 		seedFn: (uid) =>
 			props.atmosphere === undefined
@@ -91,8 +128,8 @@ export const useStudioAtmosphereFormController = (
 					atmosphereUid: identity.uid,
 				},
 				search: {
-					section,
-					entryUid: section === "timeline" ? openPhaseUid : undefined,
+					section: deleting ? "delete" : section,
+					entryUid: section === "timeline" && !deleting ? openPhaseUid : undefined,
 				},
 			}),
 		}),
@@ -100,14 +137,71 @@ export const useStudioAtmosphereFormController = (
 			router,
 			project.projectId,
 			identity.uid,
+			deleting,
 			section,
 			openPhaseUid,
 		],
 	);
-	const definitionRoute =
-		section === "delete"
-			? "/studio/$projectId/atmospheres/$atmosphereUid/detail"
-			: "/studio/$projectId/atmospheres/$atmosphereUid/form";
+	const showSectionFn = useCallback(
+		async (next: useStudioAtmosphereFormController.Section, nextPhaseUid?: number) => {
+			if (!canActFn()) return;
+			if (atmosphereUid === undefined) {
+				setCreationFn({
+					section: next,
+					phaseUid: nextPhaseUid,
+				});
+				return;
+			}
+			await router.navigate({
+				to: "/studio/$projectId/atmospheres/$atmosphereUid/form",
+				params: {
+					projectId,
+					atmosphereUid,
+				},
+				search: {
+					section: next,
+					phaseUid: nextPhaseUid,
+				},
+				replace: true,
+			});
+		},
+		[
+			canActFn,
+			atmosphereUid,
+			router,
+			projectId,
+		],
+	);
+	const onInvalidSaveFn = useCallback(
+		(
+			submission: useStudioCatalogEntryDraft.Submission,
+			value: z.infer<typeof AtmosphereSchema>,
+		) =>
+			match(submission.issues[0]?.path)
+				.with(
+					[
+						"lighting",
+						"phases",
+						P.select(P.number),
+						...P.array(),
+					],
+					(index) => showSectionFn("timeline", value.lighting.phases[index]?.uid),
+				)
+				.with(
+					[
+						"title",
+						...P.array(),
+					],
+					() => showSectionFn("general"),
+				)
+				.otherwise(async () => undefined),
+		[
+			showSectionFn,
+		],
+	);
+	const definitionRoute = deleting
+		? "/studio/$projectId/atmospheres/$atmosphereUid/detail"
+		: "/studio/$projectId/atmospheres/$atmosphereUid/form";
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "atmosphere",
 		uid: identity.uid,
@@ -131,10 +225,19 @@ export const useStudioAtmosphereFormController = (
 						atmosphereUid: identity.uid,
 					},
 		},
-		returnToDetail: section !== "delete",
+		returnToDetail: !deleting,
+		onInvalidSaveFn,
 	});
 	return {
 		atmosphereUid: identity.uid,
+		section,
+		phaseUid,
+		openPhaseUid,
+		selectPhaseFn: setOpenPhaseUidFn,
+		openSectionFn: (next, nextPhaseUid) => {
+			if (draft.pending || draft.missing) return;
+			void showSectionFn(next, nextPhaseUid);
+		},
 		title: draft.value.title,
 		titleError: readStudioFormValidationErrorFn(draft.validationIssues, "title"),
 		setTitleFn: (title) =>
@@ -142,7 +245,7 @@ export const useStudioAtmosphereFormController = (
 				title,
 			}),
 		lighting: draft.value.lighting,
-		// The timeline shows each phase's name, start and transition issues at their own fields.
+		// The timeline opens a failed Save's phase and shows its name, start and transition issues at their fields.
 		lightingError: readStudioFormValidationErrorFn(
 			draft.validationIssues.filter(
 				({ path }) =>
@@ -155,6 +258,7 @@ export const useStudioAtmosphereFormController = (
 			"lighting",
 		),
 		validationIssues: draft.validationIssues,
+		submission: draft.submission,
 		setLightingFn: (lighting) =>
 			draft.editFn({
 				lighting,
