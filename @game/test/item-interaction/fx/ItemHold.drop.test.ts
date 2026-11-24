@@ -1,11 +1,8 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import {
-	createDropFixtureFx,
-	exactReferenceFn,
-	semanticReferenceFn,
-} from "../support/dropItemFixture";
+import { createDropFixtureFx, semanticReferenceFn } from "../support/dropItemFixture";
 import { configFn, locationFn } from "./ItemHold.test/fixture";
 
 describe("held item drop", () => {
@@ -25,6 +22,9 @@ describe("held item drop", () => {
 			expect(
 				fixture.dropFn({
 					kind: "semantic",
+					origin: {
+						kind: "tool",
+					},
 					source: semanticReferenceFn(source),
 					target: {
 						kind: "slot",
@@ -37,19 +37,18 @@ describe("held item drop", () => {
 				reason: "blocked",
 			});
 			const before = fixture.readCheckpointFn();
-			expect(before.state.items.find(({ id }) => id === source.id)?.itemHoldId).toBe(
-				hold.holdId,
+			expect(before.state.items.find(({ id }) => id === source.id)?.itemHoldId).toEqual(
+				expect.any(Number),
 			);
 			const { result, reply } = fixture.dropFn({
-				kind: "exact",
-				source: exactReferenceFn(source),
-				itemHoldId: hold.holdId,
+				kind: "active",
+				interactionId: hold.interactionId,
 				target: {
 					kind: "slot",
 					location: locationFn(3, source.location.space),
 					occupant: target && {
 						itemId: target.id,
-						revision: target.revision,
+						itemUid: target.itemUid,
 					},
 				},
 			});
@@ -62,64 +61,21 @@ describe("held item drop", () => {
 			expect(reply.sequence).toBe(before.sequence + 1);
 		}),
 	);
-	it.effect("releases the hold when an exact drop rejects a stale target", () =>
-		Effect.gen(function* () {
-			const fixture = yield* createDropFixtureFx(configFn()),
-				source = fixture.spawnFn(U.source, 0),
-				target = fixture.spawnFn(U.target, 3),
-				hold = fixture.holdFn(source);
-			const before = fixture.readCheckpointFn();
-			const { result, reply } = fixture.dropFn({
-				kind: "exact",
-				source: exactReferenceFn(source),
-				itemHoldId: hold.holdId,
-				target: {
-					kind: "slot",
-					location: target.location,
-					occupant: {
-						itemId: target.id,
-						revision: target.revision + 1,
-					},
-				},
-			});
-			expect(result).toEqual({
-				kind: "reject",
-				reason: "stale-target",
-				itemId: source.id,
-				targetItemId: target.id,
-			});
-			expect(reply.events).toEqual([]);
-			const after = fixture.readCheckpointFn();
-			expect(after.state.items.find(({ id }) => id === source.id)).toEqual({
-				...source,
-				itemHoldId: undefined,
-			});
-			expect(after.sequence).toBe(before.sequence + 1);
-			expect(after.identityCursor).toBe(before.identityCursor);
-		}),
-	);
 	it.effect("rejects stale drop ownership and ignores late cleanup of a successor hold", () =>
 		Effect.gen(function* () {
 			const fixture = yield* createDropFixtureFx(configFn()),
 				source = fixture.spawnFn(U.source, 0),
 				first = fixture.holdFn(source);
-			fixture.resultFn(
-				fixture.commandFn({
-					op: "interaction.release",
-					payload: first,
-				}),
-			);
+			fixture.releaseFn(first);
 			const second = fixture.holdFn(source);
-			fixture.resultFn(
-				fixture.commandFn({
-					op: "interaction.release",
-					payload: first,
-				}),
-			);
+			fixture.releaseFn(first);
 			const before = fixture.readCheckpointFn();
 			expect(
 				fixture.dropFn({
 					kind: "semantic",
+					origin: {
+						kind: "tool",
+					},
 					source: semanticReferenceFn(source),
 					target: {
 						kind: "slot",
@@ -132,25 +88,32 @@ describe("held item drop", () => {
 				reason: "blocked",
 			});
 			expect(
-				fixture.dropFn({
-					kind: "exact",
-					source: exactReferenceFn(source),
-					itemHoldId: first.holdId,
-					target: {
-						kind: "slot",
-						location: locationFn(1, source.location.space),
-						occupant: null,
+				fixture.commandFn({
+					op: "ui.interaction.execute",
+					payload: {
+						kind: "active",
+						interactionId: first.interactionId,
+						target: {
+							kind: "slot",
+							location: locationFn(1, source.location.space),
+							occupant: null,
+						},
 					},
-				}).result,
-			).toMatchObject({
-				kind: "reject",
-				reason: "stale-source",
+				}).outcome,
+			).toEqual({
+				kind: "error",
+				error: {
+					code: EngineErrorCode.InteractionRetired,
+				},
 			});
 			expect(fixture.readCheckpointFn()).toEqual(before);
 			expect(before.state.items[0]).toMatchObject({
 				location: source.location,
 				revision: source.revision,
-				itemHoldId: second.holdId,
+				itemHoldId: expect.any(Number),
+			});
+			expect(fixture.viewFn().interaction).toMatchObject({
+				interactionId: second.interactionId,
 			});
 		}),
 	);

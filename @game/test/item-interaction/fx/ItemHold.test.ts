@@ -1,10 +1,11 @@
-// long-file: 515 lines; one player-hold owner: held work, obstacles, Space and ancestor lifetime, readiness witnesses and save exclusion share its fixture.
+// long-file: 465 lines; one player-hold owner: held work, obstacles, Space and ancestor lifetime, readiness witnesses and save exclusion share its fixture.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import { exactDropCommandFn } from "~test/item-apply-receive/support/attemptInteractionFx";
 import { createDropFixtureFx } from "../support/dropItemFixture";
 import { configFn, HoldTestUids as H } from "./ItemHold.test/fixture";
 
@@ -76,7 +77,7 @@ describe("player Item hold", () => {
 				const held = fixture.readCheckpointFn();
 				expect(held.state.items[0]).toMatchObject({
 					location: source.location,
-					itemHoldId: hold.holdId,
+					itemHoldId: expect.any(Number),
 					counters: {
 						[H.charge]: {
 							max: 100,
@@ -116,12 +117,7 @@ describe("player Item hold", () => {
 						status: "awaiting-outcome",
 					},
 				});
-				fixture.resultFn(
-					fixture.commandFn({
-						op: "interaction.release",
-						payload: hold,
-					}),
-				);
+				fixture.releaseFn(hold);
 				fixture.resultFn(fixture.advanceFn());
 				const released = fixture.readCheckpointFn();
 				expect(released.state.jobs).toEqual([]);
@@ -140,12 +136,7 @@ describe("player Item hold", () => {
 						canCancel: false,
 					},
 				});
-				fixture.resultFn(
-					fixture.commandFn({
-						op: "interaction.release",
-						payload: next,
-					}),
-				);
+				fixture.releaseFn(next);
 			}),
 	);
 	it.effect(
@@ -187,26 +178,10 @@ describe("player Item hold", () => {
 						target,
 						source,
 					],
-				]) {
-					expect(
-						fixture.commandFn({
-							op: "internal.applyReceive",
-							payload: {
-								sourceItemId: incoming!.id,
-								sourceRevision: incoming!.revision,
-								targetItemId: receiver!.id,
-								targetRevision: receiver!.revision,
-							},
-						}).outcome,
-					).toMatchObject({
-						kind: "error",
-						error: [
-							EngineErrorCode.ItemHeldError,
-							[
-								Skb3.FailureField.itemId,
-								target.id,
-							],
-						],
+				] as const) {
+					expect(fixture.dropFn(exactDropCommandFn(incoming, receiver)).result).toMatchObject({
+						kind: "reject",
+						reason: "blocked",
 					});
 					expect(fixture.readCheckpointFn()).toEqual(before);
 				}
@@ -214,12 +189,7 @@ describe("player Item hold", () => {
 				expect(
 					fixture.readCheckpointFn().state.items.map(({ location }) => location),
 				).toEqual(before.state.items.map(({ location }) => location));
-				fixture.resultFn(
-					fixture.commandFn({
-						op: "interaction.release",
-						payload: hold,
-					}),
-				);
+				fixture.releaseFn(hold);
 				fixture.resultFn(fixture.advanceFn());
 				expect(
 					fixture.readCheckpointFn().state.items.map(({ itemUid }) => itemUid),
@@ -244,12 +214,7 @@ describe("player Item hold", () => {
 			);
 			const reset = fixture.readCheckpointFn();
 			expect(reset.state.items).toEqual([]);
-			fixture.resultFn(
-				fixture.commandFn({
-					op: "interaction.release",
-					payload: hold,
-				}),
-			);
+			fixture.releaseFn(hold);
 			expect(fixture.readCheckpointFn()).toEqual(reset);
 		}),
 	);
@@ -372,12 +337,7 @@ describe("player Item hold", () => {
 					]),
 				});
 				expect(fixture.readCheckpointFn()).toEqual(before);
-				fixture.resultFn(
-					fixture.commandFn({
-						op: "interaction.release",
-						payload: hold,
-					}),
-				);
+				fixture.releaseFn(hold);
 				expect(fixture.viewFn().detail?.lines[0]?.playReady).toBe(true);
 				fixture.resultFn(fixture.startLineFn(source.id, H.consume));
 				expect(
@@ -459,12 +419,7 @@ describe("player Item hold", () => {
 					fixture.readCheckpointFn().state.items.find(({ id }) => id === child.id)
 						?.counters?.[H.charge]?.value,
 				).toBe(1);
-				fixture.resultFn(
-					fixture.commandFn({
-						op: "interaction.release",
-						payload: hold,
-					}),
-				);
+				fixture.releaseFn(hold);
 				const childHold = fixture.holdFn(child);
 				fixture.resultFn(
 					fixture.commandFn({
@@ -475,12 +430,7 @@ describe("player Item hold", () => {
 					}),
 				);
 				fixture.resultFn(fixture.removeFn(ancestor.id));
-				fixture.resultFn(
-					fixture.commandFn({
-						op: "interaction.release",
-						payload: childHold,
-					}),
-				);
+				fixture.releaseFn(childHold);
 				expect(fixture.readCheckpointFn().state.items).toEqual([]);
 				expect(fixture.readCheckpointFn().state.spaces.some(({ id }) => id === space)).toBe(
 					false,
@@ -490,10 +440,10 @@ describe("player Item hold", () => {
 	it.effect("never restores a pointer hold from a save", () =>
 		Effect.gen(function* () {
 			const fixture = yield* createDropFixtureFx(configFn()),
-				source = fixture.spawnFn(U.source, 0),
-				hold = fixture.holdFn(source),
-				checkpoint = fixture.readCheckpointFn();
-			expect(checkpoint.state.items[0]?.itemHoldId).toBe(hold.holdId);
+				source = fixture.spawnFn(U.source, 0);
+			fixture.holdFn(source);
+			const checkpoint = fixture.readCheckpointFn();
+			expect(checkpoint.state.items[0]?.itemHoldId).toEqual(expect.any(Number));
 			const savable = CheckpointSchema.parse(
 				fixture.binding.decodeFn(
 					fixture.engine.query(

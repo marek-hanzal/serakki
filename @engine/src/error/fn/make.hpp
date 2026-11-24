@@ -9,10 +9,6 @@
 #include <string>
 #include <vector>
 
-namespace serakki::contact {
-    struct Refusal;
-}
-
 namespace serakki::error {
 
     enum class WireErrorCode : std::uint32_t;
@@ -25,9 +21,6 @@ namespace serakki::error {
 
     /* Takes the diagnostic values assembled by a rejecting operation. */
     [[nodiscard]] Failure make(WireErrorCode code, std::vector<FailureRef> references, std::string message);
-
-    /* Encodes a refused contact with its rule and blocking witness. */
-    [[nodiscard]] Failure make(contact::Refusal detail, std::string message);
 
     /* Reports violations found while validating the runtime snapshot. */
     [[nodiscard]] Failure make(std::vector<session::state::Issue> issues);

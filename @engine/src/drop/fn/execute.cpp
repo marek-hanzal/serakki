@@ -22,7 +22,7 @@
 #include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-hold/fn/release.hpp"
-#include "item-hold/schema/hold.hpp"
+#include "item-hold/schema/hold.hpp" // IWYU pragma: keep
 #include "item/fn/definition_uid.hpp"
 #include "item/fn/find.hpp"
 #include "item/fn/move.hpp"
@@ -43,9 +43,14 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
+
+namespace serakki::drop {
+    struct SemanticCommand;
+}
 
 namespace serakki::drop {
 
@@ -87,8 +92,8 @@ namespace serakki::drop {
         }
 
         /*
-         * Applies the decision for one command form. Both forms consume a matching
-         * hold even when later admission rejects the Drop.
+         * Applies the decision for one command form. A semantic Drop consumes its
+         * matching hold even when later admission rejects the Drop.
          */
         template <typename DropCommand>
         Result execute_command(
@@ -101,14 +106,14 @@ namespace serakki::drop {
         ) {
             const auto &items = session.items;
             const Identity target_id = command.occupant ? command.occupant->id : 0;
-            const serakki::item::hold::Hold hold{command.source.id, command.hold};
-            if (hold.hold_id && !serakki::item::hold::release(session, hold)) {
-                return Rejected{Reason::stale_source, command.source.id, target_id};
+            DropCommand admitted = command;
+            if constexpr (std::is_same_v<DropCommand, SemanticCommand>) {
+                if (command.hold && !serakki::item::hold::release(session, {command.source.id, command.hold})) {
+                    return Rejected{Reason::stale_source, command.source.id, target_id};
+                }
+                admitted.hold = 0;
             }
-
-            DropCommand unheld_command = command;
-            unheld_command.hold = 0;
-            const Plan plan = classify(session, unheld_command);
+            const Plan plan = classify(session, admitted);
 
             const auto record_mark = serakki::record::mark(records);
             try {

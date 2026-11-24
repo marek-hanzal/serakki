@@ -11,6 +11,7 @@
 #include "error/fn/make.hpp"
 #include "error/schema/failure_field.hpp"
 #include "error/schema/wire_error_code.hpp"
+#include "identity/schema/identity.hpp"
 #include "item/fn/definition_uid.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
@@ -31,6 +32,7 @@ namespace serakki::drop {
 
     using serakki::error::FailureField;
     using serakki::error::WireErrorCode;
+    using serakki::identity::Identity;
     using serakki::session::Session;
     using serakki::slot::kNoSlot;
     using serakki::slot::Slot;
@@ -39,8 +41,8 @@ namespace serakki::drop {
 
         /*
          * Shares admission and failure precedence across the two command forms.
-         * Exact drops to the source cell are ignored after the hold check, even
-         * if the observed revision no longer matches.
+         * Only a semantic Drop carries a hold. Exact drops to the source cell are
+         * ignored even if the observed revision no longer matches.
          */
         template <typename DropCommand> Plan classify_command(const Session &session, const DropCommand &command) {
             constexpr bool exact = std::is_same_v<DropCommand, ExactCommand>;
@@ -50,7 +52,11 @@ namespace serakki::drop {
 
             const auto &items = session.items;
             const Slot source = serakki::item::find(items, command.source.id);
-            if (command.hold && (source == kNoSlot || items.holds[source] != command.hold)) {
+            Identity hold = 0;
+            if constexpr (!exact) {
+                hold = command.hold;
+            }
+            if (hold && (source == kNoSlot || items.holds[source] != hold)) {
                 return reject(Reason::stale_source);
             }
 
@@ -73,7 +79,7 @@ namespace serakki::drop {
                     return reject(Reason::stale_source);
                 }
             }
-            if (items.holds[source] != 0 && items.holds[source] != command.hold) {
+            if (items.holds[source] != 0 && items.holds[source] != hold) {
                 return reject(Reason::blocked);
             }
             if (items.locations[source] != command.source.location) {

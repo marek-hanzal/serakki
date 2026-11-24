@@ -6,7 +6,6 @@
 #include "error/fn/write.hpp"
 #include "item-state/fn/write.hpp"
 #include "job-state/fn/write.hpp"
-#include "receive/fn/write.hpp"
 #include "record/schema/records.hpp"
 #include "session/schema/session.hpp"
 #include "skb3-command/schema/reply.hpp"
@@ -16,7 +15,6 @@
 #include "skb3-writer/fn/write.hpp"
 
 #include <cstdint>
-#include <optional>
 #include <span>
 #include <type_traits>
 #include <variant>
@@ -38,25 +36,13 @@ namespace serakki::item::activate {
     enum class Result : std::uint8_t;
 }
 
-namespace serakki::item::hold {
-    struct Hold;
-}
-
 namespace serakki::job::state {
     struct JobState;
 }
 
-namespace serakki {
-    namespace receive {
-        struct Result;
-    } // namespace receive
-
-    namespace command {
-        namespace result {
-            struct AdvanceResult;
-        } // namespace result
-    } // namespace command
-} // namespace serakki
+namespace serakki::command::result {
+    struct AdvanceResult;
+}
 
 namespace serakki::skb3::command {
 
@@ -91,12 +77,6 @@ namespace serakki::skb3::command {
                         serakki::item::state::skb3::write(writer, reply.records.captures[e.capture]);
                     } else if constexpr (std::is_same_v<T, serakki::job::state::JobState>) {
                         serakki::job::state::skb3::write(writer, e);
-                    } else if constexpr (std::is_same_v<T, std::optional<serakki::item::hold::Hold>>) {
-                        writer::boolean(writer, e.has_value());
-                        if (e) {
-                            writer::varint(writer, e->item_id);
-                            writer::varint(writer, e->hold_id);
-                        }
                     } else if constexpr (std::is_same_v<T, serakki::item::relocate::Result>) {
                         writer::varint(writer, e.item);
                         writer::varint(writer, e.def_uid);
@@ -104,8 +84,6 @@ namespace serakki::skb3::command {
                         serakki::board::location::skb3::write(writer, e.location);
                     } else if constexpr (std::is_same_v<T, serakki::drop::Result>) {
                         serakki::drop::skb3::write(writer, e);
-                    } else if constexpr (std::is_same_v<T, serakki::receive::Result>) {
-                        serakki::receive::skb3::write(writer, e, reply.records);
                     } else if constexpr (std::is_same_v<T, serakki::item::activate::Result>) {
                         writer::u8(writer, static_cast<std::uint8_t>(e));
                     }

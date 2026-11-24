@@ -57,7 +57,7 @@ it.effect(
 				restored.readCheckpointFn().state.items[0]?.schedule?.[U.plainPhase]?.remainingMs,
 			).toBe(400);
 			const drop = restored.commandFn({
-				op: "interaction.drop",
+				op: "ui.interaction.execute",
 				payload: {
 					kind: "exact",
 					source: {

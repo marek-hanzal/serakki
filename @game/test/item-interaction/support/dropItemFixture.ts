@@ -1,7 +1,7 @@
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { z } from "zod";
+import type { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
@@ -107,10 +107,10 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 	let nextInteractionId = 1;
 	return {
 		...fixture,
-		/** One native `interaction.drop`; the C++ encoder alone admits the raw wire payload. */
+		/** One native `ui.interaction.execute`; the C++ encoder alone admits the raw wire payload. */
 		dropFn: (payload: unknown) => {
 			const reply = fixture.commandFn({
-				op: "interaction.drop",
+				op: "ui.interaction.execute",
 				payload,
 			});
 			return {
@@ -118,20 +118,36 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 				result: NativeDropItemResultSchema.parse(resultFn(reply)),
 			};
 		},
-		holdFn: (item: z.infer<typeof StateItemSchema>) =>
-			z
-				.strictObject({
-					itemId: z.number(),
-					holdId: z.number(),
-				})
-				.parse(
-					resultFn(
-						fixture.commandFn({
-							op: "interaction.hold",
-							payload: semanticReferenceFn(item),
-						}),
-					),
+		/** Starts a tool interaction, which holds `item` until the interaction ends. */
+		holdFn: (item: z.infer<typeof StateItemSchema>) => {
+			const interactionId = nextInteractionId++;
+			assert.equal(
+				resultFn(
+					fixture.commandFn({
+						op: "ui.interaction.start",
+						payload: {
+							interactionId,
+							origin: {
+								kind: "tool",
+							},
+							source: semanticReferenceFn(item),
+						},
+					}),
 				),
+				true,
+			);
+			return {
+				interactionId,
+			};
+		},
+		/** Ends the interaction; a retired interaction releases nothing. */
+		releaseFn: (hold: { readonly interactionId: number }) =>
+			resultFn(
+				fixture.commandFn({
+					op: "ui.interaction.cancel",
+					payload: hold,
+				}),
+			),
 		queryFn: (op: keyof typeof Skb3.Query, payload: unknown = {}) =>
 			fixture.binding.decodeFn(
 				fixture.engine.query(

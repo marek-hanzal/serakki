@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import {
 	InteractionTestUids as U,
 	createInteractionTestConfig,
@@ -10,11 +9,10 @@ import {
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import {
 	InteractionRefs as R,
+	attemptInteractionFx,
 	boardItemFn,
-	interactionCheckpointFn,
 	interactionStateFn,
 } from "~test/item-apply-receive/support/attemptInteractionFx";
-import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 
 const L = {
 	lateBlock: 602,
@@ -131,29 +129,12 @@ describe("Apply/Receive atomicity", () => {
 						remainingMs: 600,
 					},
 				];
-				const fixture = yield* createDropFixtureFx(config, interactionCheckpointFn(state));
-				const before = fixture.readCheckpointFn();
-				const attempt = fixture.commandFn({
-					op: "internal.applyReceive",
-					payload: {
-						sourceItemId: R.source.id,
-						sourceRevision: R.source.revision,
-						targetItemId: R.target.id,
-						targetRevision: R.target.revision,
-					},
+				const { before, after, attempt } = yield* attemptInteractionFx(config, state);
+				expect(attempt).toMatchObject({
+					kind: "reject",
+					reason: "blocked",
 				});
-				const after = fixture.readCheckpointFn();
-				expect(attempt.outcome).toMatchObject({
-					kind: "error",
-					error: expect.arrayContaining([
-						EngineErrorCode.PlacementUnavailableError,
-					]),
-				});
-				expect(attempt.events).toEqual([]);
-				expect(after.state).toEqual(before.state);
-				expect(after.random).toEqual(before.random);
-				expect(after.sequence).toBe(before.sequence);
-				expect(after.identityCursor).toBeGreaterThan(before.identityCursor);
+				expect(after).toEqual(before);
 			}),
 	);
 });

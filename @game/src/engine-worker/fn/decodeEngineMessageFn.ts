@@ -1,4 +1,4 @@
-// long-file: 1794 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1735 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import { projectConfigFn } from "~/skb3-config/fn/projectConfigFn";
@@ -444,46 +444,6 @@ const failureFn = (reader: Reader): unknown => {
 			}
 			return out;
 		}
-		case 2: {
-			const code = safeIntFn(reader, false);
-			const interactionUid = uidFn(reader);
-			const branchCode = byteFn(reader);
-			if (branchCode > 1) {
-				reader.invalid = true;
-				return null;
-			}
-			const branch = branchCode === 0 ? "dragged" : "target";
-			const detailKind = byteFn(reader);
-			let detail: Record<string, unknown>;
-			if (detailKind === 0) {
-				detail = {
-					reason: "subject-changed",
-					itemId: safeIntFn(reader, true),
-				};
-			} else if (detailKind === 1) {
-				const fl = flagsFn(reader, 0x1f);
-				const cond: Record<string, unknown> = {
-					active: (fl & 1) !== 0,
-					hasHint: (fl & 2) !== 0,
-				};
-				if ((fl & 4) !== 0) cond.conditionUid = uidFn(reader);
-				if ((fl & 8) !== 0) cond.ruleSetUid = uidFn(reader);
-				if ((fl & 16) !== 0) cond.ruleIndex = safeIntFn(reader, false);
-				detail = {
-					reason: "availability-unmet",
-					condition: cond,
-				};
-			} else {
-				reader.invalid = true;
-				return null;
-			}
-			return {
-				code,
-				interactionUid,
-				branch,
-				detail,
-			};
-		}
 		case 3: {
 			const code = safeIntFn(reader, false);
 			const count = countFn(reader, 2);
@@ -754,7 +714,6 @@ const commandResultFn = (reader: Reader, op: number): unknown => {
 		case Skb3.Command["session.preferences"]:
 		case Skb3.Command["world.setTime"]:
 		case Skb3.Command["game.start"]:
-		case Skb3.Command["interaction.release"]:
 		case Skb3.Command["space.select"]:
 		case Skb3.Command["space.reset"]:
 		case Skb3.Command["ui.interaction.cancel"]:
@@ -766,13 +725,6 @@ const commandResultFn = (reader: Reader, op: number): unknown => {
 		case Skb3.Command["item.spawn"]:
 		case Skb3.Command["item.remove"]:
 			return stateItemFn(reader);
-		case Skb3.Command["interaction.hold"]:
-			return boolFn(reader)
-				? {
-						itemId: safeIntFn(reader, true),
-						holdId: safeIntFn(reader, true),
-					}
-				: null;
 		case Skb3.Command["item.relocate"]:
 			return {
 				itemId: safeIntFn(reader, true),
@@ -786,19 +738,8 @@ const commandResultFn = (reader: Reader, op: number): unknown => {
 			return jobStateFn(reader);
 		case Skb3.Command["simulation.advance"]:
 			return safeIntFn(reader, false);
-		case Skb3.Command["interaction.drop"]:
 		case Skb3.Command["ui.interaction.execute"]:
 			return dropResultFn(reader);
-		case Skb3.Command["internal.applyReceive"]: {
-			const result: Record<string, unknown> = {
-				event: interactionEventBodyFn(reader),
-				sourceBefore: stateItemFn(reader),
-				targetBefore: stateItemFn(reader),
-			};
-			if (boolFn(reader)) result.sourceAfter = stateItemFn(reader);
-			if (boolFn(reader)) result.targetAfter = stateItemFn(reader);
-			return result;
-		}
 		case Skb3.Command["ui.item.activate"]: {
 			const code = byteFn(reader);
 			if (code < 1 || code > 3) {

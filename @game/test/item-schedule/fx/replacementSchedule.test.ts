@@ -2,7 +2,9 @@ import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { isMatching } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { NativeDropItemResultSchema } from "~/engine-worker/schema/NativeDropItemResultSchema";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { exactDropCommandFn } from "~test/item-apply-receive/support/attemptInteractionFx";
 import {
 	ReplacementTestUids as U,
 	certainFn,
@@ -126,16 +128,15 @@ it.effect("ages a replacement normally when it already existed before the step",
 			}),
 		);
 		expect(
-			engine.commandFn({
-				op: "internal.applyReceive",
-				payload: {
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					targetItemId: target.id,
-					targetRevision: target.revision,
-				},
-			}).outcome.kind,
-		).toBe("ok");
+			NativeDropItemResultSchema.parse(
+				engine.resultFn(
+					engine.commandFn({
+						op: "ui.interaction.execute",
+						payload: exactDropCommandFn(source, target),
+					}),
+				),
+			).kind,
+		).toBe("interaction");
 		expect(engine.readCheckpointFn().state.items[0]?.schedule?.[U.phase].remainingMs).toBe(100);
 		const reply = engine.advanceFn();
 		expect(reply.outcome.kind).toBe("ok");

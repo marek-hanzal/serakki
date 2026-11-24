@@ -9,6 +9,7 @@ import {
 import {
 	InteractionRefs as R,
 	boardItemFn,
+	exactDropCommandFn,
 	interactionCheckpointFn,
 	interactionStateFn,
 } from "~test/item-apply-receive/support/attemptInteractionFx";
@@ -137,18 +138,10 @@ export const createRandomFixtureFx = Effect.fn("createRandomFixtureFx")(function
 			target = before.state.items.find(({ id }) => id === R.target.id);
 		assert.ok(source);
 		assert.ok(target);
-		const reply = fixture.commandFn({
-			op: "internal.applyReceive",
-			payload: {
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				targetItemId: target.id,
-				targetRevision: target.revision,
-			},
-		});
+		const { result } = fixture.dropFn(exactDropCommandFn(source, target));
 		const after = fixture.readCheckpointFn();
 		return {
-			reply,
+			result,
 			output: after.state.items
 				.filter((item) => !before.state.items.some((previous) => previous.id === item.id))
 				.map(({ itemUid }) => itemUid),
@@ -164,7 +157,7 @@ export const createRandomFixtureFx = Effect.fn("createRandomFixtureFx")(function
 				},
 				() => {
 					const value = interactionFn();
-					assert.equal(value.reply.outcome.kind, "ok");
+					assert.equal(value.result.kind, "interaction");
 					return value.output;
 				},
 			),

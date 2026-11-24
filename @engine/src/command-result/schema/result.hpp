@@ -3,14 +3,11 @@
 #include "command-result/schema/advance.hpp"
 #include "drop/schema/result.hpp"
 #include "item-activate/schema/result.hpp"
-#include "item-hold/schema/hold.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "item-remove/schema/result.hpp"
 #include "item-spawn/schema/result.hpp"
 #include "job-state/schema/job_state.hpp"
-#include "receive/schema/result.hpp"
 
-#include <optional>
 #include <variant>
 
 namespace serakki::command::result {
@@ -25,10 +22,8 @@ namespace serakki::command::result {
         serakki::item::spawn::Result,
         serakki::item::remove::Result,
         serakki::job::state::JobState,
-        std::optional<serakki::item::hold::Hold>,
         serakki::item::relocate::Result,
         serakki::drop::Result,
-        serakki::receive::Result,
         serakki::item::activate::Result,
         AdvanceResult>;
 

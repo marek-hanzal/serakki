@@ -117,9 +117,6 @@ Values and effective bounds are signed whole amounts in `[-1,000,000, 1,000,000]
        - `1..17` (`itemId`, `itemUid`, `itemCount`, `entityId`, `ownerItemId`, `productionUid`, `inputIndex`, `space`, `spaceUid`, `atmosphereUid`, `phaseUid`, `counterUid`, `groupUid`, `definitionsUid`, `conditionUid`, `ruleSetUid`, `ruleIndex`): `value: varint` → `[fieldId, value]`
        - `18` (`reason`): `value: text` → `[18, value]`
        - `19` (`jobIds`): `jobId: varint` → `[19, [jobId]]`
-   - `2` (interaction unavailable): `code: varint`, `interactionUid: varint`, `branch: u8` (`0` = `"dragged"`, `1` = `"target"`), `detailKind: u8`:
-     - `0` (`"subject-changed"`): `itemId: varint`
-     - `1` (`"availability-unmet"`): `flags: u8` (bit `0`: `active`, bit `1`: `hasHint`, bit `2`: has `conditionUid`, bit `3`: has `ruleSetUid`, bit `4`: has `ruleIndex`; bits `5..7` = `0`), `[conditionUid: varint]`, `[ruleSetUid: varint]`, `[ruleIndex: varint]`
    - `3` (runtime invalid / world issues): `code: varint`, `issues: array<WorldIssue>`:
      - `WorldIssue` tag `u8`:
        - `0` (`item:counter`): `itemId: varint`, `counterUid: varint`, `known: bool` (`true` = `"invalid"`, `false` = `"unexpected"`)
@@ -256,8 +253,6 @@ A complete request for an unknown operation in `0..255` returns `UnsupportedOper
 | `2` | `world.setTime` | `timeOfDayMs: varint` | *(empty → `null`)* |
 | `3` | `game.start` | *(empty)* | *(empty → `null`)* |
 | `4` | `item.spawn` | `itemUid: varint`, `origin: opt<Location>` | `StateItem` |
-| `5` | `interaction.hold` | `itemId: varint`, `itemUid: varint`, `location: Location` | `opt<(itemId: varint, holdId: varint)>` (absent → `null`) |
-| `6` | `interaction.release` | `itemId: varint`, `holdId: varint` | *(empty → `null`)* |
 | `7` | `item.remove` | `origin: Origin`, `item: ItemRef` | `StateItem` |
 | `8` | `space.select` | `space: varint` | *(empty → `null`)* |
 | `9` | `item.relocate` | `itemId: varint`, `location: Location` | `itemId: varint`, `itemUid: varint`, `previousLocation: Location`, `location: Location` |
@@ -266,16 +261,12 @@ A complete request for an unknown operation in `0..255` returns `UnsupportedOper
 | `12` | `item.activate` | `origin: Origin`, `item: ItemRef` | `JobState` |
 | `13` | `production.cancelJob` | `origin: Origin`, `ownerItemId: varint`, `jobId: varint` | `bool` |
 | `14` | `simulation.advance` | `steps: varint` | `simulatedMs: varint` |
-| `15` | `interaction.drop` | `kind: u8` (`0` = semantic: `itemHoldId: opt<varint>`, `source: (itemId: varint, itemUid: varint, location: Location)`, `target: SlotTarget`; `1` = exact: `itemHoldId: opt<varint>`, `source: (itemId: varint, revision: varint, location: Location)`, `target: ExactSlotTarget`) | `DropResult` |
-| `16` | `internal.applyReceive` | `sourceItemId: varint`, `sourceRevision: varint`, `targetItemId: varint`, `targetRevision: varint` | `event: InteractionEventBody`, `sourceBefore: StateItem`, `targetBefore: StateItem`, `sourceAfter: opt<StateItem>`, `targetAfter: opt<StateItem>` |
 | `17` | `ui.item.activate` | `origin: Origin`, `item: ItemRef` | `u8` (`ActivationResult`: `1` = open-detail, `2` = accepted, `3` = stale) |
 | `18` | `ui.production.start` | `origin: Origin`, `ownerItemId: varint`, `ownerItemUid: varint`, `ownerLocation: Location`, `productionUid: varint` | `JobState` |
 | `19` | `ui.production.cancelJob` | `origin: Origin`, `ownerItemId: varint`, `ownerItemUid: varint`, `ownerLocation: Location`, `jobId: varint` | `bool` |
 | `20` | `ui.interaction.start` | `interactionId: varint`, `origin: Origin`, `source: ItemRef` | `bool` |
 | `21` | `ui.interaction.cancel` | `interactionId: varint` | *(empty → `null`)* |
-| `22` | `ui.interaction.execute` | `kind: u8` (`0` = active: `interactionId: varint`, `target: SlotTarget`; `1` = semantic: `origin: Origin`, `source: (itemId: varint, itemUid: varint, location: Location)`, `target: SlotTarget`; `2` = exact: `itemHoldId: opt<varint>`, `source: (itemId: varint, revision: varint, location: Location)`, `target: ExactSlotTarget`) | `DropResult` |
-
-(`InteractionEventBody` in op `16` has the exact same fields as Event tag `7`: `space`, `sourceItemId`, `sourceItemUid`, `targetItemId`, `targetItemUid`, `interactionUid`, `flags`, `[targetLocation]`.)
+| `22` | `ui.interaction.execute` | `kind: u8` (`0` = active: `interactionId: varint`, `target: SlotTarget`; `1` = semantic: `origin: Origin`, `source: (itemId: varint, itemUid: varint, location: Location)`, `target: SlotTarget`; `2` = exact: `source: (itemId: varint, revision: varint, location: Location)`, `target: ExactSlotTarget`) | `DropResult` |
 
 - `world.setTime` admits `timeOfDayMs` with the same clock rule as the `time` Outcome.
 - `item.spawn` places one Item with canonical Drop placement around `origin`, or around the centre of the active Space when `origin` is absent, and publishes `item:spawned`.

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "contact/schema/refusal.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "session-state/schema/issue.hpp"
 
@@ -18,8 +17,7 @@ namespace serakki::error {
      * the operation's draft state has been rolled back.
      */
     struct Failure {
-        using Payload =
-            std::variant<std::monostate, std::vector<FailureRef>, contact::Refusal, std::vector<session::state::Issue>>;
+        using Payload = std::variant<std::monostate, std::vector<FailureRef>, std::vector<session::state::Issue>>;
 
         /* Stable reason used to classify the failure and write it over SKB3. */
         WireErrorCode code;

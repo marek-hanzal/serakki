@@ -283,7 +283,7 @@ One Board placement policy serves ordinary drops, Line Outcomes and existing-ide
 
 - `subject: "self"` relocates one existing identity, preserving Counters, schedule phase, rooms and work; missing or non-Board Self is a no-op. Without explicit relocation a surviving source stays in place.
 - Self cannot enter its own Inventory, so a Target Self cannot enter the receiver's Inventory; commit and hydration reject a Board identity contained in its own Inventory. Runtime checks the resolved exact room owner, including Previous.
-- `parent` exits one level from the physical Inventory origin to beside its live owner's current cell, following owner relocation without changing navigation. A non-Inventory origin or missing owner raises `DropDestinationUnavailableError` with `missing-owner`.
+- `parent` exits one level from the physical Inventory origin to beside its live owner's current cell, following owner relocation without changing navigation. A non-Inventory origin or missing owner refuses the Outcome.
 - Missing history or owner and full placement are expected typed rejections that roll back the whole attempt. Item transport never navigates the player or rewrites history.
 
 ### Apply / Receive

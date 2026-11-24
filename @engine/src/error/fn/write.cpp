@@ -1,6 +1,5 @@
 #include "error/fn/write.hpp"
 
-#include "contact/fn/write.hpp"
 #include "error/schema/failure.hpp"
 #include "error/schema/failure_ref.hpp"
 #include "session-state/fn/write.hpp"
@@ -11,10 +10,6 @@
 #include <string>
 #include <type_traits>
 #include <vector>
-
-namespace serakki::contact {
-    struct Refusal;
-}
 
 namespace serakki::error::skb3 {
 
@@ -43,10 +38,6 @@ namespace serakki::error::skb3 {
                     reference.value
                 );
             }
-        } else if (const auto *interaction = std::get_if<contact::Refusal>(&failure.payload)) {
-            wire::writer::u8(writer, 2);
-            wire::writer::varint(writer, code);
-            contact::skb3::write(writer, *interaction);
         } else if (const auto *issues = std::get_if<std::vector<session::state::Issue>>(&failure.payload)) {
             wire::writer::u8(writer, 3);
             wire::writer::varint(writer, code);

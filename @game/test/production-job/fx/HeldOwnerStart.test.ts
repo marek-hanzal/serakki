@@ -69,12 +69,7 @@ it.effect(
 				expect(refused.identityCursor).toBe(before.identityCursor);
 				expect(fixture.readCheckpointFn()).toEqual(before);
 			}
-			fixture.resultFn(
-				fixture.commandFn({
-					op: "interaction.release",
-					payload: idleHold,
-				}),
-			);
+			fixture.releaseFn(idleHold);
 			fixture.resultFn(startFn(L.idle));
 			const job = fixture.readCheckpointFn().state.jobs[0];
 			if (job === undefined) throw new Error("Held owner fixture lost its paid work.");
@@ -83,12 +78,7 @@ it.effect(
 				kind: "error",
 				error: held,
 			});
-			fixture.resultFn(
-				fixture.commandFn({
-					op: "interaction.release",
-					payload: busyHold,
-				}),
-			);
+			fixture.releaseFn(busyHold);
 			expect(startFn(L.gated).outcome).toEqual({
 				kind: "error",
 				error: [

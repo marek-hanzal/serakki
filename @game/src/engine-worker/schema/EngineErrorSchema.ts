@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 const codeSchema = z.literal(Object.values(EngineErrorCode));
@@ -33,15 +32,6 @@ export const EngineErrorSchema = z.union([
 		.rest(referenceSchema),
 	z.strictObject({
 		code: codeSchema,
-	}),
-	z.strictObject({
-		code: z.literal(EngineErrorCode.InteractionUnavailableError),
-		interactionUid: IdSchema,
-		branch: z.enum([
-			"dragged",
-			"target",
-		]),
-		detail: z.unknown(),
 	}),
 	z.strictObject({
 		code: z.literal(EngineErrorCode.RuntimeInvalidError),

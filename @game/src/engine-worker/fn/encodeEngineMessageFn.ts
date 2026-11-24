@@ -1,4 +1,4 @@
-// long-file: 1100 lines; encodes the positional SKB3 request layouts with one invocation-local cursor.
+// long-file: 1039 lines; encodes the positional SKB3 request layouts with one invocation-local cursor.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { projectConfigFn } from "~/skb3-config/fn/projectConfigFn";
 
@@ -610,7 +610,6 @@ const encodeUiProductionOwnerFn = (writer: Writer, payload: object): boolean => 
 	return true;
 };
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Linear positional command encoder mirrors all 22 ops in docs/skb3.md without dynamic dispatch or allocations.
 const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown): void => {
 	const payload = requirePlainFn(writer, rawPayload);
 	if (payload === undefined) return;
@@ -638,17 +637,6 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 			}
 			return;
 		}
-		case Skb3.Command["interaction.hold"]:
-			if (!checkKeysFn(writer, payload, ["itemId", "itemUid", "location"])) return;
-			safeIntFn(writer, propFn(writer, payload, "itemId"), true);
-			uidFn(writer, propFn(writer, payload, "itemUid"));
-			locFn(writer, propFn(writer, payload, "location"));
-			return;
-		case Skb3.Command["interaction.release"]:
-			if (!checkKeysFn(writer, payload, ["itemId", "holdId"])) return;
-			safeIntFn(writer, propFn(writer, payload, "itemId"), true);
-			safeIntFn(writer, propFn(writer, payload, "holdId"), true);
-			return;
 		case Skb3.Command["item.remove"]:
 		case Skb3.Command["item.activate"]:
 		case Skb3.Command["ui.item.activate"]:
@@ -685,48 +673,6 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 		case Skb3.Command["simulation.advance"]:
 			if (!checkKeysFn(writer, payload, ["steps"])) return;
 			safeIntFn(writer, propFn(writer, payload, "steps"), false);
-			return;
-		case Skb3.Command["interaction.drop"]: {
-			if (!checkKeysFn(writer, payload, ["kind", "itemHoldId", "source", "target"])) return;
-			const kind = propFn(writer, payload, "kind");
-			const hold = propFn(writer, payload, "itemHoldId");
-			if (kind === "semantic") {
-				byteFn(writer, 0);
-				if (hold === undefined) byteFn(writer, 0);
-				else {
-					byteFn(writer, 1);
-					safeIntFn(writer, hold, true);
-				}
-				semanticSourceFn(writer, propFn(writer, payload, "source"));
-				slotTargetFn(writer, propFn(writer, payload, "target"), "itemUid");
-			} else if (kind === "exact") {
-				byteFn(writer, 1);
-				if (hold === undefined) byteFn(writer, 0);
-				else {
-					byteFn(writer, 1);
-					safeIntFn(writer, hold, true);
-				}
-				exactSourceFn(writer, propFn(writer, payload, "source"));
-				slotTargetFn(writer, propFn(writer, payload, "target"), "revision");
-			} else {
-				writer.invalid = true;
-			}
-			return;
-		}
-		case Skb3.Command["internal.applyReceive"]:
-			if (
-				!checkKeysFn(writer, payload, [
-					"sourceItemId",
-					"sourceRevision",
-					"targetItemId",
-					"targetRevision",
-				])
-			)
-				return;
-			safeIntFn(writer, propFn(writer, payload, "sourceItemId"), true);
-			safeIntFn(writer, propFn(writer, payload, "sourceRevision"), true);
-			safeIntFn(writer, propFn(writer, payload, "targetItemId"), true);
-			safeIntFn(writer, propFn(writer, payload, "targetRevision"), true);
 			return;
 		case Skb3.Command["ui.production.start"]: {
 			if (
@@ -773,15 +719,8 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 				semanticSourceFn(writer, propFn(writer, payload, "source"));
 				slotTargetFn(writer, propFn(writer, payload, "target"), "itemUid");
 			} else if (kind === "exact") {
-				if (!checkKeysFn(writer, payload, ["kind", "itemHoldId", "source", "target"]))
-					return;
+				if (!checkKeysFn(writer, payload, ["kind", "source", "target"])) return;
 				byteFn(writer, 2);
-				const hold = propFn(writer, payload, "itemHoldId");
-				if (hold === undefined) byteFn(writer, 0);
-				else {
-					byteFn(writer, 1);
-					safeIntFn(writer, hold, true);
-				}
 				exactSourceFn(writer, propFn(writer, payload, "source"));
 				slotTargetFn(writer, propFn(writer, payload, "target"), "revision");
 			} else {

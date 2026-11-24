@@ -1,4 +1,4 @@
-// long-file: 407 lines; decodes SKB3 command payloads and routes them inside the Session transaction.
+// long-file: 349 lines; decodes SKB3 command payloads and routes them inside the Session transaction.
 #include "skb3-command/fn/dispatch.hpp"
 #include "board-location/fn/read.hpp"
 #include "board-location/schema/location.hpp"
@@ -22,9 +22,6 @@
 #include "interaction/fn/start.hpp"
 #include "item-activate/fn/board.hpp"
 #include "item-activate/fn/ui.hpp"
-#include "item-hold/fn/acquire.hpp"
-#include "item-hold/fn/release.hpp"
-#include "item-hold/schema/hold.hpp"
 #include "item-reference/fn/read.hpp"
 #include "item-reference/schema/board.hpp"
 #include "item-reference/schema/reference.hpp"
@@ -39,10 +36,6 @@
 #include "job/fn/start.hpp"
 #include "production-control/fn/cancel.hpp"
 #include "production-control/fn/start.hpp"
-#include "receive/fn/execute.hpp"
-#include "receive/fn/read.hpp"
-#include "receive/schema/command.hpp"
-#include "receive/schema/result.hpp"
 #include "session/schema/draft.hpp"
 #include "session/schema/session.hpp"
 #include "simulation/constant/step_ms.hpp"
@@ -191,7 +184,7 @@ namespace serakki::skb3::command {
                         serakki::interaction::drop(session.interaction, draft.interaction, interaction_id, target);
                 } else if (kind == 1U) {
                     const Origin origin = serakki::skb3::command::read_origin(input);
-                    command = serakki::drop::skb3::read_semantic(input, 0);
+                    command = serakki::drop::skb3::read_semantic(input);
                     require_complete(input);
                     check_ui_origin(origin);
                 } else if (kind == 2U) {
@@ -263,24 +256,6 @@ namespace serakki::skb3::command {
                 draft.random,
                 session.placement_scratch
             );
-        }
-        case Operation::interaction_hold: {
-            const serakki::item::reference::Board item_reference{
-                .id = wire::reader::safe_int(input, true),
-                .def_uid = wire::reader::uid(input),
-                .location = serakki::board::location::skb3::read(input),
-            };
-            require_complete(input);
-            return serakki::item::hold::acquire(session, item_reference);
-        }
-        case Operation::interaction_release: {
-            const serakki::item::hold::Hold hold{
-                .item_id = wire::reader::safe_int(input, true),
-                .hold_id = wire::reader::safe_int(input, true),
-            };
-            require_complete(input);
-            (void)serakki::item::hold::release(session, hold);
-            return std::monostate{};
         }
         case Operation::item_remove: {
             const Origin origin = serakki::skb3::command::read_origin(input);
@@ -365,39 +340,6 @@ namespace serakki::skb3::command {
                 session.input_scratch
             );
             return serakki::command::result::AdvanceResult{steps, steps * kStepMs};
-        }
-        case Operation::interaction_drop: {
-            const std::uint8_t kind = wire::reader::u8(input);
-            serakki::drop::Command command;
-            if (kind == 0U) {
-                const Identity hold = wire::reader::boolean(input) ? wire::reader::safe_int(input, true) : 0;
-                command = serakki::drop::skb3::read_semantic(input, hold);
-            } else if (kind == 1U) {
-                command = serakki::drop::skb3::read_exact(input);
-            } else {
-                wire::reader::fail(input);
-            }
-            require_complete(input);
-            return serakki::drop::execute(
-                session,
-                session.records,
-                command,
-                draft.random,
-                session.outcome_scratch,
-                session.input_scratch
-            );
-        }
-        case Operation::internal_apply_receive: {
-            const auto command = serakki::receive::skb3::read(input);
-            require_complete(input);
-            return serakki::receive::execute(
-                session,
-                session.records,
-                command,
-                draft.random,
-                session.outcome_scratch,
-                session.input_scratch
-            );
         }
         }
         require_complete(input);

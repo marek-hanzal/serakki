@@ -5,7 +5,6 @@ import {
 	sequenceFn,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { exactDropCommandFn } from "~test/item-apply-receive/support/attemptInteractionFx";
-import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
 	createConfigFn,
@@ -18,12 +17,6 @@ const L = {
 } as const;
 // Fixed xoshiro128** vectors from the public [1,2,3,4] seed, not a TS RNG executor.
 const words = {
-	one: [
-		7,
-		0,
-		1026,
-		12288,
-	],
 	two: [
 		12295,
 		1029,
@@ -43,6 +36,10 @@ const words = {
 		1700961000,
 	],
 };
+const blocked = {
+	kind: "reject",
+	reason: "blocked",
+} as const;
 describe("interaction random stream lifecycle", () => {
 	it.effect(
 		"advances successful reusable-item rolls and resumes the same stream after save/load",
@@ -86,42 +83,27 @@ describe("interaction random stream lifecycle", () => {
 			}),
 	);
 	it.effect(
-		"preserves a nonzero cursor and the whole candidate across blocked retries and hydration",
+		"keeps the World across blocked retries, keeps their draws and resumes the stream after hydration",
 		() =>
 			Effect.gen(function* () {
 				const config = createConfigFn(true);
 				const live = yield* createRandomFixtureFx(config);
-				expect(live.interactionFn().reply.outcome.kind).toBe("ok");
+				expect(live.interactionFn().result.kind).toBe("interaction");
 				const before = live.readCheckpointFn();
 				for (let index = 0; index < 2; index++) {
-					expect(live.interactionFn().reply.outcome).toMatchObject({
-						kind: "error",
-						error: expect.arrayContaining([
-							EngineErrorCode.PlacementUnavailableError,
-						]),
-					});
+					expect(live.interactionFn().result).toMatchObject(blocked);
 					const rejected = live.readCheckpointFn();
 					expect(rejected.state).toEqual(before.state);
-					expect(rejected.sequence).toBe(before.sequence);
-					expect(rejected.random).toEqual(before.random);
-					expect(rejected.identityCursor).toBeGreaterThan(before.identityCursor);
+					expect(rejected.random).not.toEqual(before.random);
 				}
 				const saved = live.readCheckpointFn();
-				expect(saved.random).toEqual(words.one);
-				expect(saved.identityCursor).toBeGreaterThan(initialCheckpoint.identityCursor);
 				live.removeOutputsFn();
 				const accepted = live.interactionFn();
-				expect(accepted.reply.outcome.kind).toBe("ok");
+				expect(accepted.result.kind).toBe("interaction");
 				const restored = yield* createRandomFixtureFx(config, saved);
-				expect(restored.interactionFn().reply.outcome).toMatchObject({
-					kind: "error",
-					error: expect.arrayContaining([
-						EngineErrorCode.PlacementUnavailableError,
-					]),
-				});
 				restored.removeOutputsFn();
 				const retried = restored.interactionFn();
-				expect(retried.reply.outcome.kind).toBe("ok");
+				expect(retried.result.kind).toBe("interaction");
 				expect(retried.output).toEqual(accepted.output);
 				expect(restored.readCheckpointFn().random).toEqual(live.readCheckpointFn().random);
 			}),
@@ -158,7 +140,7 @@ describe("interaction random stream lifecycle", () => {
 					},
 				});
 				const fixture = yield* createRandomFixtureFx(config);
-				expect(fixture.interactionFn().reply.outcome.kind).toBe("ok");
+				expect(fixture.interactionFn().result.kind).toBe("interaction");
 				const before = fixture.readCheckpointFn(),
 					source = before.state.items.find(({ id }) => id === 1002)!,
 					target = before.state.items.find(({ id }) => id === 1001)!;
