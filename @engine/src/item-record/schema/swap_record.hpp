@@ -2,7 +2,6 @@
 
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
-#include "uid/schema/uid.hpp"
 
 namespace serakki::item::record {
 
@@ -12,13 +11,9 @@ namespace serakki::item::record {
      * preparing placement and contact hints.
      */
     struct SwapRecord {
-        /* Session identity and definition UID of the dragged Item. */
+        /* Session identities of the dragged Item and the previous target occupant. */
         serakki::identity::Identity source = 0;
-        serakki::uid::Uid source_uid = 0;
-
-        /* Session identity and definition UID of the previous target occupant. */
         serakki::identity::Identity target = 0;
-        serakki::uid::Uid target_uid = 0;
 
         /* Board locations just before the exchange, in source and target order. */
         serakki::board::location::Location source_loc{};

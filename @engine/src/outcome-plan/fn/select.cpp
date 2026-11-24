@@ -182,7 +182,7 @@ namespace serakki::outcome::plan {
                     using Operation = std::decay_t<decltype(operation)>;
                     if constexpr (std::is_same_v<Operation, outcome::Counter>) {
                         require_self(self_id);
-                        plan.effects.emplace_back(Counter{self_id, self_def.uid, operation.counter, operation.delta});
+                        plan.effects.emplace_back(Counter{self_id, operation.counter, operation.delta});
                     } else if constexpr (std::is_same_v<Operation, outcome::Transfer>) {
                         require_self(self_id);
                         plan.effects.emplace_back(Transfer{self_id, operation.counter});

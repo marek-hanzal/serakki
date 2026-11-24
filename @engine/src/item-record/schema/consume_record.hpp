@@ -1,6 +1,5 @@
 #pragma once
 
-#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 
@@ -19,9 +18,8 @@ namespace serakki::item::record {
         serakki::identity::Identity source = 0;
         serakki::identity::Identity consumer = 0;
 
-        /* Definition UID and last Board cell of the consumed material. */
+        /* Definition UID of the consumed material. */
         serakki::uid::Uid item_uid = 0;
-        serakki::board::location::Location location{};
     };
 
 } // namespace serakki::item::record

@@ -23,7 +23,6 @@
 #include <expected>
 #include <memory>
 #include <optional>
-#include <string>
 #include <utility>
 #include <vector>
 
@@ -65,9 +64,7 @@ namespace serakki::outcome::placement {
                                         ? serakki::item::find(items, spaces.rows[inventory_slot].owner_id)
                                         : kNoSlot;
             if (owner_slot == kNoSlot) {
-                return std::unexpected(
-                    Refusal{DestinationRefusal{DestinationRefusal::Reason::missing_owner}, "missing-owner"}
-                );
+                return std::unexpected(Refusal{});
             }
             return Target{items.space_slots[owner_slot], items.locations[owner_slot]};
         }
@@ -76,9 +73,7 @@ namespace serakki::outcome::placement {
                 space_slot = serakki::space::find(spaces, destination.captured_space);
             }
             if (space_slot == kNoSlot) {
-                return std::unexpected(
-                    Refusal{DestinationRefusal{DestinationRefusal::Reason::missing_previous}, "missing-previous"}
-                );
+                return std::unexpected(Refusal{});
             }
             break;
         case DestinationKind::global: {
@@ -101,9 +96,7 @@ namespace serakki::outcome::placement {
                     break;
                 }
             }
-            return std::unexpected(
-                Refusal{DestinationRefusal{DestinationRefusal::Reason::missing_owner}, "missing-owner"}
-            );
+            return std::unexpected(Refusal{});
         }
         }
 

@@ -143,7 +143,7 @@ namespace serakki::space {
         const Slot s = create(session, 0, uid, def_idx);
         serakki::space::populate(session, s);
         if (records) {
-            serakki::record::append(*records, ResetRecord{session.spaces.rows[s].id, uid, true});
+            serakki::record::append(*records, ResetRecord{session.spaces.rows[s].id, true});
         }
         return s;
     }
@@ -165,7 +165,7 @@ namespace serakki::space {
             (void)serakki::item::revise(session, owner_slot);
         }
         if (records) {
-            serakki::record::append(*records, ResetRecord{session.spaces.rows[s].id, uid, true});
+            serakki::record::append(*records, ResetRecord{session.spaces.rows[s].id, true});
         }
         return s;
     }

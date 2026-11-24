@@ -16,7 +16,6 @@
 #include <cstdint>
 #include <expected>
 #include <optional>
-#include <string>
 #include <vector>
 
 namespace serakki::production::order {
@@ -54,9 +53,7 @@ namespace serakki::production::order {
                     condition_scratch,
                     inputs
                 )) {
-                return std::unexpected(
-                    serakki::outcome::Refusal{serakki::outcome::OrderRefusal{}, "order-unavailable"}
-                );
+                return std::unexpected(serakki::outcome::Refusal{});
             }
             return {};
         }
@@ -93,7 +90,7 @@ namespace serakki::production::order {
             }
         }
 
-        return std::unexpected(serakki::outcome::Refusal{serakki::outcome::OrderRefusal{}, "order-unavailable"});
+        return std::unexpected(serakki::outcome::Refusal{});
     }
 
 } // namespace serakki::production::order

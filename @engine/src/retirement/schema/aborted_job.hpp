@@ -13,7 +13,6 @@ namespace serakki::retirement {
         serakki::identity::Identity space = 0;
         serakki::identity::Identity job_id = 0;
         serakki::identity::Identity owner_id = 0;
-        serakki::uid::Uid owner_uid = 0;
         serakki::uid::Uid recipe_uid = 0;
     };
 

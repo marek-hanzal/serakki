@@ -294,7 +294,6 @@ One Board placement policy serves ordinary drops, Line Outcomes and existing-ide
 - Both plans and their random choices resolve before mutation. The definition owner applies its branch first: Apply runs Dragged then Target, Receive runs Target then Dragged.
 - Checks, effects, placement, cleanup and publication are one transaction. Before each branch, its captured subject must still be a Board identity with the same definition; an earlier branch destroying or replacing it rejects the whole interaction.
 - Apply and Receive admit busy participants; a Job blocks only another Production start on its owner. Interactions may change a busy participant's Counters, relocate it or destroy it; a surviving identity keeps its paid work. Successful settlement renews the surviving binding owner's revision.
-- Rejections carry the interaction UID, branch and deciding Condition result or changed subject ID, as rejection-time diagnostics only.
 
 ### Replace and retired Self
 

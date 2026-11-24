@@ -21,7 +21,6 @@ namespace serakki::retirement {
         std::vector<serakki::item::OrderKey> item_orders;
         std::vector<AbortedJob> aborted_jobs;
         serakki::identity::Identity evacuated_from = 0;
-        serakki::identity::Identity evacuated_to = 0;
         serakki::uid::Uid evacuated_def = 0;
     };
 

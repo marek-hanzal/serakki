@@ -42,7 +42,6 @@
 
 namespace serakki::presentation {
 
-    using serakki::counter::record::CounterChangeRecord;
     using serakki::identity::Identity;
     using serakki::item::record::InteractionRecord;
     using serakki::item::record::MoveRecord;
@@ -100,9 +99,6 @@ namespace serakki::presentation {
         const bool want_hints = !state.reset_pending && (state.observation || state.watch);
         for (std::uint32_t index : command.published) {
             const auto &record = records.entries[index];
-            if (std::holds_alternative<CounterChangeRecord>(record)) {
-                continue;
-            }
             if (const auto *reset = std::get_if<ResetRecord>(&record)) {
                 if (reset->space == space) {
                     initialized = initialized || reset->initialization;

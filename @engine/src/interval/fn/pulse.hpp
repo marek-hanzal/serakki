@@ -67,7 +67,7 @@ namespace serakki::interval {
         const auto &catalog = config.outcomes;
         const auto &program = catalog.programs[item.intervals.authored[interval_index].outcome];
         if (program.fast_direct_counters) {
-            serakki::outcome::apply_counters(session, records, owner_slot, items.ids[owner_slot], item.uid, program);
+            serakki::outcome::apply_counters(session, owner_slot, program);
             return;
         }
 

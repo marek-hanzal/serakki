@@ -7,8 +7,8 @@
 namespace serakki::item::record {
 
     /*
-     * A successful Apply or Receive contact. It captures the participants and
-     * selected rule for publication before Outcomes can remove either Item.
+     * A successful Apply or Receive contact. It captures the participants for
+     * publication before Outcomes can remove either Item.
      */
     struct InteractionRecord {
         /* Space where the initiating Item was when contact began. */
@@ -21,10 +21,6 @@ namespace serakki::item::record {
         /* Target Item and its definition. */
         serakki::identity::Identity target = 0;
         serakki::uid::Uid target_uid = 0;
-
-        /* UID of the applied rule. Receive selects the target's rule, Apply the source's. */
-        serakki::uid::Uid rule_uid = 0;
-        bool receive = false;
 
         /*
          * Move contact can carry the target's prior Board location for its

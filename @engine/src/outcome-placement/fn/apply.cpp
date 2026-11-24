@@ -1,4 +1,5 @@
 #include "outcome-placement/fn/apply.hpp"
+
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "definition/schema/index.hpp"
@@ -15,7 +16,6 @@
 #include "outcome-placement/schema/target.hpp"
 #include "outcome-plan/schema/destination.hpp"
 #include "outcome-plan/schema/placement.hpp"
-#include "outcome/fn/held.hpp"
 #include "outcome/schema/refusal.hpp"
 #include "placement/fn/plan.hpp"
 #include "record/fn/append.hpp"
@@ -34,7 +34,6 @@
 #include <optional>
 #include <span>
 #include <stdexcept>
-#include <string>
 #include <utility>
 #include <vector>
 
@@ -93,7 +92,7 @@ namespace serakki::outcome::placement {
                 return {};
             }
             if (items.holds[self_slot] != 0) {
-                return std::unexpected(serakki::outcome::held(effect.self_id));
+                return std::unexpected(serakki::outcome::Refusal{});
             }
         } else if (effect.dest && effect.dest->kind == DestinationKind::inventory && effect.dest->owner_is_self &&
                    serakki::item::find(items, effect.dest->owner_id) == kNoSlot) {
@@ -110,9 +109,7 @@ namespace serakki::outcome::placement {
         const auto &target = **resolved;
 
         if (effect.is_self && contains_owner_in_ancestry(session, effect.self_id, target.space_slot)) {
-            return std::unexpected(
-                Refusal{DestinationRefusal{DestinationRefusal::Reason::self_inventory}, "self-inventory"}
-            );
+            return std::unexpected(Refusal{});
         }
 
         const auto &destination = session.spaces.rows[target.space_slot];
@@ -132,9 +129,9 @@ namespace serakki::outcome::placement {
         );
         if (!cells) {
             if (effect.dest) {
-                return std::unexpected(Refusal{DestinationRefusal{DestinationRefusal::Reason::full}, "full"});
+                return std::unexpected(Refusal{});
             }
-            return std::unexpected(Refusal{FullRefusal{}, "board:full"});
+            return std::unexpected(Refusal{});
         }
 
         const Identity space_id = destination.id;

@@ -1,8 +1,8 @@
 #include "drop/fn/execute.hpp"
+
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "contact/fn/apply.hpp"
-#include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
 #include "drop/fn/classify.hpp"
 #include "drop/schema/command.hpp"
@@ -58,7 +58,6 @@ namespace serakki::drop {
     using serakki::error::WireErrorCode;
     using serakki::slot::kNoSlot;
     using BoardLocation = serakki::board::location::Location;
-    using serakki::contact::Direction;
     using serakki::identity::Identity;
     using serakki::item::record::InteractionRecord;
     using serakki::item::record::PlaceRecord;
@@ -139,20 +138,11 @@ namespace serakki::drop {
                     const Slot target = plan.target_slot;
                     const BoardLocation source_previous = items.locations[source];
                     const BoardLocation target_previous = items.locations[target];
-                    const Uid source_uid = serakki::item::definition_uid(session.items, session.config->items, source);
-                    const Uid target_uid = serakki::item::definition_uid(session.items, session.config->items, target);
                     const Identity target_identity = items.ids[target];
                     serakki::item::swap(session, source, target);
                     serakki::record::append(
                         records,
-                        SwapRecord{
-                            command.source.id,
-                            source_uid,
-                            target_identity,
-                            target_uid,
-                            source_previous,
-                            target_previous,
-                        }
+                        SwapRecord{command.source.id, target_identity, source_previous, target_previous}
                     );
                     return Swapped{
                         {command.source.id, items.revisions[source], source_previous, target_previous},
@@ -197,8 +187,6 @@ namespace serakki::drop {
                             source_uid,
                             target_identity,
                             target_uid,
-                            plan.contact->uid,
-                            plan.contact->on == Direction::receive,
                             false,
                             {},
                         }

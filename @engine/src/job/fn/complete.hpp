@@ -3,8 +3,6 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
-#include "item/schema/catalog.hpp"
-#include "item/schema/definition.hpp"
 #include "item/schema/items.hpp"
 #include "job-handle/schema/job_handle.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -71,9 +69,7 @@ namespace serakki::job {
 
         const auto &config = *session.config;
         const auto owner_id = items.ids[owner_slot];
-        const auto definition_index = items.definitions[owner_slot];
         const auto origin = items.locations[owner_slot];
-        const auto owner_uid = config.items.entries[definition_index].uid;
         const auto &recipe = config.recipes.entries[job.recipe_idx];
         const auto &catalog = config.outcomes;
         const auto &program = catalog.programs[recipe.outcome];
@@ -82,9 +78,9 @@ namespace serakki::job {
             serakki::job::erase(session, job_slot);
             serakki::record::append(
                 records,
-                JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid}
+                JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, recipe.uid}
             );
-            serakki::outcome::apply_counters(session, records, owner_slot, owner_id, owner_uid, program);
+            serakki::outcome::apply_counters(session, owner_slot, program);
             return;
         }
 
@@ -114,7 +110,7 @@ namespace serakki::job {
             serakki::record::fill(
                 records,
                 completion,
-                JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid}
+                JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, recipe.uid}
             );
             serakki::undo::commit(savepoint);
         } catch (...) {

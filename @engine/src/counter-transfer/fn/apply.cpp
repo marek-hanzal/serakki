@@ -8,7 +8,6 @@
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
 #include "outcome-plan/schema/transfer.hpp"
-#include "outcome/fn/held.hpp"
 #include "outcome/schema/refusal.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
@@ -34,7 +33,7 @@ namespace serakki::counter::transfer {
             return {};
         }
         if (items.holds[successor_slot] != 0) {
-            return std::unexpected(serakki::outcome::held(replacement->successor_id));
+            return std::unexpected(serakki::outcome::Refusal{});
         }
 
         for (const auto &counter : replacement->source_counters) {

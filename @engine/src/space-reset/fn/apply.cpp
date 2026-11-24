@@ -1,4 +1,5 @@
 #include "space-reset/fn/apply.hpp"
+
 #include "config/schema/config.hpp"
 #include "definition/schema/reference.hpp"
 #include "outcome-plan/schema/reset.hpp"
@@ -14,7 +15,6 @@
 
 #include <expected>
 #include <memory>
-#include <string>
 
 namespace serakki::space::reset {
 
@@ -29,10 +29,7 @@ namespace serakki::space::reset {
         if (target.uid != 0) {
             target_slot = serakki::space::address::find(spaces.by_address, {0, target.uid});
             if (target_slot == slot::kNoSlot) {
-                return std::unexpected(
-                    serakki::outcome::Refusal{serakki::outcome::SpaceRefusal{0, target.uid},
-                                              "Reset target Space is not initialized."}
-                );
+                return std::unexpected(serakki::outcome::Refusal{});
             }
         } else {
             target_slot = serakki::space::find(spaces, effect.target_space_id);

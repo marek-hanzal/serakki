@@ -17,8 +17,6 @@
 #include "slot/schema/slot.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/lifecycle.hpp"
-#include "space/schema/catalog.hpp"
-#include "space/schema/definition.hpp"
 #include "space/schema/spaces.hpp"
 #include "uid/schema/uid.hpp"
 #include "undo/fn/journal.hpp"
@@ -66,12 +64,10 @@ namespace serakki::space::reset {
                 sub.item_orders.clear();
                 sub.aborted_jobs.clear();
                 sub.evacuated_from = 0;
-                sub.evacuated_to = 0;
                 sub.evacuated_def = 0;
                 serakki::retirement::retire_item(session, item_slot, sub, home_uid);
                 if (sub.evacuated_from && !combined.evacuated_from) {
                     combined.evacuated_from = sub.evacuated_from;
-                    combined.evacuated_to = sub.evacuated_to;
                     combined.evacuated_def = sub.evacuated_def;
                 }
                 if (!sub.items.empty()) {
@@ -89,10 +85,7 @@ namespace serakki::space::reset {
             combined.items.push_back(std::move(d.second));
         }
         if (combined.evacuated_from) {
-            serakki::record::append(
-                records,
-                NavigationRecord{combined.evacuated_from, combined.evacuated_to, combined.evacuated_def}
-            );
+            serakki::record::append(records, NavigationRecord{combined.evacuated_from, combined.evacuated_def});
         }
         for (auto &ci : combined.items) {
             const auto cap = serakki::record::store_capture(records, std::move(ci));
@@ -118,8 +111,7 @@ namespace serakki::space::reset {
 
         /* 4. Populate fresh initial items and record ResetRecord. */
         serakki::space::populate(session, space_slot);
-        const Uid new_uid = session.config->spaces.entries[new_def_idx].uid;
-        serakki::record::append(records, ResetRecord{session.spaces.rows[space_slot].id, new_uid, false});
+        serakki::record::append(records, ResetRecord{session.spaces.rows[space_slot].id, false});
         session.dirty = true;
     }
 

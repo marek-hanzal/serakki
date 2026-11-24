@@ -1,4 +1,5 @@
 #include "job/fn/cancel.hpp"
+
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "error/fn/make.hpp"
@@ -6,7 +7,6 @@
 #include "error/schema/failure_ref.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
-#include "item/fn/definition_uid.hpp"
 #include "item/schema/items.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job/fn/find.hpp"
@@ -39,15 +39,11 @@ namespace serakki::job {
         }
 
         const auto space_id = items.locations[owner_slot].space;
-        const auto owner_uid = serakki::item::definition_uid(session.items, session.config->items, owner_slot);
         const auto recipe_uid = session.config->recipes.entries[job.recipe_idx].uid;
         const auto job_id = job.id;
         serakki::job::erase(session, job_slot);
         using serakki::job::record::JobRecord;
-        serakki::record::append(
-            records,
-            JobRecord{JobRecord::Kind::aborted, space_id, job_id, owner_id, owner_uid, recipe_uid}
-        );
+        serakki::record::append(records, JobRecord{JobRecord::Kind::aborted, space_id, job_id, owner_id, recipe_uid});
     }
 
     bool cancel(

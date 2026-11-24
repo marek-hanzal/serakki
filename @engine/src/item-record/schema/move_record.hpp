@@ -2,7 +2,6 @@
 
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
-#include "uid/schema/uid.hpp"
 
 namespace serakki::item::record {
 
@@ -12,9 +11,8 @@ namespace serakki::item::record {
      * presentation identify the step separately from any settled placement.
      */
     struct MoveRecord {
-        /* Session identity and definition UID of the Item executing Move. */
+        /* Session identity of the Item executing Move. */
         serakki::identity::Identity item = 0;
-        serakki::uid::Uid item_uid = 0;
 
         /* Origin of the step and the routed cell, including a contact cell. */
         serakki::board::location::Location previous{};

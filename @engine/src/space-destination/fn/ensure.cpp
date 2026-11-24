@@ -3,7 +3,6 @@
 #include "identity/schema/identity.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
-#include "outcome/fn/held.hpp"
 #include "outcome/schema/refusal.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
@@ -37,7 +36,7 @@ namespace serakki::space::destination {
             return existing;
         }
         if (items.holds[owner_slot] != 0) {
-            return std::unexpected(serakki::outcome::held(owner_id));
+            return std::unexpected(serakki::outcome::Refusal{});
         }
         return serakki::space::ensure_inventory(session, owner_id, definition.index, &records);
     }

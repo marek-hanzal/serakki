@@ -1,4 +1,5 @@
 #include "production/fn/start.hpp"
+
 #include "board-location/schema/location.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
@@ -11,8 +12,6 @@
 #include "error/schema/failure_ref.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "item/fn/definition_uid.hpp"
-#include "item/schema/catalog.hpp"
-#include "item/schema/definition.hpp"
 #include "item/schema/items.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job/fn/find.hpp"
@@ -99,7 +98,6 @@ namespace serakki::production {
             return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, payment.error()});
         }
 
-        const auto owner_uid = config.items.entries[definition_index].uid;
         const auto origin = items.locations[owner_slot];
         const auto start_record = serakki::record::reserve(records);
         const auto job_slot = serakki::job::create(session, owner_slot, recipe_index);
@@ -117,7 +115,7 @@ namespace serakki::production {
             );
             serakki::record::append(
                 records,
-                serakki::item::record::ConsumeRecord{location.space, claim.item_id, owner_id, item_uid, location}
+                serakki::item::record::ConsumeRecord{location.space, claim.item_id, owner_id, item_uid}
             );
         }
         if (serakki::job::find(session.jobs, job_id) == slot::kNoSlot) {
@@ -127,7 +125,7 @@ namespace serakki::production {
         serakki::record::fill(
             records,
             start_record,
-            JobRecord{JobRecord::Kind::started, origin.space, job_id, owner_id, owner_uid, recipe.uid}
+            JobRecord{JobRecord::Kind::started, origin.space, job_id, owner_id, recipe.uid}
         );
         return job_slot;
     }

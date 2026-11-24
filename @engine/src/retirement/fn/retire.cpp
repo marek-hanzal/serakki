@@ -10,8 +10,6 @@
 #include "item-state/fn/capture.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "item/fn/lifecycle.hpp"
-#include "item/schema/catalog.hpp"
-#include "item/schema/definition.hpp"
 #include "item/schema/items.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job/fn/lifecycle.hpp"
@@ -76,7 +74,6 @@ namespace serakki::retirement {
         }
 
         const Identity id = session.items.ids[root_slot];
-        const Uid def_uid = session.config->items.entries[session.items.definitions[root_slot]].uid;
         const BoardLocation loc = session.items.locations[root_slot];
         report.items.push_back(
             serakki::item::state::capture(session.items, session.config->items, session.header, root_slot, true)
@@ -85,9 +82,7 @@ namespace serakki::retirement {
         const Slot jslot = session.items.job_slots[root_slot];
         if (jslot != kNoSlot) {
             const auto &jr = session.jobs.rows[jslot];
-            report.aborted_jobs.push_back(
-                {loc.space, jr.id, id, def_uid, session.config->recipes.entries[jr.recipe_idx].uid}
-            );
+            report.aborted_jobs.push_back({loc.space, jr.id, id, session.config->recipes.entries[jr.recipe_idx].uid});
             serakki::job::erase(session, jslot);
         }
         vector::Vector<Slot, 4> owned_spaces;
@@ -199,7 +194,6 @@ namespace serakki::retirement {
                 serakki::space::navigation::set_current(session, home_id);
                 if (!report.evacuated_from) {
                     report.evacuated_from = destroyed_id;
-                    report.evacuated_to = home_id;
                     report.evacuated_def = destroyed_def_uid;
                 }
             }

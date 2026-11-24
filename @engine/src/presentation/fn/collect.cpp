@@ -1,4 +1,4 @@
-/* long-file: 283 lines; one command presentation shares record order, origin resolution and audio limits. */
+/* long-file: 276 lines; one command presentation shares record order, origin resolution and audio limits. */
 #include "presentation/fn/collect.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -41,7 +41,6 @@
 
 namespace serakki::presentation {
 
-    using serakki::counter::record::CounterChangeRecord;
     using serakki::identity::Identity;
     using serakki::item::Items;
     using serakki::item::record::ConsumeRecord;
@@ -91,9 +90,6 @@ namespace serakki::presentation {
             const std::size_t record_count = records.entries.size();
             for (std::size_t index = 0; index < record_count && old_locations.entry_count < origins.size(); ++index) {
                 const auto &record = records.entries[index];
-                if (std::holds_alternative<CounterChangeRecord>(record)) {
-                    continue;
-                }
                 if (const auto *move = std::get_if<MoveRecord>(&record)) {
                     record_first(move->item, move->previous);
                 } else if (const auto *placement = std::get_if<PlaceRecord>(&record)) {
@@ -178,9 +174,6 @@ namespace serakki::presentation {
 
         for (std::uint32_t index : command.published) {
             const auto &record = command.records.entries[index];
-            if (std::holds_alternative<CounterChangeRecord>(record)) {
-                continue;
-            }
             std::visit(
                 [&](const auto &entry) {
                     using Type = std::decay_t<decltype(entry)>;

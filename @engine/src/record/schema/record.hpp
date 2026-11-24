@@ -2,7 +2,6 @@
 
 /* Complete types of the Record variant's alternatives. */
 // IWYU pragma: begin_exports
-#include "counter-record/schema/counter_change_record.hpp"
 #include "item-record/schema/consume_record.hpp"
 #include "item-record/schema/disappear_record.hpp"
 #include "item-record/schema/interaction_record.hpp"
@@ -33,7 +32,6 @@ namespace serakki::record {
         serakki::item::record::SwapRecord,
         serakki::item::record::InteractionRecord,
         serakki::item::record::DisappearRecord,
-        serakki::counter::record::CounterChangeRecord,
         serakki::item::record::RemoveRecord,
         serakki::item::record::SpawnRecord,
         serakki::item::record::ConsumeRecord,

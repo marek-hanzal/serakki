@@ -1,4 +1,5 @@
 #include "item-remove/fn/execute.hpp"
+
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "definition/schema/reference.hpp"
@@ -10,7 +11,6 @@
 #include "item-reference/fn/resolve.hpp"
 #include "item-reference/schema/reference.hpp"
 #include "item-remove/schema/result.hpp"
-#include "item/fn/definition_uid.hpp"
 #include "item/schema/items.hpp"
 #include "record/fn/append.hpp"
 #include "record/fn/append_retirement.hpp"
@@ -54,15 +54,7 @@ namespace serakki::item::remove {
             throw error::make(WireErrorCode::item_held, {{FailureField::item_id, item_id}}, "Item is held.");
         }
 
-        serakki::record::append(
-            records,
-            serakki::item::record::DisappearRecord{
-                item_id,
-                serakki::item::definition_uid(session.items, session.config->items, item_slot),
-                location,
-                0,
-                true}
-        );
+        serakki::record::append(records, serakki::item::record::DisappearRecord{item_id, location, 0});
         const auto home_uid = session.config->start.current_space.uid;
         const auto root_capture =
             serakki::record::append_retirement(records, serakki::retirement::retire(session, item_slot, home_uid));

@@ -29,8 +29,7 @@ namespace serakki::job::record {
         serakki::identity::Identity job = 0;
         serakki::identity::Identity owner = 0;
 
-        /* Definition of the owning Item and UID of the selected Production line. */
-        serakki::uid::Uid item_uid = 0;
+        /* UID of the selected Production line. */
         serakki::uid::Uid recipe_uid = 0;
     };
 

@@ -24,7 +24,6 @@
 
 namespace serakki::record {
 
-    using serakki::counter::record::CounterChangeRecord;
     using serakki::identity::Identity;
     using serakki::item::record::DisappearRecord;
     using serakki::item::record::PlaceRecord;
@@ -97,12 +96,10 @@ namespace serakki::record {
                     using Entry = std::decay_t<decltype(entry)>;
                     if constexpr (std::is_same_v<Entry, std::monostate>) {
                         throw std::logic_error("Unfilled record on commit.");
-                    } else if constexpr (std::is_same_v<Entry, CounterChangeRecord>) {
-                        return before_member(entry.item) || final_member(entry.item);
                     } else if constexpr (std::is_same_v<Entry, RemoveRecord>) {
                         return before_member(records.captures[entry.capture].id);
                     } else if constexpr (std::is_same_v<Entry, DisappearRecord>) {
-                        return before_member(entry.item) && entry.visible && !final_member(entry.item) &&
+                        return before_member(entry.item) && !final_member(entry.item) &&
                                (!entry.successor || !final_member(entry.successor));
                     } else if constexpr (std::is_same_v<Entry, PlaceRecord> || std::is_same_v<Entry, SpawnRecord>) {
                         const Slot slot = serakki::item::find(items, entry.item);
@@ -133,7 +130,7 @@ namespace serakki::record {
             if (serakki::space::find(session.spaces, before_space) != kNoSlot) {
                 destroyed_def = 0;
             }
-            published.push_back(append(records, NavigationRecord{before_space, final_space, destroyed_def}));
+            published.push_back(append(records, NavigationRecord{before_space, destroyed_def}));
         }
     }
 

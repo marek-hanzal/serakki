@@ -33,14 +33,13 @@ namespace serakki::record {
                         job.space,
                         job.job_id,
                         job.owner_id,
-                        job.owner_uid,
                         job.recipe_uid,
                     }
                 );
             }
         }
         if (report.evacuated_from) {
-            append(records, NavigationRecord{report.evacuated_from, report.evacuated_to, report.evacuated_def});
+            append(records, NavigationRecord{report.evacuated_from, report.evacuated_def});
         }
 
         const auto root_capture = static_cast<std::uint32_t>(records.captures.size());

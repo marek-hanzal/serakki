@@ -1,4 +1,5 @@
 #include "contact/fn/apply.hpp"
+
 #include "board-location/schema/location.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/schema/context.hpp"
@@ -15,7 +16,6 @@
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
 #include "outcome/fn/apply.hpp"
-#include "outcome/fn/held.hpp"
 #include "outcome/schema/catalog.hpp"
 #include "outcome/schema/program.hpp"
 #include "outcome/schema/refusal.hpp"
@@ -34,7 +34,6 @@
 #include <expected>
 #include <memory>
 #include <optional>
-#include <string>
 #include <vector>
 
 namespace serakki::contact {
@@ -64,10 +63,10 @@ namespace serakki::contact {
         const Identity source_id = items.ids[source_slot];
         const Identity target_id = items.ids[target_slot];
         if (items.holds[source_slot] != 0) {
-            return std::unexpected(serakki::outcome::held(source_id));
+            return std::unexpected(serakki::outcome::Refusal{});
         }
         if (items.holds[target_slot] != 0) {
-            return std::unexpected(serakki::outcome::held(target_id));
+            return std::unexpected(serakki::outcome::Refusal{});
         }
 
         const auto &config = *session.config;
@@ -107,14 +106,8 @@ namespace serakki::contact {
             };
             const auto &program = config.outcomes.programs[*program_index];
             if (program.available_idx != definition::kNoIndex) {
-                const auto gate = serakki::condition::evaluate(program.available_idx, context, scratch.condition, true);
-                if (!gate.active) {
-                    return std::unexpected(
-                        outcome::Refusal{
-                            Refusal{rule.uid, receiver, 0, gate},
-                            "Selected interaction is unavailable.",
-                        }
-                    );
+                if (!serakki::condition::evaluate(program.available_idx, context, scratch.condition).active) {
+                    return std::unexpected(outcome::Refusal{});
                 }
             }
             const serakki::outcome::plan::Context plan_context{context, target_location, target_id};
@@ -129,7 +122,6 @@ namespace serakki::contact {
             );
             branch.subject_id = subject_id;
             branch.subject_def = subject_def;
-            branch.receiver = receiver;
             ++branch_count;
             return {};
         };
@@ -153,12 +145,7 @@ namespace serakki::contact {
                 const Slot live_subject = serakki::item::find(items, branch.subject_id);
                 if (live_subject == kNoSlot || items.definitions[live_subject] != branch.subject_def) {
                     serakki::record::truncate(records, record_mark);
-                    return std::unexpected(
-                        outcome::Refusal{
-                            Refusal{rule.uid, branch.receiver, branch.subject_id, {}},
-                            "Selected interaction is unavailable.",
-                        }
-                    );
+                    return std::unexpected(outcome::Refusal{});
                 }
                 if (auto status = serakki::outcome::apply(session, records, branch.plan, random, scratch, inputs);
                     !status) {

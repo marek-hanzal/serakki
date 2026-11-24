@@ -26,11 +26,6 @@ namespace serakki::contact {
          * Captured Item definition index, checked again before applying the plan.
          */
         definition::Index subject_def = definition::kNoIndex;
-
-        /*
-         * Marks the target's branch so a refusal identifies the affected side.
-         */
-        bool receiver = false;
     };
 
 } // namespace serakki::contact

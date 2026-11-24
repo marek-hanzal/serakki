@@ -1,9 +1,10 @@
 #include "outcome/fn/apply.hpp"
+
 #include "atmosphere/fn/override.hpp"
 #include "board-location/schema/location.hpp"
 #include "clock/fn/set.hpp"
 #include "counter-transfer/fn/apply.hpp"
-#include "counter/fn/apply.hpp"
+#include "counter/fn/edit.hpp"
 #include "item-remove/fn/apply.hpp"
 #include "item-replace/fn/apply.hpp"
 #include "item-replace/schema/replacement.hpp"
@@ -12,7 +13,6 @@
 #include "move/fn/execute.hpp"
 #include "outcome-placement/fn/apply.hpp"
 #include "outcome-plan/schema/plan.hpp"
-#include "outcome/fn/held.hpp"
 #include "outcome/schema/refusal.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "playlist/fn/select.hpp"
@@ -30,6 +30,7 @@
 #include <optional>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace serakki::move {
@@ -95,9 +96,9 @@ namespace serakki::outcome {
                             return {};
                         }
                         if (session.items.holds[owner_slot] != 0) {
-                            return std::unexpected(held(selected.owner_id));
+                            return std::unexpected(serakki::outcome::Refusal{});
                         }
-                        serakki::counter::apply(session, records, owner_slot, selected);
+                        (void)serakki::counter::change(session, owner_slot, selected.counter.index, selected.delta);
                         return {};
                     } else if constexpr (std::is_same_v<Effect, plan::Transfer>) {
                         return serakki::counter::transfer::apply(session, selected, last_replacement);

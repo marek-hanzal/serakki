@@ -12,9 +12,8 @@ namespace serakki::space::record {
      * forced by removal of the original Space.
      */
     struct NavigationRecord {
-        /* Session Space identities before and after the transition. */
+        /* Session Space identity before the transition. */
         serakki::identity::Identity previous = 0;
-        serakki::identity::Identity current = 0;
 
         /* Active definition UID of the removed Space, or zero for ordinary navigation. */
         serakki::uid::Uid destroyed_def = 0;

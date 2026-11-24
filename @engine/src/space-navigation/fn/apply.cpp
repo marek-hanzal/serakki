@@ -60,7 +60,7 @@ namespace serakki::space::navigation {
             return {};
         }
         serakki::space::navigation::set_current(session, target_space);
-        serakki::record::append(records, serakki::space::record::NavigationRecord{current_space, target_space, 0});
+        serakki::record::append(records, serakki::space::record::NavigationRecord{current_space, 0});
         return {};
     }
 

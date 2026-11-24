@@ -1,16 +1,15 @@
 #include "item-replace/fn/apply.hpp"
+
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "counter-runtime/schema/counter_runtime.hpp"
 #include "definition/schema/index.hpp"
 #include "definition/schema/reference.hpp"
 #include "item-replace/schema/replacement.hpp"
-#include "item/fn/definition_uid.hpp"
 #include "item/fn/find.hpp"
 #include "item/fn/lifecycle.hpp"
 #include "item/schema/items.hpp"
 #include "outcome-plan/schema/replace.hpp"
-#include "outcome/fn/held.hpp"
 #include "outcome/schema/refusal.hpp"
 #include "record/fn/append.hpp"
 #include "record/fn/append_retirement.hpp"
@@ -42,12 +41,11 @@ namespace serakki::item::replace {
             return std::nullopt;
         }
         if (items.holds[source_slot] != 0) {
-            return std::unexpected(serakki::outcome::held(effect.owner_id));
+            return std::unexpected(serakki::outcome::Refusal{});
         }
 
         const auto location = items.locations[source_slot];
         const auto space_slot = items.space_slots[source_slot];
-        const auto source_uid = serakki::item::definition_uid(session.items, session.config->items, source_slot);
         const auto counters = vector::view(items.counter_entries[source_slot]);
         std::vector<serakki::counter::runtime::CounterRuntime> captured(counters.begin(), counters.end());
 
@@ -60,7 +58,7 @@ namespace serakki::item::replace {
         serakki::record::append_retirement(records, std::move(retirement));
         serakki::record::append(
             records,
-            serakki::item::record::DisappearRecord{effect.owner_id, source_uid, location, successor_id, true}
+            serakki::item::record::DisappearRecord{effect.owner_id, location, successor_id}
         );
         serakki::record::append(
             records,
