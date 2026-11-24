@@ -2,7 +2,10 @@
 
 #include "board-location/schema/location.hpp"
 #include "outcome/schema/compiled.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 
 #include <optional>
@@ -16,16 +19,16 @@ namespace serakki::outcome::plan {
  */
 template <typename T>
 [[nodiscard]] const T &require(const Compiled<T> &operand) {
-    if (!operand) throw neon::Failure(neon::WireErrorCode::invalid_runtime, operand.error().message);
+    if (!operand) throw error::make(serakki::error::WireErrorCode::invalid_runtime, operand.error().message);
     return *operand;
 }
 
 /* Requires the captured subject before selecting a Self effect. */
 inline void require_self(serakki::identity::Identity self_id) {
     if (self_id == 0) {
-        throw neon::Failure(
-            neon::WireErrorCode::outcome_context,
-            {{neon::FailureField::reason, "missing-self"}},
+        throw error::make(
+            serakki::error::WireErrorCode::outcome_context,
+            {{serakki::error::FailureField::reason, "missing-self"}},
             "Outcome Self context is missing."
         );
     }
@@ -35,9 +38,9 @@ inline void require_self(serakki::identity::Identity self_id) {
 [[nodiscard]] inline const serakki::board::location::Location &
 require_origin(const std::optional<serakki::board::location::Location> &origin) {
     if (!origin) {
-        throw neon::Failure(
-            neon::WireErrorCode::outcome_context,
-            {{neon::FailureField::reason, "missing-origin"}},
+        throw error::make(
+            serakki::error::WireErrorCode::outcome_context,
+            {{serakki::error::FailureField::reason, "missing-origin"}},
             "Outcome origin context is missing."
         );
     }

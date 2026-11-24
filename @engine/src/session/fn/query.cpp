@@ -8,7 +8,9 @@
 #include "checkpoint/fn/read.hpp"
 #include "checkpoint/fn/write.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/state.hpp"
@@ -46,14 +48,14 @@ namespace serakki::session {
 namespace wire = skb3;
 using Operation = wire::query::Operation;
 
-using neon::Failure;
-using neon::WireErrorCode;
+using serakki::error::Failure;
+using serakki::error::WireErrorCode;
 using serakki::identity::Identity;
 
 namespace {
 
 [[noreturn]] void invalid(const char *message) {
-    throw Failure(WireErrorCode::invalid_message, message);
+    throw error::make(WireErrorCode::invalid_message, message);
 }
 
 }
@@ -67,7 +69,7 @@ void query(Session &session, std::string_view bytes, skb3::Writer &output) try {
     if (raw_operation < 64 || raw_operation > 72) {
         wire::reader::require_complete(request);
         if (raw_operation > 255) invalid("Invalid op code.");
-        throw Failure(WireErrorCode::unsupported_operation, "Unknown query operation.");
+        throw error::make(WireErrorCode::unsupported_operation, "Unknown query operation.");
     }
     const auto operation = static_cast<Operation>(raw_operation);
     const auto sequence = session.sequence;

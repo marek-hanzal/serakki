@@ -4,7 +4,8 @@
 #include "uid/fn/read.hpp"
 #include "atmosphere/fn/find.hpp"
 #include "definition/schema/def_ref.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "item/fn/find.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
@@ -30,7 +31,7 @@ namespace value = skb3::value;
 namespace {
 
 [[noreturn]] void invalid_layout(const char *message) {
-    throw neon::Failure(neon::WireErrorCode::invalid_message, message);
+    throw error::make(serakki::error::WireErrorCode::invalid_message, message);
 }
 
 }

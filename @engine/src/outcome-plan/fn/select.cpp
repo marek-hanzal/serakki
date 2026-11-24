@@ -1,4 +1,4 @@
-// long-file: 333 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
+// long-file: 335 lines; selects one Outcome's effects in the order that determines deferred errors and random draws.
 #include "outcome-plan/fn/select.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -16,7 +16,10 @@
 #include "outcome/schema/roll.hpp"
 #include "outcome/schema/spawn_target.hpp"
 #include "space-destination/schema/kind.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "move/schema/selection.hpp"
@@ -80,9 +83,8 @@ namespace serakki::outcome::plan {
 
 using neon::DefIdx;
 using neon::DefRef;
-using neon::Failure;
-using neon::FailureField;
-using neon::WireErrorCode;
+using serakki::error::FailureField;
+using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
 using serakki::undo::RewindGuard;
@@ -172,12 +174,12 @@ void select(
             [&](const auto &operation) {
                 using Operation = std::decay_t<decltype(operation)>;
                 if constexpr (std::is_same_v<Operation, outcome::Invalid>) {
-                    throw Failure(WireErrorCode::invalid_runtime, operation.fault.message);
+                    throw error::make(WireErrorCode::invalid_runtime, operation.fault.message);
                 } else if constexpr (std::is_same_v<Operation, outcome::Counter>) {
                     require_self(self_id);
                     const DefRef counter = require(operation.counter);
                     if (!counter.found()) {
-                        throw Failure(
+                        throw error::make(
                             WireErrorCode::counter_evaluation,
                             {{FailureField::item_id, self_id},
                              {FailureField::counter_uid, counter.uid},
@@ -190,7 +192,7 @@ void select(
                     require_self(self_id);
                     const DefRef counter = require(operation.counter);
                     if (!counter.found()) {
-                        throw Failure(
+                        throw error::make(
                             WireErrorCode::counter_evaluation,
                             {{FailureField::counter_uid, counter.uid},
                              {FailureField::reason, "missing-counter"}},
@@ -214,7 +216,7 @@ void select(
                     require_self(self_id);
                     const DefRef item = require(operation.item);
                     if (!item.found()) {
-                        throw Failure(
+                        throw error::make(
                             WireErrorCode::item_not_found,
                             {{FailureField::item_uid, item.uid}},
                             "Replace Item definition is missing."
@@ -246,7 +248,7 @@ void select(
                         require_self(self_id);
                         order.self_id = self_id;
                         if (serakki::recipe::find(config.recipes, self_def.idx, recipe_uid) == neon::kNoDef) {
-                            throw Failure(
+                            throw error::make(
                                 WireErrorCode::order_reference,
                                 {{FailureField::item_uid, self_def.uid},
                                  {FailureField::production_uid, recipe_uid}},
@@ -258,7 +260,7 @@ void select(
                         const auto &origin = require_origin(condition.origin);
                         if (!target.item.found() ||
                             serakki::recipe::find(config.recipes, target.item.idx, recipe_uid) == neon::kNoDef) {
-                            throw Failure(
+                            throw error::make(
                                 WireErrorCode::order_reference,
                                 {{FailureField::item_uid, target.item.uid},
                                  {FailureField::production_uid, recipe_uid}},
@@ -277,7 +279,7 @@ void select(
                     const auto &dest = require(operation.destination);
                     const auto &target = require(operation.target);
                     if (dest && target)
-                        throw Failure(WireErrorCode::invalid_runtime, "Item outcome cannot specify both destination and target.");
+                        throw error::make(WireErrorCode::invalid_runtime, "Item outcome cannot specify both destination and target.");
                     if (operation.is_self) {
                         require_self(self_id);
                         placement.self_id = self_id;
@@ -293,7 +295,7 @@ void select(
                         placement.dest = destination(*dest, context, self_id);
                         if (operation.is_self && placement.dest->kind == serakki::space::destination::Kind::inventory &&
                             placement.dest->owner_is_self) {
-                            throw Failure(
+                            throw error::make(
                                 WireErrorCode::invalid_runtime,
                                 "Self relocation cannot target Self Inventory."
                             );
@@ -326,7 +328,7 @@ void select(
             }
         }
     } else {
-        throw Failure(WireErrorCode::invalid_runtime, "Selected Outcome group is invalid.");
+        throw error::make(WireErrorCode::invalid_runtime, "Selected Outcome group is invalid.");
     }
 }
 

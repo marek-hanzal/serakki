@@ -1,6 +1,7 @@
 #include "skb3-reader/fn/cursor.hpp"
 
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "skb3-message/constant/magic.hpp"
 #include "skb3/schema/reader.hpp"
 
@@ -21,7 +22,7 @@ namespace serakki::skb3::reader {
 namespace {
 
 [[noreturn]] void invalid(const char *reason) {
-    throw neon::Failure(neon::WireErrorCode::invalid_message, reason);
+    throw error::make(serakki::error::WireErrorCode::invalid_message, reason);
 }
 
 }

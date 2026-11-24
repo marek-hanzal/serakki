@@ -1,9 +1,10 @@
-// long-file: 280 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
+// long-file: 281 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
 #include "skb3-message/schema/kind.hpp"
 #include <node_api.h>
 
-#include "error/failure.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "session/fn/command.hpp"
 #include "session/fn/control.hpp"
 #include "session/fn/create.hpp"
@@ -29,8 +30,8 @@ namespace {
 
 namespace wire = serakki::skb3;
 
-using neon::Failure;
-using neon::WireErrorCode;
+using serakki::error::Failure;
+using serakki::error::WireErrorCode;
 using serakki::session::Session;
 
 // Restrict native receiver access to objects constructed by this addon.
@@ -108,7 +109,7 @@ napi_value guard_napi(napi_env env, Fn &&fn) noexcept {
             wire::writer::begin(writer, serakki::skb3::message::Kind::failure);
             serakki::error::skb3::write(writer, failure);
             napi_value err = nullptr;
-            check_napi(env, make_err(env, static_cast<std::uint32_t>(failure.wire_code()), false, &err));
+            check_napi(env, make_err(env, static_cast<std::uint32_t>(failure.code), false, &err));
             const napi_property_descriptor prop{
                 "nativeError", nullptr, nullptr, nullptr, nullptr, copy_out(env, writer), napi_default, nullptr
             };

@@ -19,7 +19,9 @@
 #include "drop/schema/rejected.hpp"
 #include "drop/schema/result.hpp"
 #include "drop/schema/swapped.hpp"
-#include "error/failure.hpp"
+#include "error/fn/item_id.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-hold/fn/release.hpp"
 #include "item-hold/schema/hold.hpp"
@@ -48,9 +50,9 @@
 
 namespace serakki::drop {
 
-using neon::Failure;
+using serakki::error::Failure;
 using neon::kNoSlot;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::contact::Direction;
 using serakki::identity::Identity;
@@ -189,14 +191,14 @@ Result execute_command(
         }
     } catch (const Failure &error) {
         serakki::record::truncate(records, record_mark);
-        if (error.wire_code() == WireErrorCode::interaction_same_item) {
+        if (error.code == WireErrorCode::interaction_same_item) {
             return Rejected{Reason::blocked, command.source.id, target_id};
         }
-        if (error.wire_code() == WireErrorCode::interaction_rule_not_found) {
+        if (error.code == WireErrorCode::interaction_rule_not_found) {
             return Rejected{Reason::invalid_target, command.source.id, target_id};
         }
-        if (error.wire_code() == WireErrorCode::item_not_found) {
-            const Identity missing = error.item_id().value_or(0);
+        if (error.code == WireErrorCode::item_not_found) {
+            const Identity missing = serakki::error::item_id(error).value_or(0);
             return Rejected{
                 missing == target_id ? Reason::stale_target : Reason::stale_source,
                 command.source.id,

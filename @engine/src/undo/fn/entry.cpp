@@ -1,6 +1,9 @@
 #include "undo/schema/entry.hpp"
 
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 
 #include <cstdint>
 #include <limits>
@@ -16,9 +19,9 @@ std::uint16_t Entry::checked_index(std::uint32_t index) {
 }
 
 void Entry::reject_index() {
-    throw neon::Failure(
-        neon::WireErrorCode::invalid_runtime,
-        {{neon::FailureField::reason, "undo-index-out-of-range"}},
+    throw error::make(
+        serakki::error::WireErrorCode::invalid_runtime,
+        {{serakki::error::FailureField::reason, "undo-index-out-of-range"}},
         "Counter or Interval index exceeds the undo journal capacity."
     );
 }

@@ -4,7 +4,8 @@
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
 #include "definition/schema/def_ref.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
@@ -23,13 +24,12 @@ namespace serakki::start {
 
 namespace value = skb3::value;
 
-using neon::Failure;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 
 Definition compile(skb3::value::Value authored, const space::Catalog &spaces) {
-    if (!value::is_object(authored)) throw Failure(WireErrorCode::invalid_message, "start must be object.");
+    if (!value::is_object(authored)) throw error::make(WireErrorCode::invalid_message, "start must be object.");
     const auto time = clock::admit(value::integer(value::at(authored, "timeOfDayMs")));
-    if (!time) throw Failure(WireErrorCode::invalid_message, "start.timeOfDayMs invalid.");
+    if (!time) throw error::make(WireErrorCode::invalid_message, "start.timeOfDayMs invalid.");
 
     Definition definition;
     definition.time = *time;
@@ -38,7 +38,7 @@ Definition compile(skb3::value::Value authored, const space::Catalog &spaces) {
 
     const auto initial_spaces = value::at(authored, "initialSpaceUids");
     if (!value::is_array(initial_spaces)) {
-        throw Failure(WireErrorCode::invalid_message, "start.initialSpaceUids must be array.");
+        throw error::make(WireErrorCode::invalid_message, "start.initialSpaceUids must be array.");
     }
     definition.initial_spaces.reserve(value::size(initial_spaces));
     std::unordered_set<uid::Uid> seen_spaces;
@@ -46,12 +46,12 @@ Definition compile(skb3::value::Value authored, const space::Catalog &spaces) {
         const auto space_uid = uid::read(entry);
         const neon::DefRef space{space_uid, serakki::space::find(spaces, space_uid)};
         if (!space.found() || !seen_spaces.insert(space.uid).second) {
-            throw Failure(WireErrorCode::invalid_runtime, "Initial Space UIDs are invalid or repeated.");
+            throw error::make(WireErrorCode::invalid_runtime, "Initial Space UIDs are invalid or repeated.");
         }
         definition.initial_spaces.push_back(space);
     }
     if (!seen_spaces.contains(definition.current_space.uid)) {
-        throw Failure(WireErrorCode::invalid_runtime, "Current Space UID must be among initial Spaces.");
+        throw error::make(WireErrorCode::invalid_runtime, "Current Space UID must be among initial Spaces.");
     }
     return definition;
 }

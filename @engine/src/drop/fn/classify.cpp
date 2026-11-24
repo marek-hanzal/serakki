@@ -9,7 +9,9 @@
 #include "drop/schema/plan.hpp"
 #include "drop/schema/reason.hpp"
 #include "drop/schema/semantic_command.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "kernel/types.hpp"
 #include "item/fn/find.hpp"
 #include "item/schema/items.hpp"
@@ -28,10 +30,9 @@
 
 namespace serakki::drop {
 
-using neon::Failure;
-using neon::FailureField;
+using serakki::error::FailureField;
 using neon::kNoSlot;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using serakki::session::Session;
 using serakki::slot::Slot;
 
@@ -74,7 +75,7 @@ Plan classify_command(const Session &session, const DropCommand &command) {
             return reject(Reason::invalid_target);
         const Slot space = serakki::space::find(session.spaces, command.target.space);
         if (space == kNoSlot) {
-            throw Failure(
+            throw error::make(
                 WireErrorCode::space_not_found,
                 {{FailureField::space, command.target.space}},
                 "Space instance is missing."

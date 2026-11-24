@@ -1,7 +1,10 @@
 #include "item/fn/definition_uid.hpp"
 #include "item-reference/fn/resolve.hpp"
 #include "board-location/schema/location.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "item-reference/schema/reference.hpp"
 #include "kernel/types.hpp"
 #include "item/fn/find.hpp"
@@ -16,9 +19,8 @@
 
 namespace serakki::item::reference {
 
-using neon::Failure;
-using neon::FailureField;
-using neon::WireErrorCode;
+using serakki::error::FailureField;
+using serakki::error::WireErrorCode;
 using neon::kNoSlot;
 using serakki::slot::Slot;
 
@@ -27,16 +29,16 @@ Slot resolve(const serakki::session::Session &session, const Reference &item_ref
     const Slot item_slot = serakki::item::find(items, item_reference.item);
     if (item_reference.exact) {
         if (item_slot == kNoSlot)
-            throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, item_reference.item}}, "Item missing.");
+            throw error::make(WireErrorCode::item_not_found, {{FailureField::item_id, item_reference.item}}, "Item missing.");
         if (items.revisions[item_slot] != item_reference.revision)
-            throw Failure(WireErrorCode::revision_conflict, {{FailureField::entity_id, item_reference.item}}, "Stale revision.");
+            throw error::make(WireErrorCode::revision_conflict, {{FailureField::entity_id, item_reference.item}}, "Stale revision.");
         return item_slot;
     }
     if (item_slot == kNoSlot || serakki::item::definition_uid(
         session.items, session.config->items, item_slot
     ) != item_reference.definition ||
         items.locations[item_slot] != item_reference.location) {
-        throw Failure(
+        throw error::make(
             WireErrorCode::board_item_reference_conflict,
             {{FailureField::item_id, item_reference.item}},
             "Item reference conflict."

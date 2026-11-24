@@ -1,6 +1,7 @@
 #include "query/fn/read.hpp"
 
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "query/schema/query.hpp"
 #include "query/schema/reach.hpp"
 #include "selector/fn/read.hpp"
@@ -31,7 +32,7 @@ Reach read_reach(skb3::value::Value authored, bool allow_world) {
     if (distance == "near") return Reach::two;
     if (distance == "far") return Reach::away;
     if (allow_world && distance == "spaces") return Reach::world;
-    throw neon::Failure(neon::WireErrorCode::invalid_message, "Invalid query distance.");
+    throw error::make(serakki::error::WireErrorCode::invalid_message, "Invalid query distance.");
 }
 
 }

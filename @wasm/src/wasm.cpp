@@ -14,7 +14,9 @@
 // `environ_sizes_get`, `clock_time_get`, `fd_close`, `fd_seek`, `fd_write`, `proc_exit`).
 // The WASI runtime imports the clock for timed futex waits.
 #include "skb3-message/schema/kind.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "session/fn/command.hpp"
 #include "session/fn/control.hpp"
 #include "session/fn/create.hpp"
@@ -37,8 +39,8 @@
 
 namespace {
     namespace wire = serakki::skb3;
-    using neon::Failure;
-    using neon::WireErrorCode;
+    using serakki::error::Failure;
+    using serakki::error::WireErrorCode;
 
     // One WebAssembly.Instance owns one engine and its reusable byte capacity. No
     // exported pointer is an engine handle or an independently issued identity.
@@ -82,7 +84,7 @@ namespace {
 
         [[nodiscard]] std::string_view take(std::uint32_t size) {
             if (!input || size != length)
-                throw Failure(WireErrorCode::invalid_message, "WASM input was not reserved.");
+                throw serakki::error::make(WireErrorCode::invalid_message, "WASM input was not reserved.");
             length = 0;
             return {input.get(), size};
         }
@@ -124,7 +126,7 @@ std::uint32_t serakki_abi_version() noexcept {
 std::uint32_t serakki_input_reserve(std::uint32_t length) noexcept {
     const auto status = protect([&] {
         if (session.closed)
-            throw Failure(WireErrorCode::invalid_message, "WASM instance is closed.");
+            throw serakki::error::make(WireErrorCode::invalid_message, "WASM instance is closed.");
         const auto capacity = length == 0 ? 1U : length;
         if (capacity > session.capacity) {
             // The host immediately overwrites all requested bytes. Value
@@ -144,7 +146,7 @@ std::uint32_t serakki_input_reserve(std::uint32_t length) noexcept {
 std::uint32_t serakki_create(std::uint32_t length) noexcept {
     return protect([&] {
         if (session.closed || session.engine)
-            throw Failure(WireErrorCode::invalid_message, "WASM instance already used.");
+            throw serakki::error::make(WireErrorCode::invalid_message, "WASM instance already used.");
         session.engine = serakki::session::create(session.take(length));
     });
 }
@@ -154,7 +156,7 @@ std::uint32_t serakki_create(std::uint32_t length) noexcept {
 std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noexcept {
     return protect([&] {
         if (!session.engine || session.closed)
-            throw Failure(WireErrorCode::invalid_message, "WASM engine is unavailable.");
+            throw serakki::error::make(WireErrorCode::invalid_message, "WASM engine is unavailable.");
         const auto input = session.take(length);
         auto &engine = *session.engine;
         switch (operation) {
@@ -169,11 +171,11 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
             break;
         case 6:
             if (!input.empty())
-                throw Failure(WireErrorCode::invalid_message, "WASM read has no input.");
+                throw serakki::error::make(WireErrorCode::invalid_message, "WASM read has no input.");
             serakki::session::inspect(engine, session.writer);
             break;
         default:
-            throw Failure(WireErrorCode::unsupported_operation, "Unknown WASM operation.");
+            throw serakki::error::make(WireErrorCode::unsupported_operation, "Unknown WASM operation.");
         }
     });
 }

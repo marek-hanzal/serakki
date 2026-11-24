@@ -1,5 +1,6 @@
 #include "item-instances/fn/read.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "item-instances/schema/filter.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
@@ -34,7 +35,7 @@ serakki::item::instances::Filter read(serakki::skb3::Reader &reader) {
     }
     if (wire::reader::boolean(reader)) filter.space = wire::reader::safe_int(reader, true);
     wire::reader::require_complete(reader);
-    if (invalid_count) throw neon::Failure(neon::WireErrorCode::invalid_message, "Filter array requires 1..200 entries.");
+    if (invalid_count) throw error::make(serakki::error::WireErrorCode::invalid_message, "Filter array requires 1..200 entries.");
     return filter;
 }
 

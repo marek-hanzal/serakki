@@ -7,7 +7,10 @@
 #include "slot/schema/slot.hpp"
 #include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "production-input/fn/inspect.hpp"
 #include "condition/schema/result.hpp"
@@ -40,9 +43,8 @@ using serakki::identity::Identity;
 using serakki::slot::Slot;
 
 using neon::DefIdx;
-using neon::Failure;
-using neon::FailureField;
-using neon::WireErrorCode;
+using serakki::error::FailureField;
+using serakki::error::WireErrorCode;
 
 void status(
     serakki::skb3::Writer &writer,
@@ -53,7 +55,7 @@ void status(
 ) {
     const Slot owner = serakki::item::find(session.items, owner_id);
     if (owner == kNoSlot) {
-        throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Production owner is missing.");
+        throw error::make(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Production owner is missing.");
     }
     const auto &item = session.config->items.entries[session.items.definitions[owner]];
     const Slot active = session.items.job_slots[owner];

@@ -11,7 +11,10 @@
 #include "recipe/schema/catalog.hpp"
 #include "atmosphere/schema/catalog.hpp"
 #include "atmosphere/schema/definition.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
@@ -78,9 +81,9 @@ View build(
     const auto &spaces = session.spaces;
     const Slot space_slot = serakki::space::find(spaces, space_id);
     if (space_slot == neon::kNoSlot) {
-        throw neon::Failure(
-            neon::WireErrorCode::space_not_found,
-            {{neon::FailureField::space, space_id}},
+        throw error::make(
+            serakki::error::WireErrorCode::space_not_found,
+            {{serakki::error::FailureField::space, space_id}},
             "Board Space is missing."
         );
     }

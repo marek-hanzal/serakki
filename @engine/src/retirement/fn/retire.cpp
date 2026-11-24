@@ -10,7 +10,10 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -53,9 +56,8 @@
 
 namespace serakki::retirement {
 
-using neon::Failure;
-using neon::FailureField;
-using neon::WireErrorCode;
+using serakki::error::FailureField;
+using serakki::error::WireErrorCode;
 using neon::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
@@ -168,7 +170,7 @@ void retire_space(
     if (session.header.current_space == destroyed_id) {
         const Slot home_slot = serakki::space::address::find(session.spaces.by_address, {0, home_uid});
         if (home_slot == kNoSlot) {
-            throw Failure(
+            throw error::make(
                 WireErrorCode::space_not_found,
                 {{FailureField::space_uid, home_uid}},
                 "Home Space is missing during evacuation."

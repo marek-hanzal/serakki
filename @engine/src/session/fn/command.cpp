@@ -16,7 +16,9 @@
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "undo/service/savepoint.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "kernel/types.hpp"
 #include "presentation/fn/apply.hpp"
 #include "presentation/fn/prepare.hpp"
@@ -54,8 +56,8 @@ namespace serakki::session {
 
 namespace wire = skb3;
 
-using neon::Failure;
-using neon::WireErrorCode;
+using serakki::error::Failure;
+using serakki::error::WireErrorCode;
 using neon::kMaxSafeInt;
 using serakki::identity::Identity;
 using serakki::interaction::view::Invalidation;
@@ -65,7 +67,7 @@ using skb3::Writer;
 namespace {
 
 [[noreturn]] void invalid_message(const char *reason) {
-    throw Failure(WireErrorCode::invalid_message, reason);
+    throw error::make(WireErrorCode::invalid_message, reason);
 }
 
 void cleanup_interaction(Session &session, Identity id) {
@@ -76,7 +78,7 @@ void cleanup_interaction(Session &session, Identity id) {
         if (serakki::item::hold::release(session, {gesture->source.id, gesture->hold})) {
             serakki::space::navigation::settle(session, before_space.id);
             if (session.sequence == kMaxSafeInt)
-                throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
+                throw error::make(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
             serakki::record::Records empty;
             auto delta = serakki::presentation::prepare(
                 session.presentation,
@@ -121,7 +123,7 @@ void command(Session &session, std::string_view bytes, Writer &writer) {
             operation_code > static_cast<std::uint64_t>(serakki::skb3::command::Operation::ui_interaction_execute)) {
             wire::command::require_complete(input);
             if (operation_code > 255) invalid_message("Operation code must be an unsigned byte.");
-            throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
+            throw error::make(WireErrorCode::unsupported_operation, "Unknown command operation.");
         }
         const auto operation = static_cast<serakki::skb3::command::Operation>(operation_code);
 
@@ -160,7 +162,7 @@ void command(Session &session, std::string_view bytes, Writer &writer) {
         const bool changed = session.dirty || !session.published_records.empty() ||
                              draft.random.words != session.random.words;
         if (changed && session.sequence == kMaxSafeInt)
-            throw Failure(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
+            throw error::make(WireErrorCode::invalid_runtime, "Commit sequence exhausted.");
 
         /* The published reason uses the settled source and hold. */
         const auto invalidation = gesture
@@ -198,9 +200,9 @@ void command(Session &session, std::string_view bytes, Writer &writer) {
     } catch (const Failure &error) {
         failure = error;
     } catch (const std::invalid_argument &) {
-        failure.emplace(WireErrorCode::invalid_message, "Invalid numeric command value.");
+        failure = error::make(WireErrorCode::invalid_message, "Invalid numeric command value.");
     } catch (const std::overflow_error &) {
-        failure.emplace(WireErrorCode::invalid_runtime, "Runtime identity cursor exhausted.");
+        failure = error::make(WireErrorCode::invalid_runtime, "Runtime identity cursor exhausted.");
     }
 
     if (failure) {

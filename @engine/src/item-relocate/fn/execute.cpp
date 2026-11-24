@@ -5,7 +5,10 @@
 #include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
 #include "config/schema/config.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "item-relocate/schema/result.hpp"
 #include "kernel/types.hpp"
 #include "record/fn/append.hpp"
@@ -28,9 +31,8 @@
 
 namespace serakki::item::relocate {
 
-using neon::Failure;
-using neon::FailureField;
-using neon::WireErrorCode;
+using serakki::error::FailureField;
+using serakki::error::WireErrorCode;
 using neon::kNoSlot;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
@@ -46,16 +48,16 @@ Result execute(
     const auto &spaces = session.spaces;
     const Slot item_slot = serakki::item::find(items, item);
     if (item_slot == kNoSlot)
-        throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, item}}, "Item does not exist.");
+        throw error::make(WireErrorCode::item_not_found, {{FailureField::item_id, item}}, "Item does not exist.");
     if (items.holds[item_slot] != 0)
-        throw Failure(WireErrorCode::item_held, {{FailureField::item_id, item}}, "Item is held.");
+        throw error::make(WireErrorCode::item_held, {{FailureField::item_id, item}}, "Item is held.");
 
     const Slot destination_slot = serakki::space::find(spaces, destination.space);
     Slot ancestor = destination_slot;
     while (ancestor != kNoSlot && spaces.rows[ancestor].owner_id != 0) {
         const Identity owner = spaces.rows[ancestor].owner_id;
         if (owner == item) {
-            throw Failure(
+            throw error::make(
                 WireErrorCode::placement_unavailable,
                 {{FailureField::reason, "inventory:self"}},
                 "inventory:self"
@@ -66,7 +68,7 @@ Result execute(
         ancestor = items.space_slots[owner_slot];
     }
     if (destination_slot == kNoSlot) {
-        throw Failure(
+        throw error::make(
             WireErrorCode::space_not_found, {{FailureField::space, destination.space}}, "Space missing."
         );
     }
@@ -76,7 +78,7 @@ Result execute(
     const Slot occupant = serakki::board::occupant(board, destination.x, destination.y);
     if (!serakki::space::contains(definition, destination.x, destination.y) ||
         (occupant != kNoSlot && occupant != item_slot)) {
-        throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
+        throw error::make(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
     }
 
     const auto previous = items.locations[item_slot];

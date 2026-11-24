@@ -6,7 +6,8 @@
 #include "board/fn/occupant.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
-#include "error/failure.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "clock/schema/clock.hpp"
@@ -31,6 +32,8 @@
 #include <vector>
 
 using namespace neon;
+using serakki::error::Failure;
+using serakki::error::WireErrorCode;
 
 using serakki::config::Config;
 
@@ -60,7 +63,7 @@ void test_runtime_state_rejects_inventory_cycle(const Config &cfg) {
         serakki::session::state::validate(state, cfg);
         NEON_CHECK(false);
     } catch (const Failure &failure) {
-        NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_runtime);
-        NEON_CHECK(std::string_view(failure.what()) == "Inventory ownership contains a cycle.");
+        NEON_CHECK(failure.code == WireErrorCode::invalid_runtime);
+        NEON_CHECK(std::string_view(failure.message) == "Inventory ownership contains a cycle.");
     }
 }

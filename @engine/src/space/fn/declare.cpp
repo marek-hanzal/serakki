@@ -2,7 +2,8 @@
 
 #include "config/fn/claim.hpp"
 #include "uid/fn/read.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "flat-map/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "skb3-value/fn/read.hpp"
@@ -23,7 +24,7 @@ namespace value = skb3::value;
 std::vector<skb3::value::Value> declare(
     skb3::value::Value authored, Catalog &catalog, serakki::config::Builder &builder
 ) {
-    if (!value::is_array(authored)) throw neon::Failure(neon::WireErrorCode::invalid_message, "spaces must be array.");
+    if (!value::is_array(authored)) throw error::make(serakki::error::WireErrorCode::invalid_message, "spaces must be array.");
 
     catalog.entries.reserve(value::size(authored));
     flat_map::reserve(catalog.by_uid, value::size(authored));

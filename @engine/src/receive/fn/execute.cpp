@@ -7,7 +7,11 @@
 #include "contact/fn/select.hpp"
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "outcome/fn/failure.hpp"
@@ -33,10 +37,9 @@
 
 namespace serakki::receive {
 
-using neon::Failure;
-using neon::FailureField;
+using serakki::error::FailureField;
 using neon::kNoSlot;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
 using serakki::item::record::InteractionRecord;
@@ -52,13 +55,13 @@ Result execute(
     serakki::production::input::Scratch &inputs
 ) {
     if (command.source == command.target)
-        throw Failure(WireErrorCode::interaction_same_item, "Interaction requires distinct Items.");
+        throw error::make(WireErrorCode::interaction_same_item, "Interaction requires distinct Items.");
 
     const auto &items = session.items;
     auto require_participant = [&](Identity id) -> Slot {
         const Slot slot = serakki::item::find(items, id);
         if (slot == kNoSlot) {
-            throw Failure(
+            throw error::make(
                 WireErrorCode::item_not_found,
                 {{FailureField::item_id, id}},
                 "Interaction participant is missing."
@@ -69,14 +72,14 @@ Result execute(
     const Slot source = require_participant(command.source);
     const Slot target = require_participant(command.target);
     if (items.revisions[source] != command.source_revision) {
-        throw Failure(
+        throw error::make(
             WireErrorCode::revision_conflict,
             {{FailureField::entity_id, command.source}},
             "Interaction participant revision is stale."
         );
     }
     if (items.revisions[target] != command.target_revision) {
-        throw Failure(
+        throw error::make(
             WireErrorCode::revision_conflict,
             {{FailureField::entity_id, command.target}},
             "Interaction participant revision is stale."
@@ -88,7 +91,7 @@ Result execute(
     const auto *rule = serakki::contact::select(
         *session.config, items.definitions[source], items.definitions[target]
     );
-    if (!rule) throw Failure(WireErrorCode::interaction_rule_not_found, "No interaction rule matches.");
+    if (!rule) throw error::make(WireErrorCode::interaction_rule_not_found, "No interaction rule matches.");
 
     Result result{};
     result.source_before = serakki::record::store_capture(records, serakki::item::state::capture(

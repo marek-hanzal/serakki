@@ -4,7 +4,8 @@
 #include "skb3-tree/fn/root.hpp"
 #include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "checkpoint/fn/read.hpp"
 #include "skb3-construct/schema/request.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
@@ -26,7 +27,7 @@ namespace serakki::skb3::construct {
 namespace {
 
 [[noreturn]] void invalid_message(const char *reason) {
-    throw neon::Failure(neon::WireErrorCode::invalid_message, reason);
+    throw error::make(serakki::error::WireErrorCode::invalid_message, reason);
 }
 
 }

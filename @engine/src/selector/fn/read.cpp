@@ -3,7 +3,8 @@
 #include "uid/fn/read.hpp"
 #include "config/schema/config.hpp"
 #include "definition/schema/def_ref.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "group/fn/find.hpp"
 #include "item/fn/find.hpp"
 #include "selector/schema/kind.hpp"
@@ -29,7 +30,7 @@ Selector read(skb3::value::Value authored, const config::Config &config) {
         const auto uid = uid::read(value::at(authored, "groupUid"));
         return {Kind::group, {uid, group::find(config.groups, uid)}};
     }
-    throw neon::Failure(neon::WireErrorCode::invalid_message, "Invalid selector type.");
+    throw error::make(serakki::error::WireErrorCode::invalid_message, "Invalid selector type.");
 }
 
 }

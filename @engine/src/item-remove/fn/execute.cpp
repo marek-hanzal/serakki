@@ -3,7 +3,10 @@
 #include "item-remove/fn/execute.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-reference/fn/resolve.hpp"
 #include "item-reference/schema/reference.hpp"
@@ -26,9 +29,8 @@
 
 namespace serakki::item::remove {
 
-using neon::Failure;
-using neon::FailureField;
-using neon::WireErrorCode;
+using serakki::error::FailureField;
+using serakki::error::WireErrorCode;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
 
@@ -42,14 +44,14 @@ Result execute(
     const auto &items = session.items;
     const auto location = items.locations[item_slot];
     if (location.space != session.header.current_space) {
-        throw Failure(
+        throw error::make(
             WireErrorCode::item_outside_active_space,
             {{FailureField::item_id, item_id}, {FailureField::space, location.space}},
             "Item is not in the active Space."
         );
     }
     if (items.holds[item_slot] != 0)
-        throw Failure(WireErrorCode::item_held, {{FailureField::item_id, item_id}}, "Item is held.");
+        throw error::make(WireErrorCode::item_held, {{FailureField::item_id, item_id}}, "Item is held.");
 
     serakki::record::append(
         records,

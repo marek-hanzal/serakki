@@ -12,7 +12,8 @@
 #include "contact/schema/branch.hpp"
 #include "contact/schema/direction.hpp"
 #include "contact/schema/rule.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/fn/select.hpp"
@@ -45,12 +46,11 @@
 namespace serakki::contact {
 
 using neon::DefIdx;
-using neon::Failure;
 using neon::InteractionRefusal;
 using neon::kNoSlot;
 using neon::OutcomeRefusal;
 using neon::OutcomeStatus;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
 using serakki::record::Records;
@@ -112,7 +112,7 @@ OutcomeStatus apply(
             {config.items.entries[owner_def].uid, owner_def},
         };
         const auto &program = config.outcomes.programs[*program_index];
-        if (!program.available) throw Failure(WireErrorCode::invalid_runtime, program.available.error().message);
+        if (!program.available) throw error::make(WireErrorCode::invalid_runtime, program.available.error().message);
         if (program.available->uid != 0) {
             const auto gate = serakki::condition::evaluate(*program.available, context, scratch.condition, true);
             if (!gate.active) {

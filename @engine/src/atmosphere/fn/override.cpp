@@ -6,7 +6,11 @@
 #include "atmosphere/fn/effective.hpp"
 #include "atmosphere/fn/find.hpp"
 #include "config/schema/config.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "clock/constant/day_ms.hpp"
 #include "clock/constant/game_ms_per_step.hpp"
@@ -36,9 +40,8 @@ namespace serakki::atmosphere {
 
 using neon::DefIdx;
 using neon::DefRef;
-using neon::Failure;
-using neon::FailureField;
-using neon::WireErrorCode;
+using serakki::error::FailureField;
+using serakki::error::WireErrorCode;
 using neon::kNoDef;
 using neon::kNoSlot;
 using serakki::identity::Identity;
@@ -94,7 +97,7 @@ void select(
     serakki::time::Milliseconds duration_ms
 ) {
     auto transition_failure = [&](const char *reason) {
-        return Failure(
+        return error::make(
             WireErrorCode::atmosphere_transition,
             {{FailureField::space, space_id},
              {FailureField::atmosphere_uid, target_uid},
@@ -110,7 +113,7 @@ void select(
     if (current_atmosphere.uid == 0) throw transition_failure("missing-atmosphere");
     if (current_atmosphere.uid == target_uid) return;
     if (duration_ms > serakki::clock::kDayMs)
-        throw Failure(WireErrorCode::invalid_runtime, "Atmosphere duration is invalid.");
+        throw error::make(WireErrorCode::invalid_runtime, "Atmosphere duration is invalid.");
     std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition;
     if (duration_ms != 0) {
         transition = serakki::atmosphere::state::AtmosphereTransitionState{

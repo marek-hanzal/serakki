@@ -4,8 +4,8 @@ namespace serakki::skb3 {
 struct Writer;
 }
 
-namespace neon {
-class Failure;
+namespace serakki::error {
+struct Failure;
 }
 
 namespace serakki::error::skb3 {
@@ -15,6 +15,6 @@ namespace serakki::error::skb3 {
  * The caller supplies the framing for a command reply, an inspection
  * response or a standalone failure from a host.
  */
-void write(serakki::skb3::Writer &writer, const neon::Failure &failure);
+void write(serakki::skb3::Writer &writer, const serakki::error::Failure &failure);
 
 }

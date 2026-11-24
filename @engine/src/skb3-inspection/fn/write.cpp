@@ -8,7 +8,7 @@
 
 namespace serakki::skb3::inspection {
 
-void write(Writer &writer, const neon::Failure *failure) {
+void write(Writer &writer, const serakki::error::Failure *failure) {
     writer::begin(writer, message::Kind::inspection);
     writer::text(writer, "engine");
     writer::boolean(writer, failure == nullptr);

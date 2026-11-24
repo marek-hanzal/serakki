@@ -7,7 +7,8 @@
 #include "config/schema/config.hpp"
 #include "config/schema/builder.hpp"
 #include "outcome/fn/compile.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "kernel/types.hpp"
 #include "query/fn/read.hpp"
 #include "recipe/schema/recipe.hpp"
@@ -32,9 +33,8 @@ namespace value = skb3::value;
 
 using serakki::config::Builder;
 using neon::DefIdx;
-using neon::Failure;
 using neon::kNoDef;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using serakki::skb3::value::Value;
 using serakki::uid::Uid;
 
@@ -52,7 +52,7 @@ Recipe compile(
         if (uid == 0) return kNoDef;
         const DefIdx index = condition::find(builder.config.conditions, owner_item, uid);
         if (index == kNoDef)
-            throw Failure(WireErrorCode::invalid_message, "Recipe gate must reference a Condition of its Item.");
+            throw error::make(WireErrorCode::invalid_message, "Recipe gate must reference a Condition of its Item.");
         return index;
     };
     recipe.available_idx = read_gate("available");
@@ -63,16 +63,16 @@ Recipe compile(
     }
 
     const auto inputs = value::at(line, "input");
-    if (!value::is_array(inputs)) throw Failure(WireErrorCode::invalid_message, "line.input must be array.");
+    if (!value::is_array(inputs)) throw error::make(WireErrorCode::invalid_message, "line.input must be array.");
     recipe.materials.reserve(value::size(inputs));
     for (const auto input : inputs) {
         if (value::text(value::at(input, "type")) != "materials")
-            throw Failure(WireErrorCode::invalid_message, "Unsupported production input type.");
+            throw error::make(WireErrorCode::invalid_message, "Unsupported production input type.");
         const auto quantity = value::unsigned_integer(value::at(input, "quantity"));
-        if (quantity == 0) throw Failure(WireErrorCode::invalid_message, "Material quantity must be positive.");
+        if (quantity == 0) throw error::make(WireErrorCode::invalid_message, "Material quantity must be positive.");
         const auto query = serakki::query::read(value::at(input, "query"), builder.config, false);
         if (query.selector.kind != serakki::selector::Kind::any && !query.selector.target.found())
-            throw Failure(WireErrorCode::invalid_message, "Material selector definition is missing.");
+            throw error::make(WireErrorCode::invalid_message, "Material selector definition is missing.");
         recipe.materials.push_back({
             .quantity = quantity,
             .selector_idx = query.selector.target.idx,

@@ -1,7 +1,10 @@
 #include "space-navigation/fn/history.hpp"
 #include "space-navigation/fn/select.hpp"
 
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "kernel/types.hpp"
 #include "space/fn/find.hpp"
 #include "session/schema/session.hpp"
@@ -12,8 +15,8 @@ namespace serakki::space::navigation {
 
 void select(serakki::session::Session &session, serakki::identity::Identity space) {
     if (serakki::space::find(session.spaces, space) == neon::kNoSlot) {
-        throw neon::Failure(
-            neon::WireErrorCode::space_not_found, {{neon::FailureField::space, space}}, "Space not initialized."
+        throw error::make(
+            serakki::error::WireErrorCode::space_not_found, {{serakki::error::FailureField::space, space}}, "Space not initialized."
         );
     }
     serakki::space::navigation::set_current(session, space);

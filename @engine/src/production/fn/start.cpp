@@ -8,7 +8,10 @@
 #include "condition/schema/result.hpp"
 #include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
 #include "production-input/fn/allocate.hpp"
@@ -52,9 +55,9 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     const auto &items = session.items;
     const auto owner_id = owner_slot != neon::kNoSlot ? items.ids[owner_slot] : 0;
     if (owner_id == 0) {
-        throw neon::Failure(
-            neon::WireErrorCode::item_not_found,
-            {{neon::FailureField::item_id, gate_context.subject_id}},
+        throw error::make(
+            serakki::error::WireErrorCode::item_not_found,
+            {{serakki::error::FailureField::item_id, gate_context.subject_id}},
             "Production owner is missing."
         );
     }
@@ -62,9 +65,9 @@ std::expected<serakki::slot::Slot, StartRefusal> start(
     const auto &config = *session.config;
     const auto &recipe = config.recipes.entries[recipe_index];
     if (recipe.owner_item != definition_index) {
-        throw neon::Failure(
-            neon::WireErrorCode::production_line_not_found,
-            {{neon::FailureField::item_id, owner_id}, {neon::FailureField::production_uid, recipe.uid}},
+        throw error::make(
+            serakki::error::WireErrorCode::production_line_not_found,
+            {{serakki::error::FailureField::item_id, owner_id}, {serakki::error::FailureField::production_uid, recipe.uid}},
             "Production recipe is missing."
         );
     }

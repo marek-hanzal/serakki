@@ -9,7 +9,8 @@
 #include "contact/schema/index.hpp"
 #include "counter/fn/compile.hpp"
 #include "counter/schema/catalog.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "group/fn/compile.hpp"
 #include "group/schema/catalog.hpp"
 #include "interval/fn/compile.hpp"
@@ -42,7 +43,7 @@ namespace value = skb3::value;
 
 Config compile(skb3::value::Value authored) {
     if (!value::is_object(authored)) {
-        throw neon::Failure(neon::WireErrorCode::invalid_message, "Config must be an object.");
+        throw error::make(serakki::error::WireErrorCode::invalid_message, "Config must be an object.");
     }
     Config config;
     Builder builder{config, {}, {}};

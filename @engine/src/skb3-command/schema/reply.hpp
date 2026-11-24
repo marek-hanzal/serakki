@@ -5,8 +5,8 @@
 #include <cstdint>
 #include <span>
 
-namespace neon {
-class Failure;
+namespace serakki::error {
+struct Failure;
 }
 
 namespace serakki::record {
@@ -32,7 +32,7 @@ struct Reply {
     const serakki::record::Records &records;
     std::span<const std::uint32_t> published;
     const serakki::command::result::CommandResult &result;
-    const neon::Failure *failure;
+    const serakki::error::Failure *failure;
 };
 
 }

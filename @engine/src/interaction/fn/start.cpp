@@ -1,6 +1,9 @@
 #include "interaction/fn/start.hpp"
 
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "interaction-view/schema/view.hpp"
 #include "interaction/schema/pending.hpp"
@@ -24,9 +27,9 @@ bool start(
 ) {
     if (state.retired_through && interaction_id <= *state.retired_through) return false;
     if (state.active) {
-        throw neon::Failure(
-            neon::WireErrorCode::interaction_busy,
-            {{neon::FailureField::item_id, source.id}},
+        throw error::make(
+            serakki::error::WireErrorCode::interaction_busy,
+            {{serakki::error::FailureField::item_id, source.id}},
             "Another interaction owns the source."
         );
     }

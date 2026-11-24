@@ -5,7 +5,8 @@
 #include "board-view/schema/notice.hpp"
 #include "config/schema/config.hpp"
 #include "detail-subject/schema/subject.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/types.hpp"
@@ -141,13 +142,13 @@ Delta prepare(const State &state, const serakki::session::Session &session, cons
 
     if ((delta.reset && (state.epoch == neon::kMaxSafeInt || state.reset_revision == neon::kMaxSafeInt)) ||
         command.steps > neon::kMaxSafeInt - state.steps) {
-        throw neon::Failure(neon::WireErrorCode::invalid_runtime, "Presentation counter exhausted.");
+        throw error::make(serakki::error::WireErrorCode::invalid_runtime, "Presentation counter exhausted.");
     }
     if (!want_hints || delta.reset) return delta;
 
     collect(state, items, space, command, scratch, delta);
     if (delta.reset && state.reset_revision == neon::kMaxSafeInt)
-        throw neon::Failure(neon::WireErrorCode::invalid_runtime, "Presentation reset counter exhausted.");
+        throw error::make(serakki::error::WireErrorCode::invalid_runtime, "Presentation reset counter exhausted.");
     return delta;
 }
 

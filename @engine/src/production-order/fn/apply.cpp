@@ -4,7 +4,8 @@
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
 #include "recipe/fn/find.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "kernel/types.hpp"
 #include "outcome-plan/schema/order.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
@@ -45,7 +46,7 @@ neon::OutcomeStatus apply(
         if (owner_slot == neon::kNoSlot || items.definitions[owner_slot] != definition_index) return {};
         const auto recipe_index = serakki::recipe::find(config.recipes, definition_index, order.recipe_uid);
         if (recipe_index == neon::kNoDef) {
-            throw neon::Failure(neon::WireErrorCode::order_reference, "Order recipe missing.");
+            throw error::make(serakki::error::WireErrorCode::order_reference, "Order recipe missing.");
         }
         const serakki::condition::Context context{
             session, plan.population_mark, plan.self_mark, plan.context_mark, owner_slot, order.self_id, plan.origin,

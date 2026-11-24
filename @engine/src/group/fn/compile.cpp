@@ -2,7 +2,8 @@
 
 #include "config/fn/claim.hpp"
 #include "uid/fn/read.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "group/fn/find.hpp"
 #include "group/schema/catalog.hpp"
 #include "group/schema/membership.hpp"
@@ -20,13 +21,12 @@ namespace serakki::group {
 
 namespace value = skb3::value;
 
-using neon::Failure;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 
 Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) {
-    if (!value::is_array(authored)) throw Failure(WireErrorCode::invalid_message, "groups must be array.");
+    if (!value::is_array(authored)) throw error::make(WireErrorCode::invalid_message, "groups must be array.");
     if (value::size(authored) > Membership::kLimit)
-        throw Failure(WireErrorCode::invalid_message, "Too many Group definitions.");
+        throw error::make(WireErrorCode::invalid_message, "Too many Group definitions.");
 
     Catalog catalog;
     catalog.uids.reserve(value::size(authored));
@@ -39,13 +39,13 @@ Catalog compile(skb3::value::Value authored, serakki::config::Builder &builder) 
 }
 
 Membership compile(skb3::value::Value authored, const Catalog &catalog) {
-    if (!value::is_array(authored)) throw Failure(WireErrorCode::invalid_message, "item.groups must be array.");
+    if (!value::is_array(authored)) throw error::make(WireErrorCode::invalid_message, "item.groups must be array.");
 
     Membership membership;
     bool has_duplicate = false;
     for (const auto entry : authored) {
         const auto index = find(catalog, uid::read(entry));
-        if (index == neon::kNoDef) throw Failure(WireErrorCode::invalid_message, "Item references a missing Group.");
+        if (index == neon::kNoDef) throw error::make(WireErrorCode::invalid_message, "Item references a missing Group.");
         const auto bit = Membership::Mask{1} << index;
         has_duplicate |= (membership.mask & bit) != 0;
         membership.mask |= bit;
@@ -54,7 +54,7 @@ Membership compile(skb3::value::Value authored, const Catalog &catalog) {
      * UID reads and catalog lookup take precedence over duplicate diagnosis,
      * including for entries after the first repeated Group.
      */
-    if (has_duplicate) throw Failure(WireErrorCode::invalid_message, "Item Group memberships must be unique.");
+    if (has_duplicate) throw error::make(WireErrorCode::invalid_message, "Item Group memberships must be unique.");
     return membership;
 }
 

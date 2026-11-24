@@ -6,7 +6,11 @@
 #include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
 #include "recipe/fn/find.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "job-state/schema/job_state.hpp"
@@ -44,7 +48,7 @@ state::JobState start(
     if (require_visible) {
         const auto visible_index = config.recipes.entries[recipe_index].visible_idx;
         if (visible_index != neon::kNoDef && !serakki::condition::evaluate(visible_index, context, conditions).active)
-            throw neon::Failure(neon::WireErrorCode::action_line_unavailable, "Action recipe is hidden.");
+            throw error::make(serakki::error::WireErrorCode::action_line_unavailable, "Action recipe is hidden.");
     }
 
     const auto started = serakki::production::start(
@@ -73,17 +77,17 @@ state::JobState start(
     const auto &items = session.items;
     const auto owner_slot = serakki::item::find(items, owner_id);
     if (owner_slot == neon::kNoSlot)
-        throw neon::Failure(
-            neon::WireErrorCode::item_not_found, {{neon::FailureField::item_id, owner_id}}, "Owner missing."
+        throw error::make(
+            serakki::error::WireErrorCode::item_not_found, {{serakki::error::FailureField::item_id, owner_id}}, "Owner missing."
         );
 
     const auto recipe_index = serakki::recipe::find(
         session.config->recipes, items.definitions[owner_slot], recipe_uid
     );
     if (recipe_index == neon::kNoDef)
-        throw neon::Failure(
-            neon::WireErrorCode::production_line_not_found,
-            {{neon::FailureField::item_id, owner_id}, {neon::FailureField::production_uid, recipe_uid}},
+        throw error::make(
+            serakki::error::WireErrorCode::production_line_not_found,
+            {{serakki::error::FailureField::item_id, owner_id}, {serakki::error::FailureField::production_uid, recipe_uid}},
             "Production recipe missing."
         );
 

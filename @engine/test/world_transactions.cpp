@@ -1,4 +1,4 @@
-// long-file: 467 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 470 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
 #include "atmosphere/fn/override.hpp"
 #include "clock/fn/set.hpp"
 #include "counter/fn/edit.hpp"
@@ -25,7 +25,8 @@
 #include "config/schema/config.hpp"
 #include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
-#include "error/failure.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "clock/schema/clock.hpp"
 #include "counter/schema/bounds.hpp"
 #include "counter/schema/value.hpp"
@@ -65,6 +66,8 @@
 #include <vector>
 
 using namespace neon;
+using serakki::error::Failure;
+using serakki::error::WireErrorCode;
 
 using serakki::config::Config;
 
@@ -201,7 +204,7 @@ static void test_world_swap_exhausted_revisions_preserves_board(const Config &cf
             serakki::item::swap(world, a, b);
             NEON_CHECK(false);
         } catch (const Failure &failure) {
-            NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_runtime);
+            NEON_CHECK(failure.code == WireErrorCode::invalid_runtime);
         }
         draft_untouched = serakki::undo::mark(world.journal) == before && !world.dirty;
     }

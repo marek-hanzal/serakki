@@ -4,7 +4,10 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/types.hpp"
@@ -33,8 +36,8 @@ void cancel(
     const auto owner_slot = job.owner_slot;
     const auto owner_id = items.ids[owner_slot];
     if (items.holds[owner_slot] != 0)
-        throw neon::Failure(
-            neon::WireErrorCode::item_held, {{neon::FailureField::item_id, owner_id}}, "Item is held."
+        throw error::make(
+            serakki::error::WireErrorCode::item_held, {{serakki::error::FailureField::item_id, owner_id}}, "Item is held."
         );
 
     const auto space_id = items.locations[owner_slot].space;

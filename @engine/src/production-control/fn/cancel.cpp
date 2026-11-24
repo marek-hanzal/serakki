@@ -3,7 +3,10 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "recipe/schema/catalog.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-reference/fn/resolve.hpp"
 #include "item-reference/schema/board.hpp"
@@ -41,10 +44,10 @@ bool cancel(
         serakki::item::reference::resolve(session, {owner.id, 0, owner.def_uid, owner.location, false});
     const auto &job = jobs.rows[job_slot];
     if (!enabled(session, owner_slot, job.recipe_idx, std::optional{job.id}, conditions)) {
-        throw neon::Failure(
-            neon::WireErrorCode::control_unavailable,
-            {{neon::FailureField::item_id, owner.id},
-             {neon::FailureField::production_uid, session.config->recipes.entries[job.recipe_idx].uid}},
+        throw error::make(
+            serakki::error::WireErrorCode::control_unavailable,
+            {{serakki::error::FailureField::item_id, owner.id},
+             {serakki::error::FailureField::production_uid, session.config->recipes.entries[job.recipe_idx].uid}},
             "Line control is unavailable."
         );
     }

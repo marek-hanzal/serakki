@@ -1,4 +1,4 @@
-// long-file: 419 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
+// long-file: 421 lines; one Condition evaluation shares pinned reads, short-circuit order, and rule witness selection.
 #include "undo/fn/journal.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "atmosphere/fn/effective.hpp"
@@ -27,7 +27,10 @@
 #include "config/schema/slice.hpp"
 #include "counter/fn/has.hpp"
 #include "counter/fn/value.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/failure_ref.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
@@ -72,13 +75,12 @@ struct Pattern;
 using serakki::clock::Clock;
 using neon::DefIdx;
 using neon::DefRef;
-using neon::Failure;
-using neon::FailureField;
-using neon::FailureRef;
+using serakki::error::FailureField;
+using serakki::error::FailureRef;
 using neon::kNoDef;
 using neon::kNoSlot;
 using serakki::query::Reach;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using BoardLocation = serakki::board::location::Location;
 using serakki::identity::Identity;
 using serakki::session::Session;
@@ -104,7 +106,7 @@ namespace {
     if (witness.rule_index != kNoDef) references.emplace_back(FailureField::rule_index, witness.rule_index);
     references.emplace_back(FailureField::reason, reason);
     if (counter_uid) references.emplace_back(FailureField::counter_uid, counter_uid);
-    throw Failure(WireErrorCode::condition_evaluation, std::move(references), "Condition evaluation failed.");
+    throw error::make(WireErrorCode::condition_evaluation, std::move(references), "Condition evaluation failed.");
 }
 
 Result execute(
@@ -136,7 +138,7 @@ Result execute(
         if (id == 0 || id != context.subject_id) reject(condition_uid, context.author.uid, "invalid-subject");
     }
     if (!context.author.found()) {
-        throw Failure(
+        throw error::make(
             WireErrorCode::item_not_found,
             {{FailureField::item_uid, context.author.uid}},
             "Condition Item definition is missing."
@@ -183,7 +185,7 @@ Result execute(
                 if (space_slot == kNoSlot) {
                     std::vector<FailureRef> references;
                     if (context.origin->space) references.emplace_back(FailureField::space, context.origin->space);
-                    throw Failure(
+                    throw error::make(
                         WireErrorCode::space_not_found, std::move(references), "Condition origin Space is missing."
                     );
                 }

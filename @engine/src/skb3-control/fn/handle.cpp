@@ -1,6 +1,8 @@
 #include "skb3-control/fn/handle.hpp"
 
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "interaction-view/fn/read.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "interaction/fn/target.hpp"
@@ -21,14 +23,14 @@
 
 namespace serakki::skb3::control {
 
-using neon::Failure;
-using neon::WireErrorCode;
+using serakki::error::Failure;
+using serakki::error::WireErrorCode;
 using serakki::identity::Identity;
 
 namespace {
 
 [[noreturn]] void invalid(const char *message) {
-    throw Failure(WireErrorCode::invalid_message, message);
+    throw error::make(WireErrorCode::invalid_message, message);
 }
 
 }
@@ -49,7 +51,7 @@ void handle(
     if (raw_operation < 128 || raw_operation > 130) {
         reader::require_complete(request);
         if (raw_operation > 255) invalid("Invalid op code.");
-        throw Failure(WireErrorCode::unsupported_operation, "Unknown control operation.");
+        throw error::make(WireErrorCode::unsupported_operation, "Unknown control operation.");
     }
     const auto operation = static_cast<Operation>(raw_operation);
 

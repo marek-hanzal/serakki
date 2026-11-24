@@ -2,7 +2,8 @@
 #include "skb3-tree/schema/tree.hpp"
 #include "skb3-message/schema/kind.hpp"
 #include "check.hpp"
-#include "error/failure.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "clock/constant/day_ms.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/fn/step.hpp"
@@ -222,11 +223,10 @@ static void test_skb3_tagged_admission() {
         try {
             wire::fixture::parse(tree, wire::writer::bytes(writer));
             NEON_CHECK(false);
-        } catch (const Failure &failure) {
-            NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_message);
+        } catch (const serakki::error::Failure &failure) {
+            NEON_CHECK(failure.code == serakki::error::WireErrorCode::invalid_message);
         }
     }
-
     constexpr int depth = 8000;
     wire::writer::begin(writer, serakki::skb3::message::Kind::value);
     for (int level = 0; level < depth; ++level) wire::fixture::array(writer, 1);

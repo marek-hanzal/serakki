@@ -1,0 +1,32 @@
+#pragma once
+
+#include "error/schema/failure.hpp"
+#include "error/schema/failure_ref.hpp"
+#include "error/world_issue.hpp"
+
+#include <cstdint>
+#include <initializer_list> // IWYU pragma: keep
+#include <string>
+#include <vector>
+
+namespace serakki::error {
+
+enum class WireErrorCode : std::uint32_t;
+struct InteractionFailureDetail;
+
+/* Builds a rejection carried by its code alone on the wire. */
+[[nodiscard]] Failure make(WireErrorCode code, std::string message);
+
+/* Captures a fixed set of diagnostic values in caller order. */
+[[nodiscard]] Failure make(WireErrorCode code, std::initializer_list<FailureRef> references, std::string message);
+
+/* Takes the diagnostic values assembled by a rejecting operation. */
+[[nodiscard]] Failure make(WireErrorCode code, std::vector<FailureRef> references, std::string message);
+
+/* Encodes a refused contact with its rule and blocking witness. */
+[[nodiscard]] Failure make(InteractionFailureDetail detail, std::string message);
+
+/* Reports violations found while validating the runtime snapshot. */
+[[nodiscard]] Failure make(std::vector<neon::WorldIssue> issues);
+
+}

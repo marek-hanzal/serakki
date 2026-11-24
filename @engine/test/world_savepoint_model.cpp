@@ -1,5 +1,6 @@
-// long-file: 282 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+// long-file: 286 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
 #include "clock/fn/set.hpp"
+#include "error/schema/failure.hpp"
 #include "counter/fn/edit.hpp"
 #include "item/fn/lifecycle.hpp"
 #include "item/fn/move.hpp"
@@ -48,6 +49,7 @@
 #include <optional>
 #include <utility>
 #include <vector>
+#include <string>
 
 using namespace neon;
 
@@ -276,6 +278,8 @@ void test_world_savepoint_model(const Config &cfg) {
         live[1][1] = spawn(1);
         check(live[1][1].handle.slot != created.handle.slot, "live Item slot was allocated twice");
         check_board(live);
+    } catch (const serakki::error::Failure &failure) {
+        check(false, failure.message.c_str());
     } catch (const std::exception &error) {
         check(false, error.what());
     }

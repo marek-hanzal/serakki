@@ -1,4 +1,4 @@
-// long-file: 323 lines; compiles and registers one Item's Condition programs and their shared tables.
+// long-file: 324 lines; compiles and registers one Item's Condition programs and their shared tables.
 #include "condition/fn/compile.hpp"
 
 #include "config/fn/claim.hpp"
@@ -32,7 +32,8 @@
 #include "counter/fn/find.hpp"
 #include "counter/schema/value.hpp"
 #include "definition/schema/def_ref.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "flat-map/fn/edit.hpp"
 #include "query/fn/read.hpp"
 #include "query/schema/query.hpp"
@@ -67,7 +68,7 @@ using uid::Uid;
 namespace {
 
 [[noreturn]] void bad_condition(const char *message = "Invalid Condition operand.") {
-    throw neon::Failure(neon::WireErrorCode::invalid_message, message);
+    throw error::make(serakki::error::WireErrorCode::invalid_message, message);
 }
 
 Program compile(Value authored, Uid uid, DefIdx owner_item, Catalog &catalog, Builder &builder) {

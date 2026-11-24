@@ -1,7 +1,8 @@
 #include "checkpoint/fn/read.hpp"
 
 #include "checkpoint/schema/checkpoint.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
@@ -24,8 +25,7 @@ namespace serakki::checkpoint::skb3 {
 namespace wire = serakki::skb3;
 
 serakki::checkpoint::Checkpoint read(serakki::skb3::Reader &reader, const serakki::config::Config &config) {
-    using neon::Failure;
-    using neon::WireErrorCode;
+    using serakki::error::WireErrorCode;
     using serakki::identity::Identity;
     using serakki::random::State;
 
@@ -43,13 +43,13 @@ serakki::checkpoint::Checkpoint read(serakki::skb3::Reader &reader, const serakk
     auto runtime_state = serakki::session::state::skb3::read(reader, has_invalid_numeric_value);
     wire::reader::require_complete(reader);
     if (has_invalid_numeric_value) {
-        throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
+        throw error::make(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
     }
 
     session::state::validate(runtime_state, config);
     auto check_issued_identity = [&](Identity identity) {
         if (identity == 0 || identity > identity_cursor) {
-            throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
+            throw error::make(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
         }
     };
     for (const auto &space : runtime_state.spaces) check_issued_identity(space.id);

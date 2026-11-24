@@ -6,7 +6,10 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "space-destination/schema/kind.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
@@ -101,9 +104,9 @@ neon::OutcomeStatus apply(
     const auto &target = **resolved;
 
     if (!effect.is_self && !effect.item.found()) {
-        throw neon::Failure(
-            neon::WireErrorCode::item_not_found,
-            {{neon::FailureField::item_uid, effect.item.uid}},
+        throw error::make(
+            serakki::error::WireErrorCode::item_not_found,
+            {{serakki::error::FailureField::item_uid, effect.item.uid}},
             "Drop Item definition is missing."
         );
     }

@@ -3,7 +3,8 @@
 #include "board-location/schema/location.hpp"
 #include "drop/schema/semantic_command.hpp"
 #include "drop/schema/semantic_occupant.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "interaction-view/schema/invalidation.hpp"
 #include "interaction-view/schema/target.hpp"
 #include "interaction-view/schema/view.hpp"
@@ -27,7 +28,7 @@ serakki::drop::SemanticCommand drop(
     const auto &gesture = state.active;
     if (!gesture || gesture->id != interaction_id || gesture->invalidated != view::Invalidation::none ||
         !gesture->hold) {
-        throw neon::Failure(neon::WireErrorCode::interaction_retired, "Interaction no longer owns its source.");
+        throw error::make(serakki::error::WireErrorCode::interaction_retired, "Interaction no longer owns its source.");
     }
     return {gesture->hold, gesture->source, target.location, target.occupant};
 }

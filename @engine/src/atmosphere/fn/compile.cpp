@@ -7,7 +7,8 @@
 #include "atmosphere/schema/phase.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "flat-map/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "skb3-value/fn/read.hpp"
@@ -28,8 +29,7 @@ namespace serakki::atmosphere {
 namespace value = skb3::value;
 
 using serakki::config::Builder;
-using neon::Failure;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using serakki::uid::Uid;
 
 namespace {
@@ -43,14 +43,14 @@ Definition read(skb3::value::Value authored, Builder &builder) {
     if (!lighting) return definition;
     const auto phases = value::find(*lighting, "phases");
     if (!phases) return definition;
-    if (!value::is_array(*phases)) throw Failure(WireErrorCode::invalid_message, "atmosphere phases must be array.");
+    if (!value::is_array(*phases)) throw error::make(WireErrorCode::invalid_message, "atmosphere phases must be array.");
 
     definition.phases.reserve(value::size(*phases));
     for (const auto authored_phase : *phases) {
         const Uid phase_uid = uid::read(value::at(authored_phase, "uid"));
         config::claim(builder, phase_uid);
         const auto time = serakki::clock::admit(value::integer(value::at(authored_phase, "timeOfDayMs")));
-        if (!time) throw Failure(WireErrorCode::invalid_message, "Atmosphere phase time invalid.");
+        if (!time) throw error::make(WireErrorCode::invalid_message, "Atmosphere phase time invalid.");
         definition.phases.push_back({phase_uid, *time});
     }
     std::ranges::stable_sort(definition.phases, {}, [](const Phase &phase) {
@@ -62,7 +62,7 @@ Definition read(skb3::value::Value authored, Builder &builder) {
 }
 
 Catalog compile(skb3::value::Value authored, Builder &builder) {
-    if (!value::is_array(authored)) throw Failure(WireErrorCode::invalid_message, "atmospheres must be array.");
+    if (!value::is_array(authored)) throw error::make(WireErrorCode::invalid_message, "atmospheres must be array.");
 
     Catalog catalog;
     catalog.entries.reserve(value::size(authored));

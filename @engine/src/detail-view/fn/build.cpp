@@ -11,7 +11,10 @@
 #include "detail-view/schema/line.hpp"
 #include "detail-view/schema/view.hpp"
 #include "detail-view/schema/work.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
@@ -129,8 +132,8 @@ std::optional<View> build(
     ) : retired->def_uid;
     const auto definition_index = serakki::item::find(config.items, definition_uid);
     if (definition_index == neon::kNoDef) {
-        throw neon::Failure(
-            neon::WireErrorCode::item_not_found, {{neon::FailureField::item_uid, definition_uid}}, "Detail Item is missing."
+        throw error::make(
+            serakki::error::WireErrorCode::item_not_found, {{serakki::error::FailureField::item_uid, definition_uid}}, "Detail Item is missing."
         );
     }
     const auto &item = config.items.entries[definition_index];

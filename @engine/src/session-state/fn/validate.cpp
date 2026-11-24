@@ -1,4 +1,4 @@
-/* long-file: 287 lines; one validator checks identities, references and gameplay invariants across the same Session snapshot. */
+/* long-file: 289 lines; one validator checks identities, references and gameplay invariants across the same Session snapshot. */
 #include "session-state/fn/validate.hpp"
 
 #include "space/fn/find.hpp"
@@ -9,8 +9,11 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "counter-state/schema/counter_state.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "error/world_issue.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_interval_state.hpp"
@@ -65,8 +68,7 @@ namespace {
 using neon::AtmosphereIssue;
 using neon::CounterIssue;
 using neon::DefIdx;
-using neon::Failure;
-using neon::FailureField;
+using serakki::error::FailureField;
 using neon::JobReferenceIssue;
 using neon::JobTimeIssue;
 using neon::LocationIssue;
@@ -74,7 +76,7 @@ using neon::OccupiedLocationIssue;
 using neon::PlaylistIssue;
 using neon::ScheduleIssue;
 using neon::ScheduleIssueReason;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using neon::WorldIssue;
 using neon::kMaxSafeInt;
 using neon::kNoDef;
@@ -82,7 +84,7 @@ using serakki::identity::Identity;
 using serakki::uid::Uid;
 
 [[noreturn]] void malformed(const char *msg) {
-    throw Failure(WireErrorCode::invalid_runtime, msg);
+    throw error::make(WireErrorCode::invalid_runtime, msg);
 }
 
 enum class Role : std::uint8_t { item, rev, hold, space, job };
@@ -119,7 +121,7 @@ void validate(const State &state, const Config &config) {
     for (std::size_t i = 0; i < state.items.size(); ++i) {
         const auto &it = state.items[i];
         if (serakki::item::find(config.items, it.def_uid) == kNoDef) {
-            throw Failure(
+            throw error::make(
                 WireErrorCode::item_not_found,
                 {{FailureField::item_uid, it.def_uid}},
                 "Runtime Item definition is missing."
@@ -281,7 +283,7 @@ void validate(const State &state, const Config &config) {
     std::ranges::sort(conflicts, {}, &Conflict::first);
     for (auto &c : conflicts)
         issues.emplace_back(OccupiedLocationIssue{std::move(c.items), state.items[c.first].location});
-    if (!issues.empty()) throw Failure(std::move(issues));
+    if (!issues.empty()) throw error::make(std::move(issues));
 }
 
 }

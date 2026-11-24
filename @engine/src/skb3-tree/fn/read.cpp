@@ -1,6 +1,7 @@
 #include "skb3-tree/fn/read.hpp"
 
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "kernel/types.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3-tree/schema/member.hpp"
@@ -23,7 +24,7 @@ using serakki::skb3::value::Tag;
 namespace {
 
 [[noreturn]] void invalid_value(const char *message) {
-    throw neon::Failure(neon::WireErrorCode::invalid_message, message);
+    throw error::make(serakki::error::WireErrorCode::invalid_message, message);
 }
 
 }

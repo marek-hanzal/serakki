@@ -1,4 +1,4 @@
-// long-file: 448 lines; lowers one authored Outcome into its choice, roll and effect tables.
+// long-file: 450 lines; lowers one authored Outcome into its choice, roll and effect tables.
 #include "outcome/fn/compile.hpp"
 
 #include "skb3-value/fn/unsigned_integer.hpp"
@@ -13,7 +13,9 @@
 #include "config/schema/config.hpp"
 #include "recipe/fn/find.hpp"
 #include "config/schema/slice.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "clock/constant/day_ms.hpp"
 #include "clock/fn/admit.hpp"
 #include "clock/schema/clock.hpp"
@@ -61,9 +63,9 @@ namespace value = skb3::value;
 
 using neon::DefIdx;
 using neon::DefRef;
-using neon::Failure;
+using serakki::error::Failure;
 using neon::Slice;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using neon::kNoDef;
 using skb3::value::Value;
 using uid::Uid;
@@ -93,7 +95,7 @@ std::uint32_t compile(
         } catch (const InvalidOperand &) {
         } catch (const std::invalid_argument &) {
         }
-        if (strict) throw Failure(WireErrorCode::invalid_message, "Invalid Interval Outcome value.");
+        if (strict) throw error::make(WireErrorCode::invalid_message, "Invalid Interval Outcome value.");
         return std::unexpected{Fault{"Invalid functional Outcome value."}};
     };
     auto checked_reference = [strict](DefRef ref) {
@@ -442,7 +444,7 @@ std::uint32_t compile(
     catalog.programs.push_back(std::move(program));
     return index;
 } catch (const InvalidPlaylistUid &) {
-    throw Failure(WireErrorCode::invalid_message, "Playlist Outcome must reference an existing playlist.");
+    throw error::make(WireErrorCode::invalid_message, "Playlist Outcome must reference an existing playlist.");
 }
 
 }

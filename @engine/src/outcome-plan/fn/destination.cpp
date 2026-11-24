@@ -4,7 +4,10 @@
 #include "condition/schema/context.hpp"
 #include "outcome/schema/destination.hpp"
 #include "space-destination/schema/kind.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "identity/schema/identity.hpp"
 #include "outcome-plan/fn/require.hpp"
 #include "outcome-plan/schema/context.hpp"
@@ -41,9 +44,9 @@ Destination destination(const outcome::Destination &spec, const Context &context
             resolved.owner_id = self_id;
         } else {
             if (context.interaction_target == 0) {
-                throw neon::Failure(
-                    neon::WireErrorCode::outcome_context,
-                    {{neon::FailureField::reason, "missing-interaction-target"}},
+                throw error::make(
+                    serakki::error::WireErrorCode::outcome_context,
+                    {{serakki::error::FailureField::reason, "missing-interaction-target"}},
                     "Interaction target context is missing."
                 );
             }

@@ -1,9 +1,10 @@
-// long-file: 377 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
+// long-file: 380 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
 #include "skb3-message/schema/kind.hpp"
 #include "skb3-command/schema/operation.hpp"
 #include "skb3-query/schema/operation.hpp"
 #include "check.hpp"
-#include "error/failure.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "kernel/types.hpp"
 #include "session/fn/command.hpp"
 #include "session/fn/create.hpp"
@@ -35,6 +36,8 @@
 namespace wire = serakki::skb3;
 
 using namespace neon;
+using serakki::error::Failure;
+using serakki::error::WireErrorCode;
 using serakki::identity::Identity;
 using serakki::session::Session;
 using serakki::uid::Uid;
@@ -70,7 +73,7 @@ void test_construct_rejects_invalid_config(std::span<const std::uint8_t> config)
     try {
         (void)make_session(config);
     } catch (const Failure &failure) {
-        NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_message);
+        NEON_CHECK(failure.code == WireErrorCode::invalid_message);
         return;
     }
     NEON_CHECK(false);

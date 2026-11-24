@@ -8,7 +8,8 @@
 #include "contact/schema/rule.hpp"
 #include "counter/fn/compile.hpp"
 #include "counter/schema/initial.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "group/fn/compile.hpp"
 #include "group/schema/membership.hpp"
 #include "item/schema/definition.hpp"
@@ -34,7 +35,7 @@ namespace value = skb3::value;
 namespace {
 
 [[noreturn]] void invalid_item(const char *message) {
-    throw neon::Failure(neon::WireErrorCode::invalid_message, message);
+    throw error::make(serakki::error::WireErrorCode::invalid_message, message);
 }
 
 }

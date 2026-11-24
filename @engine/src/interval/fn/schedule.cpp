@@ -2,7 +2,8 @@
 
 #include "session/schema/session.hpp"
 #include "config/schema/config.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "vector/fn/view.hpp"
@@ -38,8 +39,7 @@
 namespace serakki::interval {
 
 using neon::DefIdx;
-using neon::Failure;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using neon::kStepMs;
 using neon::kNoSlot;
 using serakki::identity::Identity;
@@ -101,7 +101,7 @@ void credit(serakki::session::Session &session, Slot item_slot, std::vector<DefI
         auto &deadline = deadlines[interval.receipt_slot];
         const std::uint64_t previous_remaining = deadline > previous_timeline ? deadline - previous_timeline : 0;
         if (previous_remaining == 0 || previous_remaining > interval.period_ms)
-            throw Failure(WireErrorCode::invalid_runtime, "Interval phase is invalid.");
+            throw error::make(WireErrorCode::invalid_runtime, "Interval phase is invalid.");
         if (deadline <= timeline) {
             due_definitions.push_back(index);
             if (record_undo) {

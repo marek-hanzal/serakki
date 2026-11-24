@@ -4,7 +4,10 @@
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
 #include "placement/schema/kind.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/failure_ref.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-spawn/schema/result.hpp"
@@ -33,10 +36,9 @@
 namespace serakki::item::spawn {
 
 using neon::DefIdx;
-using neon::Failure;
-using neon::FailureField;
-using neon::FailureRef;
-using neon::WireErrorCode;
+using serakki::error::FailureField;
+using serakki::error::FailureRef;
+using serakki::error::WireErrorCode;
 using neon::kNoDef;
 using neon::kNoSlot;
 using serakki::grid::Position;
@@ -55,7 +57,7 @@ Result execute(
     const auto &config = *session.config;
     const DefIdx item_definition = serakki::item::find(config.items, item_uid);
     if (item_definition == kNoDef) {
-        throw Failure(
+        throw error::make(
             WireErrorCode::item_not_found,
             {{FailureField::item_uid, item_uid}},
             "Item definition is missing."
@@ -67,7 +69,7 @@ Result execute(
     if (space_slot == kNoSlot) {
         std::vector<FailureRef> references;
         if (space_id) references.emplace_back(FailureField::space, space_id);
-        throw Failure(WireErrorCode::space_not_found, std::move(references), "Space has no active Board.");
+        throw error::make(WireErrorCode::space_not_found, std::move(references), "Space has no active Board.");
     }
 
     const auto &space = session.spaces.rows[space_slot];
@@ -79,7 +81,7 @@ Result execute(
         space, definition, anchor, serakki::placement::Kind::drop, 1, std::nullopt, random, scratch
     );
     if (!cells)
-        throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
+        throw error::make(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
 
     const Position cell = cells->front();
     const Slot item_slot = serakki::item::create(session, item_definition, space_slot, cell.x, cell.y);

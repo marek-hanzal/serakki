@@ -11,7 +11,8 @@
 #include "drop/schema/command.hpp"
 #include "drop/schema/exact_command.hpp"
 #include "drop/schema/semantic_command.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "item-activate/fn/board.hpp"
 #include "item-activate/fn/ui.hpp"
 #include "item-hold/fn/acquire.hpp"
@@ -66,8 +67,7 @@ namespace serakki::skb3::command {
 
 namespace wire = serakki::skb3;
 
-using neon::Failure;
-using neon::WireErrorCode;
+using serakki::error::WireErrorCode;
 using neon::kStepMs;
 using serakki::command::result::CommandResult;
 using serakki::identity::Identity;
@@ -80,7 +80,7 @@ using BoardLocation = serakki::board::location::Location;
 namespace {
 
 [[noreturn]] void invalid_message(const char *reason) {
-    throw Failure(WireErrorCode::invalid_message, reason);
+    throw error::make(WireErrorCode::invalid_message, reason);
 }
 
 void check_non_ui_origin(Origin k) {
@@ -182,7 +182,7 @@ CommandResult dispatch_ui(Session &session, Operation operation, Reader &input, 
         );
     }
     default:
-        throw Failure(WireErrorCode::unsupported_operation, "Unknown UI command.");
+        throw error::make(WireErrorCode::unsupported_operation, "Unknown UI command.");
     }
 }
 
@@ -208,7 +208,7 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
         const auto time_of_day_ms = wire::reader::safe_int(input, false);
         require_complete(input);
         const auto time = serakki::clock::admit(time_of_day_ms);
-        if (!time) throw Failure(WireErrorCode::invalid_runtime, "World time out of range.");
+        if (!time) throw error::make(WireErrorCode::invalid_runtime, "World time out of range.");
         serakki::clock::set(session, *time);
         return std::monostate{};
     }
@@ -339,7 +339,7 @@ CommandResult dispatch(Session &session, Operation operation, Reader &input, Dra
     }
     }
     require_complete(input);
-    throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
+    throw error::make(WireErrorCode::unsupported_operation, "Unknown command operation.");
 }
 
 }

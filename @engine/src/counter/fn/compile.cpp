@@ -12,7 +12,8 @@
 #include "counter/schema/initial.hpp"
 #include "counter/schema/value.hpp"
 #include "definition/schema/def_ref.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "flat-map/fn/edit.hpp"
 #include "flat-map/schema/map.hpp"
 #include "kernel/types.hpp"
@@ -35,7 +36,7 @@ namespace value = skb3::value;
 namespace {
 
 [[noreturn]] void invalid(const char *message) {
-    throw neon::Failure(neon::WireErrorCode::invalid_message, message);
+    throw error::make(serakki::error::WireErrorCode::invalid_message, message);
 }
 
 }

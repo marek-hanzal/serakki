@@ -2,7 +2,9 @@
 
 #include "condition/schema/result.hpp"
 #include "condition/schema/witness.hpp"
-#include "error/failure.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/failure_ref.hpp"
+#include "error/schema/interaction_failure_detail.hpp"
 #include "error/world_issue.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
@@ -16,14 +18,16 @@
 #include <variant>
 #include <vector>
 
+namespace serakki::error {
+struct SingleJobRef;
+}
+
 namespace serakki::error::skb3 {
 
 namespace wire = serakki::skb3;
 
 using neon::AtmosphereIssue;
 using neon::CounterIssue;
-using neon::FailureRef;
-using neon::InteractionFailureDetail;
 using neon::JobReferenceIssue;
 using neon::JobTimeIssue;
 using neon::LocationIssue;
@@ -31,7 +35,6 @@ using neon::OccupiedLocationIssue;
 using neon::PlaylistIssue;
 using neon::ScheduleIssue;
 using neon::ScheduleIssueReason;
-using neon::SingleJobRef;
 using neon::WorldIssue;
 using neon::kMaxSafeInt;
 using neon::kNoDef;
@@ -104,9 +107,9 @@ void write_issue(serakki::skb3::Writer &writer, const WorldIssue &issue) {
 
 } // namespace
 
-void write(serakki::skb3::Writer &writer, const neon::Failure &failure) {
-    const auto code = static_cast<std::uint32_t>(failure.wire_code());
-    if (const auto *references = std::get_if<std::vector<FailureRef>>(&failure.payload());
+void write(serakki::skb3::Writer &writer, const serakki::error::Failure &failure) {
+    const auto code = static_cast<std::uint32_t>(failure.code);
+    if (const auto *references = std::get_if<std::vector<FailureRef>>(&failure.payload);
         references && !references->empty()) {
         wire::writer::u8(writer, 1);
         wire::writer::varint(writer, code);
@@ -127,7 +130,7 @@ void write(serakki::skb3::Writer &writer, const neon::Failure &failure) {
                 reference.value
             );
         }
-    } else if (const auto *interaction = std::get_if<InteractionFailureDetail>(&failure.payload())) {
+    } else if (const auto *interaction = std::get_if<InteractionFailureDetail>(&failure.payload)) {
         wire::writer::u8(writer, 2);
         wire::writer::varint(writer, code);
         wire::writer::varint(writer, interaction->rule_uid);
@@ -147,7 +150,7 @@ void write(serakki::skb3::Writer &writer, const neon::Failure &failure) {
             if (condition.witness.group_uid) wire::writer::varint(writer, condition.witness.group_uid);
             if (condition.witness.rule_index != kNoDef) wire::writer::varint(writer, condition.witness.rule_index);
         }
-    } else if (const auto *issues = std::get_if<std::vector<WorldIssue>>(&failure.payload())) {
+    } else if (const auto *issues = std::get_if<std::vector<WorldIssue>>(&failure.payload)) {
         wire::writer::u8(writer, 3);
         wire::writer::varint(writer, code);
         wire::writer::varint(writer, issues->size());

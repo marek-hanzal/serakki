@@ -16,7 +16,8 @@
 #include "undo/service/savepoint.hpp"
 #include "board-location/schema/location.hpp"
 #include "config/schema/config.hpp"
-#include "error/failure.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "item-handle/schema/item_handle.hpp"
 #include "clock/schema/clock.hpp"
 #include "kernel/types.hpp"
@@ -49,6 +50,8 @@
 namespace wire = serakki::skb3;
 
 using namespace neon;
+using serakki::error::Failure;
+using serakki::error::WireErrorCode;
 
 using serakki::config::Config;
 
@@ -151,7 +154,7 @@ void test_world_interval_credit_rollback() {
         }
         NEON_CHECK(false);
     } catch (const Failure &failure) {
-        NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_runtime);
+        NEON_CHECK(failure.code == WireErrorCode::invalid_runtime);
     }
     NEON_CHECK(world.header.time == start_time && !world.dirty);
     NEON_CHECK(serakki::interval::remaining(world.items, world.header, owner, first.receipt_slot) == first_due);

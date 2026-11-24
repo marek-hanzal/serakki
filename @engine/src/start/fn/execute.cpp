@@ -2,7 +2,10 @@
 #include "space/fn/lifecycle.hpp"
 #include "start/fn/execute.hpp"
 #include "config/schema/config.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/failure_field.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "error/schema/failure_ref.hpp"
 #include "kernel/types.hpp"
 #include "item/schema/items.hpp"
 #include "space-address/fn/find.hpp"
@@ -22,9 +25,8 @@
 
 namespace serakki::start {
 
-using neon::Failure;
-using neon::FailureField;
-using neon::WireErrorCode;
+using serakki::error::FailureField;
+using serakki::error::WireErrorCode;
 using neon::kNoSlot;
 using serakki::slot::Slot;
 
@@ -32,7 +34,7 @@ void execute(serakki::session::Session &session, serakki::record::Records &recor
     const auto &spaces = session.spaces;
     const auto item_count = session.items.live_count;
     if (session.header.current_space != 0 || item_count != 0 || spaces.live_count != 0) {
-        throw Failure(
+        throw error::make(
             WireErrorCode::runtime_not_empty,
             {{FailureField::item_count, static_cast<std::uint64_t>(item_count)}},
             "The Game runtime is already initialized."
@@ -42,7 +44,7 @@ void execute(serakki::session::Session &session, serakki::record::Records &recor
     const auto &definition = session.config->start;
     for (const auto &space_reference : definition.initial_spaces) {
         if (!space_reference.found()) {
-            throw Failure(
+            throw error::make(
                 WireErrorCode::space_not_found,
                 {{FailureField::space_uid, space_reference.uid}},
                 "Initial Space definition is missing."
@@ -54,7 +56,7 @@ void execute(serakki::session::Session &session, serakki::record::Records &recor
     const auto home_uid = definition.current_space.uid;
     const Slot home_slot = serakki::space::address::find(spaces.by_address, {0, home_uid});
     if (home_slot == kNoSlot)
-        throw Failure(
+        throw error::make(
             WireErrorCode::space_not_found,
             {{FailureField::space_uid, home_uid}},
             "Home Space was not initialized."

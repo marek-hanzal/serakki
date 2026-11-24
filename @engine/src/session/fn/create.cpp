@@ -7,7 +7,8 @@
 #include "clock/schema/clock.hpp"
 #include "condition/fn/prepare.hpp"
 #include "config/schema/config.hpp"
-#include "error/failure.hpp"
+#include "error/fn/make.hpp"
+#include "error/schema/wire_error_code.hpp"
 #include "group/schema/catalog.hpp"
 #include "item/schema/catalog.hpp"
 #include "playlist/schema/catalog.hpp"
@@ -79,7 +80,7 @@ std::unique_ptr<Session> create(std::string_view bytes) try {
     if (checkpoint) restore(*session, checkpoint->state);
     return session;
 } catch (const std::invalid_argument &) {
-    throw neon::Failure(neon::WireErrorCode::invalid_message, "Invalid Engine input.");
+    throw error::make(serakki::error::WireErrorCode::invalid_message, "Invalid Engine input.");
 }
 
 }
