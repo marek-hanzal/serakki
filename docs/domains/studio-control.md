@@ -25,7 +25,7 @@ Owners live in `@studio/src/studio-control/ui`: `StudioFormLayout` (page forms),
 ## Form validation and controls
 
 - Every catalogue Edit form, Item and Project included, keeps one local draft in [`useStudioCatalogEntryDraft`](../../@studio/src/authoring-session/ui/useStudioCatalogEntryDraft.ts); controls read its value and write through `editFn`/`updateFn`. Item fields and the nested Line, Outcome and Condition controls reach it through `useFormSession`; `LineAuthoringContext` carries only a subtree's Interaction, Self ownership and narrowed selection.
-- The draft owns validation feedback. Only a Save attempt navigates: the Item and Project forms open the section of its first issue, and Item collection and Rule focus follow only that attempt's first issue until the next edit, never the live list.
+- The draft owns validation feedback. Only a Save attempt navigates: the Item, Project and Atmosphere forms open the section of its first issue. Item collection and Rule focus and the Atmosphere phase and its Transition pane follow only that attempt's first issue, once per attempt until the next edit, never the live list; the Atmosphere form controller owns that reveal so remounted timelines never replay it.
 - Save and repository admission remain separate validation boundaries. Back-arrow field controls clear a value and may leave a required field empty in the draft; bin controls remove collection entries or definitions.
 - Collection plus menus choose the Rule, Condition, roll or Outcome type before appending; the chosen type is not switched inside the entry detail. Available types follow the owning context.
 

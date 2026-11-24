@@ -196,14 +196,16 @@ export const createFixtureFn = async (initialPath: string) => {
 				if (button === null) throw new Error(`Missing ${action} control.`);
 				button.click();
 			}),
-		/** Types into a time input and commits it on blur. */
-		commitTimeFn: async (dataUi: string, text: string) => {
-			const input = host.querySelector<HTMLInputElement>(`input[data-ui="${dataUi}"]`);
+		/** Types into the input of the field labelled `label` and commits it on blur. */
+		commitFieldFn: async (label: string, text: string) => {
+			const input = Array.from(host.querySelectorAll("label"))
+				.find((field) => field.textContent?.startsWith(label))
+				?.querySelector("input");
 			const setValueFn = Object.getOwnPropertyDescriptor(
 				HTMLInputElement.prototype,
 				"value",
 			)?.set;
-			if (input === null || setValueFn === undefined) throw new Error(`Missing ${dataUi}.`);
+			if (input == null || setValueFn === undefined) throw new Error(`Missing ${label}.`);
 			await act(async () => input.focus());
 			await act(async () => {
 				setValueFn.call(input, text);
@@ -215,6 +217,12 @@ export const createFixtureFn = async (initialPath: string) => {
 			});
 			await act(async () => input.blur());
 		},
+		navigateFn: (href: string) =>
+			act(async () => {
+				await router.navigate({
+					href,
+				});
+			}),
 		/** Lets the View consume its reveal, which waits one animation frame. */
 		nextFrameFn: () =>
 			act(

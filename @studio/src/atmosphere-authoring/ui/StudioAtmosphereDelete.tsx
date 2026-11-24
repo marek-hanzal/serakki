@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { readAtmosphereDeleteBlockersFn } from "~studio/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn";
-import { useStudioAtmosphereFormController } from "~studio/atmosphere-authoring/ui/useStudioAtmosphereFormController";
+import { useStudioAtmosphereDraftController } from "~studio/atmosphere-authoring/ui/useStudioAtmosphereDraftController";
 import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDraftConflictDialog";
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -16,7 +16,7 @@ export const StudioAtmosphereDelete = ({
 }) => {
 	const project = useStudioProject();
 	const navigation = useStudioShellNavigation();
-	const controller = useStudioAtmosphereFormController({
+	const controller = useStudioAtmosphereDraftController({
 		atmosphereUid: atmosphere.uid,
 		atmosphere,
 		deleting: true,

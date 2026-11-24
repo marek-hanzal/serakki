@@ -113,7 +113,7 @@ export const StudioAtmosphereForm = createClientOnlyFn(
 								onChangeFn={controller.setLightingFn}
 								referencedPhaseUids={referencedPhaseUids}
 								validationIssues={controller.validationIssues}
-								submission={controller.submission}
+								reveal={controller.reveal}
 							/>
 						</StudioFormPanels>
 					))

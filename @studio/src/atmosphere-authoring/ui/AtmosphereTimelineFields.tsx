@@ -1,13 +1,11 @@
-// long-file: 264 lines; one Atmosphere phase timeline: the 24h gap and insertion rules, the failed-Save phase focus and the open-phase report serve only its selection, its add, move and remove handlers and its phase collection; each phase's fields live in AtmospherePhaseFields.
 import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
-import type { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { match, P } from "ts-pattern";
 import { AtmospherePhaseDetail } from "~studio/atmosphere-authoring/ui/AtmospherePhaseDetail";
 import { AtmospherePhaseFields } from "~studio/atmosphere-authoring/ui/AtmospherePhaseFields";
+import type { useStudioAtmosphereFormController } from "~studio/atmosphere-authoring/ui/useStudioAtmosphereFormController";
 import { DefaultAtmosphereLighting } from "~studio/atmosphere-authoring/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
@@ -48,8 +46,8 @@ const readAddTimeFn = (phases: readonly z.infer<typeof AtmospherePhaseSchema>[],
 };
 
 /**
- * The shared Studio collection owns list and detail navigation. A failed Save opens the phase
- * holding its first issue once, and that phase's Transition pane when the issue lies in its blend.
+ * The shared Studio collection owns list and detail navigation. A failed Save's reveal opens its
+ * phase once per mounted timeline, and that phase's Transition pane when the issue lies in its blend.
  */
 export const AtmosphereTimelineFields = ({
 	value,
@@ -58,7 +56,7 @@ export const AtmosphereTimelineFields = ({
 	onPhaseSelectFn,
 	referencedPhaseUids,
 	validationIssues = [],
-	submission,
+	reveal,
 }: {
 	readonly value: AtmosphereLightingSchema.Type;
 	readonly initialPhaseUid?: number;
@@ -66,7 +64,7 @@ export const AtmosphereTimelineFields = ({
 	readonly onPhaseSelectFn?: (uid: number | undefined) => void;
 	readonly referencedPhaseUids?: ReadonlySet<number>;
 	readonly validationIssues?: readonly StudioFormValidationIssue[];
-	readonly submission?: useStudioCatalogEntryDraft.Submission;
+	readonly reveal?: useStudioAtmosphereFormController.PhaseReveal;
 }) => {
 	const creation = useStudioUidCreation();
 	const currentValue = useRef(value);
@@ -78,26 +76,14 @@ export const AtmosphereTimelineFields = ({
 	useEffect(() => {
 		onPhaseSelectFn?.(initialIndex < 0 ? undefined : initialPhaseUid);
 	}, []);
-	const focus = match(submission?.issues[0]?.path)
-		.with(
-			[
-				"lighting",
-				"phases",
-				P.number,
-				...P.array(),
-			],
-			(path) => ({
-				index: path[2],
-				transition: path[3] === "blend",
-			}),
-		)
-		.otherwise(() => undefined);
+	const revealIndex =
+		reveal === undefined ? -1 : phases.findIndex(({ uid }) => uid === reveal.phaseUid);
 	const focusRequest =
-		focus === undefined || submission === undefined
+		reveal === undefined || revealIndex < 0
 			? undefined
 			: {
-					index: focus.index,
-					attempt: submission.attempt,
+					index: revealIndex,
+					attempt: reveal.attempt,
 				};
 	// The selection is this owner's, so the focused phase becomes the selected one here.
 	const lastFocusAttempt = useRef<number>(undefined);
@@ -242,8 +228,8 @@ export const AtmosphereTimelineFields = ({
 						])}
 						createError={creation.error}
 						transitionFocusAttempt={
-							focus?.transition === true && focus.index === entry
-								? submission?.attempt
+							reveal?.transition === true && reveal.phaseUid === phase.uid
+								? reveal.attempt
 								: undefined
 						}
 						onChangeFn={changePhaseFn}
