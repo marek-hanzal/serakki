@@ -304,7 +304,7 @@ One Board placement policy serves ordinary drops, Line Outcomes and existing-ide
 
 ## Committed facts
 
-- A settled command keeps its committed records inside the engine, which projects them into presentation: Board hints, the watched Detail and audio cues ([`presentation::prepare`](../../@engine/src/presentation/fn/prepare.cpp)). No event wire exists: the command reply carries only its outcome. [`src/game-event`](../../@game/src/game-event) names the facts presentation cues by name. A rejected command presents nothing.
+- A settled command keeps its committed records inside the engine, which projects them into presentation: Board hints, the watched Detail and audio cues ([`presentation::prepare`](../../@engine/src/presentation/fn/prepare.cpp)). Records never leave the engine; the [command reply](../skb3.md#messagekindcommand-1) carries no facts. [`src/game-event`](../../@game/src/game-event) names the facts presentation cues by name. A rejected command presents nothing.
 - Presentation never delays or rolls back Runtime, Tick or save; cosmetic hints may be dropped or rebased ([game-worker.md](../domains/game-worker.md)).
 - Each fact keeps its physical Space when recorded: owner-based facts capture it explicitly, Board-location facts carry it.
 - A Swap records one `item:swapped` with both identities and original locations, instead of separate placements. A Move records `item:moved`; an empty-cell Move also records `item:placed`, kept only if the Item still occupies that cell at batch end; an occupied-cell Move records `item:interacted`, which makes no claim that any mutation occurred.

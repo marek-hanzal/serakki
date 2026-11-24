@@ -1,4 +1,4 @@
-// long-file: 471 lines; one transaction suite checks canonical state, scheduling and ownership indexes.
+// long-file: 469 lines; one transaction suite checks canonical state, scheduling and ownership indexes.
 #include "atmosphere/fn/override.hpp"
 #include "board/fn/occupant.hpp"
 #include "check.hpp"
@@ -62,7 +62,6 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
-#include <utility>
 #include <vector>
 
 using serakki::error::Failure;
@@ -113,17 +112,16 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
         Savepoint sp(w);
         const serakki::undo::Mark m0 = serakki::undo::mark(w.journal);
 
-        auto d = serakki::counter::change(w, it0, 0, Value{2});
-        ENGINE_CHECK(d && d->second.value.units == 7 && w.items.revisions[it0] != orig_rev0);
+        serakki::counter::change(w, it0, 0, Value{2});
+        const auto d = serakki::counter::current(w.items, it0, 0);
+        ENGINE_CHECK(d && d->value.units == 7 && w.items.revisions[it0] != orig_rev0);
         const Identity delta_rev = w.items.revisions[it0];
         const serakki::undo::Mark before_transfer = serakki::undo::mark(w.journal);
         serakki::counter::set(w, it0, 101, 0, transferred);
         ENGINE_CHECK(serakki::counter::current(w.items, it0, 0) == transferred && w.items.revisions[it0] == delta_rev);
         {
             Pin transfer_pin(w, before_transfer);
-            ENGINE_CHECK(
-                serakki::counter::current(w.items, it0, 0) == d->second && w.items.revisions[it0] == delta_rev
-            );
+            ENGINE_CHECK(serakki::counter::current(w.items, it0, 0) == d && w.items.revisions[it0] == delta_rev);
         }
         serakki::item::move(w, it0, sp10, 2, 2, true);
         ENGINE_CHECK(occupant(w.spaces.rows[sp10], 2, 2) == it0 && occupant(w.spaces.rows[sp10], 0, 0) == kNoSlot);

@@ -98,7 +98,7 @@ namespace serakki::outcome {
                         if (session.items.holds[owner_slot] != 0) {
                             return std::unexpected(serakki::outcome::Refusal{});
                         }
-                        (void)serakki::counter::change(session, owner_slot, selected.counter.index, selected.delta);
+                        serakki::counter::change(session, owner_slot, selected.counter.index, selected.delta);
                         return {};
                     } else if constexpr (std::is_same_v<Effect, plan::Transfer>) {
                         return serakki::counter::transfer::apply(session, selected, last_replacement);

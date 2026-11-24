@@ -5,7 +5,6 @@
 #include "slot/schema/slot.hpp"
 #include "uid/schema/uid.hpp"
 #include <optional>
-#include <utility>
 
 namespace serakki::counter {
     struct Value;
@@ -29,7 +28,7 @@ namespace serakki::counter {
     ) noexcept;
 
     /* Applies a delta with bounds and issues a revision only when the Counter changes. */
-    std::optional<std::pair<serakki::counter::state::CounterState, serakki::counter::state::CounterState>> change(
+    void change(
         serakki::session::Session &session,
         serakki::slot::Slot item_slot,
         definition::Index counter_idx,

@@ -233,7 +233,7 @@ void test_world_savepoint_model(const Config &cfg) {
                     check_board(live);
 
                     begin_step("change Counter");
-                    (void)serakki::counter::change(world, slot, counter, delta);
+                    serakki::counter::change(world, slot, counter, delta);
                     live[2][to_x].counter = Value{initial.units + delta.units};
                     live[2][to_x].revision = ++cursor;
                     check_board(live);
@@ -258,7 +258,7 @@ void test_world_savepoint_model(const Config &cfg) {
                 begin_step("change initial Item Counter after rollback");
                 auto &original = live[0][0];
                 const Value retained_delta{round % 4 < 2 ? 1 : -1};
-                (void)serakki::counter::change(world, original.handle.slot, counter, retained_delta);
+                serakki::counter::change(world, original.handle.slot, counter, retained_delta);
                 original.counter->units += retained_delta.units;
                 original.revision = ++cursor;
                 check_board(live);

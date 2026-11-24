@@ -35,7 +35,7 @@ namespace serakki::outcome {
         const auto entries = catalog.choices[program.choices.begin].entries;
         for (const auto &effect : std::span<const Effect>(catalog.effects).subspan(entries.begin, entries.count)) {
             const auto &adjustment = std::get<Counter>(effect.operation);
-            (void)serakki::counter::change(session, owner_slot, adjustment.counter.index, adjustment.delta);
+            serakki::counter::change(session, owner_slot, adjustment.counter.index, adjustment.delta);
         }
     }
 

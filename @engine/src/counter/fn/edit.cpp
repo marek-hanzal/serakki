@@ -28,7 +28,6 @@
 #include <optional>
 #include <span>
 #include <string>
-#include <utility>
 #include <vector>
 
 namespace serakki::counter {
@@ -82,17 +81,12 @@ namespace serakki::counter {
         return {};
     }
 
-    std::optional<std::pair<CounterState, CounterState>> change(
-        serakki::session::Session &session,
-        Slot item_slot,
-        definition::Index counter_idx,
-        Value delta
-    ) {
+    void change(serakki::session::Session &session, Slot item_slot, definition::Index counter_idx, Value delta) {
         if (counter_idx == kNoIndex) {
-            return {};
+            return;
         }
         if (counter_idx < 64 && (session.items.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0) {
-            return {};
+            return;
         }
         const auto entries = vector::view(session.items.counter_entries[item_slot]);
         const auto count = static_cast<std::uint32_t>(entries.size());
@@ -102,7 +96,7 @@ namespace serakki::counter {
                 CounterState after = before;
                 after.value = serakki::counter::adjust(before.bounds, before.value, delta);
                 if (after == before) {
-                    return std::pair{before, after};
+                    return;
                 }
                 const bool record_undo = session.journal.transaction_depth > 0 && !session.journal.applying;
                 const auto index = record_undo ? checked_index(counter_index) : std::uint16_t{0};
@@ -121,10 +115,9 @@ namespace serakki::counter {
                 entries[counter_index].state = after;
                 session.items.revisions[item_slot] = revision;
                 session.dirty = true;
-                return std::pair{before, after};
+                return;
             }
         }
-        return {};
     }
 
     void set(
