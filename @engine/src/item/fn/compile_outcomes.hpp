@@ -12,12 +12,9 @@ namespace serakki::recipe {
     struct Catalog;
 }
 
-namespace serakki::skb3::value {
-    struct Value;
-}
-
 namespace serakki::item {
 
+    struct Authored;
     struct Definition;
 
     /*
@@ -25,7 +22,7 @@ namespace serakki::item {
      * registered its Recipes. A line can Order a later line or another Item.
      */
     void compile_outcomes(
-        skb3::value::Value authored,
+        const Authored &authored,
         Definition &definition,
         recipe::Catalog &recipes,
         outcome::Catalog &outcomes,

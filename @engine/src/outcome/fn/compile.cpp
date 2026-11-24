@@ -21,6 +21,7 @@
 #include "skb3-value/schema/value.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -47,7 +48,7 @@ namespace serakki::outcome {
         }
 
         Form form(Value authored) {
-            const auto type = value::text(value::at(authored, "type"));
+            const auto type = value::text(authored);
             if (type == "sequence") {
                 return Form::sequence;
             }
@@ -75,7 +76,8 @@ namespace serakki::outcome {
         Source source,
         definition::Index owner_item,
         Catalog &catalog,
-        const config::Config &config
+        const config::Config &config,
+        std::uint32_t prefix
     ) {
         auto compile_effects = [&](Value effects) -> config::Slice {
             if (!value::is_array(effects)) {
@@ -89,37 +91,39 @@ namespace serakki::outcome {
             return {begin, value::size(effects)};
         };
 
-        auto compile_choice = [&](Value branch, Form branch_form, bool weighted) -> Choice {
+        auto compile_choice = [&](Value branch, bool weighted, std::uint32_t branch_prefix = 0) -> Choice {
+            const auto [type, gate, authored_weight, sequence, rolls, sets] = value::tuple<6>(branch, branch_prefix);
+            const auto branch_form = form(type);
             Choice choice{.form = branch_form};
             if (weighted) {
-                choice.available_idx = available(branch, owner_item, config.conditions);
-                if (const auto weight = value::find(branch, "weight")) {
+                choice.available_idx = available(gate, owner_item, config.conditions);
+                if (const auto weight = value::optional(authored_weight)) {
                     choice.weight = static_cast<std::uint8_t>(
                         bounded(*weight, 1, Choice::kMaxWeight, "Outcome weight is outside its allowed range.")
                     );
                 }
             }
             if (branch_form == Form::sequence) {
-                choice.entries = compile_effects(value::at(branch, "outcome"));
+                choice.entries = compile_effects(sequence);
                 return choice;
             }
             if (branch_form != Form::rolls) {
                 invalid("An Outcome set must be a sequence or rolls.");
             }
 
-            const auto rolls = value::at(branch, "roll");
             if (!value::is_array(rolls) || value::size(rolls) == 0) {
                 invalid("Outcome rolls must be a nonempty array.");
             }
             choice.entries = {static_cast<std::uint32_t>(catalog.rolls.size()), value::size(rolls)};
             for (const auto authored_roll : rolls) {
+                const auto [authored_chance, effects] = value::tuple<2>(authored_roll);
                 Roll roll;
-                if (const auto chance = value::find(authored_roll, "chance")) {
+                if (const auto chance = value::optional(authored_chance)) {
                     roll.chance = static_cast<std::uint32_t>(
                         bounded(*chance, 0, Roll::kPercentScale, "Outcome chance must be a whole percentage.")
                     );
                 }
-                roll.effects = compile_effects(value::at(authored_roll, "outcome"));
+                roll.effects = compile_effects(effects);
                 if (roll.effects.count == 0) {
                     invalid("An Outcome roll needs at least one effect.");
                 }
@@ -128,22 +132,21 @@ namespace serakki::outcome {
             return choice;
         };
 
-        if (source == Source::production && value::find(authored, "available")) {
+        const auto [type, gate, weight, sequence, rolls, sets] = value::tuple<6>(authored, prefix);
+        if (source == Source::production && !value::is_absent(gate)) {
             invalid("Recipe completion plans put Conditions on their sets or effects.");
         }
         Program program{
-            .available_idx =
-                source == Source::production ? kNoIndex : available(authored, owner_item, config.conditions),
+            .available_idx = source == Source::production ? kNoIndex : available(gate, owner_item, config.conditions),
         };
-        const auto authored_form = form(authored);
+        const auto authored_form = form(type);
         program.choices.begin = static_cast<std::uint32_t>(catalog.choices.size());
         if (authored_form == Form::weighted) {
-            const auto sets = value::at(authored, "sets");
             if (!value::is_array(sets) || value::size(sets) == 0) {
                 invalid("Outcome sets must be a nonempty array.");
             }
             for (const auto branch : sets) {
-                catalog.choices.push_back(compile_choice(branch, form(branch), true));
+                catalog.choices.push_back(compile_choice(branch, true));
             }
             program.choices.count = value::size(sets);
 
@@ -164,7 +167,7 @@ namespace serakki::outcome {
                 }
             }
         } else {
-            catalog.choices.push_back(compile_choice(authored, authored_form, false));
+            catalog.choices.push_back(compile_choice(authored, false, prefix));
             program.choices.count = 1;
         }
 

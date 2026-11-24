@@ -10,6 +10,7 @@
 #include "error/schema/wire_error_code.hpp"
 #include "group/fn/compile.hpp"
 #include "group/schema/membership.hpp"
+#include "item/schema/authored.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/trigger.hpp"
 #include "item/schema/ui.hpp"
@@ -20,6 +21,7 @@
 #include "skb3-value/schema/iterator.hpp"
 #include "skb3-value/schema/value.hpp"
 
+#include <array>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -39,12 +41,12 @@ namespace serakki::item {
     } // namespace
 
     void compile(
-        skb3::value::Value authored,
+        const Authored &authored,
         Definition &definition,
         recipe::Catalog &recipes,
         serakki::config::Builder &builder
     ) {
-        const auto ui = value::text(value::at(authored, "ui"));
+        const auto ui = value::text(authored.ui);
         if (ui == "detail") {
             definition.ui = Ui::detail;
         } else if (ui == "action") {
@@ -55,7 +57,7 @@ namespace serakki::item {
             invalid_item("Invalid item.ui.");
         }
 
-        const auto trigger = value::text(value::at(authored, "trigger"));
+        const auto trigger = value::text(authored.trigger);
         if (trigger == "open") {
             definition.trigger = Trigger::open;
         } else if (trigger == "action") {
@@ -64,19 +66,18 @@ namespace serakki::item {
             invalid_item("Invalid item.trigger.");
         }
 
-        definition.artwork =
-            serakki::artwork::compile(value::at(authored, "artwork"), definition.index, builder.config.conditions);
+        definition.artwork = serakki::artwork::compile(authored.artwork, definition.index, builder.config.conditions);
 
-        if (const auto groups = value::find(authored, "groups")) {
+        if (const auto groups = value::optional(authored.groups)) {
             definition.groups = group::compile(*groups, builder.config.groups);
         }
 
-        if (const auto counters = value::find(authored, "counters")) {
+        if (const auto counters = value::optional(authored.counters)) {
             definition.initial_counters = serakki::counter::compile(*counters, builder.config.counters);
         }
 
-        if (const auto production = value::find(authored, "production"); production && !value::is_null(*production)) {
-            if (const auto lines = value::find(*production, "lines")) {
+        if (const auto production = value::optional(authored.production); production && !value::is_null(*production)) {
+            if (const auto lines = value::optional(value::tuple<1>(*production).front())) {
                 if (!value::is_array(*lines)) {
                     invalid_item("production.lines must be array.");
                 }

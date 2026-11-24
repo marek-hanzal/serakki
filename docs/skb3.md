@@ -28,7 +28,7 @@ Every reader validates complete consumption (no trailing bytes), canonical primi
 | `text` | `varint(byteLen)` + `byteLen` UTF-8 bytes | Rejects invalid UTF-8 (overlong sequences, surrogates `U+D800..U+DFFF`, code points `> U+10FFFF`). Leading BOM is preserved as payload data. |
 | `opt<T>` / `null<T>` | `u8(0)` (absent / `null`), or `u8(1)` followed by `T` | Values `> 1` rejected |
 | `array<T>` | `varint(count)` followed by `count` elements of `T` | `count <= remainingBytes / minElementBytes` |
-| `value` | Tagged dynamic value for `construct.config` and standalone `MessageKind::value` | Tag `u8`: `0` = `null`, `1` = `false`, `2` = `true`, `4` + `text` = string, `5` + `array<value>` = array, `6` + `varint(count)` + `(text, value)*` = object, `7` + `zigzag` = signed integer in `[-(2^53 - 1), 2^53 - 1]`. Other tags are invalid. |
+| `configValue` | Scalar or positional array inside `Construct.config` | Tag `u8`: `0` = `null`, `1` = `false`, `2` = `true`, `3` = absent field, `4` + `text` = string, `5` + `array<configValue>` = array, `7` + `zigzag` = signed integer in `[-(2^53 - 1), 2^53 - 1]`. Other tags are invalid. |
 
 ## Message kinds
 
@@ -40,7 +40,6 @@ Every reader validates complete consumption (no trailing bytes), canonical primi
 | `3` | `control` | Bidirectional | Execute ephemeral control / control reply |
 | `5` | `inspection` | Engine → Host | World invariant inspection report |
 | `6` | `failure` | Engine → Host | Out-of-band failure envelope (`nativeError` / WASM status 1) |
-| `7` | `value` | Host-local | Standalone tagged `value` (rejected by engine entrypoints) |
 
 ## Shared compound layouts
 
@@ -179,11 +178,67 @@ Each event starts with `tag: u8`:
 
 ## `MessageKind::construct` (`0`, Host → Engine)
 
-1. `config: value` (authored `CoreGameConfig`)
+1. `config: Config` (positions below)
 2. `simpleMode: bool`
 3. `initialKind: u8`:
    - `0` (`new`): `random: [varint; 4]`
    - `1` (`restore`): `checkpoint: Checkpoint`
+
+### `Construct.config` records
+
+Every record below is a `configValue` array with exactly the listed positions. `*` denotes a list encoded as a `configValue` array and `?` permits the absent tag. An explicit `null` is a distinct value. The only text payloads in valid configuration are authored variant and option tags. UIDs, including the Item keys and playlist keys, are integers. Host field names in this specification label positions.
+
+| Record | Positions in order |
+| --- | --- |
+| `Config` | `counters?`, `groups?`, `atmospheres?`, `music?`, `items`, `spaces`, `start` |
+| `counters*`, `groups*` | One `[uid]` per definition |
+| `atmospheres*` | `[uid, lighting?]`, where lighting is `[phases?]` and each phase is `[uid, timeOfDayMs]` |
+| `music` | `[playlistUids?, defaultPlaylistUid?]`, with a list of playlist UIDs |
+| `items*` | `[keyUid, Item]`, with matching key and Item UIDs |
+| `Item` | `[uid, ui, trigger, artwork, groups?, counters?, conditions?, production?, intervals?, interactions?]` |
+| `artwork` | `[materialUid, alternatives?]`, each alternative `[conditionUid, materialUid]` |
+| Item `groups*`, `counters*` | Group UIDs and `[uid, initial, min?, max?]` Counter records |
+| `conditions*` | `[uid, Rule]` |
+| `production` | `[recipes?]`, each Recipe `[uid, runtimeMs, available?, runWhile?, visible?, ui?, inputs, plan]` |
+| `inputs*` | `[type, quantity, Query]` with type `materials` |
+| `intervals*` | `[uid, intervalMs]` followed by the six positions of `Plan` in that same record |
+| `interactions*` | `[uid, on, Selector, draggedPlan?, receiverPlan?]` |
+| `spaces*` | `[uid, width, height, mask?, atmosphereUid?, board?]` with mask entries `[x, y]` and Board entries `[x, y, itemUid]` |
+| `start` | `[timeOfDayMs, currentSpaceUid, initialSpaceUids]` |
+| `Selector`, `Query` | `[type, itemUid?, groupUid?]` and `[Selector, distance]` |
+| `SpaceTarget` | `[type, spaceUid?, owner?]` or the text `previous` where allowed |
+
+`Rule` is `[type, not?, hasHint?, operands]`. Group children are a list of Rules. Pattern cells are `[dx, dy, expect]` with a Selector or the text `empty` for `expect`.
+
+| Rule type | Operand positions |
+| --- | --- |
+| `group` | `[uid, operator, children]` |
+| `has-counter` | `[counterUid]` |
+| `counter` | `[counterUid, min?, max?, minInclusive?, maxInclusive?]` |
+| `time` | `[min, max]` |
+| `range` | `[Query, min?, max?]` |
+| `pattern` | `[cells]` |
+| `in-space` | `[spaceUid]` |
+| `atmosphere-phase` | `[SpaceTarget, atmosphereUid, phaseUid?]` |
+
+`Plan` is `[type, available?, weight?, effects?, rolls?, sets?]`. Sequence, Roll and weighted plans consume `effects`, `rolls` and `sets` respectively. Rolls are `[chance?, effects]`. Sets contain Plans in authored order with the branch availability and weight. The gameplay compiler owns the permitted plan forms and values.
+
+`Effect` is `[type, available?, operands]`.
+
+| Effect type | Operand positions |
+| --- | --- |
+| `counter` | `[counterUid, delta]` |
+| `counter-transfer` | `[counterUid]` |
+| `time` | `[timeOfDayMs]` |
+| `atmosphere` | `[atmosphereUid, durationMs]` |
+| `playlist` | `[playlistUid]` |
+| `remove` | `[]` |
+| `replace` | `[itemUid]` |
+| `space` | `[SpaceTarget]` |
+| `space-reset` | `[spaceUid, targetSpaceUid?]` |
+| `move` | `[Selector?]` |
+| `order` | `[productionUid, target]`, with target `[type, itemUid?, distance?]` |
+| `item` | `[subject, placement?, target?, destination?, itemUid?, quantity?]`, where target is `[type, spaceUid, x, y]`, destination is a `SpaceTarget` and quantity is `[min, max]` |
 
 ---
 

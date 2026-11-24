@@ -87,9 +87,9 @@ it.effect(
 			});
 			expect(terminal.revision).not.toBe(initial.revision);
 			expect(initial.schedule?.[71]?.remainingMs).toBe(5000);
-			const retained = fixture.binding.encodeFn(terminal);
+			const retained = structuredClone(terminal);
 			fixture.spawnFn(2, 1);
-			expect(fixture.binding.encodeFn(terminal)).toEqual(retained);
+			expect(terminal).toEqual(retained);
 			expect(before.state.items[0]?.counters?.[70]?.value).toBe(2);
 		}),
 );

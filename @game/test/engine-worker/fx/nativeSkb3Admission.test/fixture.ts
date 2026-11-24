@@ -75,7 +75,7 @@ export const createMalformedCommandInputsFn = (
 		],
 		[
 			"value kind as command",
-			withByteFn(start, 4, Skb3.MessageKind.Value),
+			withByteFn(start, 4, 7),
 		],
 		[
 			"unknown kind",

@@ -10,8 +10,6 @@
 #include "counter/fn/compile.hpp"
 #include "counter/schema/catalog.hpp"
 #include "definition/schema/index.hpp"
-#include "error/fn/make.hpp"
-#include "error/schema/wire_error_code.hpp"
 #include "group/fn/compile.hpp"
 #include "group/schema/catalog.hpp"
 #include "interval/fn/compile.hpp"
@@ -19,6 +17,7 @@
 #include "item/fn/compile.hpp"
 #include "item/fn/compile_outcomes.hpp"
 #include "item/fn/declare.hpp"
+#include "item/schema/authored.hpp"
 #include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
 #include "playlist/fn/compile.hpp"
@@ -32,9 +31,8 @@
 #include "start/fn/compile.hpp"
 #include "start/schema/definition.hpp"
 
+#include <array>
 #include <optional>
-#include <string>
-#include <string_view>
 #include <unordered_set>
 #include <vector>
 
@@ -43,36 +41,35 @@ namespace serakki::config {
     namespace value = skb3::value;
 
     Config compile(skb3::value::Value authored) {
-        if (!value::is_object(authored)) {
-            throw error::make(serakki::error::WireErrorCode::invalid_message, "Config must be an object.");
-        }
+        const auto [counter_list, group_list, atmosphere_list, music_value, items, spaces, start] =
+            value::tuple<7>(authored);
         Config config;
         Builder builder{config, {}, {}};
 
-        if (const auto counters = value::find(authored, "counters")) {
+        if (const auto counters = value::optional(counter_list)) {
             config.counters = counter::compile(*counters, builder);
         }
-        if (const auto groups = value::find(authored, "groups")) {
+        if (const auto groups = value::optional(group_list)) {
             config.groups = group::compile(*groups, builder);
         }
-        if (const auto atmospheres = value::find(authored, "atmospheres")) {
+        if (const auto atmospheres = value::optional(atmosphere_list)) {
             config.atmospheres = atmosphere::compile(*atmospheres, builder);
         }
-        if (const auto music = value::find(authored, "music"); music && !value::is_null(*music)) {
+        if (const auto music = value::optional(music_value); music && !value::is_null(*music)) {
             config.playlists = playlist::compile(*music, builder);
         }
 
-        const auto item_values = item::declare(value::at(authored, "items"), config.items, builder);
-        const auto space_values = space::declare(value::at(authored, "spaces"), config.spaces, builder);
+        const auto item_values = item::declare(items, config.items, builder);
+        const auto space_values = space::declare(spaces, config.spaces, builder);
 
-        config.start = start::compile(value::at(authored, "start"), config.spaces);
+        config.start = start::compile(start, config.spaces);
 
         for (definition::Index index = 0; index < config.spaces.entries.size(); ++index) {
             space::compile(space_values[index], config.spaces.entries[index], config.items, config.atmospheres);
         }
 
         for (definition::Index index = 0; index < config.items.entries.size(); ++index) {
-            if (const auto conditions = value::find(item_values[index], "conditions")) {
+            if (const auto conditions = value::optional(item_values[index].conditions)) {
                 condition::compile(*conditions, index, config.conditions, builder);
             }
         }
@@ -96,7 +93,7 @@ namespace serakki::config {
         }
 
         for (definition::Index index = 0; index < config.items.entries.size(); ++index) {
-            const auto intervals = value::find(item_values[index], "interval");
+            const auto intervals = value::optional(item_values[index].intervals);
             if (!intervals) {
                 continue;
             }

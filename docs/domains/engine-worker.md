@@ -4,7 +4,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 
 | Concern | Owner |
 | --- | --- |
-| Normative SKB3 wire specification | [`docs/skb3.md`](../skb3.md) |
+| Normative SKB3 wire specification | [`docs/skb3.md`](../skb3.md), [Construct field order in TS](../../@game/src/skb3-config/constant/ConstructLayout.ts) |
 | SKB3 operation codes, value tags and published events | [Command](../../@engine/src/skb3-command/schema/operation.hpp), [Query](../../@engine/src/skb3-query/schema/operation.hpp), [Control](../../@engine/src/skb3-control/schema/operation.hpp), [C++ value tags](../../@engine/src/skb3-value/schema/tag.hpp), [C++ event tags](../../@engine/src/skb3-event/schema/tag.hpp), [C++ event writer](../../@engine/src/skb3-event/fn/write.cpp), [Worker tags](../../@game/src/engine-worker/constant/Skb3.ts), [encodeEngineMessageFn](../../@game/src/engine-worker/fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](../../@game/src/engine-worker/fn/decodeEngineMessageFn.ts) |
 | Numeric errors and deciding references | [C++ failure writer](../../@engine/src/error/fn/write.cpp), [EngineErrorCode](../../@game/src/engine-worker/constant/EngineErrorCode.ts), [SKB3 field IDs](../../@game/src/engine-worker/constant/Skb3.ts), [exact wire shape](../../@game/src/engine-worker/schema/EngineErrorSchema.ts), [public error projection](../../@game/src/engine-worker/fn/readEngineRequestErrorFn.ts) |
 | Drop kind and rejection reason codes | [C++ kind](../../@engine/src/drop/schema/kind.hpp), [C++ reason](../../@engine/src/drop/schema/reason.hpp), [shared preview and result lookup](../../@game/src/engine-worker/fn/readNativeDropKindFn.ts), [result reader](../../@game/src/engine-worker/schema/NativeDropItemResultSchema.ts) |

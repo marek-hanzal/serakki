@@ -9,22 +9,19 @@ namespace serakki::skb3::tree {
 namespace serakki::skb3::value {
 
     /*
-     * Walks the immediate entries of one array or object in authored order.
+     * Walks the immediate entries of one array in wire order.
      * Keeping the table and its first slot here avoids visiting the parent
      * node again on each entry.
      */
     struct Iterator {
-        /* Supplies the child tables and the bytes that hold object keys. */
+        /* Supplies the child table and the values it indexes. */
         const tree::Tree *tree = nullptr;
 
-        /* Offset of the collection's first entry in the selected table. */
+        /* Offset of the array's first entry in the child table. */
         std::uint32_t first_slot = 0;
 
         /* Distance from the first entry, or the collection length at end. */
         std::uint32_t position = 0;
-
-        /* Chooses the object member table instead of the array child table. */
-        bool is_object = false;
     };
 
 } // namespace serakki::skb3::value

@@ -9,6 +9,7 @@
 #include "skb3-value/fn/read.hpp"
 #include "skb3-value/schema/value.hpp"
 
+#include <array>
 #include <string>
 #include <string_view>
 
@@ -17,10 +18,8 @@ namespace serakki::query {
     namespace value = skb3::value;
 
     Query read(skb3::value::Value authored, const config::Config &config, bool allow_world) {
-        return {
-            selector::read(value::at(authored, "selector"), config),
-            read_reach(value::at(authored, "distance"), allow_world),
-        };
+        const auto [selector, distance] = value::tuple<2>(authored);
+        return {selector::read(selector, config), read_reach(distance, allow_world)};
     }
 
     Reach read_reach(skb3::value::Value authored, bool allow_world) {

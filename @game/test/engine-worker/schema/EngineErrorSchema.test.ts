@@ -2,7 +2,6 @@ import { describe, expect, it } from "@effect/vitest";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
-import { encodeEngineMessageFn } from "~/engine-worker/fn/encodeEngineMessageFn";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 
@@ -33,11 +32,6 @@ const varintFn = (value: number) => {
 const textFn = (value: string) => {
 	const raw = new TextEncoder().encode(value);
 	return bytesFn(varintFn(raw.byteLength), raw);
-};
-const genericBytesFn = (value: unknown) => {
-	const encoded = encodeEngineMessageFn(value);
-	if (!encoded.ok) throw new Error(encoded.diagnostic);
-	return encoded.value;
 };
 const readMessageFn = (bytes: Uint8Array) => {
 	const decoded = decodeEngineMessageFn(bytes);
@@ -119,8 +113,7 @@ describe("C++ SKB3 numeric wire errors", () => {
 			[EngineErrorCode.ConditionEvaluationError, ["itemId", 3]],
 			[EngineErrorCode.ConditionEvaluationError, [Skb3.FailureField.itemId, "3"]],
 		]) {
-			const value = readMessageFn(genericBytesFn(error));
-			expect(EngineErrorSchema.safeParse(value).success).toBe(false);
+			expect(EngineErrorSchema.safeParse(error).success).toBe(false);
 		}
 	});
 });

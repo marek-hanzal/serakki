@@ -17,10 +17,10 @@
 #include "uid/schema/uid.hpp"
 
 #include <algorithm>
+#include <array>
 #include <functional>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -35,15 +35,16 @@ namespace serakki::atmosphere {
     namespace {
 
         Definition read(skb3::value::Value authored, Builder &builder) {
+            const auto [uid_value, lighting_value] = value::tuple<2>(authored);
             Definition definition;
-            definition.uid = uid::read(value::at(authored, "uid"));
+            definition.uid = uid::read(uid_value);
             config::claim(builder, definition.uid);
 
-            const auto lighting = value::find(authored, "lighting");
+            const auto lighting = value::optional(lighting_value);
             if (!lighting) {
                 return definition;
             }
-            const auto phases = value::find(*lighting, "phases");
+            const auto phases = value::optional(value::tuple<1>(*lighting).front());
             if (!phases) {
                 return definition;
             }
@@ -53,9 +54,10 @@ namespace serakki::atmosphere {
 
             definition.phases.reserve(value::size(*phases));
             for (const auto authored_phase : *phases) {
-                const Uid phase_uid = uid::read(value::at(authored_phase, "uid"));
+                const auto [uid_value, time_value] = value::tuple<2>(authored_phase);
+                const Uid phase_uid = uid::read(uid_value);
                 config::claim(builder, phase_uid);
-                const auto time = serakki::clock::admit(value::integer(value::at(authored_phase, "timeOfDayMs")));
+                const auto time = serakki::clock::admit(value::integer(time_value));
                 if (!time) {
                     throw error::make(WireErrorCode::invalid_message, "Atmosphere phase time invalid.");
                 }

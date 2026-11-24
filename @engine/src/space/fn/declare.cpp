@@ -12,8 +12,8 @@
 #include "space/schema/definition.hpp"
 #include "uid/fn/read.hpp"
 
+#include <array>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -36,7 +36,7 @@ namespace serakki::space {
         values.reserve(value::size(authored));
         for (const auto entry : authored) {
             Definition definition;
-            definition.uid = uid::read(value::at(entry, "uid"));
+            definition.uid = uid::read(value::tuple<6>(entry).front());
             config::claim(builder, definition.uid);
             definition.index = static_cast<definition::Index>(catalog.entries.size());
             flat_map::insert_or_assign(catalog.by_uid, definition.uid, definition.index);

@@ -12,6 +12,7 @@ namespace serakki::skb3::value {
 
 namespace serakki::item {
 
+    struct Authored;
     struct Catalog;
 
     /*
@@ -19,7 +20,7 @@ namespace serakki::item {
      * other definitions bind references. Returned views borrow the Construct
      * document and line up with catalog entries for the later compilation phases.
      */
-    [[nodiscard]] std::vector<skb3::value::Value> declare(
+    [[nodiscard]] std::vector<Authored> declare(
         skb3::value::Value authored,
         Catalog &catalog,
         serakki::config::Builder &builder

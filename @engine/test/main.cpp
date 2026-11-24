@@ -47,151 +47,142 @@ static serakki::skb3::Writer make_test_config(
     std::uint64_t group_count = 64
 ) {
     serakki::skb3::Writer w;
-    wire::writer::begin(w, serakki::skb3::message::Kind::value);
-    wire::fixture::object(w, 6);
-    wire::writer::text(w, "counters");
-    wire::fixture::array(w, 1);
-    wire::fixture::object(w, 1);
-    wire::fixture::field(w, "uid", std::uint64_t{101});
+    wire::writer::begin(w, serakki::skb3::message::Kind::construct);
+    wire::fixture::array(w, 7);
 
-    wire::writer::text(w, "groups");
+    /* Counter and Group catalogs. The populated Groups occupy the final two indices. */
+    wire::fixture::array(w, 1);
+    wire::fixture::array(w, 1);
+    wire::fixture::integer(w, 101);
     wire::fixture::array(w, group_count);
     const auto write_group = [&](std::uint64_t uid) {
-        wire::fixture::object(w, 1);
-        wire::fixture::field(w, "uid", uid);
+        wire::fixture::array(w, 1);
+        wire::fixture::integer(w, uid);
     };
-    /* The populated Groups occupy the final two indices of the catalog. */
     for (std::uint64_t index = 0; index < group_count - 2; ++index) {
         write_group(500 + index);
     }
     write_group(81);
     write_group(82);
 
-    wire::writer::text(w, "start");
-    wire::fixture::object(w, 3);
-    wire::fixture::field(w, "timeOfDayMs", std::uint64_t{43'200'000});
-    wire::fixture::field(w, "currentSpaceUid", std::uint64_t{10});
-    wire::writer::text(w, "initialSpaceUids");
+    /* Atmosphere 30 has an empty phase list. There is no music catalog. */
     wire::fixture::array(w, 1);
-    wire::fixture::integer(w, 10);
+    wire::fixture::array(w, 2);
+    wire::fixture::integer(w, 30);
+    wire::fixture::array(w, 1);
+    wire::fixture::array(w, 0);
+    wire::fixture::absent(w);
 
-    wire::writer::text(w, "items");
-    wire::fixture::object(w, 2);
-    wire::writer::text(w, "1");
-    wire::fixture::object(w, 8);
-    wire::fixture::field(w, "uid", std::uint64_t{1});
-    wire::fixture::field(w, "ui", "production");
-    wire::fixture::field(w, "trigger", "open");
-    wire::writer::text(w, "artwork");
-    wire::fixture::object(w, 1);
-    wire::fixture::field(w, "materialUid", std::uint64_t{50});
-    wire::writer::text(w, "groups");
+    const auto write_item_header = [&](std::uint64_t uid) {
+        wire::fixture::array(w, 2);
+        wire::fixture::integer(w, uid);
+        wire::fixture::array(w, 10);
+        wire::fixture::integer(w, uid);
+        wire::fixture::string(w, "production");
+        wire::fixture::string(w, "open");
+        wire::fixture::array(w, 2);
+        wire::fixture::integer(w, 50);
+        wire::fixture::absent(w);
+    };
+    const auto write_counter_effect = [&](std::int64_t delta) {
+        wire::fixture::array(w, 3);
+        wire::fixture::string(w, "counter");
+        wire::fixture::absent(w);
+        wire::fixture::array(w, 2);
+        wire::fixture::integer(w, 101);
+        wire::fixture::integer(w, delta);
+    };
+
+    wire::fixture::array(w, 2);
+    write_item_header(1);
     wire::fixture::array(w, 1);
     wire::fixture::integer(w, 81);
-    wire::writer::text(w, "counters");
     wire::fixture::array(w, 1);
-    wire::fixture::object(w, 4);
-    wire::fixture::field(w, "uid", std::uint64_t{101});
-    wire::fixture::field(w, "initial", 5);
-    wire::fixture::field(w, "min", 0);
-    wire::fixture::field(w, "max", 20);
-    wire::writer::text(w, "interval");
-    wire::fixture::array(w, 1);
-    wire::fixture::object(w, 4);
-    wire::fixture::field(w, "uid", std::uint64_t{201});
-    wire::fixture::field(w, "intervalMs", std::uint64_t{300});
-    wire::fixture::field(w, "type", "sequence");
-    wire::writer::text(w, "outcome");
-    wire::fixture::array(w, 1);
-    wire::fixture::object(w, 3);
-    wire::fixture::field(w, "type", "counter");
-    wire::fixture::field(w, "counterUid", std::uint64_t{101});
-    wire::fixture::field(w, "delta", 1);
+    wire::fixture::array(w, 4);
+    wire::fixture::integer(w, 101);
+    wire::fixture::integer(w, 5);
+    wire::fixture::integer(w, 0);
+    wire::fixture::integer(w, 20);
+    wire::fixture::absent(w); // Conditions
 
-    wire::writer::text(w, "production");
-    wire::fixture::object(w, 1);
-    wire::writer::text(w, "lines");
+    /* The Recipe reduces the Counter and the Interval increments it. */
     wire::fixture::array(w, 1);
-    wire::fixture::object(w, 4);
-    wire::fixture::field(w, "uid", 301U);
-    wire::fixture::field(w, "runtimeMs", 52'200U);
-    wire::writer::text(w, "input");
+    wire::fixture::array(w, 1);
+    wire::fixture::array(w, 8);
+    wire::fixture::integer(w, 301);
+    wire::fixture::integer(w, 52'200);
+    wire::fixture::absent(w, 4); // Recipe gates and UI override
     wire::fixture::array(w, 0);
-    wire::writer::text(w, "outcome");
-    wire::fixture::object(w, 2);
-    wire::fixture::field(w, "type", "sequence");
-    wire::writer::text(w, "outcome");
+    wire::fixture::array(w, 6);
+    wire::fixture::string(w, "sequence");
+    wire::fixture::absent(w, 2); // Availability and weight
     wire::fixture::array(w, 1);
-    wire::fixture::object(w, 3);
-    wire::fixture::field(w, "type", "counter");
-    wire::fixture::field(w, "counterUid", 101U);
-    wire::fixture::field(w, "delta", -4);
+    write_counter_effect(-4);
+    wire::fixture::absent(w, 2); // Rolls and weighted branches
 
-    wire::writer::text(w, "2");
-    wire::fixture::object(w, 6);
-    wire::fixture::field(w, "uid", 2U);
-    wire::fixture::field(w, "ui", "production");
-    wire::fixture::field(w, "trigger", "open");
-    wire::writer::text(w, "artwork");
-    wire::fixture::object(w, 1);
-    wire::fixture::field(w, "materialUid", 50U);
-    wire::writer::text(w, "groups");
+    wire::fixture::array(w, 1);
+    wire::fixture::array(w, 8);
+    wire::fixture::integer(w, 201);
+    wire::fixture::integer(w, 300);
+    wire::fixture::string(w, "sequence");
+    wire::fixture::absent(w, 2);
+    wire::fixture::array(w, 1);
+    write_counter_effect(1);
+    wire::fixture::absent(w, 3); // Rolls, weighted branches and Item contacts
+
+    write_item_header(2);
     wire::fixture::array(w, 2);
     wire::fixture::integer(w, extra_group_uid);
     wire::fixture::integer(w, 81);
-    wire::writer::text(w, "conditions");
+    wire::fixture::absent(w); // Initial Counters
     wire::fixture::array(w, 1);
-    wire::fixture::object(w, 2);
-    wire::fixture::field(w, "uid", 401U);
-    wire::writer::text(w, "root");
-    wire::fixture::object(w, 3);
-    wire::fixture::field(w, "type", "range");
-    wire::fixture::field(w, "max", 0U);
-    wire::writer::text(w, "query");
-    wire::fixture::object(w, 2);
-    wire::fixture::field(w, "distance", "close");
-    wire::writer::text(w, "selector");
-    wire::fixture::object(w, 2);
-    wire::fixture::field(w, "type", "item");
-    wire::fixture::field(w, "itemUid", 2U);
+    wire::fixture::array(w, 2);
+    wire::fixture::integer(w, 401);
+    wire::fixture::array(w, 4);
+    wire::fixture::string(w, "range");
+    wire::fixture::absent(w, 2);
+    wire::fixture::array(w, 3);
+    wire::fixture::array(w, 2);
+    wire::fixture::array(w, 3);
+    wire::fixture::string(w, "item");
+    wire::fixture::integer(w, 2);
+    wire::fixture::absent(w);
+    wire::fixture::string(w, "close");
+    wire::fixture::absent(w);
+    wire::fixture::integer(w, 0);
+    wire::fixture::absent(w, 3); // Production, Intervals and contacts
 
-    wire::writer::text(w, "spaces");
     wire::fixture::array(w, 2);
     constexpr std::array home_board{AuthoredBoardCell{1, 0, 0}, AuthoredBoardCell{1, 1, 0}};
-    for (std::uint64_t suid : {std::uint64_t{10}, std::uint64_t{11}}) {
-        wire::fixture::object(w, 6);
-        wire::fixture::field(w, "uid", suid);
-        wire::fixture::field(w, "width", suid == 11 ? 64U : 4U);
-        wire::fixture::field(w, "height", 4U);
-        wire::writer::text(w, "mask");
-        if (suid == 11) {
+    for (const std::uint64_t space_uid : {std::uint64_t{10}, std::uint64_t{11}}) {
+        wire::fixture::array(w, 6);
+        wire::fixture::integer(w, space_uid);
+        wire::fixture::integer(w, space_uid == 11 ? 64 : 4);
+        wire::fixture::integer(w, 4);
+        if (space_uid == 11) {
             wire::fixture::array(w, 1);
-            wire::fixture::object(w, 2);
-            wire::fixture::field(w, "x", 1U);
-            wire::fixture::field(w, "y", 1U);
+            wire::fixture::array(w, 2);
+            wire::fixture::integer(w, 1);
+            wire::fixture::integer(w, 1);
         } else {
             wire::fixture::array(w, 0);
         }
-        wire::writer::text(w, "board");
-        const auto board = suid == 10 ? std::span<const AuthoredBoardCell>{home_board} : unopened_board;
+        wire::fixture::integer(w, 30);
+        const auto board = space_uid == 10 ? std::span<const AuthoredBoardCell>{home_board} : unopened_board;
         wire::fixture::array(w, board.size());
         for (const auto &cell : board) {
-            wire::fixture::object(w, 3);
-            wire::fixture::field(w, "x", cell.x);
-            wire::fixture::field(w, "y", cell.y);
-            wire::fixture::field(w, "itemUid", cell.item_uid);
+            wire::fixture::array(w, 3);
+            wire::fixture::integer(w, cell.x);
+            wire::fixture::integer(w, cell.y);
+            wire::fixture::integer(w, cell.item_uid);
         }
-        wire::fixture::field(w, "atmosphereUid", std::uint64_t{30});
     }
 
-    wire::writer::text(w, "atmospheres");
+    wire::fixture::array(w, 3);
+    wire::fixture::integer(w, 43'200'000);
+    wire::fixture::integer(w, 10);
     wire::fixture::array(w, 1);
-    wire::fixture::object(w, 2);
-    wire::fixture::field(w, "uid", std::uint64_t{30});
-    wire::writer::text(w, "lighting");
-    wire::fixture::object(w, 1);
-    wire::writer::text(w, "phases");
-    wire::fixture::array(w, 0);
+    wire::fixture::integer(w, 10);
     return w;
 }
 

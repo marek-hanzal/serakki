@@ -61,44 +61,45 @@ using serakki::undo::Savepoint;
 
 static Config make_schedule_config() {
     serakki::skb3::Writer writer;
-    wire::writer::begin(writer, serakki::skb3::message::Kind::value);
-    wire::fixture::object(writer, 3);
+    wire::writer::begin(writer, serakki::skb3::message::Kind::construct);
+    wire::fixture::array(writer, 7);
+    wire::fixture::absent(writer, 4); // Counter, Group, Atmosphere and music catalogs
 
-    wire::writer::text(writer, "items");
-    wire::fixture::object(writer, 1);
-    wire::writer::text(writer, "1");
-    wire::fixture::object(writer, 5);
-    wire::fixture::field(writer, "uid", 1U);
-    wire::fixture::field(writer, "ui", "detail");
-    wire::fixture::field(writer, "trigger", "open");
-    wire::writer::text(writer, "artwork");
-    wire::fixture::object(writer, 1);
-    wire::fixture::field(writer, "materialUid", 50U);
-    wire::writer::text(writer, "interval");
+    wire::fixture::array(writer, 1);
+    wire::fixture::array(writer, 2);
+    wire::fixture::integer(writer, 1);
+    wire::fixture::array(writer, 10);
+    wire::fixture::integer(writer, 1);
+    wire::fixture::string(writer, "detail");
+    wire::fixture::string(writer, "open");
+    wire::fixture::array(writer, 2);
+    wire::fixture::integer(writer, 50);
+    wire::fixture::absent(writer, 5); // Artwork alternatives, Groups, Counters, Conditions and Production
+
     wire::fixture::array(writer, 2);
     const auto write_interval = [&](std::uint32_t uid, std::uint64_t period) {
-        wire::fixture::object(writer, 4);
-        wire::fixture::field(writer, "uid", uid);
-        wire::fixture::field(writer, "intervalMs", period);
-        wire::fixture::field(writer, "type", "sequence");
-        wire::writer::text(writer, "outcome");
+        wire::fixture::array(writer, 8);
+        wire::fixture::integer(writer, uid);
+        wire::fixture::integer(writer, period);
+        wire::fixture::string(writer, "sequence");
+        wire::fixture::absent(writer, 2);
         wire::fixture::array(writer, 0);
+        wire::fixture::absent(writer, 2);
     };
     write_interval(3, 200);
     write_interval(2, 300);
+    wire::fixture::absent(writer);
 
-    wire::writer::text(writer, "spaces");
     wire::fixture::array(writer, 1);
-    wire::fixture::object(writer, 3);
-    wire::fixture::field(writer, "uid", 10U);
-    wire::fixture::field(writer, "width", 1U);
-    wire::fixture::field(writer, "height", 1U);
+    wire::fixture::array(writer, 6);
+    wire::fixture::integer(writer, 10);
+    wire::fixture::integer(writer, 1);
+    wire::fixture::integer(writer, 1);
+    wire::fixture::absent(writer, 3);
 
-    wire::writer::text(writer, "start");
-    wire::fixture::object(writer, 3);
-    wire::fixture::field(writer, "timeOfDayMs", 43'200'000U);
-    wire::fixture::field(writer, "currentSpaceUid", 10U);
-    wire::writer::text(writer, "initialSpaceUids");
+    wire::fixture::array(writer, 3);
+    wire::fixture::integer(writer, 43'200'000);
+    wire::fixture::integer(writer, 10);
     wire::fixture::array(writer, 1);
     wire::fixture::integer(writer, 10);
 

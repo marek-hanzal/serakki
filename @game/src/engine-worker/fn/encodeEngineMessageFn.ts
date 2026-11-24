@@ -1,5 +1,6 @@
-// long-file: 1177 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
+// long-file: 1100 lines; encodes the positional SKB3 request layouts with one invocation-local cursor.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
+import { projectConfigFn } from "~/skb3-config/fn/projectConfigFn";
 
 const MAX_U32 = 0xffffffff;
 const utf8Encoder = new TextEncoder();
@@ -8,17 +9,6 @@ interface Writer {
 	bytes: Uint8Array;
 	offset: number;
 	invalid: boolean;
-}
-
-interface Member {
-	readonly key: string | undefined;
-	readonly value: unknown;
-}
-
-interface ValueFrame {
-	readonly source: object;
-	readonly members: readonly Member[];
-	at: number;
 }
 
 const reserveFn = (writer: Writer, count: number): boolean => {
@@ -562,51 +552,17 @@ const encodeCheckpointFn = (writer: Writer, input: unknown): void => {
 	encodeCheckpointStateFn(writer, propFn(writer, checkpoint, "state"));
 };
 
-// Descriptor admission avoids executing accessors. Optional object fields may be
-// absent on the wire; array holes/undefined would change positions and reject.
-const membersFn = (source: object) => {
-	try {
-		const array: readonly unknown[] | undefined = Array.isArray(source) ? source : undefined;
-		const prototype: unknown = Object.getPrototypeOf(source);
-		if (
-			array === undefined
-				? prototype !== Object.prototype && prototype !== null
-				: prototype !== Array.prototype
-		)
-			return undefined;
-		const members: Member[] = [];
-		for (const key of Reflect.ownKeys(source)) {
-			if (typeof key !== "string") return undefined;
-			const descriptor = Object.getOwnPropertyDescriptor(source, key);
-			if (descriptor === undefined || !Object.hasOwn(descriptor, "value")) return undefined;
-			if (array !== undefined) {
-				if (key === "length") continue;
-				if (key !== String(members.length)) return undefined;
-			} else if (!descriptor.enumerable) continue;
-			const value: unknown = descriptor.value;
-			if (array === undefined && value === undefined) continue;
-			members.push({
-				key: array === undefined ? key : undefined,
-				value,
-			});
-		}
-		const length: unknown = Object.getOwnPropertyDescriptor(source, "length")?.value;
-		if (array !== undefined && length !== members.length) return undefined;
-		return {
-			array: array !== undefined,
-			members,
-		};
-	} catch {
-		return undefined;
-	}
-};
-
-const encodeTaggedValueFn = (writer: Writer, root: unknown): void => {
-	const frames: ValueFrame[] = [];
-	const ancestors = new WeakSet<object>();
-	let value = root;
-	while (!writer.invalid) {
+/** Writes the value at each fixed configuration position without sending its TS property name. */
+const encodeConfigValueFn = (writer: Writer, root: unknown): void => {
+	const pending = [
+		root,
+	];
+	while (pending.length !== 0 && !writer.invalid) {
+		const value = pending.pop();
 		switch (typeof value) {
+			case "undefined":
+				byteFn(writer, Skb3.ValueTag.Absent);
+				break;
 			case "boolean":
 				byteFn(writer, value ? Skb3.ValueTag.True : Skb3.ValueTag.False);
 				break;
@@ -623,44 +579,19 @@ const encodeTaggedValueFn = (writer: Writer, root: unknown): void => {
 					byteFn(writer, Skb3.ValueTag.Null);
 					break;
 				}
-				if (ancestors.has(value)) {
+				if (!Array.isArray(value)) {
 					writer.invalid = true;
 					return;
 				}
-				const container = membersFn(value);
-				if (container === undefined) {
-					writer.invalid = true;
-					return;
-				}
-				byteFn(writer, container.array ? Skb3.ValueTag.Array : Skb3.ValueTag.Object);
-				varintFn(writer, container.members.length);
-				if (container.members.length !== 0) {
-					ancestors.add(value);
-					frames.push({
-						source: value,
-						members: container.members,
-						at: 0,
-					});
-				}
+				byteFn(writer, Skb3.ValueTag.Array);
+				varintFn(writer, value.length);
+				for (let index = value.length - 1; index >= 0; index--) pending.push(value[index]);
 				break;
 			}
 			default:
 				writer.invalid = true;
 				return;
 		}
-		let next: Member | undefined;
-		while (frames.length !== 0) {
-			const top = frames[frames.length - 1];
-			if (top.at < top.members.length) {
-				next = top.members[top.at++];
-				break;
-			}
-			ancestors.delete(top.source);
-			frames.pop();
-		}
-		if (next === undefined) return;
-		if (next.key !== undefined) textFn(writer, next.key);
-		value = next.value;
 	}
 };
 
@@ -1047,7 +978,12 @@ const encodeControlPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 
 const encodeConstructFn = (writer: Writer, input: object): void => {
 	writeHeaderFn(writer, Skb3.MessageKind.Construct);
-	encodeTaggedValueFn(writer, propFn(writer, input, "config"));
+	const config = projectConfigFn(propFn(writer, input, "config"), "write");
+	if (!config.ok) {
+		writer.invalid = true;
+		return;
+	}
+	encodeConfigValueFn(writer, config.value);
 	const prefs = requirePlainFn(writer, propFn(writer, input, "preferences"));
 	if (prefs === undefined || !checkKeysFn(writer, prefs, ["simpleMode"])) return;
 	boolFn(writer, propFn(writer, prefs, "simpleMode"));
@@ -1100,7 +1036,7 @@ const readEnvelopeOpFn = (
 	return { op: opDesc.value, payload: payloadDesc.value };
 };
 
-/** Encode one SKB3 engine request (construct, command, query, control) or host-local value. */
+/** Encode one positional SKB3 request (construct, command, query or control). */
 export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Result => {
 	const failure = {
 		ok: false,
@@ -1131,10 +1067,7 @@ export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Res
 					writeHeaderFn(writer, Skb3.MessageKind.Control);
 					varintFn(writer, op);
 					encodeControlPayloadFn(writer, op, payload);
-				} else {
-					writeHeaderFn(writer, Skb3.MessageKind.Value);
-					encodeTaggedValueFn(writer, input);
-				}
+				} else return failure;
 			} else if (
 				Object.getOwnPropertyDescriptor(input, "config")?.enumerable === true &&
 				Object.getOwnPropertyDescriptor(input, "preferences")?.enumerable === true &&
@@ -1142,15 +1075,8 @@ export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Res
 				checkKeysFn(writer, input, ["config", "preferences", "initial"])
 			) {
 				encodeConstructFn(writer, input);
-			} else {
-				writer.invalid = false;
-				writeHeaderFn(writer, Skb3.MessageKind.Value);
-				encodeTaggedValueFn(writer, input);
-			}
-		} else {
-			writeHeaderFn(writer, Skb3.MessageKind.Value);
-			encodeTaggedValueFn(writer, input);
-		}
+			} else return failure;
+		} else return failure;
 		if (writer.invalid) return failure;
 		return {
 			ok: true,

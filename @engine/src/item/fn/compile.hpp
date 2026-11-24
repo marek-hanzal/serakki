@@ -8,12 +8,9 @@ namespace serakki::recipe {
     struct Catalog;
 }
 
-namespace serakki::skb3::value {
-    struct Value;
-}
-
 namespace serakki::item {
 
+    struct Authored;
     struct Definition;
 
     /*
@@ -21,7 +18,7 @@ namespace serakki::item {
      * Registers every Recipe in authored order before the Outcome pass binds Orders.
      */
     void compile(
-        skb3::value::Value authored,
+        const Authored &authored,
         Definition &definition,
         recipe::Catalog &recipes,
         serakki::config::Builder &builder

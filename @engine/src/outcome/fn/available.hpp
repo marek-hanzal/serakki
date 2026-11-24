@@ -8,7 +8,6 @@
 #include "uid/fn/read.hpp"
 
 #include <string>
-#include <string_view>
 
 namespace serakki::condition {
     struct Catalog;
@@ -25,7 +24,7 @@ namespace serakki::outcome {
         definition::Index owner_item,
         const condition::Catalog &conditions
     ) {
-        const auto uid = uid::read(authored, "available");
+        const auto uid = uid::read_optional(authored);
         if (uid == 0) {
             return definition::kNoIndex;
         }

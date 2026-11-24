@@ -13,8 +13,8 @@
 #include "uid/fn/read.hpp"
 #include "uid/schema/uid.hpp"
 
+#include <array>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace serakki::group {
@@ -34,7 +34,7 @@ namespace serakki::group {
         Catalog catalog;
         catalog.uids.reserve(value::size(authored));
         for (const auto entry : authored) {
-            const uid::Uid group_uid = uid::read(value::at(entry, "uid"));
+            const uid::Uid group_uid = uid::read(value::tuple<1>(entry).front());
             config::claim(builder, group_uid);
             catalog.uids.push_back(group_uid);
         }

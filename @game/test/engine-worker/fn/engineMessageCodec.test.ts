@@ -1,4 +1,4 @@
-// long-file: 323 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
+// long-file: 376 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
 import { describe, expect, it } from "@effect/vitest";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
@@ -48,79 +48,117 @@ const cmdHeaderFn = (op: number, events = 0) =>
 	);
 
 describe("C++ SKB3 binary message bytes", () => {
-	it("round-trips owned generic DTO bytes with -0 normalization and optional-field omission", () => {
-		const values = [
-			null,
-			false,
-			true,
-			-0,
-			-65,
-			Number.MIN_SAFE_INTEGER,
-			Number.MAX_SAFE_INTEGER,
-			"\uFEFF\0ř 🐾",
-		];
-		const source = {
-			values: values.slice(),
-			optional: undefined,
-			["__proto__"]: {
-				safe: true,
+	it("encodes Artwork at its fixed Construct position and reconstructs the host object", () => {
+		const construct = {
+			config: {
+				items: {
+					1: {
+						uid: 1,
+						ui: "detail",
+						trigger: "open",
+						artwork: {
+							materialUid: 50,
+						},
+					},
+				},
+				spaces: [
+					{
+						uid: 10,
+						width: 1,
+						height: 1,
+					},
+				],
+				start: {
+					timeOfDayMs: -0,
+					currentSpaceUid: 10,
+					initialSpaceUids: [
+						10,
+					],
+				},
 			},
-			["\uFEFFkey"]: "\uFEFFvalue",
+			preferences: {
+				simpleMode: false,
+			},
+			initial: {
+				kind: "new",
+				random: [
+					1,
+					2,
+					3,
+					4,
+				],
+			},
 		};
-		const encoded = encodeEngineMessageFn(source);
+		const { Absent, Array: ArrayTag, Integer, String: StringTag } = Skb3.ValueTag;
+		const absence = (count: number) => new Uint8Array(count).fill(Absent);
+		const encoded = encodeEngineMessageFn(construct);
 		expect(encoded.ok).toBe(true);
 		if (!encoded.ok) return;
 		expect(encoded.value).toEqual(
 			bytesFn(
 				magic,
-				Skb3.MessageKind.Value,
-				Skb3.ValueTag.Object,
-				varintFn(3),
-				textFn("values"),
-				Skb3.ValueTag.Array,
-				varintFn(8),
-				Skb3.ValueTag.Null,
-				Skb3.ValueTag.False,
-				Skb3.ValueTag.True,
-				Skb3.ValueTag.Integer,
+				Skb3.MessageKind.Construct,
+				ArrayTag,
+				7,
+				absence(4),
+				ArrayTag,
+				1,
+				ArrayTag,
+				2,
+				Integer,
+				2,
+				ArrayTag,
+				10,
+				Integer,
+				2,
+				StringTag,
+				textFn("detail"),
+				StringTag,
+				textFn("open"),
+				ArrayTag,
+				2,
+				Integer,
+				100,
+				Absent,
+				absence(6),
+				ArrayTag,
+				1,
+				ArrayTag,
+				6,
+				Integer,
+				20,
+				Integer,
+				2,
+				Integer,
+				2,
+				absence(3),
+				ArrayTag,
+				3,
+				Integer,
 				0,
-				Skb3.ValueTag.Integer,
-				bytesFn(0x81, 0x01),
-				Skb3.ValueTag.Integer,
-				bytesFn(0xfd, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x1f),
-				Skb3.ValueTag.Integer,
-				bytesFn(0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x1f),
-				Skb3.ValueTag.String,
-				textFn("\uFEFF\0ř 🐾"),
-				textFn("__proto__"),
-				Skb3.ValueTag.Object,
-				varintFn(1),
-				textFn("safe"),
-				Skb3.ValueTag.True,
-				textFn("\uFEFFkey"),
-				Skb3.ValueTag.String,
-				textFn("\uFEFFvalue"),
+				Integer,
+				20,
+				ArrayTag,
+				1,
+				Integer,
+				20,
+				0,
+				0,
+				1,
+				2,
+				3,
+				4,
 			),
 		);
-		source.values[3] = 42;
 		const padded = bytesFn(255, encoded.value, 255);
 		const view = padded.subarray(1, padded.byteLength - 1);
-		const decoded = decodeEngineMessageFn(view);
-		expect(decoded.ok).toBe(true);
-		if (!decoded.ok) return;
-		values[3] = 0;
-		const expected = {
-			values,
-			["__proto__"]: {
-				safe: true,
-			},
-			["\uFEFFkey"]: "\uFEFFvalue",
-		};
-		expect(decoded.value).toEqual(expected);
-		expect(Object.prototype).not.toHaveProperty("safe");
-		expect(source).toHaveProperty("optional");
+		const decoded = decodeEngineMessageFn(view, Skb3.MessageKind.Construct);
 		view.fill(0);
-		expect(decoded.value).toEqual(expected);
+		construct.config.start.timeOfDayMs = 0;
+		expect(decoded).toEqual({
+			ok: true,
+			value: construct,
+		});
 	});
 
 	it("rejects a fractional value in Construct.config", () => {
@@ -134,78 +172,66 @@ describe("C++ SKB3 binary message bytes", () => {
 		expect(encodeEngineMessageFn(construct).ok).toBe(false);
 	});
 
-	it("rejects unsupported DTOs and malformed generic messages without invoking getters", () => {
+	it("rejects legacy keyed values and malformed positional Construct payloads", () => {
+		const encodeConstructFn = (config: unknown) => encodeEngineMessageFn({
+			config,
+			preferences: { simpleMode: false },
+			initial: { kind: "new", random: [1, 2, 3, 4] },
+		});
 		let reads = 0;
-		const accessor = Object.defineProperty({}, "value", {
+		const config = Object.defineProperty({}, "start", {
 			enumerable: true,
 			get: () => {
 				reads++;
-				return 1;
+				return {};
 			},
 		});
-		const arrayAccessor = Object.defineProperty([0], "0", {
+		const not = Object.defineProperty([false], 0, {
 			get: () => {
 				reads++;
-				return 1;
+				return false;
 			},
 		});
-		const cycle: {
-			self?: unknown;
-		} = {};
-		cycle.self = cycle;
-		for (const value of [
-			undefined,
-			() => 1,
-			1n,
-			NaN,
-			Infinity,
-			0.5,
-			Number.MIN_SAFE_INTEGER - 1,
-			Number.MAX_SAFE_INTEGER + 1,
-			new Date(0),
-			new Uint8Array(1),
-			[undefined],
-			new Array(1),
-			{ value: Symbol("unsupported") },
-			{ value: "\ud800" },
-			{ ["\udc00"]: 1 },
-			accessor,
-			arrayAccessor,
-			cycle,
-		])
-			expect(encodeEngineMessageFn(value).ok).toBe(false);
+		const root = { type: "has-counter", counterUid: 1, not };
+		expect(encodeConstructFn(config).ok).toBe(false);
+		expect(encodeConstructFn({ items: { 1: { uid: 1, conditions: [{ uid: 2, root }] } } }).ok).toBe(false);
+		const sparse = new Array<number>(2);
+		sparse[1] = 10;
+		expect(encodeConstructFn({ start: { initialSpaceUids: sparse } }).ok).toBe(false);
 		expect(reads).toBe(0);
-		const shared = { value: 1 };
-		expect(encodeEngineMessageFn({ left: shared, right: shared }).ok).toBe(true);
+		expect(
+			encodeEngineMessageFn({
+				value: 1,
+			}).ok,
+		).toBe(false);
 
-		const generic = (...body: readonly (number | Uint8Array)[]) =>
-			bytesFn(magic, Skb3.MessageKind.Value, ...body);
+		const constructFn = (...body: readonly (number | Uint8Array)[]) =>
+			bytesFn(magic, Skb3.MessageKind.Construct, ...body, 0, 0, 1, 2, 3, 4);
+		const keyed = bytesFn(6, 1, textFn("materialUid"), Skb3.ValueTag.Integer, 100);
+		expect(decodeEngineMessageFn(bytesFn(magic, 7, keyed)).ok).toBe(false);
 		for (const bytes of [
-			bytesFn(magic, 8, 0),
-			generic(255),
-			generic(0, 0),
-			generic(Skb3.ValueTag.Array, varintFn(0xffffffff)),
-			generic(Skb3.ValueTag.Object, varintFn(1)),
-			generic(3),
-			generic(Skb3.ValueTag.Integer, 0x80, 0x00),
-			generic(Skb3.ValueTag.Integer, varintFn(2 ** 54)),
-			generic(Skb3.ValueTag.Integer, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x1f),
-			generic(Skb3.ValueTag.Array, 0x80, 0x00), // non-minimal varint
-			generic(Skb3.ValueTag.String, varintFn(1), 255),
-			generic(Skb3.ValueTag.String, varintFn(2), 0xc0, 0xaf),
-			generic(Skb3.ValueTag.String, varintFn(3), 0xed, 0xa0, 0x80),
-			generic(Skb3.ValueTag.String, varintFn(0xffffffff)),
+			constructFn(keyed),
+			constructFn(255),
+			constructFn(Skb3.ValueTag.Array, varintFn(0xffffffff)),
+			constructFn(Skb3.ValueTag.Integer, 0x80, 0x00),
+			constructFn(Skb3.ValueTag.Integer, varintFn(2 ** 54)),
+			constructFn(Skb3.ValueTag.Integer, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x1f),
+			constructFn(Skb3.ValueTag.Array, 0x80, 0x00),
+			constructFn(Skb3.ValueTag.String, varintFn(1), 255),
+			constructFn(Skb3.ValueTag.String, varintFn(2), 0xc0, 0xaf),
+			constructFn(Skb3.ValueTag.String, varintFn(3), 0xed, 0xa0, 0x80),
+			constructFn(Skb3.ValueTag.String, varintFn(0xffffffff)),
 		])
-			expect(decodeEngineMessageFn(bytes).ok).toBe(false);
-		const complete = generic(
-			Skb3.ValueTag.Object,
-			varintFn(1),
-			textFn("value"),
-			Skb3.ValueTag.Integer,
-			varintFn(300),
+			expect(decodeEngineMessageFn(bytes, Skb3.MessageKind.Construct).ok).toBe(false);
+		const complete = constructFn(
+			Skb3.ValueTag.Array,
+			7,
+			new Uint8Array(7).fill(Skb3.ValueTag.Absent),
 		);
 		for (let size = 0; size < complete.byteLength; size++)
-			expect(decodeEngineMessageFn(complete.subarray(0, size)).ok).toBe(false);
+			expect(
+				decodeEngineMessageFn(complete.subarray(0, size), Skb3.MessageKind.Construct).ok,
+			).toBe(false);
 	});
 
 	it("preserves exact numeric/owned values in SKB3 command replies at a sliced byte boundary", () => {
@@ -285,7 +311,7 @@ describe("C++ SKB3 binary message bytes", () => {
 		expect(NativeCommandReplySchema.parse(decoded.value)).toEqual(expected);
 	});
 
-	it("rejects partial/corrupt replies and bounds 8192-deep nested values", () => {
+	it("rejects partial or corrupt replies and transports deep Condition groups iteratively", () => {
 		const empty = bytesFn(cmdHeaderFn(Skb3.Command["game.start"]), 0);
 		for (let size = 0; size < empty.byteLength; size++)
 			expect(decodeEngineMessageFn(empty.subarray(0, size)).ok).toBe(false);
@@ -298,26 +324,53 @@ describe("C++ SKB3 binary message bytes", () => {
 		])
 			expect(decodeEngineMessageFn(bytes).ok).toBe(false);
 
-		const depth = 8192;
-		const layers = new Uint8Array(depth * 2);
-		for (let i = 0; i < depth; i++) {
-			layers[i * 2] = Skb3.ValueTag.Array;
-			layers[i * 2 + 1] = 1;
+		let root: unknown = {
+			type: "has-counter",
+			counterUid: 1,
+		};
+		for (let index = 0; index < 8192; index++) {
+			root = {
+				type: "group",
+				uid: 100 + index,
+				operator: "and",
+				children: [
+					root,
+				],
+			};
 		}
-		const generic = bytesFn(magic, Skb3.MessageKind.Value, layers, Skb3.ValueTag.Null);
-		const genericDecoded = decodeEngineMessageFn(generic);
-		expect(genericDecoded.ok).toBe(true);
-		if (!genericDecoded.ok) return;
-		let value = genericDecoded.value;
-		for (let i = 0; i < depth; i++) {
-			if (!Array.isArray(value) || value.length !== 1)
-				throw new Error("Nested value changed");
-			value = value[0];
-		}
-		expect(value).toBeNull();
-		const encoded = encodeEngineMessageFn(genericDecoded.value);
+		const construct = {
+			config: {
+				items: {
+					1: {
+						uid: 1,
+						conditions: [
+							{
+								uid: 2,
+								root,
+							},
+						],
+					},
+				},
+			},
+			preferences: {
+				simpleMode: false,
+			},
+			initial: {
+				kind: "new",
+				random: [
+					1,
+					2,
+					3,
+					4,
+				],
+			},
+		};
+		const encoded = encodeEngineMessageFn(construct);
 		expect(encoded.ok).toBe(true);
 		if (!encoded.ok) return;
-		expect(encoded.value).toEqual(generic);
+		const decoded = decodeEngineMessageFn(encoded.value, Skb3.MessageKind.Construct);
+		expect(decoded.ok).toBe(true);
+		if (!decoded.ok) return;
+		expect(encodeEngineMessageFn(decoded.value)).toEqual(encoded);
 	});
 });

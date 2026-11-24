@@ -20,7 +20,7 @@ it.effect("captures a detached complete checkpoint and resumes the same world", 
 			}).outcome.kind,
 		).toBe("ok");
 		const checkpoint = first.readCheckpointFn();
-		const bytes = first.binding.encodeFn(checkpoint);
+		const retained = structuredClone(checkpoint);
 		expect(
 			first.commandFn({
 				op: "item.spawn",
@@ -39,7 +39,7 @@ it.effect("captures a detached complete checkpoint and resumes the same world", 
 		expect(first.readCheckpointFn().state.items).toHaveLength(
 			checkpoint.state.items.length + 1,
 		);
-		expect(first.binding.encodeFn(checkpoint)).toEqual(bytes);
+		expect(checkpoint).toEqual(retained);
 		const restored = yield* createEngineFixtureFx({
 			config,
 			initial: {

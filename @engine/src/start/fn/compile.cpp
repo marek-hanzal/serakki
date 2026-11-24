@@ -14,9 +14,9 @@
 #include "uid/fn/read.hpp"
 #include "uid/schema/uid.hpp"
 
+#include <array>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -28,20 +28,17 @@ namespace serakki::start {
     using serakki::error::WireErrorCode;
 
     Definition compile(skb3::value::Value authored, const space::Catalog &spaces) {
-        if (!value::is_object(authored)) {
-            throw error::make(WireErrorCode::invalid_message, "start must be object.");
-        }
-        const auto time = clock::admit(value::integer(value::at(authored, "timeOfDayMs")));
+        const auto [start_time, current_space, initial_spaces] = value::tuple<3>(authored);
+        const auto time = clock::admit(value::integer(start_time));
         if (!time) {
             throw error::make(WireErrorCode::invalid_message, "start.timeOfDayMs invalid.");
         }
 
         Definition definition;
         definition.time = *time;
-        const auto current_space_uid = uid::read(value::at(authored, "currentSpaceUid"));
+        const auto current_space_uid = uid::read(current_space);
         definition.current_space = {current_space_uid, space::find(spaces, current_space_uid)};
 
-        const auto initial_spaces = value::at(authored, "initialSpaceUids");
         if (!value::is_array(initial_spaces)) {
             throw error::make(WireErrorCode::invalid_message, "start.initialSpaceUids must be array.");
         }

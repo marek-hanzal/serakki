@@ -8,7 +8,6 @@ export const Skb3 = {
 		Control: 3,
 		Inspection: 5,
 		Failure: 6,
-		Value: 7,
 	},
 	Command: {
 		"session.preferences": 1,
@@ -54,9 +53,9 @@ export const Skb3 = {
 		Null: 0,
 		False: 1,
 		True: 2,
+		Absent: 3,
 		String: 4,
 		Array: 5,
-		Object: 6,
 		Integer: 7,
 	},
 	DropKind: {

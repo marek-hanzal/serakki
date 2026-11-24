@@ -26,39 +26,38 @@ namespace wire = serakki::skb3;
 using serakki::integer::kMaxSafe;
 
 void test_skb3_roundtrip() {
-    // Tagged value roundtrip
+    /* Positional Config value roundtrip. */
     serakki::skb3::Writer w;
-    wire::writer::begin(w, serakki::skb3::message::Kind::value);
-    wire::fixture::object(w, 4);
+    wire::writer::begin(w, serakki::skb3::message::Kind::construct);
+    wire::fixture::array(w, 5);
     constexpr auto max_integer = static_cast<std::int64_t>(kMaxSafe);
-    wire::fixture::field(w, "min", -max_integer);
-    wire::fixture::field(w, "max", max_integer);
-    wire::fixture::field(w, "flag", true);
-    wire::writer::text(w, "arr");
+    wire::fixture::integer(w, -max_integer);
+    wire::fixture::integer(w, max_integer);
+    wire::fixture::boolean(w, true);
     wire::fixture::array(w, 2);
     wire::fixture::string(w, "hello");
     wire::fixture::null(w);
+    wire::fixture::absent(w);
 
     wire::tree::Tree tree;
     wire::fixture::parse(tree, wire::writer::bytes(w));
-    const auto r = wire::tree::root(tree);
-    ENGINE_CHECK(wire::value::is_object(r) && wire::value::size(r) == 4);
-    ENGINE_CHECK(wire::value::integer(wire::value::at(r, "min")) == -max_integer);
-    ENGINE_CHECK(wire::value::integer(wire::value::at(r, "max")) == max_integer);
-    ENGINE_CHECK(wire::value::boolean(wire::value::at(r, "flag")) == true);
-    const auto a = wire::value::at(r, "arr");
-    ENGINE_CHECK(wire::value::is_array(a) && wire::value::size(a) == 2);
-    ENGINE_CHECK(wire::value::text(wire::value::element(a, 0)) == "hello");
-    ENGINE_CHECK(wire::value::is_null(wire::value::element(a, 1)));
+    const auto [low, high, flag, nested, missing] = wire::value::tuple<5>(wire::tree::root(tree));
+    ENGINE_CHECK(wire::value::integer(low) == -max_integer);
+    ENGINE_CHECK(wire::value::integer(high) == max_integer);
+    ENGINE_CHECK(wire::value::boolean(flag));
+    const auto [text, null] = wire::value::tuple<2>(nested);
+    ENGINE_CHECK(wire::value::text(text) == "hello");
+    ENGINE_CHECK(wire::value::is_null(null));
+    ENGINE_CHECK(wire::value::is_absent(missing));
 
     serakki::skb3::Writer p;
-    wire::writer::begin(p, serakki::skb3::message::Kind::value);
+    wire::writer::begin(p, serakki::skb3::message::Kind::construct);
     wire::writer::varint(p, 0);
     wire::writer::varint(p, kMaxSafe);
     wire::writer::zigzag(p, -1234567);
 
     auto pr = wire::reader::open(wire::writer::bytes(p));
-    wire::reader::header(pr, serakki::skb3::message::Kind::value);
+    wire::reader::header(pr, serakki::skb3::message::Kind::construct);
     ENGINE_CHECK(wire::reader::varint(pr) == 0);
     ENGINE_CHECK(wire::reader::safe_int(pr, true) == kMaxSafe);
     ENGINE_CHECK(wire::reader::zigzag(pr) == -1234567);
@@ -74,20 +73,20 @@ void test_skb3_roundtrip() {
 void test_skb3_tagged_admission() {
     using namespace std::string_view_literals;
     const std::array malformed{
-        "\x03"sv,                                 // unknown tag
+        "\xff"sv,                                 // unknown tag
         "\x07\x80\x00"sv,                         // non-minimal integer
         "\x07\x80\x80\x80\x80\x80\x80\x80\x20"sv, // 2^53
         "\x07\xff\xff\xff\xff\xff\xff\xff\x1f"sv, // -2^53
         "\x04\x02\xc0\xaf"sv,                     // overlong UTF-8
         "\x04\x03\xed\xa0\x80"sv,                 // encoded surrogate
         "\x04\x04\xf4\x90\x80\x80"sv,             // code point above U+10FFFF
-        "\x06\x01\x02\xc0\xaf\x00"sv,             // overlong UTF-8 object key
+        "\x06\x01\x01u\x00"sv,                    // old keyed object
         "\x05\xff\xff\xff\xff\x0f"sv,             // array count beyond remaining input
     };
     serakki::skb3::Writer writer;
     wire::tree::Tree tree;
     for (const auto payload : malformed) {
-        wire::writer::begin(writer, serakki::skb3::message::Kind::value);
+        wire::writer::begin(writer, serakki::skb3::message::Kind::construct);
         for (const char byte : payload) {
             wire::writer::u8(writer, static_cast<std::uint8_t>(byte));
         }
@@ -99,7 +98,7 @@ void test_skb3_tagged_admission() {
         }
     }
     constexpr int depth = 8000;
-    wire::writer::begin(writer, serakki::skb3::message::Kind::value);
+    wire::writer::begin(writer, serakki::skb3::message::Kind::construct);
     for (int level = 0; level < depth; ++level) {
         wire::fixture::array(writer, 1);
     }

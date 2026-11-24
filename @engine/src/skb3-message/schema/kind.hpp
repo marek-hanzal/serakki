@@ -14,7 +14,6 @@ namespace serakki::skb3::message {
         control = 3,
         inspection = 5,
         failure = 6,
-        value = 7,
     };
 
 } // namespace serakki::skb3::message

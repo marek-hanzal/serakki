@@ -22,6 +22,7 @@
 #include "uid/fn/read.hpp"
 #include "uid/schema/uid.hpp"
 
+#include <array>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -38,14 +39,15 @@ namespace serakki::recipe {
     using serakki::uid::Uid;
 
     Recipe compile(Value line, definition::Index owner_item, Builder &builder) {
+        const auto [uid_value, duration, available, run_while, visible, ui_value, inputs, plan] = value::tuple<8>(line);
         Recipe recipe;
-        recipe.uid = uid::read(value::at(line, "uid"));
+        recipe.uid = uid::read(uid_value);
         config::claim(builder, recipe.uid);
         recipe.owner_item = owner_item;
-        recipe.runtime_ms = value::unsigned_integer(value::at(line, "runtimeMs"));
+        recipe.runtime_ms = value::unsigned_integer(duration);
 
-        const auto read_gate = [&](std::string_view field) {
-            const Uid uid = uid::read(line, field);
+        const auto read_gate = [&](Value gate) {
+            const Uid uid = uid::read_optional(gate);
             if (uid == 0) {
                 return kNoIndex;
             }
@@ -58,27 +60,27 @@ namespace serakki::recipe {
             }
             return index;
         };
-        recipe.available_idx = read_gate("available");
-        recipe.run_while_idx = read_gate("runWhile");
-        recipe.visible_idx = read_gate("visible");
-        if (const auto ui = value::find(line, "ui")) {
+        recipe.available_idx = read_gate(available);
+        recipe.run_while_idx = read_gate(run_while);
+        recipe.visible_idx = read_gate(visible);
+        if (const auto ui = value::optional(ui_value)) {
             recipe.simple_ui = (value::text(*ui) == "simple");
         }
 
-        const auto inputs = value::at(line, "input");
         if (!value::is_array(inputs)) {
             throw error::make(WireErrorCode::invalid_message, "line.input must be array.");
         }
         recipe.materials.reserve(value::size(inputs));
         for (const auto input : inputs) {
-            if (value::text(value::at(input, "type")) != "materials") {
+            const auto [type, amount, authored_query] = value::tuple<3>(input);
+            if (value::text(type) != "materials") {
                 throw error::make(WireErrorCode::invalid_message, "Unsupported production input type.");
             }
-            const auto quantity = value::unsigned_integer(value::at(input, "quantity"));
+            const auto quantity = value::unsigned_integer(amount);
             if (quantity == 0) {
                 throw error::make(WireErrorCode::invalid_message, "Material quantity must be positive.");
             }
-            const auto query = serakki::query::read(value::at(input, "query"), builder.config, false);
+            const auto query = serakki::query::read(authored_query, builder.config, false);
             if (query.selector.kind != serakki::selector::Kind::any && !definition::found(query.selector.target)) {
                 throw error::make(WireErrorCode::invalid_message, "Material selector definition is missing.");
             }

@@ -1,4 +1,4 @@
-// long-file: 390 lines; compiles and registers one Item's Condition programs and their shared tables.
+// long-file: 394 lines; compiles and registers one Item's Condition programs and their shared tables.
 #include "condition/fn/compile.hpp"
 
 #include "atmosphere/fn/find.hpp"
@@ -52,6 +52,7 @@
 #include "uid/schema/uid.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -72,9 +73,9 @@ namespace serakki::condition {
             throw error::make(serakki::error::WireErrorCode::invalid_message, message);
         }
 
-        Program compile(Value authored, Uid uid, definition::Index owner_item, Catalog &catalog, Builder &builder) {
-            const auto read_counter = [&counters = builder.config.counters](Value rule) {
-                const Uid counter_uid = uid::read(value::at(rule, "counterUid"));
+        Program compile(Value root, Uid uid, definition::Index owner_item, Catalog &catalog, Builder &builder) {
+            const auto read_counter = [&counters = builder.config.counters](Value uid_value) {
+                const Uid counter_uid = uid::read(uid_value);
                 const definition::Reference counter{counter_uid, serakki::counter::find(counters, counter_uid)};
                 if (!definition::found(counter)) {
                     bad_condition("Condition Counter definition is missing.");
@@ -106,7 +107,7 @@ namespace serakki::condition {
             };
 
             std::vector<Frame> stack;
-            stack.push_back({.node = value::at(authored, "root"), .rule_index = 0});
+            stack.push_back({.node = root, .rule_index = 0});
             InstructionIndex last_hint = kNoInstruction;
 
             while (!stack.empty()) {
@@ -140,23 +141,21 @@ namespace serakki::condition {
                 const RuleIndex rule_index = frame.rule_index;
                 const auto address = static_cast<InstructionIndex>(catalog.code.size());
 
-                if (!value::is_object(node)) {
-                    bad_condition();
-                }
-                const auto kind = value::text(value::at(node, "type"));
-                const bool inverted = frame.inverted != value::flag(node, "not", false);
+                const auto [type, negated, hint, operands] = value::tuple<4>(node);
+                const auto kind = value::text(type);
+                const bool inverted = frame.inverted != value::flag(negated);
 
                 if (kind == "group") {
-                    const Uid child_group_uid = uid::read(value::at(node, "uid"));
+                    const auto [uid_value, authored_operator, children] = value::tuple<3>(operands);
+                    const Uid child_group_uid = uid::read(uid_value);
                     builder.rule_group_uids.push_back(child_group_uid);
-                    const Value children = value::at(node, "children");
                     if (!value::is_array(children)) {
                         bad_condition();
                     }
                     if (value::size(children) == 0) {
                         bad_condition("Condition group must have at least one child.");
                     }
-                    const auto group_operator = value::text(value::at(node, "operator"));
+                    const auto group_operator = value::text(authored_operator);
                     if (group_operator != "and" && group_operator != "or") {
                         bad_condition();
                     }
@@ -175,7 +174,7 @@ namespace serakki::condition {
 
                 Instruction instruction{};
                 instruction.inverted = inverted;
-                instruction.has_hint = value::flag(node, "hasHint", false);
+                instruction.has_hint = value::flag(hint);
                 instruction.group_uid = group_uid;
                 instruction.rule_index = rule_index;
                 instruction.end = address + 1;
@@ -185,22 +184,23 @@ namespace serakki::condition {
 
                 if (kind == "has-counter") {
                     instruction.operation = Operation::has_counter;
-                    const definition::Reference counter = read_counter(node);
+                    const definition::Reference counter = read_counter(value::tuple<1>(operands).front());
                     operand = HasCounter{counter};
                     catalog.probes.push_back({Probe::Kind::counter, counter.uid, group_uid, rule_index});
                 } else if (kind == "counter") {
                     instruction.operation = Operation::counter_range;
-                    const definition::Reference counter = read_counter(node);
+                    const auto [counter_uid, min, max, min_inclusive, max_inclusive] = value::tuple<5>(operands);
+                    const definition::Reference counter = read_counter(counter_uid);
                     CounterRange range{};
                     range.counter = counter;
-                    if (const auto minimum = value::find(node, "min")) {
+                    if (const auto minimum = value::optional(min)) {
                         const auto value = serakki::counter::admit(value::integer(*minimum));
                         if (!value) {
                             bad_condition();
                         }
                         range.minimum = *value;
                     }
-                    if (const auto maximum = value::find(node, "max")) {
+                    if (const auto maximum = value::optional(max)) {
                         const auto value = serakki::counter::admit(value::integer(*maximum));
                         if (!value) {
                             bad_condition();
@@ -213,8 +213,8 @@ namespace serakki::condition {
                     if (range.minimum && range.maximum && range.maximum->units < range.minimum->units) {
                         bad_condition();
                     }
-                    range.minimum_inclusive = value::flag(node, "minInclusive", true);
-                    range.maximum_inclusive = value::flag(node, "maxInclusive", true);
+                    range.minimum_inclusive = value::flag(min_inclusive, true);
+                    range.maximum_inclusive = value::flag(max_inclusive, true);
                     operand = range;
                     catalog.probes.push_back({Probe::Kind::counter, counter.uid, group_uid, rule_index});
                     catalog.prerequisites.push_back({counter, address});
@@ -225,25 +225,27 @@ namespace serakki::condition {
                     }
                 } else if (kind == "time") {
                     instruction.operation = Operation::clock_range;
-                    const auto minimum = serakki::clock::admit(value::integer(value::at(node, "min")));
-                    const auto maximum = serakki::clock::admit(value::integer(value::at(node, "max")));
+                    const auto [min, max] = value::tuple<2>(operands);
+                    const auto minimum = serakki::clock::admit(value::integer(min));
+                    const auto maximum = serakki::clock::admit(value::integer(max));
                     if (!minimum || !maximum) {
                         bad_condition();
                     }
                     operand = ClockRange{*minimum, *maximum};
                 } else if (kind == "range") {
                     instruction.operation = Operation::population_range;
-                    const auto query = serakki::query::read(value::at(node, "query"), builder.config, true);
+                    const auto [authored_query, min, max] = value::tuple<3>(operands);
+                    const auto query = serakki::query::read(authored_query, builder.config, true);
                     if (query.selector.kind != serakki::selector::Kind::any &&
                         !definition::found(query.selector.target)) {
                         bad_condition("Condition range selector definition is missing.");
                     }
                     PopulationRange range{};
                     range.query = query;
-                    if (const auto minimum = value::find(node, "min")) {
+                    if (const auto minimum = value::optional(min)) {
                         range.minimum = value::unsigned_integer(*minimum);
                     }
-                    if (const auto maximum = value::find(node, "max")) {
+                    if (const auto maximum = value::optional(max)) {
                         range.maximum = value::unsigned_integer(*maximum);
                     }
                     if (!range.minimum && !range.maximum) {
@@ -260,7 +262,7 @@ namespace serakki::condition {
                     }
                 } else if (kind == "pattern") {
                     instruction.operation = Operation::pattern;
-                    const Value cells = value::at(node, "cells");
+                    const auto [cells] = value::tuple<1>(operands);
                     if (!value::is_array(cells) || value::size(cells) == 0 || value::size(cells) > 8) {
                         bad_condition();
                     }
@@ -272,8 +274,9 @@ namespace serakki::condition {
                         {.kind = Probe::Kind::origin, .group_uid = group_uid, .rule_index = rule_index}
                     );
                     for (const auto cell_value : cells) {
-                        const auto offset_x = value::integer(value::at(cell_value, "dx"));
-                        const auto offset_y = value::integer(value::at(cell_value, "dy"));
+                        const auto [dx, dy, expectation] = value::tuple<3>(cell_value);
+                        const auto offset_x = value::integer(dx);
+                        const auto offset_y = value::integer(dy);
                         if (offset_x < -1 || offset_x > 1 || offset_y < -1 || offset_y > 1 ||
                             (offset_x == 0 && offset_y == 0)) {
                             bad_condition();
@@ -286,7 +289,6 @@ namespace serakki::condition {
                         PatternCell cell{};
                         cell.offset_x = static_cast<std::int8_t>(offset_x);
                         cell.offset_y = static_cast<std::int8_t>(offset_y);
-                        const Value expectation = value::at(cell_value, "expect");
                         if (value::is_string(expectation) && value::text(expectation) == "empty") {
                             cell.expect_empty = true;
                             pattern.empty_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
@@ -308,7 +310,7 @@ namespace serakki::condition {
                     operand = pattern;
                 } else if (kind == "in-space") {
                     instruction.operation = Operation::in_space;
-                    const Uid space_uid = uid::read(value::at(node, "spaceUid"));
+                    const Uid space_uid = uid::read(value::tuple<1>(operands).front());
                     const definition::Reference space{space_uid,
                                                       serakki::space::find(builder.config.spaces, space_uid)};
                     if (!definition::found(space)) {
@@ -321,14 +323,15 @@ namespace serakki::condition {
                 } else if (kind == "atmosphere-phase") {
                     instruction.operation = Operation::atmosphere_phase;
                     AtmospherePhase phase_rule{};
-                    const Value space_value = value::at(node, "space");
-                    const auto space_kind = value::text(value::at(space_value, "type"));
+                    const auto [authored_space, authored_atmosphere, authored_phase] = value::tuple<3>(operands);
+                    const auto [space_type, authored_space_uid, owner] = value::tuple<3>(authored_space);
+                    const auto space_kind = value::text(space_type);
                     if (space_kind == "origin") {
                         catalog.probes.push_back(
                             {.kind = Probe::Kind::origin, .group_uid = group_uid, .rule_index = rule_index}
                         );
                     } else if (space_kind == "space") {
-                        const Uid space_uid = uid::read(value::at(space_value, "spaceUid"));
+                        const Uid space_uid = uid::read(authored_space_uid);
                         phase_rule.named_space = {space_uid, space::find(builder.config.spaces, space_uid)};
                         if (!definition::found(phase_rule.named_space)) {
                             bad_condition("Condition Space definition is missing.");
@@ -337,12 +340,12 @@ namespace serakki::condition {
                         bad_condition();
                     }
                     const auto &atmospheres = builder.config.atmospheres;
-                    const Uid atmosphere_uid = uid::read(value::at(node, "atmosphereUid"));
+                    const Uid atmosphere_uid = uid::read(authored_atmosphere);
                     phase_rule.atmosphere = {atmosphere_uid, atmosphere::find(atmospheres, atmosphere_uid)};
                     if (!definition::found(phase_rule.atmosphere)) {
                         bad_condition("Condition Atmosphere definition is missing.");
                     }
-                    const Uid phase_uid = uid::read(node, "phaseUid", true);
+                    const Uid phase_uid = uid::read_optional(authored_phase, true);
                     if (phase_uid) {
                         const auto &phases = atmospheres.entries[phase_rule.atmosphere.index].phases;
                         const auto phase = std::ranges::find(phases, phase_uid, &serakki::atmosphere::Phase::uid);
@@ -379,11 +382,12 @@ namespace serakki::condition {
             bad_condition("item.conditions must be array.");
         }
         for (const auto condition : conditions) {
-            const Uid uid = uid::read(value::at(condition, "uid"));
+            const auto [uid_value, root] = value::tuple<2>(condition);
+            const Uid uid = uid::read(uid_value);
             config::claim(builder, uid);
             const auto index = static_cast<definition::Index>(catalog.programs.size());
             flat_map::insert_or_assign(catalog.by_uid, uid, index);
-            catalog.programs.push_back(compile(condition, uid, owner_item, catalog, builder));
+            catalog.programs.push_back(compile(root, uid, owner_item, catalog, builder));
         }
     }
 

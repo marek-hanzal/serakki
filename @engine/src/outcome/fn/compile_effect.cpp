@@ -1,4 +1,4 @@
-/* long-file: 301 lines; binds every authored Outcome effect and its operands to the same compiled Config. */
+/* long-file: 315 lines; binds every authored Outcome effect and its operands to the same compiled Config. */
 #include "outcome/fn/compile_effect.hpp"
 
 #include "atmosphere/fn/find.hpp"
@@ -43,6 +43,7 @@
 #include "uid/fn/read.hpp"
 #include "uid/schema/uid.hpp"
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -87,7 +88,7 @@ namespace serakki::outcome {
         }
 
         definition::Reference counter_definition(Value authored, const counter::Catalog &counters) {
-            const auto uid = uid::read(value::at(authored, "counterUid"));
+            const auto uid = uid::read(authored);
             const auto index = serakki::counter::find(counters, uid);
             if (index == kNoIndex) {
                 invalid("Outcome Counter definition is missing.");
@@ -100,14 +101,15 @@ namespace serakki::outcome {
                 return {DestinationKind::previous};
             }
 
-            const auto kind = value::text(value::at(authored, "type"));
+            const auto [type, space_uid, owner_value] = value::tuple<3>(authored);
+            const auto kind = value::text(type);
             if (for_placement && kind == "parent") {
                 return {DestinationKind::parent};
             }
             if (kind == "space") {
                 return {DestinationKind::global,
                         Destination::Owner::self,
-                        space_definition(uid::read(value::at(authored, "spaceUid")), spaces)};
+                        space_definition(uid::read(space_uid), spaces)};
             }
             if (kind != "inventory") {
                 invalid("Invalid Outcome destination type.");
@@ -115,21 +117,20 @@ namespace serakki::outcome {
 
             auto owner = Destination::Owner::self;
             if (for_placement) {
-                const auto authored_owner = value::text(value::at(authored, "owner"));
+                const auto authored_owner = value::text(owner_value);
                 if (authored_owner == "interaction-target") {
                     owner = Destination::Owner::interaction_target;
                 } else if (authored_owner != "self") {
                     invalid("Invalid Outcome Inventory owner.");
                 }
             }
-            return {DestinationKind::inventory,
-                    owner,
-                    space_definition(uid::read(value::at(authored, "spaceUid")), spaces)};
+            return {DestinationKind::inventory, owner, space_definition(uid::read(space_uid), spaces)};
         }
 
         Quantity quantity(Value authored) {
-            const auto minimum = value::unsigned_integer(value::at(authored, "min"));
-            const auto maximum = value::unsigned_integer(value::at(authored, "max"));
+            const auto [min, max] = value::tuple<2>(authored);
+            const auto minimum = value::unsigned_integer(min);
+            const auto maximum = value::unsigned_integer(max);
             if (minimum == 0 || maximum < minimum) {
                 invalid("Invalid Outcome quantity range.");
             }
@@ -137,12 +138,14 @@ namespace serakki::outcome {
         }
 
         Placement placement(Value authored, Source source, const config::Config &config) {
-            const auto subject = value::text(value::at(authored, "subject"));
+            const auto [authored_subject, authored_strategy, authored_target, authored_destination, item_uid, amount] =
+                value::tuple<6>(authored);
+            const auto subject = value::text(authored_subject);
             if (subject != "self" && subject != "item") {
                 invalid("Invalid Item Outcome subject.");
             }
             Placement result{.is_self = subject == "self"};
-            if (const auto strategy = value::find(authored, "placement")) {
+            if (const auto strategy = value::optional(authored_strategy)) {
                 const auto name = value::text(*strategy);
                 if (name == "random") {
                     result.placement = PlacementKind::random;
@@ -150,21 +153,21 @@ namespace serakki::outcome {
                     invalid("Invalid Item Outcome placement strategy.");
                 }
             }
-            if (const auto target = value::find(authored, "target")) {
-                if (result.is_self || result.placement != PlacementKind::drop ||
-                    value::text(value::at(*target, "type")) != "position") {
+            if (const auto target = value::optional(authored_target)) {
+                const auto [type, space_uid, target_x, target_y] = value::tuple<4>(*target);
+                if (result.is_self || result.placement != PlacementKind::drop || value::text(type) != "position") {
                     invalid("Only Item Drop can specify a positioned target.");
                 }
-                const auto space = space_definition(uid::read(value::at(*target, "spaceUid")), config.spaces);
-                const auto x = value::unsigned_integer(value::at(*target, "x"));
-                const auto y = value::unsigned_integer(value::at(*target, "y"));
+                const auto space = space_definition(uid::read(space_uid), config.spaces);
+                const auto x = value::unsigned_integer(target_x);
+                const auto y = value::unsigned_integer(target_y);
                 const auto &layout = config.spaces.entries[space.index];
                 if (x >= layout.width || y >= layout.height) {
                     invalid("Outcome target is outside its initial Space dimensions.");
                 }
                 result.target = SpawnTarget{space, x, y};
             }
-            if (const auto dest = value::find(authored, "destination")) {
+            if (const auto dest = value::optional(authored_destination)) {
                 if (result.target) {
                     invalid("Item Outcome cannot specify both destination and target.");
                 }
@@ -181,24 +184,25 @@ namespace serakki::outcome {
                 }
             }
             if (result.is_self) {
-                if (value::find(authored, "itemUid") || value::find(authored, "quantity")) {
+                if (!value::is_absent(item_uid) || !value::is_absent(amount)) {
                     invalid("Self placement has no authored Item or quantity.");
                 }
             } else {
-                result.item = item_definition(value::at(authored, "itemUid"), config.items);
-                result.quantity = quantity(value::at(authored, "quantity"));
+                result.item = item_definition(item_uid, config.items);
+                result.quantity = quantity(amount);
             }
             return result;
         }
 
         Order order(Value authored, bool contact, definition::Index owner_item, const config::Config &config) {
-            const auto index = recipe::find(config.recipes, uid::read(value::at(authored, "productionUid")));
+            const auto [recipe_uid, target] = value::tuple<2>(authored);
+            const auto index = recipe::find(config.recipes, uid::read(recipe_uid));
             if (index == kNoIndex) {
                 invalid("Order Recipe definition is missing.");
             }
             const auto recipe_owner = config.recipes.entries[index].owner_item;
-            const auto target = value::at(authored, "target");
-            const auto type = value::text(value::at(target, "type"));
+            const auto [target_type, item_uid, distance] = value::tuple<3>(target);
+            const auto type = value::text(target_type);
             if (type == "self") {
                 /* A contact branch's Self is resolved from its actual participant. */
                 if (!contact && recipe_owner != owner_item) {
@@ -209,63 +213,71 @@ namespace serakki::outcome {
             if (type != "query") {
                 invalid("Invalid Order target type.");
             }
-            if (uid::read(value::at(target, "itemUid")) != config.items.entries[recipe_owner].uid) {
+            if (uid::read(item_uid) != config.items.entries[recipe_owner].uid) {
                 invalid("Order Recipe must belong to the queried Item.");
             }
-            return {index, query::read_reach(value::at(target, "distance"), false)};
+            return {index, query::read_reach(distance, false)};
         }
 
-        Operation operation(Value authored, Source source, definition::Index owner_item, const config::Config &config) {
-            const auto type = value::text(value::at(authored, "type"));
+        Operation operation(
+            std::string_view type,
+            Value authored,
+            Source source,
+            definition::Index owner_item,
+            const config::Config &config
+        ) {
             if (type == "counter") {
-                const auto counter = counter_definition(authored, config.counters);
-                const auto delta = serakki::counter::admit(value::integer(value::at(authored, "delta")));
+                const auto [counter_uid, authored_delta] = value::tuple<2>(authored);
+                const auto counter = counter_definition(counter_uid, config.counters);
+                const auto delta = serakki::counter::admit(value::integer(authored_delta));
                 if (!delta) {
                     invalid("Counter Outcome delta is outside its allowed range.");
                 }
                 return Counter{counter, *delta};
             }
             if (type == "counter-transfer") {
-                return Transfer{counter_definition(authored, config.counters)};
+                return Transfer{counter_definition(value::tuple<1>(authored).front(), config.counters)};
             }
             if (type == "time") {
-                const auto clock = serakki::clock::admit(value::integer(value::at(authored, "timeOfDayMs")));
+                const auto clock = serakki::clock::admit(value::integer(value::tuple<1>(authored).front()));
                 if (!clock) {
                     invalid("Time Outcome must be within the game day.");
                 }
                 return Time{*clock};
             }
             if (type == "atmosphere") {
-                const auto index =
-                    atmosphere::find(config.atmospheres, uid::read(value::at(authored, "atmosphereUid")));
+                const auto [atmosphere_uid, authored_duration] = value::tuple<2>(authored);
+                const auto index = atmosphere::find(config.atmospheres, uid::read(atmosphere_uid));
                 if (index == kNoIndex) {
                     invalid("Atmosphere Outcome definition is missing.");
                 }
-                const auto duration = value::unsigned_integer(value::at(authored, "durationMs"));
+                const auto duration = value::unsigned_integer(authored_duration);
                 if (duration > serakki::clock::kDayMs) {
                     invalid("Atmosphere Outcome duration exceeds a game day.");
                 }
                 return Atmosphere{index, static_cast<std::uint32_t>(duration)};
             }
             if (type == "playlist") {
-                const auto uid = uid::read(value::at(authored, "playlistUid"));
+                const auto uid = uid::read(value::tuple<1>(authored).front());
                 if (!config.playlists.uids.contains(uid)) {
                     invalid("Playlist Outcome must reference an existing playlist.");
                 }
                 return Playlist{uid};
             }
             if (type == "remove") {
+                (void)value::tuple<0>(authored);
                 return Remove{};
             }
             if (type == "replace") {
-                return Replace{item_definition(value::at(authored, "itemUid"), config.items)};
+                return Replace{item_definition(value::tuple<1>(authored).front(), config.items)};
             }
             if (type == "space") {
-                return Navigation{destination(value::at(authored, "space"), config.spaces, false)};
+                return Navigation{destination(value::tuple<1>(authored).front(), config.spaces, false)};
             }
             if (type == "space-reset") {
-                const auto layout = space_definition(uid::read(value::at(authored, "spaceUid")), config.spaces);
-                const auto target = uid::read(authored, "targetSpaceUid");
+                const auto [space_uid, target_uid] = value::tuple<2>(authored);
+                const auto layout = space_definition(uid::read(space_uid), config.spaces);
+                const auto target = uid::read_optional(target_uid);
                 return Reset{layout, target == 0 ? definition::Reference{} : space_definition(target, config.spaces)};
             }
             const bool contact = source == Source::dragged || source == Source::receiver;
@@ -273,7 +285,7 @@ namespace serakki::outcome {
                 if (contact) {
                     invalid("Move is not allowed in contact Outcomes.");
                 }
-                const auto target = value::find(authored, "target");
+                const auto target = value::optional(value::tuple<1>(authored).front());
                 if (!target) {
                     return Move{};
                 }
@@ -295,7 +307,9 @@ namespace serakki::outcome {
     } // namespace
 
     Effect compile_effect(Value authored, Source source, definition::Index owner_item, const config::Config &config) {
-        return {available(authored, owner_item, config.conditions), operation(authored, source, owner_item, config)};
+        const auto [type, gate, operands] = value::tuple<3>(authored);
+        return {available(gate, owner_item, config.conditions),
+                operation(value::text(type), operands, source, owner_item, config)};
     }
 
 } // namespace serakki::outcome

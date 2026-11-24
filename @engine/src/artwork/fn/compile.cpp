@@ -12,9 +12,9 @@
 #include "uid/fn/read.hpp"
 #include "uid/schema/uid.hpp"
 
+#include <array>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace serakki::artwork {
@@ -29,9 +29,10 @@ namespace serakki::artwork {
         definition::Index owner_item,
         const condition::Catalog &conditions
     ) {
+        const auto [material, alternative_list] = value::tuple<2>(authored);
         Definition definition;
-        definition.material_uid = uid::read(value::at(authored, "materialUid"));
-        const auto alternatives = value::find(authored, "alternatives");
+        definition.material_uid = uid::read(material);
+        const auto alternatives = value::optional(alternative_list);
         if (!alternatives) {
             return definition;
         }
@@ -41,7 +42,8 @@ namespace serakki::artwork {
 
         definition.alternatives.reserve(value::size(*alternatives));
         for (const auto alternative : *alternatives) {
-            const Uid condition_uid = uid::read(value::at(alternative, "conditionUid"));
+            const auto [condition, alternative_material] = value::tuple<2>(alternative);
+            const Uid condition_uid = uid::read(condition);
             const definition::Index condition_index = condition::find(conditions, owner_item, condition_uid);
             if (condition_index == definition::kNoIndex) {
                 throw error::make(
@@ -49,7 +51,7 @@ namespace serakki::artwork {
                     "Artwork alternative must reference a Condition of its Item."
                 );
             }
-            definition.alternatives.push_back({condition_index, uid::read(value::at(alternative, "materialUid"))});
+            definition.alternatives.push_back({condition_index, uid::read(alternative_material)});
         }
         return definition;
     }

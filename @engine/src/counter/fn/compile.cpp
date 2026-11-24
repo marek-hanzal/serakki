@@ -24,10 +24,10 @@
 #include "uid/schema/uid.hpp"
 
 #include <algorithm>
+#include <array>
 #include <functional>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace serakki::counter {
@@ -50,7 +50,7 @@ namespace serakki::counter {
         Catalog catalog;
         flat_map::reserve(catalog.by_uid, value::size(authored));
         for (const auto entry : authored) {
-            const uid::Uid counter_uid = uid::read(value::at(entry, "uid"));
+            const uid::Uid counter_uid = uid::read(value::tuple<1>(entry).front());
             config::claim(builder, counter_uid);
             const auto index = static_cast<definition::Index>(catalog.by_uid.entry_count);
             flat_map::insert_or_assign(catalog.by_uid, counter_uid, index);
@@ -65,18 +65,19 @@ namespace serakki::counter {
 
         std::vector<Initial> counters;
         for (const auto entry : authored) {
-            const uid::Uid counter_uid = uid::read(value::at(entry, "uid"));
+            const auto [uid_value, initial_value, minimum_value, maximum_value] = value::tuple<4>(entry);
+            const uid::Uid counter_uid = uid::read(uid_value);
             const definition::Reference counter{counter_uid, find(catalog, counter_uid)};
             if (!definition::found(counter)) {
                 invalid("Initial Counter definition is missing.");
             }
-            const auto initial = admit(value::integer(value::at(entry, "initial")));
+            const auto initial = admit(value::integer(initial_value));
             if (!initial) {
                 invalid("Invalid initial counter.");
             }
 
             Bounds bounds{};
-            if (const auto minimum = value::find(entry, "min")) {
+            if (const auto minimum = value::optional(minimum_value)) {
                 const auto limit = admit(value::integer(*minimum));
                 if (!limit) {
                     invalid("Invalid counter min.");
@@ -84,7 +85,7 @@ namespace serakki::counter {
                 bounds.minimum = limit->units;
                 bounds.mask |= kHasMin;
             }
-            if (const auto maximum = value::find(entry, "max")) {
+            if (const auto maximum = value::optional(maximum_value)) {
                 const auto limit = admit(value::integer(*maximum));
                 if (!limit) {
                     invalid("Invalid counter max.");

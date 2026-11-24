@@ -20,11 +20,11 @@
 #include "uid/fn/read.hpp"
 #include "uid/schema/uid.hpp"
 
+#include <array>
 #include <cstdint>
 #include <limits>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace serakki::space {
@@ -45,8 +45,10 @@ namespace serakki::space {
         const item::Catalog &items,
         const atmosphere::Catalog &atmospheres
     ) {
-        const auto width = value::unsigned_integer(value::at(authored, "width"));
-        const auto height = value::unsigned_integer(value::at(authored, "height"));
+        const auto [uid, authored_width, authored_height, authored_mask, authored_atmosphere, authored_board] =
+            value::tuple<6>(authored);
+        const auto width = value::unsigned_integer(authored_width);
+        const auto height = value::unsigned_integer(authored_height);
         if (width < 1 || width > serakki::board::kMaxDimension || height < 1 ||
             height > serakki::board::kMaxDimension) {
             invalid_layout("Space dimensions out of bounds.");
@@ -63,14 +65,15 @@ namespace serakki::space {
             definition.enabled_rows[y] = row_mask;
         }
 
-        if (const auto mask = value::find(authored, "mask")) {
+        if (const auto mask = value::optional(authored_mask)) {
             if (!value::is_array(*mask)) {
                 invalid_layout("space.mask must be array.");
             }
             definition.disabled_mask.reserve(value::size(*mask));
             for (const auto cell : *mask) {
-                const auto x = value::unsigned_integer(value::at(cell, "x"));
-                const auto y = value::unsigned_integer(value::at(cell, "y"));
+                const auto [cell_x, cell_y] = value::tuple<2>(cell);
+                const auto x = value::unsigned_integer(cell_x);
+                const auto y = value::unsigned_integer(cell_y);
                 if (x >= definition.width || y >= definition.height) {
                     invalid_layout("Disabled mask cell out of bounds.");
                 }
@@ -93,7 +96,7 @@ namespace serakki::space {
             invalid_layout("Space must have at least one enabled cell.");
         }
 
-        const serakki::uid::Uid atmosphere_uid = uid::read(authored, "atmosphereUid", true);
+        const serakki::uid::Uid atmosphere_uid = uid::read_optional(authored_atmosphere, true);
         if (atmosphere_uid != 0) {
             definition.atmosphere = {atmosphere_uid, atmosphere::find(atmospheres, atmosphere_uid)};
             if (!definition::found(definition.atmosphere)) {
@@ -101,16 +104,17 @@ namespace serakki::space {
             }
         }
 
-        if (const auto board = value::find(authored, "board")) {
+        if (const auto board = value::optional(authored_board)) {
             if (!value::is_array(*board)) {
                 invalid_layout("space.board must be array.");
             }
             serakki::board::Rows occupied_rows{};
             definition.initial_board.reserve(value::size(*board));
             for (const auto placement : *board) {
-                const auto x = value::unsigned_integer(value::at(placement, "x"));
-                const auto y = value::unsigned_integer(value::at(placement, "y"));
-                const auto item_index = item::find(items, uid::read(value::at(placement, "itemUid")));
+                const auto [cell_x, cell_y, item_uid] = value::tuple<3>(placement);
+                const auto x = value::unsigned_integer(cell_x);
+                const auto y = value::unsigned_integer(cell_y);
+                const auto item_index = item::find(items, uid::read(item_uid));
                 if (item_index == definition::kNoIndex) {
                     invalid_layout("Initial Board Item definition is missing.");
                 }

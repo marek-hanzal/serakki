@@ -4,7 +4,6 @@
 #include "error/schema/wire_error_code.hpp"
 #include "integer/constant/max_safe.hpp"
 #include "skb3-reader/fn/read.hpp"
-#include "skb3-tree/schema/member.hpp"
 #include "skb3-tree/schema/node.hpp"
 #include "skb3-tree/schema/tree.hpp"
 #include "skb3-value/schema/tag.hpp"
@@ -33,11 +32,9 @@ namespace serakki::skb3::tree {
         tree.input_begin = reinterpret_cast<const char *>(input.start);
         tree.nodes.clear();
         tree.array_children.clear();
-        tree.object_members.clear();
 
         /* One pending container on the iterative traversal stack. */
         struct Frame {
-            bool is_object = false;
             std::uint32_t next_slot = 0;
             std::uint32_t remaining_children = 0;
         };
@@ -61,6 +58,9 @@ namespace serakki::skb3::tree {
                 break;
             case Tag::true_v:
                 node.tag = Tag::true_v;
+                break;
+            case Tag::absent_v:
+                node.tag = Tag::absent_v;
                 break;
             case Tag::integer_v: {
                 constexpr auto max_integer = static_cast<std::int64_t>(integer::kMaxSafe);
@@ -92,22 +92,7 @@ namespace serakki::skb3::tree {
                 node.length = child_count;
                 tree.array_children.resize(tree.array_children.size() + child_count, 0);
                 if (child_count > 0) {
-                    stack.push_back({false, node.offset, child_count});
-                }
-                break;
-            }
-            case Tag::object_v: {
-                const std::size_t count = reader::count(input, 2);
-                if (input.failed || count > std::numeric_limits<std::uint32_t>::max()) {
-                    invalid_value("Invalid SKB3 object count.");
-                }
-                const auto member_count = static_cast<std::uint32_t>(count);
-                node.tag = Tag::object_v;
-                node.offset = static_cast<std::uint32_t>(tree.object_members.size());
-                node.length = member_count;
-                tree.object_members.resize(tree.object_members.size() + member_count);
-                if (member_count > 0) {
-                    stack.push_back({true, node.offset, member_count});
+                    stack.push_back({node.offset, child_count});
                 }
                 break;
             }
@@ -124,22 +109,10 @@ namespace serakki::skb3::tree {
                 stack.pop_back();
                 continue;
             }
-            const bool is_object = frame.is_object;
             const std::uint32_t slot = frame.next_slot++;
             --frame.remaining_children;
-            if (is_object) {
-                const std::string_view key = reader::text(input);
-                if (input.failed) {
-                    invalid_value("Invalid SKB3 object key.");
-                }
-                const auto key_offset = static_cast<std::uint32_t>(key.data() - tree.input_begin);
-                const auto key_length = static_cast<std::uint32_t>(key.size());
-                const std::uint32_t child = read_node();
-                tree.object_members[slot] = {key_offset, key_length, child};
-            } else {
-                const std::uint32_t child = read_node();
-                tree.array_children[slot] = child;
-            }
+            const std::uint32_t child = read_node();
+            tree.array_children[slot] = child;
         }
     }
 

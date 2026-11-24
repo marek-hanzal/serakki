@@ -34,7 +34,7 @@ export const createInteractionConstructInputsFn = () => {
 	});
 	const invalid = [
 		["UID collides with a Rule group", [{ ...apply, uid: ruleGroupUid }]],
-		["non-array interaction list", apply],
+		["non-array interaction list", false],
 		["UID collides with another definition", [{ ...apply, uid: output.uid }]],
 		["unknown contact direction", [{ ...apply, on: "unknown" }]],
 		["unknown selector type", [{ ...apply, selector: { type: "unknown" } }]],

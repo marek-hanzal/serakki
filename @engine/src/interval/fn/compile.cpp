@@ -17,11 +17,11 @@
 #include "uid/fn/read.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <limits>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace serakki::interval {
@@ -55,9 +55,10 @@ namespace serakki::interval {
         definitions.authored.reserve(count);
         definitions.by_uid.reserve(count);
         for (const auto interval : authored) {
-            const auto uid = uid::read(value::at(interval, "uid"));
+            const auto [uid_value, period_value, type, gate, weight, sequence, rolls, sets] = value::tuple<8>(interval);
+            const auto uid = uid::read(uid_value);
             config::claim(builder, uid);
-            const auto period = value::unsigned_integer(value::at(interval, "intervalMs"));
+            const auto period = value::unsigned_integer(period_value);
             if (period < simulation::kStepMs) {
                 throw error::make(
                     WireErrorCode::invalid_message,
@@ -65,7 +66,7 @@ namespace serakki::interval {
                 );
             }
             const auto outcome =
-                outcome::compile(interval, outcome::Source::interval, owner_item, outcomes, builder.config);
+                outcome::compile(interval, outcome::Source::interval, owner_item, outcomes, builder.config, 2);
             definitions.by_uid.push_back(static_cast<std::uint32_t>(definitions.authored.size()));
             definitions.authored.push_back({.uid = uid, .period_ms = period, .outcome = outcome});
         }

@@ -6,7 +6,6 @@
 #include "skb3-value/schema/tag.hpp"
 #include "skb3-writer/fn/write.hpp"
 
-#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -25,19 +24,18 @@ namespace serakki {
 namespace serakki::skb3::fixture {
 
     /*
-     * Admits a complete standalone value frame for a fixture. The parsed
-     * strings and keys borrow bytes from the fixture's buffer.
+     * Parses only the positional Config portion of a Construct fixture.
+     * Text values borrow bytes from the fixture buffer.
      */
     inline void parse(tree::Tree &destination, std::span<const std::uint8_t> bytes) {
         auto input = reader::open(bytes);
-        reader::header(input, message::Kind::value);
+        reader::header(input, message::Kind::construct);
         tree::read(input, destination);
         reader::require_complete(input);
     }
 
     /*
-     * C++ fixtures build tagged authored Config values before exercising
-     * Construct. Gameplay replies use separate positional layouts.
+     * Writes scalar and array positions shared by Construct fixtures.
      */
     inline void null(Writer &output) {
         writer::u8(output, static_cast<std::uint8_t>(value::Tag::null_v));
@@ -62,33 +60,10 @@ namespace serakki::skb3::fixture {
         writer::varint(output, count);
     }
 
-    inline void object(Writer &output, std::size_t count) {
-        writer::u8(output, static_cast<std::uint8_t>(value::Tag::object_v));
-        writer::varint(output, count);
-    }
-
-    inline void field(Writer &output, std::string_view key, std::nullptr_t) {
-        writer::text(output, key);
-        null(output);
-    }
-
-    inline void field(Writer &output, std::string_view key, std::integral auto value) {
-        writer::text(output, key);
-        if constexpr (std::same_as<decltype(value), bool>) {
-            boolean(output, value);
-        } else {
-            integer(output, static_cast<std::int64_t>(value));
+    inline void absent(Writer &output, std::size_t count = 1) {
+        for (std::size_t position = 0; position < count; ++position) {
+            writer::u8(output, static_cast<std::uint8_t>(value::Tag::absent_v));
         }
-    }
-
-    inline void field(Writer &output, std::string_view key, std::string_view value) {
-        writer::text(output, key);
-        string(output, value);
-    }
-
-    inline void field(Writer &output, std::string_view key, const char *value) {
-        writer::text(output, key);
-        string(output, value);
     }
 
 } // namespace serakki::skb3::fixture

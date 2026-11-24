@@ -1,6 +1,7 @@
-// long-file: 1820 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1794 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
+import { projectConfigFn } from "~/skb3-config/fn/projectConfigFn";
 
 const MAX_U32 = 0xffffffff;
 const utf8Decoder = new TextDecoder("utf-8", {
@@ -13,18 +14,6 @@ interface Reader {
 	offset: number;
 	invalid: boolean;
 }
-
-type ValueFrame =
-	| {
-			readonly kind: "array";
-			readonly value: unknown[];
-			remaining: number;
-	  }
-	| {
-			readonly kind: "object";
-			readonly value: Record<string, unknown>;
-			remaining: number;
-	  };
 
 const availableFn = (reader: Reader, count: number): boolean => {
 	if (reader.invalid || count > reader.bytes.byteLength - reader.offset) {
@@ -1579,16 +1568,26 @@ const controlReplyFn = (reader: Reader): unknown => {
 	}
 };
 
-const taggedValueFn = (reader: Reader): unknown => {
-	const frames: ValueFrame[] = [];
+const configValueFn = (reader: Reader): unknown => {
+	const frames: {
+		values: unknown[];
+		remaining: number;
+	}[] = [];
 	let root: unknown;
-	let key: string | undefined;
 	while (!reader.invalid) {
 		let value: unknown;
-		let container: ValueFrame | undefined;
+		let children:
+			| {
+					values: unknown[];
+					remaining: number;
+			  }
+			| undefined;
 		switch (byteFn(reader)) {
 			case Skb3.ValueTag.Null:
 				value = null;
+				break;
+			case Skb3.ValueTag.Absent:
+				value = undefined;
 				break;
 			case Skb3.ValueTag.False:
 				value = false;
@@ -1604,28 +1603,13 @@ const taggedValueFn = (reader: Reader): unknown => {
 				break;
 			case Skb3.ValueTag.Array: {
 				const count = countFn(reader, 1);
-				const items: unknown[] = [];
-				value = items;
-				if (count !== 0) {
-					container = {
-						kind: "array",
-						value: items,
+				const values: unknown[] = [];
+				value = values;
+				if (count !== 0)
+					children = {
+						values,
 						remaining: count,
 					};
-				}
-				break;
-			}
-			case Skb3.ValueTag.Object: {
-				const count = countFn(reader, 2);
-				const members: Record<string, unknown> = {};
-				value = members;
-				if (count !== 0) {
-					container = {
-						kind: "object",
-						value: members,
-						remaining: count,
-					};
-				}
 				break;
 			}
 			default:
@@ -1635,23 +1619,13 @@ const taggedValueFn = (reader: Reader): unknown => {
 		if (reader.invalid) return undefined;
 		const parent = frames[frames.length - 1];
 		if (parent === undefined) root = value;
-		else if (parent.kind === "array") {
-			parent.value.push(value);
-			parent.remaining--;
-		} else {
-			Object.defineProperty(parent.value, key ?? "", {
-				value,
-				writable: true,
-				enumerable: true,
-				configurable: true,
-			});
+		else {
+			parent.values.push(value);
 			parent.remaining--;
 		}
-		if (container !== undefined) frames.push(container);
+		if (children !== undefined) frames.push(children);
 		while (frames.length !== 0 && frames[frames.length - 1].remaining === 0) frames.pop();
-		const active = frames[frames.length - 1];
-		if (active === undefined) return root;
-		key = active.kind === "object" ? textFn(reader) : undefined;
+		if (frames.length === 0) return root;
 	}
 	return undefined;
 };
@@ -1678,14 +1652,18 @@ interface Construct {
 }
 
 const constructFn = (reader: Reader): Construct | undefined => {
-	const config = taggedValueFn(reader);
+	const config = projectConfigFn(configValueFn(reader), "read");
+	if (!config.ok) {
+		reader.invalid = true;
+		return undefined;
+	}
 	const preferences = {
 		simpleMode: boolFn(reader),
 	};
 	switch (byteFn(reader)) {
 		case 0:
 			return {
-				config,
+				config: config.value,
 				preferences,
 				initial: {
 					kind: "new",
@@ -1694,7 +1672,7 @@ const constructFn = (reader: Reader): Construct | undefined => {
 			};
 		case 1:
 			return {
-				config,
+				config: config.value,
 				preferences,
 				initial: {
 					kind: "restore",
@@ -1707,7 +1685,7 @@ const constructFn = (reader: Reader): Construct | undefined => {
 	}
 };
 
-/** Decodes replies and host-local values by default. Reading a Construct request requires its kind. */
+/** Decodes engine replies. Reading a Construct request requires its kind. */
 export function decodeEngineMessageFn(bytes: Uint8Array): decodeEngineMessageFn.Result;
 export function decodeEngineMessageFn(
 	bytes: Uint8Array,
@@ -1789,9 +1767,6 @@ export function decodeEngineMessageFn(
 			}
 			case Skb3.MessageKind.Failure:
 				value = failureFn(reader);
-				break;
-			case Skb3.MessageKind.Value:
-				value = taggedValueFn(reader);
 				break;
 			default:
 				return failure;

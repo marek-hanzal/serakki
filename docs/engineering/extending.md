@@ -19,7 +19,7 @@ Trace `space-reset` for a command record and a reference, or `counter-transfer` 
 3. `@game/src/outcome/schema/OutcomeEnumSchema.ts` — add the tag; `@game/src/outcome/schema/OutcomeSchema.ts` — add to the union and its description.
 4. `@studio/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, only if the Outcome names a UID.
 5. `@studio/src/game-config/fn/optimizeGameConfigFn.ts`, `@studio/src/outcome/fn/optimizeOutcomeTableFn.ts` — normally untouched (they rearrange leaves generically); change only if the new type merges or simplifies.
-6. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — normally untouched: Outcomes cross inside `production.lines` / `interactions` unchanged. Strip here only presentation-only fields.
+6. [Construct operand positions](../skb3.md#constructconfig-records) and [TS layout](../../@game/src/skb3-config/constant/ConstructLayout.ts) — add the Effect's operand record. The CoreGameConfig projection strips presentation-only fields.
 7. Define the compiled value in `@engine/src/outcome/schema/` and add it to [Operation](../../@engine/src/outcome/schema/operation.hpp).
 8. [Outcome compilation](../../@engine/src/outcome/fn/compile.cpp) lowers the authored tag and resolves references at their admission boundary.
 9. [Outcome Plan schema](../../@engine/src/outcome-plan/schema/effect.hpp) — an effect value when selection captures data for application.
@@ -42,7 +42,7 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 1. `docs/game/game.md` — Rule semantics (Conditions, In Space and Pattern Rules).
 2. `@game/src/rule/schema/RuleSchema.ts` — new union member extended with the shared `fields` (`not`, `hint`); a large schema gets its own file beside `PatternRuleSchema.ts` or in its owning domain (`@game/src/counter/schema/CounterRuleSchema.ts`).
 3. `@studio/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, if the Rule names a UID.
-4. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — `readRuleFn` passes Rules through; change only for presentation-only fields.
+4. [Construct operand positions](../skb3.md#constructconfig-records) and [TS layout](../../@game/src/skb3-config/constant/ConstructLayout.ts) — add the Rule's operand record. The CoreGameConfig projection strips presentation-only fields.
 5. Add the compiled [Operation](../../@engine/src/condition/schema/operation.hpp) and its [Operand](../../@engine/src/condition/schema/operand.hpp).
 6. [Condition compilation](../../@engine/src/condition/fn/compile.cpp) binds the rule and admits its references before creating a Session.
 7. [Condition evaluation](../../@engine/src/condition/fn/evaluate.cpp) selects the deciding rule.

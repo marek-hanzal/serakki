@@ -21,6 +21,7 @@ npm.package_manager = "npm"
 
 [env]
 SERAKKI_PARITY_REFERENCE = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
+SERAKKI_PARITY_HARVEST = "{{ config_root }}/.out/harvest/construct"
 
 [tasks.install]
 dir = "{{ config_root }}"
@@ -77,7 +78,6 @@ dir = "{{ config_root }}/../../@game"
 depends = ["napi-macos"]
 env.SERAKKI_ENGINE = "{{ config_root }}/src/recordingAddon.cjs"
 env.SERAKKI_PARITY_TARGET = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
-env.SERAKKI_PARITY_HARVEST = "{{ config_root }}/.out/harvest/skb3"
 run = "./node_modules/.bin/vitest run"
 
 [tasks.typecheck]

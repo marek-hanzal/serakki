@@ -17,6 +17,7 @@
 #include "skb3-value/schema/value.hpp"
 #include "uid/fn/read.hpp"
 
+#include <array>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -34,10 +35,11 @@ namespace serakki::contact {
         outcome::Catalog &outcomes,
         Builder &builder
     ) {
+        const auto [uid_value, on, selector_value, dragged_plan, receiver_plan] = value::tuple<5>(authored);
         Rule rule;
-        rule.uid = uid::read(value::at(authored, "uid"));
+        rule.uid = uid::read(uid_value);
         config::claim(builder, rule.uid);
-        const auto direction = value::text(value::at(authored, "on"));
+        const auto direction = value::text(on);
         if (direction == "apply") {
             rule.on = Direction::apply;
         } else if (direction == "receive") {
@@ -46,15 +48,15 @@ namespace serakki::contact {
             throw error::make(WireErrorCode::invalid_message, "Invalid interaction.on.");
         }
 
-        rule.selector = selector::read(value::at(authored, "selector"), builder.config);
+        rule.selector = selector::read(selector_value, builder.config);
         if (rule.selector.kind != selector::Kind::any && !definition::found(rule.selector.target)) {
             throw error::make(WireErrorCode::invalid_message, "Interaction selector definition is missing.");
         }
 
-        if (const auto dragged = value::find(authored, "dragged"); dragged && !value::is_null(*dragged)) {
+        if (const auto dragged = value::optional(dragged_plan); dragged && !value::is_null(*dragged)) {
             rule.dragged = outcome::compile(*dragged, outcome::Source::dragged, owner_item, outcomes, builder.config);
         }
-        if (const auto receiver = value::find(authored, "receiver"); receiver && !value::is_null(*receiver)) {
+        if (const auto receiver = value::optional(receiver_plan); receiver && !value::is_null(*receiver)) {
             rule.receiver =
                 outcome::compile(*receiver, outcome::Source::receiver, owner_item, outcomes, builder.config);
         }

@@ -48,6 +48,8 @@ const { values: options } = parseArgs({
 });
 const reference = process.env.SERAKKI_PARITY_REFERENCE;
 assert.ok(reference, "SERAKKI_PARITY_REFERENCE must identify the reference addon.");
+const harvestDirectory = process.env.SERAKKI_PARITY_HARVEST;
+assert.ok(harvestDirectory, "SERAKKI_PARITY_HARVEST must identify the harvested Construct directory.");
 const referenceAddon = resolve(reference);
 const candidateAddon = resolve(options.candidate ?? referenceAddon);
 const ticks = Number(options.ticks),
@@ -62,7 +64,7 @@ await mkdir(resolve(output, "scenarios"), {
 const { scenarios, harvest } = await Effect.runPromise(
 	createParityScenariosFx({
 		root,
-		harvest: resolve(directory, ".out/harvest/skb3"),
+		harvest: resolve(harvestDirectory),
 		ticks,
 		seeds,
 		playerSteps,

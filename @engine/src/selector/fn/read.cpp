@@ -12,6 +12,7 @@
 #include "skb3-value/schema/value.hpp"
 #include "uid/fn/read.hpp"
 
+#include <array>
 #include <string>
 #include <string_view>
 
@@ -20,16 +21,17 @@ namespace serakki::selector {
     namespace value = skb3::value;
 
     Selector read(skb3::value::Value authored, const config::Config &config) {
-        const auto kind = value::text(value::at(authored, "type"));
+        const auto [type, item_uid, group_uid] = value::tuple<3>(authored);
+        const auto kind = value::text(type);
         if (kind == "any") {
             return {Kind::any, {}};
         }
         if (kind == "item") {
-            const auto uid = uid::read(value::at(authored, "itemUid"));
+            const auto uid = uid::read(item_uid);
             return {Kind::item, {uid, item::find(config.items, uid)}};
         }
         if (kind == "group") {
-            const auto uid = uid::read(value::at(authored, "groupUid"));
+            const auto uid = uid::read(group_uid);
             return {Kind::group, {uid, group::find(config.groups, uid)}};
         }
         throw error::make(serakki::error::WireErrorCode::invalid_message, "Invalid selector type.");
