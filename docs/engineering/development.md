@@ -111,6 +111,8 @@ mise -C tool/benchmark run bench
 mise -C tool/benchmark run bench -- gameplay-30 scale-008
 ```
 
+Tick scenarios validate gameplay activity in each measured half by replaying its starting checkpoint after timing. Consecutive Tick observations capture activity from short-lived Items.
+
 Each successful invocation appends its rows to [`benchmark/results.tsv`](../../benchmark/results.tsv). Console deltas use the last row with the same versioned scenario, host and tick count. The first measurement of a series is its baseline.
 
 The `query` task imports the TSV into an in-memory SQLite table called `runs` and prints tab-separated results. Cast numeric columns for arithmetic and numeric sorting.

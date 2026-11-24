@@ -50,8 +50,12 @@ run = "biome lint ."
 dir = "{{ config_root }}"
 run = "depcruise src --output-type err-long"
 
+[tasks.test]
+dir = "{{ config_root }}"
+run = 'tsx --test "test/**/*.test.ts"'
+
 [tasks.check]
-depends = ["knip", "typecheck", "lint", "deps", "jscpd"]
+depends = ["test", "knip", "typecheck", "lint", "deps", "jscpd"]
 
 [tasks.jscpd]
 dir = "{{ config_root }}"
