@@ -15,7 +15,7 @@ Validation follows [testing.md](testing.md): focused tests, then `mise -C @engin
 Trace `space-reset` for a command record and a reference, or `counter-transfer` for state scoped to the plan.
 
 1. `docs/game/game.md` — gameplay semantics first (Outcomes and randomness, or the owning section).
-2. `@game/src/outcome/schema/<Name>OutcomeSchema.ts` — new strict Zod variant with `.meta({ id })` and `.describe()` texts.
+2. `@game/src/outcome/schema/<Name>OutcomeSchema.ts` — new strict Zod variant with `.meta({ id })` and `.describe()` texts; field texts are also the Studio ⓘ (step 16).
 3. `@game/src/outcome/schema/OutcomeEnumSchema.ts` — add the tag; `@game/src/outcome/schema/OutcomeSchema.ts` — add to the union and its description.
 4. `@studio/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, only if the Outcome names a UID.
 5. `@studio/src/game-config/fn/optimizeGameConfigFn.ts`, `@studio/src/outcome/fn/optimizeOutcomeTableFn.ts` — normally untouched (they rearrange leaves generically); change only if the new type merges or simplifies.
@@ -29,7 +29,7 @@ Trace `space-reset` for a command record and a reference, or `counter-transfer` 
 13. Persisted state — only if the Outcome adds canonical World data: follow recipe 5.
 14. Prove the behavior at its owner in `@engine/test/` or `@game/test/outcome/`.
 15. Studio presentation: `@studio/src/outcome/fn/readOutcomePresentationFn.ts` (label, summary, search terms) and `@studio/src/outcome/ui/OutcomeOption.tsx` (reference chips); the Edit lists and the read-only Item View both render these rows.
-16. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (type label in the panel title), `readOutcomeAddOptionsFn.tsx` (plus-menu label + default), `OutcomeFields.tsx` (field form; a non-trivial form lives in its own `<Kind>OutcomeFields.tsx`), `ProductionLineOption.tsx` (summaries). Follow [studio-control.md](../domains/studio-control.md).
+16. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (type label in the panel title), `readOutcomeAddOptionsFn.tsx` (plus-menu label + default), `OutcomeFields.tsx` (field form, each control passing its schema `field`; a non-trivial form lives in its own `<Kind>OutcomeFields.tsx`), `ProductionLineOption.tsx` (summaries). Follow [studio-control.md](../domains/studio-control.md).
 17. `docs/mcp/gameplay-outcomes.md` — the Outcome table row.
 18. `wiki/studio/outcomes.md` (and `wiki/studio/outcome-flow.md` if plan semantics change) — public author documentation.
 19. Content C1–C3.
@@ -109,10 +109,10 @@ Example to trace: Simple mode (`simpleMode`). Preferences are host state, never 
 
 No Game schema change, so no C2. Rules: [studio-control.md](../domains/studio-control.md).
 
-1. Locate the owner schema (`@game/src/item-definition/schema/ItemSchema.ts`, `@game/src/space/schema/SpaceSchema.ts`, Line/Outcome schemas) and its `.describe()` text (the ⓘ source).
+1. Locate the owner schema (`@game/src/item-definition/schema/ItemSchema.ts`, `@game/src/space/schema/SpaceSchema.ts`, Line/Outcome schemas). Its `.describe()` text and numeric bounds are the control's ⓘ and limits; write or fix them there so they serve Studio and MCP ([studio-control.md](../domains/studio-control.md#editor-surface-rules)).
 2. Draft default: `@studio/src/item-authoring/fn/createDraftFn.ts` (Item); a nested entry's default lives in the control that adds it (`@studio/src/item-authoring/ui/ProductionBindingsControl.tsx` Lines, `@studio/src/production-authoring/ui/InputsControl.tsx` inputs, `@studio/src/production-authoring/ui/readOutcomeAddOptionsFn.tsx` Outcomes, `createPlanFn` in `@studio/src/production-authoring/ui/OutcomeControl.tsx` Outcome plans, `@studio/src/production-authoring/ui/RollList.tsx` Rolls, `@studio/src/production-authoring/ui/OutcomeSetsControl.tsx` weighted sets), except Intervals, whose default `@studio/src/production-authoring/fn/createIntervalFn.ts` serves both the Interval collection and capability seeding (`useCapabilitySeeding.ts`) — only for required fields.
 3. Draft ↔ saved shape: `@studio/src/item-authoring/schema/createFormSchema.ts`, `@studio/src/item-authoring/fn/prepareItemForSaveFn.ts` — only if the draft differs from the saved value.
-4. Field: a control bound to the Item draft (`useFormSession()` `value` with `editFn`/`updateFn`) in the section detail (e.g. `@studio/src/item-authoring/ui/ItemInterfaceField.tsx` inside `IdentitySection.tsx`; Lines `@studio/src/production-authoring/ui/ProductionFields.tsx`; Outcomes `OutcomeFields.tsx`). Nested objects open a `StudioFormDetailPanel`.
+4. Field: a control bound to the Item draft (`useFormSession()` `value` with `editFn`/`updateFn`) that passes the schema field as `field={…}` instead of copying `description`, `min` or `max`, in the section detail (e.g. `@studio/src/item-authoring/ui/ItemInterfaceField.tsx` inside `IdentitySection.tsx`; Lines `@studio/src/production-authoring/ui/ProductionFields.tsx`; Outcomes `OutcomeFields.tsx`). Nested objects open a `StudioFormDetailPanel`.
 5. Validation display: `@studio/src/item-authoring/fn/readSectionForPathFn.ts` maps a new top-level path to its section; `@studio/src/item-authoring/ui/useFormValidation.ts` reads a control's issues and failed-Save focus at the schema path its parent passes down; Outcome unions `@studio/src/production-authoring/fn/readOutcomeSchemaIssuesFn.ts`.
 6. Read-only facts, if shown: `@studio/src/studio-control/ui/FactList.tsx` with `@studio/src/studio-control/ui/Fact.tsx`.
 7. MCP item patch, if editable via `edit_items`: `@studio/src/item-authoring/schema/ItemPatchSchema.ts`.

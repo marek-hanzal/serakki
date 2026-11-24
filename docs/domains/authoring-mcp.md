@@ -58,7 +58,7 @@ HTTP listener → createMcpHttpHandlerFx.fetchFn (/api/mcp, 503 while not starte
 ## Client-facing text
 
 - Server instructions (in [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts)) are a short bootstrap; clients may prepend them to every tool description.
-- Tool descriptions and schema `.describe()` texts own purpose, admission, failure codes, defaults and schema IDs.
+- Tool descriptions and schema `.describe()` texts own purpose, admission, failure codes, defaults and schema IDs. Field texts are also the Studio ⓘ ([studio-control.md](studio-control.md#editor-surface-rules)), so they stay short and readable for both.
 - Workflows and shared rules live in [`docs/mcp/*`](../mcp/overview.md), bundled through [`KnowledgeCatalog`](../../@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts); the overview read appends an index of every topic and its `##` sections. A topic holds what `tools/list` cannot: workflows, design semantics and GAME schema meaning behind JSON-string inputs, never a restatement of tool descriptions.
 - Receipt and Board result schemas are discoverable by registry ID through `schema`.
 - A behavior change that a client must notice updates one of these surfaces, never this map.
