@@ -79,10 +79,12 @@ const StudioDiagnosticLink = ({
 					<ButtonLink
 						data-action={`open artwork ${target.resourceUid}`}
 						className="mt-3 w-fit shadow-none"
-						to="/studio/$projectId/artwork/$resourceUid/detail/overview"
+						to="/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
 						params={{
 							projectId,
+							visualType: "artwork",
 							resourceUid: target.resourceUid,
+							sectionId: "overview",
 						}}
 					>
 						Open artwork {target.label}
@@ -100,10 +102,12 @@ const StudioDiagnosticLink = ({
 					<ButtonLink
 						data-action={`open image ${target.resourceUid}`}
 						className="mt-3 w-fit shadow-none"
-						to="/studio/$projectId/images/$resourceUid/detail/overview"
+						to="/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
 						params={{
 							projectId,
+							visualType: "image",
 							resourceUid: target.resourceUid,
+							sectionId: "overview",
 						}}
 					>
 						Open image {target.label}

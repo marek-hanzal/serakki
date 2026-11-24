@@ -47,7 +47,7 @@ export const pathFn = (
 	uid = Uids.first,
 ) =>
 	type === "artwork" || type === "image"
-		? `/studio/${projectId}/${type === "image" ? "images" : type}/${uid}/detail/delete`
+		? `/studio/${projectId}/visual/${type}/${uid}/detail/delete`
 		: `/studio/${projectId}/audio/${type}/${uid}/delete`;
 export const projectFn = (id = "visual-a") => {
 	const project = RendererAtomRegistry.get(StudioProjectAtom(id));

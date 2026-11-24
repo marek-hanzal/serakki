@@ -1,55 +1,50 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useRouter } from "@tanstack/react-router";
-import { useState } from "react";
-import { match } from "ts-pattern";
+import { useMemo, useState } from "react";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import { StudioArtworkManager } from "~studio/artwork-authoring/ui/StudioArtworkManager";
 import { useStudioCatalogNavigation } from "~studio/authoring-shell/ui/useStudioCatalogNavigation";
-import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
+import { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import { StudioImageManager } from "~studio/image-authoring/ui/StudioImageManager";
 import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
 
 export namespace StudioVisualManagerRoute {
-	/** Each library route passes its own validated search, so the filter stays exact for its type. */
-	export type Props =
-		| {
-				readonly type: "artwork";
-				readonly projectId: string;
-				readonly search: {
-					readonly filter?: ArtworkCollectionFilterSchema.Type;
-				};
-		  }
-		| {
-				readonly type: "image";
-				readonly projectId: string;
-				readonly search: {
-					readonly filter?: ImageCatalogFilterSchema.Type;
-				};
-		  };
+	export interface Props {
+		readonly type: "artwork" | "image";
+		readonly projectId: string;
+		/** The visual tree's routed filter; an Image library reads only its own values. */
+		readonly filter: ArtworkCollectionFilterSchema.Type;
+	}
 }
 
 /** Binds one Artwork or Image library's routed filter and local search to its manager screen. */
 export const StudioVisualManagerRoute = createClientOnlyFn(
-	(props: StudioVisualManagerRoute.Props) => {
+	({ type, projectId, filter }: StudioVisualManagerRoute.Props) => {
 		const router = useRouter();
 		const [inputQuery, setInputQueryFn] = useState("");
 		const query = useDebouncedSearchQuery(inputQuery);
+		const routeParams = useMemo(
+			() => ({
+				visualType: type,
+			}),
+			[
+				type,
+			],
+		);
 		const navigation = useStudioCatalogNavigation({
-			routeId:
-				props.type === "artwork"
-					? "/_app/studio/$projectId/artwork/"
-					: "/_app/studio/$projectId/images/",
-			projectId: props.projectId,
+			routeId: "/_app/studio/$projectId/visual/$visualType/",
+			projectId,
+			routeParams,
 		});
 		const changeFilterFn = (
-			filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type,
+			next: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type,
 		) =>
 			navigation.replaceFn(() =>
 				router.buildLocation({
 					to: ".",
 					search: (current: Record<string, unknown>) => ({
 						...current,
-						filter,
+						filter: next,
 					}),
 				}),
 			);
@@ -59,31 +54,25 @@ export const StudioVisualManagerRoute = createClientOnlyFn(
 			inputQuery,
 			onQueryChangeFn: setInputQueryFn,
 		};
-		return match(props)
-			.with(
-				{
-					type: "artwork",
-				},
-				({ search }) => (
+		switch (type) {
+			case "artwork":
+				return (
 					<StudioArtworkManager
 						{...manager}
-						filter={search.filter ?? "all"}
+						filter={filter}
 						onFilterChangeFn={changeFilterFn}
 					/>
-				),
-			)
-			.with(
-				{
-					type: "image",
-				},
-				({ search }) => (
+				);
+			case "image":
+				return (
 					<StudioImageManager
 						{...manager}
-						filter={search.filter ?? "all"}
+						filter={ImageCatalogFilterSchema.catch("all").parse(filter)}
 						onFilterChangeFn={changeFilterFn}
 					/>
-				),
-			)
-			.exhaustive();
+				);
+			default:
+				return type satisfies never;
+		}
 	},
 );

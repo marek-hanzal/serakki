@@ -60,14 +60,12 @@ export const StudioVisualEdit = ({ filter, resourceUid, type }: StudioVisualEdit
 			}
 			leading={
 				<StudioHistoryBackButton
-					to={
-						artwork
-							? "/studio/$projectId/artwork/$resourceUid/detail/overview"
-							: "/studio/$projectId/images/$resourceUid/detail/overview"
-					}
+					to="/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
 					params={{
 						projectId,
+						visualType: type,
 						resourceUid,
+						sectionId: "overview",
 					}}
 					search={{
 						filter,

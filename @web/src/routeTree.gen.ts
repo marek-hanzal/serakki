@@ -26,21 +26,17 @@ import { Route as WikiIndexRouteImport } from "./@routes/wiki/index"
 import { Route as WikiSplatRouteImport } from "./@routes/wiki/$"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/index"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/board"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/build"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/export"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/materials"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/index"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/$atmosphereUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/new"
@@ -52,8 +48,6 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/$groupUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/new"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/index"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsListRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/list"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/new"
@@ -64,13 +58,11 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists/$playlistUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists/new"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/index"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/form"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/new"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/edit"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/visual/$visualType"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/$atmosphereUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/$atmosphereUid/form"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/audio/$audioType/index"
@@ -80,8 +72,6 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/$groupUid/delete"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/$groupUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/groups/$groupUid/form"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid/detail"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid/edit"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid/form"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/materials/$materialUid/detail"
@@ -94,20 +84,18 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/form/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/$spaceUid/form"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/new/$sectionId"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail/index"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail/delete"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail/overview"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail/usage"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/visual/$visualType/index"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/visual/$visualType/$resourceUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid/detail/index"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid/detail/delete"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid/detail/overview"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid/detail/usage"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid/detail/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid/detail/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid/form/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidDetailSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/$spaceUid/form/$sectionId"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/visual/$visualType/$resourceUid/detail"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/visual/$visualType/$resourceUid/edit"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/index"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -200,15 +188,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteImport.update(
-    {
-      id: "/artwork",
-      path: "/artwork",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
-    } as any,
-  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRouteImport.update(
     {
@@ -263,15 +242,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRout
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteImport.update(
-    {
-      id: "/images",
-      path: "/images",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
-    } as any,
-  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteImport.update(
     {
@@ -315,24 +285,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRout
       path: "/spaces",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRouteImport.update(
-    {
-      id: "/",
-      path: "/",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteImport.update(
-    {
-      id: "/$resourceUid",
-      path: "/$resourceUid",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresIndexRoute =
@@ -434,24 +386,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewR
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRouteImport.update(
-    {
-      id: "/",
-      path: "/",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteImport.update(
-    {
-      id: "/$resourceUid",
-      path: "/$resourceUid",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute,
-    } as any,
-  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidRouteImport.update(
     {
@@ -542,15 +476,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectInd
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRouteImport.update(
-    {
-      id: "/$sectionId",
-      path: "/$sectionId",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRoute,
-    } as any,
-  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRouteImport.update(
     {
@@ -587,22 +512,13 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewR
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteImport.update(
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteImport.update(
     {
-      id: "/detail",
-      path: "/detail",
+      id: "/visual/$visualType",
+      path: "/visual/$visualType",
       getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRouteImport.update(
-    {
-      id: "/edit",
-      path: "/edit",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRoute,
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidDetailRoute =
@@ -684,24 +600,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGrou
       path: "/form",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteImport.update(
-    {
-      id: "/detail",
-      path: "/detail",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRouteImport.update(
-    {
-      id: "/edit",
-      path: "/edit",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRoute =
@@ -812,40 +710,22 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewS
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRouteImport.update(
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRouteImport.update(
     {
       id: "/",
       path: "/",
       getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute,
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRouteImport.update(
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteImport.update(
     {
-      id: "/delete",
-      path: "/delete",
+      id: "/$resourceUid",
+      path: "/$resourceUid",
       getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRouteImport.update(
-    {
-      id: "/overview",
-      path: "/overview",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRouteImport.update(
-    {
-      id: "/usage",
-      path: "/usage",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute,
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute =
@@ -855,42 +735,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudio
       path: "/$resourceUid/$sectionId",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRouteImport.update(
-    {
-      id: "/",
-      path: "/",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRouteImport.update(
-    {
-      id: "/delete",
-      path: "/delete",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRouteImport.update(
-    {
-      id: "/overview",
-      path: "/overview",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRouteImport.update(
-    {
-      id: "/usage",
-      path: "/usage",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailIndexRoute =
@@ -938,6 +782,42 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpac
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRoute,
     } as any,
   )
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteImport.update(
+    {
+      id: "/detail",
+      path: "/detail",
+      getParentRoute: () =>
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRoute,
+    } as any,
+  )
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRouteImport.update(
+    {
+      id: "/edit",
+      path: "/edit",
+      getParentRoute: () =>
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRoute,
+    } as any,
+  )
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRouteImport.update(
+    {
+      id: "/",
+      path: "/",
+      getParentRoute: () =>
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRoute,
+    } as any,
+  )
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRouteImport.update(
+    {
+      id: "/$sectionId",
+      path: "/$sectionId",
+      getParentRoute: () =>
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
@@ -955,21 +835,18 @@ export interface FileRoutesByFullPath {
   "/wiki/$": typeof WikiSplatRoute
   "/wiki/": typeof WikiIndexRoute
   "/studio/$projectId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteWithChildren
-  "/studio/$projectId/artwork": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteWithChildren
   "/studio/$projectId/atmospheres": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRouteWithChildren
   "/studio/$projectId/board": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteWithChildren
   "/studio/$projectId/build": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute
   "/studio/$projectId/counters": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteWithChildren
   "/studio/$projectId/export": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute
   "/studio/$projectId/groups": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteWithChildren
-  "/studio/$projectId/images": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren
   "/studio/$projectId/items": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren
   "/studio/$projectId/materials": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteWithChildren
   "/studio/$projectId/playlists": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteWithChildren
   "/studio/$projectId/project": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteWithChildren
   "/studio/$projectId/spaces": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteWithChildren
   "/studio/$projectId/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute
-  "/studio/$projectId/artwork/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteWithChildren
   "/studio/$projectId/atmospheres/$atmosphereUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/studio/$projectId/atmospheres/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresNewRoute
   "/studio/$projectId/audio/$audioType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren
@@ -977,7 +854,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/counters/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRoute
   "/studio/$projectId/groups/$groupUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRouteWithChildren
   "/studio/$projectId/groups/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewRoute
-  "/studio/$projectId/images/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteWithChildren
   "/studio/$projectId/items/$itemUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidRouteWithChildren
   "/studio/$projectId/items/list": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsListRoute
   "/studio/$projectId/items/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsNewRoute
@@ -985,22 +861,18 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/materials/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsNewRoute
   "/studio/$projectId/playlists/$playlistUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteWithChildren
   "/studio/$projectId/playlists/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsNewRoute
-  "/studio/$projectId/project/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRoute
   "/studio/$projectId/project/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRouteWithChildren
   "/studio/$projectId/project/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRouteWithChildren
   "/studio/$projectId/spaces/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewRouteWithChildren
-  "/studio/$projectId/artwork/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRoute
+  "/studio/$projectId/visual/$visualType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteWithChildren
   "/studio/$projectId/atmospheres/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresIndexRoute
   "/studio/$projectId/board/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardIndexRoute
   "/studio/$projectId/counters/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersIndexRoute
   "/studio/$projectId/groups/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute
-  "/studio/$projectId/images/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
   "/studio/$projectId/materials/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRoute
   "/studio/$projectId/playlists/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsIndexRoute
   "/studio/$projectId/project/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRoute
   "/studio/$projectId/spaces/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRoute
-  "/studio/$projectId/artwork/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteWithChildren
-  "/studio/$projectId/artwork/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute
   "/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidDetailRoute
   "/studio/$projectId/atmospheres/$atmosphereUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidFormRoute
   "/studio/$projectId/counters/$counterUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDeleteRoute
@@ -1009,8 +881,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/groups/$groupUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRoute
   "/studio/$projectId/groups/$groupUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRoute
   "/studio/$projectId/groups/$groupUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidFormRoute
-  "/studio/$projectId/images/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteWithChildren
-  "/studio/$projectId/images/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute
   "/studio/$projectId/items/$itemUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/studio/$projectId/items/$itemUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio/$projectId/materials/$materialUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -1021,23 +891,21 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/project/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/studio/$projectId/spaces/new/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRoute
+  "/studio/$projectId/visual/$visualType/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteWithChildren
   "/studio/$projectId/audio/$audioType/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute
   "/studio/$projectId/project/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailIndexRoute
   "/studio/$projectId/project/form/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormIndexRoute
-  "/studio/$projectId/artwork/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute
-  "/studio/$projectId/artwork/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute
-  "/studio/$projectId/artwork/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/studio/$projectId/visual/$visualType/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRoute
   "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute
-  "/studio/$projectId/images/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute
-  "/studio/$projectId/images/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute
-  "/studio/$projectId/images/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute
   "/studio/$projectId/items/$itemUid/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/studio/$projectId/items/$itemUid/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormSectionIdRoute
-  "/studio/$projectId/artwork/$resourceUid/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRoute
-  "/studio/$projectId/images/$resourceUid/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/studio/$projectId/visual/$visualType/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteWithChildren
+  "/studio/$projectId/visual/$visualType/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRoute
   "/studio/$projectId/items/$itemUid/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailIndexRoute
+  "/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRoute
+  "/studio/$projectId/visual/$visualType/$resourceUid/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
@@ -1057,14 +925,12 @@ export interface FileRoutesByTo {
   "/studio/$projectId/export": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute
   "/studio/$projectId/items": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren
   "/studio/$projectId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute
-  "/studio/$projectId/artwork/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteWithChildren
   "/studio/$projectId/atmospheres/$atmosphereUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/studio/$projectId/atmospheres/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresNewRoute
   "/studio/$projectId/counters/$counterUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRouteWithChildren
   "/studio/$projectId/counters/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRoute
   "/studio/$projectId/groups/$groupUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRouteWithChildren
   "/studio/$projectId/groups/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewRoute
-  "/studio/$projectId/images/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteWithChildren
   "/studio/$projectId/items/$itemUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidRouteWithChildren
   "/studio/$projectId/items/list": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsListRoute
   "/studio/$projectId/items/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsNewRoute
@@ -1072,19 +938,15 @@ export interface FileRoutesByTo {
   "/studio/$projectId/materials/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsNewRoute
   "/studio/$projectId/playlists/$playlistUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteWithChildren
   "/studio/$projectId/playlists/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsNewRoute
-  "/studio/$projectId/project/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRoute
   "/studio/$projectId/spaces/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewRouteWithChildren
-  "/studio/$projectId/artwork": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRoute
   "/studio/$projectId/atmospheres": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresIndexRoute
   "/studio/$projectId/board": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardIndexRoute
   "/studio/$projectId/counters": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersIndexRoute
   "/studio/$projectId/groups": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute
-  "/studio/$projectId/images": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
   "/studio/$projectId/materials": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRoute
   "/studio/$projectId/playlists": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsIndexRoute
   "/studio/$projectId/project": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRoute
   "/studio/$projectId/spaces": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRoute
-  "/studio/$projectId/artwork/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute
   "/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidDetailRoute
   "/studio/$projectId/atmospheres/$atmosphereUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidFormRoute
   "/studio/$projectId/counters/$counterUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDeleteRoute
@@ -1093,7 +955,6 @@ export interface FileRoutesByTo {
   "/studio/$projectId/groups/$groupUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRoute
   "/studio/$projectId/groups/$groupUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRoute
   "/studio/$projectId/groups/$groupUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidFormRoute
-  "/studio/$projectId/images/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute
   "/studio/$projectId/items/$itemUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio/$projectId/materials/$materialUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
   "/studio/$projectId/materials/$materialUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidFormRoute
@@ -1103,23 +964,20 @@ export interface FileRoutesByTo {
   "/studio/$projectId/project/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/studio/$projectId/spaces/new/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRoute
+  "/studio/$projectId/visual/$visualType/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteWithChildren
   "/studio/$projectId/audio/$audioType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute
   "/studio/$projectId/project/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailIndexRoute
   "/studio/$projectId/project/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormIndexRoute
-  "/studio/$projectId/artwork/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute
-  "/studio/$projectId/artwork/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute
-  "/studio/$projectId/artwork/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/studio/$projectId/visual/$visualType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRoute
   "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute
-  "/studio/$projectId/images/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute
-  "/studio/$projectId/images/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute
-  "/studio/$projectId/images/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute
   "/studio/$projectId/items/$itemUid/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/studio/$projectId/items/$itemUid/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormSectionIdRoute
-  "/studio/$projectId/artwork/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRoute
-  "/studio/$projectId/images/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/studio/$projectId/visual/$visualType/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRoute
   "/studio/$projectId/items/$itemUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailIndexRoute
+  "/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRoute
+  "/studio/$projectId/visual/$visualType/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1139,21 +997,18 @@ export interface FileRoutesById {
   "/wiki/$": typeof WikiSplatRoute
   "/wiki/": typeof WikiIndexRoute
   "/_app/studio/$projectId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteWithChildren
-  "/_app/studio/$projectId/artwork": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteWithChildren
   "/_app/studio/$projectId/atmospheres": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRouteWithChildren
   "/_app/studio/$projectId/board": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteWithChildren
   "/_app/studio/$projectId/build": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute
   "/_app/studio/$projectId/counters": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteWithChildren
   "/_app/studio/$projectId/export": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute
   "/_app/studio/$projectId/groups": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteWithChildren
-  "/_app/studio/$projectId/images": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren
   "/_app/studio/$projectId/items": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren
   "/_app/studio/$projectId/materials": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteWithChildren
   "/_app/studio/$projectId/playlists": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteWithChildren
   "/_app/studio/$projectId/project": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteWithChildren
   "/_app/studio/$projectId/spaces": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteWithChildren
   "/_app/studio/$projectId/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute
-  "/_app/studio/$projectId/artwork/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteWithChildren
   "/_app/studio/$projectId/atmospheres/$atmosphereUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/_app/studio/$projectId/atmospheres/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresNewRoute
   "/_app/studio/$projectId/audio/$audioType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren
@@ -1161,7 +1016,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/counters/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRoute
   "/_app/studio/$projectId/groups/$groupUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRouteWithChildren
   "/_app/studio/$projectId/groups/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewRoute
-  "/_app/studio/$projectId/images/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteWithChildren
   "/_app/studio/$projectId/items/$itemUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidRouteWithChildren
   "/_app/studio/$projectId/items/list": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsListRoute
   "/_app/studio/$projectId/items/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsNewRoute
@@ -1169,22 +1023,18 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/materials/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsNewRoute
   "/_app/studio/$projectId/playlists/$playlistUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteWithChildren
   "/_app/studio/$projectId/playlists/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsNewRoute
-  "/_app/studio/$projectId/project/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRoute
   "/_app/studio/$projectId/project/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRouteWithChildren
   "/_app/studio/$projectId/project/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRouteWithChildren
   "/_app/studio/$projectId/spaces/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewRouteWithChildren
-  "/_app/studio/$projectId/artwork/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRoute
+  "/_app/studio/$projectId/visual/$visualType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteWithChildren
   "/_app/studio/$projectId/atmospheres/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresIndexRoute
   "/_app/studio/$projectId/board/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardIndexRoute
   "/_app/studio/$projectId/counters/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersIndexRoute
   "/_app/studio/$projectId/groups/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute
-  "/_app/studio/$projectId/images/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
   "/_app/studio/$projectId/materials/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRoute
   "/_app/studio/$projectId/playlists/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsIndexRoute
   "/_app/studio/$projectId/project/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRoute
   "/_app/studio/$projectId/spaces/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRoute
-  "/_app/studio/$projectId/artwork/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteWithChildren
-  "/_app/studio/$projectId/artwork/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute
   "/_app/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidDetailRoute
   "/_app/studio/$projectId/atmospheres/$atmosphereUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidFormRoute
   "/_app/studio/$projectId/counters/$counterUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDeleteRoute
@@ -1193,8 +1043,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/groups/$groupUid/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDeleteRoute
   "/_app/studio/$projectId/groups/$groupUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidDetailRoute
   "/_app/studio/$projectId/groups/$groupUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidFormRoute
-  "/_app/studio/$projectId/images/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteWithChildren
-  "/_app/studio/$projectId/images/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute
   "/_app/studio/$projectId/items/$itemUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/_app/studio/$projectId/items/$itemUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/_app/studio/$projectId/materials/$materialUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -1205,23 +1053,21 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/project/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRoute
   "/_app/studio/$projectId/spaces/$spaceUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/_app/studio/$projectId/spaces/new/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRoute
+  "/_app/studio/$projectId/visual/$visualType/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteWithChildren
   "/_app/studio/$projectId/audio/$audioType/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute
   "/_app/studio/$projectId/project/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailIndexRoute
   "/_app/studio/$projectId/project/form/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormIndexRoute
-  "/_app/studio/$projectId/artwork/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute
-  "/_app/studio/$projectId/artwork/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute
-  "/_app/studio/$projectId/artwork/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/_app/studio/$projectId/visual/$visualType/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRoute
   "/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute
-  "/_app/studio/$projectId/images/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute
-  "/_app/studio/$projectId/images/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute
-  "/_app/studio/$projectId/images/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute
   "/_app/studio/$projectId/items/$itemUid/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailSectionIdRoute
   "/_app/studio/$projectId/items/$itemUid/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormSectionIdRoute
   "/_app/studio/$projectId/spaces/$spaceUid/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidDetailSectionIdRoute
   "/_app/studio/$projectId/spaces/$spaceUid/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormSectionIdRoute
-  "/_app/studio/$projectId/artwork/$resourceUid/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRoute
-  "/_app/studio/$projectId/images/$resourceUid/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRoute
+  "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteWithChildren
+  "/_app/studio/$projectId/visual/$visualType/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRoute
   "/_app/studio/$projectId/items/$itemUid/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailIndexRoute
+  "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRoute
+  "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1241,21 +1087,18 @@ export interface FileRouteTypes {
     | "/wiki/$"
     | "/wiki/"
     | "/studio/$projectId"
-    | "/studio/$projectId/artwork"
     | "/studio/$projectId/atmospheres"
     | "/studio/$projectId/board"
     | "/studio/$projectId/build"
     | "/studio/$projectId/counters"
     | "/studio/$projectId/export"
     | "/studio/$projectId/groups"
-    | "/studio/$projectId/images"
     | "/studio/$projectId/items"
     | "/studio/$projectId/materials"
     | "/studio/$projectId/playlists"
     | "/studio/$projectId/project"
     | "/studio/$projectId/spaces"
     | "/studio/$projectId/"
-    | "/studio/$projectId/artwork/$resourceUid"
     | "/studio/$projectId/atmospheres/$atmosphereUid"
     | "/studio/$projectId/atmospheres/new"
     | "/studio/$projectId/audio/$audioType"
@@ -1263,7 +1106,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/counters/new"
     | "/studio/$projectId/groups/$groupUid"
     | "/studio/$projectId/groups/new"
-    | "/studio/$projectId/images/$resourceUid"
     | "/studio/$projectId/items/$itemUid"
     | "/studio/$projectId/items/list"
     | "/studio/$projectId/items/new"
@@ -1271,22 +1113,18 @@ export interface FileRouteTypes {
     | "/studio/$projectId/materials/new"
     | "/studio/$projectId/playlists/$playlistUid"
     | "/studio/$projectId/playlists/new"
-    | "/studio/$projectId/project/$sectionId"
     | "/studio/$projectId/project/detail"
     | "/studio/$projectId/project/form"
     | "/studio/$projectId/spaces/new"
-    | "/studio/$projectId/artwork/"
+    | "/studio/$projectId/visual/$visualType"
     | "/studio/$projectId/atmospheres/"
     | "/studio/$projectId/board/"
     | "/studio/$projectId/counters/"
     | "/studio/$projectId/groups/"
-    | "/studio/$projectId/images/"
     | "/studio/$projectId/materials/"
     | "/studio/$projectId/playlists/"
     | "/studio/$projectId/project/"
     | "/studio/$projectId/spaces/"
-    | "/studio/$projectId/artwork/$resourceUid/detail"
-    | "/studio/$projectId/artwork/$resourceUid/edit"
     | "/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/studio/$projectId/atmospheres/$atmosphereUid/form"
     | "/studio/$projectId/counters/$counterUid/delete"
@@ -1295,8 +1133,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/groups/$groupUid/delete"
     | "/studio/$projectId/groups/$groupUid/detail"
     | "/studio/$projectId/groups/$groupUid/form"
-    | "/studio/$projectId/images/$resourceUid/detail"
-    | "/studio/$projectId/images/$resourceUid/edit"
     | "/studio/$projectId/items/$itemUid/detail"
     | "/studio/$projectId/items/$itemUid/form"
     | "/studio/$projectId/materials/$materialUid/detail"
@@ -1307,23 +1143,21 @@ export interface FileRouteTypes {
     | "/studio/$projectId/project/form/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form"
     | "/studio/$projectId/spaces/new/$sectionId"
+    | "/studio/$projectId/visual/$visualType/$resourceUid"
     | "/studio/$projectId/audio/$audioType/"
     | "/studio/$projectId/project/detail/"
     | "/studio/$projectId/project/form/"
-    | "/studio/$projectId/artwork/$resourceUid/detail/delete"
-    | "/studio/$projectId/artwork/$resourceUid/detail/overview"
-    | "/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/studio/$projectId/visual/$visualType/"
     | "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
-    | "/studio/$projectId/images/$resourceUid/detail/delete"
-    | "/studio/$projectId/images/$resourceUid/detail/overview"
-    | "/studio/$projectId/images/$resourceUid/detail/usage"
     | "/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/studio/$projectId/items/$itemUid/form/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form/$sectionId"
-    | "/studio/$projectId/artwork/$resourceUid/detail/"
-    | "/studio/$projectId/images/$resourceUid/detail/"
+    | "/studio/$projectId/visual/$visualType/$resourceUid/detail"
+    | "/studio/$projectId/visual/$visualType/$resourceUid/edit"
     | "/studio/$projectId/items/$itemUid/detail/"
+    | "/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
+    | "/studio/$projectId/visual/$visualType/$resourceUid/detail/"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
@@ -1343,14 +1177,12 @@ export interface FileRouteTypes {
     | "/studio/$projectId/export"
     | "/studio/$projectId/items"
     | "/studio/$projectId"
-    | "/studio/$projectId/artwork/$resourceUid"
     | "/studio/$projectId/atmospheres/$atmosphereUid"
     | "/studio/$projectId/atmospheres/new"
     | "/studio/$projectId/counters/$counterUid"
     | "/studio/$projectId/counters/new"
     | "/studio/$projectId/groups/$groupUid"
     | "/studio/$projectId/groups/new"
-    | "/studio/$projectId/images/$resourceUid"
     | "/studio/$projectId/items/$itemUid"
     | "/studio/$projectId/items/list"
     | "/studio/$projectId/items/new"
@@ -1358,19 +1190,15 @@ export interface FileRouteTypes {
     | "/studio/$projectId/materials/new"
     | "/studio/$projectId/playlists/$playlistUid"
     | "/studio/$projectId/playlists/new"
-    | "/studio/$projectId/project/$sectionId"
     | "/studio/$projectId/spaces/new"
-    | "/studio/$projectId/artwork"
     | "/studio/$projectId/atmospheres"
     | "/studio/$projectId/board"
     | "/studio/$projectId/counters"
     | "/studio/$projectId/groups"
-    | "/studio/$projectId/images"
     | "/studio/$projectId/materials"
     | "/studio/$projectId/playlists"
     | "/studio/$projectId/project"
     | "/studio/$projectId/spaces"
-    | "/studio/$projectId/artwork/$resourceUid/edit"
     | "/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/studio/$projectId/atmospheres/$atmosphereUid/form"
     | "/studio/$projectId/counters/$counterUid/delete"
@@ -1379,7 +1207,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/groups/$groupUid/delete"
     | "/studio/$projectId/groups/$groupUid/detail"
     | "/studio/$projectId/groups/$groupUid/form"
-    | "/studio/$projectId/images/$resourceUid/edit"
     | "/studio/$projectId/items/$itemUid/form"
     | "/studio/$projectId/materials/$materialUid/detail"
     | "/studio/$projectId/materials/$materialUid/form"
@@ -1389,23 +1216,20 @@ export interface FileRouteTypes {
     | "/studio/$projectId/project/form/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form"
     | "/studio/$projectId/spaces/new/$sectionId"
+    | "/studio/$projectId/visual/$visualType/$resourceUid"
     | "/studio/$projectId/audio/$audioType"
     | "/studio/$projectId/project/detail"
     | "/studio/$projectId/project/form"
-    | "/studio/$projectId/artwork/$resourceUid/detail/delete"
-    | "/studio/$projectId/artwork/$resourceUid/detail/overview"
-    | "/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/studio/$projectId/visual/$visualType"
     | "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
-    | "/studio/$projectId/images/$resourceUid/detail/delete"
-    | "/studio/$projectId/images/$resourceUid/detail/overview"
-    | "/studio/$projectId/images/$resourceUid/detail/usage"
     | "/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/studio/$projectId/items/$itemUid/form/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form/$sectionId"
-    | "/studio/$projectId/artwork/$resourceUid/detail"
-    | "/studio/$projectId/images/$resourceUid/detail"
+    | "/studio/$projectId/visual/$visualType/$resourceUid/edit"
     | "/studio/$projectId/items/$itemUid/detail"
+    | "/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
+    | "/studio/$projectId/visual/$visualType/$resourceUid/detail"
   id:
     | "__root__"
     | "/"
@@ -1424,21 +1248,18 @@ export interface FileRouteTypes {
     | "/wiki/$"
     | "/wiki/"
     | "/_app/studio/$projectId"
-    | "/_app/studio/$projectId/artwork"
     | "/_app/studio/$projectId/atmospheres"
     | "/_app/studio/$projectId/board"
     | "/_app/studio/$projectId/build"
     | "/_app/studio/$projectId/counters"
     | "/_app/studio/$projectId/export"
     | "/_app/studio/$projectId/groups"
-    | "/_app/studio/$projectId/images"
     | "/_app/studio/$projectId/items"
     | "/_app/studio/$projectId/materials"
     | "/_app/studio/$projectId/playlists"
     | "/_app/studio/$projectId/project"
     | "/_app/studio/$projectId/spaces"
     | "/_app/studio/$projectId/"
-    | "/_app/studio/$projectId/artwork/$resourceUid"
     | "/_app/studio/$projectId/atmospheres/$atmosphereUid"
     | "/_app/studio/$projectId/atmospheres/new"
     | "/_app/studio/$projectId/audio/$audioType"
@@ -1446,7 +1267,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/counters/new"
     | "/_app/studio/$projectId/groups/$groupUid"
     | "/_app/studio/$projectId/groups/new"
-    | "/_app/studio/$projectId/images/$resourceUid"
     | "/_app/studio/$projectId/items/$itemUid"
     | "/_app/studio/$projectId/items/list"
     | "/_app/studio/$projectId/items/new"
@@ -1454,22 +1274,18 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/materials/new"
     | "/_app/studio/$projectId/playlists/$playlistUid"
     | "/_app/studio/$projectId/playlists/new"
-    | "/_app/studio/$projectId/project/$sectionId"
     | "/_app/studio/$projectId/project/detail"
     | "/_app/studio/$projectId/project/form"
     | "/_app/studio/$projectId/spaces/new"
-    | "/_app/studio/$projectId/artwork/"
+    | "/_app/studio/$projectId/visual/$visualType"
     | "/_app/studio/$projectId/atmospheres/"
     | "/_app/studio/$projectId/board/"
     | "/_app/studio/$projectId/counters/"
     | "/_app/studio/$projectId/groups/"
-    | "/_app/studio/$projectId/images/"
     | "/_app/studio/$projectId/materials/"
     | "/_app/studio/$projectId/playlists/"
     | "/_app/studio/$projectId/project/"
     | "/_app/studio/$projectId/spaces/"
-    | "/_app/studio/$projectId/artwork/$resourceUid/detail"
-    | "/_app/studio/$projectId/artwork/$resourceUid/edit"
     | "/_app/studio/$projectId/atmospheres/$atmosphereUid/detail"
     | "/_app/studio/$projectId/atmospheres/$atmosphereUid/form"
     | "/_app/studio/$projectId/counters/$counterUid/delete"
@@ -1478,8 +1294,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/groups/$groupUid/delete"
     | "/_app/studio/$projectId/groups/$groupUid/detail"
     | "/_app/studio/$projectId/groups/$groupUid/form"
-    | "/_app/studio/$projectId/images/$resourceUid/detail"
-    | "/_app/studio/$projectId/images/$resourceUid/edit"
     | "/_app/studio/$projectId/items/$itemUid/detail"
     | "/_app/studio/$projectId/items/$itemUid/form"
     | "/_app/studio/$projectId/materials/$materialUid/detail"
@@ -1490,23 +1304,21 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/project/form/$sectionId"
     | "/_app/studio/$projectId/spaces/$spaceUid/form"
     | "/_app/studio/$projectId/spaces/new/$sectionId"
+    | "/_app/studio/$projectId/visual/$visualType/$resourceUid"
     | "/_app/studio/$projectId/audio/$audioType/"
     | "/_app/studio/$projectId/project/detail/"
     | "/_app/studio/$projectId/project/form/"
-    | "/_app/studio/$projectId/artwork/$resourceUid/detail/delete"
-    | "/_app/studio/$projectId/artwork/$resourceUid/detail/overview"
-    | "/_app/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/_app/studio/$projectId/visual/$visualType/"
     | "/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
-    | "/_app/studio/$projectId/images/$resourceUid/detail/delete"
-    | "/_app/studio/$projectId/images/$resourceUid/detail/overview"
-    | "/_app/studio/$projectId/images/$resourceUid/detail/usage"
     | "/_app/studio/$projectId/items/$itemUid/detail/$sectionId"
     | "/_app/studio/$projectId/items/$itemUid/form/$sectionId"
     | "/_app/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
     | "/_app/studio/$projectId/spaces/$spaceUid/form/$sectionId"
-    | "/_app/studio/$projectId/artwork/$resourceUid/detail/"
-    | "/_app/studio/$projectId/images/$resourceUid/detail/"
+    | "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail"
+    | "/_app/studio/$projectId/visual/$visualType/$resourceUid/edit"
     | "/_app/studio/$projectId/items/$itemUid/detail/"
+    | "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
+    | "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1642,13 +1454,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
     }
-    "/_app/studio/$projectId/artwork": {
-      id: "/_app/studio/$projectId/artwork"
-      path: "/artwork"
-      fullPath: "/studio/$projectId/artwork"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
-    }
     "/_app/studio/$projectId/atmospheres": {
       id: "/_app/studio/$projectId/atmospheres"
       path: "/atmospheres"
@@ -1691,13 +1496,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
     }
-    "/_app/studio/$projectId/images": {
-      id: "/_app/studio/$projectId/images"
-      path: "/images"
-      fullPath: "/studio/$projectId/images"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
-    }
     "/_app/studio/$projectId/items": {
       id: "/_app/studio/$projectId/items"
       path: "/items"
@@ -1732,20 +1530,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/spaces"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
-    }
-    "/_app/studio/$projectId/artwork/": {
-      id: "/_app/studio/$projectId/artwork/"
-      path: "/"
-      fullPath: "/studio/$projectId/artwork/"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRoute
-    }
-    "/_app/studio/$projectId/artwork/$resourceUid": {
-      id: "/_app/studio/$projectId/artwork/$resourceUid"
-      path: "/$resourceUid"
-      fullPath: "/studio/$projectId/artwork/$resourceUid"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRoute
     }
     "/_app/studio/$projectId/atmospheres/": {
       id: "/_app/studio/$projectId/atmospheres/"
@@ -1824,20 +1608,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsNewRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRoute
     }
-    "/_app/studio/$projectId/images/": {
-      id: "/_app/studio/$projectId/images/"
-      path: "/"
-      fullPath: "/studio/$projectId/images/"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute
-    }
-    "/_app/studio/$projectId/images/$resourceUid": {
-      id: "/_app/studio/$projectId/images/$resourceUid"
-      path: "/$resourceUid"
-      fullPath: "/studio/$projectId/images/$resourceUid"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute
-    }
     "/_app/studio/$projectId/items/$itemUid": {
       id: "/_app/studio/$projectId/items/$itemUid"
       path: "/$itemUid"
@@ -1908,13 +1678,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRoute
     }
-    "/_app/studio/$projectId/project/$sectionId": {
-      id: "/_app/studio/$projectId/project/$sectionId"
-      path: "/$sectionId"
-      fullPath: "/studio/$projectId/project/$sectionId"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRoute
-    }
     "/_app/studio/$projectId/project/detail": {
       id: "/_app/studio/$projectId/project/detail"
       path: "/detail"
@@ -1943,19 +1706,12 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRoute
     }
-    "/_app/studio/$projectId/artwork/$resourceUid/detail": {
-      id: "/_app/studio/$projectId/artwork/$resourceUid/detail"
-      path: "/detail"
-      fullPath: "/studio/$projectId/artwork/$resourceUid/detail"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRoute
-    }
-    "/_app/studio/$projectId/artwork/$resourceUid/edit": {
-      id: "/_app/studio/$projectId/artwork/$resourceUid/edit"
-      path: "/edit"
-      fullPath: "/studio/$projectId/artwork/$resourceUid/edit"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRoute
+    "/_app/studio/$projectId/visual/$visualType": {
+      id: "/_app/studio/$projectId/visual/$visualType"
+      path: "/visual/$visualType"
+      fullPath: "/studio/$projectId/visual/$visualType"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
     }
     "/_app/studio/$projectId/atmospheres/$atmosphereUid/detail": {
       id: "/_app/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -2019,20 +1775,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/groups/$groupUid/form"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidFormRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsGroupUidRoute
-    }
-    "/_app/studio/$projectId/images/$resourceUid/detail": {
-      id: "/_app/studio/$projectId/images/$resourceUid/detail"
-      path: "/detail"
-      fullPath: "/studio/$projectId/images/$resourceUid/detail"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRoute
-    }
-    "/_app/studio/$projectId/images/$resourceUid/edit": {
-      id: "/_app/studio/$projectId/images/$resourceUid/edit"
-      path: "/edit"
-      fullPath: "/studio/$projectId/images/$resourceUid/edit"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRoute
     }
     "/_app/studio/$projectId/items/$itemUid/detail": {
       id: "/_app/studio/$projectId/items/$itemUid/detail"
@@ -2118,33 +1860,19 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewRoute
     }
-    "/_app/studio/$projectId/artwork/$resourceUid/detail/": {
-      id: "/_app/studio/$projectId/artwork/$resourceUid/detail/"
+    "/_app/studio/$projectId/visual/$visualType/": {
+      id: "/_app/studio/$projectId/visual/$visualType/"
       path: "/"
-      fullPath: "/studio/$projectId/artwork/$resourceUid/detail/"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute
+      fullPath: "/studio/$projectId/visual/$visualType/"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRoute
     }
-    "/_app/studio/$projectId/artwork/$resourceUid/detail/delete": {
-      id: "/_app/studio/$projectId/artwork/$resourceUid/detail/delete"
-      path: "/delete"
-      fullPath: "/studio/$projectId/artwork/$resourceUid/detail/delete"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute
-    }
-    "/_app/studio/$projectId/artwork/$resourceUid/detail/overview": {
-      id: "/_app/studio/$projectId/artwork/$resourceUid/detail/overview"
-      path: "/overview"
-      fullPath: "/studio/$projectId/artwork/$resourceUid/detail/overview"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute
-    }
-    "/_app/studio/$projectId/artwork/$resourceUid/detail/usage": {
-      id: "/_app/studio/$projectId/artwork/$resourceUid/detail/usage"
-      path: "/usage"
-      fullPath: "/studio/$projectId/artwork/$resourceUid/detail/usage"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute
+    "/_app/studio/$projectId/visual/$visualType/$resourceUid": {
+      id: "/_app/studio/$projectId/visual/$visualType/$resourceUid"
+      path: "/$resourceUid"
+      fullPath: "/studio/$projectId/visual/$visualType/$resourceUid"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRoute
     }
     "/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId": {
       id: "/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
@@ -2152,34 +1880,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute
-    }
-    "/_app/studio/$projectId/images/$resourceUid/detail/": {
-      id: "/_app/studio/$projectId/images/$resourceUid/detail/"
-      path: "/"
-      fullPath: "/studio/$projectId/images/$resourceUid/detail/"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute
-    }
-    "/_app/studio/$projectId/images/$resourceUid/detail/delete": {
-      id: "/_app/studio/$projectId/images/$resourceUid/detail/delete"
-      path: "/delete"
-      fullPath: "/studio/$projectId/images/$resourceUid/detail/delete"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute
-    }
-    "/_app/studio/$projectId/images/$resourceUid/detail/overview": {
-      id: "/_app/studio/$projectId/images/$resourceUid/detail/overview"
-      path: "/overview"
-      fullPath: "/studio/$projectId/images/$resourceUid/detail/overview"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute
-    }
-    "/_app/studio/$projectId/images/$resourceUid/detail/usage": {
-      id: "/_app/studio/$projectId/images/$resourceUid/detail/usage"
-      path: "/usage"
-      fullPath: "/studio/$projectId/images/$resourceUid/detail/usage"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute
     }
     "/_app/studio/$projectId/items/$itemUid/detail/": {
       id: "/_app/studio/$projectId/items/$itemUid/detail/"
@@ -2216,68 +1916,36 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormSectionIdRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRoute
     }
+    "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail": {
+      id: "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail"
+      path: "/detail"
+      fullPath: "/studio/$projectId/visual/$visualType/$resourceUid/detail"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRoute
+    }
+    "/_app/studio/$projectId/visual/$visualType/$resourceUid/edit": {
+      id: "/_app/studio/$projectId/visual/$visualType/$resourceUid/edit"
+      path: "/edit"
+      fullPath: "/studio/$projectId/visual/$visualType/$resourceUid/edit"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRoute
+    }
+    "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/": {
+      id: "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/"
+      path: "/"
+      fullPath: "/studio/$projectId/visual/$visualType/$resourceUid/detail/"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRoute
+    }
+    "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId": {
+      id: "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
+      path: "/$sectionId"
+      fullPath: "/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRoute
+    }
   }
 }
-
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteChildren,
-  )
-
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteWithChildren
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteWithChildren,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteChildren,
-  )
-
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteWithChildren
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteWithChildren,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteChildren,
-  )
 
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRouteChildren {
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidDetailRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidDetailRoute
@@ -2415,66 +2083,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRout
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteWithChildren =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRoute._addFileChildren(
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteChildren,
-  )
-
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteChildren,
-  )
-
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteWithChildren
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailRouteWithChildren,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteChildren,
-  )
-
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteWithChildren
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidRouteWithChildren,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteChildren,
   )
 
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteChildren {
@@ -2664,7 +2272,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFor
   )
 
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRoute
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRoute
@@ -2672,8 +2279,6 @@ interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjec
 
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteChildren =
   {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRoute,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRoute:
@@ -2759,15 +2364,67 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudio
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteChildren,
   )
 
+interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteChildren {
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRoute
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRoute
+}
+
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteChildren =
+  {
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailSectionIdRoute,
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailIndexRoute,
+  }
+
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteWithChildren =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRoute._addFileChildren(
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteChildren,
+  )
+
+interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteChildren {
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteWithChildren
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRoute
+}
+
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteChildren =
+  {
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidDetailRouteWithChildren,
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidEditRoute,
+  }
+
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteWithChildren =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRoute._addFileChildren(
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteChildren,
+  )
+
+interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteChildren {
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteWithChildren
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRoute
+}
+
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteChildren =
+  {
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeResourceUidRouteWithChildren,
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeIndexRoute,
+  }
+
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteWithChildren =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRoute._addFileChildren(
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteChildren,
+  )
+
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteWithChildren
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteWithChildren
@@ -2775,12 +2432,11 @@ interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteC
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteWithChildren
 }
 
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChildren =
   {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRoute:
@@ -2793,8 +2449,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChild
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsRouteWithChildren,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRoute:
@@ -2809,6 +2463,8 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChild
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren,
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdVisualVisualTypeRouteWithChildren,
   }
 
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteWithChildren =

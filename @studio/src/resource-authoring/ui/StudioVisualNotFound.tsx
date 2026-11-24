@@ -27,11 +27,10 @@ export const StudioVisualNotFound = ({
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							to={
-								artwork ? "/studio/$projectId/artwork" : "/studio/$projectId/images"
-							}
+							to="/studio/$projectId/visual/$visualType"
 							params={{
 								projectId,
+								visualType: type,
 							}}
 							search={{
 								filter,

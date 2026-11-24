@@ -9,9 +9,10 @@ export const readStudioResourceListTargetFn = (
 		case "artwork":
 		case "image":
 			return {
-				to: type === "artwork" ? "/studio/$projectId/artwork" : "/studio/$projectId/images",
+				to: "/studio/$projectId/visual/$visualType",
 				params: {
 					projectId,
+					visualType: type,
 				},
 				search: true,
 			} as const;

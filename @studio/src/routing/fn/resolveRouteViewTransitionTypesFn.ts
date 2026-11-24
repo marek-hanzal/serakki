@@ -32,15 +32,17 @@ const readVisualRouteIdFn = (matches: ReadonlyArray<TransitionMatch>) => {
 	return undefined;
 };
 
-const isSameStudioArtworkDetailTransitionFn = (
+const isSameStudioVisualDetailTransitionFn = (
 	from: ReadonlyArray<TransitionMatch>,
 	to: ReadonlyArray<TransitionMatch>,
 ) => {
 	const fromDetail = from.find(
-		(route) => route.routeId === "/_app/studio/$projectId/artwork/$resourceUid/detail",
+		(route) =>
+			route.routeId === "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail",
 	);
 	const toDetail = to.find(
-		(route) => route.routeId === "/_app/studio/$projectId/artwork/$resourceUid/detail",
+		(route) =>
+			route.routeId === "/_app/studio/$projectId/visual/$visualType/$resourceUid/detail",
 	);
 	return (
 		fromDetail !== undefined &&
@@ -68,7 +70,7 @@ export const resolveRouteViewTransitionTypesFn = ({
 	readonly pathChanged: boolean;
 }): Array<string> | false => {
 	if (fromMatches === undefined || !pathChanged) return false;
-	if (isSameStudioArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
+	if (isSameStudioVisualDetailTransitionFn(fromMatches, toMatches)) return false;
 	const from = readVisualRouteIdFn(fromMatches);
 	const to = readVisualRouteIdFn(toMatches);
 	if (from === undefined || to === undefined) return false;

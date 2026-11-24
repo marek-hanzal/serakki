@@ -49,12 +49,13 @@ describe("web Studio router", () => {
 		await router.load();
 		expect(router.state.location.pathname).toBe("/studio/project");
 		await router.navigate({
-			to: "/studio/$projectId/images",
+			to: "/studio/$projectId/visual/$visualType",
 			params: {
 				projectId: "project",
+				visualType: "image",
 			},
 		});
-		expect(router.state.location.pathname).toBe("/studio/project/images");
+		expect(router.state.location.pathname).toBe("/studio/project/visual/image");
 		expect(window.location.href).toBe(entryUrl);
 	});
 });

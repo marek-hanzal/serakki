@@ -123,13 +123,13 @@ describe("catalog filter retirement", () => {
 		try {
 			await act(async () => shortcutFn("u")());
 			await vi.waitFor(() => expect(blockerFn).toHaveBeenCalled());
-			await f.navigateFn("/studio/visual-b/artwork?filter=all");
+			await f.navigateFn("/studio/visual-b/visual/artwork?filter=all");
 		} finally {
 			await act(async () => gate.resolve());
 			stopFn();
 		}
 		await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
-		expect(f.router.state.location.pathname).toBe("/studio/visual-b/artwork");
+		expect(f.router.state.location.pathname).toBe("/studio/visual-b/visual/artwork");
 		expect(f.router.state.location.search).toEqual(artworkSearch);
 	});
 
@@ -232,7 +232,7 @@ describe.each([
 		});
 		const f = fixture;
 		const retainedFn = shortcutFn("a");
-		const sibling = family === "artwork" ? "images" : "artwork";
+		const sibling = family === "artwork" ? "visual/image" : "visual/artwork";
 		let pending: Promise<void> | undefined;
 		try {
 			await act(async () => {

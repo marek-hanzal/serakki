@@ -44,8 +44,9 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 						data-ui="StudioProjectOverviewLink"
 						params={{
 							projectId: project.projectId,
+							visualType: "artwork",
 						}}
-						to="/studio/$projectId/artwork"
+						to="/studio/$projectId/visual/$visualType"
 					>
 						Open
 						<ArrowRight className="size-4" />

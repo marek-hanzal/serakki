@@ -56,8 +56,8 @@ it.each([
 	expect(f.router.state.location.pathname).toBe(
 		`/studio/visual-b/${
 			{
-				artwork: "artwork",
-				image: "images",
+				artwork: "visual/artwork",
+				image: "visual/image",
 				music: "audio/music",
 				sfx: "audio/sfx",
 			}[type]
@@ -87,7 +87,7 @@ it("preserves a failed deletion for retry", async () => {
 	delete deletion.overrideFx;
 	await act(async () => readFn().confirmFn());
 	expect(f.deleteResourcesFn).toHaveBeenCalledOnce();
-	expect(f.router.state.location.pathname).toBe("/studio/visual-a/images");
+	expect(f.router.state.location.pathname).toBe("/studio/visual-a/visual/image");
 });
 
 it("reports an unexpected Cause from an accepted deletion after its view retired", async () => {

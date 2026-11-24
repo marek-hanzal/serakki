@@ -41,9 +41,10 @@ export const useCreateItemLinkController = (
 						},
 					}
 				: {
-						path: "/studio/$projectId/artwork/$resourceUid/detail",
+						path: "/studio/$projectId/visual/$visualType/$resourceUid/detail",
 						params: {
 							projectId,
+							visualType: "artwork",
 							resourceUid,
 						},
 					},

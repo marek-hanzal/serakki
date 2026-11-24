@@ -16,8 +16,7 @@ import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/sc
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
-import { StudioArtworkDetailSections } from "~studio/artwork-authoring/type/StudioArtworkDetailSections";
-import { StudioImageDetailSections } from "~studio/image-authoring/type/StudioImageDetailSections";
+import { StudioVisualDetailSections } from "~studio/resource-authoring/constant/StudioVisualDetailSections";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 import { StudioVisualTitle } from "~studio/resource-authoring/ui/StudioVisualTitle";
 import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
@@ -56,19 +55,14 @@ export const StudioVisualDetail = ({
 	const resource = project.resources.find(
 		(entry) => entry.uid === resourceUid && entry.type === type,
 	);
-	const sections: ReadonlyArray<
-		StudioArtworkDetailSections.Section | StudioImageDetailSections.Section
-	> = type === "artwork" ? StudioArtworkDetailSections : StudioImageDetailSections;
-	useSectionShortcuts<StudioArtworkDetailSections.Section | StudioImageDetailSections.Section>({
+	useSectionShortcuts({
 		enabled: resource !== undefined,
-		options: sections,
+		options: StudioVisualDetailSections,
 		route: {
-			path:
-				type === "artwork"
-					? "/studio/$projectId/artwork/$resourceUid/detail"
-					: "/studio/$projectId/images/$resourceUid/detail",
+			path: "/studio/$projectId/visual/$visualType/$resourceUid/detail",
 			params: {
 				projectId,
+				visualType: type,
 				resourceUid,
 			},
 			// A missing search value reads as its route default.
@@ -78,27 +72,18 @@ export const StudioVisualDetail = ({
 		},
 		onSelectFn: (section) =>
 			void router.navigate({
-				to: section.to,
+				to: "/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId",
 				params: {
 					projectId,
+					visualType: type,
 					resourceUid,
+					sectionId: section.id,
 				},
 				search: {
 					filter,
 				},
 			}),
 	});
-	const leading = (
-		<StudioHistoryBackButton
-			to={type === "artwork" ? "/studio/$projectId/artwork" : "/studio/$projectId/images"}
-			params={{
-				projectId,
-			}}
-			search={{
-				filter,
-			}}
-		/>
-	);
 	if (resource === undefined)
 		return (
 			<StudioVisualNotFound
@@ -112,7 +97,18 @@ export const StudioVisualDetail = ({
 			contentMode={contentMode}
 			header={
 				<StudioSectionNavigation
-					leading={leading}
+					leading={
+						<StudioHistoryBackButton
+							to="/studio/$projectId/visual/$visualType"
+							params={{
+								projectId,
+								visualType: type,
+							}}
+							search={{
+								filter,
+							}}
+						/>
+					}
 					title={
 						<StudioVisualTitle
 							resourceUid={resource.uid}
@@ -124,13 +120,10 @@ export const StudioVisualDetail = ({
 						<PrimaryButtonLink
 							data-action={`edit ${type} ${resourceUid}`}
 							ref={editActionRef}
-							to={
-								type === "artwork"
-									? "/studio/$projectId/artwork/$resourceUid/edit"
-									: "/studio/$projectId/images/$resourceUid/edit"
-							}
+							to="/studio/$projectId/visual/$visualType/$resourceUid/edit"
 							params={{
 								projectId,
+								visualType: type,
 								resourceUid,
 							}}
 							search={{
@@ -150,7 +143,7 @@ export const StudioVisualDetail = ({
 						actions={extraActions}
 						help={<StudioPageHelp {...help} />}
 					>
-						{sections.map((section) => {
+						{StudioVisualDetailSections.map((section) => {
 							const label = section.label;
 							return (
 								<Tooltip
@@ -162,10 +155,12 @@ export const StudioVisualDetail = ({
 								>
 									<LinkButtonLink
 										data-action={`open ${type} ${section.label.toLowerCase()}`}
-										to={section.to}
+										to="/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId"
 										params={{
 											projectId,
+											visualType: type,
 											resourceUid,
+											sectionId: section.id,
 										}}
 										search={{
 											filter,

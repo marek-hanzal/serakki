@@ -38,23 +38,21 @@ const readRoutesFn = (type: ResourceType, projectId: string, resourceUid: IdSche
 			return {
 				edit: {
 					paths: [
-						type === "artwork"
-							? "/studio/$projectId/artwork/$resourceUid/edit"
-							: "/studio/$projectId/images/$resourceUid/edit",
+						"/studio/$projectId/visual/$visualType/$resourceUid/edit",
 					],
 					params: {
 						projectId,
+						visualType: type,
 						resourceUid,
 					},
 				},
 				view: {
-					to:
-						type === "artwork"
-							? "/studio/$projectId/artwork/$resourceUid/detail/overview"
-							: "/studio/$projectId/images/$resourceUid/detail/overview",
+					to: "/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId",
 					params: {
 						projectId,
+						visualType: type,
 						resourceUid,
+						sectionId: "overview",
 					},
 					search: true,
 				},

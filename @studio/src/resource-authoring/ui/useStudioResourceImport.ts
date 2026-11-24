@@ -35,17 +35,12 @@ const readImportRouteFn = (
 ): useRouteVisit.Route => {
 	switch (type) {
 		case "artwork":
-			return {
-				path: "/studio/$projectId/artwork/",
-				params: {
-					projectId,
-				},
-			};
 		case "image":
 			return {
-				path: "/studio/$projectId/images/",
+				path: "/studio/$projectId/visual/$visualType/",
 				params: {
 					projectId,
+					visualType: type,
 				},
 			};
 		case "music":

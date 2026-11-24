@@ -159,7 +159,7 @@ it.each([
 	});
 	const deletionPath =
 		kind === "artwork"
-			? "artwork/$resourceUid/detail/delete"
+			? "visual/$visualType/$resourceUid/detail/$sectionId"
 			: "items/$itemUid/detail/$sectionId";
 	const deletionComponent = () =>
 		kind === "artwork" ? (
@@ -184,12 +184,14 @@ it.each([
 		);
 	const artworkDeletion = createRoute({
 		getParentRoute: () => studio,
-		path: "artwork/$resourceUid/detail/delete",
+		path: "visual/$visualType/$resourceUid/detail/$sectionId",
 		params: {
-			parse: ({ resourceUid }) => ({
+			parse: ({ resourceUid, ...rest }) => ({
+				...rest,
 				resourceUid: IdKeySchema.parse(resourceUid),
 			}),
-			stringify: ({ resourceUid }) => ({
+			stringify: ({ resourceUid, ...rest }) => ({
+				...rest,
 				resourceUid: String(resourceUid),
 			}),
 		},
@@ -213,7 +215,7 @@ it.each([
 	const deletion = kind === "artwork" ? artworkDeletion : itemDeletion;
 	const list = createRoute({
 		getParentRoute: () => studio,
-		path: kind === "artwork" ? "artwork" : "items/list",
+		path: kind === "artwork" ? "visual/$visualType" : "items/list",
 		component: () => <div>Collection</div>,
 	});
 	const exportRoute = createRoute({
@@ -221,7 +223,7 @@ it.each([
 		path: "export",
 		component: () => <div>Export</div>,
 	});
-	const pathname = `/studio/${projectId}/${deletionPath.replace("$resourceUid", String(Uids.unused)).replace("$itemUid", String(StudioTestUids.water)).replace("$sectionId", "delete")}`;
+	const pathname = `/studio/${projectId}/${deletionPath.replace("$resourceUid", String(Uids.unused)).replace("$visualType", "artwork").replace("$itemUid", String(StudioTestUids.water)).replace("$sectionId", "delete")}`;
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			rootRouteApp.addChildren([

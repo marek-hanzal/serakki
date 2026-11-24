@@ -135,9 +135,10 @@ it("preserves the exact launcher project identity through browser history and re
 		);
 		await act(async () => {
 			await first.router.navigate({
-				to: "/studio/$projectId/images",
+				to: "/studio/$projectId/visual/$visualType",
 				params: {
 					projectId: targetProject.projectId,
+					visualType: "image",
 				},
 			});
 		});

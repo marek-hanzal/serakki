@@ -39,19 +39,14 @@ const readDeleteRouteFn = (
 ): useRouteVisit.Route => {
 	switch (type) {
 		case "artwork":
-			return {
-				path: "/studio/$projectId/artwork/$resourceUid/detail/delete",
-				params: {
-					projectId,
-					resourceUid,
-				},
-			};
 		case "image":
 			return {
-				path: "/studio/$projectId/images/$resourceUid/detail/delete",
+				path: "/studio/$projectId/visual/$visualType/$resourceUid/detail/$sectionId",
 				params: {
 					projectId,
+					visualType: type,
 					resourceUid,
+					sectionId: "delete",
 				},
 			};
 		case "music":

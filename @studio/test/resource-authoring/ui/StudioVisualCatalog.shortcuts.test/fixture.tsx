@@ -1,4 +1,4 @@
-// long-file: 451 lines; one real Studio router and runtime harness (bridge stubs, route tree, Shell mount and file-selection event) shared by the catalogue shortcut, catalogue control, import, delete, SFX and Board suites that mount it.
+// long-file: 431 lines; one real Studio router and runtime harness (bridge stubs, route tree, Shell mount and file-selection event) shared by the catalogue shortcut, catalogue control, import, delete, SFX and Board suites that mount it.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -26,8 +26,7 @@ import { ProjectResourceUrlProvider } from "~studio/authoring-session/ui/Project
 import { StudioMusicManager } from "~studio/music-authoring/ui/StudioMusicManager";
 import { StudioSfxManager } from "~studio/sfx-authoring/ui/StudioSfxManager";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
-import { Route as ArtworkRoute } from "~studio/@routes/_app/studio/$projectId/artwork";
-import { Route as ImagesRoute } from "~studio/@routes/_app/studio/$projectId/images";
+import { Route as VisualTypeRoute } from "~studio/@routes/_app/studio/$projectId/visual/$visualType";
 import { Route as AudioTypeRoute } from "~studio/@routes/_app/studio/$projectId/audio/$audioType";
 import { StudioVisualManagerRoute } from "~studio/resource-authoring/ui/StudioVisualManagerRoute";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -70,7 +69,14 @@ afterAll(() => RendererRuntime.dispose());
 
 export const createFixtureFn = async ({
 	family,
-	initialPath = `/studio/visual-a/${family === "music" || family === "sfx" ? `audio/${family}` : family}?filter=all`,
+	initialPath = `/studio/visual-a/${
+		{
+			artwork: "visual/artwork",
+			images: "visual/image",
+			music: "audio/music",
+			sfx: "audio/sfx",
+		}[family]
+	}?filter=all`,
 	projectLoaderFn,
 	filterLoaderFn,
 	importGateFn,
@@ -243,39 +249,21 @@ export const createFixtureFn = async ({
 		),
 		loader: ({ params }) => projectLoaderFn?.(params.projectId),
 	});
-	const artwork = createRoute({
+	const visual = createRoute({
 		getParentRoute: () => studio,
-		path: "artwork",
-		validateSearch: ArtworkRoute.options.validateSearch,
+		path: "/visual/$visualType",
+		params: VisualTypeRoute.options.params,
+		validateSearch: VisualTypeRoute.options.validateSearch,
 	});
-	const images = createRoute({
-		getParentRoute: () => studio,
-		path: "images",
-		validateSearch: ImagesRoute.options.validateSearch,
-	});
-	const artworkIndex = createRoute({
-		getParentRoute: () => artwork,
+	const visualIndex = createRoute({
+		getParentRoute: () => visual,
 		path: "/",
 		component: () => (
 			<StudioVisualManagerRoute
-				type="artwork"
+				key={visual.useParams().visualType}
+				type={visual.useParams().visualType}
 				projectId={studio.useParams().projectId}
-				search={artwork.useSearch()}
-			/>
-		),
-		loaderDeps: ({ search }) => ({
-			filter: search.filter,
-		}),
-		loader: ({ deps }) => filterLoaderFn?.(deps.filter),
-	});
-	const imagesIndex = createRoute({
-		getParentRoute: () => images,
-		path: "/",
-		component: () => (
-			<StudioVisualManagerRoute
-				type="image"
-				projectId={studio.useParams().projectId}
-				search={images.useSearch()}
+				filter={visual.useSearch().filter ?? "all"}
 			/>
 		),
 		loaderDeps: ({ search }) => ({
@@ -297,14 +285,14 @@ export const createFixtureFn = async ({
 	const deletion = createRoute({
 		getParentRoute: () =>
 			({
-				artwork,
-				images,
+				artwork: visual,
+				images: visual,
 				music: audio,
 				sfx: audio,
 			})[family],
 		path:
 			family === "artwork" || family === "images"
-				? "$resourceUid/detail/delete"
+				? "$resourceUid/detail/$sectionId"
 				: "$resourceUid/$sectionId",
 		params: {
 			parse: ({ resourceUid, ...rest }) => ({
@@ -335,17 +323,9 @@ export const createFixtureFn = async ({
 								]
 							: []),
 					]),
-					artwork.addChildren([
-						artworkIndex,
-						...(family === "artwork"
-							? [
-									deletion,
-								]
-							: []),
-					]),
-					images.addChildren([
-						imagesIndex,
-						...(family === "images"
+					visual.addChildren([
+						visualIndex,
+						...(family === "artwork" || family === "images"
 							? [
 									deletion,
 								]

@@ -194,7 +194,7 @@ export const createFixtureFn = async ({
 	});
 	const artwork = createRoute({
 		getParentRoute: () => studio,
-		path: "artwork/$resourceUid/detail",
+		path: "visual/$visualType/$resourceUid/detail",
 		params: {
 			parse: (params) => ({
 				...params,
@@ -219,18 +219,13 @@ export const createFixtureFn = async ({
 						component: List,
 						loader: ({ params }) => sourceLoaderFn?.(params.projectId),
 					}),
-					artwork.addChildren(
-						[
-							"overview",
-							"usage",
-						].map((path) =>
-							createRoute({
-								getParentRoute: () => artwork,
-								path,
-								component: () => null,
-							}),
-						),
-					),
+					artwork.addChildren([
+						createRoute({
+							getParentRoute: () => artwork,
+							path: "$sectionId",
+							component: () => null,
+						}),
+					]),
 					createRoute({
 						getParentRoute: () => studio,
 						path: "items/new",
