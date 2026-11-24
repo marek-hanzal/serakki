@@ -10,10 +10,10 @@
 
 namespace serakki::drop {
 
-/*
- * Settled Drop outcome used by the command reply. Each alternative carries
- * the identities and Board changes that belong to that decision.
- */
-using Result = std::variant<Moved, Swapped, Interacted, Ignored, Rejected>;
+    /*
+     * Settled Drop outcome used by the command reply. Each alternative carries
+     * the identities and Board changes that belong to that decision.
+     */
+    using Result = std::variant<Moved, Swapped, Interacted, Ignored, Rejected>;
 
-}
+} // namespace serakki::drop

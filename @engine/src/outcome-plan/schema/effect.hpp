@@ -17,22 +17,22 @@
 
 namespace serakki::outcome::plan {
 
-/*
- * One selected operation ready for application. The executor visits these
- * values in order and rechecks the live identities where each effect writes.
- */
-using Effect = std::variant<
-    Counter,
-    Transfer,
-    Time,
-    Atmosphere,
-    Playlist,
-    Remove,
-    Replace,
-    Navigation,
-    Reset,
-    Placement,
-    serakki::move::Selection,
-    Order>;
+    /*
+     * One selected operation ready for application. The executor visits these
+     * values in order and rechecks the live identities where each effect writes.
+     */
+    using Effect = std::variant<
+        Counter,
+        Transfer,
+        Time,
+        Atmosphere,
+        Playlist,
+        Remove,
+        Replace,
+        Navigation,
+        Reset,
+        Placement,
+        serakki::move::Selection,
+        Order>;
 
-}
+} // namespace serakki::outcome::plan

@@ -1,97 +1,97 @@
-// long-file: 481 lines; verifies Session indexes across rewind, rollback and slot reuse.
-#include "atmosphere/fn/override.hpp"
-#include "clock/fn/set.hpp"
-#include "interval/fn/schedule.hpp"
-#include "item/fn/lifecycle.hpp"
-#include "item/fn/move.hpp"
-#include "job/fn/lifecycle.hpp"
-#include "job/fn/schedule.hpp"
-#include "retirement/fn/retire.hpp"
-#include "space-navigation/fn/history.hpp"
-#include "space-reset/fn/replace.hpp"
-#include "space/fn/lifecycle.hpp"
-#include "undo/fn/journal.hpp"
-#include "undo/fn/reconcile.hpp"
-#include "check.hpp"
-#include "space/fn/find.hpp"
-#include "item/fn/find.hpp"
+// long-file: 510 lines; verifies Session indexes across rewind, rollback and slot reuse.
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere/fn/find.hpp"
+#include "atmosphere/fn/override.hpp"
+#include "board-location/schema/location.hpp"
 #include "board/fn/matches.hpp"
 #include "board/fn/occupant.hpp"
 #include "board/schema/rows.hpp"
-#include "space-runtime/schema/space_runtime.hpp"
-#include "space/fn/contains.hpp"
-#include "space/schema/definition.hpp"
-#include "undo/schema/savepoint.hpp"
-#include "undo/schema/pin.hpp"
+#include "check.hpp"
+#include "clock/fn/set.hpp"
+#include "clock/schema/clock.hpp"
 #include "condition/fn/evaluate.hpp"
 #include "condition/fn/find.hpp"
 #include "condition/fn/prepare.hpp"
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/schema/config.hpp"
-#include "group/fn/find.hpp"
-#include "group/schema/catalog.hpp"
-#include "recipe/fn/find.hpp"
-#include "recipe/schema/catalog.hpp"
-#include "selector/fn/matches.hpp"
 #include "counter/fn/find.hpp"
 #include "counter/fn/value.hpp"
-#include "item-handle/schema/item_handle.hpp"
-#include "clock/schema/clock.hpp"
 #include "counter/schema/value.hpp"
-#include "random/schema/state.hpp"
-#include "timing-wheel/constant/buckets.hpp"
 #include "definition/schema/index.hpp"
-#include "simulation/constant/step_ms.hpp"
-#include "outcome/schema/scratch.hpp"
+#include "definition/schema/reference.hpp"
+#include "group/fn/find.hpp"
+#include "group/schema/catalog.hpp"
+#include "identity/schema/identity.hpp"
+#include "interval/fn/schedule.hpp"
+#include "item-handle/fn/capture.hpp"
+#include "item-handle/fn/live.hpp"
+#include "item-handle/schema/item_handle.hpp"
+#include "item/fn/find.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "item/fn/move.hpp"
+#include "item/schema/catalog.hpp"
+#include "item/schema/definition.hpp"
+#include "item/schema/items.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
+#include "job/fn/find.hpp"
+#include "job/fn/lifecycle.hpp"
+#include "job/fn/schedule.hpp"
+#include "job/schema/jobs.hpp"
+#include "location/schema/location.hpp"
 #include "outcome-plan/schema/scratch.hpp"
+#include "outcome/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
 #include "population/fn/board.hpp"
 #include "population/fn/world.hpp"
 #include "production-input/schema/scratch.hpp"
-#include "session-state/fn/write.hpp"
-#include "simulation/fn/advance.hpp"
-#include "simulation/schema/scratch.hpp"
+#include "query/schema/query.hpp"
+#include "query/schema/reach.hpp"
+#include "random/schema/state.hpp"
+#include "recipe/fn/find.hpp"
+#include "recipe/schema/catalog.hpp"
+#include "recipe/schema/recipe.hpp"
 #include "record/fn/clear.hpp"
 #include "record/schema/records.hpp"
+#include "retirement/fn/retire.hpp"
+#include "selector/fn/matches.hpp"
+#include "selector/schema/kind.hpp"
+#include "selector/schema/selector.hpp"
 #include "session-state/fn/capture.hpp"
+#include "session-state/fn/write.hpp"
 #include "session-state/schema/state.hpp"
 #include "session/fn/create.hpp"
+#include "session/schema/header.hpp"
 #include "session/schema/session.hpp"
-#include "identity/schema/identity.hpp"
-#include "board-location/schema/location.hpp"
-#include "location/schema/location.hpp"
-#include "slot/schema/slot.hpp"
-#include "job-runtime/schema/job_runtime.hpp"
-#include "space/schema/spaces.hpp"
-#include "job/fn/find.hpp"
-#include "job/schema/jobs.hpp"
-#include "item-handle/fn/capture.hpp"
-#include "item-handle/fn/live.hpp"
-#include "item/schema/items.hpp"
-#include "uid/schema/uid.hpp"
+#include "simulation/constant/step_ms.hpp"
+#include "simulation/fn/advance.hpp"
+#include "simulation/schema/scratch.hpp"
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
-#include "recipe/schema/recipe.hpp"
-#include "definition/schema/reference.hpp"
-#include "query/schema/query.hpp"
-#include "query/schema/reach.hpp"
-#include "selector/schema/kind.hpp"
-#include "selector/schema/selector.hpp"
-#include "start/schema/definition.hpp"
-#include "item/schema/definition.hpp"
-#include "item/schema/catalog.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-navigation/fn/history.hpp"
+#include "space-reset/fn/replace.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/contains.hpp"
+#include "space/fn/find.hpp"
+#include "space/fn/lifecycle.hpp"
 #include "space/schema/catalog.hpp"
-#include "session/schema/header.hpp"
+#include "space/schema/definition.hpp"
+#include "space/schema/spaces.hpp"
+#include "start/schema/definition.hpp"
+#include "timing-wheel/constant/buckets.hpp"
+#include "uid/schema/uid.hpp"
+#include "undo/fn/journal.hpp"
+#include "undo/fn/reconcile.hpp"
+#include "undo/schema/pin.hpp"
+#include "undo/schema/savepoint.hpp"
 
-#include <memory>
 #include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <span>
 #include <variant>
@@ -99,9 +99,9 @@
 
 namespace wire = serakki::skb3;
 
-using serakki::slot::kNoSlot;
 using serakki::definition::kNoIndex;
 using serakki::simulation::kStepMs;
+using serakki::slot::kNoSlot;
 
 using serakki::config::Config;
 using serakki::counter::Value;
@@ -111,12 +111,12 @@ using serakki::selector::Selector;
 using serakki::board::matches;
 using serakki::board::occupant;
 
+using serakki::identity::Identity;
+using serakki::job::record::JobRecord;
 using serakki::session::Session;
+using serakki::slot::Slot;
 using serakki::undo::Pin;
 using serakki::undo::Savepoint;
-using serakki::job::record::JobRecord;
-using serakki::identity::Identity;
-using serakki::slot::Slot;
 
 static void check_board_indexes(const Session &world) {
     const auto &items = world.items;
@@ -132,7 +132,9 @@ static void check_board_indexes(const Session &world) {
     std::vector<std::uint32_t> total_by_group(groups.uids.size());
     std::size_t indexed_items = 0;
     for (const auto &board : world.spaces.rows) {
-        if (!board.alive) continue;
+        if (!board.alive) {
+            continue;
+        }
         const auto &def = cfg.spaces.entries[board.active_def];
         ENGINE_CHECK(board.width == def.width && board.height == def.height);
         const auto cell_count = static_cast<std::size_t>(def.width) * def.height;
@@ -146,9 +148,13 @@ static void check_board_indexes(const Session &world) {
         for (std::size_t index = 0; index < items.ids.size(); ++index) {
             const Slot item = static_cast<Slot>(index);
             const Identity id = items.ids[item];
-            if (id == 0) continue;
+            if (id == 0) {
+                continue;
+            }
             const auto loc = items.locations[item];
-            if (loc.space != board.id) continue;
+            if (loc.space != board.id) {
+                continue;
+            }
 
             ENGINE_CHECK(serakki::item::find(items, id) == item && serakki::space::contains(def, loc.x, loc.y));
             const auto item_def = items.definitions[item];
@@ -161,7 +167,9 @@ static void check_board_indexes(const Session &world) {
             ++by_item[item_def];
             ++total_by_item[item_def];
             ENGINE_CHECK(item_def == first_item || item_def == second_item);
-            ENGINE_CHECK(serakki::selector::matches(cfg.items.entries, item_def, serakki::selector::Kind::group, shared_group));
+            ENGINE_CHECK(
+                serakki::selector::matches(cfg.items.entries, item_def, serakki::selector::Kind::group, shared_group)
+            );
             ENGINE_CHECK(
                 serakki::selector::matches(cfg.items.entries, item_def, serakki::selector::Kind::group, extra_group) ==
                 (item_def == second_item)
@@ -254,7 +262,8 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
             const auto before = serakki::undo::mark(world.journal);
             serakki::item::move(world, mover, remote, 62, 3, true);
             serakki::item::swap(world, mover, other);
-            (void)serakki::retirement::retire(world, retired, cfg.spaces.entries[world.spaces.rows[home].active_def].uid);
+            (void)
+                serakki::retirement::retire(world, retired, cfg.spaces.entries[world.spaces.rows[home].active_def].uid);
             const Slot provisional = serakki::item::create(world, other_def, home, 1, 0);
             discarded = serakki::item::handle::capture(items, provisional);
             discarded_id = items.ids[provisional];
@@ -262,8 +271,9 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
             discarded_space_id = world.spaces.rows[discarded_inventory].id;
 
             ENGINE_CHECK(occupant(spaces.rows[remote], 63, 3) == mover);
-            ENGINE_CHECK(occupant(spaces.rows[home], 1, 0) == provisional &&
-                       serakki::item::find(items, retired_id) == kNoSlot);
+            ENGINE_CHECK(
+                occupant(spaces.rows[home], 1, 0) == provisional && serakki::item::find(items, retired_id) == kNoSlot
+            );
             check_board_indexes(world);
             {
                 Pin pin(world, before);
@@ -277,8 +287,9 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
         }
 
         check_original();
-        ENGINE_CHECK(!serakki::item::handle::live(items, discarded) &&
-                   serakki::item::find(items, discarded_id) == kNoSlot);
+        ENGINE_CHECK(
+            !serakki::item::handle::live(items, discarded) && serakki::item::find(items, discarded_id) == kNoSlot
+        );
         ENGINE_CHECK(serakki::space::find(world.spaces, discarded_space_id) == kNoSlot);
         ENGINE_CHECK(items.ids.size() == item_slots + 1 && world.spaces.rows.size() == space_slots + 1);
     }
@@ -326,7 +337,10 @@ static void test_population_at_pinned_mark(const Config &cfg) {
     };
     /* The origin exists in context. Its pinned population is zero before Space creation. */
     ENGINE_CHECK(serakki::condition::evaluate(condition_idx, context, condition_scratch).active);
-    ENGINE_CHECK(serakki::undo::mark(runtime.journal) == after_spawn && serakki::space::find(runtime.spaces, origin_space) == remote);
+    ENGINE_CHECK(
+        serakki::undo::mark(runtime.journal) == after_spawn &&
+        serakki::space::find(runtime.spaces, origin_space) == remote
+    );
     context.population_mark = after_spawn;
     ENGINE_CHECK(!serakki::condition::evaluate(condition_idx, context, condition_scratch).active);
 }
@@ -410,11 +424,18 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         serakki::simulation::advance(world, records, random, 3, simulation_scratch, outcome_scratch, input_scratch);
         ENGINE_CHECK(serakki::counter::value(world.items, owner, counter) == Value{6});
         serakki::simulation::advance(
-            world, records, random, due_step - 4, simulation_scratch, outcome_scratch, input_scratch
+            world,
+            records,
+            random,
+            due_step - 4,
+            simulation_scratch,
+            outcome_scratch,
+            input_scratch
         );
-        ENGINE_CHECK(serakki::job::find(world.jobs, job_id) == job && serakki::job::remaining(
-            world.jobs, world.header.job_timeline_ms, job
-        ) == kStepMs);
+        ENGINE_CHECK(
+            serakki::job::find(world.jobs, job_id) == job &&
+            serakki::job::remaining(world.jobs, world.header.job_timeline_ms, job) == kStepMs
+        );
         ENGINE_CHECK(serakki::counter::value(world.items, owner, counter) == Value{20});
         serakki::simulation::advance(world, records, random, 1, simulation_scratch, outcome_scratch, input_scratch);
         ENGINE_CHECK(serakki::job::find(world.jobs, job_id) == kNoSlot && world.items.job_slots[owner] == kNoSlot);
@@ -428,9 +449,10 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     ENGINE_CHECK(world.header.time == start_time && serakki::counter::value(world.items, owner, counter) == Value{5});
     ENGINE_CHECK(serakki::job::find(world.jobs, job_id) == job && world.items.job_slots[owner] == job);
     ENGINE_CHECK(world.jobs.rows[job].recipe_idx == recipe);
-    ENGINE_CHECK(serakki::job::remaining(
-        world.jobs, world.header.job_timeline_ms, job
-    ) == runtime_ms && serakki::interval::remaining(world.items, world.header, owner, 0) == start_timer);
+    ENGINE_CHECK(
+        serakki::job::remaining(world.jobs, world.header.job_timeline_ms, job) == runtime_ms &&
+        serakki::interval::remaining(world.items, world.header, owner, 0) == start_timer
+    );
 
     Savepoint retry(world);
     finish_job();
@@ -459,7 +481,13 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     serakki::record::Records records;
     serakki::random::State random{.words = {1, 2, 3, 4}};
     serakki::simulation::advance(
-        world, records, random, due_step - 1, simulation_scratch, outcome_scratch, input_scratch
+        world,
+        records,
+        random,
+        due_step - 1,
+        simulation_scratch,
+        outcome_scratch,
+        input_scratch
     );
     ENGINE_CHECK(serakki::job::remaining(world.jobs, world.header.job_timeline_ms, new_job) == kStepMs);
     serakki::record::clear(records);
@@ -468,8 +496,9 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
     const auto *completion = std::get_if<JobRecord>(&records.entries[0]);
     ENGINE_CHECK(completion && completion->kind == JobRecord::Kind::completed && completion->job == new_job_id);
     ENGINE_CHECK(completion->owner == replacement_id);
-    ENGINE_CHECK(serakki::job::find(world.jobs, new_job_id) == kNoSlot &&
-               world.items.job_slots[replacement] == kNoSlot);
+    ENGINE_CHECK(
+        serakki::job::find(world.jobs, new_job_id) == kNoSlot && world.items.job_slots[replacement] == kNoSlot
+    );
     serakki::undo::commit(reuse);
 }
 

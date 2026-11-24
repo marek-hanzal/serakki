@@ -8,13 +8,15 @@
 
 namespace serakki::board {
 
-using serakki::location::Coordinate;
-using serakki::slot::Slot;
-using serakki::space::runtime::SpaceRuntime;
+    using serakki::location::Coordinate;
+    using serakki::slot::Slot;
+    using serakki::space::runtime::SpaceRuntime;
 
-Slot occupant(const SpaceRuntime &space, Coordinate x, Coordinate y) noexcept {
-    if (x >= space.width || y >= space.height) return slot::kNoSlot;
-    return space.cells[static_cast<std::size_t>(y) * space.width + x];
-}
+    Slot occupant(const SpaceRuntime &space, Coordinate x, Coordinate y) noexcept {
+        if (x >= space.width || y >= space.height) {
+            return slot::kNoSlot;
+        }
+        return space.cells[static_cast<std::size_t>(y) * space.width + x];
+    }
 
-}
+} // namespace serakki::board

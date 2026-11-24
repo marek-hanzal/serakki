@@ -17,9 +17,9 @@
 
 #include <array>
 #include <cstdint>
-#include <string_view>
 #include <span>
 #include <string>
+#include <string_view>
 
 namespace wire = serakki::skb3;
 
@@ -74,21 +74,23 @@ void test_skb3_roundtrip() {
 void test_skb3_tagged_admission() {
     using namespace std::string_view_literals;
     const std::array malformed{
-        "\x03"sv,                                    // unknown tag
-        "\x07\x80\x00"sv,                            // non-minimal integer
-        "\x07\x80\x80\x80\x80\x80\x80\x80\x20"sv,    // 2^53
-        "\x07\xff\xff\xff\xff\xff\xff\xff\x1f"sv,    // -2^53
-        "\x04\x02\xc0\xaf"sv,                        // overlong UTF-8
-        "\x04\x03\xed\xa0\x80"sv,                    // encoded surrogate
-        "\x04\x04\xf4\x90\x80\x80"sv,                // code point above U+10FFFF
-        "\x06\x01\x02\xc0\xaf\x00"sv,                // overlong UTF-8 object key
-        "\x05\xff\xff\xff\xff\x0f"sv,                // array count beyond remaining input
+        "\x03"sv,                                 // unknown tag
+        "\x07\x80\x00"sv,                         // non-minimal integer
+        "\x07\x80\x80\x80\x80\x80\x80\x80\x20"sv, // 2^53
+        "\x07\xff\xff\xff\xff\xff\xff\xff\x1f"sv, // -2^53
+        "\x04\x02\xc0\xaf"sv,                     // overlong UTF-8
+        "\x04\x03\xed\xa0\x80"sv,                 // encoded surrogate
+        "\x04\x04\xf4\x90\x80\x80"sv,             // code point above U+10FFFF
+        "\x06\x01\x02\xc0\xaf\x00"sv,             // overlong UTF-8 object key
+        "\x05\xff\xff\xff\xff\x0f"sv,             // array count beyond remaining input
     };
     serakki::skb3::Writer writer;
     wire::tree::Tree tree;
     for (const auto payload : malformed) {
         wire::writer::begin(writer, serakki::skb3::message::Kind::value);
-        for (const char byte : payload) wire::writer::u8(writer, static_cast<std::uint8_t>(byte));
+        for (const char byte : payload) {
+            wire::writer::u8(writer, static_cast<std::uint8_t>(byte));
+        }
         try {
             wire::fixture::parse(tree, wire::writer::bytes(writer));
             ENGINE_CHECK(false);
@@ -98,7 +100,9 @@ void test_skb3_tagged_admission() {
     }
     constexpr int depth = 8000;
     wire::writer::begin(writer, serakki::skb3::message::Kind::value);
-    for (int level = 0; level < depth; ++level) wire::fixture::array(writer, 1);
+    for (int level = 0; level < depth; ++level) {
+        wire::fixture::array(writer, 1);
+    }
     wire::fixture::null(writer);
     wire::fixture::parse(tree, wire::writer::bytes(writer));
     auto value = wire::tree::root(tree);

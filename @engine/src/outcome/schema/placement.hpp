@@ -10,25 +10,25 @@
 
 namespace serakki::outcome {
 
-/* Describes either a spawn or a relocation of the Outcome's subject. */
-struct Placement {
-    /* True when placement moves captured Self. */
-    bool is_self = false;
+    /* Describes either a spawn or a relocation of the Outcome's subject. */
+    struct Placement {
+        /* True when placement moves captured Self. */
+        bool is_self = false;
 
-    /* Definition to use for a spawn. Self takes its definition from context. */
-    definition::Reference item{};
+        /* Definition to use for a spawn. Self takes its definition from context. */
+        definition::Reference item{};
 
-    /* Bounds for the spawn count chosen during planning. */
-    Quantity quantity{};
+        /* Bounds for the spawn count chosen during planning. */
+        Quantity quantity{};
 
-    /* Cell search strategy when an explicit target is absent. */
-    serakki::placement::Kind placement = serakki::placement::Kind::drop;
+        /* Cell search strategy when an explicit target is absent. */
+        serakki::placement::Kind placement = serakki::placement::Kind::drop;
 
-    /* Optional Space to place in, resolved from the planning context. */
-    std::optional<Destination> destination;
+        /* Optional Space to place in, resolved from the planning context. */
+        std::optional<Destination> destination;
 
-    /* Optional explicit Global Space cell for a spawn. */
-    std::optional<SpawnTarget> target;
-};
+        /* Optional explicit Global Space cell for a spawn. */
+        std::optional<SpawnTarget> target;
+    };
 
-}
+} // namespace serakki::outcome

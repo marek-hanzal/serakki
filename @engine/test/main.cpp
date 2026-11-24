@@ -1,8 +1,8 @@
-#include "skb3-tree/fn/root.hpp"
 #include "config/fn/compile.hpp"
-#include "skb3-tree/schema/tree.hpp"
-#include "skb3-message/schema/kind.hpp"
 #include "config/schema/config.hpp"
+#include "skb3-message/schema/kind.hpp"
+#include "skb3-tree/fn/root.hpp"
+#include "skb3-tree/schema/tree.hpp"
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
@@ -61,7 +61,9 @@ static serakki::skb3::Writer make_test_config(
         wire::fixture::field(w, "uid", uid);
     };
     /* The populated Groups occupy the final two indices of the catalog. */
-    for (std::uint64_t index = 0; index < group_count - 2; ++index) write_group(500 + index);
+    for (std::uint64_t index = 0; index < group_count - 2; ++index) {
+        write_group(500 + index);
+    }
     write_group(81);
     write_group(82);
 

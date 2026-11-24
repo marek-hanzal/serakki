@@ -16,26 +16,26 @@
 
 namespace serakki::outcome {
 
-/*
- * Reason an effect could not run. Callers can roll back and retry or
- * translate the reason into a Failure when a command reports it.
- */
-struct Refusal {
-    std::variant<
-        HeldRefusal,
-        OrderRefusal,
-        MoveRefusal,
-        FullRefusal,
-        SpaceRefusal,
-        DestinationRefusal,
-        contact::Refusal>
-        reason;
+    /*
+     * Reason an effect could not run. Callers can roll back and retry or
+     * translate the reason into a Failure when a command reports it.
+     */
+    struct Refusal {
+        std::variant<
+            HeldRefusal,
+            OrderRefusal,
+            MoveRefusal,
+            FullRefusal,
+            SpaceRefusal,
+            DestinationRefusal,
+            contact::Refusal>
+            reason;
 
-    /* Native diagnostic carried to a command failure if the caller reports one. */
-    std::string message;
-};
+        /* Native diagnostic carried to a command failure if the caller reports one. */
+        std::string message;
+    };
 
-/* An effect completes or returns the refusal its caller needs to handle. */
-using Status = std::expected<void, Refusal>;
+    /* An effect completes or returns the refusal its caller needs to handle. */
+    using Status = std::expected<void, Refusal>;
 
-}
+} // namespace serakki::outcome

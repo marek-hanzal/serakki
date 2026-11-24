@@ -12,14 +12,14 @@
 
 namespace serakki::condition {
 
-Scratch prepare(const serakki::config::Config &config) {
-    std::uint32_t max_depth = 0;
-    for (const auto &program : config.conditions.programs) {
-        max_depth = std::max(max_depth, program.stack_depth);
+    Scratch prepare(const serakki::config::Config &config) {
+        std::uint32_t max_depth = 0;
+        for (const auto &program : config.conditions.programs) {
+            max_depth = std::max(max_depth, program.stack_depth);
+        }
+        Scratch scratch;
+        scratch.groups.reserve(max_depth);
+        return scratch;
     }
-    Scratch scratch;
-    scratch.groups.reserve(max_depth);
-    return scratch;
-}
 
-}
+} // namespace serakki::condition

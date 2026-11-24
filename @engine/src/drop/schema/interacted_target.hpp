@@ -6,20 +6,20 @@
 
 namespace serakki::drop {
 
-/*
- * The target of a settled Drop contact.
- * Retains its original definition for the reply even if it was removed.
- */
-struct InteractedTarget {
     /*
-     * Reference pair for the original target identity.
+     * The target of a settled Drop contact.
+     * Retains its original definition for the reply even if it was removed.
      */
-    InteractedActor actor{};
+    struct InteractedTarget {
+        /*
+         * Reference pair for the original target identity.
+         */
+        InteractedActor actor{};
 
-    /*
-     * Definition used to match the target before contact.
-     */
-    serakki::uid::Uid def_uid = 0;
-};
+        /*
+         * Definition used to match the target before contact.
+         */
+        serakki::uid::Uid def_uid = 0;
+    };
 
-}
+} // namespace serakki::drop

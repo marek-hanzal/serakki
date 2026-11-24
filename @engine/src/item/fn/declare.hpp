@@ -3,24 +3,26 @@
 #include <vector>
 
 namespace serakki::config {
-struct Builder;
+    struct Builder;
 }
 
 namespace serakki::skb3::value {
-struct Value;
+    struct Value;
 }
 
 namespace serakki::item {
 
-struct Catalog;
+    struct Catalog;
 
-/*
- * Claims all Item UIDs and assigns their slots in a fresh catalog before
- * other definitions bind references. Returned views borrow the Construct
- * document and line up with catalog entries for the later compilation phases.
- */
-[[nodiscard]] std::vector<skb3::value::Value> declare(
-    skb3::value::Value authored, Catalog &catalog, serakki::config::Builder &builder
-);
+    /*
+     * Claims all Item UIDs and assigns their slots in a fresh catalog before
+     * other definitions bind references. Returned views borrow the Construct
+     * document and line up with catalog entries for the later compilation phases.
+     */
+    [[nodiscard]] std::vector<skb3::value::Value> declare(
+        skb3::value::Value authored,
+        Catalog &catalog,
+        serakki::config::Builder &builder
+    );
 
-}
+} // namespace serakki::item

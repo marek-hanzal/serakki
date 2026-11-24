@@ -4,14 +4,14 @@
 
 namespace serakki::drop {
 
-/*
- * A Drop to a free cell.
- */
-struct Moved {
     /*
-     * Relocation of the source Item.
+     * A Drop to a free cell.
      */
-    MovedActor actor{};
-};
+    struct Moved {
+        /*
+         * Relocation of the source Item.
+         */
+        MovedActor actor{};
+    };
 
-}
+} // namespace serakki::drop

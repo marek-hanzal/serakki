@@ -1,16 +1,16 @@
-#include "clock/fn/set.hpp"
-#include "item/fn/lifecycle.hpp"
-#include "space-navigation/fn/history.hpp"
-#include "space/fn/lifecycle.hpp"
 #include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
 #include "check.hpp"
 #include "clock/fn/admit.hpp"
+#include "clock/fn/set.hpp"
 #include "clock/schema/clock.hpp"
 #include "condition/fn/prepare.hpp"
 #include "config/schema/config.hpp"
 #include "definition/schema/reference.hpp"
 #include "identity/schema/identity.hpp"
+#include "item/fn/find.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "item/schema/items.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome-plan/schema/reset.hpp"
 #include "outcome-plan/schema/scratch.hpp"
@@ -21,29 +21,29 @@
 #include "production-input/schema/scratch.hpp"
 #include "random/schema/state.hpp"
 #include "record/schema/records.hpp"
-#include "item/fn/find.hpp"
-#include "item/schema/items.hpp"
-#include "space/schema/spaces.hpp"
-#include "undo/fn/journal.hpp"
-#include "undo/schema/savepoint.hpp"
 #include "session/fn/create.hpp"
+#include "session/schema/header.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
+#include "space-navigation/fn/history.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
 #include "space/fn/find.hpp"
+#include "space/fn/lifecycle.hpp"
+#include "space/schema/spaces.hpp"
 #include "start/schema/definition.hpp"
-#include "session/schema/header.hpp"
+#include "undo/fn/journal.hpp"
+#include "undo/schema/savepoint.hpp"
 
 #include <memory>
 #include <optional>
 #include <vector>
 
-using serakki::slot::kNoSlot;
 using serakki::board::occupant;
 using serakki::config::Config;
 using serakki::session::Session;
-using serakki::undo::Savepoint;
+using serakki::slot::kNoSlot;
 using serakki::slot::Slot;
+using serakki::undo::Savepoint;
 
 void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     auto world_owner = serakki::session::create(std::make_unique<const Config>(cfg), {{1, 2, 3, 4}});
@@ -55,7 +55,8 @@ void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &cfg) {
     const Slot owner = occupant(world.spaces.rows[home], 0, 0);
     ENGINE_CHECK(owner != kNoSlot);
     const serakki::identity::Identity owner_id = world.items.ids[owner];
-    const Slot inventory = serakki::space::ensure_inventory(world, owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
+    const Slot inventory =
+        serakki::space::ensure_inventory(world, owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
     const serakki::identity::Identity inventory_id = world.spaces.rows[inventory].id;
     serakki::space::navigation::set_current(world, world.spaces.rows[home].id);
     const Slot trigger = serakki::item::create(world, world.items.definitions[owner], inventory, 0, 0);

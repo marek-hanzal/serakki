@@ -20,23 +20,23 @@
 
 namespace serakki::record {
 
-/*
- * What happened during a command. The empty alternative reserves a position
- * so a record can precede the nested operations it caused.
- */
-using Record = std::variant<
-    std::monostate,
-    serakki::job::record::JobRecord,
-    serakki::space::record::ResetRecord,
-    serakki::item::record::MoveRecord,
-    serakki::item::record::PlaceRecord,
-    serakki::item::record::SwapRecord,
-    serakki::item::record::InteractionRecord,
-    serakki::item::record::DisappearRecord,
-    serakki::counter::record::CounterChangeRecord,
-    serakki::item::record::RemoveRecord,
-    serakki::item::record::SpawnRecord,
-    serakki::item::record::ConsumeRecord,
-    serakki::space::record::NavigationRecord>;
+    /*
+     * What happened during a command. The empty alternative reserves a position
+     * so a record can precede the nested operations it caused.
+     */
+    using Record = std::variant<
+        std::monostate,
+        serakki::job::record::JobRecord,
+        serakki::space::record::ResetRecord,
+        serakki::item::record::MoveRecord,
+        serakki::item::record::PlaceRecord,
+        serakki::item::record::SwapRecord,
+        serakki::item::record::InteractionRecord,
+        serakki::item::record::DisappearRecord,
+        serakki::counter::record::CounterChangeRecord,
+        serakki::item::record::RemoveRecord,
+        serakki::item::record::SpawnRecord,
+        serakki::item::record::ConsumeRecord,
+        serakki::space::record::NavigationRecord>;
 
-}
+} // namespace serakki::record

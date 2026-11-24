@@ -6,37 +6,37 @@
 #include <optional>
 
 namespace serakki::placement {
-struct Scratch;
+    struct Scratch;
 }
 
 namespace serakki::random {
-struct State;
+    struct State;
 }
 
 namespace serakki::record {
-struct Records;
+    struct Records;
 }
 
 namespace serakki::session {
-struct Session;
+    struct Session;
 }
 
 namespace serakki::item::spawn {
 
-struct Result;
+    struct Result;
 
-/*
- * Places one Item around the supplied Board origin, or around the center
- * of the active Space. Records the chosen placement for publication.
- * The caller owns the transaction, candidate random state, and scratch.
- */
-[[nodiscard]] Result execute(
-    serakki::session::Session &session,
-    serakki::record::Records &records,
-    serakki::uid::Uid item_uid,
-    const std::optional<serakki::board::location::Location> &origin,
-    serakki::random::State &random,
-    serakki::placement::Scratch &scratch
-);
+    /*
+     * Places one Item around the supplied Board origin, or around the center
+     * of the active Space. Records the chosen placement for publication.
+     * The caller owns the transaction, candidate random state, and scratch.
+     */
+    [[nodiscard]] Result execute(
+        serakki::session::Session &session,
+        serakki::record::Records &records,
+        serakki::uid::Uid item_uid,
+        const std::optional<serakki::board::location::Location> &origin,
+        serakki::random::State &random,
+        serakki::placement::Scratch &scratch
+    );
 
-}
+} // namespace serakki::item::spawn

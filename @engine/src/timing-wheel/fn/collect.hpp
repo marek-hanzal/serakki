@@ -5,13 +5,13 @@
 
 namespace serakki::timing::wheel {
 
-struct Wheel;
+    struct Wheel;
 
-/*
- * Advances the wheel to the current step and fills the reusable output
- * with overdue slots followed by slots due in this step. Deadlines stay
- * scheduled until the caller reschedules or erases them.
- */
-void collect(Wheel &wheel, time::Milliseconds now_ms, slot::SlotVector &due_slots);
+    /*
+     * Advances the wheel to the current step and fills the reusable output
+     * with overdue slots followed by slots due in this step. Deadlines stay
+     * scheduled until the caller reschedules or erases them.
+     */
+    void collect(Wheel &wheel, time::Milliseconds now_ms, slot::SlotVector &due_slots);
 
-}
+} // namespace serakki::timing::wheel

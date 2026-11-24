@@ -1,38 +1,38 @@
-#include "clock/fn/set.hpp"
-#include "space-navigation/fn/history.hpp"
-#include "space/fn/lifecycle.hpp"
-#include "check.hpp"
-#include "space/fn/find.hpp"
-#include "board/fn/occupant.hpp"
 #include "board-location/schema/location.hpp"
+#include "board/fn/occupant.hpp"
+#include "check.hpp"
+#include "clock/fn/set.hpp"
+#include "clock/schema/clock.hpp"
 #include "config/schema/config.hpp"
+#include "definition/schema/reference.hpp"
 #include "error/schema/failure.hpp"
 #include "error/schema/wire_error_code.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "clock/schema/clock.hpp"
 #include "item/schema/items.hpp"
-#include "space/schema/spaces.hpp"
+#include "random/schema/state.hpp"
 #include "session-state/fn/capture.hpp"
 #include "session-state/fn/validate.hpp"
 #include "session-state/schema/state.hpp"
 #include "session/fn/create.hpp"
 #include "session/schema/session.hpp"
 #include "slot/schema/slot.hpp"
+#include "space-navigation/fn/history.hpp"
 #include "space-runtime/schema/space_runtime.hpp"
-#include "definition/schema/reference.hpp"
+#include "space/fn/find.hpp"
+#include "space/fn/lifecycle.hpp"
+#include "space/schema/spaces.hpp"
 #include "start/schema/definition.hpp"
-#include "random/schema/state.hpp"
 
-#include <memory>
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
 
-using serakki::slot::kNoSlot;
 using serakki::error::Failure;
 using serakki::error::WireErrorCode;
+using serakki::slot::kNoSlot;
 
 using serakki::config::Config;
 
@@ -51,7 +51,8 @@ void test_runtime_state_rejects_inventory_cycle(const Config &cfg) {
     const Slot owner = serakki::board::occupant(world.spaces.rows[home], 0, 0);
     ENGINE_CHECK(owner != kNoSlot);
     const Identity owner_id = world.items.ids[owner];
-    const Slot inventory = serakki::space::ensure_inventory(world, owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
+    const Slot inventory =
+        serakki::space::ensure_inventory(world, owner_id, serakki::space::find(cfg.spaces, 11), nullptr);
     serakki::session::state::State state = serakki::session::state::capture(world);
     serakki::session::state::validate(state, cfg);
 

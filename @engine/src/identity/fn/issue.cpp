@@ -8,10 +8,11 @@
 
 namespace serakki::identity {
 
-Identity issue(Identity &cursor) {
-    if (cursor >= integer::kMaxSafe)
-        throw error::make(serakki::error::WireErrorCode::invalid_runtime, "Runtime identity cursor exhausted.");
-    return ++cursor;
-}
+    Identity issue(Identity &cursor) {
+        if (cursor >= integer::kMaxSafe) {
+            throw error::make(serakki::error::WireErrorCode::invalid_runtime, "Runtime identity cursor exhausted.");
+        }
+        return ++cursor;
+    }
 
-}
+} // namespace serakki::identity

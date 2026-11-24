@@ -8,15 +8,15 @@
 
 namespace serakki::error {
 
-enum class FailureField : std::uint8_t;
+    enum class FailureField : std::uint8_t;
 
-/* Carries an operand or reason that lets the recipient interpret a failure. */
-struct FailureRef {
-    /* Describes the meaning and SKB3 encoding of the value. */
-    FailureField field;
+    /* Carries an operand or reason that lets the recipient interpret a failure. */
+    struct FailureRef {
+        /* Describes the meaning and SKB3 encoding of the value. */
+        FailureField field;
 
-    /* An unsigned value, a diagnostic reason, or a blocking Job identity. */
-    std::variant<std::uint64_t, std::string, SingleJobRef> value;
-};
+        /* An unsigned value, a diagnostic reason, or a blocking Job identity. */
+        std::variant<std::uint64_t, std::string, SingleJobRef> value;
+    };
 
-}
+} // namespace serakki::error

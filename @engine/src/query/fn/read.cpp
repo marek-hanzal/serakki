@@ -14,25 +14,39 @@
 
 namespace serakki::query {
 
-namespace value = skb3::value;
+    namespace value = skb3::value;
 
-Query read(skb3::value::Value authored, const config::Config &config, bool allow_world) {
-    return {
-        selector::read(value::at(authored, "selector"), config),
-        read_reach(value::at(authored, "distance"), allow_world),
-    };
-}
+    Query read(skb3::value::Value authored, const config::Config &config, bool allow_world) {
+        return {
+            selector::read(value::at(authored, "selector"), config),
+            read_reach(value::at(authored, "distance"), allow_world),
+        };
+    }
 
-Reach read_reach(skb3::value::Value authored, bool allow_world) {
-    const auto distance = value::text(authored);
-    if (distance == "any") return Reach::board;
-    if (distance == "self") return Reach::self;
-    if (distance == "close") return Reach::adjacent;
-    if (distance == "near-close") return Reach::adjacent_or_two;
-    if (distance == "near") return Reach::two;
-    if (distance == "far") return Reach::away;
-    if (allow_world && distance == "spaces") return Reach::world;
-    throw error::make(serakki::error::WireErrorCode::invalid_message, "Invalid query distance.");
-}
+    Reach read_reach(skb3::value::Value authored, bool allow_world) {
+        const auto distance = value::text(authored);
+        if (distance == "any") {
+            return Reach::board;
+        }
+        if (distance == "self") {
+            return Reach::self;
+        }
+        if (distance == "close") {
+            return Reach::adjacent;
+        }
+        if (distance == "near-close") {
+            return Reach::adjacent_or_two;
+        }
+        if (distance == "near") {
+            return Reach::two;
+        }
+        if (distance == "far") {
+            return Reach::away;
+        }
+        if (allow_world && distance == "spaces") {
+            return Reach::world;
+        }
+        throw error::make(serakki::error::WireErrorCode::invalid_message, "Invalid query distance.");
+    }
 
-}
+} // namespace serakki::query

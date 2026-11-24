@@ -18,19 +18,22 @@
 
 namespace serakki::interaction {
 
-serakki::drop::SemanticCommand drop(
-    const State &state,
-    Pending &pending,
-    std::uint64_t interaction_id,
-    const view::Target &target
-) {
-    pending.retire = interaction_id;
-    const auto &gesture = state.active;
-    if (!gesture || gesture->id != interaction_id || gesture->invalidated != view::Invalidation::none ||
-        !gesture->hold) {
-        throw error::make(serakki::error::WireErrorCode::interaction_retired, "Interaction no longer owns its source.");
+    serakki::drop::SemanticCommand drop(
+        const State &state,
+        Pending &pending,
+        std::uint64_t interaction_id,
+        const view::Target &target
+    ) {
+        pending.retire = interaction_id;
+        const auto &gesture = state.active;
+        if (!gesture || gesture->id != interaction_id || gesture->invalidated != view::Invalidation::none ||
+            !gesture->hold) {
+            throw error::make(
+                serakki::error::WireErrorCode::interaction_retired,
+                "Interaction no longer owns its source."
+            );
+        }
+        return {gesture->hold, gesture->source, target.location, target.occupant};
     }
-    return {gesture->hold, gesture->source, target.location, target.occupant};
-}
 
-}
+} // namespace serakki::interaction

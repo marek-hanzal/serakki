@@ -1,29 +1,29 @@
-// long-file: 311 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
-#include "skb3-message/schema/kind.hpp"
-#include "skb3-command/schema/operation.hpp"
-#include "skb3-query/schema/operation.hpp"
+// long-file: 335 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
+#include "board-location/fn/read.hpp"
+#include "board-location/schema/location.hpp"
+#include "check.hpp"
 #include "checkpoint/fn/read.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
-#include "check.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "counter/schema/value.hpp"
 #include "error/schema/failure.hpp"
 #include "error/schema/wire_error_code.hpp"
+#include "identity/schema/identity.hpp"
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_interval_state.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
-#include "simulation/constant/step_ms.hpp"
+#include "location/schema/location.hpp"
 #include "session-state/schema/state.hpp"
 #include "session/fn/command.hpp"
 #include "session/fn/create.hpp"
 #include "session/fn/inspect.hpp"
 #include "session/fn/query.hpp"
 #include "session/schema/session.hpp"
-#include "board-location/schema/location.hpp"
-#include "identity/schema/identity.hpp"
-#include "location/schema/location.hpp"
-#include "board-location/fn/read.hpp"
+#include "simulation/constant/step_ms.hpp"
+#include "skb3-command/schema/operation.hpp"
+#include "skb3-message/schema/kind.hpp"
+#include "skb3-query/schema/operation.hpp"
 #include "skb3-reader/fn/cursor.hpp"
 #include "skb3-reader/fn/read.hpp"
 #include "skb3-writer/fn/buffer.hpp"
@@ -37,18 +37,18 @@
 #include <memory>
 #include <optional>
 #include <span>
-#include <string_view>
-#include <vector>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 namespace wire = serakki::skb3;
 
-using serakki::simulation::kStepMs;
 using serakki::error::Failure;
 using serakki::error::WireErrorCode;
 using serakki::identity::Identity;
 using serakki::session::Session;
+using serakki::simulation::kStepMs;
 
 static std::string_view as_wire_string(const serakki::skb3::Writer &w) {
     return {reinterpret_cast<const char *>(wire::writer::bytes(w).data()), wire::writer::bytes(w).size()};
@@ -56,7 +56,9 @@ static std::string_view as_wire_string(const serakki::skb3::Writer &w) {
 
 static void write_body(serakki::skb3::Writer &w, std::span<const std::uint8_t> bytes) {
     constexpr std::size_t header_size = 5;
-    for (const auto byte : bytes.subspan(header_size)) wire::writer::u8(w, byte);
+    for (const auto byte : bytes.subspan(header_size)) {
+        wire::writer::u8(w, byte);
+    }
 }
 
 static std::unique_ptr<Session> make_session(
@@ -69,10 +71,14 @@ static std::unique_ptr<Session> make_session(
     wire::writer::boolean(w, false); // simpleMode
     if (checkpoint.empty()) {
         wire::writer::u8(w, 0); // new
-        for (std::uint32_t word = 1; word <= 4; ++word) wire::writer::varint(w, word);
+        for (std::uint32_t word = 1; word <= 4; ++word) {
+            wire::writer::varint(w, word);
+        }
     } else {
         wire::writer::u8(w, 1); // restore (positional Checkpoint)
-        for (const auto byte : checkpoint) wire::writer::u8(w, byte);
+        for (const auto byte : checkpoint) {
+            wire::writer::u8(w, byte);
+        }
     }
     return serakki::session::create(as_wire_string(w));
 }
@@ -87,7 +93,11 @@ void test_construct_rejects_invalid_config(std::span<const std::uint8_t> config)
     ENGINE_CHECK(false);
 }
 
-static serakki::skb3::Writer command(Session &session, serakki::skb3::command::Operation op, const auto &write_payload) {
+static serakki::skb3::Writer command(
+    Session &session,
+    serakki::skb3::command::Operation op,
+    const auto &write_payload
+) {
     serakki::skb3::Writer w;
     wire::writer::begin(w, serakki::skb3::message::Kind::command);
     wire::writer::varint(w, static_cast<std::uint64_t>(op));
@@ -127,7 +137,9 @@ static serakki::session::state::State decode_state(const Session &session, const
 }
 
 static void advance_both(Session &left, Session &right, std::uint64_t steps) {
-    const auto payload = [steps](serakki::skb3::Writer &w) { wire::writer::varint(w, steps); };
+    const auto payload = [steps](serakki::skb3::Writer &w) {
+        wire::writer::varint(w, steps);
+    };
     const auto a = command(left, serakki::skb3::command::Operation::simulation_advance, payload);
     const auto b = command(right, serakki::skb3::command::Operation::simulation_advance, payload);
     ENGINE_CHECK(std::ranges::equal(wire::writer::bytes(a), wire::writer::bytes(b)));
@@ -137,7 +149,8 @@ static void advance_both(Session &left, Session &right, std::uint64_t steps) {
 void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     auto uninterrupted = make_session(config);
     auto sibling = make_session(config);
-    const auto empty_payload = [](serakki::skb3::Writer &) {};
+    const auto empty_payload = [](serakki::skb3::Writer &) {
+    };
     const auto started = command(*uninterrupted, serakki::skb3::command::Operation::game_start, empty_payload);
     const auto other_start = command(*sibling, serakki::skb3::command::Operation::game_start, empty_payload);
     ENGINE_CHECK(std::ranges::equal(wire::writer::bytes(started), wire::writer::bytes(other_start)));
@@ -176,11 +189,15 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     const auto settled = decode_state(*restored, checkpoint(*restored));
     ENGINE_CHECK(settled.jobs.empty());
     const auto &settled_counters = settled.items[0].counters;
-    ENGINE_CHECK(settled_counters && settled_counters->size() == 1 && settled_counters->front().state.value.units == 17);
+    ENGINE_CHECK(
+        settled_counters && settled_counters->size() == 1 && settled_counters->front().state.value.units == 17
+    );
     advance_both(*uninterrupted, *restored, 3);
     const auto continued = decode_state(*restored, checkpoint(*restored));
     const auto &continued_counters = continued.items[0].counters;
-    ENGINE_CHECK(continued_counters && continued_counters->size() == 1 && continued_counters->front().state.value.units == 18);
+    ENGINE_CHECK(
+        continued_counters && continued_counters->size() == 1 && continued_counters->front().state.value.units == 18
+    );
 
     serakki::skb3::Writer inspection;
     serakki::session::inspect(*restored, inspection);
@@ -193,7 +210,10 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
 }
 
 /** Positions a reader after the transaction header of a command reply, at its events. */
-static serakki::skb3::Reader read_command_reply(const serakki::skb3::Writer &reply, serakki::skb3::command::Operation op) {
+static serakki::skb3::Reader read_command_reply(
+    const serakki::skb3::Writer &reply,
+    serakki::skb3::command::Operation op
+) {
     auto r = wire::reader::open(wire::writer::bytes(reply));
     wire::reader::header(r, serakki::skb3::message::Kind::command);
     ENGINE_CHECK(wire::reader::varint(r) == static_cast<std::uint64_t>(op));
@@ -226,9 +246,11 @@ void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config) {
     constexpr Identity home_item = 3;
     constexpr Identity other_item = 4;
     serakki::skb3::Writer saved;
-    wire::writer::varint(saved, 0); // sequence
+    wire::writer::varint(saved, 0);              // sequence
     wire::writer::varint(saved, other_item + 2); // identityCursor after both revisions
-    for (std::uint32_t word = 1; word <= 4; ++word) wire::writer::varint(saved, word);
+    for (std::uint32_t word = 1; word <= 4; ++word) {
+        wire::writer::varint(saved, word);
+    }
     wire::writer::u8(saved, 0); /* State flags. */
     wire::writer::varint(saved, 43'200'000);
     wire::writer::varint(saved, home);
@@ -282,7 +304,9 @@ void test_session_item_spawn_and_remove(std::span<const std::uint8_t> config) {
     const auto remove_semantic = [](std::uint8_t origin, Identity item, Identity space) {
         return [=](serakki::skb3::Writer &w) {
             wire::writer::u8(w, origin);
-            if (origin == 2U) wire::writer::varint(w, 0); // boardEpoch
+            if (origin == 2U) {
+                wire::writer::varint(w, 0); // boardEpoch
+            }
             wire::writer::u8(w, 0); // semantic
             wire::writer::varint(w, item);
             wire::writer::varint(w, 2);

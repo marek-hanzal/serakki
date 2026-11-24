@@ -11,16 +11,18 @@
 
 namespace serakki::error {
 
-std::optional<identity::Identity> item_id(const Failure &failure) noexcept {
-    const auto *references = std::get_if<std::vector<FailureRef>>(&failure.payload);
-    if (references) {
-        for (const auto &reference : *references) {
-            if (reference.field == FailureField::item_id) {
-                if (const auto *value = std::get_if<std::uint64_t>(&reference.value)) return *value;
+    std::optional<identity::Identity> item_id(const Failure &failure) noexcept {
+        const auto *references = std::get_if<std::vector<FailureRef>>(&failure.payload);
+        if (references) {
+            for (const auto &reference : *references) {
+                if (reference.field == FailureField::item_id) {
+                    if (const auto *value = std::get_if<std::uint64_t>(&reference.value)) {
+                        return *value;
+                    }
+                }
             }
         }
+        return {};
     }
-    return {};
-}
 
-}
+} // namespace serakki::error

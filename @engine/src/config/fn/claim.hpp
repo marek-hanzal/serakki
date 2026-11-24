@@ -4,12 +4,12 @@
 
 namespace serakki::config {
 
-struct Builder;
+    struct Builder;
 
-/*
- * Reserves an authored definition UID across domains during Construct.
- * A second definition with the same UID rejects the Config.
- */
-void claim(Builder &builder, uid::Uid definition_uid);
+    /*
+     * Reserves an authored definition UID across domains during Construct.
+     * A second definition with the same UID rejects the Config.
+     */
+    void claim(Builder &builder, uid::Uid definition_uid);
 
-}
+} // namespace serakki::config

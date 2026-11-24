@@ -1,74 +1,74 @@
-// long-file: 471 lines; World transaction tests check that savepoints and rewind preserve canonical state, scheduling and ownership indexes.
+// long-file: 471 lines; one transaction suite checks canonical state, scheduling and ownership indexes.
 #include "atmosphere/fn/override.hpp"
-#include "clock/fn/set.hpp"
-#include "counter/fn/edit.hpp"
-#include "interval/fn/schedule.hpp"
-#include "item/fn/lifecycle.hpp"
-#include "item/fn/move.hpp"
-#include "retirement/fn/retire.hpp"
-#include "space-navigation/fn/history.hpp"
-#include "space-reset/fn/replace.hpp"
-#include "space/fn/lifecycle.hpp"
-#include "undo/fn/journal.hpp"
-#include "undo/fn/reconcile.hpp"
-#include "check.hpp"
-#include "space/fn/find.hpp"
-#include "item/fn/find.hpp"
 #include "board/fn/occupant.hpp"
-#include "space-runtime/schema/space_runtime.hpp"
-#include "slot/schema/slot_count.hpp"
-#include "undo/schema/savepoint.hpp"
-#include "undo/schema/pin.hpp"
-#include "undo/schema/marks.hpp"
-#include "undo/schema/mark.hpp"
+#include "check.hpp"
+#include "clock/fn/set.hpp"
+#include "clock/schema/clock.hpp"
 #include "condition/fn/prepare.hpp"
 #include "config/schema/config.hpp"
-#include "counter/fn/value.hpp"
 #include "counter-state/schema/counter_state.hpp"
-#include "error/schema/failure.hpp"
-#include "error/schema/wire_error_code.hpp"
-#include "clock/schema/clock.hpp"
+#include "counter/fn/edit.hpp"
+#include "counter/fn/value.hpp"
 #include "counter/schema/bounds.hpp"
 #include "counter/schema/value.hpp"
-#include "random/schema/state.hpp"
 #include "definition/schema/index.hpp"
+#include "definition/schema/reference.hpp"
+#include "error/schema/failure.hpp"
+#include "error/schema/wire_error_code.hpp"
+#include "identity/schema/identity.hpp"
 #include "integer/constant/max_safe.hpp"
-#include "outcome/schema/scratch.hpp"
+#include "interval/fn/schedule.hpp"
+#include "item-state/schema/item_state.hpp"
+#include "item/fn/find.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "item/fn/move.hpp"
+#include "item/schema/items.hpp"
 #include "outcome-plan/schema/scratch.hpp"
+#include "outcome/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"
 #include "production-input/schema/scratch.hpp"
-#include "simulation/fn/advance.hpp"
-#include "simulation/schema/scratch.hpp"
+#include "random/schema/state.hpp"
+#include "record/fn/clear.hpp"
+#include "record/schema/records.hpp"
+#include "retirement/fn/retire.hpp"
+#include "retirement/schema/report.hpp"
 #include "session-index/fn/validate.hpp"
 #include "session-state/fn/capture.hpp"
 #include "session-state/fn/validate.hpp"
 #include "session-state/schema/state.hpp"
-#include "record/fn/clear.hpp"
-#include "record/schema/records.hpp"
 #include "session/fn/create.hpp"
+#include "session/schema/header.hpp"
 #include "session/schema/session.hpp"
-#include "item-state/schema/item_state.hpp"
-#include "identity/schema/identity.hpp"
+#include "simulation/fn/advance.hpp"
+#include "simulation/schema/scratch.hpp"
 #include "slot/schema/slot.hpp"
-#include "retirement/schema/report.hpp"
+#include "slot/schema/slot_count.hpp"
 #include "space-address/fn/find.hpp"
 #include "space-address/schema/key.hpp"
+#include "space-navigation/fn/history.hpp"
+#include "space-reset/fn/replace.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/find.hpp"
+#include "space/fn/lifecycle.hpp"
 #include "space/schema/spaces.hpp"
-#include "item/schema/items.hpp"
-#include "definition/schema/reference.hpp"
 #include "start/schema/definition.hpp"
-#include "session/schema/header.hpp"
+#include "undo/fn/journal.hpp"
+#include "undo/fn/reconcile.hpp"
+#include "undo/schema/mark.hpp"
+#include "undo/schema/marks.hpp"
+#include "undo/schema/pin.hpp"
+#include "undo/schema/savepoint.hpp"
 
-#include <memory>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
 
-using serakki::slot::kNoSlot;
-using serakki::integer::kMaxSafe;
 using serakki::error::Failure;
 using serakki::error::WireErrorCode;
+using serakki::integer::kMaxSafe;
+using serakki::slot::kNoSlot;
 
 using serakki::config::Config;
 
@@ -77,12 +77,12 @@ using serakki::clock::Clock;
 using serakki::counter::Bounds;
 using serakki::counter::Value;
 
+using serakki::identity::Identity;
+using serakki::random::State;
 using serakki::session::Session;
+using serakki::slot::Slot;
 using serakki::undo::Pin;
 using serakki::undo::Savepoint;
-using serakki::identity::Identity;
-using serakki::slot::Slot;
-using serakki::random::State;
 
 void test_world_interval_credit_rollback();
 
@@ -107,9 +107,7 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
     const Identity orig_rev1 = w.items.revisions[it1];
     const auto orig_c0 = serakki::counter::current(w.items, it0, 0);
     ENGINE_CHECK(orig_c0 && orig_c0->value.units == 5);
-    const serakki::counter::state::CounterState transferred{
-        Value{9}, Bounds{2, 12, orig_c0->bounds.mask}
-    };
+    const serakki::counter::state::CounterState transferred{Value{9}, Bounds{2, 12, orig_c0->bounds.mask}};
 
     {
         Savepoint sp(w);
@@ -123,7 +121,9 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
         ENGINE_CHECK(serakki::counter::current(w.items, it0, 0) == transferred && w.items.revisions[it0] == delta_rev);
         {
             Pin transfer_pin(w, before_transfer);
-            ENGINE_CHECK(serakki::counter::current(w.items, it0, 0) == d->second && w.items.revisions[it0] == delta_rev);
+            ENGINE_CHECK(
+                serakki::counter::current(w.items, it0, 0) == d->second && w.items.revisions[it0] == delta_rev
+            );
         }
         serakki::item::move(w, it0, sp10, 2, 2, true);
         ENGINE_CHECK(occupant(w.spaces.rows[sp10], 2, 2) == it0 && occupant(w.spaces.rows[sp10], 0, 0) == kNoSlot);

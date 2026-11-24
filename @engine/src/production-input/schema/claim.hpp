@@ -5,20 +5,20 @@
 
 namespace serakki::production::input {
 
-/*
- * One Item selected for payment. Production consumes the complete cohort
- * in selection order, checking the identity at the saved slot.
- */
-struct Claim {
     /*
-     * Slot to retire when Production pays for Job start.
+     * One Item selected for payment. Production consumes the complete cohort
+     * in selection order, checking the identity at the saved slot.
      */
-    serakki::slot::Slot item_slot = slot::kNoSlot;
+    struct Claim {
+        /*
+         * Slot to retire when Production pays for Job start.
+         */
+        serakki::slot::Slot item_slot = slot::kNoSlot;
 
-    /*
-     * Exact identity that must still occupy that slot.
-     */
-    serakki::identity::Identity item_id = 0;
-};
+        /*
+         * Exact identity that must still occupy that slot.
+         */
+        serakki::identity::Identity item_id = 0;
+    };
 
-}
+} // namespace serakki::production::input

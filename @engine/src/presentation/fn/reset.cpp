@@ -11,13 +11,14 @@
 
 namespace serakki::presentation {
 
-void reset(State &state) {
-    if (state.reset_revision == integer::kMaxSafe)
-        throw error::make(serakki::error::WireErrorCode::invalid_runtime, "Presentation reset counter exhausted.");
-    ++state.reset_revision;
-    state.reset_pending = true;
-    state.navigation_baseline = true;
-    state.facts.clear();
-}
+    void reset(State &state) {
+        if (state.reset_revision == integer::kMaxSafe) {
+            throw error::make(serakki::error::WireErrorCode::invalid_runtime, "Presentation reset counter exhausted.");
+        }
+        ++state.reset_revision;
+        state.reset_pending = true;
+        state.navigation_baseline = true;
+        state.facts.clear();
+    }
 
-}
+} // namespace serakki::presentation

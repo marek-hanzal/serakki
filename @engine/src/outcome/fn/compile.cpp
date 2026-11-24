@@ -31,126 +31,156 @@
 
 namespace serakki::outcome {
 
-struct Counter;
+    struct Counter;
 
-namespace value = skb3::value;
+    namespace value = skb3::value;
 
-using definition::kNoIndex;
-using error::WireErrorCode;
-using skb3::value::Value;
+    using definition::kNoIndex;
+    using error::WireErrorCode;
+    using skb3::value::Value;
 
-namespace {
+    namespace {
 
-/* Rejects plan shapes and odds at the same boundary as the definition catalogs. */
-[[noreturn]] void invalid(const char *message) {
-    throw error::make(WireErrorCode::invalid_message, message);
-}
-
-Form form(Value authored) {
-    const auto type = value::text(value::at(authored, "type"));
-    if (type == "sequence") return Form::sequence;
-    if (type == "roll") return Form::rolls;
-    if (type == "roll-set") return Form::weighted;
-    invalid("Unknown Outcome plan type.");
-}
-
-std::uint64_t bounded(Value authored, std::uint64_t minimum, std::uint64_t maximum, const char *message) {
-    const auto number = value::unsigned_integer(authored);
-    if (number < minimum || number > maximum) invalid(message);
-    return number;
-}
-
-}
-
-ProgramIndex compile(
-    Value authored, Source source, definition::Index owner_item, Catalog &catalog, const config::Config &config
-) {
-    auto compile_effects = [&](Value effects) -> config::Slice {
-        if (!value::is_array(effects)) invalid("Outcome effects must be an array.");
-        const auto begin = static_cast<std::uint32_t>(catalog.effects.size());
-        catalog.effects.reserve(catalog.effects.size() + value::size(effects));
-        for (const auto effect : effects)
-            catalog.effects.push_back(compile_effect(effect, source, owner_item, config));
-        return {begin, value::size(effects)};
-    };
-
-    auto compile_choice = [&](Value branch, Form branch_form, bool weighted) -> Choice {
-        Choice choice{.form = branch_form};
-        if (weighted) {
-            choice.available_idx = available(branch, owner_item, config.conditions);
-            if (const auto weight = value::find(branch, "weight")) {
-                choice.weight = static_cast<std::uint8_t>(bounded(
-                    *weight, 1, Choice::kMaxWeight, "Outcome weight is outside its allowed range."
-                ));
-            }
+        /* Rejects plan shapes and odds at the same boundary as the definition catalogs. */
+        [[noreturn]] void invalid(const char *message) {
+            throw error::make(WireErrorCode::invalid_message, message);
         }
-        if (branch_form == Form::sequence) {
-            choice.entries = compile_effects(value::at(branch, "outcome"));
+
+        Form form(Value authored) {
+            const auto type = value::text(value::at(authored, "type"));
+            if (type == "sequence") {
+                return Form::sequence;
+            }
+            if (type == "roll") {
+                return Form::rolls;
+            }
+            if (type == "roll-set") {
+                return Form::weighted;
+            }
+            invalid("Unknown Outcome plan type.");
+        }
+
+        std::uint64_t bounded(Value authored, std::uint64_t minimum, std::uint64_t maximum, const char *message) {
+            const auto number = value::unsigned_integer(authored);
+            if (number < minimum || number > maximum) {
+                invalid(message);
+            }
+            return number;
+        }
+
+    } // namespace
+
+    ProgramIndex compile(
+        Value authored,
+        Source source,
+        definition::Index owner_item,
+        Catalog &catalog,
+        const config::Config &config
+    ) {
+        auto compile_effects = [&](Value effects) -> config::Slice {
+            if (!value::is_array(effects)) {
+                invalid("Outcome effects must be an array.");
+            }
+            const auto begin = static_cast<std::uint32_t>(catalog.effects.size());
+            catalog.effects.reserve(catalog.effects.size() + value::size(effects));
+            for (const auto effect : effects) {
+                catalog.effects.push_back(compile_effect(effect, source, owner_item, config));
+            }
+            return {begin, value::size(effects)};
+        };
+
+        auto compile_choice = [&](Value branch, Form branch_form, bool weighted) -> Choice {
+            Choice choice{.form = branch_form};
+            if (weighted) {
+                choice.available_idx = available(branch, owner_item, config.conditions);
+                if (const auto weight = value::find(branch, "weight")) {
+                    choice.weight = static_cast<std::uint8_t>(
+                        bounded(*weight, 1, Choice::kMaxWeight, "Outcome weight is outside its allowed range.")
+                    );
+                }
+            }
+            if (branch_form == Form::sequence) {
+                choice.entries = compile_effects(value::at(branch, "outcome"));
+                return choice;
+            }
+            if (branch_form != Form::rolls) {
+                invalid("An Outcome set must be a sequence or rolls.");
+            }
+
+            const auto rolls = value::at(branch, "roll");
+            if (!value::is_array(rolls) || value::size(rolls) == 0) {
+                invalid("Outcome rolls must be a nonempty array.");
+            }
+            choice.entries = {static_cast<std::uint32_t>(catalog.rolls.size()), value::size(rolls)};
+            for (const auto authored_roll : rolls) {
+                Roll roll;
+                if (const auto chance = value::find(authored_roll, "chance")) {
+                    roll.chance = static_cast<std::uint32_t>(
+                        bounded(*chance, 0, Roll::kPercentScale, "Outcome chance must be a whole percentage.")
+                    );
+                }
+                roll.effects = compile_effects(value::at(authored_roll, "outcome"));
+                if (roll.effects.count == 0) {
+                    invalid("An Outcome roll needs at least one effect.");
+                }
+                catalog.rolls.push_back(roll);
+            }
             return choice;
-        }
-        if (branch_form != Form::rolls) invalid("An Outcome set must be a sequence or rolls.");
+        };
 
-        const auto rolls = value::at(branch, "roll");
-        if (!value::is_array(rolls) || value::size(rolls) == 0) invalid("Outcome rolls must be a nonempty array.");
-        choice.entries = {static_cast<std::uint32_t>(catalog.rolls.size()), value::size(rolls)};
-        for (const auto authored_roll : rolls) {
-            Roll roll;
-            if (const auto chance = value::find(authored_roll, "chance")) {
-                roll.chance = static_cast<std::uint32_t>(bounded(
-                    *chance, 0, Roll::kPercentScale, "Outcome chance must be a whole percentage."
-                ));
+        if (source == Source::production && value::find(authored, "available")) {
+            invalid("Recipe completion plans put Conditions on their sets or effects.");
+        }
+        Program program{
+            .available_idx =
+                source == Source::production ? kNoIndex : available(authored, owner_item, config.conditions),
+        };
+        const auto authored_form = form(authored);
+        program.choices.begin = static_cast<std::uint32_t>(catalog.choices.size());
+        if (authored_form == Form::weighted) {
+            const auto sets = value::at(authored, "sets");
+            if (!value::is_array(sets) || value::size(sets) == 0) {
+                invalid("Outcome sets must be a nonempty array.");
             }
-            roll.effects = compile_effects(value::at(authored_roll, "outcome"));
-            if (roll.effects.count == 0) invalid("An Outcome roll needs at least one effect.");
-            catalog.rolls.push_back(roll);
-        }
-        return choice;
-    };
-
-    if (source == Source::production && value::find(authored, "available"))
-        invalid("Recipe completion plans put Conditions on their sets or effects.");
-    Program program{
-        .available_idx = source == Source::production ? kNoIndex : available(authored, owner_item, config.conditions),
-    };
-    const auto authored_form = form(authored);
-    program.choices.begin = static_cast<std::uint32_t>(catalog.choices.size());
-    if (authored_form == Form::weighted) {
-        const auto sets = value::at(authored, "sets");
-        if (!value::is_array(sets) || value::size(sets) == 0) invalid("Outcome sets must be a nonempty array.");
-        for (const auto branch : sets) catalog.choices.push_back(compile_choice(branch, form(branch), true));
-        program.choices.count = value::size(sets);
-
-        const auto choices = std::span<const Choice>(catalog.choices).subspan(program.choices.begin, program.choices.count);
-        const auto gated = [](const Choice &choice) { return choice.available_idx != kNoIndex; };
-        if (std::ranges::any_of(choices, gated)) {
-            program.selection = Program::Selection::gated;
-        } else if (choices.size() > 1) {
-            program.selection = Program::Selection::precomputed;
-            program.weights_begin = static_cast<definition::Index>(catalog.weights.size());
-            std::uint64_t total = 0;
-            for (const auto &choice : choices) {
-                total += choice.weight;
-                catalog.weights.push_back(total);
+            for (const auto branch : sets) {
+                catalog.choices.push_back(compile_choice(branch, form(branch), true));
             }
+            program.choices.count = value::size(sets);
+
+            const auto choices =
+                std::span<const Choice>(catalog.choices).subspan(program.choices.begin, program.choices.count);
+            const auto gated = [](const Choice &choice) {
+                return choice.available_idx != kNoIndex;
+            };
+            if (std::ranges::any_of(choices, gated)) {
+                program.selection = Program::Selection::gated;
+            } else if (choices.size() > 1) {
+                program.selection = Program::Selection::precomputed;
+                program.weights_begin = static_cast<definition::Index>(catalog.weights.size());
+                std::uint64_t total = 0;
+                for (const auto &choice : choices) {
+                    total += choice.weight;
+                    catalog.weights.push_back(total);
+                }
+            }
+        } else {
+            catalog.choices.push_back(compile_choice(authored, authored_form, false));
+            program.choices.count = 1;
         }
-    } else {
-        catalog.choices.push_back(compile_choice(authored, authored_form, false));
-        program.choices.count = 1;
+
+        if (program.available_idx == kNoIndex && authored_form == Form::sequence) {
+            const auto entries = catalog.choices[program.choices.begin].entries;
+            program.fast_direct_counters = std::ranges::all_of(
+                std::span<const Effect>(catalog.effects).subspan(entries.begin, entries.count),
+                [](const Effect &effect) {
+                    return effect.available_idx == kNoIndex && std::holds_alternative<Counter>(effect.operation);
+                }
+            );
+        }
+
+        const auto index = static_cast<ProgramIndex>(catalog.programs.size());
+        catalog.programs.push_back(program);
+        return index;
     }
 
-    if (program.available_idx == kNoIndex && authored_form == Form::sequence) {
-        const auto entries = catalog.choices[program.choices.begin].entries;
-        program.fast_direct_counters = std::ranges::all_of(
-            std::span<const Effect>(catalog.effects).subspan(entries.begin, entries.count),
-            [](const Effect &effect) {
-                return effect.available_idx == kNoIndex && std::holds_alternative<Counter>(effect.operation);
-            }
-        );
-    }
-
-    const auto index = static_cast<ProgramIndex>(catalog.programs.size());
-    catalog.programs.push_back(program);
-    return index;
-}
-
-}
+} // namespace serakki::outcome

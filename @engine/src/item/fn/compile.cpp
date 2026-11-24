@@ -2,8 +2,8 @@
 
 #include "artwork/fn/compile.hpp"
 #include "artwork/schema/definition.hpp"
-#include "config/schema/config.hpp"
 #include "config/schema/builder.hpp"
+#include "config/schema/config.hpp"
 #include "counter/fn/compile.hpp"
 #include "counter/schema/initial.hpp"
 #include "error/fn/make.hpp"
@@ -28,65 +28,69 @@
 
 namespace serakki::item {
 
-namespace value = skb3::value;
+    namespace value = skb3::value;
 
-namespace {
+    namespace {
 
-[[noreturn]] void invalid_item(const char *message) {
-    throw error::make(serakki::error::WireErrorCode::invalid_message, message);
-}
+        [[noreturn]] void invalid_item(const char *message) {
+            throw error::make(serakki::error::WireErrorCode::invalid_message, message);
+        }
 
-}
+    } // namespace
 
-void compile(
-    skb3::value::Value authored,
-    Definition &definition,
-    recipe::Catalog &recipes,
-    serakki::config::Builder &builder
-) {
-    const auto ui = value::text(value::at(authored, "ui"));
-    if (ui == "detail")
-        definition.ui = Ui::detail;
-    else if (ui == "action")
-        definition.ui = Ui::action;
-    else if (ui == "production")
-        definition.ui = Ui::production;
-    else
-        invalid_item("Invalid item.ui.");
+    void compile(
+        skb3::value::Value authored,
+        Definition &definition,
+        recipe::Catalog &recipes,
+        serakki::config::Builder &builder
+    ) {
+        const auto ui = value::text(value::at(authored, "ui"));
+        if (ui == "detail") {
+            definition.ui = Ui::detail;
+        } else if (ui == "action") {
+            definition.ui = Ui::action;
+        } else if (ui == "production") {
+            definition.ui = Ui::production;
+        } else {
+            invalid_item("Invalid item.ui.");
+        }
 
-    const auto trigger = value::text(value::at(authored, "trigger"));
-    if (trigger == "open")
-        definition.trigger = Trigger::open;
-    else if (trigger == "action")
-        definition.trigger = Trigger::action;
-    else
-        invalid_item("Invalid item.trigger.");
+        const auto trigger = value::text(value::at(authored, "trigger"));
+        if (trigger == "open") {
+            definition.trigger = Trigger::open;
+        } else if (trigger == "action") {
+            definition.trigger = Trigger::action;
+        } else {
+            invalid_item("Invalid item.trigger.");
+        }
 
-    definition.artwork = serakki::artwork::compile(
-        value::at(authored, "artwork"), definition.index, builder.config.conditions
-    );
+        definition.artwork =
+            serakki::artwork::compile(value::at(authored, "artwork"), definition.index, builder.config.conditions);
 
-    if (const auto groups = value::find(authored, "groups")) {
-        definition.groups = group::compile(*groups, builder.config.groups);
-    }
+        if (const auto groups = value::find(authored, "groups")) {
+            definition.groups = group::compile(*groups, builder.config.groups);
+        }
 
-    if (const auto counters = value::find(authored, "counters")) {
-        definition.initial_counters = serakki::counter::compile(*counters, builder.config.counters);
-    }
+        if (const auto counters = value::find(authored, "counters")) {
+            definition.initial_counters = serakki::counter::compile(*counters, builder.config.counters);
+        }
 
-    if (const auto production = value::find(authored, "production"); production && !value::is_null(*production)) {
-        if (const auto lines = value::find(*production, "lines")) {
-            if (!value::is_array(*lines)) invalid_item("production.lines must be array.");
-            for (const auto line : *lines) {
-                auto recipe = serakki::recipe::compile(line, definition.index, builder);
-                const auto recipe_index = serakki::recipe::insert(recipes, std::move(recipe));
-                definition.recipes.push_back(recipe_index);
+        if (const auto production = value::find(authored, "production"); production && !value::is_null(*production)) {
+            if (const auto lines = value::find(*production, "lines")) {
+                if (!value::is_array(*lines)) {
+                    invalid_item("production.lines must be array.");
+                }
+                for (const auto line : *lines) {
+                    auto recipe = serakki::recipe::compile(line, definition.index, builder);
+                    const auto recipe_index = serakki::recipe::insert(recipes, std::move(recipe));
+                    definition.recipes.push_back(recipe_index);
+                }
             }
+        }
+
+        if ((definition.ui == Ui::action || definition.trigger == Trigger::action) && definition.recipes.size() != 1) {
+            invalid_item("Item action UI or trigger requires exactly one Recipe.");
         }
     }
 
-    if ((definition.ui == Ui::action || definition.trigger == Trigger::action) && definition.recipes.size() != 1)
-        invalid_item("Item action UI or trigger requires exactly one Recipe.");
-}
-
-}
+} // namespace serakki::item

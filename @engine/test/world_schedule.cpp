@@ -1,63 +1,63 @@
-#include "clock/fn/set.hpp"
-#include "vector/fn/edit.hpp"
-#include "vector/fn/view.hpp"
-#include "identity/fn/issue.hpp"
-#include "interval/fn/schedule.hpp"
-#include "item/fn/lifecycle.hpp"
-#include "simulation/fn/step.hpp"
-#include "space/fn/lifecycle.hpp"
-#include "skb3-tree/fn/root.hpp"
-#include "item/fn/find.hpp"
-#include "config/fn/compile.hpp"
-#include "skb3-tree/schema/tree.hpp"
-#include "skb3-message/schema/kind.hpp"
-#include "check.hpp"
-#include "space-runtime/schema/space_runtime.hpp"
-#include "undo/schema/savepoint.hpp"
 #include "board-location/schema/location.hpp"
+#include "check.hpp"
+#include "clock/fn/set.hpp"
+#include "clock/schema/clock.hpp"
+#include "config/fn/compile.hpp"
 #include "config/schema/config.hpp"
+#include "definition/schema/reference.hpp"
 #include "error/schema/failure.hpp"
 #include "error/schema/wire_error_code.hpp"
-#include "item-handle/schema/item_handle.hpp"
-#include "clock/schema/clock.hpp"
-#include "simulation/constant/step_ms.hpp"
-#include "location/schema/location.hpp"
-#include "session/fn/create.hpp"
-#include "session/schema/session.hpp"
-#include "item-runtime/schema/deadlines.hpp"
-#include "space/schema/spaces.hpp"
+#include "identity/fn/issue.hpp"
+#include "interval/fn/schedule.hpp"
+#include "interval/schema/definition.hpp"
+#include "interval/schema/definitions.hpp"
 #include "item-handle/fn/capture.hpp"
+#include "item-handle/schema/item_handle.hpp"
+#include "item-runtime/schema/deadlines.hpp"
+#include "item/fn/find.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "item/schema/catalog.hpp"
+#include "item/schema/definition.hpp"
+#include "location/schema/location.hpp"
+#include "random/schema/state.hpp"
+#include "session/fn/create.hpp"
+#include "session/schema/header.hpp"
+#include "session/schema/session.hpp"
+#include "simulation/constant/step_ms.hpp"
+#include "simulation/fn/step.hpp"
+#include "skb3-message/schema/kind.hpp"
+#include "skb3-tree/fn/root.hpp"
+#include "skb3-tree/schema/tree.hpp"
 #include "skb3-writer/fn/buffer.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "skb3/schema/writer.hpp"
 #include "skb3_value.hpp"
-#include "definition/schema/reference.hpp"
-#include "interval/schema/definition.hpp"
-#include "interval/schema/definitions.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/lifecycle.hpp"
+#include "space/schema/spaces.hpp"
 #include "start/schema/definition.hpp"
-#include "item/schema/definition.hpp"
-#include "item/schema/catalog.hpp"
-#include "random/schema/state.hpp"
-#include "session/schema/header.hpp"
+#include "undo/schema/savepoint.hpp"
+#include "vector/fn/edit.hpp"
+#include "vector/fn/view.hpp"
 
-#include <memory>
 #include <cstdint>
+#include <memory>
+#include <span>
 #include <string_view>
 #include <utility>
 #include <vector>
-#include <span>
 
 namespace wire = serakki::skb3;
 
-using serakki::simulation::kStepMs;
 using serakki::error::Failure;
 using serakki::error::WireErrorCode;
+using serakki::simulation::kStepMs;
 
 using serakki::config::Config;
 
+using serakki::item::handle::ItemHandle;
 using serakki::session::Session;
 using serakki::undo::Savepoint;
-using serakki::item::handle::ItemHandle;
 
 static Config make_schedule_config() {
     serakki::skb3::Writer writer;
@@ -129,9 +129,18 @@ void test_world_interval_credit_rollback() {
     receipts[first.receipt_slot] = first_due;
     receipts[second.receipt_slot] = invalid_second_due;
     const auto owner_id = serakki::identity::issue(world.identity_cursor);
-    const auto owner = serakki::item::insert(world,
-        owner_id, serakki::identity::issue(world.identity_cursor), 0, definition, {{0, 0}, world.spaces.rows[home].id}, home,
-        false, {}, true, std::move(deadlines)
+    const auto owner = serakki::item::insert(
+        world,
+        owner_id,
+        serakki::identity::issue(world.identity_cursor),
+        0,
+        definition,
+        {{0, 0}, world.spaces.rows[home].id},
+        home,
+        false,
+        {},
+        true,
+        std::move(deadlines)
     );
     serakki::interval::arm(world.intervals, world.items);
     world.dirty = false;
@@ -147,9 +156,10 @@ void test_world_interval_credit_rollback() {
         try {
             serakki::interval::credit(world, owner, due_indices);
         } catch (const Failure &) {
-            ENGINE_CHECK(serakki::interval::remaining(
-                world.items, world.header, owner, first.receipt_slot
-            ) == first_due + first.period_ms);
+            ENGINE_CHECK(
+                serakki::interval::remaining(world.items, world.header, owner, first.receipt_slot) ==
+                first_due + first.period_ms
+            );
             throw;
         }
         ENGINE_CHECK(false);
@@ -158,7 +168,9 @@ void test_world_interval_credit_rollback() {
     }
     ENGINE_CHECK(world.header.time == start_time && !world.dirty);
     ENGINE_CHECK(serakki::interval::remaining(world.items, world.header, owner, first.receipt_slot) == first_due);
-    ENGINE_CHECK(serakki::interval::remaining(world.items, world.header, owner, second.receipt_slot) == invalid_second_due);
+    ENGINE_CHECK(
+        serakki::interval::remaining(world.items, world.header, owner, second.receipt_slot) == invalid_second_due
+    );
 
     Savepoint retry(world);
     const auto cutoff = serakki::simulation::begin_step(world);

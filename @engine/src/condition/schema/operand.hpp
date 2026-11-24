@@ -12,18 +12,18 @@
 
 namespace serakki::condition {
 
-/*
- * Typed data for a leaf. Instructions store an index into this table
- * so skipping groups only walks small instruction entries.
- */
-using Operand = std::variant<
-    std::monostate,
-    HasCounter,
-    CounterRange,
-    ClockRange,
-    PopulationRange,
-    Pattern,
-    InSpace,
-    AtmospherePhase>;
+    /*
+     * Typed data for a leaf. Instructions store an index into this table
+     * so skipping groups only walks small instruction entries.
+     */
+    using Operand = std::variant<
+        std::monostate,
+        HasCounter,
+        CounterRange,
+        ClockRange,
+        PopulationRange,
+        Pattern,
+        InSpace,
+        AtmospherePhase>;
 
-}
+} // namespace serakki::condition

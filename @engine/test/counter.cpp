@@ -1,8 +1,8 @@
 #include "check.hpp"
 #include "counter/constant/bound_flags.hpp"
 #include "counter/constant/max_magnitude.hpp"
-#include "counter/fn/admit.hpp"
 #include "counter/fn/adjust.hpp"
+#include "counter/fn/admit.hpp"
 #include "counter/schema/bounds.hpp"
 #include "counter/schema/value.hpp"
 

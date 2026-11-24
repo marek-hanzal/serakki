@@ -15,19 +15,19 @@
 
 namespace serakki::session::state {
 
-/*
- * One gameplay invariant violation detected while validating a snapshot.
- * The validation failure groups issues in discovery order so a caller
- * receives the concrete references needed to diagnose a rejected State.
- */
-using Issue = std::variant<
-    CounterIssue,
-    ScheduleIssue,
-    AtmosphereIssue,
-    PlaylistIssue,
-    JobReferenceIssue,
-    JobTimeIssue,
-    LocationIssue,
-    OccupiedLocationIssue>;
+    /*
+     * One gameplay invariant violation detected while validating a snapshot.
+     * The validation failure groups issues in discovery order so a caller
+     * receives the concrete references needed to diagnose a rejected State.
+     */
+    using Issue = std::variant<
+        CounterIssue,
+        ScheduleIssue,
+        AtmosphereIssue,
+        PlaylistIssue,
+        JobReferenceIssue,
+        JobTimeIssue,
+        LocationIssue,
+        OccupiedLocationIssue>;
 
-}
+} // namespace serakki::session::state

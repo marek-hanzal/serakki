@@ -7,29 +7,29 @@
 #include <optional>
 
 namespace serakki::outcome::plan {
-struct Placement;
+    struct Placement;
 }
 
 namespace serakki::record {
-struct Records;
+    struct Records;
 }
 
 namespace serakki::session {
-struct Session;
+    struct Session;
 }
 
 namespace serakki::outcome::placement {
 
-/*
- * Resolves the effect's address and anchor after the caller admits its
- * subject. Parent takes the Inventory owner's current cell. An implicit
- * anchor whose Space is gone yields an empty result. An explicit target
- * cell or named destination can initialize a Space inside the transaction.
- */
-[[nodiscard]] std::expected<std::optional<Target>, Refusal> resolve(
-    serakki::session::Session &session,
-    serakki::record::Records &records,
-    const serakki::outcome::plan::Placement &effect
-);
+    /*
+     * Resolves the effect's address and anchor after the caller admits its
+     * subject. Parent takes the Inventory owner's current cell. An implicit
+     * anchor whose Space is gone yields an empty result. An explicit target
+     * cell or named destination can initialize a Space inside the transaction.
+     */
+    [[nodiscard]] std::expected<std::optional<Target>, Refusal> resolve(
+        serakki::session::Session &session,
+        serakki::record::Records &records,
+        const serakki::outcome::plan::Placement &effect
+    );
 
-}
+} // namespace serakki::outcome::placement

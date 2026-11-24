@@ -8,20 +8,20 @@
 #include "session/schema/session.hpp"
 #include "skb3-inspection/fn/write.hpp"
 
-#include <optional>
 #include <memory>
+#include <optional>
 
 namespace serakki::session {
 
-void inspect(const Session &session, skb3::Writer &writer) {
-    std::optional<serakki::error::Failure> failure;
-    try {
-        session::state::validate(session::state::capture(session), *session.config);
-        session::index::validate(session);
-    } catch (const serakki::error::Failure &error) {
-        failure = error;
+    void inspect(const Session &session, skb3::Writer &writer) {
+        std::optional<serakki::error::Failure> failure;
+        try {
+            session::state::validate(session::state::capture(session), *session.config);
+            session::index::validate(session);
+        } catch (const serakki::error::Failure &error) {
+            failure = error;
+        }
+        skb3::inspection::write(writer, failure ? &*failure : nullptr);
     }
-    skb3::inspection::write(writer, failure ? &*failure : nullptr);
-}
 
-}
+} // namespace serakki::session

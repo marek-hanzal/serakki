@@ -7,16 +7,16 @@
 
 namespace serakki::routing {
 
-/*
- * Workspace reused by the move executor across route searches. The queue
- * holds at most one entry per cell of the largest Board without allocating.
- */
-struct Scratch {
     /*
-     * Search frontier storage. Each search starts with an empty logical queue
-     * and writes its entries before reading them.
+     * Workspace reused by the move executor across route searches. The queue
+     * holds at most one entry per cell of the largest Board without allocating.
      */
-    std::array<QueueEntry, board::kMaxDimension * board::kMaxDimension> queue{};
-};
+    struct Scratch {
+        /*
+         * Search frontier storage. Each search starts with an empty logical queue
+         * and writes its entries before reading them.
+         */
+        std::array<QueueEntry, board::kMaxDimension * board::kMaxDimension> queue{};
+    };
 
-}
+} // namespace serakki::routing

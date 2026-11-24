@@ -7,31 +7,31 @@
 #include <string_view>
 
 namespace serakki::interaction::view {
-struct View;
+    struct View;
 }
 
 namespace serakki::presentation {
-struct State;
+    struct State;
 }
 
 namespace serakki::skb3 {
-struct Writer;
+    struct Writer;
 }
 
 namespace serakki::skb3::control {
 
-/*
- * Validates one host control before updating presentation or the active
- * gesture. The reply carries the Session's settled sequence and identity
- * cursor so the host can match the acknowledgment to its observation.
- */
-void handle(
-    std::string_view bytes,
-    Writer &output,
-    serakki::presentation::State &presentation,
-    std::optional<serakki::interaction::view::View> &active,
-    std::uint64_t sequence,
-    serakki::identity::Identity identity_cursor
-);
+    /*
+     * Validates one host control before updating presentation or the active
+     * gesture. The reply carries the Session's settled sequence and identity
+     * cursor so the host can match the acknowledgment to its observation.
+     */
+    void handle(
+        std::string_view bytes,
+        Writer &output,
+        serakki::presentation::State &presentation,
+        std::optional<serakki::interaction::view::View> &active,
+        std::uint64_t sequence,
+        serakki::identity::Identity identity_cursor
+    );
 
-}
+} // namespace serakki::skb3::control

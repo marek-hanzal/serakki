@@ -1,58 +1,58 @@
-// long-file: 287 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
-#include "clock/fn/set.hpp"
-#include "error/schema/failure.hpp"
-#include "counter/fn/edit.hpp"
-#include "item/fn/lifecycle.hpp"
-#include "item/fn/move.hpp"
-#include "retirement/fn/retire.hpp"
-#include "space-navigation/fn/history.hpp"
-#include "space/fn/lifecycle.hpp"
-#include "undo/fn/journal.hpp"
-#include "check.hpp"
-#include "item/fn/find.hpp"
+// long-file: 309 lines; one seeded Board model proves slot, Counter and occupancy behavior through nested savepoints.
+#include "board-location/schema/location.hpp"
 #include "board/fn/occupant.hpp"
-#include "space-runtime/schema/space_runtime.hpp"
-#include "undo/schema/savepoint.hpp"
-#include "undo/schema/pin.hpp"
+#include "check.hpp"
+#include "clock/fn/set.hpp"
+#include "clock/schema/clock.hpp"
 #include "config/schema/config.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "counter/constant/bound_flags.hpp"
+#include "counter/fn/edit.hpp"
 #include "counter/fn/find.hpp"
 #include "counter/fn/has.hpp"
 #include "counter/fn/value.hpp"
-#include "counter-state/schema/counter_state.hpp"
-#include "item-handle/schema/item_handle.hpp"
-#include "clock/schema/clock.hpp"
-#include "counter/constant/bound_flags.hpp"
 #include "counter/schema/bounds.hpp"
 #include "counter/schema/value.hpp"
-#include "random/fn/word.hpp"
-#include "random/schema/state.hpp"
 #include "definition/schema/index.hpp"
-#include "session/fn/create.hpp"
-#include "session/schema/session.hpp"
+#include "definition/schema/reference.hpp"
+#include "error/schema/failure.hpp"
 #include "identity/schema/identity.hpp"
-#include "board-location/schema/location.hpp"
-#include "location/schema/location.hpp"
-#include "uid/schema/uid.hpp"
-#include "slot/schema/slot.hpp"
-#include "space/schema/spaces.hpp"
 #include "item-handle/fn/capture.hpp"
 #include "item-handle/fn/live.hpp"
+#include "item-handle/schema/item_handle.hpp"
+#include "item/fn/find.hpp"
+#include "item/fn/lifecycle.hpp"
+#include "item/fn/move.hpp"
 #include "item/schema/items.hpp"
-#include "definition/schema/reference.hpp"
+#include "location/schema/location.hpp"
+#include "random/fn/word.hpp"
+#include "random/schema/state.hpp"
+#include "retirement/fn/retire.hpp"
+#include "session/fn/create.hpp"
+#include "session/schema/session.hpp"
+#include "slot/schema/slot.hpp"
+#include "space-navigation/fn/history.hpp"
+#include "space-runtime/schema/space_runtime.hpp"
+#include "space/fn/lifecycle.hpp"
+#include "space/schema/spaces.hpp"
 #include "start/schema/definition.hpp"
+#include "uid/schema/uid.hpp"
+#include "undo/fn/journal.hpp"
+#include "undo/schema/pin.hpp"
+#include "undo/schema/savepoint.hpp"
 
-#include <memory>
 #include <array>
 #include <cstdint>
 #include <cstdio>
 #include <exception>
+#include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
-#include <string>
 
-using serakki::slot::kNoSlot;
 using serakki::definition::kNoIndex;
+using serakki::slot::kNoSlot;
 
 using serakki::config::Config;
 
@@ -60,11 +60,11 @@ using serakki::board::occupant;
 using serakki::counter::Bounds;
 using serakki::counter::Value;
 
+using serakki::identity::Identity;
 using serakki::session::Session;
+using serakki::slot::Slot;
 using serakki::undo::Pin;
 using serakki::undo::Savepoint;
-using serakki::identity::Identity;
-using serakki::slot::Slot;
 
 void test_world_savepoint_model(const Config &cfg) {
     struct Item {
@@ -73,6 +73,7 @@ void test_world_savepoint_model(const Config &cfg) {
         Identity revision = 0;
         std::optional<Value> counter;
     };
+
     using Board = std::array<std::array<Item, 4>, 4>;
 
     constexpr unsigned seed = 0x5eeda11U;
@@ -85,9 +86,17 @@ void test_world_savepoint_model(const Config &cfg) {
         phase = name;
     };
     const auto check = [&](bool ok, const char *detail) {
-        if (!ok)
-            std::fprintf(stderr, "World savepoint model seed=%#x round=%u step=%u (%s): %s\n",
-                         seed, round, step, phase, detail);
+        if (!ok) {
+            std::fprintf(
+                stderr,
+                "World savepoint model seed=%#x round=%u step=%u (%s): %s\n",
+                seed,
+                round,
+                step,
+                phase,
+                detail
+            );
+        }
         ENGINE_CHECK(ok);
     };
 
@@ -129,17 +138,23 @@ void test_world_savepoint_model(const Config &cfg) {
                     const auto &item = expected[y][x];
                     const Slot slot = item.handle.slot;
                     check(occupant(world.spaces.rows[home], x, y) == slot, "Board occupancy differs");
-                    if (slot == kNoSlot) continue;
+                    if (slot == kNoSlot) {
+                        continue;
+                    }
                     check(serakki::item::handle::live(items, item.handle), "expected Item handle is dead");
                     check(
                         items.ids[slot] == item.id && serakki::item::find(items, item.id) == slot,
                         "Item identity differs"
                     );
                     check(items.revisions[slot] == item.revision, "Item revision differs");
-                    check(items.locations[slot] == serakki::board::location::Location{{x, y}, home_id},
-                          "Item location differs");
-                    check(serakki::counter::has(items, slot, counter) == item.counter.has_value(),
-                          "Counter presence differs");
+                    check(
+                        items.locations[slot] == serakki::board::location::Location{{x, y}, home_id},
+                        "Item location differs"
+                    );
+                    check(
+                        serakki::counter::has(items, slot, counter) == item.counter.has_value(),
+                        "Counter presence differs"
+                    );
                     check(serakki::counter::value(items, slot, counter) == item.counter, "Counter value differs");
                     ++population;
                     created_visible = created_visible || item.id == created.id;
@@ -147,8 +162,12 @@ void test_world_savepoint_model(const Config &cfg) {
             }
             check(items.live_count == population, "Item count differs");
             check(world.identity_cursor == cursor, "identity cursor differs");
-            if (created.handle.slot != kNoSlot && !created_visible) check_absent(created);
-            if (previous.handle.slot != kNoSlot) check_absent(previous);
+            if (created.handle.slot != kNoSlot && !created_visible) {
+                check_absent(created);
+            }
+            if (previous.handle.slot != kNoSlot) {
+                check_absent(previous);
+            }
         };
         check_board(live);
 
@@ -174,8 +193,9 @@ void test_world_savepoint_model(const Config &cfg) {
                 created = spawn(from_x);
                 const Slot slot = created.handle.slot;
                 live[1][from_x] = created;
-                if (previous.handle.slot != kNoSlot)
+                if (previous.handle.slot != kNoSlot) {
                     check(slot == previous.handle.slot, "settled Item slot was not reused");
+                }
                 check_board(live);
 
                 const Board before_inner = live;
@@ -262,7 +282,9 @@ void test_world_savepoint_model(const Config &cfg) {
                     begin_step("rollback outer");
                 }
             }
-            if (!commit) live = before_outer;
+            if (!commit) {
+                live = before_outer;
+            }
             check_board(live);
             previous = created;
         }

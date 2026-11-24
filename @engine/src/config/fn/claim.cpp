@@ -10,10 +10,13 @@
 
 namespace serakki::config {
 
-void claim(Builder &builder, uid::Uid definition_uid) {
-    if (!builder.owned_uids.insert(definition_uid).second) {
-        throw error::make(serakki::error::WireErrorCode::invalid_message, "Owned AuthorUID definitions must be globally unique.");
+    void claim(Builder &builder, uid::Uid definition_uid) {
+        if (!builder.owned_uids.insert(definition_uid).second) {
+            throw error::make(
+                serakki::error::WireErrorCode::invalid_message,
+                "Owned AuthorUID definitions must be globally unique."
+            );
+        }
     }
-}
 
-}
+} // namespace serakki::config

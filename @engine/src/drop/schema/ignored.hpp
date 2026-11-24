@@ -5,20 +5,20 @@
 
 namespace serakki::drop {
 
-/*
- * A Drop to the source's own cell. Settlement can end the hold
- * even when the placement itself is a no-op.
- */
-struct Ignored {
     /*
-     * Source identity supplied by the command.
+     * A Drop to the source's own cell. Settlement can end the hold
+     * even when the placement itself is a no-op.
      */
-    serakki::identity::Identity id = 0;
+    struct Ignored {
+        /*
+         * Source identity supplied by the command.
+         */
+        serakki::identity::Identity id = 0;
 
-    /*
-     * Source cell echoed in the reply.
-     */
-    serakki::board::location::Location location{};
-};
+        /*
+         * Source cell echoed in the reply.
+         */
+        serakki::board::location::Location location{};
+    };
 
-}
+} // namespace serakki::drop

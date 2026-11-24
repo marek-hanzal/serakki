@@ -20,19 +20,19 @@
 
 namespace serakki::outcome {
 
-/* Compiled arguments for one effect that planning resolves against a snapshot. */
-using Operation = std::variant<
-    Counter,
-    Transfer,
-    Time,
-    Atmosphere,
-    Playlist,
-    Remove,
-    Replace,
-    Navigation,
-    Reset,
-    Placement,
-    Move,
-    Order>;
+    /* Compiled arguments for one effect that planning resolves against a snapshot. */
+    using Operation = std::variant<
+        Counter,
+        Transfer,
+        Time,
+        Atmosphere,
+        Playlist,
+        Remove,
+        Replace,
+        Navigation,
+        Reset,
+        Placement,
+        Move,
+        Order>;
 
-}
+} // namespace serakki::outcome

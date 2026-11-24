@@ -8,9 +8,9 @@
 
 namespace serakki::record {
 
-/* Saves the record and capture positions before an operation can produce facts. */
-[[nodiscard]] inline Mark mark(const Records &records) noexcept {
-    return {records.entries.size(), records.captures.size(), records.has_job_starts};
-}
+    /* Saves the record and capture positions before an operation can produce facts. */
+    [[nodiscard]] inline Mark mark(const Records &records) noexcept {
+        return {records.entries.size(), records.captures.size(), records.has_job_starts};
+    }
 
-}
+} // namespace serakki::record

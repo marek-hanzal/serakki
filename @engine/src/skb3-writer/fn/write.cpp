@@ -7,9 +7,11 @@
 
 namespace serakki::skb3::writer {
 
-void text(Writer &output, std::string_view value) {
-    varint(output, value.size());
-    if (!value.empty()) std::memcpy(allocate(output, value.size()), value.data(), value.size());
-}
+    void text(Writer &output, std::string_view value) {
+        varint(output, value.size());
+        if (!value.empty()) {
+            std::memcpy(allocate(output, value.size()), value.data(), value.size());
+        }
+    }
 
-}
+} // namespace serakki::skb3::writer

@@ -7,25 +7,25 @@
 
 namespace serakki::production {
 
-/*
- * Rejected admission of one Recipe on a live owner. Order can try a later
- * candidate, while a direct command can report the reason to its caller.
- */
-struct StartRefusal {
-    /* Reason selected by start refusal precedence. */
-    StartBlock block = StartBlock::held;
+    /*
+     * Rejected admission of one Recipe on a live owner. Order can try a later
+     * candidate, while a direct command can report the reason to its caller.
+     */
+    struct StartRefusal {
+        /* Reason selected by start refusal precedence. */
+        StartBlock block = StartBlock::held;
 
-    /* Live Item identity that would own the Job. */
-    serakki::identity::Identity owner = 0;
+        /* Live Item identity that would own the Job. */
+        serakki::identity::Identity owner = 0;
 
-    /* Definition UID of the requested Recipe. */
-    serakki::uid::Uid recipe = 0;
+        /* Definition UID of the requested Recipe. */
+        serakki::uid::Uid recipe = 0;
 
-    /* The owner's paid Job identity when the owner is busy. */
-    serakki::identity::Identity blocking_job = 0;
+        /* The owner's paid Job identity when the owner is busy. */
+        serakki::identity::Identity blocking_job = 0;
 
-    /* First unsatisfied material input when allocation finds a shortage. */
-    serakki::production::input::Index input_index = 0;
-};
+        /* First unsatisfied material input when allocation finds a shortage. */
+        serakki::production::input::Index input_index = 0;
+    };
 
-}
+} // namespace serakki::production

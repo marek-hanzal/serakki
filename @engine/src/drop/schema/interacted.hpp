@@ -8,29 +8,29 @@
 
 namespace serakki::drop {
 
-/*
- * A Drop that settled a compiled Apply/Receive rule.
- */
-struct Interacted {
     /*
-     * Chosen rule's authored identity.
+     * A Drop that settled a compiled Apply/Receive rule.
      */
-    serakki::uid::Uid rule_uid = 0;
+    struct Interacted {
+        /*
+         * Chosen rule's authored identity.
+         */
+        serakki::uid::Uid rule_uid = 0;
 
-    /*
-     * Side whose definition authored the rule.
-     */
-    serakki::contact::Direction on = serakki::contact::Direction::apply;
+        /*
+         * Side whose definition authored the rule.
+         */
+        serakki::contact::Direction on = serakki::contact::Direction::apply;
 
-    /*
-     * Before and after references for the source.
-     */
-    InteractedActor source{};
+        /*
+         * Before and after references for the source.
+         */
+        InteractedActor source{};
 
-    /*
-     * Target references and its original definition.
-     */
-    InteractedTarget target{};
-};
+        /*
+         * Target references and its original definition.
+         */
+        InteractedTarget target{};
+    };
 
-}
+} // namespace serakki::drop

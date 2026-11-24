@@ -3,41 +3,41 @@
 #include "outcome/schema/refusal.hpp"
 
 namespace serakki::production::input {
-struct Scratch;
+    struct Scratch;
 }
 
 namespace serakki::random {
-struct State;
+    struct State;
 }
 
 namespace serakki::record {
-struct Records;
+    struct Records;
 }
 
 namespace serakki::session {
-struct Session;
+    struct Session;
 }
 
 namespace serakki::outcome::plan {
-struct Plan;
+    struct Plan;
 }
 
 namespace serakki::outcome {
 
-struct Scratch;
+    struct Scratch;
 
-/*
- * Applies a selected plan in authored order inside the caller's
- * transaction. A retired origin ends application. The Move allowance and
- * the last Replace lineage belong to this plan's application.
- */
-[[nodiscard]] Status apply(
-    serakki::session::Session &session,
-    serakki::record::Records &records,
-    const serakki::outcome::plan::Plan &plan,
-    serakki::random::State &random,
-    Scratch &scratch,
-    serakki::production::input::Scratch &inputs
-);
+    /*
+     * Applies a selected plan in authored order inside the caller's
+     * transaction. A retired origin ends application. The Move allowance and
+     * the last Replace lineage belong to this plan's application.
+     */
+    [[nodiscard]] Status apply(
+        serakki::session::Session &session,
+        serakki::record::Records &records,
+        const serakki::outcome::plan::Plan &plan,
+        serakki::random::State &random,
+        Scratch &scratch,
+        serakki::production::input::Scratch &inputs
+    );
 
-}
+} // namespace serakki::outcome

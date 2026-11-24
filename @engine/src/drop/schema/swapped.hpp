@@ -4,19 +4,19 @@
 
 namespace serakki::drop {
 
-/*
- * A Drop that exchanges two Items' Board cells.
- */
-struct Swapped {
     /*
-     * Relocation of the original source.
+     * A Drop that exchanges two Items' Board cells.
      */
-    MovedActor source{};
+    struct Swapped {
+        /*
+         * Relocation of the original source.
+         */
+        MovedActor source{};
 
-    /*
-     * Relocation of the original occupant.
-     */
-    MovedActor target{};
-};
+        /*
+         * Relocation of the original occupant.
+         */
+        MovedActor target{};
+    };
 
-}
+} // namespace serakki::drop

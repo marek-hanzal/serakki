@@ -1,13 +1,13 @@
+#include "vector/schema/vector.hpp"
 #include "check.hpp"
 #include "vector/fn/edit.hpp"
 #include "vector/fn/view.hpp"
-#include "vector/schema/vector.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cstdint>
-#include <utility>
 #include <span>
+#include <utility>
 
 void test_vector() {
     serakki::vector::Vector<std::uint64_t, 2> values;

@@ -23,9 +23,10 @@ void test_flat_map() {
     ENGINE_CHECK(map.entry_count == 1000);
     for (std::uint64_t index = 1; index <= 2000; ++index) {
         auto *value = flat_map::find(map, index * 17);
-        if (index % 2 == 1)
+        if (index % 2 == 1) {
             ENGINE_CHECK(value == nullptr);
-        else
+        } else {
             ENGINE_CHECK(value && *value == index);
+        }
     }
 }

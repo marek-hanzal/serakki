@@ -7,9 +7,9 @@
 
 namespace serakki::drop {
 
-/*
- * Drop intent from a Board gesture or an exact revision-bound command.
- */
-using Command = std::variant<SemanticCommand, ExactCommand>;
+    /*
+     * Drop intent from a Board gesture or an exact revision-bound command.
+     */
+    using Command = std::variant<SemanticCommand, ExactCommand>;
 
-}
+} // namespace serakki::drop

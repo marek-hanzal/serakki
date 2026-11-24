@@ -1,17 +1,17 @@
 #pragma once
 
 namespace serakki::error {
-struct Failure;
+    struct Failure;
 }
 
 namespace serakki::production {
 
-struct StartRefusal;
+    struct StartRefusal;
 
-/*
- * Converts a direct start refusal to its command Failure. Order uses the
- * typed refusal to decide whether to try another captured producer.
- */
-[[nodiscard]] serakki::error::Failure failure(StartRefusal refusal);
+    /*
+     * Converts a direct start refusal to its command Failure. Order uses the
+     * typed refusal to decide whether to try another captured producer.
+     */
+    [[nodiscard]] serakki::error::Failure failure(StartRefusal refusal);
 
-}
+} // namespace serakki::production

@@ -4,7 +4,7 @@
 
 namespace serakki::identity {
 
-/* Issues the next exact wire identity. Issuance survives rollback. */
-[[nodiscard]] serakki::identity::Identity issue(serakki::identity::Identity &cursor);
+    /* Issues the next exact wire identity. Issuance survives rollback. */
+    [[nodiscard]] serakki::identity::Identity issue(serakki::identity::Identity &cursor);
 
-}
+} // namespace serakki::identity
