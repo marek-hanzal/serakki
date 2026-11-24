@@ -15,7 +15,6 @@ describe("readFieldMetaFn", () => {
 			max: 16,
 			minExclusive: false,
 			maxExclusive: false,
-			integer: false,
 		});
 		expect(readFieldMetaFn(inner.transform(String))).toMatchObject({
 			description: "Inner text.",
@@ -30,14 +29,12 @@ describe("readFieldMetaFn", () => {
 			max: 99,
 			minExclusive: false,
 			maxExclusive: false,
-			integer: true,
 		});
 		expect(readFieldMetaFn(z.number().gt(0).lte(4).multipleOf(0.25))).toEqual({
 			min: 0,
 			max: 4,
 			minExclusive: true,
 			maxExclusive: false,
-			integer: false,
 			step: 0.25,
 		});
 	});
@@ -54,7 +51,6 @@ describe("readFieldMetaFn", () => {
 			description: "Catalog text.",
 			min: -5,
 			max: 5,
-			integer: true,
 		});
 	});
 
@@ -62,12 +58,10 @@ describe("readFieldMetaFn", () => {
 		expect(readFieldMetaFn(z.number())).toEqual({
 			minExclusive: false,
 			maxExclusive: false,
-			integer: false,
 		});
 		expect(readFieldMetaFn(z.string().optional())).toEqual({
 			minExclusive: false,
 			maxExclusive: false,
-			integer: false,
 		});
 	});
 });

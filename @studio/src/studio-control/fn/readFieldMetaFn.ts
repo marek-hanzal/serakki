@@ -12,8 +12,6 @@ export namespace readFieldMetaFn {
 		readonly minExclusive: boolean;
 		/** A decimal field rejects `max` itself (`lt`, `negative`). */
 		readonly maxExclusive: boolean;
-		/** The field admits whole numbers only (`int`). */
-		readonly integer: boolean;
 		/** The schema's own `multipleOf`; UI stepping granularity stays with the control. */
 		readonly step?: number;
 	}
@@ -77,7 +75,6 @@ export const readFieldMetaFn = (field: z.core.$ZodType): readFieldMetaFn.Output 
 			description,
 			minExclusive: false,
 			maxExclusive: false,
-			integer: false,
 		};
 	// An empty metadata registry keeps catalog IDs from turning the bounds into references.
 	const json = z.toJSONSchema(edited, {
@@ -104,7 +101,6 @@ export const readFieldMetaFn = (field: z.core.$ZodType): readFieldMetaFn.Output 
 		max: max.value,
 		minExclusive: min.exclusive,
 		maxExclusive: max.exclusive,
-		integer,
 		step: json.multipleOf,
 	};
 };
