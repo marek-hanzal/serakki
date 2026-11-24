@@ -29,6 +29,17 @@ export namespace useAtmospherePreviewController {
 	}
 }
 
+/** A failed live run marks the preview unavailable; a failure surfacing after its abort is only logged. */
+const reportExitFn = (
+	exit: Exit.Exit<unknown, unknown>,
+	signal: AbortSignal,
+	setFailedFn: (failed: boolean) => void,
+) => {
+	if (Exit.isSuccess(exit) || Cause.hasInterruptsOnly(exit.cause)) return;
+	if (signal.aborted) console.error("Atmosphere preview cleanup failed.", exit.cause);
+	else setFailedFn(true);
+};
+
 /** Supervises the canvas and its replaceable resource loads under one mount lifetime. */
 export const useAtmospherePreviewController = ({
 	lighting,
@@ -72,13 +83,7 @@ export const useAtmospherePreviewController = ({
 			{
 				signal: controller.signal,
 			},
-		).then((exit) => {
-			if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-				if (controller.signal.aborted)
-					console.error("Atmosphere preview cleanup failed.", exit.cause);
-				else setFailedFn(true);
-			}
-		});
+		).then((exit) => reportExitFn(exit, controller.signal, setFailedFn));
 		return () => {
 			controller.abort();
 			setRuntimeFn(undefined);
@@ -187,13 +192,7 @@ export const useAtmospherePreviewController = ({
 			{
 				signal: controller.signal,
 			},
-		).then((exit) => {
-			if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-				if (controller.signal.aborted)
-					console.error("Atmosphere preview cleanup failed.", exit.cause);
-				else setFailedFn(true);
-			}
-		});
+		).then((exit) => reportExitFn(exit, controller.signal, setFailedFn));
 		return () => controller.abort();
 	}, [
 		runtime,
@@ -209,14 +208,7 @@ export const useAtmospherePreviewController = ({
 		const controller = new AbortController();
 		void RendererRuntime.runPromiseExit(runtime.setCursorTimeFx(time), {
 			signal: controller.signal,
-		}).then((exit) => {
-			if (
-				!controller.signal.aborted &&
-				Exit.isFailure(exit) &&
-				!Cause.hasInterruptsOnly(exit.cause)
-			)
-				setFailedFn(true);
-		});
+		}).then((exit) => reportExitFn(exit, controller.signal, setFailedFn));
 		return () => controller.abort();
 	}, [
 		runtime,

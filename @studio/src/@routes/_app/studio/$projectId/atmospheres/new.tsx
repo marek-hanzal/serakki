@@ -1,12 +1,23 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
-import { createStudioAtmosphereDraftFx } from "~studio/atmosphere-authoring/fx/createStudioAtmosphereDraftFx";
+import { Effect } from "effect";
+import { createAtmosphereDraftFx } from "~studio/atmosphere-authoring/fx/createAtmosphereDraftFx";
+import { readStudioProjectFx } from "~studio/authoring-session/fx/readStudioProjectFx";
 export const Route = createFileRoute("/_app/studio/$projectId/atmospheres/new")({
 	loader: ({ context, params, abortController }) =>
 		createClientOnlyFn(() =>
-			context.rendererRuntime.runPromise(createStudioAtmosphereDraftFx(params.projectId), {
-				signal: abortController.signal,
-			}),
+			context.rendererRuntime.runPromise(
+				readStudioProjectFx(params.projectId).pipe(
+					Effect.flatMap((project) =>
+						createAtmosphereDraftFx({
+							project,
+						}),
+					),
+				),
+				{
+					signal: abortController.signal,
+				},
+			),
 		)(),
 }).lazy(async () => {
 	const { StudioAtmosphereForm } = await import(

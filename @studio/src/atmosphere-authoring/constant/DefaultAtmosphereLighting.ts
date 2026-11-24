@@ -86,125 +86,72 @@ const night = {
 	},
 } satisfies AtmosphereLightingFrameSchema.Type;
 
-const blend = {
-	durationMs: 45 * GameClock.MinuteMs,
-} as const;
+const phases = [
+	[
+		"Midnight",
+		0,
+		midnight,
+		0.18,
+	],
+	[
+		"Late night",
+		90,
+		night,
+		0.18,
+	],
+	[
+		"Dawn",
+		360,
+		dawn,
+		0.14,
+	],
+	[
+		"Morning",
+		450,
+		day,
+		0.28,
+	],
+	[
+		"Noon",
+		720,
+		noon,
+		0.28,
+	],
+	[
+		"Afternoon",
+		810,
+		day,
+		0.28,
+	],
+	[
+		"Dusk",
+		1080,
+		dusk,
+		0.09,
+	],
+	[
+		"Night",
+		1170,
+		night,
+		0.18,
+	],
+] as const;
 
 /** Outdoor palette with clock-driven celestial lighting and phase-authored strength. */
 export const DefaultAtmosphereLighting = {
 	shadowCapacity: 1,
-	phases: [
-		{
-			uid: 1,
-			title: "Midnight",
-			timeOfDayMs: 0,
-			blend: {
-				...blend,
-			},
-			frame: {
-				...midnight,
-				body: {
-					strength: 0.18,
-				},
+	phases: phases.map(([title, minute, frame, strength], index) => ({
+		uid: index + 1,
+		title,
+		timeOfDayMs: minute * GameClock.MinuteMs,
+		blend: {
+			durationMs: 45 * GameClock.MinuteMs,
+		},
+		frame: {
+			...frame,
+			body: {
+				strength,
 			},
 		},
-		{
-			uid: 2,
-			title: "Late night",
-			timeOfDayMs: 90 * GameClock.MinuteMs,
-			blend: {
-				...blend,
-			},
-			frame: {
-				...night,
-				body: {
-					strength: 0.18,
-				},
-			},
-		},
-		{
-			uid: 3,
-			title: "Dawn",
-			timeOfDayMs: 360 * GameClock.MinuteMs,
-			blend: {
-				...blend,
-			},
-			frame: {
-				...dawn,
-				body: {
-					strength: 0.14,
-				},
-			},
-		},
-		{
-			uid: 4,
-			title: "Morning",
-			timeOfDayMs: 450 * GameClock.MinuteMs,
-			blend: {
-				...blend,
-			},
-			frame: {
-				...day,
-				body: {
-					strength: 0.28,
-				},
-			},
-		},
-		{
-			uid: 5,
-			title: "Noon",
-			timeOfDayMs: 720 * GameClock.MinuteMs,
-			blend: {
-				...blend,
-			},
-			frame: {
-				...noon,
-				body: {
-					strength: 0.28,
-				},
-			},
-		},
-		{
-			uid: 6,
-			title: "Afternoon",
-			timeOfDayMs: 810 * GameClock.MinuteMs,
-			blend: {
-				...blend,
-			},
-			frame: {
-				...day,
-				body: {
-					strength: 0.28,
-				},
-			},
-		},
-		{
-			uid: 7,
-			title: "Dusk",
-			timeOfDayMs: 1080 * GameClock.MinuteMs,
-			blend: {
-				...blend,
-			},
-			frame: {
-				...dusk,
-				body: {
-					strength: 0.09,
-				},
-			},
-		},
-		{
-			uid: 8,
-			title: "Night",
-			timeOfDayMs: 1170 * GameClock.MinuteMs,
-			blend: {
-				...blend,
-			},
-			frame: {
-				...night,
-				body: {
-					strength: 0.18,
-				},
-			},
-		},
-	],
+	})),
 } satisfies AtmosphereLightingSchema.Type;

@@ -1,7 +1,7 @@
-import { CloudSun, ShieldAlert } from "lucide-react";
+import { ArrowUpRight, CloudSun, ShieldAlert } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { AtmosphereDetailReference } from "~studio/atmosphere-authoring/ui/AtmosphereDetailReference";
 import { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { Status } from "~/primitive/ui/Status";
 
 /** Space detail and its draft share the same exact-reference presentation. */
@@ -30,7 +30,19 @@ export const SpaceAtmosphereSection = ({
 					selected === undefined ? (
 						"Choose an Atmosphere for this Space."
 					) : (
-						<AtmosphereDetailReference atmosphereUid={selected.uid} />
+						<LinkButtonLink
+							data-action={`open atmosphere ${selected.uid}`}
+							data-ui="AtmosphereDetailReference"
+							to="/studio/$projectId/atmospheres/$atmosphereUid/detail"
+							params={{
+								projectId: project.projectId,
+								atmosphereUid: selected.uid,
+							}}
+							className="inline-flex items-center gap-1"
+						>
+							{selected.title}
+							<ArrowUpRight className="size-3.5 text-muted" />
+						</LinkButtonLink>
 					)
 				}
 			/>

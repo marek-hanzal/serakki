@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { createCatalogEntryAccessFn } from "~studio/authoring-session/fn/createCatalogEntryAccessFn";
@@ -126,29 +126,14 @@ export const useStudioAtmosphereFormController = ({
 		},
 		returnToDetail: section !== "delete",
 	});
-	const setTitleFn = useCallback(
-		(title: string) =>
-			draft.editFn({
-				title,
-			}),
-		[
-			draft.editFn,
-		],
-	);
-	const setLightingFn = useCallback(
-		(lighting: AtmosphereLightingSchema.Type) =>
-			draft.editFn({
-				lighting,
-			}),
-		[
-			draft.editFn,
-		],
-	);
 	return {
 		atmosphereUid: identity.uid,
 		title: draft.value.title,
 		titleError: readStudioFormValidationErrorFn(draft.validationIssues, "title"),
-		setTitleFn,
+		setTitleFn: (title) =>
+			draft.editFn({
+				title,
+			}),
 		lighting: draft.value.lighting,
 		lightingError: readStudioFormValidationErrorFn(
 			draft.validationIssues.filter(
@@ -158,7 +143,10 @@ export const useStudioAtmosphereFormController = ({
 			"lighting",
 		),
 		validationIssues: draft.validationIssues,
-		setLightingFn,
+		setLightingFn: (lighting) =>
+			draft.editFn({
+				lighting,
+			}),
 		isNew: draft.isNew,
 		dirty: draft.dirty,
 		pending: draft.pending,

@@ -55,11 +55,11 @@ export const AtmospherePhaseDetail = ({
 					/>
 					<Fact
 						label="Board ambient"
-						value={`${board.color ?? "#FFFFFF"} · ${board.intensity}`}
+						value={`${board.color} · ${board.intensity}`}
 					/>
 					<Fact
 						label="Item ambient"
-						value={`${items.color ?? "#FFFFFF"} · ${items.intensity}`}
+						value={`${items.color} · ${items.intensity}`}
 					/>
 					<Fact
 						label="Background"
