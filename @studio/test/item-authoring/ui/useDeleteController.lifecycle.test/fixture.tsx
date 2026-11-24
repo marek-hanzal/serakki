@@ -4,7 +4,8 @@ import { createFixtureFn } from "~test/item-authoring/support/itemRouterFixture"
 import { useParams } from "@tanstack/react-router";
 import { act } from "react";
 import { vi } from "vitest";
-import { useDeleteController } from "~studio/item-authoring/ui/useDeleteController";
+import type { useDeleteController } from "~studio/item-authoring/ui/useDeleteController";
+import { DeleteSection } from "~studio/item-authoring/ui/DeleteSection";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
@@ -15,11 +16,33 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
-let current: useDeleteController.Output | undefined;
+/** The production Delete section renders; its controller output is captured for assertions. */
+const captured = vi.hoisted(
+	(): {
+		current?: useDeleteController.Output;
+	} => ({}),
+);
+vi.mock("~studio/item-authoring/ui/useDeleteController", async (importOriginal) => {
+	const actual =
+		await importOriginal<typeof import("~studio/item-authoring/ui/useDeleteController")>();
+	return {
+		useDeleteController: (props: useDeleteController.Props) => {
+			captured.current = actual.useDeleteController(props);
+			return captured.current;
+		},
+	};
+});
 export const readFn = () => {
-	if (!current) throw Error("Missing Item delete controller.");
-	return current;
+	if (!captured.current) throw Error("Missing Item delete controller.");
+	return captured.current;
 };
+/** Reads the open delete dialog's Confirm and refusal as rendered. */
+export const readDialogFn = () => ({
+	confirmDisabled: document.querySelector<HTMLButtonElement>(
+		'[data-ui="StudioItemDeleteConfirm"]',
+	)?.disabled,
+	refusal: document.querySelector('[data-ui="StudioDeleteDialogRefusal"]')?.textContent,
+});
 export const pathFn = (id = "view-a", uid: number = U.water, section = "delete") =>
 	`/studio/${id}/items/${uid}/detail/${section}`;
 export const projectFn = (id = "view-a") => {
@@ -35,17 +58,11 @@ const Probe = () => {
 	const item = project.config.itemById.get(IdSchema.parse(itemUid));
 	if (!item) return null;
 	return (
-		<Controller
+		<DeleteSection
 			key={`${project.projectId}:${item.uid}`}
 			item={item}
 		/>
 	);
-};
-const Controller = ({ item }: useDeleteController.Props) => {
-	current = useDeleteController({
-		item,
-	});
-	return null;
 };
 export const mountFn = async ({
 	blocked = false,
@@ -159,7 +176,7 @@ export const mountFn = async ({
 		deleteItemFn,
 		closeFn: async () => {
 			await f.closeFn();
-			current = undefined;
+			delete captured.current;
 		},
 	};
 };

@@ -1,4 +1,4 @@
-// long-file: 451 lines; one catalog-entry draft: local edits, the failed-Save record with its live validation, the exclusive save/delete commit through a config replacement or the entry's own write, and leave-guard registration share one draft session.
+// long-file: 562 lines; one catalog-entry draft: local edits, the failed-Save record with its live validation, the write variant narrowed once into its exclusive save/delete commit, and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause, type Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
@@ -47,26 +47,32 @@ const readSaveIssuesFn = (
 		path: issue.path,
 	}));
 
+/** One commit against the confirmed source and its revision. */
+type CommitFx = (
+	source: ProjectPayloadSchema.Type,
+	expectedRevision: number,
+) => Effect.Effect<unknown, unknown, unknown>;
+
 export namespace useStudioCatalogEntryDraft {
-	/** How Save, and Delete as an `undefined` replacement, commit against the confirmed source. */
-	export type Write<Value> =
-		| {
-				/** Replaces only this entry in the confirmed config. */
-				readonly replaceConfigFn: (
-					project: ProjectPayloadSchema.Type,
-					replacement: Value | undefined,
-				) => GameConfigSchema.Type;
-				readonly writeFx?: never;
-		  }
-		| {
-				/** Saves through the entry's own command; such an entry has no draft Delete. */
-				readonly writeFx: (request: {
-					readonly source: ProjectPayloadSchema.Type;
-					readonly expectedRevision: number;
-					readonly value: Value;
-				}) => Effect.Effect<unknown, unknown, unknown>;
-				readonly replaceConfigFn?: never;
-		  };
+	/** Save and Delete replace only this entry in the confirmed config; Delete is an `undefined` replacement. */
+	export interface ConfigWrite<Value> {
+		readonly replaceConfigFn: (
+			project: ProjectPayloadSchema.Type,
+			replacement: Value | undefined,
+		) => GameConfigSchema.Type;
+		readonly writeFx?: never;
+	}
+	/** Save goes through the entry's own command; such an entry has no draft Delete. */
+	export interface EntryWrite<Value> {
+		readonly writeFx: (request: {
+			readonly source: ProjectPayloadSchema.Type;
+			readonly expectedRevision: number;
+			readonly value: Value;
+		}) => Effect.Effect<unknown, unknown, unknown>;
+		readonly replaceConfigFn?: never;
+	}
+	/** How Save, and for a config entry Delete, commit against the confirmed source. */
+	export type Write<Value> = ConfigWrite<Value> | EntryWrite<Value>;
 	/** `Value` is what Save parses the local draft into; a draft may hold incomplete field values. */
 	export type Props<Draft extends CatalogEntryIdentity, Value = Draft> = Write<Value> & {
 		readonly commandName: string;
@@ -88,7 +94,8 @@ export namespace useStudioCatalogEntryDraft {
 		readonly attempt: number;
 		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
 	}
-	export interface State {
+	/** The Save/Discard state every draft form shares. */
+	export interface SaveState {
 		readonly isNew: boolean;
 		readonly dirty: boolean;
 		readonly pending: boolean;
@@ -97,10 +104,13 @@ export namespace useStudioCatalogEntryDraft {
 		readonly error?: unknown;
 		readonly confirmation?: useStudioDraftSession.Confirmation;
 		readonly saveFn: () => Promise<boolean>;
-		readonly deleteFn: () => Promise<boolean>;
 		readonly discardFn: () => void;
 	}
-	export interface Output<Draft extends CatalogEntryIdentity> extends State {
+	/** A config entry's draft state, which also deletes the entry. */
+	export interface State extends SaveState {
+		readonly deleteFn: () => Promise<boolean>;
+	}
+	export interface Output<Draft extends CatalogEntryIdentity> extends SaveState {
 		readonly value: Draft;
 		/** Empty before the first failed Save; from then on, the current draft's issues under the current schema. */
 		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
@@ -113,9 +123,18 @@ export namespace useStudioCatalogEntryDraft {
 }
 
 /** Incomplete drafts stay local; parsed values replace only their entry in the confirmed Project. */
-export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, Value = Draft>(
+export function useStudioCatalogEntryDraft<Draft extends CatalogEntryIdentity, Value = Draft>(
+	props: useStudioCatalogEntryDraft.Props<Draft, Value> &
+		useStudioCatalogEntryDraft.ConfigWrite<Value>,
+): useStudioCatalogEntryDraft.Output<Draft> & useStudioCatalogEntryDraft.State;
+export function useStudioCatalogEntryDraft<Draft extends CatalogEntryIdentity, Value = Draft>(
+	props: useStudioCatalogEntryDraft.Props<Draft, Value> &
+		useStudioCatalogEntryDraft.EntryWrite<Value>,
+): useStudioCatalogEntryDraft.Output<Draft>;
+export function useStudioCatalogEntryDraft<Draft extends CatalogEntryIdentity, Value = Draft>(
 	props: useStudioCatalogEntryDraft.Props<Draft, Value>,
-): useStudioCatalogEntryDraft.Output<Draft> => {
+): useStudioCatalogEntryDraft.Output<Draft> &
+	Partial<Pick<useStudioCatalogEntryDraft.State, "deleteFn">> {
 	const {
 		commandName,
 		uid,
@@ -123,14 +142,60 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 		fallback,
 		schema,
 		readDefinitionFn,
-		replaceConfigFn,
-		writeFx,
 		listLocation,
 		detailLocation,
 		route,
 		returnToDetail = false,
 		onInvalidSaveFn,
 	} = props;
+	// The write variant is narrowed once: a config entry saves and deletes, an entry's own command only saves.
+	const write = match<
+		useStudioCatalogEntryDraft.Write<Value>,
+		| {
+				readonly kind: "config";
+				readonly saveFx: (value: Value) => CommitFx;
+				readonly deleteFx: CommitFx;
+		  }
+		| {
+				readonly kind: "entry";
+				readonly saveFx: (value: Value) => CommitFx;
+		  }
+	>(props)
+		.with(
+			{
+				replaceConfigFn: P.nonNullable,
+			},
+			({ replaceConfigFn }) => {
+				const replaceFx =
+					(replacement: Value | undefined): CommitFx =>
+					(source, expectedRevision) =>
+						saveProjectConfigFx({
+							projectId: source.projectId,
+							expectedRevision,
+							config: replaceConfigFn(source, replacement),
+						});
+				return {
+					kind: "config",
+					saveFx: replaceFx,
+					deleteFx: replaceFx(undefined),
+				};
+			},
+		)
+		.with(
+			{
+				writeFx: P.nonNullable,
+			},
+			({ writeFx }) => ({
+				kind: "entry",
+				saveFx: (value) => (source, expectedRevision) =>
+					writeFx({
+						source,
+						expectedRevision,
+						value,
+					}),
+			}),
+		)
+		.exhaustive();
 	const project = useStudioProject();
 	const identity = `${commandName}:${project.projectId}:${uid}`;
 	const navigation = useStudioFormNavigation({
@@ -236,21 +301,71 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 		],
 	);
 	const commitFn = useCallback(
-		async (kind: "save" | "delete", canAdmitFn?: () => boolean) => {
+		async (
+			intent:
+				| {
+						readonly kind: "save";
+				  }
+				| {
+						readonly kind: "delete";
+						readonly deleteFx: CommitFx;
+				  },
+			canAdmitFn?: () => boolean,
+		) => {
 			if (!isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn())) return false;
-			const result = {
-				kind,
+			const { kind } = intent;
+			const step = match({
+				intent,
 				parsed: schema.safeParse(value),
-			};
+			})
+				.with(
+					{
+						intent: {
+							kind: "save",
+						},
+						parsed: {
+							success: false,
+							error: P.select(),
+						},
+					},
+					(error) => ({
+						kind: "invalid" as const,
+						issues: readSaveIssuesFn(error.issues),
+					}),
+				)
+				.with(
+					{
+						intent: {
+							kind: "save",
+						},
+						parsed: P.select({
+							success: true,
+						}),
+					},
+					(parsed) => ({
+						kind: "commit" as const,
+						commitFx: write.saveFx(parsed.data),
+					}),
+				)
+				.with(
+					{
+						intent: {
+							kind: "delete",
+							deleteFx: P.select(),
+						},
+					},
+					(deleteFx) => ({
+						kind: "commit" as const,
+						commitFx: deleteFx,
+					}),
+				)
+				.exhaustive();
 			if (
 				isMatching(
 					{
-						kind: "save",
-						parsed: {
-							success: false,
-						},
+						kind: "invalid",
 					},
-					result,
+					step,
 				)
 			) {
 				const next = {
@@ -258,7 +373,7 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 					rejected: {
 						value,
 						schema,
-						issues: readSaveIssuesFn(result.parsed.error.issues),
+						issues: step.issues,
 					},
 				};
 				setSaveAttemptFn(next);
@@ -271,17 +386,6 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 				);
 				return false;
 			}
-			const replacement = match(result)
-				.with(
-					{
-						kind: "save",
-						parsed: P.select({
-							success: true,
-						}),
-					},
-					(parsed) => parsed.data,
-				)
-				.otherwise(() => undefined);
 			const receipt = {
 				kind,
 				value,
@@ -316,23 +420,7 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 									? `A ${commandName} with this identity already exists.`
 									: `This ${commandName} no longer exists.`,
 							});
-						if (replaceConfigFn !== undefined)
-							return writeFn(
-								saveProjectConfigFx({
-									projectId: project.projectId,
-									expectedRevision: token,
-									config: replaceConfigFn(current, replacement),
-								}),
-							);
-						if (writeFx === undefined || replacement === undefined)
-							throw new Error(`A ${commandName} has no draft Delete.`);
-						return writeFn(
-							writeFx({
-								source: current,
-								expectedRevision: token,
-								value: replacement,
-							}),
-						);
+						return writeFn(step.commitFx(current, token));
 					},
 				});
 				if (!saved.saved || !isCurrentFn()) return false;
@@ -372,14 +460,19 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 			writeFn,
 			isNew,
 			readDefinitionFn,
-			replaceConfigFn,
-			writeFx,
+			write,
 			commandName,
 			openListFn,
 		],
 	);
 	const saveDraftFn = useCallback(
-		(canAdmitFn?: () => boolean) => commitFn("save", canAdmitFn),
+		(canAdmitFn?: () => boolean) =>
+			commitFn(
+				{
+					kind: "save",
+				},
+				canAdmitFn,
+			),
 		[
 			commitFn,
 		],
@@ -398,14 +491,16 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 		returnToDetail,
 		detailLocation,
 	]);
-	const deleteFn = useCallback(async () => {
+	const deleteDraftFn = async (deleteFx: CommitFx) => {
 		if (isNew || !navigation.canActFn()) return false;
-		return commitFn("delete", navigation.canActFn);
-	}, [
-		isNew,
-		navigation.canActFn,
-		commitFn,
-	]);
+		return commitFn(
+			{
+				kind: "delete",
+				deleteFx,
+			},
+			navigation.canActFn,
+		);
+	};
 	const discardFn = useCallback(() => {
 		if (!navigation.canActFn()) return;
 		clearDraftFn();
@@ -431,7 +526,7 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 		saveFn: saveDraftFn,
 	});
 	if (failure !== undefined) throw failure;
-	return {
+	const output: useStudioCatalogEntryDraft.Output<Draft> = {
 		value,
 		validationIssues,
 		submission,
@@ -445,7 +540,23 @@ export const useStudioCatalogEntryDraft = <Draft extends CatalogEntryIdentity, V
 		error: validationIssues.length > 0 ? "Check the form before saving." : error,
 		confirmation: session.confirmation,
 		saveFn,
-		deleteFn,
 		discardFn,
 	};
-};
+	return match(write)
+		.with(
+			{
+				kind: "config",
+			},
+			({ deleteFx }) => ({
+				...output,
+				deleteFn: () => deleteDraftFn(deleteFx),
+			}),
+		)
+		.with(
+			{
+				kind: "entry",
+			},
+			() => output,
+		)
+		.exhaustive();
+}

@@ -23,9 +23,12 @@ export namespace useStudioResourceDeleteController {
 	export interface Output {
 		/** Saved project uses of the resource UID, including wrongly typed references. */
 		readonly usages: ReadonlyArray<readGameResourceUsagesFn.Usage>;
-		readonly confirming: boolean;
+		/** The open confirmation; `force` is an Audio deletion that also removes its assignments. */
+		readonly confirming: "safe" | "force" | null;
 		readonly deleting: boolean;
 		readonly error: unknown;
+		/** Why the open confirmation can no longer be confirmed after a newer publication. */
+		readonly refusal: string | undefined;
 		readonly openFn: () => void;
 		readonly cancelFn: () => void;
 		readonly confirmFn: () => Promise<void>;
@@ -88,12 +91,17 @@ export const useStudioResourceDeleteController = ({
 	);
 	const canDelete = type === "music" || type === "sfx" || usages.length === 0;
 	const [state, setStateFn] = useState<{
-		readonly confirming: boolean;
+		readonly confirming: "safe" | "force" | null;
 		readonly result: AsyncResult.AsyncResult<void, unknown>;
 	}>({
-		confirming: false,
+		confirming: null,
 		result: AsyncResult.initial(),
 	});
+	// A safe confirmation admitted no use; any use published since then refuses it.
+	const refusal =
+		state.confirming === "safe" && usages.length > 0
+			? `Another change now uses this ${type === "music" || type === "sfx" ? "audio" : type}. Cancel and review its uses.`
+			: undefined;
 	const ownsVisitFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
@@ -112,23 +120,25 @@ export const useStudioResourceDeleteController = ({
 		ownsSourceFn: ownsVisitFn,
 	});
 	const openFn = () => {
-		if (!ownsVisitFn() || !canDelete || state.confirming) return;
+		if (!ownsVisitFn() || !canDelete || state.confirming !== null) return;
 		setStateFn({
-			confirming: true,
+			confirming: usages.length === 0 ? "safe" : "force",
 			result: AsyncResult.initial(),
 		});
 	};
 	const cancelFn = () => {
 		if (!ownsVisitFn() || state.result.waiting) return;
 		setStateFn({
-			confirming: false,
+			confirming: null,
 			result: AsyncResult.initial(),
 		});
 	};
 	const confirmFn = async () => {
-		if (!ownsVisitFn() || !canDelete || !state.confirming || state.result.waiting) return;
+		const { confirming } = state;
+		if (!ownsVisitFn() || state.result.waiting) return;
+		if (confirming === null || refusal !== undefined) return;
 		setStateFn({
-			confirming: true,
+			confirming,
 			result: AsyncResult.initial(true),
 		});
 		const exit = await RendererRuntime.runPromiseExit(
@@ -145,12 +155,19 @@ export const useStudioResourceDeleteController = ({
 					),
 			}).pipe(Effect.asVoid),
 		);
-		if (ownsVisitFn())
+		if (ownsVisitFn()) {
 			setStateFn({
-				confirming: true,
+				confirming,
 				result: AsyncResult.fromExit(exit),
 			});
-		else if (
+			return;
+		}
+		// A retired visit, such as one a Refresh drained, closes its dialog instead of keeping it waiting.
+		setStateFn({
+			confirming: null,
+			result: AsyncResult.initial(),
+		});
+		if (
 			Exit.isFailure(exit) &&
 			!Cause.hasInterruptsOnly(exit.cause) &&
 			Option.isNone(readExactCauseFailureFn(exit.cause))
@@ -162,6 +179,7 @@ export const useStudioResourceDeleteController = ({
 		confirming: state.confirming,
 		deleting: state.result.waiting,
 		error: RendererRuntime.runSync(readSettledAsyncResultErrorFx(state.result)),
+		refusal,
 		openFn,
 		cancelFn,
 		confirmFn,

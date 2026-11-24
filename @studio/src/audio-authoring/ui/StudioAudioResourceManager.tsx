@@ -50,7 +50,7 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 	readonly importEnabled?: boolean;
 	readonly emptyDescription?: ReactNode;
 	/** A library page that edits a catalogue draft (Playlist Edit) gets the shared form Save/Discard. */
-	readonly draft?: useStudioCatalogEntryDraft.State;
+	readonly draft?: useStudioCatalogEntryDraft.SaveState;
 	readonly help?: ReactNode;
 	/** A saved Playlist's Edit goes back to its View; libraries go back to their list. */
 	readonly backTo?:
@@ -64,7 +64,7 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 }
 
 /** A hosted draft registers the form's Save/Discard shortcuts only while it exists. */
-const DraftActions = ({ draft }: { readonly draft: useStudioCatalogEntryDraft.State }) => (
+const DraftActions = ({ draft }: { readonly draft: useStudioCatalogEntryDraft.SaveState }) => (
 	<StudioFormActions
 		{...useStudioFormSave({
 			draft,

@@ -7,7 +7,7 @@ export const StudioImageSectionHelp = {
 		content: (
 			<Markdown>
 				{
-					"Compare the original picture with the version included in the game. Check their dimensions and file sizes. Use **Optimize** to create a fresh game version from the original without replacing your original picture."
+					"Shows your original picture with its file size and the size of its game image, the version included in the built game. **Optimize** prepares a fresh game image from the original without replacing your original picture."
 				}
 			</Markdown>
 		),

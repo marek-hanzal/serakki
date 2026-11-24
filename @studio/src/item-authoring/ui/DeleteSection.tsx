@@ -139,13 +139,14 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 						))
 					: undefined}
 			</StudioDeleteSection>
-			{controller.confirming === null || controller.forceImpact === undefined ? null : (
+			{controller.confirming === null ? null : (
 				<DeleteDialog
 					error={controller.error}
 					force={controller.confirming === "force"}
-					impact={controller.forceImpact}
+					impact={controller.forceImpact ?? []}
 					item={item}
 					pending={controller.deleting}
+					refusal={controller.refusal}
 					onCancelFn={controller.cancelFn}
 					onConfirmFn={() => void controller.confirmFn()}
 				/>

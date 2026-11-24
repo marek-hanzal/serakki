@@ -3,15 +3,38 @@ import { useParams } from "@tanstack/react-router";
 import { act } from "react";
 import { vi } from "vitest";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import { useStudioResourceDeleteController } from "~studio/resource-authoring/ui/useStudioResourceDeleteController";
+import type { useStudioResourceDeleteController } from "~studio/resource-authoring/ui/useStudioResourceDeleteController";
+import { StudioVisualDeleteSection } from "~studio/resource-authoring/ui/StudioVisualDeleteSection";
+import { StudioAudioResourceDelete } from "~studio/audio-authoring/ui/StudioAudioResourceDelete";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 
-let current: useStudioResourceDeleteController.Output | undefined;
+/** The production Delete sections render; their controller output is captured for assertions. */
+const captured = vi.hoisted(
+	(): {
+		current?: useStudioResourceDeleteController.Output;
+	} => ({}),
+);
+vi.mock(
+	"~studio/resource-authoring/ui/useStudioResourceDeleteController",
+	async (importOriginal) => {
+		const actual =
+			await importOriginal<
+				typeof import("~studio/resource-authoring/ui/useStudioResourceDeleteController")
+			>();
+		return {
+			useStudioResourceDeleteController: (props: useStudioResourceDeleteController.Props) => {
+				captured.current = actual.useStudioResourceDeleteController(props);
+				return captured.current;
+			},
+		};
+	},
+);
 export const readFn = () => {
-	if (!current) throw Error("Missing delete controller.");
-	return current;
+	if (!captured.current) throw Error("Missing delete controller.");
+	return captured.current;
 };
 const useResourceUid = () => {
 	const { resourceUid } = useParams({
@@ -20,12 +43,23 @@ const useResourceUid = () => {
 	if (!resourceUid) throw Error("Missing resource UID.");
 	return resourceUid;
 };
-const Controller = ({ resourceUid, type }: useStudioResourceDeleteController.Props) => {
-	current = useStudioResourceDeleteController({
-		resourceUid,
-		type,
-	});
-	return null;
+const Section = ({ resourceUid, type }: useStudioResourceDeleteController.Props) => {
+	const project = useStudioProject();
+	if (type === "artwork" || type === "image")
+		return (
+			<StudioVisualDeleteSection
+				resourceUid={resourceUid}
+				type={type}
+			/>
+		);
+	const resource = project.resources.find(({ uid }) => uid === resourceUid);
+	if (resource === undefined) return null;
+	return (
+		<StudioAudioResourceDelete
+			resource={resource}
+			type={type}
+		/>
+	);
 };
 /** Production delete routes remount per project and resource. */
 const View = ({ type }: { readonly type: Exclude<ResourceTypeSchema.Type, "material"> }) => {
@@ -34,7 +68,7 @@ const View = ({ type }: { readonly type: Exclude<ResourceTypeSchema.Type, "mater
 	});
 	const resourceUid = useResourceUid();
 	return (
-		<Controller
+		<Section
 			key={`${projectId}:${resourceUid}`}
 			resourceUid={resourceUid}
 			type={type}
@@ -138,7 +172,7 @@ export const mountFn = async (type: Exclude<ResourceTypeSchema.Type, "material">
 		deleteResourcesFn,
 		closeFn: async () => {
 			await f.closeFn();
-			current = undefined;
+			delete captured.current;
 		},
 	};
 };

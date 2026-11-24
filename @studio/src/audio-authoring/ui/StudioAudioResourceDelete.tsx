@@ -59,21 +59,24 @@ export const StudioAudioResourceDelete = ({
 			>
 				{usageRows}
 			</StudioDeleteSection>
-			{controller.confirming ? (
+			{controller.confirming === null ? null : (
 				<StudioDeleteDialog
 					actionName="audio"
 					confirmDataUi="StudioAudioDeleteConfirm"
-					confirmLabel={assigned ? "Force delete" : "Delete"}
+					confirmLabel={controller.confirming === "force" ? "Force delete" : "Delete"}
 					dataUi="StudioAudioDeleteDialog"
 					error={controller.error}
-					force={assigned}
+					force={controller.confirming === "force"}
 					name={resource.title}
 					onCancelFn={controller.cancelFn}
 					onConfirmFn={() => void controller.confirmFn()}
 					pending={controller.deleting}
-					title={assigned ? "Force delete audio?" : "Delete audio?"}
+					refusal={controller.refusal}
+					title={
+						controller.confirming === "force" ? "Force delete audio?" : "Delete audio?"
+					}
 					warning={
-						assigned
+						controller.confirming === "force"
 							? "This permanently deletes the audio and removes its assignments. This cannot be undone."
 							: undefined
 					}
@@ -82,7 +85,7 @@ export const StudioAudioResourceDelete = ({
 						<Scrollable className="ak-list mt-3 grid max-h-52">{usageRows}</Scrollable>
 					) : null}
 				</StudioDeleteDialog>
-			) : null}
+			)}
 		</>
 	);
 };

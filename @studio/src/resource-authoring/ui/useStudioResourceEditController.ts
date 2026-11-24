@@ -91,7 +91,7 @@ export namespace useStudioResourceEditController {
 		readonly resourceUid: IdSchema.Type;
 		readonly type: ResourceType;
 	}
-	export interface Output extends useStudioCatalogEntryDraft.State {
+	export interface Output extends useStudioCatalogEntryDraft.SaveState {
 		readonly formRef: RefObject<HTMLElement | null>;
 		readonly title: string;
 		readonly setTitleFn: (title: string) => void;
@@ -235,7 +235,6 @@ export const useStudioResourceEditController = ({
 		error: draft.error,
 		confirmation: draft.confirmation,
 		saveFn: draft.saveFn,
-		deleteFn: draft.deleteFn,
 		discardFn: draft.discardFn,
 	};
 };

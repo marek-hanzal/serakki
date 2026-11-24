@@ -31,6 +31,8 @@ export namespace useDeleteController {
 		readonly forceImpact: readonly string[] | undefined;
 		readonly openFn: (force: boolean) => void;
 		readonly project: ProjectPayloadSchema.Type;
+		/** Why the open confirmation can no longer be confirmed after a newer publication. */
+		readonly refusal: string | undefined;
 	}
 }
 
@@ -100,12 +102,27 @@ export const useDeleteController = ({
 			project.config,
 		],
 	);
-	const admitsFn = (confirming: "safe" | "force") =>
-		confirming === "safe" ? blockers.length === 0 : forceImpact !== undefined;
+	const refusalFn = (confirming: "safe" | "force" | null) => {
+		switch (confirming) {
+			case null:
+				return undefined;
+			case "safe":
+				return blockers.length === 0
+					? undefined
+					: "Another change now uses this Item. Cancel and review its uses.";
+			case "force":
+				return forceImpact === undefined
+					? "Another change added a reference inside a Rule. Force delete is unavailable."
+					: undefined;
+			default:
+				return confirming satisfies never;
+		}
+	};
+	const refusal = refusalFn(state.confirming);
 	const openFn = (force: boolean) => {
 		const confirming = force ? "force" : "safe";
 		if (!ownsVisitFn() || state.confirming !== null || state.result.waiting) return;
-		if (!admitsFn(confirming)) return;
+		if (refusalFn(confirming) !== undefined) return;
 		setStateFn({
 			confirming,
 			result: AsyncResult.initial(),
@@ -120,8 +137,8 @@ export const useDeleteController = ({
 	};
 	const confirmFn = async () => {
 		const { confirming } = state;
-		if (!ownsVisitFn() || confirming === null || state.result.waiting) return;
-		if (!admitsFn(confirming)) return;
+		if (!ownsVisitFn() || state.result.waiting) return;
+		if (confirming === null || refusal !== undefined) return;
 		setStateFn({
 			confirming,
 			result: AsyncResult.initial(true),
@@ -144,12 +161,19 @@ export const useDeleteController = ({
 					),
 			}).pipe(Effect.asVoid),
 		);
-		if (ownsVisitFn())
+		if (ownsVisitFn()) {
 			setStateFn({
 				confirming,
 				result: AsyncResult.fromExit(exit),
 			});
-		else if (
+			return;
+		}
+		// A retired visit, such as one a Refresh drained, closes its dialog instead of keeping it waiting.
+		setStateFn({
+			confirming: null,
+			result: AsyncResult.initial(),
+		});
+		if (
 			Exit.isFailure(exit) &&
 			!Cause.hasInterruptsOnly(exit.cause) &&
 			Option.isNone(readExactCauseFailureFn(exit.cause))
@@ -160,6 +184,7 @@ export const useDeleteController = ({
 		blockers,
 		forceImpact,
 		project,
+		refusal,
 		confirming: state.confirming,
 		deleting: state.result.waiting,
 		error: RendererRuntime.runSync(readSettledAsyncResultErrorFx(state.result)),

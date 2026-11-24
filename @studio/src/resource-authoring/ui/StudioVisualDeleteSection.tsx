@@ -97,7 +97,7 @@ export const StudioVisualDeleteSection = ({
 						))
 					: undefined}
 			</StudioDeleteSection>
-			{controller.confirming ? (
+			{controller.confirming === null ? null : (
 				<StudioDeleteDialog
 					actionName={type}
 					confirmDataUi={`Studio${label}DeleteConfirm`}
@@ -107,9 +107,10 @@ export const StudioVisualDeleteSection = ({
 					onCancelFn={controller.cancelFn}
 					onConfirmFn={() => void controller.confirmFn()}
 					pending={controller.deleting}
+					refusal={controller.refusal}
 					title={`Delete ${type}?`}
 				/>
-			) : null}
+			)}
 		</>
 	);
 };

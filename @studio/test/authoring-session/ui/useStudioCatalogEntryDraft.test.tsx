@@ -261,7 +261,10 @@ it("keeps its own deletion pending, not missing, until the list navigation settl
 				releaseFn = () => resolve(undefined);
 			}),
 	);
-	let draft: useStudioCatalogEntryDraft.Output<MaterialSchema.Type> | undefined;
+	let draft:
+		| (useStudioCatalogEntryDraft.Output<MaterialSchema.Type> &
+				useStudioCatalogEntryDraft.State)
+		| undefined;
 	const Probe = () => {
 		draft = useStudioCatalogEntryDraft({
 			commandName: "material",

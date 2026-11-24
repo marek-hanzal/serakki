@@ -10,6 +10,7 @@ export const DeleteDialog = ({
 	impact,
 	item,
 	pending,
+	refusal,
 	onCancelFn,
 	onConfirmFn,
 }: {
@@ -18,6 +19,7 @@ export const DeleteDialog = ({
 	readonly impact: readonly string[];
 	readonly item: ItemSchema.Type;
 	readonly pending: boolean;
+	readonly refusal: string | undefined;
 	readonly onCancelFn: () => void;
 	readonly onConfirmFn: () => void;
 }) => (
@@ -32,6 +34,7 @@ export const DeleteDialog = ({
 		onCancelFn={onCancelFn}
 		onConfirmFn={onConfirmFn}
 		pending={pending}
+		refusal={refusal}
 		title={force ? "Force delete item?" : "Delete item?"}
 		warning={
 			<>

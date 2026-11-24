@@ -19,6 +19,7 @@ export const StudioDeleteDialog = ({
 	onCancelFn,
 	onConfirmFn,
 	pending,
+	refusal,
 	title,
 	warning = "This cannot be undone.",
 }: {
@@ -34,6 +35,8 @@ export const StudioDeleteDialog = ({
 	readonly onCancelFn: () => void;
 	readonly onConfirmFn: () => void;
 	readonly pending: boolean;
+	/** Why Confirm is unavailable; a newer publication can refuse an open confirmation. */
+	readonly refusal?: string;
 	readonly title: string;
 	readonly warning?: ReactNode;
 }) => (
@@ -52,6 +55,14 @@ export const StudioDeleteDialog = ({
 			<div className="mt-3 grid gap-2 rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
 				{warning}
 			</div>
+			{refusal === undefined ? null : (
+				<p
+					className="mt-3 rounded-lg border border-line bg-surface/70 p-3 text-sm font-semibold text-foreground"
+					data-ui="StudioDeleteDialogRefusal"
+				>
+					{refusal}
+				</p>
+			)}
 			{error === undefined ? null : (
 				<p className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 					{error instanceof Error ? error.message : String(error)}
@@ -70,7 +81,7 @@ export const StudioDeleteDialog = ({
 				<Button
 					data-action={`confirm ${force ? "forced " : ""}${actionName} deletion`}
 					className="shrink-0 gap-1.5"
-					disabled={pending || disabled}
+					disabled={pending || disabled || refusal !== undefined}
 					cursorIntent={pending ? "progress" : undefined}
 					data-ui={confirmDataUi}
 					onClick={onConfirmFn}

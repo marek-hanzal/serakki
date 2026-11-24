@@ -9,7 +9,7 @@ export namespace useStudioFormSave {
 	/** A form saves through a catalogue draft or through its own direct save state. */
 	export type Props =
 		| {
-				readonly draft: useStudioCatalogEntryDraft.State;
+				readonly draft: useStudioCatalogEntryDraft.SaveState;
 				readonly confirmation?: never;
 				readonly discardFn?: never;
 				readonly error?: never;
@@ -33,13 +33,12 @@ export namespace useStudioFormSave {
 		readonly saveEnabled: boolean;
 		readonly saveFn: () => Promise<boolean>;
 		readonly discardFn: () => Promise<void>;
-		readonly discardLetterEnabled: boolean;
 		/** The edited entry is gone and only a retained draft remains. */
 		readonly missing: boolean;
 	}
 }
 
-/** One form's Save/Discard state and shortcuts; a draft saves once new or dirty and keeps D for new entries. */
+/** One form's Save/Discard state and shortcuts (Save, Escape and D); a draft saves once new or dirty. */
 export const useStudioFormSave = (props: useStudioFormSave.Props): useStudioFormSave.Output => {
 	const navigation = useStudioShellNavigation();
 	const save: useStudioFormSave.Output = match(props)
@@ -54,7 +53,6 @@ export const useStudioFormSave = (props: useStudioFormSave.Props): useStudioForm
 				saveEnabled: (draft.isNew || draft.dirty) && draft.canSave,
 				saveFn: draft.saveFn,
 				discardFn: async () => draft.discardFn(),
-				discardLetterEnabled: draft.isNew,
 				missing: draft.missing,
 			}),
 		)
@@ -65,14 +63,12 @@ export const useStudioFormSave = (props: useStudioFormSave.Props): useStudioForm
 			saveEnabled: direct.saveEnabled,
 			saveFn: direct.saveFn,
 			discardFn: direct.discardFn,
-			discardLetterEnabled: true,
 			missing: false,
 		}));
 	const locked = save.saving || !navigation.enabled;
 	useStudioDiscardShortcut({
 		discardEnabled: !locked,
 		discardFn: save.discardFn,
-		letterEnabled: save.discardLetterEnabled,
 	});
 	useStudioSaveShortcut({
 		saveEnabled: save.saveEnabled && !locked,

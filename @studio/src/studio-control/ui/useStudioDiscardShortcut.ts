@@ -1,15 +1,16 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 
-/** Routes the form's Discard shortcuts through its existing discard operation. */
+/**
+ * Routes the form's Discard shortcuts, Escape and plain D, through its existing discard operation.
+ * D stays inert while typing and while an Overlay or dialog is open.
+ */
 export const useStudioDiscardShortcut = ({
 	discardEnabled,
 	discardFn,
-	letterEnabled = true,
 }: {
 	readonly discardEnabled: boolean;
 	readonly discardFn: () => void | Promise<unknown>;
-	readonly letterEnabled?: boolean;
 }) => {
 	const pending = useRef(false);
 	const discard = useEffectEvent(discardFn);
@@ -43,7 +44,7 @@ export const useStudioDiscardShortcut = ({
 			if (event.key !== "Escape") return;
 			discardOnKeyDownFn(event);
 		};
-		if (letterEnabled) window.addEventListener("keydown", onDiscardLetterFn, true);
+		window.addEventListener("keydown", onDiscardLetterFn, true);
 		window.addEventListener("keydown", onEscapeKeyDownFn);
 		return () => {
 			window.removeEventListener("keydown", onDiscardLetterFn, true);
@@ -51,6 +52,5 @@ export const useStudioDiscardShortcut = ({
 		};
 	}, [
 		discardEnabled,
-		letterEnabled,
 	]);
 };
