@@ -27,6 +27,7 @@ const activityFn = (
 	activity: Set<string>,
 ) => {
 	const earlier = new Map(before.items.map((item) => [item.id, item]));
+	const later = new Map(after.items.map((item) => [item.id, item]));
 	const raisedFn = (
 		previous: CheckpointSchema.Type["state"]["items"][number],
 		item: CheckpointSchema.Type["state"]["items"][number],
@@ -35,14 +36,26 @@ const activityFn = (
 	for (const item of after.items) {
 		const previous = earlier.get(item.id);
 		if (previous === undefined) continue;
+		// Spawns and Replace create fresh identities; only an authored Move relocates a surviving Item here.
 		if (!isDeepStrictEqual(previous.location, item.location)) activity.add("item moved");
 		if (raisedFn(previous, item, EngineBenchmarkUids.counters.hits))
 			activity.add("benchmark Counter hit");
 		if (raisedFn(previous, item, EngineBenchmarkUids.counters.contacts))
 			activity.add("benchmark contact");
 	}
+	// An abort retires the owner; a completion leaves it alive with its hits output credited.
 	const remaining = new Set(after.jobs.map(({ id }) => id));
-	if (before.jobs.some(({ id }) => !remaining.has(id))) activity.add("job completed");
+	const completed = before.jobs.some(({ id, ownerItemId }) => {
+		const previous = earlier.get(ownerItemId);
+		const owner = later.get(ownerItemId);
+		return (
+			!remaining.has(id) &&
+			previous !== undefined &&
+			owner !== undefined &&
+			raisedFn(previous, owner, EngineBenchmarkUids.counters.hits)
+		);
+	});
+	if (completed) activity.add("job completed");
 };
 
 /** Time one gameplay tick through the host binding. Validate activity and World admission outside timing. */
