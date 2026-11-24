@@ -49,7 +49,12 @@ export const DetailSectionRoute = createClientOnlyFn(() => {
 				item={item}
 			/>
 		))
-		.with("interval", () => <TimerDetail item={item} />)
+		.with("interval", () => (
+			<TimerDetail
+				item={item}
+				entryUid={search.entryUid}
+			/>
+		))
 		.with("conditions", () => (
 			<ItemLogicDetail
 				item={item}
@@ -57,12 +62,18 @@ export const DetailSectionRoute = createClientOnlyFn(() => {
 			/>
 		))
 		.with("production", () => {
-			return <ProductionDetail item={item} />;
+			return (
+				<ProductionDetail
+					item={item}
+					entryUid={search.entryUid}
+				/>
+			);
 		})
 		.with("apply", "receive", (direction) => (
 			<InteractionsCollectionDetail
 				item={item}
 				direction={direction}
+				entryUid={search.entryUid}
 			/>
 		))
 		.with("delete", () => {

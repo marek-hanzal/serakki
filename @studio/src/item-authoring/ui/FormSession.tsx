@@ -102,6 +102,7 @@ export const FormSession = ({
 									...params,
 									sectionId,
 								}}
+								search={controller.detailSearch}
 							/>
 						)
 					}

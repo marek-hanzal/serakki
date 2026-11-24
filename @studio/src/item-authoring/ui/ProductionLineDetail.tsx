@@ -16,9 +16,12 @@ import { ProductionLineInputs } from "~studio/item-authoring/ui/ProductionLineIn
 export const ProductionLineDetail = ({
 	item,
 	line,
+	revealed,
 }: {
 	readonly item: ItemSchema.Type;
 	readonly line: ProductionLineSchema.Type;
+	/** An Edit return revealed this Line. */
+	readonly revealed: boolean;
 }) => {
 	const conditionTitleFn = (uid: number | undefined) =>
 		uid === undefined
@@ -26,7 +29,11 @@ export const ProductionLineDetail = ({
 			: (item.conditions.find((condition) => condition.uid === uid)?.title ??
 				"Missing Condition");
 	return (
-		<StudioRootCard dataUi="StudioProductionLineDetail">
+		<StudioRootCard
+			dataUi="StudioProductionLineDetail"
+			data-ui-entry-uid={line.uid}
+			data-ui-revealed={revealed}
+		>
 			<div className="min-w-0">
 				<h3 className="flex min-w-0 items-center gap-2 text-lg font-semibold leading-tight text-foreground">
 					{line.artwork === undefined ? null : (

@@ -3,6 +3,7 @@ import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidC
 import { Clock } from "lucide-react";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
+import { OpenFormEntry } from "~studio/item-authoring/ui/OpenFormEntry";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
@@ -113,6 +114,7 @@ export const IntervalCollectionControl = ({
 						className="grid min-w-0 gap-4"
 						data-ui="IntervalFields"
 					>
+						<OpenFormEntry uid={timer.uid} />
 						<StudioDurationControl
 							label="Period (mm:ss)"
 							min={100}

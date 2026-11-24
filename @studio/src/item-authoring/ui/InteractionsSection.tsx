@@ -6,6 +6,7 @@ import { InteractionDraftDefault } from "~studio/item-authoring/ui/InteractionDr
 import { InteractionField } from "~studio/item-authoring/ui/InteractionField";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
+import { OpenFormEntry } from "~studio/item-authoring/ui/OpenFormEntry";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
@@ -174,21 +175,24 @@ export const InteractionsSection = ({
 				}
 			>
 				{(index) => (
-					<InteractionField
-						path={[
-							"interactions",
-							entries[index].index,
-						]}
-						interaction={entries[index].interaction}
-						onChangeFn={(interaction) => {
-							const changed = entries[index].index;
-							editInteractionsFn((current) =>
-								current.map((entry, candidate) =>
-									candidate === changed ? interaction : entry,
-								),
-							);
-						}}
-					/>
+					<>
+						<OpenFormEntry uid={entries[index].interaction.uid} />
+						<InteractionField
+							path={[
+								"interactions",
+								entries[index].index,
+							]}
+							interaction={entries[index].interaction}
+							onChangeFn={(interaction) => {
+								const changed = entries[index].index;
+								editInteractionsFn((current) =>
+									current.map((entry, candidate) =>
+										candidate === changed ? interaction : entry,
+									),
+								);
+							}}
+						/>
+					</>
 				)}
 			</StudioCollectionPanel>
 		</div>

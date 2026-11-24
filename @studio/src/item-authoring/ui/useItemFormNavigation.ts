@@ -15,11 +15,15 @@ export namespace useItemFormNavigation {
 		readonly sectionId: SectionId;
 		readonly seed: ItemFormSeed;
 		readonly selection: FormSelection;
+		/** The collection entry open in this section, which the View reveals on return. */
+		readonly entryUid?: number;
 	}
 
 	export interface Output {
 		readonly listLocation: ParsedLocation;
-		/** Where an accepted Save or Discard returns: the View of the same section and the selection it reads. */
+		/** The search every return to the View carries: the selection it reads and the entry to reveal. */
+		readonly detailSearch: ItemDetailSearch;
+		/** Where an accepted Save or Discard returns: the View of the same section with `detailSearch`. */
 		readonly detailLocation: ParsedLocation;
 		readonly openInvalidSectionFn: (
 			sectionId: SectionId,
@@ -30,17 +34,6 @@ export namespace useItemFormNavigation {
 	}
 }
 
-/** The View keeps only the selection it reads; Interval, Production and Interaction keys stay with the form. */
-const readDetailSearchFn = ({
-	ruleSetUid,
-	conditionUid,
-	counterUid,
-}: FormSelection): ItemDetailSearch => ({
-	ruleSetUid,
-	conditionUid,
-	counterUid,
-});
-
 /** Owns form destinations and waits for the shared leave decision before discarding navigation. */
 export const useItemFormNavigation = ({
 	projectId,
@@ -49,6 +42,7 @@ export const useItemFormNavigation = ({
 	sectionId,
 	seed,
 	selection,
+	entryUid,
 }: useItemFormNavigation.Props): useItemFormNavigation.Output => {
 	const itemUid = item.uid;
 	const router = useRouter();
@@ -57,6 +51,22 @@ export const useItemFormNavigation = ({
 		// Canonical acknowledgement changes isNew without replacing this routed form visit.
 		identity: `item:${itemUid}:${sectionId}`,
 	});
+	const { ruleSetUid, conditionUid, counterUid } = selection;
+	// Interval, Production and Interaction deep-link keys stay with the form; the View reveals the open entry instead.
+	const detailSearch = useMemo(
+		(): ItemDetailSearch => ({
+			ruleSetUid,
+			conditionUid,
+			counterUid,
+			entryUid,
+		}),
+		[
+			ruleSetUid,
+			conditionUid,
+			counterUid,
+			entryUid,
+		],
+	);
 	const locations = useMemo(
 		() => ({
 			list: router.buildLocation({
@@ -72,7 +82,7 @@ export const useItemFormNavigation = ({
 					itemUid,
 					sectionId,
 				},
-				search: readDetailSearchFn(selection),
+				search: detailSearch,
 			}),
 		}),
 		[
@@ -80,7 +90,7 @@ export const useItemFormNavigation = ({
 			projectId,
 			itemUid,
 			sectionId,
-			selection,
+			detailSearch,
 		],
 	);
 	const openInvalidSectionFn = useCallback(
@@ -126,6 +136,7 @@ export const useItemFormNavigation = ({
 	);
 	return {
 		listLocation: locations.list,
+		detailSearch,
 		detailLocation: locations.detail,
 		openInvalidSectionFn,
 		discardFn,

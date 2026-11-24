@@ -1,0 +1,18 @@
+/* The entry an Edit return names pulses once with an accent ring and tint, then settles. */
+@keyframes serakki-reveal-entry {
+	from {
+		outline-color: var(--ak-accent);
+		background-color: color-mix(in srgb, var(--ak-accent) 12%, transparent);
+	}
+	to {
+		outline-color: transparent;
+		background-color: transparent;
+	}
+}
+
+[data-ui-entry-uid][data-ui-revealed="true"] {
+	border-radius: var(--radius-lg);
+	outline: 2px solid transparent;
+	outline-offset: 0.5rem;
+	animation: serakki-reveal-entry 1.6s ease-out both;
+}

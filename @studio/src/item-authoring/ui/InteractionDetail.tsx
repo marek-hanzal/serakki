@@ -20,12 +20,15 @@ export const InteractionDetail = ({
 	position,
 	item,
 	interaction,
+	revealed,
 }: {
 	readonly direction: InteractionSchema.Type["on"];
 	readonly index: number;
 	readonly position: number;
 	readonly item: ItemSchema.Type;
 	readonly interaction: InteractionSchema.Type;
+	/** An Edit return revealed this interaction. */
+	readonly revealed: boolean;
 }) => {
 	const project = useStudioProject();
 	const [branch, setBranchFn] = useState<InteractionParticipant>("dragged");
@@ -39,7 +42,11 @@ export const InteractionDetail = ({
 		branch,
 	});
 	return (
-		<StudioRootCard dataUi="StudioItemInteractionDetailCard">
+		<StudioRootCard
+			dataUi="StudioItemInteractionDetailCard"
+			data-ui-entry-uid={interaction.uid}
+			data-ui-revealed={revealed}
+		>
 			<ButtonLink
 				data-action={`edit ${direction} rule`}
 				to="/studio/$projectId/items/$itemUid/form/$sectionId"

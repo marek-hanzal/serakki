@@ -4,9 +4,18 @@ import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { OutcomeDetail } from "~studio/item-authoring/ui/OutcomeDetail";
 import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
+import { useRevealEntry } from "~studio/item-authoring/ui/useRevealEntry";
 
 /** Every entry owns one period and action; authored order is execution order. */
-export const TimerDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
+export const TimerDetail = ({
+	item,
+	entryUid,
+}: {
+	readonly item: ItemSchema.Type;
+	/** The Interval an Edit return reveals. */
+	readonly entryUid?: number;
+}) => {
+	const { containerRef, revealedUid } = useRevealEntry(entryUid);
 	const timers = item.interval ?? [];
 	if (!timers.length)
 		return (
@@ -26,11 +35,14 @@ export const TimerDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="StudioIntervalsDetail"
+			ref={containerRef}
 		>
 			{timers.map((timer) => (
 				<StudioRootCard
 					key={timer.uid}
 					dataUi="StudioIntervalOutcomesCard"
+					data-ui-entry-uid={timer.uid}
+					data-ui-revealed={timer.uid === revealedUid}
 				>
 					<h3 className="text-lg font-semibold leading-tight text-foreground">
 						Every {formatDurationFn(timer.intervalMs)}

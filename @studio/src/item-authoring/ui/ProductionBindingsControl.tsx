@@ -2,6 +2,7 @@ import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidC
 import { Factory } from "lucide-react";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { useFormValidation } from "~studio/item-authoring/ui/useFormValidation";
+import { OpenFormEntry } from "~studio/item-authoring/ui/OpenFormEntry";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { ProductionFields } from "~studio/production-authoring/ui/ProductionFields";
 import { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
@@ -119,6 +120,7 @@ export const ProductionBindingsControl = () => {
 							selection: productionUid === line.uid ? selection : {},
 						}}
 					>
+						<OpenFormEntry uid={line.uid} />
 						<ProductionFields
 							path={[
 								"production",

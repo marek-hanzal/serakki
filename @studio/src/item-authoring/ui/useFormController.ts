@@ -13,6 +13,7 @@ import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPa
 import { createFormSchema } from "~studio/item-authoring/schema/createFormSchema";
 import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
 import type { FormValues } from "~studio/item-authoring/type/FormValues";
+import type { ItemDetailSearch } from "~studio/item-authoring/type/ItemDetailSearch";
 import type { ItemFormSeed } from "~studio/item-authoring/type/ItemFormSeed";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
@@ -42,6 +43,10 @@ export namespace useFormController {
 		readonly submission: useStudioCatalogEntryDraft.Submission;
 		readonly editFn: (change: Partial<Omit<FormValues, "uid">>) => void;
 		readonly updateFn: (update: (current: FormValues) => FormValues) => void;
+		/** The View search a return carries, including the entry open in this section. */
+		readonly detailSearch: ItemDetailSearch;
+		/** Records the collection entry the author has open in the current section. */
+		readonly selectEntryFn: (entryUid: number) => void;
 	}
 }
 
@@ -68,6 +73,26 @@ export const useFormController = ({
 	const uid = initialItem.uid;
 	// A foreign publication of this UID cannot turn the original create intent into an update.
 	const [isNew] = useState(routedNew);
+	// The entry last opened, scoped to its section: a return from another section names no entry.
+	const [entry, setEntryFn] = useState<{
+		readonly sectionId: SectionId;
+		readonly uid: number;
+	}>();
+	// Stable per section: open entries record themselves from an effect.
+	const selectEntryFn = useCallback(
+		(entryUid: number) =>
+			setEntryFn((current) =>
+				current?.sectionId === sectionId && current.uid === entryUid
+					? current
+					: {
+							sectionId,
+							uid: entryUid,
+						},
+			),
+		[
+			sectionId,
+		],
+	);
 	const navigation = useItemFormNavigation({
 		projectId: project.projectId,
 		item: initialItem,
@@ -75,6 +100,7 @@ export const useFormController = ({
 		sectionId,
 		seed,
 		selection,
+		entryUid: entry?.sectionId === sectionId ? entry.uid : undefined,
 	});
 	const fallback = useMemo(
 		() => readFormValuesFn(initialItem),
@@ -212,6 +238,8 @@ export const useFormController = ({
 		saved: canonical ?? fallback,
 		enableIntervalFn,
 		enableProductionFn,
+		detailSearch: navigation.detailSearch,
+		selectEntryFn,
 		error: creation.error ?? draft.error,
 		discardFn: () => {
 			void navigation.discardFn();
