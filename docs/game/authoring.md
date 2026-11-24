@@ -232,7 +232,7 @@ read one project.json + declared typed media
 ## Atmospheres
 
 - [`AtmosphereSchema`](../../@game/src/atmosphere/schema/AtmosphereSchema.ts), [`AtmosphereLightingSchema`](../../@game/src/atmosphere/schema/AtmosphereLightingSchema.ts) and [`AtmospherePhaseSchema`](../../@game/src/atmosphere/schema/AtmospherePhaseSchema.ts) own fields. Every Space selects one Atmosphere; referenced Atmospheres cannot be deleted.
-- Phase UIDs are unique within the Atmosphere, and Rules keep the Atmosphere/phase pair when title or time changes. Phase times are strictly ascending; each blend must fit between the preceding phase and its time, including across midnight.
+- Phase UIDs are unique within the Atmosphere, and Rules keep the Atmosphere/phase pair when title or time changes.
 - A source cannot suppress its own shadows; shadow capacity never changes exposure. Artistic boosts (item tint, saturation, bloom, ceiling) never enter shadow fill or Engine light facts.
 - Optional `body` enables a clock-derived Sun/Moon: Sun shadows move from right at 06:00 through behind at noon to left at 18:00; the Moon repeats 18:00–06:00, crossfading at 06:00 and 18:00. No direction is authored.
 - Atmosphere Outcome lifecycle and transitions: [game.md](game.md#atmosphere-selection).
@@ -240,7 +240,7 @@ read one project.json + declared typed media
 ### Background, fog and Board AO
 
 - [`AtmosphereBackgroundSchema`](../../@game/src/atmosphere/schema/AtmosphereBackgroundSchema.ts) is decorative: no Item lamp, shadow or gameplay cell affects it, and its emission creates no Engine light. There is no separate camera state.
-- `backgroundPeriodMs` drift advances with accepted simulation steps. Studio displays and edits the period as seconds per repeat at normal speed.
+- `backgroundPeriodMs` drift advances with accepted simulation steps.
 - Background Material references participate in admission, guarded deletion, Usage and Build, including hidden appearances.
 - Fog ([`AtmosphereFogSchema`](../../@game/src/atmosphere/schema/AtmosphereFogSchema.ts)) and Board AO are presentation only. Game draws Board AO only when the Shadows graphics setting is on.
 

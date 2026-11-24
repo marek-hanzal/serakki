@@ -27,11 +27,11 @@ import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 
 const editSections = AtmosphereSectionOptions.filter((option) => option.value !== "delete");
 
-interface StudioAtmosphereFormProps extends useStudioAtmosphereFormController.Props {
+type StudioAtmosphereFormProps = useStudioAtmosphereFormController.Props & {
 	readonly section?: "general" | "timeline";
 	/** Deep-links the timeline phase this Edit visit opens. */
 	readonly phaseUid?: number;
-}
+};
 
 /** Edits one retained Atmosphere draft across its General and Timeline routes. */
 export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereFormProps) => {

@@ -9,12 +9,11 @@ import { FormSectionDivider } from "~studio/studio-control/ui/FormSectionDivider
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
-import { formatLightingPercentFn } from "~studio/atmosphere-authoring/fn/formatLightingPercentFn";
 
 const readAmbientSummaryFn = ({ board, items }: AtmosphereLightingFrameSchema.Type) => {
 	if (!Number.isFinite(board.intensity) || !Number.isFinite(items.intensity)) return "Configured";
 	if (board.intensity === 0 && items.intensity === 0) return "No ambient light";
-	return `Board ${formatLightingPercentFn(board.intensity)} · Items ${formatLightingPercentFn(items.intensity)}`;
+	return `Board ${board.intensity} · Items ${items.intensity}`;
 };
 
 const ambientSections = [

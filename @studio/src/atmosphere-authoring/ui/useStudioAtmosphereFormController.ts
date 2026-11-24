@@ -19,15 +19,26 @@ const atmospheresEntries: createCatalogEntryAccessFn.Entries<z.infer<typeof Atmo
 };
 
 export namespace useStudioAtmosphereFormController {
-	export interface Props {
-		readonly newUid?: number;
-		readonly initialLighting?: AtmosphereLightingSchema.Type;
-		readonly atmosphereUid?: number;
-		readonly atmosphere?: z.infer<typeof AtmosphereSchema>;
+	export type Props = (
+		| {
+				/** The saved entry an Edit or Delete visit binds. */
+				readonly atmosphereUid: number;
+				readonly atmosphere: z.infer<typeof AtmosphereSchema>;
+				readonly newUid?: never;
+				readonly initialLighting?: never;
+		  }
+		| {
+				/** The UID the `/new` loader reserved and the timeline its draft starts from. */
+				readonly newUid: number;
+				readonly initialLighting: AtmosphereLightingSchema.Type;
+				readonly atmosphereUid?: never;
+				readonly atmosphere?: never;
+		  }
+	) & {
 		readonly section?: "general" | "timeline" | "delete";
 		/** The timeline phase open in Edit; Save and Discard name it for the View to reveal. */
 		readonly openPhaseUid?: number;
-	}
+	};
 	export interface Output extends useStudioCatalogEntryDraft.State {
 		readonly atmosphereUid: number;
 		readonly title: string;
@@ -41,28 +52,23 @@ export namespace useStudioAtmosphereFormController {
 }
 
 /** Atmosphere fields and exact catalogue/route binding compose the shared routed draft lifetime. */
-export const useStudioAtmosphereFormController = ({
-	atmosphereUid,
-	newUid,
-	initialLighting,
-	atmosphere,
-	section = "general",
-	openPhaseUid,
-}: useStudioAtmosphereFormController.Props): useStudioAtmosphereFormController.Output => {
+export const useStudioAtmosphereFormController = (
+	props: useStudioAtmosphereFormController.Props,
+): useStudioAtmosphereFormController.Output => {
+	const { atmosphere, section = "general", openPhaseUid } = props;
 	const project = useStudioProject();
 	const router = useRouter();
 	const identity = useStudioCatalogEntryIdentity({
-		uid: atmosphereUid,
-		newUid,
+		uid: props.atmosphereUid,
+		newUid: props.newUid,
 		seedFn: (uid) =>
-			atmosphere ?? {
-				uid,
-				title: "",
-				lighting: initialLighting ?? {
-					shadowCapacity: 1,
-					phases: [],
-				},
-			},
+			props.atmosphere === undefined
+				? {
+						uid,
+						title: "",
+						lighting: props.initialLighting,
+					}
+				: props.atmosphere,
 	});
 	const access = useMemo(
 		() => createCatalogEntryAccessFn(identity, atmospheresEntries),
