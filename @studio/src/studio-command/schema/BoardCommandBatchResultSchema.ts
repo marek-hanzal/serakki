@@ -15,31 +15,30 @@ const SettledBatchSchema = z
 				z
 					.object({
 						id: OpaqueIdSchema,
-						dataUrl: z.string().max(24 * 1024 * 1024),
+						dataUrl: z
+							.string()
+							.max(24 * 1024 * 1024)
+							.regex(/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/u),
 					})
 					.strict(),
 			)
 			.max(4),
 	})
 	.strict();
-export const BoardCommandBatchResultSchema = z
-	.union([
-		SettledBatchSchema,
-		z
-			.object({
-				status: z.literal("failed"),
-				steps: z.tuple([]),
-				text: z.string(),
-				screenshots: z.tuple([]),
-				failure: BoardCommandRequestFailureSchema,
-			})
-			.strict(),
-	])
-	.meta({
-		id: "BoardCommandBatchResultSchema",
-		description:
-			"Ordered typed Board results plus captured images; successful earlier effects remain committed after failure.",
-	});
+/** Ordered typed Board results plus captured images; successful earlier effects remain committed after failure. */
+export const BoardCommandBatchResultSchema = z.union([
+	SettledBatchSchema,
+	z
+		.object({
+			status: z.literal("failed"),
+			steps: z.tuple([]),
+			text: z.string(),
+			screenshots: z.tuple([]),
+			failure: BoardCommandRequestFailureSchema,
+		})
+		.strict(),
+]);
+
 export type BoardCommandBatchResultSchema = typeof BoardCommandBatchResultSchema;
 export namespace BoardCommandBatchResultSchema {
 	export type Type = z.infer<BoardCommandBatchResultSchema>;

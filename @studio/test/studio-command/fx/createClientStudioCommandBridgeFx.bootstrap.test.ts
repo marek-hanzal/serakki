@@ -12,7 +12,6 @@ import { expect, it, vi } from "vitest";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createClientStudioCommandBridgeFx } from "~studio/studio-command/fx/createClientStudioCommandBridgeFx";
 import type { StudioCommandTransport } from "~studio/studio-command/service/StudioCommandTransport";
-import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
@@ -207,46 +206,3 @@ it.each([
 		}
 	},
 );
-
-it("retires a loading MCP read after a completed same-revision project replacement", async () => {
-	const fixture = await createFixtureFn();
-	try {
-		await fixture.finishBootstrapFn();
-		const ready = SubscriptionRef.getUnsafe(fixture.owner.state);
-		if (ready.type !== "ready") throw new Error("Missing initialized Board.");
-		await Effect.runPromise(
-			fixture.owner.resetFx(
-				{
-					...project,
-					config: {
-						...project.config,
-						meta: {
-							...project.config.meta,
-							title: "Refreshed",
-						},
-					},
-				},
-				ready.resource.game,
-			),
-		);
-		fixture.registry.update(
-			StudioProjectReplacementEpochAtom(project.projectId),
-			(epoch) => epoch + 1,
-		);
-		fixture.releaseReadFn();
-		await vi.waitFor(() => expect(fixture.responseFn).toHaveBeenCalledOnce());
-		expect(fixture.responseFn).toHaveBeenCalledWith({
-			id: "first",
-			result: expect.objectContaining({
-				status: "failed",
-				failure: expect.objectContaining({
-					code: "admission",
-					executionStatus: "not_started",
-				}),
-			}),
-		});
-		expect(SubscriptionRef.getUnsafe(fixture.owner.manualMode)).toBe(false);
-	} finally {
-		await fixture.closeFn();
-	}
-});

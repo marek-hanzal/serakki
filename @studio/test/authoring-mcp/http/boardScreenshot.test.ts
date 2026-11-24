@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { cleanupMcpHarnesses, createMcpHarness } from "./support/createMcpHarness";
-import { toolDocumentFn, toolJsonFn } from "./support/toolText";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -90,64 +90,4 @@ it("pairs Board screenshot image blocks with command IDs and returns their PNG b
 			secondPng,
 		],
 	);
-});
-
-it("keeps committed step results when publishing a captured image fails", async () => {
-	const { client } = await createMcpHarness({
-		boardCommandFx: (_projectId, commands) =>
-			Effect.succeed({
-				status: "success",
-				steps: commands.map(({ id }) => ({
-					id,
-					type: "screenshot" as const,
-					status: "success" as const,
-					result: {
-						mimeType: "image/png" as const,
-					},
-				})),
-				text: '# Board command log\n\nID: "move-1"\n\nStatus: success',
-				screenshots: [
-					{
-						id: "image-2",
-						dataUrl: "not a PNG",
-					},
-				],
-			}),
-		project: {
-			config: studioTestConfig,
-			resources: [],
-		},
-	});
-	const result = await client.callTool({
-		name: "board_command",
-		arguments: {
-			commands: [
-				{
-					id: "image-2",
-					type: "screenshot",
-				},
-			],
-		},
-	});
-	expect(result.isError).toBe(true);
-	expect(toolDocumentFn(result)).toEqual({
-		status: "failed",
-		executionStatus: "success",
-		steps: [
-			{
-				id: "image-2",
-				type: "screenshot",
-				status: "success",
-				result: {
-					mimeType: "image/png",
-				},
-			},
-		],
-		screenshotPublicationErrors: [
-			{
-				id: "image-2",
-				error: expect.any(String),
-			},
-		],
-	});
 });

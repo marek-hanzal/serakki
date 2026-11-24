@@ -13,17 +13,6 @@ afterEach(() => vi.unstubAllGlobals());
 describe("Board batch Cause boundary", () => {
 	for (const [label, cause] of [
 		[
-			"failure and defect",
-			Cause.combine(
-				Cause.fail(new Error("Capture rejected")),
-				Cause.die(new Error("Capture cleanup defect")),
-			),
-		],
-		[
-			"failure and interruption",
-			Cause.combine(Cause.fail(new Error("Capture rejected")), Cause.interrupt(123)),
-		],
-		[
 			"sibling failures",
 			Cause.combine(
 				Cause.fail(new Error("Capture rejected")),

@@ -22,29 +22,8 @@ export namespace registerBoardToolsFx {
 	}
 }
 
-const pngDataUrl = /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/u;
-
 /** The Board receipt; image blocks follow the JSON text in `images` order. */
 const readBoardCommandResultFn = (result: BoardCommandBatchResultSchema.Type): CallToolResult => {
-	const images: string[] = [];
-	const pngs: string[] = [];
-	const screenshotPublicationErrors: Array<{
-		id: string;
-		error: string;
-	}> = [];
-	for (const screenshot of result.screenshots) {
-		const data = pngDataUrl.exec(screenshot.dataUrl)?.[1];
-		if (data === undefined) {
-			screenshotPublicationErrors.push({
-				id: screenshot.id,
-				error: "The Board screenshot is not PNG data. Earlier successful commands remain committed.",
-			});
-			continue;
-		}
-		images.push(screenshot.id);
-		pngs.push(data);
-	}
-	const isError = result.status === "failed" || screenshotPublicationErrors.length > 0;
 	const failure = isMatching(
 		{
 			failure: P._,
@@ -56,7 +35,7 @@ const readBoardCommandResultFn = (result: BoardCommandBatchResultSchema.Type): C
 	return {
 		...readMcpJsonResultFn(
 			{
-				status: isError ? "failed" : "success",
+				status: result.status,
 				executionStatus: failure?.executionStatus ?? result.status,
 				...(failure === undefined
 					? {}
@@ -64,20 +43,16 @@ const readBoardCommandResultFn = (result: BoardCommandBatchResultSchema.Type): C
 							failure,
 						}),
 				steps: result.steps,
-				...(screenshotPublicationErrors.length === 0
+				...(result.screenshots.length === 0
 					? {}
 					: {
-							screenshotPublicationErrors,
-						}),
-				...(images.length === 0
-					? {}
-					: {
-							images,
+							images: result.screenshots.map(({ id }) => id),
 						}),
 			},
-			pngs,
+			// The batch result schema admits only base64 PNG data URLs.
+			result.screenshots.map(({ dataUrl }) => dataUrl.slice(dataUrl.indexOf(",") + 1)),
 		),
-		isError,
+		isError: result.status === "failed",
 	};
 };
 
@@ -92,7 +67,7 @@ export const registerBoardToolsFx = Effect.fn("registerBoardToolsFx")(function* 
 		"board_command",
 		{
 			annotations: StudioToolAnnotations.replace,
-			description: `Run ordered commands on the ephemeral Board; optional atMs schedules rows locally. camera uses an absolute pose, pointer uses continuous Board cells with optional itemUid, and button uses {down}. reset optionally accepts {spaceUid} to start a fresh Board there without changing Project Start. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board, instances, runtime and line_status steps only read; show_space data:{space} explicitly displays an already initialized exact runtime Space ID (not authored UID), waits for the rendered target, and never initializes, resets or advances simulation. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. relocate_item is an exact debug transfer to initialized targetSpace without Apply/Receive; requires an ephemeral session. set_time assigns timeOfDayMs, game milliseconds since midnight, without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. The JSON receipt {status,executionStatus,failure?,steps,screenshotPublicationErrors?,images?} owns step outcomes; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots follow as PNG image blocks in images order. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
+			description: `Run ordered commands on the ephemeral Board; optional atMs schedules rows locally. camera uses an absolute pose, pointer uses continuous Board cells with optional itemUid, and button uses {down}. reset optionally accepts {spaceUid} to start a fresh Board there without changing Project Start. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board, instances, runtime and line_status steps only read; show_space data:{space} explicitly displays an already initialized exact runtime Space ID (not authored UID), waits for the rendered target, and never initializes, resets or advances simulation. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. relocate_item is an exact debug transfer to initialized targetSpace without Apply/Receive; requires an ephemeral session. set_time assigns timeOfDayMs, game milliseconds since midnight, without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. The JSON receipt {status,executionStatus,failure?,steps,images?} owns step outcomes; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots follow as PNG image blocks in images order. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(BoardCommandInputSchema),
 		},
 		async (input, context) => {
