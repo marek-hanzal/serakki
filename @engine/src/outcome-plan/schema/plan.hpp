@@ -2,7 +2,6 @@
 
 #include "board-location/schema/location.hpp"
 #include "definition/schema/reference.hpp"
-#include "identity/schema/identity.hpp"
 #include "outcome-plan/schema/effect.hpp"
 #include "outcome-plan/schema/order_candidate.hpp"
 #include "undo/schema/mark.hpp"
@@ -28,9 +27,6 @@ namespace serakki::outcome::plan {
 
         /* Captured operation origin. Losing this Space ends further application. */
         serakki::board::location::Location origin{};
-
-        /* Exact captured Self, when the Outcome has one. */
-        serakki::identity::Identity origin_item = 0;
 
         /* Definition used to recheck Self before a live write. */
         definition::Reference owner_def{};

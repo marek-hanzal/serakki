@@ -15,7 +15,6 @@
 #include "item/schema/items.hpp"
 #include "item/schema/order_key.hpp"
 #include "job/schema/jobs.hpp"
-#include "outcome-plan/schema/order_candidate.hpp"
 #include "outcome-plan/schema/scratch.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "placement/schema/scratch.hpp"

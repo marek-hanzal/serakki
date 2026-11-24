@@ -140,7 +140,6 @@ void test_world_interval_credit_rollback() {
         home,
         false,
         {},
-        true,
         std::move(deadlines)
     );
     serakki::interval::arm(world.intervals, world.items);

@@ -36,8 +36,11 @@ namespace serakki::outcome {
         /* Route search owns no data that a Move needs after entering Contact. */
         serakki::routing::Scratch routing{};
 
-        /* Reused by Interval attempts. Contact and Job completion own their plans. */
-        serakki::outcome::plan::Plan attempt_plan{};
+        /*
+         * The Tick applies one Job or Interval plan to completion before
+         * selecting the next. Nested contacts keep their plans in their branches.
+         */
+        serakki::outcome::plan::Plan plan{};
     };
 
 } // namespace serakki::outcome

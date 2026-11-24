@@ -33,7 +33,6 @@ namespace serakki::item {
         serakki::slot::Slot space_slot,
         bool has_counters,
         serakki::item::runtime::Counters counters,
-        bool has_schedule,
         serakki::item::runtime::Deadlines timer_deadlines
     );
 

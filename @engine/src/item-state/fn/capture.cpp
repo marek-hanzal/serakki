@@ -14,6 +14,7 @@
 #include "item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
 #include "vector/fn/view.hpp"
+#include "vector/schema/vector.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -45,7 +46,7 @@ namespace serakki::item::state {
                 state.counters->push_back({counter.uid, counter.state});
             }
         }
-        if (items.schedule_present[item_slot]) {
+        if (items.deadlines[item_slot].size != 0) {
             const auto &intervals = catalog.entries[items.definitions[item_slot]].intervals;
             state.schedule.emplace();
             state.schedule->reserve(intervals.by_uid.size());

@@ -88,7 +88,7 @@ namespace serakki::simulation {
                 std::ranges::sort(scratch.ready_jobs, {}, &serakki::job::handle::JobHandle::id);
             }
             for (const auto handle : scratch.ready_jobs) {
-                serakki::job::complete(session, records, random, handle, scratch.job_plan, outcomes, inputs);
+                serakki::job::complete(session, records, random, handle, outcomes, inputs);
             }
 
             /* An earlier pulse may retire an owner before its turn or its next pulse. */

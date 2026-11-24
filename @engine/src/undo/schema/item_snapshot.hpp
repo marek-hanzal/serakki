@@ -33,7 +33,6 @@ namespace serakki::undo {
         serakki::slot::Slot space_next = slot::kNoSlot;
         bool has_counters_field = false;
         serakki::item::runtime::Counters counters;
-        bool has_schedule = false;
         serakki::item::runtime::Deadlines timer_deadlines;
     };
 

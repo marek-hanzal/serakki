@@ -19,6 +19,7 @@
 #include "session/schema/session.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "vector/fn/view.hpp"
+#include "vector/schema/vector.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -66,7 +67,7 @@ namespace serakki::item::state::skb3 {
         const auto &items = session.items;
         const serakki::identity::Identity hold_id = include_hold ? items.holds[item_slot] : 0;
         const bool has_counters = items.has_counters[item_slot];
-        const bool has_schedule = items.schedule_present[item_slot];
+        const bool has_schedule = items.deadlines[item_slot].size != 0;
         wire::writer::varint(writer, items.ids[item_slot]);
         wire::writer::varint(writer, items.revisions[item_slot]);
         const std::uint8_t flags =

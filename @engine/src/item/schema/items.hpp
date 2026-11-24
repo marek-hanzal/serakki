@@ -48,15 +48,17 @@ namespace serakki::item {
         slot::SlotVector next_in_space;
 
         /*
-         * Counter masks serve Condition checks. Presence flags distinguish
-         * absent checkpoint fields from saved fields with no entries.
+         * Counter masks serve Condition checks. has_counters preserves a saved
+         * empty Counter field separately from an absent field.
          */
         std::vector<runtime::CounterMask> counter_masks;
         std::vector<std::uint8_t> has_counters;
         std::vector<runtime::Counters> counter_entries;
-        std::vector<std::uint8_t> schedule_present;
 
-        /* Live Interval deadlines and the flag for a pending wheel repair during undo. */
+        /*
+         * Live Interval deadlines and the flag for a pending wheel repair during undo.
+         * An empty deadline list means this slot has no schedule.
+         */
         std::vector<std::uint8_t> timer_dirty;
         std::vector<runtime::Deadlines> deadlines;
 

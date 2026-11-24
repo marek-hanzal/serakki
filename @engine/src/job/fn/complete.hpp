@@ -47,10 +47,6 @@ namespace serakki::production::input {
     struct Scratch;
 }
 
-namespace serakki::outcome::plan {
-    struct Plan;
-}
-
 namespace serakki::random {
     struct State;
 }
@@ -68,7 +64,6 @@ namespace serakki::job {
         serakki::record::Records &records,
         serakki::random::State &random,
         serakki::job::handle::JobHandle handle,
-        serakki::outcome::plan::Plan &plan,
         serakki::outcome::Scratch &outcomes,
         serakki::production::input::Scratch &inputs
     ) {
@@ -123,6 +118,7 @@ namespace serakki::job {
             origin,
         };
         const serakki::outcome::plan::Context plan_context{context, origin, 0};
+        auto &plan = outcomes.plan;
         const auto record_mark = serakki::record::mark(records);
         try {
             serakki::outcome::plan::select(program, plan_context, random, outcomes.condition, outcomes.selection, plan);

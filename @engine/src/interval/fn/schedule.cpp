@@ -64,9 +64,6 @@ namespace serakki::interval {
     }
 
     void activate(serakki::interval::Schedule &schedule, const serakki::item::Items &items, Slot item_slot) {
-        if (!items.schedule_present[item_slot]) {
-            return;
-        }
         const auto deadlines = vector::view(items.deadlines[item_slot]);
         if (deadlines.empty()) {
             return;
@@ -145,9 +142,7 @@ namespace serakki::interval {
     void arm(serakki::interval::Schedule &schedule, const serakki::item::Items &items) {
         /* Activate timers for all imported scheduled items. */
         for (Slot item_slot = items.head; item_slot != kNoSlot; item_slot = items.next_in_order[item_slot]) {
-            if (items.schedule_present[item_slot]) {
-                serakki::interval::activate(schedule, items, item_slot);
-            }
+            serakki::interval::activate(schedule, items, item_slot);
         }
     }
 

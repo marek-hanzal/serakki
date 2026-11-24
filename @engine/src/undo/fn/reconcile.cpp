@@ -65,7 +65,7 @@ namespace serakki::undo {
         if (!session.intervals.dirty_slots.empty()) {
             for (Slot s : session.intervals.dirty_slots) {
                 session.items.timer_dirty[s] = 0;
-                if (session.items.ids[s] == 0 || !session.items.schedule_present[s]) {
+                if (session.items.ids[s] == 0) {
                     continue;
                 }
                 const auto deadlines = vector::view(session.items.deadlines[s]);

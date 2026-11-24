@@ -1,4 +1,4 @@
-/* long-file: 316 lines; installation, retirement and undo restore maintain the same Item slots and indexes. */
+/* long-file: 309 lines; installation, retirement and undo restore maintain the same Item slots and indexes. */
 #include "item/fn/lifecycle.hpp"
 
 #include "board-index/fn/edit.hpp"
@@ -68,7 +68,6 @@ namespace serakki::item {
         Slot space_slot,
         bool has_counters,
         serakki::item::runtime::Counters counters,
-        bool has_schedule,
         serakki::item::runtime::Deadlines timer_deadlines
     ) {
         Slot item_slot = kNoSlot;
@@ -94,7 +93,6 @@ namespace serakki::item {
             session.items.counter_masks.push_back(0);
             session.items.has_counters.push_back(0);
             session.items.counter_entries.emplace_back();
-            session.items.schedule_present.push_back(0);
             session.items.timer_dirty.push_back(0);
             session.items.deadlines.emplace_back();
         }
@@ -117,7 +115,6 @@ namespace serakki::item {
         session.items.counter_masks[item_slot] = mask;
         session.items.has_counters[item_slot] = has_counters ? 1 : 0;
         session.items.counter_entries[item_slot] = std::move(counters);
-        session.items.schedule_present[item_slot] = has_schedule ? 1 : 0;
         session.items.timer_dirty[item_slot] = 0;
         session.items.deadlines[item_slot] = std::move(timer_deadlines);
 
@@ -160,9 +157,9 @@ namespace serakki::item {
         }
 
         const auto &intervals = def.intervals;
-        const bool has_sched = !intervals.authored.empty();
+        const bool has_intervals = !intervals.authored.empty();
         serakki::item::runtime::Deadlines deadlines;
-        if (has_sched) {
+        if (has_intervals) {
             /*
              * Items spawned during Phase 2 (before timer_timeline_ms advances) receive +kStepMs offset
              * so they earn zero retroactive time during this step.
@@ -189,10 +186,9 @@ namespace serakki::item {
             space_slot,
             has_counters,
             std::move(counters),
-            has_sched,
             std::move(deadlines)
         );
-        if (has_sched) {
+        if (has_intervals) {
             serakki::interval::activate(session.intervals, session.items, item_slot);
         }
 
@@ -225,13 +221,12 @@ namespace serakki::item {
             items.next_in_space[item_slot],
             items.has_counters[item_slot] != 0,
             items.counter_entries[item_slot],
-            items.schedule_present[item_slot] != 0,
             items.deadlines[item_slot],
         };
     }
 
     void erase(serakki::session::Session &session, Slot item_slot, bool defer_free) {
-        if (session.items.schedule_present[item_slot]) {
+        if (session.items.deadlines[item_slot].size != 0) {
             serakki::interval::deactivate(session.intervals, item_slot);
         }
         serakki::board::index::erase(session.spaces, session.items, session.config->spaces, item_slot);
@@ -252,7 +247,6 @@ namespace serakki::item {
         session.items.counter_masks[item_slot] = 0;
         session.items.has_counters[item_slot] = 0;
         vector::clear(session.items.counter_entries[item_slot]);
-        session.items.schedule_present[item_slot] = 0;
         vector::clear(session.items.deadlines[item_slot]);
         --session.items.live_count;
         if (session.journal.transaction_depth > 0) {
@@ -284,7 +278,6 @@ namespace serakki::item {
             }
         }
         session.items.counter_masks[item_slot] = mask;
-        session.items.schedule_present[item_slot] = snapshot.has_schedule ? 1 : 0;
         session.items.deadlines[item_slot] = snapshot.timer_deadlines;
 
         flat_map::insert_or_assign(session.items.by_id, snapshot.id, item_slot);
@@ -308,7 +301,7 @@ namespace serakki::item {
             snapshot.definition_index
         );
         ++session.items.live_count;
-        if (snapshot.has_schedule) {
+        if (snapshot.timer_deadlines.size != 0) {
             serakki::interval::activate(session.intervals, session.items, item_slot);
         }
     }

@@ -108,7 +108,6 @@ namespace serakki::session {
                 space_slot,
                 item_state.counters.has_value(),
                 std::move(counters),
-                item_state.schedule.has_value(),
                 std::move(interval_deadlines)
             );
         }

@@ -1,4 +1,4 @@
-// long-file: 294 lines; plans one Outcome in draw order against the same pinned context.
+// long-file: 293 lines; plans one Outcome in draw order against the same pinned context.
 #include "outcome-plan/fn/select.hpp"
 
 #include "board-location/schema/location.hpp"
@@ -113,7 +113,6 @@ namespace serakki::outcome::plan {
                 self_def = {config.items.entries[index].uid, index};
             }
         }
-        plan.origin_item = self_id;
         plan.owner_def = self_def;
 
         const auto available = [&](definition::Index gate) -> bool {

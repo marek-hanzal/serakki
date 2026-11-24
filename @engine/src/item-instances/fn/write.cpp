@@ -19,6 +19,7 @@
 #include "space/fn/find.hpp"
 #include "space/schema/spaces.hpp"
 #include "uid/schema/uid.hpp"
+#include "vector/schema/vector.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -99,7 +100,7 @@ namespace serakki::item::instances::skb3 {
             wire::writer::varint(writer, items.revisions[s]);
             wire::writer::varint(writer, serakki::item::definition_uid(session.items, session.config->items, s));
             serakki::board::location::skb3::write(writer, items.locations[s]);
-            const bool has_schedule = items.schedule_present[s];
+            const bool has_schedule = items.deadlines[s].size != 0;
             wire::writer::boolean(writer, has_schedule);
             if (has_schedule) {
                 const auto &intervals = session.config->items.entries[items.definitions[s]].intervals;
