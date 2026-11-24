@@ -38,7 +38,6 @@ Every reader validates complete consumption (no trailing bytes), canonical primi
 | `1` | `command` | Bidirectional | Execute command request / command reply |
 | `2` | `query` | Bidirectional | Execute read-only query / query reply |
 | `3` | `control` | Bidirectional | Execute ephemeral control / control reply |
-| `5` | `inspection` | Engine → Host | World invariant inspection report |
 | `6` | `failure` | Engine → Host | Out-of-band failure envelope (`nativeError` / WASM status 1) |
 
 ## Shared compound layouts
@@ -413,11 +412,6 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 | `130` | `publication.consume` | `throughSequence: varint`, `viewRevision: varint`, `resetRevision: varint`, `navigationSequence: null<varint>` | `pending: bool` → `{ pending }` |
 
 ---
-
-## `MessageKind::inspection` (`5`, Engine → Host)
-1. `engine: text`
-2. `worldIntegrity: bool`
-3. `worldIntegrityError: opt<Failure>`
 
 ## `MessageKind::failure` (`6`, Engine → Host)
 1. `Failure`

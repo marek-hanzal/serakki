@@ -9,7 +9,7 @@ namespace serakki::session::state {
 
     /*
      * Captures the Session's gameplay values in an independent snapshot.
-     * Interaction holds are included so inspection can check the complete
+     * Interaction holds are included so validation can check the complete
      * live state against the compiled Config.
      */
     [[nodiscard]] State capture(const serakki::session::Session &session);

@@ -1,4 +1,4 @@
-// long-file: 335 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
+// long-file: 330 lines; Session wire tests share one construct, command and checkpoint harness over SKB3 bytes.
 #include "board-location/fn/read.hpp"
 #include "board-location/schema/location.hpp"
 #include "check.hpp"
@@ -14,10 +14,12 @@
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "location/schema/location.hpp"
+#include "session-index/fn/validate.hpp"
+#include "session-state/fn/capture.hpp"
+#include "session-state/fn/validate.hpp"
 #include "session-state/schema/state.hpp"
 #include "session/fn/command.hpp"
 #include "session/fn/create.hpp"
-#include "session/fn/inspect.hpp"
 #include "session/fn/query.hpp"
 #include "session/schema/session.hpp"
 #include "simulation/constant/step_ms.hpp"
@@ -37,7 +39,6 @@
 #include <memory>
 #include <optional>
 #include <span>
-#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -199,14 +200,8 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
         continued_counters && continued_counters->size() == 1 && continued_counters->front().state.value.units == 18
     );
 
-    serakki::skb3::Writer inspection;
-    serakki::session::inspect(*restored, inspection);
-    auto ir = wire::reader::open(wire::writer::bytes(inspection));
-    wire::reader::header(ir, serakki::skb3::message::Kind::inspection);
-    ENGINE_CHECK(wire::reader::text(ir) == "engine");
-    ENGINE_CHECK(wire::reader::boolean(ir) == true);
-    ENGINE_CHECK(wire::reader::boolean(ir) == false);
-    wire::reader::require_complete(ir);
+    serakki::session::state::validate(serakki::session::state::capture(*restored), *restored->config);
+    serakki::session::index::validate(*restored);
 }
 
 /** Positions a reader after the transaction header of a command reply, at its events. */

@@ -20,7 +20,6 @@
 #include "session/fn/command.hpp"
 #include "session/fn/control.hpp"
 #include "session/fn/create.hpp"
-#include "session/fn/inspect.hpp"
 #include "session/fn/query.hpp"
 #include "session/schema/session.hpp"
 #include "error/fn/write.hpp"
@@ -151,8 +150,7 @@ std::uint32_t serakki_create(std::uint32_t length) noexcept {
     });
 }
 
-// Runs one finite operation on the reserved input: 1 command, 2 query, 3 control,
-// 6 inspect, which requires empty input.
+// Runs one finite operation on the reserved input: 1 command, 2 query, 3 control.
 std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noexcept {
     return protect([&] {
         if (!session.engine || session.closed)
@@ -168,11 +166,6 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
             break;
         case 3:
             serakki::session::control(engine, input, session.writer);
-            break;
-        case 6:
-            if (!input.empty())
-                throw serakki::error::make(WireErrorCode::invalid_message, "WASM read has no input.");
-            serakki::session::inspect(engine, session.writer);
             break;
         default:
             throw serakki::error::make(WireErrorCode::unsupported_operation, "Unknown WASM operation.");

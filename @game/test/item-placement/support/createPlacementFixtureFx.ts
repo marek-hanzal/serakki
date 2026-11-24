@@ -1,5 +1,4 @@
 import type { z } from "zod";
-import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -44,12 +43,5 @@ export const createPlacementFixtureFx = Effect.fn("createPlacementFixtureFx")(fu
 					config: prepared,
 				})
 			: yield* restoreEngineFixtureFx(prepared, checkpoint);
-	yield* Effect.addFinalizer(() =>
-		Effect.sync(() => {
-			assert.partialDeepStrictEqual(fixture.binding.decodeFn(fixture.engine.inspect()), {
-				worldIntegrity: true,
-			});
-		}),
-	);
 	return fixture;
 });

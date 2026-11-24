@@ -23,7 +23,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 
 [`docs/skb3.md`](../skb3.md) is the single normative specification of SKB3 wire layouts; C++ and TypeScript each implement directly against it.
 
-- Configuration, constructor input, commands, replies, queries, controls, inspection and failures all use SKB3 (`serakki-binary-3`); there is no other format.
+- Configuration, constructor input, commands, replies, queries, controls and failures all use SKB3 (`serakki-binary-3`); there is no other format.
 - Readers validate complete consumption, canonical varints, lengths, tags and UTF-8. Malformed bytes fail their single codec and no partial reply escapes.
 - Command, query and control use disjoint numeric `op` codes; a code from another channel is rejected. Query and control use one pinned read fence and never advance RNG or identity or clear command records.
 - `checkpoint.save` reads the durable checkpoint without transient holds; `state.inspect` reads the live World including holds.

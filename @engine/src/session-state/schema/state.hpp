@@ -14,8 +14,8 @@
 namespace serakki::session::state {
 
     /*
-     * Gameplay values of one Session at a save or inspection boundary.
-     * Checkpoint decoding and inspection assemble the same values to check how
+     * Gameplay values of one Session at a save or validation boundary.
+     * Checkpoint decoding and live capture assemble the same values to check how
      * instances refer to one another and to definitions in Config.
      *
      * On restore, session::restore creates the Spaces, places their Items and

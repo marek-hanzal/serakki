@@ -65,13 +65,6 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 					checkpoint,
 				},
 			});
-	yield* Effect.addFinalizer(() =>
-		Effect.sync(() => {
-			assert.partialDeepStrictEqual(fixture.binding.decodeFn(fixture.engine.inspect()), {
-				worldIntegrity: true,
-			});
-		}),
-	);
 	/** One `publication.read`; audio hints exist only relative to a previously observed Board. */
 	const readFn = (previousBoard: EngineWorkerViewSchema.Type["board"] = null) =>
 		EnginePublicationSchema.parse(

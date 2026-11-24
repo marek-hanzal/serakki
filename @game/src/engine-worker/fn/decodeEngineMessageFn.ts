@@ -1,4 +1,4 @@
-// long-file: 1735 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1724 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import { projectConfigFn } from "~/skb3-config/fn/projectConfigFn";
@@ -1695,17 +1695,6 @@ export function decodeEngineMessageFn(
 			case Skb3.MessageKind.Control:
 				value = controlReplyFn(reader);
 				break;
-			case Skb3.MessageKind.Inspection: {
-				const engine = textFn(reader);
-				const worldIntegrity = boolFn(reader);
-				const out: Record<string, unknown> = {
-					engine,
-					worldIntegrity,
-				};
-				if (boolFn(reader)) out.worldIntegrityError = failureFn(reader);
-				value = out;
-				break;
-			}
 			case Skb3.MessageKind.Failure:
 				value = failureFn(reader);
 				break;

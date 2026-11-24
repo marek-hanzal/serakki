@@ -84,7 +84,7 @@ Steps live in [game-worker.md](../domains/game-worker.md#changing-this-island) (
 Use these owners alongside the [persisted World state map](../domains/engine.md#adding-persisted-world-state).
 
 1. `@game/src/game-persistence/schema/StateItemSchema.ts` — when the field is per Item rather than per World.
-2. Add inspection when needed in [`session::inspect`](../../@engine/src/session/fn/inspect.cpp).
+2. Add its invariants to the [State validator](../../@engine/src/session-state/fn/validate.hpp) when needed.
 3. For a visible value, update the [C++ projection owner](../domains/engine.md#ownership) and `@game/src/game-view/schema/GameViewSchema.ts`.
 4. Save fixtures: State literals in Game tests (`grep -rl "currentSpace:" @game/test`, e.g. `@game/test/game-persistence/fx/SerakkiSaveCodec.test.ts`, `@game/test/game-persistence/fx/fromStateFx.test.ts`). No migration ([version.md](version.md)).
 5. Validate: `mise -C @engine run test` + `test-sanitize`, `mise -C @game run test -- test/game-persistence test/engine-worker`, module `check`s.

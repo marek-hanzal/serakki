@@ -236,12 +236,10 @@ export const createWasmGameEngineFx = Effect.fn("createWasmGameEngineFx")(functi
 			if (!closed) closeFn();
 			throw cause;
 		}
-		const empty = new Uint8Array();
 		return {
 			command: (...args: unknown[]) => requestBytesFn(1, args),
 			query: (...args: unknown[]) => requestBytesFn(2, args),
 			control: (...args: unknown[]) => requestBytesFn(3, args),
-			inspect: () => executeFn(6, empty),
 			free: () => {
 				if (closed) return;
 				closed = true;

@@ -8,7 +8,6 @@
 #include "session/fn/command.hpp"
 #include "session/fn/control.hpp"
 #include "session/fn/create.hpp"
-#include "session/fn/inspect.hpp"
 #include "session/fn/query.hpp"
 #include "session/schema/session.hpp"
 #include "error/fn/write.hpp"
@@ -245,23 +244,13 @@ napi_value NAPI_CDECL js_free(napi_env env, napi_callback_info info) noexcept {
     });
 }
 
-napi_value NAPI_CDECL js_inspect(napi_env env, napi_callback_info info) noexcept {
-    return guard_napi(env, [&] {
-        const Args args(env, info);
-        auto &holder = unwrap_holder(env, args.recv);
-        serakki::session::inspect(holder.require(), holder.writer);
-        return copy_out(env, holder.writer);
-    });
-}
-
 napi_value init_addon(napi_env env, napi_value exports) noexcept {
     return guard_napi(env, [&] {
-        constexpr std::array<napi_property_descriptor, 5> methods{{
+        constexpr std::array<napi_property_descriptor, 4> methods{{
             {"command", nullptr, js_command, nullptr, nullptr, nullptr, napi_default_method, nullptr},
             {"query", nullptr, js_query, nullptr, nullptr, nullptr, napi_default_method, nullptr},
             {"control", nullptr, js_control, nullptr, nullptr, nullptr, napi_default_method, nullptr},
             {"free", nullptr, js_free, nullptr, nullptr, nullptr, napi_default_method, nullptr},
-            {"inspect", nullptr, js_inspect, nullptr, nullptr, nullptr, napi_default_method, nullptr},
         }};
         napi_value ctor = nullptr;
         check_napi(

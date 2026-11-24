@@ -131,8 +131,5 @@ it.effect(
 				x: 1,
 				y: 0,
 			});
-			expect(resumed.binding.decodeFn(resumed.engine.inspect())).toMatchObject({
-				worldIntegrity: true,
-			});
 		}),
 );

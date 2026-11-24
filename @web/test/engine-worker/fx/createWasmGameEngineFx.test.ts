@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 it("keeps returned bytes owned when WASM memory grows and the instance closes", async () => {
@@ -16,7 +17,12 @@ it("keeps returned bytes owned when WASM memory grows and the instance closes", 
 						payload: {},
 					}).outcome.kind,
 				).toBe("ok");
-				const held = fixture.engine.inspect();
+				const held = fixture.engine.query(
+					fixture.binding.encodeFn({
+						op: Skb3.Query["checkpoint.save"],
+						payload: {},
+					}),
+				);
 				const before = held.slice();
 
 				// Reserving a request larger than the image's initial 32 MiB grows linear memory.

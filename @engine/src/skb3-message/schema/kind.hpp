@@ -12,7 +12,6 @@ namespace serakki::skb3::message {
         command = 1,
         query = 2,
         control = 3,
-        inspection = 5,
         failure = 6,
     };
 

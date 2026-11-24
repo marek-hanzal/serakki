@@ -36,6 +36,7 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 	);
 	return {
 		engine,
+		binding,
 		commandFn: (request: {
 			readonly op: keyof typeof Skb3.Command;
 			readonly payload: unknown;
