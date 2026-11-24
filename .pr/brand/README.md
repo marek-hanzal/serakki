@@ -6,13 +6,11 @@ in consumer compositions.
 
 | Master | Approved design | Dimensions |
 | --- | --- | --- |
-| [serakki-logo.png](serakki-logo.png) | Standalone Serakki, one unicorn and light gold ornament; no subtitle | 1550 × 1015 |
-| [serakki-mini-logo.png](serakki-mini-logo.png) | The same brand family with a lower gold Mini label; the first of the three spacing proposals | 1549 × 1015 |
-| [serakki-studio-logo.png](serakki-studio-logo.png) | The same brand family with a lower dark-plum STUDIO plaque | 1550 × 1162 |
+| [serakki-logo.png](serakki-logo.png) | Amethyst-and-gold Serakki lettering set into grassy stone outcrops | 2184 × 840 |
+| [serakki-mini-logo.png](serakki-mini-logo.png) | Serakki with a gold Mini subtitle set into a flowering grassy ledge | 2184 × 840 |
+| [serakki-studio-logo.png](serakki-studio-logo.png) | Serakki with a gold Studio subtitle inlaid in plum-colored stone | 2184 × 840 |
 
-The Mini master is the explicitly selected first spacing proposal, not the later
-v5 layout. Proposals and validation records belong under `.out/`; they are not
-alternative production masters.
+Keep proposals and validation records under `.out/`.
 
 ## Consumers
 
