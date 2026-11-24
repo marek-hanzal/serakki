@@ -120,6 +120,7 @@ export const createFixtureFn = async (
 		throw new Error("Missing bridge listeners.");
 	return {
 		owner,
+		registry,
 		readProjectFx,
 		routerState,
 		blockFn: () => {

@@ -69,12 +69,14 @@ export const registerBoardToolsFx = Effect.fn("registerBoardToolsFx")(function* 
 					message: formatMcpErrorFn(cause),
 				} satisfies BoardCommandRequestFailureSchema.Type;
 				return {
-					...readMcpJsonResultFn({
-						status: "failed",
-						executionStatus: failure.executionStatus,
-						failure,
-						steps: [],
-					}),
+					...readMcpJsonResultFn(
+						readBoardCommandReceiptFn({
+							status: "failed",
+							steps: [],
+							screenshots: [],
+							failure,
+						}),
+					),
 					isError: true,
 				};
 			}

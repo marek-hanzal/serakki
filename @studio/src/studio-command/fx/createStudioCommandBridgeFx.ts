@@ -129,6 +129,8 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 			)
 				return;
 			const request = pending.get(candidate.id);
+			// A late or foreign response is never a second settlement or cancellation confirmation; it is dropped unparsed.
+			if (request === undefined || request.sender !== sender) return;
 			const result = StudioCommandResultSchema.safeParse(
 				match<unknown>(candidate)
 					.with(
@@ -139,8 +141,6 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 					)
 					.otherwise(() => undefined),
 			);
-			// A late response is never a second settlement or cancellation confirmation for the caller.
-			if (request === undefined || request.sender !== sender) return;
 			pending.delete(candidate.id);
 			request.cleanupFn();
 			if (result.success) {

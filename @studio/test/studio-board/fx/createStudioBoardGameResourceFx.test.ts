@@ -1,38 +1,32 @@
-// long-file: 759 lines; Board owner lifecycle scenarios share one Worker transport stub, the project builders and the remote-room bootstrap.
+// long-file: 555 lines; one Board owner lifecycle suite (host-service pinning, in-batch reset and relocation, start restoration, revision replacement, creation failure) over one remote-room bootstrap; screenshot capture is the .capture sibling.
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoardTestHostLayer";
-import { studioBoardTestProject } from "~test/studio-board/support/studioBoardTestProject";
 import type { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Cause, Deferred, Effect, Exit, Fiber, Scope, SubscriptionRef } from "effect";
+import { Cause, Deferred, Effect, Fiber, SubscriptionRef } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { describe, expect, it } from "@effect/vitest";
-import { afterEach, beforeEach, vi } from "vitest";
-import { TestClock } from "effect/testing";
+import { vi } from "vitest";
 
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
 import * as BoardGameFactory from "~studio/studio-board/fx/createStudioBoardGameFx";
 import { RendererLifecycleError } from "~/renderer/error/RendererLifecycleError";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import {
+	createProject,
+	installWorkerTransportFn,
+} from "./createStudioBoardGameResourceFx.test/fixture";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import {
 	StudioTestUids as U,
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
-
-const createProject = (revision: number): ProjectPayloadSchema.Type => ({
-	...studioBoardTestProject,
-	updatedAtMs: revision + 1,
-	revision,
-});
 
 const createRemoteProject = (revision: number): ProjectPayloadSchema.Type => ({
 	...createProject(revision),
@@ -138,20 +132,7 @@ const initializeRemoteFx = (owner: StudioBoardGameResource, game: StudioBoardGam
 		return remote.id;
 	});
 
-let transportScope: Scope.Closeable;
-let transport: Effect.Success<ReturnType<typeof createGameWorkerTransportFixtureFx>>;
-beforeEach(async () => {
-	transportScope = Effect.runSync(Scope.make());
-	transport = await Effect.runPromise(
-		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
-	);
-	vi.stubGlobal("Worker", transport.Worker);
-});
-afterEach(async () => {
-	await Effect.runPromise(Scope.close(transportScope, Exit.void));
-	vi.unstubAllGlobals();
-	vi.restoreAllMocks();
-});
+const readTransportFn = installWorkerTransportFn();
 
 describe("Board Scenario createStudioBoardGameResourceFx", () => {
 	it("pins selected host services across deferred Board creation, reset and release", async () => {
@@ -243,195 +224,6 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		expect(records.filter((record) => record.event === "session-started")).toHaveLength(2);
 		expect(records.filter((record) => record.event === "session-ended")).toHaveLength(2);
 	});
-
-	it("waits for the newly rendered Board scene before capturing after reset", async () => {
-		const owner = await Effect.runPromise(
-			createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer)),
-		);
-		const project = createProject(1);
-		await Effect.runPromise(owner.syncFx(project));
-		const first = await Effect.runPromise(SubscriptionRef.get(owner.state));
-		if (first.type !== "ready") throw new Error("Board is missing.");
-		let oldCaptureCount = 0;
-		const unregisterOldFn = owner.registerSceneCaptureFn(
-			first.resource.game,
-			Effect.sync(() => {
-				oldCaptureCount++;
-				return "data:image/png;base64,old";
-			}),
-		);
-		const batch = Effect.runPromise(
-			owner.runCommandsFx(project, [
-				{
-					id: "reset-before-capture",
-					type: "reset",
-				},
-				{
-					id: "new-image",
-					type: "screenshot",
-				},
-			]),
-		);
-		let refreshedGame: StudioBoardGame | undefined;
-		await vi.waitFor(async () => {
-			const state = await Effect.runPromise(SubscriptionRef.get(owner.state));
-			expect(state.type).toBe("ready");
-			if (state.type !== "ready") return;
-			expect(state.resource.game).not.toBe(first.resource.game);
-			refreshedGame = state.resource.game;
-		});
-		if (refreshedGame === undefined) throw new Error("Reset Board is missing.");
-		const unregisterNewFn = owner.registerSceneCaptureFn(
-			refreshedGame,
-			Effect.succeed("data:image/png;base64,new"),
-		);
-		const result = await batch;
-		expect(result.screenshots).toEqual([
-			{
-				id: "new-image",
-				dataUrl: "data:image/png;base64,new",
-			},
-		]);
-		expect(oldCaptureCount).toBe(0);
-		unregisterNewFn();
-		unregisterOldFn();
-		await Effect.runPromise(owner.releaseCurrentFx);
-	});
-
-	it.effect("keeps a late-registered Board capture alive beyond the registration deadline", () =>
-		Effect.gen(function* () {
-			const screenshotStarted = yield* Deferred.make<void>();
-			const captureEntered = yield* Deferred.make<void>();
-			const releaseCapture = yield* Deferred.make<void>();
-			const owner = yield* createStudioBoardGameResourceFx().pipe(
-				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-				Effect.provideService(
-					ProjectResourceUrls,
-					yield* createHttpProjectResourceUrlsFx({
-						baseUrl: "http://localhost/api",
-					}),
-				),
-				Effect.provideService(ApplicationDiagnostics, {
-					writeApplicationLogFx: () => Effect.void,
-					writeDiagnosticRecordFx: () => Effect.void,
-				}),
-			);
-			const project = createProject(1);
-			yield* owner.syncFx(project);
-			const state = yield* SubscriptionRef.get(owner.state);
-			if (state.type !== "ready") throw new Error("Board is missing.");
-			// The batch activates its session immediately before the screenshot step starts.
-			const requestFn = state.resource.game.requestFn;
-			vi.spyOn(state.resource.game, "requestFn").mockImplementation((request) =>
-				requestFn(request).then((response) => {
-					if (request.op === "session.activate")
-						Effect.runSync(Deferred.succeed(screenshotStarted, undefined));
-					return response;
-				}),
-			);
-			const batch = yield* Effect.forkChild(
-				owner.runCommandsFx(project, [
-					{
-						id: "late-image",
-						type: "screenshot",
-					},
-				]),
-			);
-			let unregisterFn: (() => void) | undefined;
-			try {
-				yield* Deferred.await(screenshotStarted);
-				yield* Effect.yieldNow;
-				yield* TestClock.adjust(1_000);
-				expect(batch.pollUnsafe()).toBeUndefined();
-				unregisterFn = owner.registerSceneCaptureFn(
-					state.resource.game,
-					Deferred.succeed(captureEntered, undefined).pipe(
-						Effect.andThen(Deferred.await(releaseCapture)),
-						Effect.as("data:image/png;base64,late"),
-					),
-				);
-				yield* Deferred.await(captureEntered);
-				yield* TestClock.adjust(4_000);
-				expect(batch.pollUnsafe()).toBeUndefined();
-				yield* Deferred.succeed(releaseCapture, undefined);
-				const result = yield* Fiber.join(batch);
-				expect(result.status).toBe("success");
-				expect(result.screenshots).toEqual([
-					{
-						id: "late-image",
-						dataUrl: "data:image/png;base64,late",
-					},
-				]);
-			} finally {
-				unregisterFn?.();
-				yield* Fiber.interrupt(batch);
-				yield* owner.releaseCurrentFx;
-			}
-		}),
-	);
-
-	it.effect(
-		"fails and retires an unsettled screenshot at its deadline, skipping the later Board command",
-		() =>
-			Effect.gen(function* () {
-				const owner = yield* createStudioBoardGameResourceFx().pipe(
-					Effect.provide(StudioBoardTestHostLayer),
-				);
-				const project = createProject(1);
-				yield* owner.syncFx(project);
-				const state = yield* SubscriptionRef.get(owner.state);
-				if (state.type !== "ready") throw new Error("Board is missing.");
-				const entered = yield* Deferred.make<void>();
-				let cancelled = false;
-				const unregisterFn = owner.registerSceneCaptureFn(
-					state.resource.game,
-					Deferred.succeed(entered, undefined).pipe(
-						Effect.andThen(Effect.never),
-						Effect.ensuring(
-							Effect.sync(() => {
-								cancelled = true;
-							}),
-						),
-					),
-				);
-				const batch = yield* Effect.forkChild(
-					owner.runCommandsFx(project, [
-						{
-							id: "unsettled-image",
-							type: "screenshot",
-						},
-						{
-							id: "later-board",
-							type: "board",
-							data: {},
-						},
-					]),
-				);
-				yield* Deferred.await(entered);
-				yield* TestClock.adjust(14999);
-				expect(batch.pollUnsafe()).toBeUndefined();
-				yield* TestClock.adjust(1);
-				const result = yield* Fiber.join(batch);
-				expect(result.status).toBe("failed");
-				expect(result.steps).toMatchObject([
-					{
-						id: "unsettled-image",
-						status: "failed",
-						error: expect.stringContaining(
-							"The Board screenshot did not finish rendering.",
-						),
-					},
-					{
-						id: "later-board",
-						status: "skipped",
-					},
-				]);
-				expect(result.screenshots).toEqual([]);
-				expect(cancelled).toBe(true);
-				unregisterFn();
-				yield* owner.releaseCurrentFx;
-			}),
-	);
 
 	it.effect("resets inside a batch and continues against the fresh Board in manual mode", () =>
 		Effect.gen(function* () {
@@ -631,8 +423,8 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const replacement = yield* owner.publishFx(createProject(2)).pipe(Effect.forkChild);
 			yield* Deferred.await(releaseEntered);
 
-			expect(transport.workers).toHaveLength(1);
-			expect(transport.workers[0]?.terminated).toBe(false);
+			expect(readTransportFn().workers).toHaveLength(1);
+			expect(readTransportFn().workers[0]?.terminated).toBe(false);
 			expect(yield* SubscriptionRef.get(owner.state)).toEqual({
 				type: "loading",
 				projectId: "studio-board",
@@ -645,14 +437,14 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			expect(state.type).toBe("ready");
 			if (state.type !== "ready") throw new Error("Replacement Studio game is missing.");
 			expect(state.resource.game.projectRevision).toBe(2);
-			expect(transport.workers).toHaveLength(2);
-			expect(transport.workers[0]?.terminated).toBe(true);
-			expect(transport.workers[1]?.terminated).toBe(false);
+			expect(readTransportFn().workers).toHaveLength(2);
+			expect(readTransportFn().workers[0]?.terminated).toBe(true);
+			expect(readTransportFn().workers[1]?.terminated).toBe(false);
 
 			yield* owner.releaseCurrentFx;
 			yield* owner.releaseCurrentFx;
-			expect(transport.workers).toHaveLength(2);
-			expect(transport.workers[1]?.terminated).toBe(true);
+			expect(readTransportFn().workers).toHaveLength(2);
+			expect(readTransportFn().workers[1]?.terminated).toBe(true);
 		}),
 	);
 
@@ -694,13 +486,13 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					projectId: "studio-board",
 					projectRevision: 2,
 				});
-				expect(transport.workers).toHaveLength(1);
-				expect(transport.workers[0]?.terminated).toBe(false);
+				expect(readTransportFn().workers).toHaveLength(1);
+				expect(readTransportFn().workers[0]?.terminated).toBe(false);
 
 				yield* owner.syncFx(createProject(1));
 				expect(yield* SubscriptionRef.get(owner.state)).toBe(failed);
-				expect(transport.workers).toHaveLength(1);
-				expect(transport.workers[0]?.terminated).toBe(false);
+				expect(readTransportFn().workers).toHaveLength(1);
+				expect(readTransportFn().workers[0]?.terminated).toBe(false);
 
 				yield* owner.syncFx(createProject(2));
 				const recovered = yield* SubscriptionRef.get(owner.state);
@@ -708,8 +500,8 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				if (recovered.type !== "ready")
 					throw new Error("Recovered Studio game is missing.");
 				expect(recovered.resource.game.projectRevision).toBe(2);
-				expect(transport.workers).toHaveLength(2);
-				expect(transport.workers[0]?.terminated).toBe(true);
+				expect(readTransportFn().workers).toHaveLength(2);
+				expect(readTransportFn().workers[0]?.terminated).toBe(true);
 
 				yield* owner.releaseCurrentFx;
 			}),
@@ -742,12 +534,12 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				projectRevision: 2,
 			});
 			expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
-			expect(transport.workers[1]?.terminated).toBe(true);
+			expect(readTransportFn().workers[1]?.terminated).toBe(true);
 
 			yield* owner.syncFx(createProject(1));
 			expect(yield* SubscriptionRef.get(owner.state)).toBe(failed);
 			expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
-			expect(transport.workers[1]?.terminated).toBe(true);
+			expect(readTransportFn().workers[1]?.terminated).toBe(true);
 
 			yield* owner.syncFx(createProject(2));
 			const recovered = yield* SubscriptionRef.get(owner.state);
@@ -755,7 +547,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			if (recovered.type !== "ready") throw new Error("Revision 2 did not recover.");
 			expect(recovered.resource.game.projectRevision).toBe(2);
 			expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(3);
-			expect(transport.workers).toHaveLength(3);
+			expect(readTransportFn().workers).toHaveLength(3);
 
 			yield* owner.releaseCurrentFx;
 		}),

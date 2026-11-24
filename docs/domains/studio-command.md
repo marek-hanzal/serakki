@@ -9,6 +9,7 @@ This domain owns execution against the currently open project and its ephemeral 
 | [createClientStudioCommandBridgeFx](../../@studio/src/studio-command/fx/createClientStudioCommandBridgeFx.ts) | Draft/navigation admission, canonical reread and request cancellation |
 | [runBoardCommandBatchFx](../../@studio/src/studio-command/fx/runBoardCommandBatchFx.ts) | Serializes actions and their typed receipts; Studio Board keeps its game/resource lifecycle |
 | [createBoardDirectionFx](../../@studio/src/studio-command/fx/createBoardDirectionFx.ts) | Directs only the acquired canvas through Game's camera, Locate and primary pointer seams |
+| [readBoardCommandReceiptFn](../../@studio/src/studio-command/fn/readBoardCommandReceiptFn.ts) | Compact receipt shared by MCP `board_command` and `serakki-cli studio play` |
 
 ## Invariants
 
