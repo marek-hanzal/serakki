@@ -1,4 +1,7 @@
 #include "atmosphere/fn/override.hpp"
+#include "vector/fn/buffer.hpp"
+#include "vector/fn/edit.hpp"
+#include "vector/fn/view.hpp"
 #include "clock/fn/set.hpp"
 #include "interval/fn/schedule.hpp"
 #include "item/fn/lifecycle.hpp"
@@ -41,6 +44,7 @@
 #include <utility>
 #include <vector>
 #include <memory>
+#include <span>
 
 namespace serakki::session {
 
@@ -67,21 +71,22 @@ void restore(Session &session, const state::State &state) {
         const Slot space_slot = serakki::space::find(session.spaces, item_state.location.space);
         serakki::item::runtime::Counters counters;
         if (item_state.counters) {
-            counters.reserve(static_cast<std::uint32_t>(item_state.counters->size()));
+            vector::reserve(counters, static_cast<std::uint32_t>(item_state.counters->size()));
             for (const auto &counter_state : *item_state.counters) {
                 const auto counter_index = serakki::counter::find(config.counters, counter_state.uid);
-                counters.push_back({counter_state.uid, counter_index, counter_state.state});
+                vector::push_back(counters, {counter_state.uid, counter_index, counter_state.state});
             }
         }
         serakki::item::runtime::Deadlines interval_deadlines;
         if (item_state.schedule) {
             const auto &intervals = config.items.entries[item_definition_index].intervals;
-            interval_deadlines.resize(static_cast<std::uint32_t>(intervals.by_uid.size()), 0);
+            vector::resize(interval_deadlines, static_cast<std::uint32_t>(intervals.by_uid.size()));
+            const auto receipts = vector::view(interval_deadlines);
             for (const auto &interval_state : *item_state.schedule) {
                 for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
                     const DefIdx interval_index = intervals.by_uid[receipt_slot];
                     if (intervals.authored[interval_index].uid == interval_state.uid) {
-                        interval_deadlines[receipt_slot] = interval_state.remaining_ms;
+                        receipts[receipt_slot] = interval_state.remaining_ms;
                         break;
                     }
                 }

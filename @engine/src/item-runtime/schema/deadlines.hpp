@@ -1,11 +1,11 @@
 #pragma once
 
-#include "kernel/small_vec.hpp"
+#include "vector/schema/vector.hpp"
 #include "time/schema/milliseconds.hpp"
 
 namespace serakki::item::runtime {
 
 /* Next Interval deadlines in the Item definition's receipt order. */
-using Deadlines = neon::SmallVec<serakki::time::Milliseconds, 2>;
+using Deadlines = serakki::vector::Vector<serakki::time::Milliseconds, 2>;
 
 }

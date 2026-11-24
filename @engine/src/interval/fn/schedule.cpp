@@ -5,7 +5,7 @@
 #include "error/failure.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-handle/schema/item_handle.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/view.hpp"
 #include "timing-wheel/fn/collect.hpp"
 #include "timing-wheel/fn/edit.hpp"
 #include "kernel/types.hpp"
@@ -33,6 +33,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <span>
 
 namespace serakki::interval {
 
@@ -51,7 +52,7 @@ serakki::time::Milliseconds remaining(
     Slot item_slot,
     interval::ReceiptIndex receipt_slot
 ) noexcept {
-    const std::uint64_t deadline = items.deadlines[item_slot][receipt_slot];
+    const std::uint64_t deadline = vector::view(items.deadlines[item_slot])[receipt_slot];
     std::uint64_t reference_time = header.timer_timeline_ms;
     if (header.step_phase == simulation::Phase::jobs && items.ids[item_slot] > header.step_cutoff) {
         reference_time = header.timer_timeline_ms + kStepMs;
@@ -64,7 +65,7 @@ serakki::time::Milliseconds remaining(
 
 void activate(serakki::interval::Schedule &schedule, const serakki::item::Items &items, Slot item_slot) {
     if (!items.schedule_present[item_slot]) return;
-    const auto &deadlines = items.deadlines[item_slot];
+    const auto deadlines = vector::view(items.deadlines[item_slot]);
     if (deadlines.empty()) return;
     serakki::time::Milliseconds earliest = deadlines[0];
     for (std::size_t i = 1; i < deadlines.size(); ++i) {
@@ -92,7 +93,7 @@ void credit(serakki::session::Session &session, Slot item_slot, std::vector<DefI
     const auto &intervals = session.config->items.entries[session.items.definitions[item_slot]].intervals.authored;
     const std::uint64_t timeline = session.header.timer_timeline_ms;
     const std::uint64_t previous_timeline = timeline - kStepMs;
-    auto &deadlines = session.items.deadlines[item_slot];
+    const auto deadlines = vector::view(session.items.deadlines[item_slot]);
     const bool record_undo = session.journal.transaction_depth > 0 && !session.journal.applying;
     serakki::time::Milliseconds earliest = std::numeric_limits<std::uint64_t>::max();
     for (std::uint32_t index = 0; index < intervals.size(); ++index) {

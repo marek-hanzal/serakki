@@ -1,4 +1,6 @@
 #include "clock/fn/set.hpp"
+#include "vector/fn/edit.hpp"
+#include "vector/fn/view.hpp"
 #include "identity/fn/issue.hpp"
 #include "interval/fn/schedule.hpp"
 #include "item/fn/lifecycle.hpp"
@@ -42,6 +44,7 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+#include <span>
 
 namespace wire = serakki::skb3;
 
@@ -118,9 +121,10 @@ void test_world_interval_credit_rollback() {
      */
     const auto invalid_second_due = second.period_ms + kStepMs;
     serakki::item::runtime::Deadlines deadlines;
-    deadlines.resize(2, 0);
-    deadlines[first.receipt_slot] = first_due;
-    deadlines[second.receipt_slot] = invalid_second_due;
+    serakki::vector::resize(deadlines, 2);
+    const auto receipts = serakki::vector::view(deadlines);
+    receipts[first.receipt_slot] = first_due;
+    receipts[second.receipt_slot] = invalid_second_due;
     const auto owner_id = serakki::identity::issue(world.identity_cursor);
     const auto owner = serakki::item::insert(world,
         owner_id, serakki::identity::issue(world.identity_cursor), 0, definition, {{0, 0}, world.spaces.rows[home].id}, home,

@@ -2,7 +2,7 @@
 #include "session/schema/session.hpp"
 
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/view.hpp"
 #include "kernel/types.hpp"
 #include "interval/schema/schedule.hpp"
 #include "item/schema/items.hpp"
@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <vector>
+#include <span>
 
 namespace serakki::undo {
 
@@ -53,11 +54,11 @@ void flush_wheels(serakki::session::Session &session) {
         for (Slot s : session.intervals.dirty_slots) {
             session.items.timer_dirty[s] = 0;
             if (session.items.ids[s] == 0 || !session.items.schedule_present[s]) continue;
-            const auto &dls = session.items.deadlines[s];
-            if (dls.empty()) continue;
-            serakki::time::Milliseconds earliest = dls[0];
-            for (std::size_t i = 1; i < dls.size(); ++i) {
-                if (dls[i] < earliest) earliest = dls[i];
+            const auto deadlines = vector::view(session.items.deadlines[s]);
+            if (deadlines.empty()) continue;
+            serakki::time::Milliseconds earliest = deadlines[0];
+            for (std::size_t i = 1; i < deadlines.size(); ++i) {
+                if (deadlines[i] < earliest) earliest = deadlines[i];
             }
             if (timer_horizon_changed)
                 timing::wheel::set_deadline_deferred(session.intervals.wheel, s, earliest);

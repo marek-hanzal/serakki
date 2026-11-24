@@ -16,7 +16,9 @@
 #include "flat-map/fn/edit.hpp"
 #include "flat-map/fn/find.hpp"
 #include "flat-map/schema/map.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/edit.hpp"
+#include "vector/fn/view.hpp"
+#include "vector/schema/vector.hpp"
 #include "timing-wheel/fn/collect.hpp"
 #include "timing-wheel/fn/edit.hpp"
 #include "timing-wheel/fn/reset_horizon.hpp"
@@ -33,6 +35,7 @@
 #include "skb3/schema/writer.hpp"
 #include "skb3_value.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -45,7 +48,6 @@
 namespace wire = serakki::skb3;
 namespace flat_map = serakki::flat_map;
 namespace counter = serakki::counter;
-
 using namespace neon;
 
 static void test_flat_map() {
@@ -71,22 +73,22 @@ static void test_flat_map() {
     }
 }
 
-static void test_small_vec() {
-    SmallVec<std::uint64_t, 2> v;
-    NEON_CHECK(v.empty());
-    v.push_back(10);
-    v.push_back(20);
-    NEON_CHECK(v.size() == 2 && v[0] == 10 && v[1] == 20);
-    v.push_back(30); // spills to heap
-    NEON_CHECK(v.size() == 3 && v[0] == 10 && v[1] == 20 && v[2] == 30);
-    v.insert_at(1, 15);
-    NEON_CHECK(v.size() == 4 && v[0] == 10 && v[1] == 15 && v[2] == 20 && v[3] == 30);
-    v.erase_at(2);
-    NEON_CHECK(v.size() == 3 && v[0] == 10 && v[1] == 15 && v[2] == 30);
-    auto copy = v;
-    NEON_CHECK(copy.size() == 3 && copy[2] == 30);
+static void test_vector() {
+    serakki::vector::Vector<std::uint64_t, 2> values;
+    NEON_CHECK(values.size == 0);
+    serakki::vector::push_back(values, 10);
+    serakki::vector::push_back(values, 20);
+    NEON_CHECK(std::ranges::equal(serakki::vector::view(values), std::array{10U, 20U}));
+    serakki::vector::push_back(values, 30);
+    NEON_CHECK(std::ranges::equal(serakki::vector::view(values), std::array{10U, 20U, 30U}));
+    serakki::vector::insert(values, 1, 15);
+    NEON_CHECK(std::ranges::equal(serakki::vector::view(values), std::array{10U, 15U, 20U, 30U}));
+    serakki::vector::erase(values, 2);
+    NEON_CHECK(std::ranges::equal(serakki::vector::view(values), std::array{10U, 15U, 30U}));
+    auto copy = values;
+    NEON_CHECK(std::ranges::equal(serakki::vector::view(copy), std::array{10U, 15U, 30U}));
     auto moved = std::move(copy);
-    NEON_CHECK(moved.size() == 3 && moved[1] == 15 && copy.empty());
+    NEON_CHECK(copy.size == 0 && std::ranges::equal(serakki::vector::view(moved), std::array{10U, 15U, 30U}));
 }
 
 static void test_timing_wheel() {
@@ -240,7 +242,7 @@ static void test_skb3_tagged_admission() {
 
 void test_kernel() {
     test_flat_map();
-    test_small_vec();
+    test_vector();
     test_timing_wheel();
     test_skb3_roundtrip();
     test_skb3_tagged_admission();

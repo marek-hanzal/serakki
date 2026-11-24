@@ -1,4 +1,4 @@
-/* long-file: 259 lines; installation, retirement and undo restore maintain the same Item slots and indexes. */
+/* long-file: 266 lines; installation, retirement and undo restore maintain the same Item slots and indexes. */
 #include "item/fn/lifecycle.hpp"
 
 #include "identity/fn/issue.hpp"
@@ -17,7 +17,10 @@
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
 #include "flat-map/fn/edit.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/buffer.hpp"
+#include "vector/fn/edit.hpp"
+#include "vector/fn/view.hpp"
+#include "vector/schema/vector.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
 #include "location/schema/location.hpp"
@@ -43,6 +46,7 @@
 #include <utility>
 #include <vector>
 #include <memory>
+#include <span>
 
 namespace serakki::item {
 
@@ -105,8 +109,9 @@ Slot insert(
     session.items.order_keys[item_slot] = session.next_order_key++;
 
     std::uint64_t mask = 0;
-    for (const auto &c : counters) {
-        if (c.definition_index != kNoDef && c.definition_index < 64) mask |= (std::uint64_t{1} << c.definition_index);
+    for (const auto &counter : vector::view(counters)) {
+        if (counter.definition_index != kNoDef && counter.definition_index < 64)
+            mask |= (std::uint64_t{1} << counter.definition_index);
     }
     session.items.counter_masks[item_slot] = mask;
     session.items.has_counters[item_slot] = has_counters ? 1 : 0;
@@ -140,9 +145,9 @@ Slot create(
     serakki::item::runtime::Counters counters;
     const bool has_counters = !def.initial_counters.empty();
     if (has_counters) {
-        counters.reserve(static_cast<std::uint32_t>(def.initial_counters.size()));
+        vector::reserve(counters, static_cast<std::uint32_t>(def.initial_counters.size()));
         for (const auto &initial : def.initial_counters) {
-            counters.push_back({initial.counter.uid, initial.counter.idx, initial.state});
+            vector::push_back(counters, {initial.counter.uid, initial.counter.idx, initial.state});
         }
     }
 
@@ -156,10 +161,11 @@ Slot create(
          */
         const std::uint64_t base_timeline =
             session.header.step_phase == simulation::Phase::jobs ? (session.header.timer_timeline_ms + kStepMs) : session.header.timer_timeline_ms;
-        deadlines.resize(static_cast<std::uint32_t>(intervals.by_uid.size()), 0);
+        vector::resize(deadlines, static_cast<std::uint32_t>(intervals.by_uid.size()));
+        const auto receipts = vector::view(deadlines);
         for (std::uint32_t receipt_slot = 0; receipt_slot < intervals.by_uid.size(); ++receipt_slot) {
             const auto &interval = intervals.authored[intervals.by_uid[receipt_slot]];
-            deadlines[receipt_slot] = base_timeline + interval.period_ms;
+            receipts[receipt_slot] = base_timeline + interval.period_ms;
         }
     }
 
@@ -213,9 +219,9 @@ void erase(serakki::session::Session &session, Slot item_slot, bool defer_free) 
     session.items.space_slots[item_slot] = kNoSlot;
     session.items.counter_masks[item_slot] = 0;
     session.items.has_counters[item_slot] = 0;
-    session.items.counter_entries[item_slot].clear();
+    vector::clear(session.items.counter_entries[item_slot]);
     session.items.schedule_present[item_slot] = 0;
-    session.items.deadlines[item_slot].clear();
+    vector::clear(session.items.deadlines[item_slot]);
     --session.items.live_count;
     if (session.journal.transaction_depth > 0) {
         if (defer_free) session.items.deferred_free.push_back(item_slot);
@@ -238,8 +244,9 @@ void restore(serakki::session::Session &session, const undo::ItemSnapshot &snaps
     session.items.has_counters[item_slot] = snapshot.has_counters_field ? 1 : 0;
     session.items.counter_entries[item_slot] = snapshot.counters;
     std::uint64_t mask = 0;
-    for (const auto &c : snapshot.counters) {
-        if (c.definition_index != kNoDef && c.definition_index < 64) mask |= (std::uint64_t{1} << c.definition_index);
+    for (const auto &counter : vector::view(snapshot.counters)) {
+        if (counter.definition_index != kNoDef && counter.definition_index < 64)
+            mask |= (std::uint64_t{1} << counter.definition_index);
     }
     session.items.counter_masks[item_slot] = mask;
     session.items.schedule_present[item_slot] = snapshot.has_schedule ? 1 : 0;

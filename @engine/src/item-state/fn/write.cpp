@@ -18,12 +18,13 @@
 #include "interval/schema/definitions.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/catalog.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/view.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <vector>
 #include <memory>
+#include <span>
 
 namespace serakki::item::state::skb3 {
 
@@ -75,7 +76,7 @@ void write(
     wire::writer::varint(writer, serakki::item::definition_uid(session.items, session.config->items, item_slot));
     serakki::board::location::skb3::write(writer, items.locations[item_slot]);
     if (has_counters) {
-        const auto &counters = items.counter_entries[item_slot];
+        const auto counters = vector::view(items.counter_entries[item_slot]);
         wire::writer::varint(writer, counters.size());
         for (const auto &counter : counters) {
             wire::writer::varint(writer, counter.uid);

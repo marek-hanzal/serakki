@@ -1,4 +1,4 @@
-/* long-file: 475 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
+/* long-file: 479 lines; one traversal applies the same reversible entries for rollback, rewind and replay. */
 #include "undo/fn/journal.hpp"
 
 #include "item/fn/lifecycle.hpp"
@@ -15,7 +15,8 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 #include "flat-map/fn/edit.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/edit.hpp"
+#include "vector/fn/view.hpp"
 #include "timing-wheel/fn/edit.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/coordinate.hpp"
@@ -47,6 +48,7 @@
 #include <utility>
 #include <vector>
 #include <memory>
+#include <span>
 
 namespace serakki::undo {
 
@@ -354,11 +356,12 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
         return;
     }
     case undo::Operation::item_counter_set: {
+        auto &state = vector::view(session.items.counter_entries[entry.slot])[entry.aux16].state;
         if constexpr (kRollback) {
-            session.items.counter_entries[entry.slot][entry.aux16].state = entry.p.counter_rev.state;
+            state = entry.p.counter_rev.state;
             if (entry.flags & 1U) session.items.revisions[entry.slot] = entry.p.counter_rev.rev;
         } else {
-            std::swap(session.items.counter_entries[entry.slot][entry.aux16].state, entry.p.counter_rev.state);
+            std::swap(state, entry.p.counter_rev.state);
             if (entry.flags & 1U) std::swap(session.items.revisions[entry.slot], entry.p.counter_rev.rev);
         }
         return;
@@ -367,8 +370,8 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
         auto &counters = session.items.counter_entries[entry.slot];
         auto &snapshot = session.journal.counter_adds[entry.p.snap.idx];
         if (!snapshot.present) {
-            const auto counter = counters[entry.aux16];
-            counters.erase_at(entry.aux16);
+            const auto counter = vector::view(counters)[entry.aux16];
+            vector::erase(counters, entry.aux16);
             if (counter.definition_index != kNoDef && counter.definition_index < 64)
                 session.items.counter_masks[entry.slot] &= ~(std::uint64_t{1} << counter.definition_index);
             const bool cur_has = session.items.has_counters[entry.slot] != 0;
@@ -381,8 +384,8 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
                 snapshot.present = true;
             }
         } else {
-            counters.insert_at(
-                entry.aux16, serakki::counter::runtime::CounterRuntime{snapshot.uid, snapshot.definition_index, snapshot.state}
+            vector::insert(
+                counters, entry.aux16, serakki::counter::runtime::CounterRuntime{snapshot.uid, snapshot.definition_index, snapshot.state}
             );
             if (snapshot.definition_index != kNoDef && snapshot.definition_index < 64)
                 session.items.counter_masks[entry.slot] |= (std::uint64_t{1} << snapshot.definition_index);
@@ -396,10 +399,11 @@ void toggle(serakki::session::Session &session, undo::Entry &entry, const undo::
         return;
     }
     case undo::Operation::item_timer_set: {
+        auto &deadline = vector::view(session.items.deadlines[entry.slot])[entry.aux16];
         if constexpr (kRollback) {
-            session.items.deadlines[entry.slot][entry.aux16] = entry.p.u64.a;
+            deadline = entry.p.u64.a;
         } else {
-            std::swap(session.items.deadlines[entry.slot][entry.aux16], entry.p.u64.a);
+            std::swap(deadline, entry.p.u64.a);
         }
         if (!session.items.timer_dirty[entry.slot]) {
             session.items.timer_dirty[entry.slot] = 1;

@@ -14,7 +14,9 @@
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/edit.hpp"
+#include "vector/fn/view.hpp"
+#include "vector/schema/vector.hpp"
 #include "kernel/types.hpp"
 #include "item/schema/items.hpp"
 #include "job/schema/jobs.hpp"
@@ -47,12 +49,12 @@
 #include <utility>
 #include <vector>
 #include <memory>
+#include <span>
 
 namespace serakki::retirement {
 
 using neon::Failure;
 using neon::FailureField;
-using neon::SmallVec;
 using neon::WireErrorCode;
 using neon::kNoSlot;
 using serakki::identity::Identity;
@@ -81,10 +83,10 @@ void retire_item(serakki::session::Session &session, Slot root_slot, retirement:
         report.aborted_jobs.push_back({loc.space, jr.id, id, def_uid, session.config->recipes.entries[jr.recipe_idx].uid});
         serakki::job::erase(session, jslot);
     }
-    SmallVec<Slot, 4> owned_spaces;
+    vector::Vector<Slot, 4> owned_spaces;
     for (Slot space_slot = serakki::space::first_owned(session.spaces, id); space_slot != kNoSlot;
          space_slot = session.spaces.rows[space_slot].owner_next) {
-        owned_spaces.push_back(space_slot);
+        vector::push_back(owned_spaces, space_slot);
     }
     if (session.journal.transaction_depth > 0 && !session.journal.applying) {
         const auto snap_idx = static_cast<undo::SnapshotIndex>(session.journal.items.size());
@@ -96,8 +98,8 @@ void retire_item(serakki::session::Session &session, Slot root_slot, retirement:
         serakki::undo::log(session.journal, e);
     }
     serakki::item::erase(session, root_slot, true);
-    for (Slot sp : owned_spaces) {
-        if (session.spaces.rows[sp].alive) retire_space(session, sp, report, home_uid);
+    for (Slot space_slot : vector::view(owned_spaces)) {
+        if (session.spaces.rows[space_slot].alive) retire_space(session, space_slot, report, home_uid);
     }
     session.dirty = true;
 }
@@ -136,11 +138,12 @@ void retire_space(
     retirement::Report &report,
     Uid home_uid
 ) {
-    SmallVec<Slot, 16> children;
-    for (Slot s = session.spaces.rows[space_slot].item_head; s != kNoSlot; s = session.items.next_in_space[s]) {
-        children.push_back(s);
+    vector::Vector<Slot, 16> children;
+    for (Slot item_slot = session.spaces.rows[space_slot].item_head; item_slot != kNoSlot;
+         item_slot = session.items.next_in_space[item_slot]) {
+        vector::push_back(children, item_slot);
     }
-    for (Slot item_slot : children) {
+    for (Slot item_slot : vector::view(children)) {
         if (session.items.ids[item_slot] != 0) {
             serakki::retirement::retire_item(session, item_slot, report, home_uid);
         }

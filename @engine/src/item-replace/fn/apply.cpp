@@ -18,13 +18,14 @@
 #include "session/schema/session.hpp"
 #include "definition/schema/def_ref.hpp"
 #include "start/schema/definition.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/view.hpp"
 
 #include <expected>
 #include <optional>
 #include <utility>
 #include <vector>
 #include <memory>
+#include <span>
 
 namespace serakki::item::replace {
 
@@ -44,7 +45,7 @@ std::expected<std::optional<Replacement>, neon::OutcomeRefusal> apply(
     const auto location = items.locations[source_slot];
     const auto space_slot = items.space_slots[source_slot];
     const auto source_uid = serakki::item::definition_uid(session.items, session.config->items, source_slot);
-    const auto &counters = items.counter_entries[source_slot];
+    const auto counters = vector::view(items.counter_entries[source_slot]);
     std::vector<serakki::counter::runtime::CounterRuntime> captured(counters.begin(), counters.end());
 
     const auto home_uid = session.config->start.current_space.uid;

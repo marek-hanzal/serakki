@@ -7,7 +7,7 @@
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_interval_state.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/view.hpp"
 #include "item/schema/items.hpp"
 #include "slot/schema/slot.hpp"
 #include "interval/schema/definition.hpp"
@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <optional>
 #include <vector>
+#include <span>
 
 namespace serakki::item::state {
 
@@ -37,7 +38,7 @@ serakki::item::state::ItemState capture(
     state.def_uid = catalog.entries[items.definitions[item_slot]].uid;
     state.location = items.locations[item_slot];
     if (items.has_counters[item_slot]) {
-        const auto &counters = items.counter_entries[item_slot];
+        const auto counters = vector::view(items.counter_entries[item_slot]);
         state.counters.emplace();
         state.counters->reserve(counters.size());
         for (const auto &counter : counters) state.counters->push_back({counter.uid, counter.state});

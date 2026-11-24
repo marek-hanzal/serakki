@@ -7,7 +7,8 @@
 #include "identity/schema/identity.hpp"
 #include "counter/fn/adjust.hpp"
 #include "counter/schema/value.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/edit.hpp"
+#include "vector/fn/view.hpp"
 #include "kernel/types.hpp"
 #include "item/schema/items.hpp"
 #include "undo/schema/counter_snapshot.hpp"
@@ -22,6 +23,7 @@
 #include <optional>
 #include <utility>
 #include <vector>
+#include <span>
 
 namespace serakki::counter {
 
@@ -37,7 +39,7 @@ std::optional<CounterState> current(const serakki::item::Items &items, Slot item
     if (counter_idx == kNoDef) return {};
     if (counter_idx < 64 && (items.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)
         return {};
-    for (const auto &counter : items.counter_entries[item_slot]) {
+    for (const auto &counter : vector::view(items.counter_entries[item_slot])) {
         if (counter.definition_index == counter_idx) return counter.state;
     }
     return {};
@@ -48,9 +50,8 @@ change(serakki::session::Session &session, Slot item_slot, DefIdx counter_idx, V
     if (counter_idx == kNoDef) return {};
     if (counter_idx < 64 && (session.items.counter_masks[item_slot] & (std::uint64_t{1} << counter_idx)) == 0)
         return {};
-    auto &counters = session.items.counter_entries[item_slot];
-    const std::uint32_t count = counters.size();
-    serakki::counter::runtime::CounterRuntime *entries = counters.data();
+    const auto entries = vector::view(session.items.counter_entries[item_slot]);
+    const auto count = static_cast<std::uint32_t>(entries.size());
     for (std::uint32_t counter_index = 0; counter_index < count; ++counter_index) {
         if (entries[counter_index].definition_index == counter_idx) {
             const CounterState before = entries[counter_index].state;
@@ -80,19 +81,20 @@ change(serakki::session::Session &session, Slot item_slot, DefIdx counter_idx, V
 
 void set(serakki::session::Session &session, Slot item_slot, Uid uid, DefIdx counter_idx, CounterState state) {
     auto &counters = session.items.counter_entries[item_slot];
+    const auto entries = vector::view(counters);
     std::uint32_t position = 0;
-    while (position < counters.size() && counters[position].uid < uid) ++position;
-    if (position < counters.size() && counters[position].uid == uid) {
-        if (counters[position].state == state) return;
+    while (position < entries.size() && entries[position].uid < uid) ++position;
+    if (position < entries.size() && entries[position].uid == uid) {
+        if (entries[position].state == state) return;
         if (session.journal.transaction_depth > 0 && !session.journal.applying) {
             session.journal.entries.push_back({
                 .op = undo::Operation::item_counter_set,
                 .aux16 = undo::Entry::checked_index(position),
                 .slot = item_slot,
-                .p = {counters[position].state, 0},
+                .p = {entries[position].state, 0},
             });
         }
-        counters[position].state = state;
+        entries[position].state = state;
         session.dirty = true;
         return;
     }
@@ -106,7 +108,7 @@ void set(serakki::session::Session &session, Slot item_slot, Uid uid, DefIdx cou
         session.journal.counter_adds.push_back({uid, counter_idx, state, false, old_has});
         session.journal.entries.push_back(entry);
     }
-    counters.insert_at(position, serakki::counter::runtime::CounterRuntime{uid, counter_idx, state});
+    vector::insert(counters, position, serakki::counter::runtime::CounterRuntime{uid, counter_idx, state});
     if (counter_idx != kNoDef && counter_idx < 64)
         session.items.counter_masks[item_slot] |= (std::uint64_t{1} << counter_idx);
     session.items.has_counters[item_slot] = 1;

@@ -5,10 +5,10 @@
 #include "item-handle/schema/generation.hpp"
 #include "item-runtime/schema/counters.hpp"
 #include "item-runtime/schema/deadlines.hpp"
-#include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "item/schema/order_key.hpp"
 #include "slot/schema/slot.hpp"
+#include "vector/schema/vector.hpp"
 
 namespace serakki::undo {
 

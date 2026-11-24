@@ -23,13 +23,14 @@
 #include "board-location/fn/write.hpp"
 #include "skb3-writer/fn/write.hpp"
 #include "board-location/schema/location.hpp"
-#include "kernel/small_vec.hpp"
+#include "vector/fn/view.hpp"
 #include "session/schema/header.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <vector>
+#include <span>
 
 namespace serakki::detail::view::skb3 {
 
@@ -107,7 +108,7 @@ void write(
     );
 
     if (live != kNoSlot) {
-        const auto &counters = session.items.counter_entries[live];
+        const auto counters = vector::view(session.items.counter_entries[live]);
         wire::writer::varint(writer, counters.size());
         for (const auto &counter : counters) {
             wire::writer::varint(writer, counter.uid);
