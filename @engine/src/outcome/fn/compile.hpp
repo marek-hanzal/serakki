@@ -16,20 +16,29 @@ namespace serakki::skb3::value {
 namespace serakki::outcome {
 
     enum class Source : std::uint8_t;
+    struct Authored;
     struct Catalog;
 
     /*
      * Admits every branch and effect of one authored Outcome during Construct.
      * The complete definition catalogs supply indices before any live condition
-     * or draw can select a branch. An Interval record prefixes the plan with its UID and period.
+     * or draw can select a branch.
      */
     [[nodiscard]] ProgramIndex compile(
         skb3::value::Value authored,
         Source source,
         definition::Index owner_item,
         Catalog &catalog,
-        const config::Config &config,
-        std::uint32_t prefix = 0
+        const config::Config &config
+    );
+
+    /* Compiles Outcome fields already unpacked as part of an Interval row. */
+    [[nodiscard]] ProgramIndex compile(
+        const Authored &authored,
+        Source source,
+        definition::Index owner_item,
+        Catalog &catalog,
+        const config::Config &config
     );
 
 } // namespace serakki::outcome

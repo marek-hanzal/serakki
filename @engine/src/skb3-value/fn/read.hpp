@@ -56,14 +56,14 @@ namespace serakki::skb3::value {
     /* Borrows the indexed entry of a collection after the caller checks its bounds. */
     [[nodiscard]] Value element(const Value &value, std::uint32_t index) noexcept;
 
-    /* Unpacks the fixed fields of a record, after any fields owned by its caller. */
-    template <std::size_t Count> [[nodiscard]] std::array<Value, Count> tuple(Value value, std::uint32_t prefix = 0) {
-        if (!is_array(value) || size(value) != prefix + Count) {
+    /* Unpacks a fixed-width positional Config record. */
+    template <std::size_t Count> [[nodiscard]] std::array<Value, Count> tuple(Value value) {
+        if (!is_array(value) || size(value) != Count) {
             throw std::invalid_argument("Invalid positional Config record.");
         }
         std::array<Value, Count> entries{};
         for (std::uint32_t index = 0; index < Count; ++index) {
-            entries[index] = element(value, prefix + index);
+            entries[index] = element(value, index);
         }
         return entries;
     }

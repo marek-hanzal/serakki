@@ -6,11 +6,7 @@
 #include "condition/schema/context.hpp"
 #include "condition/schema/result.hpp"
 #include "config/schema/config.hpp"
-#include "config/schema/slice.hpp"
-#include "counter/fn/apply.hpp"
-#include "counter/schema/value.hpp"
 #include "definition/schema/index.hpp"
-#include "definition/schema/reference.hpp"
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "item/schema/catalog.hpp"
@@ -18,13 +14,10 @@
 #include "item/schema/items.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
-#include "outcome-plan/schema/counter.hpp"
 #include "outcome-plan/schema/plan.hpp"
 #include "outcome/fn/apply.hpp"
+#include "outcome/fn/apply_counters.hpp"
 #include "outcome/schema/catalog.hpp"
-#include "outcome/schema/choice.hpp"
-#include "outcome/schema/counter.hpp"
-#include "outcome/schema/effect.hpp"
 #include "outcome/schema/program.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "record/fn/mark.hpp"
@@ -37,8 +30,6 @@
 
 #include <memory>
 #include <optional>
-#include <span>
-#include <variant>
 #include <vector>
 
 namespace serakki::production::input {
@@ -76,18 +67,7 @@ namespace serakki::interval {
         const auto &catalog = config.outcomes;
         const auto &program = catalog.programs[item.intervals.authored[interval_index].outcome];
         if (program.fast_direct_counters) {
-            const auto owner_id = items.ids[owner_slot];
-            const auto entries = catalog.choices[program.choices.begin].entries;
-            for (const auto &effect :
-                 std::span<const serakki::outcome::Effect>(catalog.effects).subspan(entries.begin, entries.count)) {
-                const auto &adjustment = std::get<serakki::outcome::Counter>(effect.operation);
-                serakki::counter::apply(
-                    session,
-                    records,
-                    owner_slot,
-                    {owner_id, item.uid, adjustment.counter, adjustment.delta}
-                );
-            }
+            serakki::outcome::apply_counters(session, records, owner_slot, items.ids[owner_slot], item.uid, program);
             return;
         }
 

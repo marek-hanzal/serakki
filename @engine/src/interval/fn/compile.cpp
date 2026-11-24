@@ -8,6 +8,7 @@
 #include "interval/schema/definition.hpp"
 #include "interval/schema/definitions.hpp"
 #include "outcome/fn/compile.hpp"
+#include "outcome/schema/authored.hpp"
 #include "outcome/schema/source.hpp"
 #include "simulation/constant/step_ms.hpp"
 #include "skb3-value/fn/read.hpp"
@@ -55,7 +56,7 @@ namespace serakki::interval {
         definitions.authored.reserve(count);
         definitions.by_uid.reserve(count);
         for (const auto interval : authored) {
-            const auto [uid_value, period_value, type, gate, weight, sequence, rolls, sets] = value::tuple<8>(interval);
+            const auto [uid_value, period_value, kind, gate, weight, sequence, rolls, sets] = value::tuple<8>(interval);
             const auto uid = uid::read(uid_value);
             config::claim(builder, uid);
             const auto period = value::unsigned_integer(period_value);
@@ -65,8 +66,9 @@ namespace serakki::interval {
                     "Interval period is shorter than one simulation step."
                 );
             }
+            const outcome::Authored plan{kind, gate, weight, sequence, rolls, sets};
             const auto outcome =
-                outcome::compile(interval, outcome::Source::interval, owner_item, outcomes, builder.config, 2);
+                outcome::compile(plan, outcome::Source::interval, owner_item, outcomes, builder.config);
             definitions.by_uid.push_back(static_cast<std::uint32_t>(definitions.authored.size()));
             definitions.authored.push_back({.uid = uid, .period_ms = period, .outcome = outcome});
         }

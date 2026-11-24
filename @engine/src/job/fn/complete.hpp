@@ -3,10 +3,6 @@
 #include "board-location/schema/location.hpp"
 #include "condition/schema/context.hpp"
 #include "config/schema/config.hpp"
-#include "config/schema/slice.hpp"
-#include "counter/fn/apply.hpp"
-#include "counter/schema/value.hpp"
-#include "definition/schema/reference.hpp"
 #include "item/schema/catalog.hpp"
 #include "item/schema/definition.hpp"
 #include "item/schema/items.hpp"
@@ -16,12 +12,9 @@
 #include "job/schema/jobs.hpp"
 #include "outcome-plan/fn/select.hpp"
 #include "outcome-plan/schema/context.hpp"
-#include "outcome-plan/schema/counter.hpp"
 #include "outcome/fn/apply.hpp"
+#include "outcome/fn/apply_counters.hpp"
 #include "outcome/schema/catalog.hpp"
-#include "outcome/schema/choice.hpp"
-#include "outcome/schema/counter.hpp"
-#include "outcome/schema/effect.hpp"
 #include "outcome/schema/program.hpp"
 #include "outcome/schema/scratch.hpp"
 #include "recipe/schema/catalog.hpp"
@@ -39,8 +32,6 @@
 
 #include <memory>
 #include <optional>
-#include <span>
-#include <variant>
 #include <vector>
 
 namespace serakki::production::input {
@@ -93,17 +84,7 @@ namespace serakki::job {
                 records,
                 JobRecord{JobRecord::Kind::completed, origin.space, handle.id, owner_id, owner_uid, recipe.uid}
             );
-            const auto entries = catalog.choices[program.choices.begin].entries;
-            for (const auto &effect :
-                 std::span<const serakki::outcome::Effect>(catalog.effects).subspan(entries.begin, entries.count)) {
-                const auto &adjustment = std::get<serakki::outcome::Counter>(effect.operation);
-                serakki::counter::apply(
-                    session,
-                    records,
-                    owner_slot,
-                    {owner_id, owner_uid, adjustment.counter, adjustment.delta}
-                );
-            }
+            serakki::outcome::apply_counters(session, records, owner_slot, owner_id, owner_uid, program);
             return;
         }
 
