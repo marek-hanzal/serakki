@@ -1,0 +1,7 @@
+{
+	"world": { "width": 4, "height": 4, "globalSpaces": 2, "itemsPerSpace": 6, "intervalMs": 100 },
+	"seed": [1, 2, 3, 4],
+	"ramp": { "ticksPerStage": 20 },
+	"limits": { "maxTickMs": 1000, "maxWallMs": 10000 },
+	"reportEveryMs": 1000
+}

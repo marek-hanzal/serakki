@@ -1,0 +1,19 @@
+{
+	"world": {
+		"width": 12,
+		"height": 12,
+		"globalSpaces": 2,
+		"rootsPerGlobal": 2,
+		"inventoryDepth": 2,
+		"producersPerInventory": 2,
+		"movePairs": 2
+	},
+	"production": { "billetsPerJob": 3, "shipmentsPerJob": 2, "cancelEvery": 2 },
+	"rollbackBoards": 1,
+	"seed": [1486363655, 495879489, 2239146886, 1167497543],
+	"durationMs": 30000,
+	"cycles": 1,
+	"restoreAtCycle": 1,
+	"limits": { "maxTickMs": 1000, "maxRssMiB": 768 },
+	"reportEveryMs": 1000
+}

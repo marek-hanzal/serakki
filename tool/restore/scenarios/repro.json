@@ -1,0 +1,10 @@
+{
+	"world": { "width": 8, "height": 8, "spaces": 2, "workersPerSpace": 4 },
+	"seed": [1, 2, 3, 4],
+	"ticksPerCycle": 8,
+	"restoreEveryTicks": 1,
+	"cycles": 1,
+	"durationMs": 30000,
+	"limits": { "maxTickMs": 1000, "maxRssMiB": 768 },
+	"reportEveryMs": 1000
+}

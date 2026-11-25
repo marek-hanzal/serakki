@@ -38,10 +38,7 @@ run = ["xmake config --yes --plat=macosx --arch=arm64 --mode=release --builddir=
 
 [tasks.node-win]
 dir = "{{ config_root }}"
-run = [
-    "curl --fail --location --create-dirs --output .out/windows-node/node.lib https://artifacts.electronjs.org/headers/dist/v45.2.3/win-x64/node.lib",
-    "curl --fail --location --create-dirs --output .out/windows-node/win_delay_load_hook.cc https://raw.githubusercontent.com/nodejs/node-gyp/v12.4.0/src/win_delay_load_hook.cc",
-]
+run = "curl --fail-early --fail --location --create-dirs --output .out/windows-node/node.lib https://artifacts.electronjs.org/headers/dist/v45.2.3/win-x64/node.lib --next --fail --location --create-dirs --output .out/windows-node/win_delay_load_hook.cc https://raw.githubusercontent.com/nodejs/node-gyp/v12.4.0/src/win_delay_load_hook.cc"
 
 [tasks.build-win]
 run = [{ task = "build-win-cross" }]
@@ -51,6 +48,26 @@ run_windows = [{ task = "build-win-native" }]
 dir = "{{ config_root }}"
 depends = ["node-win"]
 run = ["xmake config --yes --plat=windows --arch=x64 --mode=release --builddir=.out/release", "xmake build serakki-engine"]
+
+[tasks.build-profile-win]
+description = "Build the optimized Windows addon with a PDB for native CPU profiles"
+dir = "{{ config_root }}"
+depends = ["node-win"]
+env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/config/profile-win"
+run = [
+    "xmake config --yes --plat=windows --arch=x64 --mode=release --builddir=.out/profile --cxflags=\"-g -gcodeview\" --shflags=\"-Wl,/DEBUG:FULL\"",
+    "xmake build serakki-engine",
+]
+
+[tasks.build-coverage-win]
+description = "Build the Windows addon with LLVM source and branch coverage"
+dir = "{{ config_root }}"
+depends = ["node-win"]
+env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/config/coverage-win"
+run = [
+    "xmake config --yes --plat=windows --arch=x64 --mode=release --ccache=n --builddir=.out/coverage --cxflags=\"-fprofile-instr-generate -fcoverage-mapping\" --shflags=\"-fprofile-instr-generate\"",
+    "xmake build serakki-engine",
+]
 
 [tasks.build-win-cross]
 dir = "{{ config_root }}"

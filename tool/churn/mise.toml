@@ -1,0 +1,63 @@
+[tools]
+node = "26.13.0"
+npm = "12.2.2"
+"npm:typescript" = "7.1.0-beta"
+"npm:@biomejs/biome" = "2.6.6"
+
+[settings]
+npm.package_manager = "npm"
+
+[env]
+SERAKKI_ENGINE = "{{ config_root }}/../../@napi/.out/release/{{ os(macos='macosx') }}/{{ arch() }}/release/serakki-engine.node"
+SERAKKI_ENGINE_PROFILE = "{{ config_root }}/../../@napi/.out/profile/windows/x64/release/serakki-engine.node"
+
+[tasks.install]
+depends = ["game", "support"]
+run = "npm ci"
+
+[tasks.game]
+run = "mise -C ../../@game run install"
+
+[tasks.support]
+run = "npm ci --prefix ../engine-run"
+
+[tasks.native]
+run = "mise -C ../../@napi run build"
+
+[tasks.profile-native]
+description = "Build the Windows addon and symbols for CPU recording"
+run = "mise -C ../../@napi run build-profile-win"
+
+[tasks.coverage-native]
+description = "Build the instrumented Windows addon for Churn branch coverage"
+run_windows = "mise -C ../../@napi run build-coverage-win"
+
+[tasks.coverage]
+description = "Check Churn's native branch coverage with a scenario JSON file"
+depends = ["coverage-native"]
+env.SERAKKI_CHURN_COVERAGE = "1"
+env.SERAKKI_ENGINE = "{{ config_root }}/../../@napi/.out/coverage/windows/x64/release/serakki-engine.node"
+run_windows = "node --import tsx src/runner.ts"
+
+[tasks.smoke]
+description = "Run the short churn scenario"
+run = "mise exec -- node --import tsx src/runner.ts scenarios/smoke.json"
+
+[tasks.dense]
+description = "Run the five-minute churn scenario"
+run = "mise exec -- node --import tsx src/runner.ts scenarios/dense.json"
+
+[tasks.repro]
+description = "Replay one deterministic churn cycle with rollback and retry"
+run = "mise exec -- node --import tsx src/runner.ts scenarios/repro.json"
+
+[tasks.run]
+description = "Run a churn scenario from a JSON file"
+run = "mise exec -- node --import tsx src/runner.ts"
+
+[tasks.typecheck]
+run = "tsc --noEmit --noUnusedLocals --noUnusedParameters"
+
+[tasks.check]
+depends = ["typecheck"]
+run = "biome check . ../engine-run/src"

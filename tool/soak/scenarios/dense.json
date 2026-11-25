@@ -1,0 +1,14 @@
+{
+	"world": {
+		"width": 32,
+		"height": 32,
+		"globalSpaces": 32,
+		"itemsPerSpace": 256,
+		"intervalMs": 100
+	},
+	"seed": [1, 2, 3, 4],
+	"durationMs": 7200000,
+	"warmupMs": 30000,
+	"limits": { "maxTickMs": 1000, "maxRssMiB": 2048 },
+	"reportEveryMs": 5000
+}
