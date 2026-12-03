@@ -7,7 +7,7 @@ Hanušová. These people, tools, and projects have helped make it possible.
 
 - **Game artwork:** created with [OpenAI GPT Images](https://openai.com/). The approved application icon and its resized variants are documented in [`assets/README.md`](assets/README.md).
 - **Music:** created with [Suno](https://suno.com/). The tracks used by the official game live in [`project/serakki/music/`](project/serakki/music).
-- **Sound effects:** selected effects come from [Mixkit](https://mixkit.co/free-sound-effects/) and [Kenney](https://kenney.nl/assets). Their terms remain separate from Serakki's license: [Mixkit Sound Effects Free License](https://mixkit.co/license/modal/sfxFree/) and [Kenney's asset licensing information](https://kenney.nl/support). Effect files and display titles are in [`project/serakki/sfx/`](project/serakki/sfx).
+- **Sound effects:** [Kenney UI Audio](https://kenney.nl/assets/ui-audio), licensed under CC0. Effect files are in [`project/serakki/sfx/`](project/serakki/sfx) and display titles are in [`project/serakki/project.json`](project/serakki/project.json).
 
 ## Software and development
 

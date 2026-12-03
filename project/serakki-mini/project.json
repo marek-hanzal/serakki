@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1795535407563,
+	"revision": 1796290432567,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -120847,18 +120847,7 @@
 		},
 		"sfx": {
 			"events": {
-				"current-space:changed": 210502528,
-				"item-detail:closed": 1179485517,
-				"item-detail:opened": 2306775873,
-				"item:consumed": 1901839899,
-				"item:disappeared": 3447280374,
-				"item:interacted": 1723716723,
-				"item:placed": 1822625462,
-				"item:spawned": 2869859449,
-				"item:swapped": 1025275594,
-				"job:aborted": 1732866937,
-				"job:completed": 2222377238,
-				"job:started": 3254277955
+				"item:swapped": 1025275594
 			}
 		},
 		"spaces": [
@@ -160331,11 +160320,6 @@
 			"title": "Scroll With Ghost Seal"
 		},
 		{
-			"uid": 210502528,
-			"type": "sfx",
-			"title": "Mixkit Space Impact 774"
-		},
-		{
 			"uid": 210627056,
 			"type": "artwork",
 			"title": "Mine Stalagmite Cluster Normal"
@@ -165301,11 +165285,6 @@
 			"title": "Green Dry Pigment Cauldron"
 		},
 		{
-			"uid": 1172357195,
-			"type": "sfx",
-			"title": "Mixkit Deep Water Bubbles 1321"
-		},
-		{
 			"uid": 1172572405,
 			"type": "artwork",
 			"title": "Yellow Dry Pigment Cauldron Normal"
@@ -165329,11 +165308,6 @@
 			"uid": 1179375387,
 			"type": "artwork",
 			"title": "Mine Lamp Rack Metallic"
-		},
-		{
-			"uid": 1179485517,
-			"type": "sfx",
-			"title": "Item Detail Closed"
 		},
 		{
 			"uid": 1180387695,
@@ -167026,11 +167000,6 @@
 			"title": "Inlaid Limestone Wall — Low Ruin"
 		},
 		{
-			"uid": 1501305288,
-			"type": "sfx",
-			"title": "Item Deplated"
-		},
-		{
 			"uid": 1502635933,
 			"type": "artwork",
 			"title": "Crystal Pillar Normal"
@@ -168231,11 +168200,6 @@
 			"title": "Cyan Pigment Jar Normal"
 		},
 		{
-			"uid": 1723716723,
-			"type": "sfx",
-			"title": "Mixkit Impact Of A Blow 2150"
-		},
-		{
 			"uid": 1724319686,
 			"type": "artwork",
 			"title": "Teddy Bear Albedo"
@@ -168304,11 +168268,6 @@
 			"uid": 1732191555,
 			"type": "artwork",
 			"title": "Neris Work Notebook Specular"
-		},
-		{
-			"uid": 1732866937,
-			"type": "sfx",
-			"title": "Aborted/Cleared"
 		},
 		{
 			"uid": 1733422395,
@@ -168791,11 +168750,6 @@
 			"title": "Burning Brazier"
 		},
 		{
-			"uid": 1813974344,
-			"type": "sfx",
-			"title": "Mixkit Melodic Church Bell 617"
-		},
-		{
 			"uid": 1816973683,
 			"type": "artwork",
 			"title": "Curled Iron Fence With Sleepy Bat"
@@ -168844,11 +168798,6 @@
 			"uid": 1822189507,
 			"type": "artwork",
 			"title": "Flower Armour Roughness"
-		},
-		{
-			"uid": 1822625462,
-			"type": "sfx",
-			"title": "Mixkit Quest Game Heavy Stomp V 3049"
 		},
 		{
 			"uid": 1822784981,
@@ -169054,11 +169003,6 @@
 			"uid": 1847680521,
 			"type": "artwork",
 			"title": "Leafstone Cap Sprout With A Magpie"
-		},
-		{
-			"uid": 1847697918,
-			"type": "sfx",
-			"title": "mixkit soap dispenser press squish 1883"
 		},
 		{
 			"uid": 1847746210,
@@ -169334,11 +169278,6 @@
 			"uid": 1901664478,
 			"type": "artwork",
 			"title": "Magpie Natural Feather Thickness"
-		},
-		{
-			"uid": 1901839899,
-			"type": "sfx",
-			"title": "Mixkit Train Door Open 1637"
 		},
 		{
 			"uid": 1903999247,
@@ -170851,11 +170790,6 @@
 			"title": "Green Orb On Pedestal"
 		},
 		{
-			"uid": 2222377238,
-			"type": "sfx",
-			"title": "Mixkit Metal Tool Drop 835"
-		},
-		{
 			"uid": 2222670345,
 			"type": "artwork",
 			"title": "Ghost Normal"
@@ -171254,11 +171188,6 @@
 			"uid": 2306263929,
 			"type": "material",
 			"title": "Round Hedge"
-		},
-		{
-			"uid": 2306775873,
-			"type": "sfx",
-			"title": "Mixkit Single Classic Click 1116"
 		},
 		{
 			"uid": 2308904442,
@@ -174066,11 +173995,6 @@
 			"title": "Oven With Wood Roughness"
 		},
 		{
-			"uid": 2869859449,
-			"type": "sfx",
-			"title": "Item Spawned"
-		},
-		{
 			"uid": 2869913158,
 			"type": "artwork",
 			"title": "Fractured Stone Wall — Low Ruin Roughness"
@@ -176016,11 +175940,6 @@
 			"title": "Dwarf Thickness"
 		},
 		{
-			"uid": 3254277955,
-			"type": "sfx",
-			"title": "Job started"
-		},
-		{
 			"uid": 3254830934,
 			"type": "material",
 			"title": "Open Empty Canary Cage"
@@ -177106,11 +177025,6 @@
 			"title": "Ancient Architect Restoration I Albedo"
 		},
 		{
-			"uid": 3447280374,
-			"type": "sfx",
-			"title": "Mixkit Heavy Sliding Door 1523"
-		},
-		{
 			"uid": 3447892266,
 			"type": "artwork",
 			"title": "Broken Orb Pedestal Albedo"
@@ -177639,11 +177553,6 @@
 			"uid": 3549444949,
 			"type": "material",
 			"title": "Castle Beeswax Candles — Unlit"
-		},
-		{
-			"uid": 3550062657,
-			"type": "sfx",
-			"title": "Unit spent"
 		},
 		{
 			"uid": 3553087187,
@@ -180894,11 +180803,6 @@
 			"uid": 4183283268,
 			"type": "material",
 			"title": "Crooked Arched Stained Glass Window • Golden Daylight"
-		},
-		{
-			"uid": 4184207316,
-			"type": "sfx",
-			"title": "Mixkit Wood Hard Hit 2182"
 		},
 		{
 			"uid": 4184681095,

@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794755655222,
+	"revision": 1796290432165,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -90169,18 +90169,7 @@
 		},
 		"sfx": {
 			"events": {
-				"current-space:changed": 283959788,
-				"item-detail:closed": 248549036,
-				"item-detail:opened": 3988231261,
-				"item:consumed": 2417164433,
-				"item:disappeared": 724955429,
-				"item:interacted": 118265854,
-				"item:placed": 3840530248,
-				"item:spawned": 2406643952,
-				"item:swapped": 3724709096,
-				"job:aborted": 631949297,
-				"job:completed": 415014440,
-				"job:started": 826570229
+				"item:swapped": 3724709096
 			}
 		},
 		"spaces": [
@@ -98567,11 +98556,6 @@
 			"title": "Blooming Fern Border"
 		},
 		{
-			"uid": 631949297,
-			"type": "sfx",
-			"title": "Aborted/Cleared"
-		},
-		{
 			"uid": 2391156800,
 			"type": "artwork",
 			"title": "Empty Corn Field"
@@ -99205,11 +99189,6 @@
 			"uid": 3464805578,
 			"type": "artwork",
 			"title": "Empty Wicker Basket"
-		},
-		{
-			"uid": 1557456187,
-			"type": "sfx",
-			"title": "Unit spent"
 		},
 		{
 			"uid": 3788527273,
@@ -102362,11 +102341,6 @@
 			"title": "Cyan Painter's Brush"
 		},
 		{
-			"uid": 2406643952,
-			"type": "sfx",
-			"title": "Item Spawned"
-		},
-		{
 			"uid": 4089658203,
 			"type": "artwork",
 			"title": "Cyan Paint Barrel"
@@ -103512,11 +103486,6 @@
 			"title": "Copper Pan"
 		},
 		{
-			"uid": 3269911396,
-			"type": "sfx",
-			"title": "Mixkit Melodic Church Bell 617"
-		},
-		{
 			"uid": 781167354,
 			"type": "artwork",
 			"title": "Partly Unboarded Portal"
@@ -103530,11 +103499,6 @@
 			"uid": 861950258,
 			"type": "artwork",
 			"title": "Steam Foundry"
-		},
-		{
-			"uid": 3363690521,
-			"type": "sfx",
-			"title": "Mixkit Wood Hard Hit 2182"
 		},
 		{
 			"uid": 1338577402,
@@ -104227,11 +104191,6 @@
 			"title": "Tess Garden Notebook"
 		},
 		{
-			"uid": 3671586688,
-			"type": "sfx",
-			"title": "Mixkit Deep Water Bubbles 1321"
-		},
-		{
 			"uid": 4219580293,
 			"type": "artwork",
 			"title": "Unlit Torch"
@@ -104450,11 +104409,6 @@
 			"uid": 321211720,
 			"type": "artwork",
 			"title": "Red Paint Barrel"
-		},
-		{
-			"uid": 826570229,
-			"type": "sfx",
-			"title": "Job started"
 		},
 		{
 			"uid": 3616186427,
@@ -104720,11 +104674,6 @@
 			"uid": 873064210,
 			"type": "artwork",
 			"title": "Stoneworkers Workbench With Dusty Carving"
-		},
-		{
-			"uid": 248549036,
-			"type": "sfx",
-			"title": "Item Detail Closed"
 		},
 		{
 			"uid": 3996493643,
@@ -105280,11 +105229,6 @@
 			"uid": 2485348877,
 			"type": "artwork",
 			"title": "Well With Coffee"
-		},
-		{
-			"uid": 3805800132,
-			"type": "sfx",
-			"title": "Item Deplated"
 		},
 		{
 			"uid": 4280581209,
@@ -106040,11 +105984,6 @@
 			"uid": 579651807,
 			"type": "artwork",
 			"title": "Wolf"
-		},
-		{
-			"uid": 283959788,
-			"type": "sfx",
-			"title": "Mixkit Space Impact 774"
 		},
 		{
 			"uid": 2802164891,
@@ -107242,11 +107181,6 @@
 			"title": "Crescent Flagstones"
 		},
 		{
-			"uid": 3418959701,
-			"type": "sfx",
-			"title": "mixkit soap dispenser press squish 1883"
-		},
-		{
 			"uid": 2790814497,
 			"type": "artwork",
 			"title": "British Shorthair Kitten"
@@ -108147,11 +108081,6 @@
 			"title": "Serakki Moonlit Grove 02 A"
 		},
 		{
-			"uid": 3840530248,
-			"type": "sfx",
-			"title": "Mixkit Quest Game Heavy Stomp V 3049"
-		},
-		{
 			"uid": 621238421,
 			"type": "artwork",
 			"title": "Wool Cloth"
@@ -108392,11 +108321,6 @@
 			"title": "Painters Brush"
 		},
 		{
-			"uid": 2417164433,
-			"type": "sfx",
-			"title": "Mixkit Train Door Open 1637"
-		},
-		{
 			"uid": 3727376647,
 			"type": "artwork",
 			"title": "Clay Bowl With Vegetables And Meat"
@@ -108567,11 +108491,6 @@
 			"title": "Toilet Biowaste"
 		},
 		{
-			"uid": 3988231261,
-			"type": "sfx",
-			"title": "Mixkit Single Classic Click 1116"
-		},
-		{
 			"uid": 1939365887,
 			"type": "artwork",
 			"title": "Tree"
@@ -108705,11 +108624,6 @@
 			"uid": 1567372779,
 			"type": "artwork",
 			"title": "Recovering Bear"
-		},
-		{
-			"uid": 118265854,
-			"type": "sfx",
-			"title": "Mixkit Impact Of A Blow 2150"
 		},
 		{
 			"uid": 3263887126,
@@ -108880,11 +108794,6 @@
 			"uid": 664234200,
 			"type": "artwork",
 			"title": "Ghost Possessed Suit Of Armour"
-		},
-		{
-			"uid": 724955429,
-			"type": "sfx",
-			"title": "Mixkit Heavy Sliding Door 1523"
 		},
 		{
 			"uid": 1800105666,
@@ -109525,11 +109434,6 @@
 			"uid": 2639591523,
 			"type": "artwork",
 			"title": "Copper Mine"
-		},
-		{
-			"uid": 415014440,
-			"type": "sfx",
-			"title": "Mixkit Metal Tool Drop 835"
 		},
 		{
 			"uid": 3264386593,

@@ -42,15 +42,10 @@ export function Credits() {
 						</dd>
 					</div>
 					<div className="border-t border-border-dark pt-5">
-						<dt className="mb-2 text-muted">Some sound effects</dt>
+						<dt className="mb-2 text-muted">Sound effects</dt>
 						<dd className="m-0 text-xl font-semibold text-paper">
-							<a href="https://mixkit.co/">
-								Mixkit{" "}
-								<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
-							</a>{" "}
-							&amp;{" "}
-							<a href="https://kenney.nl/">
-								Kenney{" "}
+							<a href="https://kenney.nl/assets/ui-audio">
+								Kenney UI Audio{" "}
 								<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
 							</a>
 						</dd>

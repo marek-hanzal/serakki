@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794018960418,
+	"revision": 1796290432828,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -14571,19 +14571,7 @@
 		},
 		"sfx": {
 			"events": {
-				"current-space:changed": 48340360,
-				"job:completed": 1601982894,
-				"item:placed": 2572882140,
-				"job:started": 532604829,
-				"job:aborted": 73141053,
-				"item:spawned": 789840432,
-				"item:consumed": 2111344001,
-				"item-detail:closed": 3714676295,
-				"item-detail:opened": 2864276879,
-				"item:disappeared": 796118326,
-				"item:swapped": 3443478101,
-				"item:moved": 3714676295,
-				"item:interacted": 3189513039
+				"item:swapped": 3443478101
 			}
 		},
 		"spaces": [
@@ -109176,11 +109164,6 @@
 			"title": "Cyan Pigment Jar"
 		},
 		{
-			"uid": 73141053,
-			"type": "sfx",
-			"title": "Aborted/Cleared"
-		},
-		{
 			"uid": 3237466411,
 			"type": "artwork",
 			"title": "Curled Iron Fence With Sleepy Bat"
@@ -109329,11 +109312,6 @@
 			"uid": 3018762270,
 			"type": "material",
 			"title": "Potted Fern Decayed"
-		},
-		{
-			"uid": 1144501703,
-			"type": "sfx",
-			"title": "Unit spent"
 		},
 		{
 			"uid": 1208492158,
@@ -110496,11 +110474,6 @@
 			"title": "Blue Lens"
 		},
 		{
-			"uid": 789840432,
-			"type": "sfx",
-			"title": "Item Spawned"
-		},
-		{
 			"uid": 1798280133,
 			"type": "artwork",
 			"title": "Cracked Gallery Wall"
@@ -111156,11 +111129,6 @@
 			"title": "Press World Portrait"
 		},
 		{
-			"uid": 1367436495,
-			"type": "sfx",
-			"title": "Mixkit Deep Water Bubbles 1321"
-		},
-		{
 			"uid": 4254825769,
 			"type": "artwork",
 			"title": "Feather Duster"
@@ -111234,11 +111202,6 @@
 			"uid": 2520650229,
 			"type": "artwork",
 			"title": "Charred Grass Stone"
-		},
-		{
-			"uid": 532604829,
-			"type": "sfx",
-			"title": "Job started"
 		},
 		{
 			"uid": 3054343033,
@@ -111319,11 +111282,6 @@
 			"uid": 1065170873,
 			"type": "artwork",
 			"title": "Empty Bucket"
-		},
-		{
-			"uid": 3714676295,
-			"type": "sfx",
-			"title": "Item Detail Closed"
 		},
 		{
 			"uid": 1223295954,
@@ -111519,11 +111477,6 @@
 			"uid": 3085990293,
 			"type": "artwork",
 			"title": "Campfire Normal Generated"
-		},
-		{
-			"uid": 373942749,
-			"type": "sfx",
-			"title": "Item Deplated"
 		},
 		{
 			"uid": 3886598887,
@@ -111799,11 +111752,6 @@
 			"uid": 782865489,
 			"type": "artwork",
 			"title": "Ghost Seal Floor Tiles"
-		},
-		{
-			"uid": 48340360,
-			"type": "sfx",
-			"title": "Mixkit Space Impact 774"
 		},
 		{
 			"uid": 2768249065,
@@ -112206,11 +112154,6 @@
 			"title": "Ancient Architect Restoration I"
 		},
 		{
-			"uid": 4097867198,
-			"type": "sfx",
-			"title": "mixkit soap dispenser press squish 1883"
-		},
-		{
 			"uid": 3273048634,
 			"type": "artwork",
 			"title": "Tess Garden Notebook"
@@ -112541,11 +112484,6 @@
 			"title": "Yellow Orb"
 		},
 		{
-			"uid": 2572882140,
-			"type": "sfx",
-			"title": "Mixkit Quest Game Heavy Stomp V 3049"
-		},
-		{
 			"uid": 4147187262,
 			"type": "artwork",
 			"title": "Starter Backpack Empty Open"
@@ -112636,11 +112574,6 @@
 			"title": "Wood"
 		},
 		{
-			"uid": 2111344001,
-			"type": "sfx",
-			"title": "Mixkit Train Door Open 1637"
-		},
-		{
 			"uid": 2059246364,
 			"type": "artwork",
 			"title": "Gallery Colour Swatch Folio"
@@ -112686,11 +112619,6 @@
 			"title": "Stone Maintenance Stair"
 		},
 		{
-			"uid": 2864276879,
-			"type": "sfx",
-			"title": "Mixkit Single Classic Click 1116"
-		},
-		{
 			"uid": 2473396013,
 			"type": "artwork",
 			"title": "Brass Propped Reading Armchair"
@@ -112714,11 +112642,6 @@
 			"uid": 1164584087,
 			"type": "artwork",
 			"title": "Teddy Bear"
-		},
-		{
-			"uid": 3189513039,
-			"type": "sfx",
-			"title": "Mixkit Impact Of A Blow 2150"
 		},
 		{
 			"uid": 418507355,
@@ -112769,11 +112692,6 @@
 			"uid": 3072616797,
 			"type": "artwork",
 			"title": "Pebble Cap Sprout"
-		},
-		{
-			"uid": 796118326,
-			"type": "sfx",
-			"title": "Mixkit Heavy Sliding Door 1523"
 		},
 		{
 			"uid": 663903160,
@@ -113049,11 +112967,6 @@
 			"uid": 358020245,
 			"type": "artwork",
 			"title": "Mine Passage Dust"
-		},
-		{
-			"uid": 1601982894,
-			"type": "sfx",
-			"title": "Mixkit Metal Tool Drop 835"
 		},
 		{
 			"uid": 1919983059,
