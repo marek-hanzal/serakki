@@ -264,7 +264,7 @@ read one project.json + declared typed media
 
 ### Environment Rules
 
-- `in-space` and `atmosphere-phase` need an explicit valid origin and initialized instance; missing ones are errors even in short-circuited branches. A named `atmosphere-phase` instance is never initialized by observation.
+- `in-space` and origin-scoped `atmosphere-phase` require an admitted origin in an initialized Space, even in a short-circuited branch. A named `atmosphere-phase` Rule reads the global instance for its definition. If that instance is uninitialized, the Rule returns false without creating it.
 - Rules never compare light amounts. To require an active lamp, author its lit state as an Item or Group and query it with explicit reach.
 
 ### Evaluation and hints
