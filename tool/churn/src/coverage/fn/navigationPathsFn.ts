@@ -31,7 +31,7 @@ export const navigationPathsFn = (
 		hits: native?.artwork.trueHits,
 	},
 	{
-		path: "A Job initializes and resets its global Space in one completion",
+		path: "A Job enters and rebuilds its preinitialized global Space in one completion",
 		checks: checked,
 		hits: native?.global.trueHits,
 	},

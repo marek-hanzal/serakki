@@ -12,9 +12,12 @@ import {
 } from "./PositionedItemDrop.test/fixture";
 
 /** Optionally places a working target on the remote Board, then completes the actor's Line once. */
-const runFx = Effect.fn(function* (outcomes: z.infer<typeof OutcomeSchema>[], targetX: number | undefined) {
+const runFx = Effect.fn(function* (
+	outcomes: z.infer<typeof OutcomeSchema>[],
+	targetX: number | undefined,
+) {
 	const engine = yield* createStartedEngineFixtureFx({
-		config: prepareGameConfigFn(configFn(outcomes, targetX !== undefined)),
+		config: prepareGameConfigFn(configFn(outcomes)),
 	});
 	const spaces = engine.readCheckpointFn().state.spaces;
 	const home = spaces.find(({ creatingDef, ownerId }) => ownerId === 0 && creatingDef === U.home);
@@ -112,7 +115,7 @@ it.effect(
 		}),
 );
 it.effect(
-	"rolls back earlier Outcomes and fresh destination initialization when the complete quantity cannot fit",
+	"rolls back earlier Outcomes and preserves the preinitialized destination when the complete quantity cannot fit",
 	() =>
 		Effect.gen(function* () {
 			const result = yield* runFx(
@@ -124,7 +127,7 @@ it.effect(
 			);
 			expect(
 				result.before.state.spaces.some(({ creatingDef }) => creatingDef === U.remote),
-			).toBe(false);
+			).toBe(true);
 			expect(result.after.state.spaces).toEqual(result.before.state.spaces);
 			expect(result.after.state.items).toEqual(result.before.state.items);
 			expect(result.after.state.jobs).toMatchObject([

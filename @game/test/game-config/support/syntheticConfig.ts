@@ -113,9 +113,6 @@ export const syntheticGameConfig = GameConfigSchema.parse({
 	start: {
 		timeOfDayMs: 43_200_000,
 		currentSpaceUid: SyntheticConfigUids.initial,
-		initialSpaceUids: [
-			SyntheticConfigUids.initial,
-		],
 	},
 
 	items: {

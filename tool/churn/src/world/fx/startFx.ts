@@ -11,9 +11,9 @@ export const startFx = (session: Session, warehouses: number) =>
 	Effect.gen(function* () {
 		session.startFn();
 		const initial = session.observeFn();
-		assert.equal(initial.state.spaces.length, warehouses + 9);
-		assert.equal(initial.state.items.length, 1);
-		assert.equal(initial.state.items[0]?.itemUid, Uids.plug);
+		assert.equal(initial.state.spaces.length, warehouses + 10);
+		assert.equal(initial.state.items.length, 2);
+		assert.ok(initial.state.items.some(({ itemUid }) => itemUid === Uids.plug));
 		assert.equal(initial.state.currentPlaylistUid, Uids.shipmentPlaylist);
 		const inspection = session.readFn({
 			op: "state.inspect",

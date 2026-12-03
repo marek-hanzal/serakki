@@ -68,22 +68,6 @@ export const readDiagnosticLocationFn = ({
 		.with(
 			{
 				0: "start",
-				1: "initialSpaceUids",
-				2: P.select("index", P.number),
-			},
-			({ index }) => {
-				const assignment = config.start.initialSpaceUids[index];
-				return assignment === undefined
-					? undefined
-					: {
-							kind: "board",
-							space: assignment,
-						};
-			},
-		)
-		.with(
-			{
-				0: "start",
 				1: "currentSpaceUid",
 			},
 			() => ({

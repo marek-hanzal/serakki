@@ -130,9 +130,6 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: 11,
-			initialSpaceUids: [
-				11,
-			],
 		},
 		spaces: [
 			{

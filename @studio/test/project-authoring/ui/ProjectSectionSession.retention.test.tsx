@@ -2,8 +2,6 @@
 import { changeInput, roots, state, StudioProjectForm } from "./ProjectSectionSession.test/fixture";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it } from "vitest";
@@ -12,19 +10,7 @@ import { ProjectBoardSection } from "~studio/project-authoring/ui/ProjectBoardSe
 
 describe("project section form session", () => {
 	it("retains a Project draft across sections and saves the startup choice with it", async () => {
-		state.project = {
-			...boardSpaceProject,
-			config: prepareGameConfigFn({
-				...serializeGameConfigFn(boardSpaceProject.config),
-				start: {
-					...boardSpaceProject.config.start,
-					initialSpaceUids: [
-						U.initial,
-						U.second,
-					],
-				},
-			}),
-		};
+		state.project = boardSpaceProject;
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
@@ -91,8 +77,5 @@ describe("project section form session", () => {
 		const saved = state.saveConfig.mock.calls[0]![0].config;
 		expect(saved.start.timeOfDayMs).toBe(21_600_000);
 		expect(saved.start.currentSpaceUid).toBe(U.second);
-		expect(saved.start.initialSpaceUids.filter((uid: number) => uid === U.second)).toHaveLength(
-			1,
-		);
 	});
 });

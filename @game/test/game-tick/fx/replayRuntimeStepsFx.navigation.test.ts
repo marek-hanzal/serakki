@@ -45,9 +45,6 @@ const createConfigFn = (destination: Destination) =>
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.start,
-			initialSpaceUids: [
-				U.start,
-			],
 		},
 		items: [
 			ownerFn(U.outward, U.outwardLine, 100, {

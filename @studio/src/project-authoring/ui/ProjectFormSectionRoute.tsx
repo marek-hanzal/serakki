@@ -10,7 +10,6 @@ const route = getRouteApi("/_app/studio/$projectId/project/form/$sectionId");
 
 export const ProjectFormSectionRoute = createClientOnlyFn(() => {
 	const { sectionId } = route.useParams();
-	const { space } = route.useSearch();
 	return match(readProjectSectionIdFn(sectionId))
 		.with("translations", () => null)
 		.with("introduction", () => {
@@ -19,13 +18,6 @@ export const ProjectFormSectionRoute = createClientOnlyFn(() => {
 		.with("general", () => {
 			return <ProjectGeneralSection />;
 		})
-		.with("board", () => {
-			return (
-				<ProjectBoardSection
-					key={space}
-					initialSpace={space}
-				/>
-			);
-		})
+		.with("board", () => <ProjectBoardSection />)
 		.exhaustive();
 });

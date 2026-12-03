@@ -1,4 +1,4 @@
-// long-file: 280 lines; one live Board toolbar scenario: template and time edits on a real worker session share one harness.
+// long-file: 281 lines; one live Board toolbar scenario: template and time edits on a real worker session share one harness.
 // @vitest-environment jsdom
 
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
@@ -100,9 +100,6 @@ it("edits the live template and time without changing the saved project or gamep
 			start: {
 				timeOfDayMs: 43_200_000,
 				currentSpaceUid: U.initial,
-				initialSpaceUids: [
-					U.initial,
-				],
 			},
 		}),
 	};

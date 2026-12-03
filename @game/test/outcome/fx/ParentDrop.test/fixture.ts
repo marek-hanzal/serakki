@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -39,10 +40,6 @@ export const setupFx = Effect.fn(function* (twoBags = false) {
 			},
 		],
 	);
-	config.start.initialSpaceUids = [
-		U.home,
-		U.remote,
-	];
 	const home = config.spaces.find(({ uid }) => uid === U.home);
 	if (home === undefined) throw new Error("Parent fixture lost its home.");
 	home.board = [
@@ -111,7 +108,11 @@ export const setupFx = Effect.fn(function* (twoBags = false) {
 			uid,
 			outcome,
 		});
-	const prepared = prepareGameConfigFn(config);
+	const prepared = prepareGameConfigFn(
+		withTestSpaceEntrancesFn(config, [
+			U.remote,
+		]),
+	);
 	const engine = yield* createStartedEngineFixtureFx({
 		config: prepared,
 	});

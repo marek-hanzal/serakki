@@ -150,10 +150,6 @@ it.effect(
 			const room = config.spaces[0]!;
 			room.width = 9;
 			room.height = 5;
-			config.start.initialSpaceUids = [
-				U.home,
-				U.room,
-			];
 			config.spaces.push({
 				atmosphereUid: U.atmosphere,
 				uid: 28,

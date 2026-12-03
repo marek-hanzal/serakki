@@ -1,4 +1,5 @@
-// long-file: 322 lines; one Atmosphere scenario world: its authored Lines and the setup that drives them are read together; the formatter expands the literals.
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
+// long-file: 323 lines; one Atmosphere scenario world: its authored Lines and the setup that drives them are read together; the formatter expands the literals.
 import { Effect } from "effect";
 import { z } from "zod";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
@@ -241,10 +242,6 @@ const configFn = () =>
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: A.home,
-			initialSpaceUids: [
-				A.home,
-				A.room,
-			],
 		},
 	});
 
@@ -274,7 +271,11 @@ export const environmentFn = (
 		).value.board.environment;
 
 export const setupFx = Effect.fn(function* () {
-	const prepared = prepareGameConfigFn(configFn());
+	const prepared = prepareGameConfigFn(
+		withTestSpaceEntrancesFn(configFn(), [
+			A.room,
+		]),
+	);
 	const engine = yield* createStartedEngineFixtureFx({
 		config: prepared,
 	});

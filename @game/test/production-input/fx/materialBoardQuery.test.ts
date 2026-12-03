@@ -1,4 +1,5 @@
-// long-file: 325 lines; one Board material query owner: reach, self-exclusion and slot allocation share one setup and status reader.
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
+// long-file: 326 lines; one Board material query owner: reach, self-exclusion and slot allocation share one setup and status reader.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
@@ -41,10 +42,6 @@ const configFn = (queries: readonly z.infer<typeof QuerySchema>[], quantity = 1)
 	});
 
 const setupFx = Effect.fn(function* (config: ReturnType<typeof configFn>) {
-	config.start.initialSpaceUids = [
-		U.home,
-		U.remote,
-	];
 	const home = config.spaces.find(({ uid }) => uid === U.home);
 	if (home === undefined) throw new Error("Material fixture has no home.");
 	home.board = [
@@ -55,7 +52,11 @@ const setupFx = Effect.fn(function* (config: ReturnType<typeof configFn>) {
 		},
 	];
 	const engine = yield* createStartedEngineFixtureFx({
-		config: prepareGameConfigFn(config),
+		config: prepareGameConfigFn(
+			withTestSpaceEntrancesFn(config, [
+				U.remote,
+			]),
+		),
 	});
 	const initial = engine.readCheckpointFn();
 	const owner = initial.state.items.find(({ itemUid }) => itemUid === U.workshop);

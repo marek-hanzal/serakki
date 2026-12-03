@@ -60,7 +60,6 @@ it.effect.each([
 				title: "Remote",
 				board: [],
 			});
-			config.start.initialSpaceUids.push(11);
 			const fixture = yield* createSessionFixtureFx({
 				open: createSessionOpenFn(config),
 			});

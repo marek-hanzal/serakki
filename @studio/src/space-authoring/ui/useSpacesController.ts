@@ -32,13 +32,15 @@ export const useSpacesController = (): useSpacesController.Output => {
 	});
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
 	const usedSpaceUids = useMemo(() => {
-		const used = new Set(project.config.start.initialSpaceUids);
+		const used = new Set([
+			project.config.start.currentSpaceUid,
+		]);
 		for (const item of project.config.itemById.values())
 			for (const reference of readAuthoredSpaceReferencesFn(item))
 				used.add(reference.spaceUid);
 		return used;
 	}, [
-		project.config.start.initialSpaceUids,
+		project.config.start.currentSpaceUid,
 		project.config.itemById,
 	]);
 	const search = useStudioCatalogSearch(project.config.spaces);

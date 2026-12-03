@@ -3096,10 +3096,7 @@
 		],
 		"start": {
 			"timeOfDayMs": 43200000,
-			"currentSpaceUid": 3894663295,
-			"initialSpaceUids": [
-				3894663295
-			]
+			"currentSpaceUid": 3894663295
 		},
 		"items": {
 			"1305430886": {

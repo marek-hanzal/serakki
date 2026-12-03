@@ -83,9 +83,6 @@ export const createJobTestConfig = (runtimeMs = 1_000) =>
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.home,
-			initialSpaceUids: [
-				U.home,
-			],
 		},
 		items: {
 			[U.forge]: {

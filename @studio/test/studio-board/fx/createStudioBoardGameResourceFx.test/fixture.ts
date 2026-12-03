@@ -1,3 +1,9 @@
+import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -9,6 +15,42 @@ export const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 	...studioBoardTestProject,
 	updatedAtMs: revision + 1,
 	revision,
+});
+
+export const createProjectWithDestinationFn = (
+	revision: number,
+	spaceUid: number,
+): ProjectPayloadSchema.Type => ({
+	...createProject(revision),
+	config: prepareGameConfigFn({
+		...studioTestPayload.config,
+		items: {
+			...studioTestPayload.config.items,
+			[U.water]: {
+				...studioTestPayload.config.items[U.water],
+				ui: "production",
+				production: {
+					lines: [
+						createLine({
+							uid: 2001,
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "space",
+										space: {
+											type: "space",
+											spaceUid,
+										},
+									},
+								],
+							},
+						}),
+					],
+				},
+			},
+		},
+	}),
 });
 
 /** Stubs `Worker` with a fresh transport for every test; the returned reader works only inside a test. */

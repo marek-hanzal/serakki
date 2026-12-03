@@ -1,3 +1,5 @@
+// long-file: 589 lines; one benchmark project binds role UIDs, recipes and Board populations from the same scenario.
+import { createBoardEntranceFn } from "../../../engine-run/src/world/fn/createBoardEntranceFn";
 import type { z } from "zod";
 import { isMatching, match, P } from "ts-pattern";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -553,6 +555,12 @@ export const createEngineBenchmarkConfigFn = (
 		space.board = layout.board;
 	}
 	if (diagnostic !== undefined) return invalidFn(diagnostic);
+	const guide = createBoardEntranceFn(
+		++nextUid,
+		template.materials[0]!.uid,
+		spaces.map(({ uid }) => uid),
+	);
+	items[guide.uid] = guide;
 	const first = scenario.rooms[0];
 	return {
 		ok: true as const,
@@ -575,7 +583,6 @@ export const createEngineBenchmarkConfigFn = (
 			start: {
 				...template.start,
 				currentSpaceUid: spaces[scenario.current].uid,
-				initialSpaceUids: spaces.map(({ uid }) => uid),
 			},
 		},
 	};

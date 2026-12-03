@@ -94,9 +94,6 @@ const configFn = (outcome: z.input<typeof OutcomePlanSchema>) =>
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: L.home,
-			initialSpaceUids: [
-				L.home,
-			],
 		},
 	});
 

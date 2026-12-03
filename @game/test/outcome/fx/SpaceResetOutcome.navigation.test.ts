@@ -11,7 +11,7 @@ const U = {
 	line: 101,
 } as const;
 /** One zero-duration completion navigates to the remote global, then rebuilds it by name. */
-const createRebuildConfigFn = (remoteInitialized: boolean) =>
+const createRebuildConfigFn = () =>
 	createTestConfigFn({
 		items: [
 			{
@@ -64,18 +64,10 @@ const createRebuildConfigFn = (remoteInitialized: boolean) =>
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.home,
-			initialSpaceUids: remoteInitialized
-				? [
-						U.home,
-						U.remote,
-					]
-				: [
-						U.home,
-					],
 		},
 	});
-const rebuildFx = Effect.fn(function* (remoteInitialized: boolean) {
-	const fixture = yield* observeEngineBoardFx(createRebuildConfigFn(remoteInitialized));
+const rebuildFx = Effect.fn(function* () {
+	const fixture = yield* observeEngineBoardFx(createRebuildConfigFn());
 	const baseline = fixture.readFn();
 	fixture.consumeFn(baseline);
 	const owner = fixture.readCheckpointFn().state.items[0];
@@ -95,7 +87,13 @@ it.effect(
 	"publishes the rebuilt notice and the live cue when a completion navigates to and rebuilds an existing global",
 	() =>
 		Effect.gen(function* () {
-			const { baseline, entered } = yield* rebuildFx(true);
+			const { baseline, entered, paid, after } = yield* rebuildFx();
+			const target = paid.spaces.find(({ creatingDef }) => creatingDef === U.remote);
+			if (target === undefined)
+				throw new Error("The new game must initialize the remote Space.");
+			expect(after.spaces).toEqual(paid.spaces);
+			expect(after.currentSpace).toBe(target.id);
+			expect(after.jobs).toEqual([]);
 			const board = entered.view.board;
 			const before = baseline.view.board;
 			if (board === null || before === null)
@@ -111,25 +109,6 @@ it.effect(
 				sequence: entered.readSequence,
 				reason: "rebuilt",
 				destinationSpaceUid: U.remote,
-			});
-		}),
-);
-
-it.effect(
-	"initializes and then resets the same global when a completion first navigates to it",
-	() =>
-		Effect.gen(function* () {
-			const { paid, after, entered } = yield* rebuildFx(false);
-			expect(paid.spaces.some(({ creatingDef }) => creatingDef === U.remote)).toBe(false);
-			const target = after.spaces.find(({ creatingDef }) => creatingDef === U.remote);
-			if (target === undefined)
-				throw new Error("The completion did not initialize the target Space.");
-
-			expect(after.jobs).toEqual([]);
-			expect(after.currentSpace).toBe(target.id);
-			expect(entered.liveCurrentSpaceChanged).toEqual({
-				sequence: entered.readSequence,
-				initialized: true,
 			});
 		}),
 );

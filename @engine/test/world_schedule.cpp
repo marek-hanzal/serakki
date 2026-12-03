@@ -97,10 +97,8 @@ static Config make_schedule_config() {
     wire::fixture::integer(writer, 1);
     wire::fixture::absent(writer, 3);
 
-    wire::fixture::array(writer, 3);
+    wire::fixture::array(writer, 2);
     wire::fixture::integer(writer, 43'200'000);
-    wire::fixture::integer(writer, 10);
-    wire::fixture::array(writer, 1);
     wire::fixture::integer(writer, 10);
 
     wire::tree::Tree tree;

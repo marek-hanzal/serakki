@@ -60,22 +60,9 @@ it.effect(
 			const refused = f.runFn(901);
 			expect(refused.state.items).toEqual(f.before.state.items);
 			expect(refused.state.spaces).toEqual(f.before.state.spaces);
-			const job = refused.state.jobs[0];
-			if (job === undefined) throw new Error("Named reset refusal lost its ready Job.");
-			f.engine.resultFn(
-				f.engine.commandFn({
-					op: "production.cancelJob",
-					payload: {
-						origin: {
-							kind: "tool",
-						},
-						ownerItemId: f.actor.id,
-						jobId: job.id,
-					},
-				}),
-			);
-			f.runFn(902);
-			const after = f.runFn(903);
+			expect(refused.state.jobs).toHaveLength(1);
+			const seeded = yield* setupFx([], true);
+			const after = seeded.runFn(903);
 			const home = spaceIdFn(after.state, U.start),
 				named = spaceIdFn(after.state, U.room2);
 			expect(after.state.currentSpace).toBe(home);
@@ -88,7 +75,7 @@ it.effect(
 				),
 			).toEqual({
 				[home]: U.next,
-				[f.remote]: U.remote,
+				[seeded.remote]: U.remote,
 				[named]: U.next,
 			});
 			expect(
@@ -103,7 +90,7 @@ it.effect(
 						U.lens,
 					],
 					[
-						f.remote,
+						seeded.remote,
 						U.log,
 					],
 					[
@@ -187,7 +174,8 @@ it.effect.each([
 				resetJob,
 			]);
 			/* The draft reset issues a Lens identity and revision before the later reset refuses. */
-			expect(spaceIdFn(after.state, U.room2)).toBe(paid.identityCursor + 3);
+			expect(after.state.spaces).toEqual(paid.state.spaces);
+			expect(after.identityCursor).toBe(paid.identityCursor + 2);
 		} else {
 			expect(after.state.items.some(({ id }) => id === owner.id)).toBe(false);
 			expect(after.state.jobs).toEqual([]);

@@ -70,9 +70,6 @@ describe("C++ SKB3 binary message bytes", () => {
 				start: {
 					timeOfDayMs: -0,
 					currentSpaceUid: 10,
-					initialSpaceUids: [
-						10,
-					],
 				},
 			},
 			preferences: {
@@ -132,13 +129,9 @@ describe("C++ SKB3 binary message bytes", () => {
 				2,
 				absence(3),
 				ArrayTag,
-				3,
+				2,
 				Integer,
 				0,
-				Integer,
-				20,
-				ArrayTag,
-				1,
 				Integer,
 				20,
 				0,
@@ -196,7 +189,7 @@ describe("C++ SKB3 binary message bytes", () => {
 		expect(encodeConstructFn({ items: { 1: { uid: 1, conditions: [{ uid: 2, root }] } } }).ok).toBe(false);
 		const sparse = new Array<number>(2);
 		sparse[1] = 10;
-		expect(encodeConstructFn({ start: { initialSpaceUids: sparse } }).ok).toBe(false);
+		expect(encodeConstructFn({ spaces: sparse }).ok).toBe(false);
 		expect(reads).toBe(0);
 		expect(
 			encodeEngineMessageFn({

@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import type { z } from "zod";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -29,13 +30,6 @@ export const setupFx = Effect.fn(function* (width = 3, duration = 0) {
 		]),
 		width,
 	);
-	config.start.initialSpaceUids = [
-		U.home,
-		U.room2,
-		U.room4,
-		U.room7,
-		U.room9,
-	];
 	const home = config.spaces.find(({ uid }) => uid === U.home);
 	if (home === undefined) throw new Error("Previous fixture has no home.");
 	home.board = [
@@ -130,7 +124,14 @@ export const setupFx = Effect.fn(function* (width = 3, duration = 0) {
 			runtimeMs: 0,
 			outcome,
 		});
-	const prepared = prepareGameConfigFn(config);
+	const prepared = prepareGameConfigFn(
+		withTestSpaceEntrancesFn(config, [
+			U.room2,
+			U.room4,
+			U.room7,
+			U.room9,
+		]),
+	);
 	const engine = yield* createStartedEngineFixtureFx({
 		config: prepared,
 	});

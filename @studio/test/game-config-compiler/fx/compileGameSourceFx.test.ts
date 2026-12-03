@@ -18,7 +18,7 @@ const Uids = {
 	boardItem: 102,
 	line: 601,
 	inventorySpace: 202,
-	uninitializedSpace: 203,
+	missingStart: 203,
 	template: 204,
 	missingItem: 105,
 	missingAtmosphere: 302,
@@ -115,7 +115,7 @@ describe("compileGameSourceFx", () => {
 		);
 	});
 
-	it("blocks builds when the selected initial Space is not initialized at startup", async () => {
+	it("blocks builds when the starting Space definition is missing", async () => {
 		const root = createRootSource();
 		const result = await compile({
 			...root,
@@ -123,14 +123,14 @@ describe("compileGameSourceFx", () => {
 				...root.value,
 				start: {
 					...root.value.start,
-					currentSpaceUid: Uids.uninitializedSpace,
+					currentSpaceUid: Uids.missingStart,
 				},
 			},
 		});
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
-				code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
-				message: "The current Space must be explicitly initialized.",
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				referenceId: Uids.missingStart,
 				path: [
 					"start",
 					"currentSpaceUid",

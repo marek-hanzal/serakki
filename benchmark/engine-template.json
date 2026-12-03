@@ -68,10 +68,7 @@
 	],
 	"start": {
 		"timeOfDayMs": 43200000,
-		"currentSpaceUid": 4,
-		"initialSpaceUids": [
-			4
-		]
+		"currentSpaceUid": 4
 	},
 	"items": {
 		"16": {

@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { Effect } from "effect";
 import type { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -62,7 +63,7 @@ const configFn = (outcomes: z.infer<typeof OutcomeSchema>[]) =>
 								type: "space",
 								space: {
 									type: "space",
-									spaceUid: U.room2,
+									spaceUid: U.remote,
 								},
 							},
 							{
@@ -131,16 +132,22 @@ const configFn = (outcomes: z.infer<typeof OutcomeSchema>[]) =>
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.start,
-			initialSpaceUids: [
-				U.start,
-				U.remote,
-			],
 		},
 	});
 
-export const setupFx = Effect.fn(function* (outcomes: z.infer<typeof OutcomeSchema>[]) {
+export const setupFx = Effect.fn(function* (
+	outcomes: z.infer<typeof OutcomeSchema>[],
+	named = false,
+) {
+	const config = configFn(outcomes);
 	const engine = yield* createStartedEngineFixtureFx({
-		config: prepareGameConfigFn(configFn(outcomes)),
+		config: prepareGameConfigFn(
+			named
+				? withTestSpaceEntrancesFn(config, [
+						U.room2,
+					])
+				: config,
+		),
 	});
 	const before = engine.readCheckpointFn();
 	const remote = spaceIdFn(before.state, U.remote),

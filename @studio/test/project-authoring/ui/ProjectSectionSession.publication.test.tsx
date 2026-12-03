@@ -72,7 +72,7 @@ describe("project section form session", () => {
 		let session: ReturnType<typeof useProjectFormSession> | undefined;
 		const Probe = () => {
 			session = useProjectFormSession();
-			return <ProjectBoardSection initialSpace={U.second} />;
+			return <ProjectBoardSection />;
 		};
 		state.section = <Probe />;
 		const container = document.createElement("div");

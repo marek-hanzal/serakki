@@ -1,5 +1,9 @@
 #pragma once
 
+namespace serakki::outcome {
+    struct Catalog;
+}
+
 namespace serakki::space {
     struct Catalog;
 }
@@ -12,11 +16,11 @@ namespace serakki::start {
 
     struct Definition;
 
-    /*
-     * Resolves the authored start against the registered Space catalog. The
-     * clock must be valid, each initial Space must exist and occur once, and
-     * Home must be in the list so execution can select it after initialization.
-     */
-    [[nodiscard]] Definition compile(skb3::value::Value authored, const space::Catalog &spaces);
+    /* Binds the clock and home, and collects global navigation and placement destinations. */
+    [[nodiscard]] Definition compile(
+        skb3::value::Value authored,
+        const space::Catalog &spaces,
+        const outcome::Catalog &outcomes
+    );
 
 } // namespace serakki::start

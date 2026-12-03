@@ -127,13 +127,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				title: "Seen",
 			},
 		],
-		start: {
-			...base.start,
-			initialSpaceUids: [
-				U.home,
-				U.remote,
-			],
-		},
 		atmospheres: [
 			{
 				uid: U.atmosphere,

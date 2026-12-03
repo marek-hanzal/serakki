@@ -90776,11 +90776,6 @@
 		],
 		"start": {
 			"currentSpaceUid": 1062641070,
-			"initialSpaceUids": [
-				1062641070,
-				4077403184,
-				3542097942
-			],
 			"timeOfDayMs": 43200000
 		}
 	},

@@ -93,7 +93,7 @@ read one project.json + declared typed media
 ## Metadata, start and Markdown
 
 - [`GameTimeSchema`](../../@game/src/game-time/schema/GameTimeSchema.ts) owns `config.start.timeOfDayMs` admission, shared by Config, Time Rules, Time Outcomes, commands and saves. [game.md](game.md#world-time) owns the clock.
-- `start.currentSpaceUid` must occur in `start.initialSpaceUids` before Build; see [Spaces](#spaces).
+- `start.currentSpaceUid` must reference an existing Space before Build; see [Spaces](#spaces).
 - Optional `meta.introduction` is the author's Markdown letter; [presentation.md](presentation.md#game-entry-and-tutorial) owns when it appears.
 - Introduction and Item-description Markdown embed project visuals with `![Caption](artwork:UID)` and `![Caption](image:UID)`, including reference-style definitions. These references are decorative: missing or wrongly typed ones never block Save or Build.
 - Actual image references in the English introduction, Item descriptions and current source-matching translations participate in Usage and guarded deletion; code examples, ordinary links, unused definitions and stale translations do not. [`readMarkdownResourcesFn`](../../@studio/src/game-config-resource/fn/readMarkdownResourcesFn.ts) owns extraction; the Markdown remains the sole reference source.
@@ -196,7 +196,7 @@ read one project.json + declared typed media
 ## Spaces
 
 - [`SpaceSchema`](../../@game/src/space/schema/SpaceSchema.ts): UIDs and occupied cells are unique; initial Items reference existing Items and occupy enabled cells; the mask lists distinct disabled cells inside the dimensions and keeps at least one enabled.
-- `meta.defaultSpaceSize` seeds new definitions only. `start.currentSpaceUid` is also the home for forced return when the viewed Inventory is destroyed; keep it safe. `start.initialSpaceUids` is the ordered global initialization list.
+- `meta.defaultSpaceSize` seeds new definitions only. `start.currentSpaceUid` is also the home for forced return when the viewed Inventory is destroyed; keep it safe. The [engine](game.md#space-definitions) initializes global navigation and placement destinations at startup.
 - Navigation, Inventory, transport, Item placement, `in-space` Rules, resets and startup references are validated and guard deletion with exact provenance; Item deletion is blocked by definition placements unless forced.
 - Spaces own identity, title and optional description, geometry, initial placements and Atmosphere; gameplay logic belongs to Items. [game.md](game.md#space-definitions) owns instances, reset and persistence.
 

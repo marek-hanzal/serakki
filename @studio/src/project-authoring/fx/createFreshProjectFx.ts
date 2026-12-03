@@ -62,9 +62,6 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 		start: {
 			timeOfDayMs: 12 * GameClock.HourMs,
 			currentSpaceUid: spaceUid,
-			initialSpaceUids: [
-				spaceUid,
-			],
 		},
 		spaces: [
 			{

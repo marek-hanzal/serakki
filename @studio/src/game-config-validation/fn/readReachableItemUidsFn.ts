@@ -161,13 +161,16 @@ const readOutcomeProductsFn = (outcome: z.infer<typeof OutcomeSchema>) =>
 /**
  * Item definitions that can appear from the start, over-approximated from authored config alone.
  *
- * A fixpoint seeded by the Boards of `start.initialSpaceUids`: a reachable Space adds its Board
+ * A fixpoint seeded by the Boards initialized at startup: a reachable Space adds its Board
  * Items. A Line, Interval or interaction branch runs once its owner and every gating selector (Line
  * inputs, the interaction counterparty) have a reachable match; its Outcomes in every set and roll
  * add spawned and replacing Items and the Spaces they enter, reset or drop into. Conditions, Rules,
  * Counters and chances are ignored, so an Item outside the result can never appear.
  */
-export const readReachableItemUidsFn = (config: GameConfig): ReadonlySet<IdSchema.Type> => {
+export const readReachableItemUidsFn = (
+	config: GameConfig,
+	globalSpaceUids: readonly IdSchema.Type[],
+): ReadonlySet<IdSchema.Type> => {
 	const reachable = new Map<IdSchema.Type, ItemSchema.Type>();
 	const spaces = new Set<IdSchema.Type>();
 	const addItemFn = (itemUid: IdSchema.Type) => {
@@ -192,7 +195,7 @@ export const readReachableItemUidsFn = (config: GameConfig): ReadonlySet<IdSchem
 		return false;
 	};
 
-	for (const spaceUid of config.start.initialSpaceUids) addSpaceFn(spaceUid);
+	for (const spaceUid of globalSpaceUids) addSpaceFn(spaceUid);
 	let pending = Array.from(config.itemById).flatMap(([itemUid, item]) =>
 		readOperationsFn(itemUid, item),
 	);

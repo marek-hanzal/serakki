@@ -898,20 +898,6 @@ export const validateConfigReferencesFn = ({
 			referenceId: usage.materialUid,
 		});
 	}
-	if (!config.start.initialSpaceUids.includes(config.start.currentSpaceUid)) {
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.StartInvalid,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				"start",
-				"currentSpaceUid",
-			],
-			source: provenance.start,
-			message: `Initial space ${config.start.currentSpaceUid} must have an assigned space before building.`,
-			failureTag: "InitialSpaceUnassigned",
-		});
-	}
-
 	if (!config.spaces.some(({ uid }) => uid === config.start.currentSpaceUid))
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
@@ -959,23 +945,6 @@ export const validateConfigReferencesFn = ({
 				referenceId: cell.itemUid,
 			});
 		}
-	}
-
-	for (const [index, spaceUid] of config.start.initialSpaceUids.entries()) {
-		if (config.spaces?.some((space) => space.uid === spaceUid)) continue;
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				"start",
-				"initialSpaceUids",
-				index,
-			],
-			source: provenance.start,
-			message: `Start references missing Space ${spaceUid}.`,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Space,
-			referenceId: spaceUid,
-		});
 	}
 
 	for (const [itemUid, item] of config.itemById) {

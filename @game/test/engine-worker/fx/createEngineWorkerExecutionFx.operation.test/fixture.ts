@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { Effect } from "effect";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import {
@@ -46,8 +47,9 @@ export const configFn = () => {
 			y: 0,
 		},
 	];
-	config.start.initialSpaceUids.push(U.remote);
-	return config;
+	return withTestSpaceEntrancesFn(config, [
+		U.remote,
+	]);
 };
 export const fixtureFx = (config = configFn()) =>
 	Effect.gen(function* () {

@@ -11,8 +11,7 @@ import type { StartSchema } from "~/game-start/schema/StartSchema";
 
 /**
  * Each practice example reads the bundled tutorial pack for its own Scope, checks its bound Spaces
- * and opens a save-less session that starts in exactly those Spaces. It returns the first bound
- * Space, which frames the Board.
+ * and opens a save-less session with the first bound Space as its home. That Space frames the Board.
  */
 export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* ({
 	spaceUids,
@@ -54,9 +53,6 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 	const start = {
 		timeOfDayMs: parsed.start.timeOfDayMs,
 		currentSpaceUid,
-		initialSpaceUids: [
-			...spaceUids,
-		],
 	} satisfies StartSchema.Type;
 	const config = prepareGameConfigFn({
 		...parsed,

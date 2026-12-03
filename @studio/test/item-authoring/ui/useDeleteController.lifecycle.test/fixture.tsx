@@ -124,9 +124,6 @@ export const mountFn = async ({
 						start: {
 							...config.start,
 							currentSpaceUid: 6201,
-							initialSpaceUids: [
-								6201,
-							],
 						},
 					}),
 				},

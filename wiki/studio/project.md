@@ -10,10 +10,9 @@
 | **General — Initial time** | The clock for a new game. Enter **13** for 13:00 or **13:30**. Loading a save keeps its saved time. |
 | **General — Default [Space](../glossary.md#space) width / height** | Starting dimensions for newly created Spaces. Existing Spaces keep their size. |
 | **[Board](../glossary.md#board) — Starting Space** | Where a new game opens. |
-| **Board — Initialize at startup** | Global rooms that should begin simulating immediately, even before a visit. |
 | **[Images](../glossary.md#image)** | Welcome and About pictures from the Images library. |
 
-Other global rooms start on their first successful use. Each [Item](../glossary.md#item)’s [Inventory](../glossary.md#inventory) starts through its own first interaction. This matters for [Item timers and spawning](examples/living-space.md).
+Global destinations of navigation and Item placement start simulating when a new game opens. Each [Item](../glossary.md#item)’s [Inventory](../glossary.md#inventory) starts through its own first interaction. This matters for [Item timers and spawning](examples/living-space.md).
 
 > **Keep Project ID stable.** Changing it creates a separate game identity with separate saves. Renaming the title does not.
 

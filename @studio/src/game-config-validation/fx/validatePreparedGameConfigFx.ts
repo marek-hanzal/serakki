@@ -82,19 +82,26 @@ export const validatePreparedGameConfigFx = Effect.fn("validatePreparedGameConfi
 			config,
 			provenance,
 		}),
-		validateItemReachabilityFn({
-			config,
-			provenance,
-		}),
 		intervalUids,
 	];
-	if (intervalUids.length === 0)
-		diagnostics.push(
-			yield* validateStartStateFx({
-				config,
-				provenance,
-			}),
-		);
+	const start =
+		intervalUids.length === 0
+			? yield* validateStartStateFx({
+					config,
+					provenance,
+				})
+			: undefined;
+	if (start !== undefined) {
+		diagnostics.push(start.diagnostics);
+		if (start.globalSpaceUids !== undefined)
+			diagnostics.push(
+				validateItemReachabilityFn({
+					config,
+					provenance,
+					globalSpaceUids: start.globalSpaceUids,
+				}),
+			);
+	}
 
 	return diagnostics.flat();
 });

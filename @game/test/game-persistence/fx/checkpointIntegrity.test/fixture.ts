@@ -69,9 +69,6 @@ export const config = prepareGameConfigFn(
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.room,
-			initialSpaceUids: [
-				U.room,
-			],
 		},
 		items: {
 			[U.machine]: {

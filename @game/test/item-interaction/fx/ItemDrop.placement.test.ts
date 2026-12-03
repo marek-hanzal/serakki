@@ -1,4 +1,5 @@
-// long-file: 251 lines; placement scenarios share the Board drop boundary for target admission and atomic move or swap.
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
+// long-file: 252 lines; placement scenarios share the Board drop boundary for target admission and atomic move or swap.
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import {
@@ -152,11 +153,11 @@ it.effect(
 					y: 1,
 				},
 			];
-			config.start.initialSpaceUids = [
-				U.home,
-				U.remote,
-			];
-			const fixture = yield* createDropFixtureFx(config),
+			const fixture = yield* createDropFixtureFx(
+					withTestSpaceEntrancesFn(config, [
+						U.remote,
+					]),
+				),
 				source = fixture.spawnFn(U.source, 0),
 				remote = fixture
 					.readCheckpointFn()

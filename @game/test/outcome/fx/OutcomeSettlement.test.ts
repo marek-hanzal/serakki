@@ -1,4 +1,5 @@
-// long-file: 317 lines; one Outcome-settlement navigation owner: mixed rolls, rollback retries, the Default start and round-trip suppression share the owner fixture.
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
+// long-file: 318 lines; one Outcome-settlement navigation owner: mixed rolls, rollback retries, the Default start and round-trip suppression share the owner fixture.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -100,15 +101,15 @@ it.effect(
 			const paid = f.engine.readCheckpointFn();
 			f.stepFn();
 			const after = f.engine.readCheckpointFn();
-			expect(after.identityCursor).toBe(paid.identityCursor + 8);
+			expect(after.identityCursor).toBe(paid.identityCursor + 6);
 			expect(after.state.items.find(({ id }) => id === f.owner.id)?.revision).toBe(
-				paid.identityCursor + 8,
+				paid.identityCursor + 6,
 			);
-			const room = after.state.spaces.find(
+			const room = paid.state.spaces.find(
 				({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.room2,
 			);
 			if (room === undefined)
-				throw new Error("Settlement did not initialize its final destination.");
+				throw new Error("Settlement fixture lost its final destination.");
 			expect(after.state).toMatchObject({
 				currentSpace: room.id,
 				previousSpace: f.owner.location.space,
@@ -213,11 +214,11 @@ it.effect(
 			const line = config.items[U.owner].production?.lines[0];
 			if (line === undefined) throw new Error("Settlement fixture lost its ordinary recipe.");
 			line.runtimeMs = 100;
-			config.start.initialSpaceUids = [
-				U.home,
-				U.remote,
-			];
-			const f = yield* setupFx(config);
+			const f = yield* setupFx(
+				withTestSpaceEntrancesFn(config, [
+					U.remote,
+				]),
+			);
 			f.engine.resultFn(
 				f.engine.commandFn({
 					op: "item.activate",
@@ -264,7 +265,7 @@ it.effect(
 			});
 		}),
 );
-it.effect("publishes no transition for a round-trip and leaves a gated destination unopened", () =>
+it.effect("publishes no transition for a round-trip and keeps a gated destination offscreen", () =>
 	Effect.gen(function* () {
 		const config = configFn(
 			tableFn([
@@ -312,6 +313,6 @@ it.effect("publishes no transition for a round-trip and leaves a gated destinati
 		expect(after.state.currentSpace).toBe(f.initial.state.currentSpace);
 		expect(board.readFn().liveCurrentSpaceChanged).toBeNull();
 		expect(after.state.previousSpace).toBeUndefined();
-		expect(after.state.spaces.some(({ creatingDef }) => creatingDef === U.room7)).toBe(false);
+		expect(after.state.spaces).toEqual(f.initial.state.spaces);
 	}),
 );

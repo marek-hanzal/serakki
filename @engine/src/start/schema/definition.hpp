@@ -19,7 +19,7 @@ namespace serakki::start {
         definition::Reference current_space{};
 
         /* Global Spaces in creation order, which determines the IDs of Spaces and their starting Items. */
-        std::vector<definition::Reference> initial_spaces;
+        std::vector<definition::Reference> global_spaces;
     };
 
 } // namespace serakki::start

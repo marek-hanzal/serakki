@@ -19,7 +19,7 @@ This domain owns the shared Serakki/Mini tutorial and the selected Serapack's le
 
 1. The desktop entry route prepares entry while the current route stays visible. When entry is skipped and where it starts is owned by [presentation.md](../game/presentation.md#game-entry-and-tutorial).
 2. Skipped welcome redirects straight to acquisition. Otherwise the welcome holds its media through a route lease.
-3. Each tutorial page mounts its practice examples. Every example reads the bundled tutorial pack for its own Scope, checks its bound Spaces and opens a session that starts in exactly those Spaces.
+3. Each tutorial page mounts its practice examples. Every example reads the bundled tutorial pack for its own Scope, checks its bound Spaces and opens a session with the first bound Space as its home.
 4. Entering the world completes the tutorial preference when it is still unset, then navigates to the installed Game load action, which requests the open from the Game lifetime owner. The prepared letter stays painted with controls locked until the destination is ready.
 
 ## Cross-owner invariants

@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -59,7 +60,6 @@ it.effect.each([
 				},
 			]);
 			authored.items[U.result].interval = phaseFn(U.resultPhase, 1000, []);
-			authored.start.initialSpaceUids.push(U.home);
 			const home = authored.spaces.find(({ uid }) => uid === U.home);
 			if (home === undefined) throw new Error("Pulse fixture has no home.");
 			const [clock, permit, tail] = [
@@ -82,7 +82,11 @@ it.effect.each([
 						permit,
 						tail,
 					];
-			const config = prepareGameConfigFn(authored);
+			const config = prepareGameConfigFn(
+				withTestSpaceEntrancesFn(authored, [
+					U.home,
+				]),
+			);
 			const saved = (yield* createStartedEngineFixtureFx({
 				config,
 			})).readCheckpointFn();

@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -10,10 +11,6 @@ import {
 it.effect("ages timers and applies explicit ending output outside the presented space", () =>
 	Effect.gen(function* () {
 		const config = structuredClone(multiSpaceTestConfig);
-		config.start.initialSpaceUids = [
-			U.home,
-			U.room3,
-		];
 		const remote = config.spaces.find(({ uid }) => uid === U.room3);
 		if (remote === undefined) throw new Error("Remote lifetime fixture lost its Board.");
 		remote.board = [
@@ -24,7 +21,11 @@ it.effect("ages timers and applies explicit ending output outside the presented 
 			},
 		];
 		const engine = yield* createStartedEngineFixtureFx({
-			config: prepareGameConfigFn(config),
+			config: prepareGameConfigFn(
+				withTestSpaceEntrancesFn(config, [
+					U.room3,
+				]),
+			),
 		});
 		const initial = engine.readCheckpointFn();
 		const temporary = initial.state.items.find(({ itemUid }) => itemUid === U.temporary);

@@ -13,10 +13,6 @@ const boardFn = (space: number, x: number, y: number) => ({
 it.effect("relocates Board identities without losing passive state or Inventory contents", () =>
 	Effect.gen(function* () {
 		const config = structuredClone(placementTestConfig);
-		config.start.initialSpaceUids = [
-			U.home,
-			U.room7,
-		];
 		for (const space of config.spaces) {
 			space.width = 3;
 			space.height = 3;

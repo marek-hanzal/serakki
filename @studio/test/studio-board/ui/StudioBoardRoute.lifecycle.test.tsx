@@ -70,7 +70,7 @@ it("settles Detail close when publication replaces the Board and retires the nex
 	// Board clicks use applied actors; tool reads may settle before that first UI publication.
 	await vi.waitFor(() => expect(first.resource.game.getViewFn().view.board).not.toBeNull());
 	const firstItem = first.resource.game.getViewFn().view.board?.actors[0];
-	const spaceUid = state.project.config.start.initialSpaceUids[0];
+	const spaceUid = state.project.config.start.currentSpaceUid;
 	if (firstItem === undefined || spaceUid === undefined)
 		throw new Error("Initial Board is incomplete.");
 	const registry = AtomRegistry.make({

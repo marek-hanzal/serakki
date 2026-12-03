@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import {
@@ -17,80 +18,79 @@ const U = {
 	energy: 304,
 } as const;
 /** One long-running, scheduled, Counter-owning worker in each of two initialized rooms. */
-const prepared = prepareGameConfigFn(
-	createTestConfigFn({
-		start: {
-			timeOfDayMs: 43_200_000,
-			currentSpaceUid: U.home,
-			initialSpaceUids: [
-				U.home,
-				U.room2,
+const authored = createTestConfigFn({
+	start: {
+		timeOfDayMs: 43_200_000,
+		currentSpaceUid: U.home,
+	},
+	counters: [
+		{
+			uid: U.energy,
+			title: "Energy",
+		},
+	],
+	items: [
+		{
+			uid: U.worker,
+			ui: "production",
+			production: {
+				lines: [
+					{
+						uid: U.run,
+						title: "Run",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
+						runtimeMs: 100_000,
+					},
+				],
+			},
+			interval: [
+				{
+					uid: U.interval,
+					intervalMs: 100,
+					type: "sequence",
+					outcome: [],
+				},
+				{
+					uid: U.phase,
+					intervalMs: 100_000,
+					type: "sequence",
+					outcome: [],
+				},
+			],
+			counters: [
+				{
+					uid: U.energy,
+					min: 0,
+					max: 10,
+					initial: 10,
+				},
 			],
 		},
-		counters: [
+	],
+	spaces: [
+		U.home,
+		U.room2,
+	].map((uid) => ({
+		uid,
+		width: 3,
+		height: 2,
+		board: [
 			{
-				uid: U.energy,
-				title: "Energy",
+				itemUid: U.worker,
+				x: 0,
+				y: 0,
 			},
 		],
-		items: [
-			{
-				uid: U.worker,
-				ui: "production",
-				production: {
-					lines: [
-						{
-							uid: U.run,
-							title: "Run",
-							input: [],
-							outcome: {
-								type: "sequence",
-								outcome: [],
-							},
-							runtimeMs: 100_000,
-						},
-					],
-				},
-				interval: [
-					{
-						uid: U.interval,
-						intervalMs: 100,
-						type: "sequence",
-						outcome: [],
-					},
-					{
-						uid: U.phase,
-						intervalMs: 100_000,
-						type: "sequence",
-						outcome: [],
-					},
-				],
-				counters: [
-					{
-						uid: U.energy,
-						min: 0,
-						max: 10,
-						initial: 10,
-					},
-				],
-			},
-		],
-		spaces: [
-			U.home,
-			U.room2,
-		].map((uid) => ({
-			uid,
-			width: 3,
-			height: 2,
-			board: [
-				{
-					itemUid: U.worker,
-					x: 0,
-					y: 0,
-				},
-			],
-		})),
-	}),
+	})),
+});
+const prepared = prepareGameConfigFn(
+	withTestSpaceEntrancesFn(authored, [
+		U.room2,
+	]),
 );
 
 const setupFx = Effect.fn(function* () {

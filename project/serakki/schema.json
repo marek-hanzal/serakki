@@ -86,7 +86,6 @@
 					"$ref": "urn:serakki:schema:project#/$defs/PackTranslationsSchema"
 				},
 				"start": {
-					"description": "Initial game time, the home Space shown first, and the global Spaces initialized at game start. The initial Board contents come from each Space definition’s board field.",
 					"$ref": "urn:serakki:schema:project#/$defs/StartSchema"
 				},
 				"items": {
@@ -1439,22 +1438,14 @@
 				},
 				"currentSpaceUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"initialSpaceUids": {
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-					},
-					"uniqueItems": true
 				}
 			},
 			"required": [
 				"timeOfDayMs",
-				"currentSpaceUid",
-				"initialSpaceUids"
+				"currentSpaceUid"
 			],
 			"additionalProperties": false,
-			"description": "Initial game time, the home Space shown first and the list of global Spaces to initialize. The board field on each Space definition supplies its starting Items."
+			"description": "Initial game time and the home Space shown first."
 		},
 		"ItemSchema": {
 			"type": "object",

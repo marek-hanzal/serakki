@@ -28,9 +28,6 @@ export const cellFn = (space: number, x: number) => ({
 const startFn = (uid: number) => ({
 	timeOfDayMs: 43_200_000,
 	currentSpaceUid: uid,
-	initialSpaceUids: [
-		uid,
-	],
 });
 export const maxUidConfig = prepareGameConfigFn(
 	createTestConfigFn({

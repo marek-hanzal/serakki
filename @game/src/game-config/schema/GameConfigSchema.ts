@@ -92,9 +92,7 @@ export const GameConfigSchema = z
 				],
 			}),
 		translations: PackTranslationsSchema.optional(),
-		start: StartSchema.describe(
-			"Initial game time, the home Space shown first, and the global Spaces initialized at game start. The initial Board contents come from each Space definition’s board field.",
-		),
+		start: StartSchema,
 		items: z
 			.record(IdKeySchema, ItemSchema)
 			.describe("Canonical game items keyed by their numeric project UID."),

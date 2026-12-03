@@ -38,9 +38,6 @@ export const startTestConfig = GameConfigSchema.parse({
 	start: {
 		timeOfDayMs: 43_200_000,
 		currentSpaceUid: U.start,
-		initialSpaceUids: [
-			U.start,
-		],
 	},
 	items: {
 		[U.tree]: {

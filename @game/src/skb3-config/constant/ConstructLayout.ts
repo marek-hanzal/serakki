@@ -320,9 +320,6 @@ export const ConstructLayout: Layout = recordFn(
 	],
 	[
 		"start",
-		recordFn("timeOfDayMs", "currentSpaceUid", [
-			"initialSpaceUids",
-			listFn(),
-		]),
+		recordFn("timeOfDayMs", "currentSpaceUid"),
 	],
 );

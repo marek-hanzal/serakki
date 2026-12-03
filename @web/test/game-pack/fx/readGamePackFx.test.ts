@@ -50,9 +50,6 @@ const pack = {
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: 21,
-			initialSpaceUids: [
-				21,
-			],
 		},
 	}),
 	resources: [

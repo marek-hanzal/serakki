@@ -85,9 +85,6 @@ const validateItems = (
 	start: StartSchema.Type = {
 		timeOfDayMs: 43_200_000,
 		currentSpaceUid: ValidationTestUids.initialSpace,
-		initialSpaceUids: [
-			ValidationTestUids.initialSpace,
-		],
 	},
 ) =>
 	validateConfigReferencesFn(
@@ -423,10 +420,6 @@ describe("validateConfigReferencesFn", () => {
 			start: {
 				timeOfDayMs: 43_200_000,
 				currentSpaceUid: Uids.missingSpace,
-				initialSpaceUids: [
-					ValidationTestUids.initialSpace,
-					Uids.missingSpace,
-				],
 			},
 		});
 		root.value.spaces = root.value.spaces.map((space) => ({
@@ -461,7 +454,7 @@ describe("validateConfigReferencesFn", () => {
 			0,
 			"outcome",
 		] as const;
-		expect(missing).toHaveLength(14);
+		expect(missing).toHaveLength(13);
 		expect(missing).toEqual(
 			expect.arrayContaining([
 				missingFn(Entity.Space, Uids.missingSpace, "start", "currentSpaceUid"),
@@ -507,7 +500,6 @@ describe("validateConfigReferencesFn", () => {
 						"playlistUid",
 					],
 				}),
-				missingFn(Entity.Space, Uids.missingSpace, "start", "initialSpaceUids", 1),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
 					referenceId: Uids.missingReplacement,

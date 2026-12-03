@@ -11,7 +11,7 @@ namespace serakki::session {
 namespace serakki::start {
 
     /*
-     * Initializes the configured Global Spaces and their Boards in authored
+     * Initializes the compiled Global Spaces and their Boards in startup
      * order, then selects Home. The Session must be empty. The caller owns
      * the savepoint and settles the resulting records.
      */

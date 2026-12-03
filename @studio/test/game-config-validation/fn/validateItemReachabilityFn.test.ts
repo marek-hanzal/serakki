@@ -100,6 +100,9 @@ it("follows placement and runnable production, and reports an orphan only as dan
 
 	const diagnostics = validateItemReachabilityFn({
 		config: prepareGameConfigFn(value),
+		globalSpaceUids: [
+			value.start.currentSpaceUid,
+		],
 		provenance: prepareGameSourceProvenanceFn({
 			items: {},
 		}),

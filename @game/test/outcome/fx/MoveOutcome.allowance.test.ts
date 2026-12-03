@@ -107,9 +107,6 @@ const config = createTestConfigFn({
 	start: {
 		timeOfDayMs: 0,
 		currentSpaceUid: L.home,
-		initialSpaceUids: [
-			L.home,
-		],
 	},
 });
 

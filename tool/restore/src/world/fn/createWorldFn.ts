@@ -1,3 +1,4 @@
+import { createBoardEntranceFn } from "../../../../engine-run/src/world/fn/createBoardEntranceFn";
 import type { z } from "zod";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GameClock } from "~/game-time/constant/GameClock";
@@ -84,10 +85,6 @@ export const createWorldFn = ({
 		start: {
 			timeOfDayMs: GameClock.DayMs - Timing.blockedTick * GameClock.MsPerStep,
 			currentSpaceUid: Uids.home,
-			initialSpaceUids: [
-				...boards.map(({ uid }) => uid),
-				Uids.sink,
-			],
 		},
 		spaces: [
 			...boards,
@@ -106,6 +103,13 @@ export const createWorldFn = ({
 				],
 			},
 		],
-		items: createItemsFn(),
+		items: {
+			...createItemsFn(),
+			15: createBoardEntranceFn(
+				15,
+				Uids.material,
+				boards.map(({ uid }) => uid),
+			),
+		},
 	} satisfies z.input<GameConfigSchema>;
 };

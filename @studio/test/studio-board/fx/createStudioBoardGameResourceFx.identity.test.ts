@@ -42,8 +42,6 @@ it.effect(
 				if (first.type !== "ready") throw Error("Missing first Board.");
 				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
 				expect(first.resource.game.getStatusFn().currentSpaceUid).toBe(U.second);
-				expect(first.resource.game.config.start.initialSpaceUids).toContain(U.initial);
-				expect(first.resource.game.config.start.initialSpaceUids).toContain(U.second);
 				expect(project.config.start).toEqual(start);
 				yield* owner.syncFx(project, launch);
 				expect(yield* SubscriptionRef.get(owner.state)).toBe(first);

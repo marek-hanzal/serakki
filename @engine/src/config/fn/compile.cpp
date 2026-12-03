@@ -62,8 +62,6 @@ namespace serakki::config {
         const auto item_values = item::declare(items, config.items, builder);
         const auto space_values = space::declare(spaces, config.spaces, builder);
 
-        config.start = start::compile(start, config.spaces);
-
         for (definition::Index index = 0; index < config.spaces.entries.size(); ++index) {
             space::compile(space_values[index], config.spaces.entries[index], config.items, config.atmospheres);
         }
@@ -100,6 +98,7 @@ namespace serakki::config {
             config.items.entries[index].intervals = interval::compile(*intervals, index, config.outcomes, builder);
         }
 
+        config.start = start::compile(start, config.spaces, config.outcomes);
         config.contacts = contact::build(config);
         return config;
     }

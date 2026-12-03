@@ -1,58 +1,25 @@
-import { useProjectBoardController } from "~studio/project-authoring/ui/useProjectBoardController";
+import { useProjectFormSession } from "~studio/project-authoring/ui/useProjectFormSession";
 import { SpaceSelector } from "~studio/space-authoring/ui/SpaceSelector";
-import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
-import { Power, PowerOff } from "lucide-react";
-interface ProjectBoardSectionProps extends useProjectBoardController.Props {}
-export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
-	const {
-		selectedSpace,
-		spaces,
-		initialized,
-		currentSpaceUid,
-		error,
-		selectSpaceFn,
-		setInitializedFn,
-		setCurrentSpaceFn,
-	} = useProjectBoardController(props);
+
+export const ProjectBoardSection = () => {
+	const { value, updateFn, validationIssues, project } = useProjectFormSession();
 	return (
-		<div
-			className="grid gap-6"
-			data-ui="ProjectBoardSection"
-		>
+		<div data-ui="ProjectBoardSection">
 			<SpaceSelector
 				label="Starting Space"
-				spaces={spaces}
-				value={currentSpaceUid}
-				error={error}
-				onChangeFn={setCurrentSpaceFn}
+				spaces={project.config.spaces}
+				value={value.start.currentSpaceUid}
+				error={validationIssues.find(({ path }) => path[0] === "start")?.message}
+				onChangeFn={(spaceUid) =>
+					updateFn((current) => ({
+						...current,
+						start: {
+							...current.start,
+							currentSpaceUid: spaceUid,
+						},
+					}))
+				}
 			/>
-			<div className="grid grid-cols-2 items-start gap-4">
-				<SpaceSelector
-					spaces={spaces}
-					value={selectedSpace}
-					onChangeFn={selectSpaceFn}
-				/>
-				<StudioChoiceControl
-					label="Initialize at startup"
-					description="These global instances begin simulating when the game starts. Inventory instances are created by their owning Item's first interaction."
-					value={initialized ? "yes" : "no"}
-					options={[
-						{
-							value: "yes",
-							label: "Yes",
-							icon: Power,
-							description: "Create this global Space when the game starts.",
-						},
-						{
-							value: "no",
-							label: "No",
-							icon: PowerOff,
-							description: "Leave this global Space out of startup initialization.",
-						},
-					]}
-					onChangeFn={(value) => setInitializedFn(value === "yes")}
-				/>
-			</div>
 		</div>
 	);
 };

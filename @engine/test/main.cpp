@@ -178,10 +178,8 @@ static serakki::skb3::Writer make_test_config(
         }
     }
 
-    wire::fixture::array(w, 3);
+    wire::fixture::array(w, 2);
     wire::fixture::integer(w, 43'200'000);
-    wire::fixture::integer(w, 10);
-    wire::fixture::array(w, 1);
     wire::fixture::integer(w, 10);
     return w;
 }

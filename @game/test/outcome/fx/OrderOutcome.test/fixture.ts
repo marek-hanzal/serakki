@@ -199,9 +199,6 @@ export const configFn = ({ material = false, height = 2, board = {} }: configFn.
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: O.home,
-			initialSpaceUids: [
-				O.home,
-			],
 		},
 	});
 };

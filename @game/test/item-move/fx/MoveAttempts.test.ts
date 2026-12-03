@@ -1,4 +1,5 @@
-// long-file: 280 lines; one atomic Move attempt contract: routing scope, blocking, selector re-evaluation and rollback share one Interval fixture.
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
+// long-file: 281 lines; one atomic Move attempt contract: routing scope, blocking, selector re-evaluation and rollback share one Interval fixture.
 import type { z } from "zod";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -62,11 +63,11 @@ describe("C++ Move Outcome routing and atomic attempts", () => {
 						},
 					},
 				]);
-				config.start.initialSpaceUids = [
-					U.home,
-					U.remote,
-				];
-				const fixture = yield* createDropFixtureFx(config),
+				const fixture = yield* createDropFixtureFx(
+						withTestSpaceEntrancesFn(config, [
+							U.remote,
+						]),
+					),
 					mover = fixture.spawnFn(U.source, 0);
 				fixture.spawnFn(U.source, 5);
 				const remote = fixture

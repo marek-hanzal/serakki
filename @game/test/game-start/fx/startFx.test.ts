@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -35,14 +36,14 @@ it.effect("initializes separate named Spaces with independent item identities an
 			start: {
 				timeOfDayMs: 21_600_000,
 				currentSpaceUid: U.start,
-				initialSpaceUids: [
-					U.start,
-					U.logs,
-				],
 			},
 		});
 		const fixture = yield* createStartedEngineFixtureFx({
-			config: prepareGameConfigFn(config),
+			config: prepareGameConfigFn(
+				withTestSpaceEntrancesFn(config, [
+					U.logs,
+				]),
+			),
 		});
 		const state = fixture.readCheckpointFn().state;
 		expect(state.items).toHaveLength(2);
@@ -122,17 +123,14 @@ it.effect("rejects an already populated runtime without changing it", () =>
 );
 it.effect("rolls back the complete start when Space creation exhausts runtime identities", () =>
 	Effect.gen(function* () {
-		const config = prepareGameConfigFn({
-			...startTestConfig,
-			start: {
-				...startTestConfig.start,
-				initialSpaceUids: [
-					U.start,
-					U.remote,
-				],
-			},
+		const config = prepareGameConfigFn(
+			withTestSpaceEntrancesFn(startTestConfig, [
+				U.remote,
+			]),
+		);
+		const empty = yield* createEngineFixtureFx({
+			config,
 		});
-		const empty = yield* createEngineFixtureFx({ config });
 		const fixture = yield* restoreEngineFixtureFx(config, {
 			...empty.readCheckpointFn(),
 			identityCursor: Number.MAX_SAFE_INTEGER - 3,

@@ -379,9 +379,6 @@ export const sceneSource = GameConfigSchema.parse({
 	start: {
 		timeOfDayMs: 43_200_000,
 		currentSpaceUid: Uids.home,
-		initialSpaceUids: [
-			Uids.home,
-		],
 	},
 	items: {},
 	spaces: [

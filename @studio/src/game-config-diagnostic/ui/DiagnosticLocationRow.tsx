@@ -45,9 +45,6 @@ export const DiagnosticLocationRow = ({
 							projectId: project.projectId,
 							sectionId: "board",
 						},
-						search: {
-							space: target.space,
-						},
 					}}
 				/>
 			),

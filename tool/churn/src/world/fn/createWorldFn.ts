@@ -1,4 +1,5 @@
-// long-file: 255 lines; one authored Churn project combines the warehouse layouts and fixed probe Boards.
+// long-file: 259 lines; one authored Churn project combines the warehouse layouts and fixed probe Boards.
+import { createBoardEntranceFn } from "../../../../engine-run/src/world/fn/createBoardEntranceFn";
 import type { z } from "zod";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { AllocationProbe } from "../../coverage/constant/AllocationProbe";
@@ -63,6 +64,18 @@ export const createWorldFn = ({ world, production, rollbackBoards }: ScenarioSch
 			};
 		},
 	);
+	const guide = createBoardEntranceFn(4_000_000_000, Uids.material, [
+		...globals.map(({ uid }) => uid),
+		Uids.sink,
+		Uids.outbox,
+		Uids.coverageBoard,
+		Uids.reachBoard,
+		Uids.orderBoard,
+		Uids.receiveBoard,
+		Uids.intervalBoard,
+		Uids.holdBoard,
+		Uids.maskedLane,
+	]);
 	return {
 		meta: {
 			id: "game:churn",
@@ -119,18 +132,6 @@ export const createWorldFn = ({ world, production, rollbackBoards }: ScenarioSch
 		start: {
 			timeOfDayMs: 0,
 			currentSpaceUid: Uids.firstGlobal,
-			initialSpaceUids: [
-				...globals.map(({ uid }) => uid),
-				Uids.sink,
-				Uids.outbox,
-				Uids.coverageBoard,
-				Uids.reachBoard,
-				Uids.orderBoard,
-				Uids.receiveBoard,
-				Uids.intervalBoard,
-				Uids.holdBoard,
-				Uids.maskedLane,
-			],
 		},
 		spaces: [
 			...globals,
@@ -250,6 +251,9 @@ export const createWorldFn = ({ world, production, rollbackBoards }: ScenarioSch
 				],
 			},
 		],
-		items: createItemsFn(production, world.inventoryDepth, rollbackBoards),
+		items: {
+			...createItemsFn(production, world.inventoryDepth, rollbackBoards),
+			[guide.uid]: guide,
+		},
 	} satisfies z.input<GameConfigSchema>;
 };

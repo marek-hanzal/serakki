@@ -32,12 +32,6 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 					start: {
 						...project.config.start,
 						currentSpaceUid: spaceUid,
-						initialSpaceUids: [
-							...new Set([
-								...project.config.start.initialSpaceUids,
-								spaceUid,
-							]),
-						],
 					},
 				};
 	if (spaceUid !== undefined && !project.config.spaces?.some((space) => space.uid === spaceUid))

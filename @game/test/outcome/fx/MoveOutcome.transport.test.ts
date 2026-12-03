@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -17,19 +18,6 @@ const setupFx = Effect.fn(function* (
 	remoteStock = 0,
 	viewedUid: number = T.initial,
 ) {
-	config.start.initialSpaceUids = [
-		T.initial,
-		...(remoteStock
-			? [
-					T.remote,
-				]
-			: []),
-		...(viewedUid !== T.initial
-			? [
-					viewedUid,
-				]
-			: []),
-	];
 	const initialRoom = config.spaces.find(({ uid }) => uid === T.initial),
 		remote = config.spaces.find(({ uid }) => uid === T.remote);
 	if (initialRoom === undefined || remote === undefined)
@@ -56,7 +44,11 @@ const setupFx = Effect.fn(function* (
 			y: 0,
 		}),
 	);
-	const prepared = prepareGameConfigFn(config);
+	const prepared = prepareGameConfigFn(
+		withTestSpaceEntrancesFn(config, [
+			viewedUid,
+		]),
+	);
 	const boot = yield* createStartedEngineFixtureFx({
 		config: prepared,
 	});

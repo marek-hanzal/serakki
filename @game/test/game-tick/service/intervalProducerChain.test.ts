@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -94,51 +95,52 @@ it.effect("finishes the chain in an off-screen board space without presentation 
 	Effect.gen(function* () {
 		const engine = yield* createStartedEngineFixtureFx({
 			config: prepareGameConfigFn(
-				createTestConfigFn({
-					start: {
-						timeOfDayMs: 43_200_000,
-						currentSpaceUid: U.home,
-						initialSpaceUids: [
-							U.home,
-							U.remote,
+				withTestSpaceEntrancesFn(
+					createTestConfigFn({
+						start: {
+							timeOfDayMs: 43_200_000,
+							currentSpaceUid: U.home,
+						},
+						items: [
+							producerFn(U.producerA, U.lineA, U.raw),
+							producerFn(U.producerB, U.lineB, U.intermediate, U.raw, U.autoB),
+							producerFn(U.producerC, U.lineC, U.final, U.intermediate, U.autoC),
+							{
+								uid: U.raw,
+							},
+							{
+								uid: U.intermediate,
+							},
+							{
+								uid: U.final,
+							},
 						],
-					},
-					items: [
-						producerFn(U.producerA, U.lineA, U.raw),
-						producerFn(U.producerB, U.lineB, U.intermediate, U.raw, U.autoB),
-						producerFn(U.producerC, U.lineC, U.final, U.intermediate, U.autoC),
-						{
-							uid: U.raw,
-						},
-						{
-							uid: U.intermediate,
-						},
-						{
-							uid: U.final,
-						},
+						spaces: [
+							{
+								uid: U.home,
+								width: 8,
+								height: 3,
+							},
+							{
+								uid: U.remote,
+								width: 8,
+								height: 3,
+								board: [
+									U.producerA,
+									U.producerB,
+									U.producerC,
+								].map((itemUid, index) => ({
+									itemUid,
+									x: index * 2,
+									y: 0,
+								})),
+							},
+						],
+					}),
+					[
+						U.remote,
 					],
-					spaces: [
-						{
-							uid: U.home,
-							width: 8,
-							height: 3,
-						},
-						{
-							uid: U.remote,
-							width: 8,
-							height: 3,
-							board: [
-								U.producerA,
-								U.producerB,
-								U.producerC,
-							].map((itemUid, index) => ({
-								itemUid,
-								x: index * 2,
-								y: 0,
-							})),
-						},
-					],
-				}),
+				),
 			),
 		});
 		const initial = engine.readCheckpointFn();

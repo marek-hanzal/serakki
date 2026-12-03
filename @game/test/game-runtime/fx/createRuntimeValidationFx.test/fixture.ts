@@ -36,9 +36,6 @@ export const createValidationConfigFn = (homeUid: number = U.start) =>
 			start: {
 				timeOfDayMs: 43_200_000,
 				currentSpaceUid: homeUid,
-				initialSpaceUids: [
-					homeUid,
-				],
 			},
 			items: [
 				{

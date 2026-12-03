@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import {
@@ -71,15 +72,18 @@ it("keeps each completion at its event-time Space after portal transport and own
 		board: [],
 	});
 	config.start.currentSpaceUid = 11;
-	config.start.initialSpaceUids = [
-		10,
-		11,
-	];
 	await Effect.runPromise(
 		Effect.scoped(
 			Effect.gen(function* () {
 				const fixture = yield* createSessionFixtureFx({
-					open: createSessionOpenFn(config),
+					open: createSessionOpenFn(
+						withTestSpaceEntrancesFn(
+							config,
+							[
+								10,
+							],
+						),
+					),
 				});
 				const before = yield* fixture.inspectFx;
 				const moving = before.state.items.find(({ itemUid }) => itemUid === 1)!;

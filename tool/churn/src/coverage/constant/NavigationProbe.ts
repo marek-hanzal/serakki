@@ -1,6 +1,6 @@
 import { Uids } from "../../world/constant/Uids";
 
-/** Neither archive layout is initialized by Game start. Each publishes a distinct initial occupant. */
+/** The global Archive starts with Ore. Its replacement layout starts with the Guide. */
 export const NavigationProbe = {
 	window: {
 		min: 10,

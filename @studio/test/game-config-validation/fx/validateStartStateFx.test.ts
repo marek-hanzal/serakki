@@ -74,7 +74,7 @@ describe("validateStartStateFx", () => {
 				},
 			],
 		};
-		const diagnostics = await Effect.runPromise(
+		const { diagnostics } = await Effect.runPromise(
 			validateStartStateFx({
 				config: prepareGameConfigFn(config),
 				provenance: prepareGameSourceProvenanceFn(provenance),

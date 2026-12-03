@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 import { act } from "react";
 import { expect, it, vi } from "vitest";
@@ -29,7 +30,13 @@ it("locks delayed Board edits while the native Form's accepted Save settles", as
 		expect(f.replaceConfigFn).toHaveBeenCalledOnce();
 		expect(f.readFn().controller.pending).toBe(true);
 		await act(async () => {
-			old.board.setInitializedFn(false);
+			old.controller.updateFn((value) => ({
+				...value,
+				start: {
+					...value.start,
+					currentSpaceUid: U.second,
+				},
+			}));
 		});
 		expect(f.readFn().controller.value).toBe(before);
 		await act(async () => {

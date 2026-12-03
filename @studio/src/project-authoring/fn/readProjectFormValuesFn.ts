@@ -13,10 +13,6 @@ export const readProjectFormValuesFn = (
 		...project.config.meta.defaultSpaceSize,
 	},
 	start: {
-		timeOfDayMs: project.config.start.timeOfDayMs,
-		currentSpaceUid: project.config.start.currentSpaceUid,
-		initialSpaceUids: [
-			...project.config.start.initialSpaceUids,
-		],
+		...project.config.start,
 	},
 });

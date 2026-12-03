@@ -1,3 +1,4 @@
+import { createBoardEntranceFn } from "./createBoardEntranceFn";
 import type { z } from "zod";
 import type { GameConfigSchema } from "../../../../../@game/src/game-config/schema/GameConfigSchema";
 import { SimulationStepMs } from "../../../../../@game/src/simulation-time/constant/SimulationStepMs";
@@ -97,9 +98,13 @@ export const createWorldFn = (world: WorldSchema.Type) => {
 		start: {
 			timeOfDayMs: 0,
 			currentSpaceUid: firstSpaceUid,
-			initialSpaceUids: globals.map(({ uid }) => uid),
 		},
 		items: {
+			10: createBoardEntranceFn(
+				10,
+				materialUid,
+				globals.map(({ uid }) => uid),
+			),
 			[holderUid]: {
 				uid: holderUid,
 				title: "Inventory Holder",

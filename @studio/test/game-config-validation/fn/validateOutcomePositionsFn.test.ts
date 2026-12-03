@@ -98,9 +98,6 @@ it("reports Line, Interval and Apply/Receive origins outside the assigned Space 
 				start: {
 					timeOfDayMs: 43_200_000,
 					currentSpaceUid: Uids.targetSpace,
-					initialSpaceUids: [
-						Uids.targetSpace,
-					],
 				},
 			}),
 		),

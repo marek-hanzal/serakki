@@ -18,7 +18,6 @@ it("keeps interleaved work attached to its exact owner across Spaces", async () 
 					title: "Remote",
 					board: [],
 				});
-				config.start.initialSpaceUids.push(11);
 				const checkpoint = CheckpointSchema.parse({
 					sequence: 0,
 					identityCursor: 10,

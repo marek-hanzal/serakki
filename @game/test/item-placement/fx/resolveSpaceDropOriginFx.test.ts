@@ -29,10 +29,6 @@ it.effect(
 				},
 			},
 		});
-		config.start.initialSpaceUids = [
-			U.home,
-			U.room7,
-		];
 		const destination = config.spaces.find(({ uid }) => uid === U.room7)!;
 		destination.width = 7;
 		destination.height = 5;

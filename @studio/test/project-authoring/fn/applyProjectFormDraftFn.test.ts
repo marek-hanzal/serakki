@@ -50,10 +50,6 @@ describe("applyProjectFormDraftFn", () => {
 		canonical.start = {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.third,
-			initialSpaceUids: [
-				U.third,
-				U.second,
-			],
 		};
 		const project = {
 			config: prepareGameConfigFn(canonical),
@@ -78,10 +74,6 @@ describe("applyProjectFormDraftFn", () => {
 		expect(config.start).toEqual({
 			timeOfDayMs: 21_600_000,
 			currentSpaceUid: U.second,
-			initialSpaceUids: [
-				U.third,
-				U.second,
-			],
 		});
 		expect(readProjectFormValuesFn(boardSpaceProject)).toEqual(baseline);
 		expect(serializeGameConfigFn(project.config)).toEqual(canonical);

@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { JobTestUids as U, outputJobConfigFn } from "~test/production-job/support/jobTestConfig";
@@ -68,10 +69,6 @@ const createConfig = () => {
 			not: false,
 		},
 	});
-	config.start.initialSpaceUids = [
-		U.home,
-		U.remote,
-	];
 	const home = config.spaces.find(({ uid }) => uid === U.home);
 	if (home === undefined) throw new Error("Travel work fixture lost its home.");
 	home.board = [
@@ -106,7 +103,11 @@ const createConfig = () => {
 			y: 0,
 		},
 	];
-	return prepareGameConfigFn(config);
+	return prepareGameConfigFn(
+		withTestSpaceEntrancesFn(config, [
+			U.remote,
+		]),
+	);
 };
 
 it.effect(

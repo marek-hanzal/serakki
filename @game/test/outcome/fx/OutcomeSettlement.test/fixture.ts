@@ -162,9 +162,6 @@ export const configFn = (
 			start: {
 				timeOfDayMs: 43_200_000,
 				currentSpaceUid: uids.home,
-				initialSpaceUids: [
-					uids.home,
-				],
 			},
 		}),
 		music: {

@@ -6,23 +6,11 @@ import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
-import { studioBoardTestProject as base } from "~test/studio-board/support/studioBoardTestProject";
+import { createProjectWithDestinationFn } from "./createStudioBoardGameResourceFx.test/fixture";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
-const project = {
-	...base,
-	config: {
-		...base.config,
-		start: {
-			...base.config.start,
-			initialSpaceUids: [
-				U.initial,
-				U.second,
-			],
-		},
-	},
-};
+const project = createProjectWithDestinationFn(1, U.second);
 afterEach(() => vi.unstubAllGlobals());
 
 it("shows initialized Spaces in order before capture without rebuilding world state, and rejects unknown targets", async () => {

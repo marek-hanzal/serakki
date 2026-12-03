@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
 import { createPlacementFixtureFx } from "../support/createPlacementFixtureFx";
@@ -10,11 +11,9 @@ import {
 
 it.effect("rejects insufficient enabled-cell capacity before allocating identities", () =>
 	Effect.gen(function* () {
-		const config = structuredClone(placementTestConfig);
-		config.start.initialSpaceUids = [
-			U.home,
+		const config = withTestSpaceEntrancesFn(structuredClone(placementTestConfig), [
 			U.remote,
-		];
+		]);
 		for (const space of config.spaces) {
 			space.width = 5;
 			space.mask = [

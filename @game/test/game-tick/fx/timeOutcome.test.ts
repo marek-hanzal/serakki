@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import {
@@ -40,7 +41,11 @@ it.effect.each<TimeOutcomePath>([
 					y: 0,
 				},
 			];
-			const prepared = prepareGameConfigFn(config);
+			const prepared = prepareGameConfigFn(
+				withTestSpaceEntrancesFn(config, [
+					U.remote,
+				]),
+			);
 			const initial = yield* createStartedEngineFixtureFx({
 				config: prepared,
 			});
@@ -102,7 +107,9 @@ it.effect.each<TimeOutcomePath>([
 						timeOfDayMs: seed.state.timeOfDayMs,
 					},
 				};
-				expect((yield* replayFx(sameStart, 1)).state.timeOfDayMs).toBe(sameStart.state.timeOfDayMs);
+				expect((yield* replayFx(sameStart, 1)).state.timeOfDayMs).toBe(
+					sameStart.state.timeOfDayMs,
+				);
 			}
 			const assigned = yield* replayFx(first, 1);
 			expect(assigned.state.timeOfDayMs).toBe(43_200_000);
@@ -124,7 +131,9 @@ it.effect.each<TimeOutcomePath>([
 					remainingMs: 9800,
 				},
 			});
-			expect(assigned.state.atmosphereBySpace?.[remote.id]?.transition?.elapsedMs).toBe(4_500);
+			expect(assigned.state.atmosphereBySpace?.[remote.id]?.transition?.elapsedMs).toBe(
+				4_500,
+			);
 			const next = yield* replayFx(assigned, 1);
 			const grouped = yield* replayFx(seed, 3);
 			expect(grouped.random).toEqual(next.random);

@@ -1,3 +1,4 @@
+import { createBoardEntranceFn } from "../../../engine-run/src/world/fn/createBoardEntranceFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
@@ -199,7 +200,6 @@ export const createNestedInventoryBenchmarkConfigFn = (): GameConfigSchema.Type 
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: globals[0].uid,
-			initialSpaceUids: globals.map(({ uid }) => uid),
 		},
 		spaces: [
 			...globals,
@@ -236,6 +236,11 @@ export const createNestedInventoryBenchmarkConfigFn = (): GameConfigSchema.Type 
 				...items,
 				worker,
 				itemFn(cargoUid, "Cargo"),
+				createBoardEntranceFn(
+					4_000_000_000,
+					1,
+					globals.map(({ uid }) => uid),
+				),
 			].map((item) => [
 				item.uid,
 				item,

@@ -1,12 +1,8 @@
 // long-file: 555 lines; one Board owner lifecycle suite (host-service pinning, in-batch reset and relocation, start restoration, revision replacement, creation failure) over one remote-room bootstrap; screenshot capture is the .capture sibling.
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoardTestHostLayer";
-import type { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Fiber, SubscriptionRef } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { describe, expect, it } from "@effect/vitest";
@@ -19,99 +15,15 @@ import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createS
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import {
 	createProject,
+	createProjectWithDestinationFn,
 	installWorkerTransportFn,
 } from "./createStudioBoardGameResourceFx.test/fixture";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import {
-	StudioTestUids as U,
-	studioTestPayload,
-} from "~test/project-authoring/support/studioTestPayload";
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 
-const createRemoteProject = (revision: number): ProjectPayloadSchema.Type => ({
-	...createProject(revision),
-	config: prepareGameConfigFn({
-		...studioTestPayload.config,
-		items: {
-			...studioTestPayload.config.items,
-			[U.water]: {
-				...studioTestPayload.config.items[U.water],
-				ui: "production",
-				production: {
-					lines: [
-						createLine({
-							uid: 2001,
-							outcome: {
-								type: "sequence",
-								outcome: [
-									{
-										type: "space",
-										space: {
-											type: "space",
-											spaceUid: U.remote,
-										},
-									},
-									{
-										type: "space",
-										space: {
-											type: "space",
-											spaceUid: U.initial,
-										},
-									},
-								],
-							},
-						}),
-					],
-				},
-			},
-		},
-	}),
-});
-
-// Admit the off-view room through one real paid Line before reset/relocation assertions.
-const initializeRemoteFx = (owner: StudioBoardGameResource, game: StudioBoardGame) =>
+const readRemoteFx = (game: StudioBoardGame) =>
 	Effect.gen(function* () {
-		yield* owner.setModeFx("manual", game);
-		yield* requestGameWorkerFx({
-			game,
-			request: {
-				op: "session.activate",
-				payload: {},
-			},
-		});
-		const {
-			value: { instances },
-		} = yield* requestGameWorkerFx({
-			game,
-			request: {
-				op: "item.instances",
-				payload: {},
-			},
-		});
-		const actor = instances.find(({ itemUid }) => itemUid === U.water);
-		if (actor === undefined) throw new Error("Missing actual navigation producer.");
-		yield* requestGameWorkerFx({
-			game,
-			request: {
-				op: "production.start",
-				payload: {
-					origin: {
-						kind: "tool",
-					},
-					ownerItemId: actor.itemId,
-					productionUid: 2001,
-				},
-			},
-		});
-		yield* requestGameWorkerFx({
-			game,
-			request: {
-				op: "simulation.advance",
-				payload: {
-					steps: 1,
-				},
-			},
-		});
 		const { value } = yield* requestGameWorkerFx({
 			game,
 			request: {
@@ -127,7 +39,8 @@ const initializeRemoteFx = (owner: StudioBoardGameResource, game: StudioBoardGam
 		const remote = value.value.spaces.find(
 			({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.remote,
 		);
-		if (remote === undefined) throw new Error("Navigation did not issue the remote room.");
+		if (remote === undefined)
+			throw new Error("The new game did not initialize the remote room.");
 		expect(game.getStatusFn().currentSpace).not.toBe(remote.id);
 		return remote.id;
 	});
@@ -230,11 +143,11 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const owner = yield* createStudioBoardGameResourceFx().pipe(
 				Effect.provide(StudioBoardTestHostLayer),
 			);
-			const project = createRemoteProject(1);
+			const project = createProjectWithDestinationFn(1, U.remote);
 			yield* owner.syncFx(project);
 			const before = yield* SubscriptionRef.get(owner.state);
 			if (before.type !== "ready") throw new Error("Initial Board is missing.");
-			const remoteSpace = yield* initializeRemoteFx(owner, before.resource.game);
+			const remoteSpace = yield* readRemoteFx(before.resource.game);
 			const result = yield* owner.runCommandsFx(project, [
 				{
 					id: "mode-10",
@@ -280,18 +193,6 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			const after = yield* SubscriptionRef.get(owner.state);
 			if (after.type !== "ready") throw new Error("Reset Board is missing.");
 			expect(after.resource.game).not.toBe(before.resource.game);
-			const remote = yield* requestGameWorkerFx({
-				game: after.resource.game,
-				request: {
-					op: "board.read",
-					payload: {
-						space: remoteSpace,
-					},
-				},
-			});
-			expect(remote.value).toEqual({
-				kind: "not-found",
-			});
 			const { value: resetWorld } = yield* requestGameWorkerFx({
 				game: after.resource.game,
 				request: {
@@ -305,10 +206,12 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			});
 			if (resetWorld.kind !== "world") throw new Error("Missing reset world.");
 			expect(
-				resetWorld.value.spaces.some(
+				resetWorld.value.spaces.find(
 					({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.remote,
 				),
-			).toBe(false);
+			).toMatchObject({
+				activeDef: U.remote,
+			});
 			expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
 			yield* owner.releaseCurrentFx;
 		}),

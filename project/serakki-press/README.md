@@ -449,7 +449,7 @@ The recipe explicitly resets the ephemeral Studio Board into Space definition `8
 
 #### Action and result
 
-Stardust → the homeward bridge. Hold the portal lighting up and the empty jar result; do not cut away immediately after contact. Keep the supporting `l3y9r2cky10eu8ghgt321fr9` global Space (Ending — A Place by the Fire) in `initialSpaceUids`.
+Stardust → the homeward bridge. Hold the portal lighting up and the empty jar result; do not cut away immediately after contact. The placement target keeps the supporting Ending — A Place by the Fire running offscreen.
 
 #### Direction
 
@@ -537,7 +537,7 @@ The recipe explicitly resets the ephemeral Studio Board into Space definition `3
 
 #### Action and result
 
-Slippers → the keeper. Hold the comfortable result. The supporting `ocorn4h6vnhdzj601ydz39h8` (Homeland) and `l3y9r2cky10eu8ghgt321fr9` (Ending — A Place by the Fire) global Spaces retain the real offscreen rewards; keep both in `initialSpaceUids`.
+Slippers → the keeper. Hold the comfortable result. The supporting `ocorn4h6vnhdzj601ydz39h8` (Homeland) and `l3y9r2cky10eu8ghgt321fr9` (Ending — A Place by the Fire) global Spaces receive the rewards offscreen.
 
 #### Direction
 
@@ -639,7 +639,7 @@ Space definition: `screenshot-colour-galleries`. Authored Global instance: `scre
 
 #### Prepare
 
-In Project Start, select `screenshot-colour-galleries` as the current Space and include that same UID in `initialSpaceUids`. Preserve the other supporting startup Spaces. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
+In Project Start, select `screenshot-colour-galleries` as the current Space. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
 
 Compose the paint barrels, brushes and coloured-orb mechanism together. Keep recognisable room context; stage an experiment only through actual gameplay.
 
@@ -657,7 +657,7 @@ Space definition: `screenshot-haunted-castle`. Authored Global instance: `screen
 
 #### Prepare
 
-In Project Start, select `screenshot-haunted-castle` as the current Space and include that same UID in `initialSpaceUids`. Preserve the other supporting startup Spaces. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
+In Project Start, select `screenshot-haunted-castle` as the current Space. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
 
 Show the furnished vestibule and its characters. A visible comic interaction can be prepared through the real lamp/knight or feather/gargoyle interaction.
 
@@ -675,7 +675,7 @@ Space definition: `screenshot-backpack-ui`. Authored Global instance: `screensho
 
 #### Prepare
 
-In Project Start, select `screenshot-backpack-ui` as the current Space and include that same UID in `initialSpaceUids`. Preserve the other supporting startup Spaces. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
+In Project Start, select `screenshot-backpack-ui` as the current Space. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
 
 This Space definition stages the clearing and its real Inventory backpack at (3,3). Activate its Open Backpack Default line to enter the owned Backpack Inventory, then open the Inventory Door Item detail with the normal detail gesture. Keep the Return Outside action readable. The Space definition does not store an open panel or the created Inventory runtime; prepare them in the actual Game/Board before capturing.
 
@@ -693,7 +693,7 @@ Space definition: `screenshot-royal-nursery`. Authored Global instance: `screens
 
 #### Prepare
 
-In Project Start, select `screenshot-royal-nursery` as the current Space and include that same UID in `initialSpaceUids`. Preserve the other supporting startup Spaces. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
+In Project Start, select `screenshot-royal-nursery` as the current Space. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
 
 Frame the nursery props and their characters so the room is clearly different from the castle vestibule. Preserve the scene layout and use actual interactions for any desired result.
 
@@ -711,7 +711,7 @@ Space definition: `screenshot-shrine-garden`. Authored Global instance: `screens
 
 #### Prepare
 
-In Project Start, select `screenshot-shrine-garden` as the current Space and include that same UID in `initialSpaceUids`. Preserve the other supporting startup Spaces. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
+In Project Start, select `screenshot-shrine-garden` as the current Space. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
 
 Use the full green shrine-garden composition. The separate PR Garden gag Space definition is available for a comic result; this screenshot Space definition begins with the ordinary room layout.
 
@@ -729,7 +729,7 @@ Space definition: `screenshot-observatory`. Authored Global instance: `screensho
 
 #### Prepare
 
-In Project Start, select `screenshot-observatory` as the current Space and include that same UID in `initialSpaceUids`. Preserve the other supporting startup Spaces. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
+In Project Start, select `screenshot-observatory` as the current Space. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
 
 Keep the telescope and lens-workshop props visible together. If showing the dirty star, produce it through actual gameplay or use the separate PR star Space definition and its instructions.
 
@@ -747,7 +747,7 @@ Space definition: `screenshot-mirror-archive`. Authored Global instance: `screen
 
 #### Prepare
 
-In Project Start, select `screenshot-mirror-archive` as the current Space and include that same UID in `initialSpaceUids`. Preserve the other supporting startup Spaces. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
+In Project Start, select `screenshot-mirror-archive` as the current Space. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
 
 Compose the archive and mirror apparatus with enough room context. Avoid a wide diagram-like view where the puzzle cannot be read.
 
@@ -765,7 +765,7 @@ Space definition: `screenshot-clearing`. Authored Global instance: `screenshot-c
 
 #### Prepare
 
-In Project Start, select `screenshot-clearing` as the current Space and include that same UID in `initialSpaceUids`. Preserve the other supporting startup Spaces. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
+In Project Start, select `screenshot-clearing` as the current Space. Save and reset the Board, or Build and start a new Game. The live Board Space definition selector explicitly rebuilds the current instance; it does not select another room. Use Manual mode while arranging, then allow real gameplay to settle if an interaction is wanted.
 
 Show the backpack, magpie, portal and readable woodland context. Keep UI closed for this clean overview; the separate backpack screenshot Space definition covers Item Detail.
 

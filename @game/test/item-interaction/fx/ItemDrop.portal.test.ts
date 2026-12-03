@@ -68,6 +68,7 @@ it.effect.each([
 		const fixture = yield* createDropFixtureFx(portalConfig),
 			source = fixture.spawnFn(itemUid, 0),
 			target = fixture.spawnFn(portalUid, 1);
+		const { spaces } = fixture.readCheckpointFn().state;
 		const { result } = fixture.dropFn({
 			kind: "exact",
 			source: exactReferenceFn(source),
@@ -86,6 +87,6 @@ it.effect.each([
 		expect(state.items.every(({ location }) => location.space === source.location.space)).toBe(
 			true,
 		);
-		expect(state.spaces).toHaveLength(1);
+		expect(state.spaces).toEqual(spaces);
 	}),
 );

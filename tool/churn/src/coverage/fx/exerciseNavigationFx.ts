@@ -10,10 +10,23 @@ export const exerciseNavigationFx = (session: Session, initial: CheckpointSchema
 	Effect.sync(() => {
 		const { currentSpace: home, timeOfDayMs } = initial.state;
 		assert.equal(initial.state.previousSpace, undefined);
-		assert.ok(
-			initial.state.spaces.every(
-				({ creatingDef }) => creatingDef !== Uids.archive && creatingDef !== Uids.archiveLayout,
-			),
+		const initialArchive = initial.state.spaces.find(
+			({ creatingDef }) => creatingDef === Uids.archive,
+		);
+		assert.ok(initialArchive);
+		assert.equal(initialArchive.activeDef, Uids.archive);
+		assert.ok(initial.state.spaces.every(({ creatingDef }) => creatingDef !== Uids.archiveLayout));
+		const initialStock = initial.state.items.filter(
+			({ location }) => location.space === initialArchive.id,
+		);
+		assert.deepEqual(
+			initialStock.map(({ itemUid }) => itemUid),
+			[
+				Uids.ore,
+			],
+		);
+		const otherItems = initial.state.items.filter(
+			({ location }) => location.space !== initialArchive.id,
 		);
 		const archivist = session.spawnFn(Uids.archivist, {
 			space: home,
@@ -37,9 +50,7 @@ export const exerciseNavigationFx = (session: Session, initial: CheckpointSchema
 		assert.equal(identityCursor, job.id);
 		assert.equal(population.jobs, 1);
 		const archive = {
-			id: identityCursor + 1,
-			ownerId: 0,
-			creatingDef: Uids.archive,
+			...initialArchive,
 			activeDef: Uids.archiveLayout,
 		};
 		let beforeReturn: CheckpointSchema.Type | undefined;
@@ -48,7 +59,6 @@ export const exerciseNavigationFx = (session: Session, initial: CheckpointSchema
 			assert.ok(publication.reset);
 			assert.deepEqual(publication.liveCurrentSpaceChanged, {
 				sequence: publication.readSequence,
-				initialized: true,
 			});
 			assert.deepEqual(publication.view.board?.navigationNotice, {
 				reason: "rebuilt",
@@ -56,21 +66,21 @@ export const exerciseNavigationFx = (session: Session, initial: CheckpointSchema
 				destinationSpaceUid: Uids.archiveLayout,
 			});
 			const settled = session.observeFn(true);
-			assert.deepEqual(settled.state.spaces, [
-				...initial.state.spaces,
-				archive,
-			]);
+			assert.deepEqual(
+				settled.state.spaces,
+				initial.state.spaces.map((space) => (space.id === archive.id ? archive : space)),
+			);
 			assert.equal(settled.state.currentSpace, archive.id);
 			assert.equal(settled.state.previousSpace, home);
-			assert.equal(settled.identityCursor, identityCursor + 5);
+			assert.equal(settled.identityCursor, identityCursor + 2);
 			assert.deepEqual(settled.state.jobs, []);
 			const [guide, extra] = settled.state.items.filter(
 				({ location }) => location.space === archive.id,
 			);
 			assert.ok(guide && !extra);
 			assert.deepEqual(guide, {
-				id: identityCursor + 4,
-				revision: identityCursor + 5,
+				id: identityCursor + 1,
+				revision: identityCursor + 2,
 				itemUid: Uids.archiveGuide,
 				location: {
 					space: archive.id,
@@ -81,7 +91,7 @@ export const exerciseNavigationFx = (session: Session, initial: CheckpointSchema
 				},
 			});
 			assert.deepEqual(settled.state.items, [
-				...initial.state.items,
+				...otherItems,
 				guide,
 			]);
 			const returnJob = session.player.startJobFn(guide, Uids.returnJob);
@@ -107,14 +117,14 @@ export const exerciseNavigationFx = (session: Session, initial: CheckpointSchema
 			assert.equal(settled.state.currentSpace, home);
 			assert.equal(settled.state.previousSpace, archive.id);
 			assert.deepEqual(settled.state.spaces, beforeReturn.state.spaces);
-			assert.deepEqual(settled.state.items, initial.state.items);
+			assert.deepEqual(settled.state.items, otherItems);
 			assert.deepEqual(settled.state.jobs, []);
 			assert.equal(settled.identityCursor, beforeReturn.identityCursor);
 			session.setTimeFn(timeOfDayMs);
 			const checkpoint = session.observeFn();
 			assert.equal(checkpoint.state.currentSpace, home);
 			assert.equal(checkpoint.state.previousSpace, archive.id);
-			assert.deepEqual(checkpoint.state.items, initial.state.items);
+			assert.deepEqual(checkpoint.state.items, otherItems);
 			assert.deepEqual(checkpoint.state.spaces, settled.state.spaces);
 			return checkpoint;
 		};

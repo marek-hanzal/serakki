@@ -8,6 +8,7 @@ import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import type { GameSourceProvenance } from "~studio/game-config-diagnostic/type/GameSourceProvenance";
 import type { StartInvalidDiagnosticSchema } from "~studio/game-config-diagnostic/schema/StartInvalidDiagnosticSchema";
 
@@ -29,7 +30,7 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 	provenance,
 }: validateStartStateFx.Props) {
 	const binding = yield* (yield* EngineImage).loadFx.pipe(Effect.orDie);
-	const failure = yield* Effect.try(() => {
+	const admission = yield* Effect.try(() => {
 		const engine = binding.createFn(
 			binding.encodeFn({
 				config: readCoreGameConfigFn(config),
@@ -58,7 +59,25 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 					),
 				),
 			);
-			return reply.outcome.kind === "error" ? reply.outcome.error : null;
+			if (reply.outcome.kind === "error")
+				return {
+					ok: false as const,
+					failure: reply.outcome.error,
+				};
+			const { state } = CheckpointSchema.parse(
+				binding.decodeFn(
+					engine.query(
+						binding.encodeFn({
+							op: Skb3.Query["checkpoint.save"],
+							payload: {},
+						}),
+					),
+				),
+			);
+			return {
+				ok: true as const,
+				globalSpaceUids: state.spaces.map(({ creatingDef }) => creatingDef),
+			};
 		} finally {
 			engine.free();
 		}
@@ -75,24 +94,29 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 					)
 				)
 					return Effect.fail(error);
-				return Effect.try(() =>
-					EngineErrorSchema.parse(binding.decodeFn(error.nativeError)),
-				);
+				return Effect.try(() => ({
+					ok: false as const,
+					failure: EngineErrorSchema.parse(binding.decodeFn(error.nativeError)),
+				}));
 			}),
 		)
 		.pipe(Effect.orDie);
-	if (failure === null) return [];
-	const code = readEngineErrorCodeFn(failure);
+	if (admission.ok)
+		return {
+			globalSpaceUids: admission.globalSpaceUids,
+			diagnostics: [],
+		};
+	const code = readEngineErrorCodeFn(admission.failure);
 	if (code >= EngineErrorCode.NativeEngineFailure)
 		return yield* Effect.die(
 			new Error("Engine start validation failed.", {
-				cause: failure,
+				cause: admission.failure,
 			}),
 		);
 	const failureTag =
 		Object.entries(EngineErrorCode).find(([, value]) => value === code)?.[0] ??
 		`engine:0x${code.toString(16)}`;
-	return [
+	const diagnostics = [
 		{
 			code: DiagnosticCodeEnumSchema.enum.StartInvalid,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -104,4 +128,8 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 			failureTag,
 		},
 	] satisfies StartInvalidDiagnosticSchema.Type[];
+	return {
+		globalSpaceUids: undefined,
+		diagnostics,
+	};
 });

@@ -81,9 +81,6 @@ export const projectFn = (
 				: {
 						...studioTestConfig.start,
 						currentSpaceUid: spaces[0].uid,
-						initialSpaceUids: [
-							spaces[0].uid,
-						],
 					},
 		groups: [],
 	}),

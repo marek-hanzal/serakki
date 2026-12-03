@@ -109,9 +109,6 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: 201,
-			initialSpaceUids: [
-				201,
-			],
 		},
 	});
 	const blockers = readSpaceDeleteBlockersFn(prepareGameConfigFn(config), 12002);

@@ -9,7 +9,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 - A Space definition has no global/local/Inventory mode. The consuming operation selects either the shared global instance of the definition or the instance owned by one exact runtime Item identity and that definition UID.
 - Runtime and saves keep one canonical `spaces[]` registry of [`SpaceInstanceSchema`](../../@game/src/space/schema/SpaceInstanceSchema.ts) rows. [`space::address::find`](../../@engine/src/space-address/fn/find.hpp) looks up the exact owner and creating-definition pair. Reset preserves that pair and the instance ID while replacing `activeDef`. Geometry comes from the active definition in the loaded configuration.
 - `currentSpace` selects presentation only.
-- New-game start initializes `start.initialSpaceUids` in order against one evolving candidate and selects `start.currentSpaceUid`; those global instances simulate from startup. Entry, transport and placement initialize a valid global destination on first admitted use inside that operation's unpublished draft; Inventory creation is lazy too. A failure publishes none of the candidate.
+- A new game populates the home Space and the shared global instances addressed by navigation and Item placement, then presents the home Board. Inventory instances start on first successful use. A failed operation publishes none of its candidate.
 - Ordinary re-entry never reapplies initial content. An initialized instance with no Items is valid; an undefined instance has no fallback dimensions or Atmosphere.
 
 ### Board cells and mask
@@ -24,8 +24,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 
 - An explicit Space reset replaces exactly one instance atomically. Its Items, Jobs and schedules are discarded without refunds, completion Outcomes or timer outputs; fresh identities are created from the selected definition through the same concrete Board operations. Rooms owned by discarded identities are destroyed recursively.
 - Reset preserves the instance's identity and Inventory binding; its active definition may change and its Atmosphere override clears. A viewed instance that survives stays viewed; other instances keep their exact state.
-- A `space-reset` Outcome rebuilds from `spaceUid`. With no `targetSpaceUid`, it targets the captured Outcome origin instance. With `targetSpaceUid`, it looks up that global instance when the reset is applied. An earlier Outcome in the same attempt can initialize the target by navigating to it. If the target is still uninitialized when reset runs, the attempt is rejected.
-- A completion that initializes a Space by entering it and then resets it records the initialization followed by the reset of the same instance.
+- A `space-reset` Outcome rebuilds from `spaceUid`. With no `targetSpaceUid`, it targets the captured Outcome origin instance. With `targetSpaceUid`, it requires the named global instance to exist when the reset is applied.
 - Outcomes keep authored order: a later reset discards earlier outputs in that instance. Cleanup obligations of destroyed identities are dropped, never resurrected.
 
 ### Queries and reach
@@ -275,7 +274,7 @@ One Board placement policy serves ordinary drops, Line Outcomes and existing-ide
 - Drop uses its captured placement anchor regardless of navigation unless an explicit destination selects another Board; Conditions use the separate captured Condition origin. Explicit destinations without coordinates search from the center of the destination geometry.
 - An occupied origin searches nearest empty cells by Manhattan distance, then Board y, x. Random chooses an enabled origin, including occupied cells, then searches separately for each identity. Current destination geometry and the evolving draft decide capacity. Relocation frees the identity's own cell before planning.
 - Placement never navigates and never falls back to another Board. Insufficient capacity rolls back the owner; a paid Job stays ready.
-- A positioned Item Drop initializes a missing global destination through ordinary admission, together with placement.
+- A positioned Item Drop addresses the named global instance and uses its current Board geometry.
 - Spawning never selects Apply/Receive; an ordinary arrival never triggers Receive. Placed Items are ordinary, with their own Initial Counters and schedules starting a later step.
 - Invariant: no portal search, portal RNG or return anchor.
 

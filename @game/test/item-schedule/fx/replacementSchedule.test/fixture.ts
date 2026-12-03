@@ -102,9 +102,6 @@ export const createConfigFn = (
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.initial,
-			initialSpaceUids: [
-				U.initial,
-			],
 		},
 		items: [
 			{

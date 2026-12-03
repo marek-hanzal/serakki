@@ -57,10 +57,6 @@ const config = GameConfigSchema.parse({
 	start: {
 		timeOfDayMs: 43_200_000,
 		currentSpaceUid: Uids.home,
-		initialSpaceUids: [
-			Uids.small,
-			Uids.home,
-		],
 	},
 	items: {},
 	spaces: [

@@ -47,14 +47,5 @@ export const applyProjectFormDraftFn = (
 	if (value.start.currentSpaceUid !== baseline.start.currentSpaceUid)
 		next.start.currentSpaceUid = value.start.currentSpaceUid;
 
-	const baselineInitial = new Set(baseline.start.initialSpaceUids);
-	const draftInitial = new Set(value.start.initialSpaceUids);
-	next.start.initialSpaceUids = next.start.initialSpaceUids.filter(
-		(uid) => !baselineInitial.has(uid) || draftInitial.has(uid),
-	);
-	for (const uid of value.start.initialSpaceUids)
-		if (!baselineInitial.has(uid) && !next.start.initialSpaceUids.includes(uid))
-			next.start.initialSpaceUids.push(uid);
-
 	return structuredClone(createProjectConfigFn(project, next));
 };

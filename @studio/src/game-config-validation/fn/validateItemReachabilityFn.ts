@@ -57,6 +57,7 @@ export namespace validateItemReachabilityFn {
 	export interface Props {
 		readonly config: GameConfig;
 		readonly provenance: GameSourceProvenance;
+		readonly globalSpaceUids: readonly IdSchema.Type[];
 	}
 }
 
@@ -73,8 +74,9 @@ export namespace validateItemReachabilityFn {
 export const validateItemReachabilityFn = ({
 	config,
 	provenance,
+	globalSpaceUids,
 }: validateItemReachabilityFn.Props): GameDiagnosticsSchema.Type => {
-	const reachable = readReachableItemUidsFn(config);
+	const reachable = readReachableItemUidsFn(config, globalSpaceUids);
 	const related = readRelatedItemUidsFn(config);
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	for (const itemUid of config.itemById.keys()) {

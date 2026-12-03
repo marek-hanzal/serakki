@@ -15,8 +15,8 @@
 
 ## Board Spaces
 
-- `start.initialSpaceUids` are global instances created at game start; `start.currentSpaceUid` is where the player begins.
-- Other global instances are created on first successful use; Inventories on first use per owner and Space UID.
+- A new game initializes global navigation and Item placement destinations. The player begins at `start.currentSpaceUid`.
+- Inventories are created on first successful use per owner and Space UID.
 - Re-entry keeps state. Only a Reset Space Outcome rebuilds an instance (destroying its Items and work) and it never moves the player.
 - `"previous"` is the last committed navigation, not a return stack. A route through several rooms needs explicit return destinations.
 

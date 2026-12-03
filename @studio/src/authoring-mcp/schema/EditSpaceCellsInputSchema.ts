@@ -51,7 +51,7 @@ export const EditSpaceCellsInputSchema = z
 		$id: "urn:serakki:schema:mcp:edit-space-cells-input",
 		title: "Edit space cells input",
 		description:
-			"Change 1–100 cells without resending the board. Coordinates are zero-based; every position must be in bounds. One guarded commit preserves other spaces and start-space assignments.",
+			"Change 1–100 cells without resending the board. Coordinates are zero-based; every position must be in bounds. One guarded commit preserves other Spaces and the starting Space.",
 	});
 
 export type EditSpaceCellsInputSchema = typeof EditSpaceCellsInputSchema;

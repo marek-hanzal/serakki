@@ -179,7 +179,7 @@ Every record below is a `configValue` array with exactly the listed positions. `
 | `intervals*` | `[uid, intervalMs]` followed by the six positions of `Plan` in that same record |
 | `interactions*` | `[uid, on, Selector, draggedPlan?, receiverPlan?]` |
 | `spaces*` | `[uid, width, height, mask?, atmosphereUid?, board?]` with mask entries `[x, y]` and Board entries `[x, y, itemUid]` |
-| `start` | `[timeOfDayMs, currentSpaceUid, initialSpaceUids]` |
+| `start` | `[timeOfDayMs, currentSpaceUid]` |
 | `Selector`, `Query` | `[type, itemUid?, groupUid?]` and `[Selector, distance]` |
 | `SpaceTarget` | `[type, spaceUid?, owner?]` or the text `previous` where allowed |
 

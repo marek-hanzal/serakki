@@ -143,11 +143,10 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 	});
 });
 
-it("resolves a retained diagnostic against the current starting assignment and current owners", () => {
+it("resolves a retained diagnostic against the current home and current owners", () => {
 	const path = [
 		"start",
-		"initialSpaceUids",
-		0,
+		"currentSpaceUid",
 	];
 	expect(
 		readDiagnosticLocationFn({
@@ -164,9 +163,6 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		start: {
 			timeOfDayMs: 43_200_000,
 			currentSpaceUid: 203,
-			initialSpaceUids: [
-				203,
-			],
 		},
 	};
 	expect(
@@ -189,16 +185,6 @@ it("resolves a retained diagnostic against the current starting assignment and c
 				"outcome",
 				"sets",
 				0,
-			],
-		}),
-	).toBeUndefined();
-	expect(
-		readDiagnosticLocationFn({
-			config: replacement,
-			path: [
-				"start",
-				"initialSpaceUids",
-				1,
 			],
 		}),
 	).toBeUndefined();

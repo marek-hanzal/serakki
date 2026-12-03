@@ -1,4 +1,5 @@
-// long-file: 679 lines; one Ultra benchmark workload. Coupled Item recipes, deterministic UID allocation and fixed Board population define the same stress scenario.
+import { createBoardEntranceFn } from "../../../engine-run/src/world/fn/createBoardEntranceFn";
+// long-file: 685 lines; one Ultra benchmark workload. Coupled Item recipes, deterministic UID allocation and fixed Board population define the same stress scenario.
 import { GameClock } from "~/game-time/constant/GameClock";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -648,6 +649,12 @@ export const createUltraEngineBenchmarkConfigFn = (
 			ok: false,
 			diagnostic: "Ultra current Board is missing",
 		};
+	const guide = createBoardEntranceFn(
+		uidFn(),
+		template.materials[0]!.uid,
+		spaces.map(({ uid }) => uid),
+	);
+	items[guide.uid] = guide;
 	const parsed = GameConfigSchema.safeParse({
 		...template,
 		items,
@@ -664,7 +671,6 @@ export const createUltraEngineBenchmarkConfigFn = (
 		start: {
 			...template.start,
 			currentSpaceUid: current.uid,
-			initialSpaceUids: spaces.map(({ uid }) => uid),
 		},
 	});
 	return parsed.success

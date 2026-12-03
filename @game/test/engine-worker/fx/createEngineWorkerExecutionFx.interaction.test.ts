@@ -1,3 +1,4 @@
+import { withTestSpaceEntrancesFn } from "~test/game-config/support/withTestSpaceEntrancesFn";
 // long-file: 451 lines; one interaction-settlement suite: fatal retirement, cross-Space resolution and exact drop settlement each need their complete gesture sequence.
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
@@ -31,11 +32,6 @@ it("resolves candidates and direct intent in the source Space independently of t
 		start: {
 			...base.start,
 			currentSpaceUid: U.remote,
-			initialSpaceUids: [
-				U.home,
-				U.remote,
-				U.initial,
-			],
 		},
 		items: {
 			...base.items,
@@ -126,7 +122,13 @@ it("resolves candidates and direct intent in the source Space independently of t
 	await Effect.runPromise(
 		Effect.scoped(
 			Effect.gen(function* () {
-				const f = yield* fixtureFx(config, true);
+				const f = yield* fixtureFx(
+					withTestSpaceEntrancesFn(config, [
+						U.home,
+						U.initial,
+					]),
+					true,
+				);
 				const tool = f.initial.state.items.find(
 					({ itemUid, location }) =>
 						itemUid === U.tool && location.space === f.sourceItem.location.space,
@@ -275,9 +277,7 @@ it("requires the exact Item definition, tolerates stationary revision changes, a
 						?.revision,
 				).not.toBe(revision);
 				expect(yield* f.beginFx(2, source)).toBe(true);
-				expect((yield* f.inspectFx).state.items[0]?.itemHoldId).toEqual(
-					expect.any(Number),
-				);
+				expect((yield* f.inspectFx).state.items[0]?.itemHoldId).toEqual(expect.any(Number));
 				expect(
 					yield* f.executeFx({
 						kind: "active",

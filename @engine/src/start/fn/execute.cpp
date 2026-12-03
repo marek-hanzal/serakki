@@ -1,6 +1,5 @@
 #include "start/fn/execute.hpp"
 #include "config/schema/config.hpp"
-#include "definition/fn/found.hpp"
 #include "definition/schema/reference.hpp"
 #include "error/fn/make.hpp"
 #include "error/schema/failure_field.hpp"
@@ -42,14 +41,7 @@ namespace serakki::start {
         }
 
         const auto &definition = session.config->start;
-        for (const auto &space_reference : definition.initial_spaces) {
-            if (!definition::found(space_reference)) {
-                throw error::make(
-                    WireErrorCode::space_not_found,
-                    {{FailureField::space_uid, space_reference.uid}},
-                    "Initial Space definition is missing."
-                );
-            }
+        for (const auto &space_reference : definition.global_spaces) {
             (void)serakki::space::ensure_global(session, space_reference.index, &records);
         }
 
